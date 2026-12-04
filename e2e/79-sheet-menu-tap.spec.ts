@@ -1,9 +1,9 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
 
 test.use({
-  storageState: 'e2e/.auth/admin.json',
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
@@ -31,9 +31,7 @@ test('Wizard bar menu: a tap on the trigger opens the sheet and selects nothing'
   await page.goto(`/admin/o/${org}/connections/new?source=shopify-orders`);
   await page.getByLabel(/^Name/).fill(`E2E Tap ${uid('t')}`);
   const next = page.getByRole('button', { name: 'Next', exact: true });
-  await next.tap();
-  await next.tap();
-  await next.tap();
+  for (let i = 0; i < 5; i++) await next.tap();
   await page.getByRole('button', { name: /^Create/ }).tap();
   await page.waitForURL(/\/connections\/[^/]+\/setup$/);
 
@@ -97,9 +95,7 @@ test.describe('mouse', () => {
     await page.goto(`/admin/o/${org}/connections/new?source=shopify-orders`);
     await page.getByLabel(/^Name/).fill(`E2E Mouse ${uid('m')}`);
     const next = page.getByRole('button', { name: 'Next', exact: true });
-    await next.click();
-    await next.click();
-    await next.click();
+    for (let i = 0; i < 5; i++) await next.click();
     await page.getByRole('button', { name: /^Create/ }).click();
     await page.waitForURL(/\/connections\/[^/]+\/setup$/);
     await page.getByRole('button', { name: 'More actions' }).click();

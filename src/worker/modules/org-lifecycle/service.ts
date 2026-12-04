@@ -17,6 +17,8 @@ import {
 import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
+import { guardReactivate, withStubSlot } from '../billing/linkage-guard.ts';
+import { closeOrgBilling } from '../billing/service-org-close.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { requirePersonalClose } from '../orgs/personal-guard.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
@@ -138,6 +140,13 @@ export async function closeOrg(
   // A closed org is gone from the directory: closing it again is a 404, as deleting it always was.
   if (before.status === 'deleted') throw notFound();
   if (before.held) throw new ConflictError(COPY.held, 'ORG_HELD');
+  await closeOrgBilling(
+    ctx,
+    actor,
+    orgId,
+    by.kind === 'owner' ? { kind: 'org', authority: by.authority } : by,
+    { optional: true },
+  );
   if (!(await closeOrgRow(ctx, before, by)))
     throw new ConflictError('The organization changed. Reload and retry.', 'ORG_CONFLICT');
   await recordAudit(ctx, {
@@ -176,7 +185,8 @@ export async function reopenOrg(
     (await identityBelongs(ctx.env.DB, orgId, before.closed_identity_id))
       ? before.closed_identity_id
       : null;
-  if (!(await reopenOrgRow(ctx, before, by, identity)))
+  await guardReactivate(ctx, orgId);
+  if (!(await withStubSlot(() => reopenOrgRow(ctx, before, by, identity))))
     throw new ConflictError('The organization changed. Reload and retry.', 'ORG_CONFLICT');
   await recordAudit(ctx, {
     ...auditActor(actor),

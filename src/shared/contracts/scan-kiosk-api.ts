@@ -11,8 +11,11 @@ import {
   KioskHeartbeatResultSchema,
   KioskHeartbeatSchema,
   KioskLookupSchema,
+  KioskPausedSchema,
   KioskStaffAdmitSchema,
   KioskStaffExitSchema,
+  KioskStaffSessionSchema,
+  KioskUnpairedSchema,
   KioskViewSchema,
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
@@ -21,6 +24,8 @@ import {
 export const KioskScanSchema = z.strictObject({
   code: z.string().min(1).max(1024),
   method: z.enum(['camera', 'hid', 'nfc']),
+  /** Names this scan, so a refusal can be raised to staff later as `kiosk_admit`. */
+  scanId: IdSchema.optional(),
 });
 
 /** `POST /scan/help`: the kiosk raises its own help or asks for an approval of its own scan. */
@@ -106,39 +111,50 @@ type KioskEndpoint = {
   /** Null: no body, or a shared staff-session body that carries no scan data. */
   request: z.ZodType | null;
   response: z.ZodType | null;
+  /** While the kiosk is paused: `refuse` (409 `KIOSK_PAUSED`) for guest actions, `answer` for what the paused screen and staff need. */
+  paused: 'refuse' | 'answer';
 };
 const ep = (
   method: KioskEndpoint['method'],
   path: string,
+  paused: KioskEndpoint['paused'],
   request: z.ZodType | null,
   response: z.ZodType | null,
-): KioskEndpoint => ({ method, path, request, response });
+): KioskEndpoint => ({ method, path, paused, request, response });
 
 /**
  * The only device endpoints a kiosk may call (K-D2); anything else is 403 `KIOSK_NOT_ALLOWED`.
  * Each names the kiosk schemas it takes and answers with, never a staff one.
  */
 export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
-  ep('GET', '/scan/kiosk/config', null, KioskConfigSchema),
-  ep('POST', '/scan/kiosk/heartbeat', KioskHeartbeatSchema, KioskHeartbeatResultSchema),
-  ep('POST', '/scan', KioskScanSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/lookup', KioskLookupSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/code', KioskCodeSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/confirm', KioskConfirmSchema, KioskViewSchema),
-  ep('GET', '/scan/kiosk/hosts', null, KioskHostResultSchema),
-  ep('POST', '/scan/kiosk/walk-in', KioskWalkInSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/handoff/{id}/revoke', null, null),
-  ep('GET', '/scan/kiosk/roster', null, KioskRosterSchema),
-  ep('POST', '/scan/kiosk/batch', KioskBatchRequestSchema, KioskBatchResultSchema),
-  ep('GET', '/scan/kiosk/live', null, KioskLiveSnapshotSchema),
-  ep('POST', '/staff/pin', null, null),
-  ep('DELETE', '/staff', null, null),
-  ep('POST', '/scan/kiosk/staff/lookup', KioskStaffLookupSchema, KioskStaffLookupResultSchema),
-  ep('POST', '/scan/kiosk/staff/admit', KioskStaffAdmitSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/staff/pause', null, null),
-  ep('POST', '/scan/kiosk/staff/resume', null, null),
-  ep('POST', '/scan/kiosk/staff/exit', KioskStaffExitSchema, null),
-  ep('POST', '/scan/help', KioskHelpRaiseSchema, KioskHelpViewSchema),
-  ep('POST', '/scan/help/{id}/cancel', null, KioskHelpViewSchema),
-  ep('GET', '/scan/help/{id}', null, KioskHelpViewSchema),
+  ep('GET', '/scan/kiosk/config', 'answer', null, KioskConfigSchema),
+  ep('POST', '/scan/kiosk/heartbeat', 'answer', KioskHeartbeatSchema, KioskHeartbeatResultSchema),
+  ep('POST', '/scan', 'refuse', KioskScanSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/lookup', 'refuse', KioskLookupSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/code', 'refuse', KioskCodeSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/confirm', 'refuse', KioskConfirmSchema, KioskViewSchema),
+  ep('GET', '/scan/kiosk/hosts', 'refuse', null, KioskHostResultSchema),
+  ep('POST', '/scan/kiosk/walk-in', 'refuse', KioskWalkInSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/handoff/{id}/revoke', 'answer', null, null),
+  ep('GET', '/scan/kiosk/roster', 'refuse', null, KioskRosterSchema),
+  ep('POST', '/scan/kiosk/batch', 'refuse', KioskBatchRequestSchema, KioskBatchResultSchema),
+  ep('GET', '/scan/kiosk/live', 'answer', null, KioskLiveSnapshotSchema),
+  ep('POST', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
+  ep('DELETE', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
+  ep('GET', '/scan/device/type', 'answer', null, null),
+  ep('POST', '/scan/device', 'answer', null, KioskStaffSessionSchema),
+  ep(
+    'POST',
+    '/scan/kiosk/staff/lookup',
+    'answer',
+    KioskStaffLookupSchema,
+    KioskStaffLookupResultSchema,
+  ),
+  ep('POST', '/scan/kiosk/staff/admit', 'answer', KioskStaffAdmitSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/staff/pause', 'answer', null, KioskPausedSchema),
+  ep('POST', '/scan/kiosk/staff/resume', 'answer', null, KioskPausedSchema),
+  ep('POST', '/scan/kiosk/staff/exit', 'answer', KioskStaffExitSchema, KioskUnpairedSchema),
+  ep('POST', '/scan/help', 'refuse', KioskHelpRaiseSchema, KioskHelpViewSchema),
+  ep('POST', '/scan/help/{id}/cancel', 'answer', null, KioskHelpViewSchema),
+  ep('GET', '/scan/help/{id}', 'answer', null, KioskHelpViewSchema),
 ];

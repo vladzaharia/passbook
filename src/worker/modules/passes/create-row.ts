@@ -1,22 +1,25 @@
-import { stampInput } from '../../../passkit/behaviors/term/index.ts';
-import { strictEmail } from '../../../shared/email.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { issueToken } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
-import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
+import { withGuestCode } from '../kiosk/guest-code.ts';
+import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
+import { brandedOrg } from './brand-layer.ts';
 import { buildArtifact, resolveTemplate } from './builder.ts';
 import { objectFileOf } from './builder-finish.ts';
 import { assertTenantCreateAuthority } from './create-authority.ts';
+import { checkCreateTargets } from './create-checks.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
 import { createRefusal } from './create-grant.ts';
 import { assertCreateAuthority, releaseChanged } from './create-release.ts';
+import { stampedAtIssue } from './create-stamp.ts';
 import type { CreateParams } from './create-types.ts';
 import { requireCredentialRefKeyset } from './credential-keyset.ts';
 import { credentialReferences } from './credential-references.ts';
@@ -26,8 +29,6 @@ import { assertExternalIdFree, uniqueExternalIds } from './external-id.ts';
 import { insertPass, type Pass } from './repo.ts';
 import { tombstoneExists } from './repo-credential-transfer-read.ts';
 import { livePassesBy } from './repo-import-lookup.ts';
-import { connectionForPass, connectionInOrg } from './repo-read-connection.ts';
-import { getOrg } from './repo-read-issuance.ts';
 import { getPass } from './repo-read-pass.ts';
 import { lookupValueOf, newScanCode, primaryBarcodeMessage } from './scan-code.ts';
 
@@ -39,42 +40,7 @@ export async function createPassRowWithRelease(
   credentialEnv: object,
 ): Promise<Pass> {
   const db = ctx.env.DB;
-  if (p.source === 'connection' && (!p.connectionId || p.connectionGeneration === undefined))
-    throw new ConflictError('The connection run is missing its original context.', 'PASS_CONFLICT');
-  const org = await getOrg(db, p.orgId);
-  if (org?.status !== 'active') throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  const holderEmail = p.holderEmail ? strictEmail(p.holderEmail) : null;
-  if (p.holderEmail && !holderEmail)
-    throw new ValidationError('Enter a valid email address.', [], 'EMAIL_INVALID');
-  if (p.connectionId && p.mode !== 'live')
-    throw new ConflictError('Test passes cannot use a Live connection.', 'MODE_MISMATCH');
-  if (p.connectionId && !(await connectionInOrg(db, p.connectionId, p.orgId)))
-    throw new ValidationError(
-      'The connection does not belong to this organization.',
-      [],
-      'CONNECTION_ORG',
-    );
-  if (p.source === 'connection' && p.mode !== 'live')
-    throw new ConflictError('Connection syncs require Live mode.', 'MODE_MISMATCH');
-  let connectionGeneration: number | null = null;
-  if (p.connectionId) {
-    const connection = await connectionForPass(
-      db,
-      p.connectionId,
-      p.orgId,
-      p.mode,
-      p.expectedConnectionMode,
-    );
-    if (
-      !connection ||
-      (p.source === 'connection' && connection.generation !== p.connectionGeneration)
-    )
-      throw new ConflictError('The connection changed. Reload and retry.', 'PASS_CONFLICT');
-    connectionGeneration = connection.generation;
-    // Manual issuance may bind a connection without an upstream run; pin its first
-    // authoritative strategy together with the generation before building the artifact.
-    p.expectedConnectionMode ??= connection.mode;
-  }
+  const { org, holderEmail, connectionGeneration } = await checkCreateTargets(db, p);
 
   const template = await resolveTemplate(ctx, p.orgId, p.templateId, release.version);
   if (template.id !== release.templateId || template.version !== release.version)
@@ -83,24 +49,23 @@ export async function createPassRowWithRelease(
   const scope = { orgId: p.orgId, mode: p.mode, templateId: template.id };
   if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);
   await assertCreateAuthority(ctx, p, connectionGeneration, release);
-  // A term that starts at issue is stamped once, here, so no rebuild moves it.
-  const issueInput = stampInput(template.manifest, 'issue');
-  const issued = issueInput ? p.input[issueInput] : undefined;
-  const input =
-    issueInput && (issued === undefined || issued === null || issued === '')
-      ? { ...p.input, [issueInput]: new Date(ctx.clock.now()).toISOString() }
-      : p.input;
-  await assertAccessInput(ctx, p.orgId, template, input);
+  const stamped = stampedAtIssue(ctx, template.manifest, p.input);
+  await assertAccessInput(ctx, p.orgId, template, stamped);
+  // The pass pins the brand of its issuing release for good; the resolver refuses another brand's identity.
+  const brandId = p.brandId !== undefined ? p.brandId : (release.brandId ?? null);
+  const issuer = await brandedOrg(db, org, brandId, ctx.log);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
   const identity = (await isPreviewOnlyOrg(db, p.orgId))
     ? { id: PLATFORM_IDENTITY_ID, orgId: null }
-    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now());
+    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now(), {
+        brandId,
+      });
   if (identity.id === PLATFORM_IDENTITY_ID)
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
-  const mode = p.mode;
+  const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
   const scanCode = newScanCode(ctx);
   // A personalizable pass is addressed by serial in Apple's personalize flow, so the caller never picks it.
   // Serials are unique per identity: on an identity shared by orgs they are server-generated, so
@@ -113,9 +78,9 @@ export async function createPassRowWithRelease(
   const webServiceUrl = `${baseUrl(ctx.env)}/wallet`;
   const artifact = await buildArtifact(ctx, {
     orgId: p.orgId,
-    orgName: org.name,
-    personal: org.personal,
-    branding: org.branding,
+    orgName: issuer.name,
+    personal: issuer.personal,
+    branding: issuer.branding,
     passId: id,
     scanCode,
     serial,
@@ -131,7 +96,7 @@ export async function createPassRowWithRelease(
   if (p.execution.kind === 'join' && primaryBarcodeMessage(artifact.passJson) !== scanCode)
     throw new ConflictError('This card is not ready for public sign-up.', 'JOIN_NOT_READY');
   const lookupInput = artifact.template.manifest.scan?.lookup?.input;
-  const refs = await credentialReferences(credentialEnv, p.orgId, mode, {
+  const refs = await credentialReferences(credentialEnv, p.orgId, p.mode, {
     scanCode,
     serial,
     barcodeHash: artifact.barcodeHash,
@@ -151,6 +116,7 @@ export async function createPassRowWithRelease(
   let issuedRevision = 0;
   let insertInFlight = false;
   try {
+    await code.hold();
     await assertTenantCreateAuthority(ctx, p);
     if (p.reservedPassId !== undefined && p.retainedClaim === undefined)
       throw new ConflictError(
@@ -162,6 +128,7 @@ export async function createPassRowWithRelease(
       id,
       orgId: p.orgId,
       identityId: identity.id,
+      brandId,
       serial,
       templateId: template.id,
       templateVersion: template.version,
@@ -182,7 +149,9 @@ export async function createPassRowWithRelease(
       fieldSources: Object.fromEntries(
         Object.keys(input).map((k) => [
           k,
-          p.connectionId ? 'connection' : (p.fieldSource ?? p.source),
+          p.connectionId
+            ? 'connection'
+            : (p.fieldSource ?? (p.source === 'kiosk' ? 'manual' : p.source)),
         ]),
       ),
       displayTitle: artifact.title,
@@ -204,7 +173,7 @@ export async function createPassRowWithRelease(
       source: p.source,
       actorId: p.actor.id,
       requestId: ctx.requestId,
-      mode,
+      mode: p.mode,
       ...(p.replacement ? { replacement: true } : {}),
       scanCode,
       barcodeHash: artifact.barcodeHash,
@@ -224,7 +193,7 @@ export async function createPassRowWithRelease(
       if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);
       await assertCreateAuthority(ctx, p, connectionGeneration, release);
       await requireCredentialRefKeyset(db, credentialEnv);
-      if (await tombstoneExists(db, p.orgId, mode, credentialRefs))
+      if (await tombstoneExists(db, p.orgId, p.mode, credentialRefs))
         throw new ConflictError(
           'A scanner credential has been retired and cannot be reused.',
           'PASS_REISSUE_REQUIRED',
@@ -240,7 +209,7 @@ export async function createPassRowWithRelease(
           'PASS_CONFLICT',
         );
       if (p.execution.kind === 'deferred' && p.execution.guard) {
-        const taken = await livePassesBy(db, p.orgId, mode, 'external_id', [
+        const taken = await livePassesBy(db, p.orgId, p.mode, 'external_id', [
           p.execution.guard.externalId,
         ]);
         if (taken.length > 0)
@@ -261,7 +230,7 @@ export async function createPassRowWithRelease(
       createRefusal(error) !== null ||
       (error instanceof AppError && error.code === 'OVERAGE_CAP_REACHED')
     )
-      await ctx.env.BUCKET.delete(objectKey);
+      await Promise.all([ctx.env.BUCKET.delete(objectKey), code.release()]);
     if (info?.kind === 'unique' && /passes\.(identity_id|download_token)/.test(info.detail))
       throw new ConflictError('That serial is already in use.', 'SERIAL_TAKEN');
     if (info?.kind === 'unique' && /passes\.external_ref/.test(info.detail))
@@ -273,7 +242,7 @@ export async function createPassRowWithRelease(
     orgId: p.orgId,
     templateId: template.id,
     identityId: identity.id,
-    mode,
+    mode: p.mode,
   });
   const sending = Boolean(p.sendEmail && holderEmail);
   if (sending) await scheduleRequiredIssuanceDelivery(ctx, id);
@@ -283,7 +252,7 @@ export async function createPassRowWithRelease(
     holderEmail &&
     !sending &&
     (pass.orgId !== p.orgId ||
-      pass.mode !== mode ||
+      pass.mode !== p.mode ||
       pass.status !== 'active' ||
       pass.removedAt !== null ||
       pass.deletedAt !== null ||
@@ -318,5 +287,6 @@ export async function createPassRowWithRelease(
     undefined,
     tenant?.additionalAuthority,
   );
+  await indexKioskLookup(ctx, pass);
   return pass;
 }

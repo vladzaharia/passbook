@@ -15,6 +15,7 @@ import {
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
 import { seal } from './repo-push.ts';
+import { STAFF_MAX_MS } from './staff-limits.ts';
 
 beforeAll(async () => {
   await setupActionFixture();
@@ -191,6 +192,50 @@ describe('push on a help ring', () => {
     await raise(s.first.headers as Hdrs);
     env.VAPID_PRIVATE_KEY = saved;
     expect(calls).toEqual([]);
+  });
+});
+
+describe('push reaches only a binding that stands', () => {
+  it('skips a device whose person changed since sign-in, and one idle too long', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await s.device('scan');
+    const staff = await s.bind(desk, 'desk');
+    await subscribe(desk);
+    const calls = stubPush(201);
+    await run(kit.env.DB, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE id = ?', [
+      staff.id,
+    ]);
+    await raise(s.first.headers as Hdrs);
+    expect(calls).toEqual([]);
+    await run(
+      kit.env.DB,
+      'UPDATE scanners SET staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?) WHERE id = ?',
+      [staff.id, desk.id],
+    );
+    await run(kit.env.DB, 'UPDATE scanners SET staff_seen_at = 1 WHERE id = ?', [desk.id]);
+    await raise(s.first.headers as Hdrs);
+    expect(calls).toEqual([]);
+  });
+
+  it('stops at the sign-in lifetime when no end is set, and not a ms before', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await s.device('scan');
+    await s.bind(desk, 'desk');
+    await subscribe(desk);
+    const calls = stubPush(201);
+    const now = kit.clock.now();
+    const at = (since: number) =>
+      run(
+        kit.env.DB,
+        'UPDATE scanners SET staff_until = NULL, staff_since = ?, staff_seen_at = ? WHERE id = ?',
+        [since, now, desk.id],
+      );
+    await at(now - STAFF_MAX_MS - 1);
+    await raise(s.first.headers as Hdrs);
+    expect(calls).toEqual([]);
+    await at(now - STAFF_MAX_MS);
+    await raise(s.first.headers as Hdrs);
+    expect(calls.length).toBe(1);
   });
 });
 

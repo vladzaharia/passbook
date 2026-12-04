@@ -2,6 +2,7 @@ import { accountsApi } from './api-accounts.ts';
 import { claimsApi } from './api-claims.ts';
 import { directoryApi } from './api-directory.ts';
 import { signupApi } from './api-groups.ts';
+import { protectedApi } from './api-protected.ts';
 import { createCall } from './call.ts';
 import { groupAdminApi } from './group-admin.ts';
 import { createGate } from './health.ts';
@@ -9,6 +10,7 @@ import { readCalls } from './ledger.ts';
 import type { Deps } from './pocket-http.ts';
 import { routes } from './routes.ts';
 import { setupClientApi } from './setup-client.ts';
+import { setupConfigApi } from './setup-config.ts';
 import { setupGroupsApi } from './setup-groups.ts';
 import { setupScimApi } from './setup-scim.ts';
 import { setupStatusApi } from './setup-status.ts';
@@ -34,6 +36,7 @@ export function createApi(env: BindingEnv, deps: Deps): IdpRpc & SetupRpc {
     health: gate.health,
     ...signupApi(shared),
     ...accountsApi(shared),
+    ...protectedApi(shared),
     ...directoryApi(shared),
     ...groupAdminApi(shared),
     ...claimsApi(shared),
@@ -41,6 +44,7 @@ export function createApi(env: BindingEnv, deps: Deps): IdpRpc & SetupRpc {
     ...setupGroupsApi(shared),
     ...setupClientApi(shared),
     ...setupScimApi(shared),
+    ...setupConfigApi(shared),
     calls: (since, afterId) => readCalls(env.DB, Number(since), Number(afterId ?? 0)),
   };
 }

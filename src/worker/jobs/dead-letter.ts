@@ -21,7 +21,7 @@ export async function settleDroppedJob(
   await recordDlqOutcome(ctx.env.DB, {
     messageId,
     jobKind: job?.kind ?? 'invalid',
-    orgId: job && 'orgId' in job ? job.orgId : null,
+    orgId: job && 'orgId' in job ? (job.orgId ?? null) : null,
     targetId: operationId ?? null,
     code,
     at: ctx.clock.now(),

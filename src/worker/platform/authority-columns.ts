@@ -118,7 +118,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'content_hash',
       'download_token_rotated_at',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },
   {
     table: 'scanners',
@@ -160,12 +160,21 @@ export const EPOCH_TABLES: EpochTable[] = [
       'pair_created_by',
       'staff_id',
       'staff_since',
+      'staff_auth_epoch',
       'staff_seen_at',
       'staff_until',
+      'staff_via',
+      'staff_badge_id',
+      'staff_badge_credential_generation',
+      'staff_badge_lifecycle_generation',
+      'staff_level',
+      'staff_step_level',
+      'staff_step_seen_at',
       'staff_ended_by',
       'staff_ended_at',
       'paused_at',
       'paused_by',
+      'revoked_reason',
       'updated_at',
     ],
     // `id` is guarded by scanners_id_immutable (0047).
@@ -173,11 +182,25 @@ export const EPOCH_TABLES: EpochTable[] = [
   },
   {
     table: 'scan_staff',
-    epochs: { auth_epoch: ['role', 'pin_hash', 'pin_set_at', 'disabled_at', 'org_id'] },
+    epochs: {
+      auth_epoch: [
+        'role',
+        'pin_hash',
+        'pin_set_at',
+        'badge_pin_hash',
+        'badge_pin_set_at',
+        'disabled_at',
+        'org_id',
+        'auth_bump',
+      ],
+    },
     volatile: [
       'name',
       'updated_at',
       'pin_mac_version',
+      'badge_pin_mac_version',
+      // Stamped by trigger when badge_pin_hash changes (0485); it moves only with that bump column and gates setup codes, so it is no authority of its own. The setup columns of scan_staff_badges (not an epoch table) are likewise no authority: a code is a one-time proof for a first PIN set, never a grant.
+      'badge_pin_changed_at',
       'pin_tag',
       'pin_reset_required',
       'pin_issued_at',
@@ -243,6 +266,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auto_email',
         'on_missing',
         'void_when',
+        'objects',
       ],
     },
     volatile: [
@@ -286,7 +310,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       // The candidate backfill's stamp (0230): bookkeeping of a sweep, no authority moves.
       'projection_backfilled_at',
     ],
-    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at'],
+    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at', 'brand_id'],
   },
   {
     table: 'wallet_provider_instances',
@@ -306,6 +330,7 @@ export const EPOCH_TABLES: EpochTable[] = [
     },
     volatile: [
       'updated_at',
+      'rate_limited_until',
       'retirement_next_attempt_at',
       'installation_state',
       'installation_observed_at',

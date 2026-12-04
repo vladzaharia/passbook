@@ -74,7 +74,7 @@ function Pill({
       data-after={dim || undefined}
       aria-current={stop ? 'step' : undefined}
       className={cn(
-        'inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs max-sm:gap-1 max-sm:px-2 font-medium whitespace-nowrap [&_svg]:size-3.5',
+        'inline-flex min-h-7 items-center gap-1 rounded-full border px-2 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5',
         TONE[dim ? 'after' : level.state],
         stop && 'ring-2 ring-border-strong ring-offset-1 ring-offset-surface-raised',
       )}
@@ -93,15 +93,21 @@ function Pill({
 export function ChainBadge({
   levels,
   templates,
+  compact,
 }: {
   levels: readonly ChannelLevel[];
   /** The org page's Templates n/m aggregate; absent on a template or pass, where the level is its own. */
   templates?: { on: number; total: number } | undefined;
+  /** Narrow columns: pills wrap freely with no connector lines. */
+  compact?: boolean;
 }) {
   const stop = stoppingLevel(levels);
   const at = stop ? levels.indexOf(stop) : -1;
   return (
-    <ol aria-label="Chain" className="wl-stagger flex flex-wrap items-center gap-y-2">
+    <ol
+      aria-label="Chain"
+      className={cn('wl-stagger flex flex-wrap items-center', compact ? 'gap-1.5' : 'gap-y-2')}
+    >
       {levels.map((level, i) => {
         const aggregate = level.level === 'template' && templates !== undefined;
         const label = aggregate
@@ -109,13 +115,10 @@ export function ChainBadge({
           : WORDS[level.level];
         return (
           <li key={level.level} className="inline-flex items-center" style={{ '--i': i } as never}>
-            {i > 0 ? (
+            {i > 0 && !compact ? (
               <span
                 aria-hidden
-                className={cn(
-                  'h-px w-3 max-sm:w-1.5',
-                  at !== -1 && i > at ? 'bg-border' : 'bg-border-strong',
-                )}
+                className={cn('h-px w-1.5', at !== -1 && i > at ? 'bg-border' : 'bg-border-strong')}
               />
             ) : null}
             <Pill

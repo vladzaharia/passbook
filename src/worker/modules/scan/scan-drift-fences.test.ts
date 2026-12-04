@@ -139,6 +139,128 @@ describe('staff sign-in answers from the committed state', () => {
   });
 });
 
+describe('a sign-in still ends when its person changed in the credential', () => {
+  it('does not follow a PIN change that lands before the readback', async () => {
+    const kit = await setupScanKit();
+    const templateId = await kit.scanTemplate('Check-in', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    });
+    const scanner = await kit.scanner({
+      templateIds: [templateId],
+      settings: { staffSignIn: true },
+    });
+    const person = await kit.staff('door', 'Dana');
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      RACE_EPOCH_STAFF,
+      async (db) =>
+        void (await run(db, "UPDATE scan_staff SET pin_hash = 'moved' WHERE id = ?", [person.id])),
+      () => kit.post(scanner.headers, '/staff', { staffId: person.id, pin: person.pin }),
+    );
+    expect(fired).toBe(true);
+    expect(((await result.json()) as { staff: unknown }).staff ?? null).toBeNull();
+  });
+});
+
+describe('a sign-in retry is as strict as the first sign-in', () => {
+  async function signInDuring(
+    mutate: (
+      db: D1Database,
+      ids: { staff: string; scanner: string },
+      other: string,
+    ) => Promise<void>,
+  ) {
+    const kit = await setupScanKit();
+    const templateId = await kit.scanTemplate('Check-in', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    });
+    const scanner = await kit.scanner({
+      templateIds: [templateId],
+      settings: { staffSignIn: true },
+    });
+    const person = await kit.staff('door', 'Dana');
+    const other = await kit.staff('door', 'Other');
+    await run(kit.env.DB, "UPDATE scanners SET sign_in_ceiling = 'door' WHERE id = ?", [
+      scanner.id,
+    ]);
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      RACE_EPOCH_STAFF,
+      (db) => mutate(db, { staff: person.id, scanner: scanner.id }, other.id),
+      () => kit.post(scanner.headers, '/staff', { staffId: person.id, pin: person.pin }),
+    );
+    expect(fired).toBe(true);
+    const body = (await result.json()) as { staff?: unknown; code?: string };
+    const bound = await first<{ staff_id: string | null }>(
+      kit.env.DB,
+      'SELECT staff_id FROM scanners WHERE id = ?',
+      [scanner.id],
+    );
+    // The next request must find nothing to end: no stale binding, so no end audit for a refused sign-in.
+    await kit.get(scanner.headers, '/session');
+    const ended = await first<{ n: number }>(
+      kit.env.DB,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'scan.staff_binding.ended' AND target_id = ?",
+      [person.id],
+    );
+    return {
+      status: result.status,
+      body,
+      boundTo: bound?.staff_id ?? null,
+      ended: ended?.n ?? -1,
+      staff: person.id,
+    };
+  }
+
+  it('does not bind a role raised above the device ceiling in the window', async () => {
+    const r = await signInDuring(async (db, ids) => {
+      await run(db, "UPDATE scan_staff SET role = 'desk' WHERE id = ?", [ids.staff]);
+    });
+    expect(r.status).toBe(403);
+    expect(r.body.code).toBe('SIGN_IN_ROLE_NOT_ALLOWED');
+    expect(r.boundTo).toBeNull();
+    expect(r.ended).toBe(0);
+  });
+
+  it('does not bind a device made Personal for someone else in the window', async () => {
+    const r = await signInDuring(async (db, ids, other) => {
+      await run(db, "UPDATE scan_staff SET role = 'desk' WHERE id = ?", [ids.staff]);
+      await run(
+        db,
+        "UPDATE scanners SET ownership = 'personal', personal_staff_id = ? WHERE id = ?",
+        [other, ids.scanner],
+      );
+    });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('SCAN_STAFF_CHANGED');
+    expect(r.boundTo).toBeNull();
+    expect(r.ended).toBe(0);
+  });
+
+  it('ends the sign-in on an auth_bump in the window', async () => {
+    const r = await signInDuring(async (db, ids) => {
+      await run(db, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE id = ?', [ids.staff]);
+    });
+    expect(r.body.staff ?? null).toBeNull();
+  });
+
+  it('ends the sign-in on a reset to the same PIN in the window', async () => {
+    const r = await signInDuring(async (db, ids) => {
+      await run(db, 'UPDATE scan_staff SET pin_set_at = pin_set_at + 1 WHERE id = ?', [ids.staff]);
+    });
+    expect(r.body.staff ?? null).toBeNull();
+  });
+
+  it('refuses with SCAN_STAFF_CHANGED when the scanner config moved in the window', async () => {
+    const r = await signInDuring(async (db, ids) => {
+      await run(db, "UPDATE scan_staff SET role = 'desk' WHERE id = ?", [ids.staff]);
+      await run(db, "UPDATE scanners SET time_zone = 'Asia/Tokyo' WHERE id = ?", [ids.scanner]);
+    });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('SCAN_STAFF_CHANGED');
+  });
+});
+
 describe('a PIN reset is derived from the credential it read', () => {
   const staffKit = setupStaffAdminTestKit();
   it('is refused with 409 when the credential changed before the commit', async () => {

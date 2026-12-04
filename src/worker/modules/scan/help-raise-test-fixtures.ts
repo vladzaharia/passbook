@@ -1,5 +1,6 @@
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { kioskSettings } from '../kiosk/lookup-test-fixtures.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
@@ -41,7 +42,11 @@ export async function makeHelpSession(
     );
   await join(first, 'phone');
   const device = async (deviceRole: 'scan' | 'kiosk' | 'monitor' | 'customer') => {
-    const d = await kit.scanner({ ...base, deviceRole });
+    const d = await kit.scanner({
+      ...base,
+      deviceRole,
+      ...(deviceRole === 'kiosk' ? { settings: { kiosk: kioskSettings() } } : {}),
+    });
     await join(d, deviceRole === 'scan' ? 'phone' : 'desk');
     return d;
   };
@@ -50,8 +55,8 @@ export async function makeHelpSession(
     const now = kit.clock.now();
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
-      [s.id, now, now, now, d.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
+      [s.id, now, s.id, now, now, d.id],
     );
     return s;
   };
@@ -78,7 +83,9 @@ export type Req = { id: string; state: string; version: number; [k: string]: unk
 export const raised = async (h: Hdrs, over: Record<string, unknown> = {}) => {
   const res = await raise(h, over);
   if (res.status !== 200) throw new Error(`raise ${res.status} ${await res.text()}`);
-  return ((await res.json()) as { request: Req }).request;
+  const out = (await res.json()) as { request?: Req } & Req;
+  // A kiosk device is answered with its own flat view, not the staff envelope.
+  return out.request ?? out;
 };
 export const body = async <T>(res: Response) => (await res.json()) as T;
 export const code = async (res: Response) => (await body<{ code?: string }>(res)).code;

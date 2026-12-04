@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CONNECTOR } from '../passes/test-fixtures.ts';
@@ -97,6 +97,24 @@ describe('connector tiles', () => {
     expect(buildTiles(noCustom as never[]).map((t) => t.key)).not.toContain('webhook-push');
   });
 
+  it('lists a vendor connector as its own row beside the sender tiles and the webhook tile', () => {
+    const shopify = info('shopify', 'Shopify', 'apis', 21, { recipes: SENDERS.slice(0, 2) });
+    const keys = buildTiles([...ALL, shopify] as never[]).map((t) => t.key);
+    expect(keys).toContain('shopify');
+    expect(keys).toContain('webhook-push');
+    expect(keys.filter((k) => k === 'shopify-orders')).toHaveLength(1);
+  });
+
+  it('keeps a vendor connector while the generic webhook is not allowed', () => {
+    const shopify = info('shopify', 'Shopify', 'apis', 21, { recipes: SENDERS.slice(0, 2) });
+    const off = info('webhook-push', 'Webhook push', 'apis', 20, {
+      entitled: false,
+      recipes: SENDERS,
+    });
+    const keys = buildTiles([shopify, off] as never[]).map((t) => t.key);
+    expect(keys).toContain('shopify');
+  });
+
   it('offers sending events out as its own tile, not a stored connection', () => {
     const out = buildTiles(ALL).find((t) => t.key === 'outbound');
     expect(out).toMatchObject({ label: 'Send to your server', category: 'outbound' });
@@ -123,30 +141,64 @@ describe('connector tiles', () => {
 });
 
 describe('connector picker', () => {
-  it('groups and searches above the thresholds', () => {
+  it('is search plus one list, with no groups or filters', () => {
     setup();
     expect(screen.getByRole('searchbox', { name: 'Search connectors' })).toBeVisible();
-    expect(screen.getByRole('radiogroup', { name: 'Files and sheets' })).toBeVisible();
-    expect(screen.getByRole('radiogroup', { name: 'Bookings and tickets' })).toBeVisible();
-    expect(screen.getAllByRole('radio')).toHaveLength(13);
-    expect(screen.getByRole('radiogroup', { name: 'Send from PassBook' })).toBeVisible();
-  });
-
-  it('shows one plain list with no search for a few tiles', () => {
-    setup(ALL.slice(0, 4));
-    expect(screen.queryByRole('searchbox')).toBeNull();
-    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
     expect(screen.getAllByRole('radiogroup')).toHaveLength(1);
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getAllByRole('radio')).toHaveLength(13);
   });
 
-  it('groups without search at nine tiles', () => {
+  it('tags each connector with its category and declared capabilities', () => {
+    const shopify = info('shopify', 'Shopify', 'commerce', 5, {
+      capabilities: {
+        ...CONNECTOR.capabilities,
+        read: {
+          list: true,
+          fetch: false,
+          delta: true,
+          import: false,
+          upload: false,
+          objects: ['metafield'],
+        },
+        write: { objects: { metafield: ['update'] } },
+        inbound: { webhook: 'managed' },
+        outbound: { events: [] },
+        auth: 'oauth2',
+      },
+    });
+    setup([...ALL, shopify] as never[]);
+    const row = (document.querySelector('input[value="shopify"]') as HTMLElement).closest(
+      'label',
+    ) as HTMLElement;
+    for (const b of ['Commerce', 'List', 'Delta', 'Managed webhook', 'Two-way', 'OAuth']) {
+      expect(within(row).getByText(b)).toBeVisible();
+    }
+    expect(within(row).queryByText('Webhook')).toBeNull();
+  });
+
+  it('shows Two-way only for a written object that is also read', () => {
+    const read = { list: true, fetch: false, delta: false, import: false, upload: false };
+    const caps = (r: object, w: Record<string, 'update'[]>) => ({
+      ...CONNECTOR.capabilities,
+      read: { ...read, ...r },
+      write: { objects: w },
+    });
+    const cases: [string, object, Record<string, 'update'[]>, boolean][] = [
+      ['rw', { objects: ['member'] }, { member: ['update'] }, true],
+      ['wx', { objects: ['order'] }, { member: ['update'] }, false],
+      ['ro', { objects: ['member'] }, {}, false],
+    ];
     setup([
-      ...ALL.slice(0, 4),
-      info('webhook-push', 'Webhook push', 'apis', 20, { recipes: SENDERS.slice(0, 4) }),
+      ...ALL,
+      ...cases.map(([k, r, w]) => info(k, k, 'commerce', 5, { capabilities: caps(r, w) })),
     ] as never[]);
-    expect(screen.getAllByRole('radio')).toHaveLength(10);
-    expect(screen.queryByRole('searchbox')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Commerce' })).toBeVisible();
+    for (const [k, , , twoWay] of cases) {
+      const row = (document.querySelector(`input[value="${k}"]`) as HTMLElement).closest(
+        'label',
+      ) as HTMLElement;
+      expect(within(row).queryByText('Two-way') !== null).toBe(twoWay);
+    }
   });
 
   it('filters by search and shows the empty state', async () => {
@@ -155,7 +207,6 @@ describe('connector picker', () => {
     expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual([
       'file-upload',
     ]);
-    expect(screen.queryByRole('radiogroup', { name: 'APIs' })).toBeNull();
     await user.clear(screen.getByRole('searchbox'));
     await user.type(screen.getByRole('searchbox'), 'zzz');
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
@@ -183,5 +234,16 @@ describe('connector picker', () => {
     setup(ALL, { type: 'webhook-push', recipe: 'calcom-bookings' });
     expect(screen.getByRole('radio', { name: /Cal.com bookings/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /Webhook push/ })).not.toBeChecked();
+  });
+});
+
+describe('locked connector tiles', () => {
+  it('keeps a plan-gated connector in the list, marked locked', () => {
+    const tiles = buildTiles([
+      info('demo', 'Demo', 'try', 10),
+      info('zapier', 'Zapier', 'apis', 30, { entitled: false }),
+    ] as never[]);
+    expect(tiles.find((t) => t.type === 'zapier')?.locked).toBe(true);
+    expect(tiles.find((t) => t.type === 'demo')?.locked).toBeUndefined();
   });
 });

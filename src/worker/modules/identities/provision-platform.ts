@@ -39,7 +39,8 @@ function slotOf({ run, ref }: LoadedRun): PlatformSlot {
 export function provisionTarget(run: RunRow, ref: RunRef) {
   if (!isPlatformRun(run))
     return {
-      orgId: run.target_id as string | null,
+      orgId: run.org_id,
+      brandId: run.brand_id,
       passType: passTypeOf(ref.handle ?? ''),
       label: `Managed ${ref.handle}`,
       handle: (ref.handle ?? '') as string | null,
@@ -49,6 +50,7 @@ export function provisionTarget(run: RunRow, ref: RunRef) {
   const spec = PLATFORM_SLOTS[slotOf({ run, ref })];
   return {
     orgId: null,
+    brandId: null,
     passType: spec.passType,
     label: spec.label,
     handle: spec.handle,

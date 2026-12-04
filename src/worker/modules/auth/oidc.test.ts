@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { TEST_NOW } from '../../../../test/helpers/factories.ts';
 import {
   fixtures,
   makeOrg,
@@ -9,6 +10,7 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { insertFirstAdminGrant, revokeGrant } from '../idp/repo-role-grants.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
 import { signInOidc } from './oidc-sign-in.ts';
 import { setOidcTrust } from './oidc-trust-test-fixtures.ts';
@@ -16,6 +18,7 @@ import { linkIdentityByMail, type OidcClaims } from './service.ts';
 import { oidcSignIn } from './test-oidc.ts';
 import {
   fakeLimiter,
+  grantPlatformAdmin,
   harness,
   ISSUER,
   type Jar,
@@ -37,6 +40,21 @@ const person = (groups: string[], extra: { email?: string; sub?: string } = {}) 
 };
 const session = async (jar: Jar) => (await h.call('/api/v1/session', { cookies: jar })).json();
 
+/** The D1 lasts for the file: grants an earlier test made would count as held. */
+const endAllAdminGrants = async () => {
+  const held = await all<{ user_id: string }>(
+    h.env.DB,
+    "SELECT user_id FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL",
+  );
+  for (const g of held)
+    await revokeGrant(h.env.DB, {
+      userId: g.user_id,
+      role: 'platform_admin',
+      by: g.user_id,
+      now: TEST_NOW + 2,
+    });
+};
+
 const setTrust = (on: boolean | null) => setOidcTrust(h.env.DB, on);
 
 beforeEach(async () => {
@@ -55,6 +73,8 @@ describe('oidc sign-in', () => {
     await setTrust(true);
     const jar: Jar = new Map();
     const user = person(['wallet_admins']);
+    // A brand-new account has no grant yet: only the pin lets it in.
+    (h.env as unknown as Record<string, string>).OIDC_PLATFORM_ADMIN_SUBJECTS = user.sub;
     const { res, start } = await oidcSignIn(h, jar, user);
     expect(start.status).toBe(302);
     expect(start.headers.get('location')).toContain('code_challenge_method=S256');
@@ -103,7 +123,7 @@ describe('oidc sign-in', () => {
     const page = await h.call('/auth/no-access');
     const html = await page.text();
     expect(html).toContain('This Polaris ID account cannot use PassBook.');
-    expect(html).toContain('href="/login?focus=email"');
+    expect(html).toContain('href="/login?use=email"');
     expect(html).toContain('href="/auth/oidc/start?prompt=login"');
     expect(html).toContain('class="card" data-state="no-access"');
     expect(
@@ -167,6 +187,7 @@ describe('oidc sign-in', () => {
     const first1 = new Map() as Jar;
     await oidcSignIn(h, first1, user);
     const id1 = ((await session(first1)) as { user: { id: string } }).user.id;
+    await grantPlatformAdmin(h.env.DB, id1);
     const jar: Jar = new Map();
     await oidcSignIn(h, jar, {
       ...user,
@@ -643,6 +664,124 @@ describe('oidc sign-in', () => {
         headers: { 'sec-fetch-site': 'cross-site' },
       });
       await expectProblem(res, 403, 'CSRF_ORIGIN');
+    });
+  });
+
+  it('a new account in the admin group is not admin while someone else holds a grant; a granted one is, until revoked', async () => {
+    await endAllAdminGrants();
+    const holder = await makeUser(fixtures(h.env));
+    await grantPlatformAdmin(h.env.DB, holder.id);
+    const user = person(['wallet_admins', 'wallet_users']);
+    const first1 = new Map() as Jar;
+    await oidcSignIn(h, first1, user);
+    const body1 = (await session(first1)) as { user: { id: string }; roles: string[] };
+    expect(body1.roles).toEqual(['user']);
+    await grantPlatformAdmin(h.env.DB, body1.user.id);
+    const granted = new Map() as Jar;
+    await oidcSignIn(h, granted, user);
+    expect(((await session(granted)) as { roles: string[] }).roles).toContain('admin');
+    await revokeGrant(h.env.DB, {
+      userId: body1.user.id,
+      role: 'platform_admin',
+      by: body1.user.id,
+      now: TEST_NOW + 1,
+    });
+    const after = new Map() as Jar;
+    await oidcSignIn(h, after, user);
+    expect(((await session(after)) as { roles: string[] }).roles).toEqual(['user']);
+  });
+
+  describe('bootstrap', () => {
+    const sign = { ipPrefix: null, userAgent: null, bindingHash: 'b'.repeat(64) };
+    const liveAdmins = () =>
+      all<{ user_id: string }>(
+        h.env.DB,
+        "SELECT user_id FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL",
+      );
+    const setPin = (v: string) => {
+      (h.env as unknown as Record<string, string>).OIDC_PLATFORM_ADMIN_SUBJECTS = v;
+    };
+    afterEach(() => setPin(''));
+
+    it('the group alone makes the first admin, with one grant row and an audit entry', async () => {
+      await endAllAdminGrants();
+      setPin('');
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      const who = person(['wallet_admins']);
+      const out = await signInOidc(ctx, { ...who, emailVerified: true }, sign);
+      expect(out.roles).toContain('admin');
+      const held = await liveAdmins();
+      expect(held).toHaveLength(1);
+      const audit = await first<{ detail: string }>(
+        h.env.DB,
+        "SELECT detail FROM audit_log WHERE action = 'idp.platform_admin_grant' AND (actor_id = ? OR target_id = ?)",
+        [held[0]?.user_id ?? '', held[0]?.user_id ?? ''],
+      );
+      expect(audit?.detail).toContain('bootstrap');
+      const again = await signInOidc(ctx, { ...who, emailVerified: true }, sign);
+      expect(again.roles).toContain('admin');
+      expect(await liveAdmins()).toHaveLength(1);
+    });
+
+    it('is not admin when anyone holds a grant', async () => {
+      await endAllAdminGrants();
+      setPin('');
+      const holder = await makeUser(fixtures(h.env));
+      await grantPlatformAdmin(h.env.DB, holder.id);
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      await expect(
+        signInOidc(ctx, { ...person(['wallet_admins']), emailVerified: true }, sign),
+      ).rejects.toMatchObject({ code: 'NO_ACCESS' });
+      expect(await liveAdmins()).toHaveLength(1);
+    });
+
+    it('is not admin when the pin is set and the subject is not on it', async () => {
+      await endAllAdminGrants();
+      setPin('sub-someone-else');
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      await expect(
+        signInOidc(ctx, { ...person(['wallet_admins']), emailVerified: true }, sign),
+      ).rejects.toMatchObject({ code: 'NO_ACCESS' });
+      expect(await liveAdmins()).toEqual([]);
+    });
+
+    it('only a disabled holder does not close the bootstrap', async () => {
+      await endAllAdminGrants();
+      setPin('');
+      const off = await makeUser(fixtures(h.env));
+      await grantPlatformAdmin(h.env.DB, off.id);
+      await run(h.env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [off.id]);
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      const out = await signInOidc(
+        ctx,
+        { ...person(['wallet_admins']), emailVerified: true },
+        sign,
+      );
+      expect(out.roles).toContain('admin');
+    });
+
+    it('of two first-admin inserts on the same state exactly one inserts', async () => {
+      await endAllAdminGrants();
+      const a = await makeUser(fixtures(h.env));
+      const b = await makeUser(fixtures(h.env));
+      const first1 = await insertFirstAdminGrant(h.env.DB, {
+        id: `g-${a.id}`,
+        userId: a.id,
+        now: 1,
+      });
+      const second = await insertFirstAdminGrant(h.env.DB, {
+        id: `g-${b.id}`,
+        userId: b.id,
+        now: 1,
+      });
+      expect([first1, second]).toEqual([true, false]);
+      expect(await liveAdmins()).toEqual([{ user_id: a.id }]);
+      const rows = await all(
+        h.env.DB,
+        "SELECT 1 FROM platform_role_grants WHERE role = 'platform_admin' AND user_id IN (?, ?)",
+        [a.id, b.id],
+      );
+      expect(rows).toHaveLength(1);
     });
   });
 

@@ -1,4 +1,7 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 export type RunKind = 'provision' | 'rotate' | 'revoke';
 export type RunState = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
@@ -7,7 +10,7 @@ export interface RunRow {
   id: string;
   org_id: string | null;
   kind: RunKind;
-  target_type: 'identity' | 'org' | 'wallet_credential';
+  target_type: 'identity' | 'org' | 'wallet_credential' | 'brand';
   target_id: string;
   state: RunState;
   step: string | null;
@@ -20,10 +23,11 @@ export interface RunRow {
   created_at: number;
   updated_at: number;
   finished_at: number | null;
+  brand_id: string | null;
 }
 
 const COLUMNS = `id, org_id, kind, target_type, target_id, state, step, attempt, waiting_for,
-  csr_pubkey_sha256, external_ref, error_code, created_by, created_at, updated_at, finished_at`;
+  csr_pubkey_sha256, external_ref, error_code, created_by, created_at, updated_at, finished_at, brand_id`;
 
 export const OPEN_STATES = "('queued', 'running', 'waiting')";
 
@@ -71,24 +75,29 @@ export interface NewRun {
   /** Default `apple`. */
   provider?: 'apple' | 'google';
   orgId: string | null;
+  /** The brand a provision run is for; null is the organization itself. */
+  brandId?: string | null;
   kind: RunKind;
   targetType: RunRow['target_type'];
   targetId: string;
   createdBy: string | null;
   ref: Record<string, unknown>;
   now: number;
+  /** Audit row committed in the same batch, only when the insert created the run. */
+  audit?: { ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>; entry: AuditEntry };
 }
 
 /** False when an open run for the same target and kind already holds the unique index. */
 export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
-  const { changes } = await run(
+  const insert = stmt(
     db,
     `INSERT OR IGNORE INTO identity_runs
-       (id, org_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?)`,
+       (id, org_id, brand_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?)`,
     [
       r.id,
       r.orgId,
+      r.brandId ?? null,
       r.provider ?? 'apple',
       r.kind,
       r.targetType,
@@ -99,7 +108,21 @@ export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
       r.now,
     ],
   );
-  return changes === 1;
+  const results = await batch(db, [
+    insert,
+    ...(r.audit
+      ? [
+          auditStmtWhere(
+            db,
+            r.audit.ctx,
+            r.audit.entry,
+            'EXISTS (SELECT 1 FROM identity_runs WHERE id = ?)',
+            [r.id],
+          ),
+        ]
+      : []),
+  ]);
+  return (results[0]?.meta.changes ?? 0) === 1;
 }
 
 /** Enters a step. False when the run is no longer open (cancelled or finished elsewhere). */
@@ -113,12 +136,19 @@ export async function enterStep(db: D1Database, id: string, step: string, now: n
   return changes === 1;
 }
 
-export async function parkRun(db: D1Database, id: string, waitingFor: string, now: number) {
+/** With `attempt`, only the holder of that claim may park the run. */
+export async function parkRun(
+  db: D1Database,
+  id: string,
+  waitingFor: string,
+  now: number,
+  attempt?: number,
+) {
   await run(
     db,
     `UPDATE identity_runs SET state = 'waiting', waiting_for = ?, updated_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [waitingFor, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined ? [waitingFor, now, id] : [waitingFor, now, id, attempt],
   );
 }
 
@@ -129,14 +159,17 @@ export async function patchRunRef(
   patch: Record<string, unknown>,
   now: number,
   pubkeySha256?: string,
+  attempt?: number,
 ) {
   await run(
     db,
     `UPDATE identity_runs
      SET external_ref = json_patch(COALESCE(external_ref, '{}'), ?), updated_at = ?,
          csr_pubkey_sha256 = COALESCE(?, csr_pubkey_sha256)
-     WHERE id = ?`,
-    [JSON.stringify(patch), now, pubkeySha256 ?? null, id],
+     WHERE id = ?${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [JSON.stringify(patch), now, pubkeySha256 ?? null, id]
+      : [JSON.stringify(patch), now, pubkeySha256 ?? null, id, attempt],
   );
 }
 
@@ -146,34 +179,50 @@ export async function finishRun(
   state: 'succeeded' | 'failed',
   errorCode: string | null,
   now: number,
+  attempt?: number,
 ) {
   await run(
     db,
     `UPDATE identity_runs SET state = ?, error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [state, errorCode, now, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [state, errorCode, now, now, id]
+      : [state, errorCode, now, now, id, attempt],
   );
 }
 
-/** Which org holds a handle: undefined when free, null for a platform-reserved one. */
+/** Closes a run `failed` and writes `entry` in the same batch, only when this call closed it. */
+export async function failRunAudited(
+  db: D1Database,
+  ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>,
+  id: string,
+  errorCode: string,
+  entry: AuditEntry,
+): Promise<void> {
+  const now = ctx.clock.now();
+  await batch(db, [
+    stmt(
+      db,
+      `UPDATE identity_runs SET state = 'failed', error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
+       WHERE id = ? AND state IN ${OPEN_STATES}`,
+      [errorCode, now, now, id],
+    ),
+    // Immediately follows the UPDATE whose changes() it observes.
+    auditStmtWhere(db, ctx, entry, 'changes() = 1', []),
+  ]);
+}
+
+/** Which (org, brand) holds a handle: undefined when free, `orgId` null for a platform-reserved one. */
 export async function handleOwner(
   db: D1Database,
   handle: string,
-): Promise<{ orgId: string | null } | undefined> {
-  const row = await first<{ org_id: string | null }>(
+): Promise<{ orgId: string | null; brandId: string | null } | undefined> {
+  const row = await first<{ org_id: string | null; brand_id: string | null }>(
     db,
-    'SELECT org_id FROM identity_handles WHERE handle = ?',
+    'SELECT org_id, brand_id FROM identity_handles WHERE handle = ?',
     [handle],
   );
-  return row ? { orgId: row.org_id } : undefined;
-}
-
-export async function reserveHandleRow(db: D1Database, handle: string, orgId: string, now: number) {
-  await run(
-    db,
-    'INSERT OR IGNORE INTO identity_handles (handle, org_id, reserved_at) VALUES (?, ?, ?)',
-    [handle, orgId, now],
-  );
+  return row ? { orgId: row.org_id, brandId: row.brand_id } : undefined;
 }
 
 /** The newest run that worked on this certificate row. */
@@ -217,13 +266,14 @@ export function pageRuns(db: D1Database, q: RunQuery): Promise<RunRow[]> {
   );
 }
 
-/** The state of the newest run per `identity:<id>` and `org:<id>` key, for the targets asked about. */
+/** The state of the newest run per `identity:<id>`, `org:<id>` and `brand:<id>` key, for the targets asked about. */
 export async function latestRunStates(
   db: D1Database,
   identityIds: readonly string[],
   orgIds: readonly string[],
+  brandIds: readonly string[] = [],
 ): Promise<Map<string, RunState>> {
-  const ids = [...new Set([...identityIds, ...orgIds])];
+  const ids = [...new Set([...identityIds, ...orgIds, ...brandIds])];
   const states = new Map<string, RunState>();
   if (ids.length === 0) return states;
   const rows = await all<{ target_type: string; target_id: string; state: RunState }>(

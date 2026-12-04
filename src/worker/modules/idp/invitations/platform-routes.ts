@@ -1,8 +1,9 @@
-import { CursorQuerySchema, IdParamSchema, OkSchema } from '../../../../shared/contracts/common.ts';
+import { IdParamSchema, OkSchema } from '../../../../shared/contracts/common.ts';
 import {
   CreatePlatformInvitationSchema,
   type PlatformInvitationCreated,
   PlatformInvitationCreatedSchema,
+  PlatformInvitationListQuerySchema,
   PlatformInvitationListSchema,
 } from '../../../../shared/contracts/platform-invitations.ts';
 import { platformActorOf } from '../../../platform/actor.ts';
@@ -10,9 +11,9 @@ import { createRouter, register } from '../../../platform/openapi.ts';
 import { serviceContext } from '../../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../../platform/sign-in-guard.ts';
 import { idempotentSecret } from '../../api-keys/idempotent-secret.ts';
+import { listPlatformInvitations } from './platform-list.ts';
 import {
   createPlatformInvitation,
-  listPlatformInvitations,
   resendPlatformInvitation,
   revokePlatformInvitation,
 } from './platform-service.ts';
@@ -42,12 +43,21 @@ register(
   {
     method: 'post',
     path: '/invitations',
-    summary: 'Invite a person to Polaris ID groups',
+    summary: 'Provision a person: Polaris ID access, roles and an organization',
     auth: WRITE,
     body: CreatePlatformInvitationSchema,
     response: PlatformInvitationCreatedSchema,
     status: 201,
-    codes: ['IDP_DRY_RUN', 'IDP_UNAVAILABLE', 'PLATFORM_INVITE_PENDING'],
+    codes: [
+      'IDP_DRY_RUN',
+      'IDP_UNAVAILABLE',
+      'PLATFORM_INVITE_PENDING',
+      'PROVISION_ORG_NOT_FOUND',
+      'PROVISION_ORG_PERSONAL',
+      'PROVISION_SLUG_TAKEN',
+      'PROVISION_RATE',
+      'PROVISION_SEND_FAILED',
+    ],
   },
   (c) => {
     const body = c.req.valid('json');
@@ -73,12 +83,12 @@ register(
     path: '/invitations',
     summary: 'List platform invitations',
     auth: READ,
-    query: CursorQuerySchema,
+    query: PlatformInvitationListQuerySchema,
     response: PlatformInvitationListSchema,
   },
   async (c) => {
     platformActorOf(c);
-    return c.json(await listPlatformInvitations(serviceContext(c)));
+    return c.json(await listPlatformInvitations(serviceContext(c), c.req.valid('query')));
   },
 );
 
@@ -115,7 +125,16 @@ register(
     params: IdParamSchema,
     response: PlatformInvitationCreatedSchema,
     status: 201,
-    codes: ['IDP_DRY_RUN', 'IDP_UNAVAILABLE', 'PLATFORM_INVITE_CONFLICT'],
+    codes: [
+      'IDP_DRY_RUN',
+      'IDP_UNAVAILABLE',
+      'PLATFORM_INVITE_CONFLICT',
+      'PROVISION_ORG_NOT_FOUND',
+      'PROVISION_ORG_PERSONAL',
+      'PROVISION_SLUG_TAKEN',
+      'PROVISION_RATE',
+      'PROVISION_SEND_FAILED',
+    ],
   },
   (c) => {
     const { id } = c.req.valid('param');

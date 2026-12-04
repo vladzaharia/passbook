@@ -33,6 +33,9 @@ import {
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
+import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
+import { PURCHASE_SEEDS } from './example-seeds-purchases.ts';
+import { QUOTE_SEEDS } from './example-seeds-quotes.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
 import { USAGE_SEEDS } from './example-seeds-usage.ts';
 import { WALLET_HEALTH_SEEDS } from './example-seeds-wallet-health.ts';
@@ -195,6 +198,9 @@ export const SEEDS: Record<string, unknown> = {
   ...CATALOG_SEEDS,
   ...SETUP_SEEDS,
   ...USAGE_SEEDS,
+  ...PURCHASE_SEEDS,
+  ...OVERLAY_SEEDS,
+  ...QUOTE_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
@@ -331,6 +337,7 @@ export const SEEDS: Record<string, unknown> = {
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },
+  'scan.postScanStaffBadgePin request': { challenge: uuid('badge-challenge') },
   'webhooks.postWebhookEndpoints request': {
     url: WEBHOOK_ENDPOINT.url,
     description: WEBHOOK_ENDPOINT.description,
@@ -365,6 +372,17 @@ export const SEEDS: Record<string, unknown> = {
     lastUsedAt: null,
     lastIpPrefix: null,
     secret: undefined,
+  },
+  'connections.postConnectionsByIdZapierKey response': {
+    ...API_KEY,
+    name: 'Zapier: Order hooks',
+    scopes: ['zapier:hooks'],
+    createdAt: T.now,
+    lastUsedAt: null,
+    lastIpPrefix: null,
+    expiresAt: null,
+    ipAllow: [],
+    rateTier: 't60',
   },
   'api-keys.getApiKeys response': { items: [API_KEY], nextCursor: null, revokedCount: 1 },
   'api-keys.postApiKeysByIdRotate request': { overlapHours: 24 },
@@ -682,6 +700,12 @@ export const SEEDS: Record<string, unknown> = {
     lastSuccessAt: null,
     runs: [],
   },
+  'connections.getConnectionsByIdOutbound response': {
+    enabled: true,
+    deleteOnVoid: false,
+    pending: 2,
+    dead: 0,
+  },
   'connections.patchConnectionsById request': { intervalSeconds: 1800 },
   'connections.patchConnectionsById response': {
     ...CONNECTION,
@@ -828,6 +852,9 @@ export const SEEDS: Record<string, unknown> = {
   },
   'connectors.getConnectors response': { items: [CSV_CONNECTOR], nextCursor: null },
   'connectors.getConnectorsByType response': CSV_CONNECTOR,
+  'connectors.getConnectorsByTypeObjects response': {
+    items: [{ key: 'records', label: 'Records', required: true, scope: null }],
+  },
   'webhooks.patchWebhookEndpointsById response': {
     ...WEBHOOK_ENDPOINT,
     eventTypes: ['pass.issued', 'pass.scanned', 'pass.voided'],
@@ -1006,6 +1033,31 @@ export const SEEDS: Record<string, unknown> = {
     voidCause: null,
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
+  'scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus response': { screen: 'welcome' },
+  'scan.getScanKioskConfig response': {
+    name: 'Front kiosk',
+    help: { unstaffedText: 'Ask the desk when it is staffed.' },
+  },
+  'scanners.getKioskPresets response': {
+    items: [
+      'gym_front_door',
+      'office_lobby',
+      'event_entry',
+      'museum',
+      'coworking',
+      'clinic',
+      'club',
+      'campus',
+      'box_office',
+    ].map((id) => ({
+      id,
+      label: id.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()),
+      settings: {
+        help: { unstaffedText: 'Ask someone at the desk.' },
+        network: { cidrs: ['203.0.113.0/24'] },
+      },
+    })),
+  },
   // The request's own id is not its requester's device id.
   'scanners.getScanHelpById response': { id: uuid('help-request') },
   'scanners.postScanHelpByIdResolve response': { id: uuid('help-request') },
@@ -1110,6 +1162,11 @@ export const SEEDS: Record<string, unknown> = {
     updatedAt: T.now,
   },
   'scanners.patchScanningSessionsByIdDevicesByDeviceId request': { name: 'Front desk tablet' },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType request': {
+    type: 'operator',
+    revision: T.now,
+  },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },
@@ -1129,6 +1186,24 @@ export const SEEDS: Record<string, unknown> = {
     brand: { accent: '#ffc400', mark: 'full' },
   },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
+  'scan.postScanKioskWalkIn request': {
+    details: {
+      firstName: 'Maya',
+      lastName: 'Okafor',
+      email: 'maya@example.com',
+      phone: '+1 206 555 0142',
+      company: 'Northwind Studio',
+      news: false,
+    },
+    acceptances: [
+      {
+        versionId: uuid('kiosk-walk-in-version'),
+        signerRole: 'self',
+        typedName: 'Maya Okafor',
+      },
+    ],
+    idempotencyKey: IDS.idem,
+  },
   'message-rules.postMessageRulesByIdTest request': { passId: IDS.pass },
   'message-rules.postMessageRulesByIdTest response': {
     ...RULE_RUN,

@@ -23,7 +23,8 @@ export function setupStatusApi(s: Shared): Pick<SetupRpc, 'setupStatus'> {
       );
       const { registry } = await gate.readable();
       return call.ledgered('setup_read', m, async (req): Promise<SetupStatus> => {
-        const { roles } = await planRoles(s, req, registry);
+        // No rename flag: `roles` is what an Apply without it does. The group plan names the renames either way.
+        const { roles, groupPlan } = await planRoles(s, req, registry);
         const status: SetupStatus = {
           client: {
             found: false,
@@ -38,9 +39,10 @@ export function setupStatusApi(s: Shared): Pick<SetupRpc, 'setupStatus'> {
             darkLogo: false,
           },
           roles,
+          groupPlan,
           scim: { exists: false, endpointOk: false, token: null, lastSyncedAt: null },
         };
-        const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID));
+        const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID), undefined, undefined, [404]);
         if (res.status === 404) return status;
         if (!ok(res)) throw failure(res);
         const c = parseClient(res.body);

@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeSession } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { ConnectorError } from '../../connectors/types.ts';
 import { denyAllStores } from '../../platform/auth.ts';
-import { first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { runFeeds } from './feed.ts';
@@ -133,7 +133,7 @@ describe('ops api', () => {
     const { id, passIds } = await outboundConnection(kit);
     await killOp(passIds[0] as string);
     const off = await call('PUT', `/connections/${id}/outbound`, { enabled: false });
-    expect(await off.json()).toEqual({ enabled: false, pending: 0, dead: 1 });
+    expect(await off.json()).toEqual({ enabled: false, deleteOnVoid: true, pending: 0, dead: 1 });
     const row = await first<{ enabled: number }>(
       kit.env.DB,
       'SELECT enabled FROM connection_outbound WHERE connection_id = ?',
@@ -142,5 +142,84 @@ describe('ops api', () => {
     expect(row?.enabled).toBe(0);
     const on = await call('PUT', `/connections/${id}/outbound`, { enabled: true });
     expect(await on.json()).toMatchObject({ enabled: true });
+  });
+
+  it('reads outbound back with the backlog, and 404s across tenants', async () => {
+    const { id, passIds } = await outboundConnection(kit);
+    await killOp(passIds[0] as string);
+    const got = await call('GET', `/connections/${id}/outbound`);
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual({ enabled: true, deleteOnVoid: true, pending: 0, dead: 1 });
+    await call('PUT', `/connections/${id}/outbound`, { enabled: false });
+    expect(await (await call('GET', `/connections/${id}/outbound`)).json()).toMatchObject({
+      enabled: false,
+    });
+    const other = await makeOrg(kit);
+    const foreign = (await createDemo(kit, { orgId: other.id } as never)).id;
+    expect((await call('GET', `/connections/${foreign}/outbound`)).status).toBe(404);
+  });
+});
+
+describe('sync rules over HTTP', () => {
+  const body = (extra: object) => ({
+    orgId: kit.org.id,
+    connectorType: 'demo',
+    name: 'Demo',
+    config: { count: 3 },
+    mode: 'poll',
+    ...extra,
+  });
+
+  it('creates with outbound and delete-on-void and echoes them', async () => {
+    const res = await call('POST', '/connections', body({ outbound: true, deleteOnVoid: true }));
+    expect(res.status).toBe(201);
+    const made = (await res.json()) as { id: string; outbound: unknown };
+    expect(made.outbound).toEqual({ enabled: true, deleteOnVoid: true });
+    const row = await first<{ enabled: number; delete_on_void: number }>(
+      kit.env.DB,
+      'SELECT enabled, delete_on_void FROM connection_outbound WHERE connection_id = ?',
+      [made.id],
+    );
+    expect(row).toEqual({ enabled: 1, delete_on_void: 1 });
+  });
+
+  it('refuses outbound or delete-on-void on a connector that cannot', async () => {
+    vi.restoreAllMocks();
+    for (const extra of [{ outbound: true }, { deleteOnVoid: true }]) {
+      const res = await call('POST', '/connections', body(extra));
+      expect(res.status).toBe(422);
+    }
+    expect(
+      await all(kit.env.DB, 'SELECT id FROM connections WHERE org_id = ?', [kit.org.id]),
+    ).toEqual([]);
+  });
+
+  it('leaves no connection behind when the outbound row cannot be written', async () => {
+    await run(
+      kit.env.DB,
+      "CREATE TRIGGER no_outbound BEFORE INSERT ON connection_outbound BEGIN SELECT RAISE(ABORT, 'outbound refused'); END",
+    );
+    const res = await call('POST', '/connections', body({ outbound: true }));
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(
+      await all(kit.env.DB, 'SELECT id FROM connections WHERE org_id = ?', [kit.org.id]),
+    ).toEqual([]);
+    await run(kit.env.DB, 'DROP TRIGGER no_outbound');
+  });
+
+  it('sets delete-on-void with PUT /outbound and keeps it when left out', async () => {
+    const { id } = await outboundConnection(kit);
+    const on = await call('PUT', `/connections/${id}/outbound`, {
+      enabled: true,
+      deleteOnVoid: false,
+    });
+    expect(await on.json()).toMatchObject({ enabled: true, deleteOnVoid: false });
+    const kept = await call('PUT', `/connections/${id}/outbound`, { enabled: true });
+    expect(await kept.json()).toMatchObject({ deleteOnVoid: false });
+    const set = await call('PUT', `/connections/${id}/outbound`, {
+      enabled: true,
+      deleteOnVoid: true,
+    });
+    expect(await set.json()).toMatchObject({ deleteOnVoid: true });
   });
 });

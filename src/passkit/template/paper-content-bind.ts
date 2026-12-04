@@ -7,10 +7,14 @@
  */
 
 import { hasCapability } from '../../shared/capability-patterns.ts';
+import { CODE_FIELD_LINKS, linkField, resolveCodeLink } from '../print/blocks/code-link.ts';
+import type { Block } from '../print/blocks/schema.ts';
+import { textRolesIn } from '../print/blocks/scope-roles.ts';
 import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { ExprError } from './expr.ts';
+import { blockListsOf, fieldKeysIn, rolesIn } from './paper-blocks.ts';
 import { arrayRoles, type PaperArrays, type PaperDay } from './paper-content-arrays.ts';
 import type { PaperExtras, SlotEdit } from './paper-extras.ts';
 
@@ -236,9 +240,11 @@ export function withBindings<T extends RoleSource>(
     credentials: ReadonlySet<string>;
     /** The org's time zone: a `Z` instant reads in it. */
     orgZone?: string | null | undefined;
+    /** The org's public site origin: the only host a field link may resolve to. */
+    orgSite?: string | undefined;
     /** The resolved design's slots; the org's edits apply to these and to no other id. */
-    slots?: Iterable<{ id: string; bind?: Binding }>;
-    design: Pick<PaperExtras, 'custom' | 'back'>;
+    slots?: Iterable<{ id: string; bind?: Binding; baseline?: readonly Block[] }>;
+    design: Pick<PaperExtras, 'custom' | 'back' | 'blocks'>;
   },
 ): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
   const isCredential = credentialGuard(o.credentials);
@@ -262,11 +268,40 @@ export function withBindings<T extends RoleSource>(
     },
     isCredential,
   };
+  const slots = [...(o.slots ?? [])];
   const bound = bindValues(
-    effectiveBindings(o.slots ?? [], o.design.custom?.slots ?? new Map()).values(),
+    effectiveBindings(slots, o.design.custom?.slots ?? new Map()).values(),
     cx,
   );
   const back = resolveBack(o.design.back ?? [], cx);
+  // Block text reads template fields by key; bind the ones no slot already did.
+  const lists: (readonly Block[] | undefined)[] = Object.values(blockListsOf(o.design));
+  for (const s of slots) if (s.baseline) lists.push(s.baseline);
+  for (const key of fieldKeysIn(lists)) {
+    const value = o.field(key);
+    if (value !== undefined && !(`field:${key}` in bound) && !isCredential(value))
+      bound[`field:${key}`] = value;
+  }
+  // Roles the lists read (a `list`'s role, `terms`) are bound too, as a slot binding would.
+  // So are the roles a text reads (`{{holder.name}}`, `{{event.start}}`), with the guard a slot's role gets.
+  for (const role of [...rolesIn(lists), ...textRolesIn(lists)]) {
+    const v = roleValue(role, cx.source);
+    const items = typeof v === 'string' ? [v] : Array.isArray(v) ? v : undefined;
+    const kept = items?.filter((x): x is string => typeof x === 'string' && !isCredential(x));
+    if (kept?.length && !(`role:${role}` in bound))
+      bound[`role:${role}`] = typeof v === 'string' ? (kept[0] as string) : kept;
+  }
+  // Dark until 6S: a code's field link binds as a resolved https URL, never the raw field value.
+  if (CODE_FIELD_LINKS)
+    for (const list of lists)
+      for (const b of list ?? []) {
+        const key = linkField(b);
+        const url =
+          key === undefined
+            ? undefined
+            : resolveCodeLink(o.field(key), { orgSite: o.orgSite, isCredential });
+        if (key !== undefined && url) bound[`link:${key}`] = url;
+      }
   return {
     ...content,
     ...arrays,

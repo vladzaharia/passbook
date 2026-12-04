@@ -5,6 +5,7 @@ import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr
 import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -21,6 +22,8 @@ export interface ScanStaffRow {
   updatedAt: number;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
   authEpoch?: number;
+  /** Trigger input: a badge unlink or forced sign-out moves it (non-enumerable). */
+  authBump?: number;
 }
 
 export interface StaffRaw {
@@ -34,10 +37,11 @@ export interface StaffRaw {
   disabled_at: number | null;
   updated_at: number;
   auth_epoch: number;
+  auth_bump?: number;
 }
 
 export const toStaff = (r: StaffRaw): ScanStaffRow =>
-  Object.defineProperty(
+  Object.defineProperties(
     {
       id: r.id,
       orgId: r.org_id,
@@ -49,12 +53,14 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
     } satisfies ScanStaffRow,
-    'authEpoch',
-    { value: r.auth_epoch, enumerable: false },
+    {
+      authEpoch: { value: r.auth_epoch, enumerable: false },
+      authBump: { value: r.auth_bump ?? 0, enumerable: false },
+    },
   ) as ScanStaffRow;
 
-const COLUMNS =
-  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch';
+export const COLUMNS =
+  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
   stmt(db, `${tag}SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ?`, [id, orgId]);
@@ -141,7 +147,9 @@ export interface NewStaff {
 export const staffSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.staff',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id comes from the grant row. */
@@ -214,7 +222,10 @@ export const addStaffPinRotate = (
 /** A staff account spans modes, so disabling or rotating ends every same-org binding in the batch. */
 export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): GrantedStatement =>
   g.update('scanners', {
-    set: { staff_id: null, staff_since: null, staff_seen_at: null, updated_at: maxNow(now) },
+    set: {
+      ...CLEAR_STAFF_BINDING,
+      updated_at: maxNow(now),
+    },
     where: { staff_id: id },
   });
 

@@ -1,26 +1,40 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
+import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
+import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
+import { overageTick } from '../modules/billing/overage.ts';
+import { projectDueOrgs } from '../modules/billing/projection.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
 import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.ts';
+import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
+import { sweepErasures } from '../modules/data-requests/jobs.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
 import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
 import { dailyEvents } from '../modules/events/jobs.ts';
 import { resumeVerifiedHolderAttachments } from '../modules/holders/transfer-jobs.ts';
-import { dailyApnsProbe, dailyIdentities } from '../modules/identities/jobs.ts';
+import {
+  dailyApnsProbe,
+  dailyIdentities,
+  dailyProvisionerBeat,
+} from '../modules/identities/jobs.ts';
 import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
 import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
+import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
+import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
+import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -37,6 +51,7 @@ import { dailyImports } from '../modules/passes/import-retention.ts';
 import { sweepStuckImports } from '../modules/passes/import-sweep.ts';
 import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
+import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
@@ -50,6 +65,7 @@ import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
+import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
 import {
   failureCode,
@@ -64,6 +80,7 @@ import { usagePeriods } from '../modules/usage/jobs-periods.ts';
 import { dailyCloseSpans } from '../modules/usage/jobs-spans.ts';
 import { usageTick } from '../modules/usage/jobs-tick.ts';
 import { enqueueCredentialChecks } from '../modules/wallet-providers/account-check.ts';
+import { sweepDefaultEnrolments } from '../modules/wallet-providers/enrolment-default.ts';
 import { syncGoogleClassReviews } from '../modules/wallet-providers/google-review-sync.ts';
 import { sweepStrandedRevokes } from '../modules/wallet-providers/revoke-retry.ts';
 import { dailyGoogleKeys } from '../modules/wallet-providers/sa-key-inventory.ts';
@@ -92,6 +109,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'device_passes.sweep', run: cronDevicePasses },
     { name: 'connections.schedule', run: reconcileConnections },
     { name: 'connections.oauth_refresh', run: refreshOAuthTokens },
+    { name: 'connections.hooks_renew', run: renewDueHooks },
     { name: 'templates.sync', run: syncBakedOnDeploy },
     { name: 'templates.fork_updates', run: (ctx) => planForkUpdates(ctx) },
     { name: 'passes.stale_reissue', run: reissueStalePasses },
@@ -101,18 +119,26 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'channels.apply_sweep', run: sweepChannelApply },
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
+    { name: 'billing.project_due', run: projectDueOrgs },
+    { name: 'billing.overage', run: overageTick },
+    { name: 'billing.outbox_sweep', run: sweepOutbox },
+    { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
+    { name: 'kiosk.offline', run: sweepKioskOffline },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
+    { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
+    { name: 'passes.rolling_reseed', run: startRollingReseed },
     { name: 'wallet.sync', run: drainWalletProviderSync },
+    { name: 'wallet.enrolment_default', run: sweepDefaultEnrolments },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
     { name: 'wallet.revoke_retry', run: sweepStrandedRevokes },
     {
@@ -133,9 +159,16 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
+    { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
+    { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
+    {
+      name: 'billing.linkage',
+      run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
+    },
+    { name: 'billing.inbound_retention', run: inboundRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
@@ -154,6 +187,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },
     { name: 'identities.expiry', run: dailyIdentities },
+    { name: 'identities.provisioner_beat', run: dailyProvisionerBeat },
     { name: 'identities.apns_probe', run: dailyApnsProbe },
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },
@@ -174,6 +208,8 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.close_spans', run: dailyCloseSpans },
     // Near the end: it spends what the other daily hooks left of the query budget.
     { name: 'retention.guest_passes', run: dailyGuestPasses },
+    { name: 'kiosk.guest_codes', run: sweepGuestCodes },
+    { name: 'kiosk.signature_retention', run: sweepSignatures },
     // Last: a backlog of test data must never starve the checks above.
     { name: 'sandbox.purge', run: dailySandbox },
   ],

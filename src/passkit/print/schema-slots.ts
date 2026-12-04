@@ -1,5 +1,7 @@
 /** Slot primitives (01 2.6): the base set, the new types and their extensions. */
 import { z } from 'zod';
+import { MAX_REGION_GAP_MM, MIN_REGION_GAP_MM } from './blocks/regions.ts';
+import { BlockKindName, BlockRegionName } from './blocks/schema.ts';
 import {
   Binding,
   Box,
@@ -7,48 +9,31 @@ import {
   CopyKey,
   Font,
   Id,
+  Ink,
   Len,
   RoleName,
   Size,
   Step,
   When,
 } from './schema-base.ts';
+import { FactsRuleFields } from './schema-facts-rules.ts';
+import { State } from './schema-state.ts';
 
-const base = {
+const head = {
   id: Id,
   /** Earlier ids of a renamed slot (`check-print-ids.ts`). */
   aliases: z.array(Id).optional(),
-  box: Box,
   /** Draw order: higher draws later; ties keep list order. */
   z: z.number().int().min(-10).max(10).optional(),
   when: When.optional(),
+  /** Drawn only in this ink (decor: fill, art, motif, rule); absent draws in both. */
+  ink: Ink.optional(),
 };
-
+const base = { ...head, box: Box };
 const Mm = z.number().positive().max(300);
 const Unit = z.number().min(0).max(1);
-
 /** `stroke` extension on `fill`; the mono outline uses the same path (01 2.8). */
 const Stroke = z.strictObject({ width: Mm.max(3), role: Colour });
-
-const StateStyle = z.strictObject({
-  fill: Colour.optional(),
-  stroke: Colour.optional(),
-  mark: Colour.optional(),
-});
-/** `state` extension on `grid` and `chips`: each cell or chip takes a state from the role. */
-export const State = z.strictObject({
-  from: RoleName,
-  styles: z
-    .strictObject({
-      off: StateStyle,
-      on: StateStyle,
-      filled: StateStyle,
-      slashed: StateStyle,
-      struck: StateStyle,
-    })
-    .partial()
-    .refine((s) => Object.keys(s).length > 0, 'no styles'),
-});
 
 const Fill = z.strictObject({
   ...base,
@@ -122,6 +107,7 @@ const Facts = z.strictObject({
   max: z.number().int().min(1).max(8).optional(),
   columns: z.number().int().min(1).max(6).optional(),
   size: Step.optional(),
+  ...FactsRuleFields,
 });
 
 const Seat = z.strictObject({
@@ -172,13 +158,15 @@ const Chips = z.strictObject({
   label: CopyKey.optional(),
 });
 
-const Code = z.strictObject({
-  ...base,
-  type: z.literal('code'),
-  symbology: z.enum(['qr', 'code128']),
-  /** Dots per module at 300 dpi; absent takes the stock's floor (02 1.4). */
-  dots: z.number().int().min(3).max(40).optional(),
-});
+const Code = z
+  .strictObject({
+    ...base,
+    type: z.literal('code'),
+    symbology: z.enum(['qr', 'code128']),
+    dots: z.number().int().min(3).max(40).optional(),
+    ground: z.enum(['plate', 'well', 'none']).optional(), // under the light modules (02 1.4)
+  })
+  .refine((c) => c.symbology === 'qr' || !c.ground || c.ground === 'plate', 'QR only ground');
 
 const Typed = z.strictObject({
   ...base,
@@ -202,6 +190,40 @@ const Back = z.strictObject({
   max: z.number().int().min(1).max(6).optional(),
   size: Step.optional(),
 });
+
+const unique = (a: readonly unknown[] | undefined) => !a || new Set(a).size === a.length;
+const Align = z.enum(['left', 'center', 'right']);
+
+/**
+ * The areas the org's blocks flow into (03 3.5): one or more boxes, filled in order. Sizes are scale
+ * steps; the block list of the design lives in the frame's `baseline`. No `box`: `boxes` replace it.
+ * No `when`: whether a region exists never depends on data. `align` and `columns` are per box.
+ */
+const Region = z
+  .strictObject({
+    ...head,
+    type: z.literal('region'),
+    region: BlockRegionName,
+    boxes: z.array(Box).min(1).max(8),
+    /** Body size in pt (a scale step); blocks step up to `max`, down to the stock floor. */
+    base: Step,
+    max: Step,
+    align: z.array(Align).min(1).max(3).default(['left']),
+    columns: z.number().int().min(1).max(2).optional(),
+    /** Kinds this region takes; absent means every kind the stock permits (`allowedKinds`). */
+    allow: z.array(BlockKindName).min(1).optional(),
+    /** Capacity; absent means the cap (`blockCap`). */
+    blocks: z.number().int().min(1).max(8).optional(),
+    /** Space between blocks, mm (1.5 to 12). */
+    gap: z.number().min(MIN_REGION_GAP_MM).max(MAX_REGION_GAP_MM).optional(),
+    /** Where blocks that do not fit go; absent means the next step of the chain. */
+    overflow: z.union([BlockRegionName, z.literal('drop')]).optional(),
+    minW: z.number().positive().max(300).optional(),
+    minH: z.number().positive().max(300).optional(),
+  })
+  .refine((r) => r.max >= r.base, 'max below base')
+  .refine((r) => r.when === undefined, 'PRINT_REGION_WHEN: a region slot cannot have `when`')
+  .refine((r) => unique(r.align) && unique(r.allow), 'duplicate align or allow');
 
 const Dir = z.enum(['h', 'v']);
 const Rule = z.strictObject({
@@ -232,6 +254,8 @@ const Motif = z.strictObject({
   mono: z.enum(['omit', 'stroke']).optional(),
   bleed: z.boolean().optional(),
   opacity: Unit.optional(),
+  /** A repeated line pattern is cut out around every drawn text item on the face; absent leaves it whole. */
+  clear: z.literal('text').optional(),
 });
 
 const Gauge = z.strictObject({
@@ -277,6 +301,7 @@ export const Slot = z.discriminatedUnion('type', [
   Typed,
   Lines,
   Back,
+  Region,
   Rule,
   Perf,
   FoldMark,

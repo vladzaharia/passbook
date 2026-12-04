@@ -10,6 +10,7 @@ import {
   StaleScanAuthority,
 } from './act-override.ts';
 import { replayOutcome } from './act-replay.ts';
+import type { SpecReads } from './act-spec-reads.ts';
 import { type CredentialTombstoneSnapshot, credentialInputValid } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { unknownOutcome } from './outcome.ts';
@@ -35,6 +36,36 @@ export const SCAN_IN_PROGRESS_MS = 15_000;
 
 export const staleScanAuthority = () => new StaleScanAuthority();
 
+/** Give a claim back unused: quarantine its gate and release the key. */
+async function releaseStaleClaim(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+  scanId: string,
+  claimAt: number,
+  requestHash: string,
+): Promise<void> {
+  const original = pristineClaimFence(claimOf(ctx, actor, req, scanId, requestHash));
+  await ctx.env.DB.batch([
+    quarantineGateClaimStmt(ctx.env.DB, scanId, claimAt, original),
+    releaseClaimStmt(ctx.env.DB, scanId, claimAt, original),
+  ]);
+}
+
+/** The org's settings row is gone on the fast path: a fault. Free the claim just made, then refuse. */
+export async function settingsMissing(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+  requestHash: string,
+  acquired: { id?: unknown; at?: unknown } | undefined,
+): Promise<never> {
+  ctx.log.error('scan.settings_missing', { orgId: actor.orgId, code: 'SCAN_SETTINGS_MISSING' });
+  if (typeof acquired?.id === 'string' && typeof acquired.at === 'number')
+    await releaseStaleClaim(ctx, actor, req, acquired.id, acquired.at, requestHash);
+  throw staleScanAuthority();
+}
+
 export async function executeClaimedAction(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -47,6 +78,8 @@ export async function executeClaimedAction(
   undoWindow: number,
   overrideResult: D1Result | undefined,
   approverResult: D1Result | undefined,
+  /** The preflight the claim batch read speculatively; null on a reopen. */
+  spec: SpecReads | null = null,
 ): Promise<ScanEvaluation> {
   let failureCommitted = false;
   try {
@@ -66,6 +99,7 @@ export async function executeClaimedAction(
       () => {
         failureCommitted = true;
       },
+      spec,
     );
   } catch (cause) {
     const error = cause;
@@ -74,11 +108,7 @@ export async function executeClaimedAction(
       throw error;
     }
     if (error instanceof StaleScanAuthority) {
-      const original = pristineClaimFence(claimOf(ctx, actor, req, scanId, requestHash));
-      await ctx.env.DB.batch([
-        quarantineGateClaimStmt(ctx.env.DB, scanId, claimAt, original),
-        releaseClaimStmt(ctx.env.DB, scanId, claimAt, original),
-      ]);
+      await releaseStaleClaim(ctx, actor, req, scanId, claimAt, requestHash);
     } else if (!(error instanceof CommittedScanUnconfirmed)) {
       const observedAmbiguous = error instanceof ObservedScanAmbiguity;
       await failScanStmt(ctx.env.DB, scanId, { at: claimAt, observedAmbiguous }).run();

@@ -10,7 +10,7 @@ describe('addDeviceBody', () => {
     expect(addDeviceBody(emptyAddDraft('Desk'), 'Desk')).toEqual({
       name: 'Desk',
       deviceRole: 'scan',
-      surface: 'auto',
+      surface: 'phone',
     });
   });
   it('carries owner, ceiling, alerts and coverage', () => {

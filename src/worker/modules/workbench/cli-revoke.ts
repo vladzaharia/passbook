@@ -2,7 +2,10 @@ import type { ApiKeyAuth, SessionAuth } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { endCliToken } from '../api-keys/repo-cli.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
+import type { AuditEntry } from '../audit/types.ts';
+import type { CliEndAudit, EndedCliToken } from './repo-cli.ts';
 import * as repo from './repo-cli.ts';
 
 /**
@@ -33,7 +36,32 @@ export async function logoutCliToken(
     });
 }
 
-/** The kill switch (`POST /platform/cli-tokens/revoke`): every CLI token, or those of one org or person. */
+/** The audit statement of one token end; it is batched with the end itself. */
+const endAudit =
+  (
+    ctx: ServiceContext,
+    entry: (row: EndedCliToken) => Pick<AuditEntry, 'actorType' | 'actorId' | 'detail'>,
+  ): CliEndAudit =>
+  (row, condition, params) =>
+    auditStmtWhere(
+      ctx.env.DB,
+      ctx,
+      {
+        orgId: row.org_id,
+        action: 'cli_token.revoked',
+        targetType: 'api_key',
+        targetId: row.token_id,
+        ...entry(row),
+      },
+      condition,
+      params,
+    );
+
+/**
+ * The kill switch (`POST /platform/cli-tokens/revoke`): every CLI token, or those of one org or person.
+ * Each token's end and audit row commit together, 40 tokens a batch; a very large sweep that fails partway
+ * has audited what it ended, and a retry continues until it returns 0.
+ */
 export async function revokeCliTokens(
   ctx: ServiceContext,
   admin: { userId: string },
@@ -47,36 +75,33 @@ export async function revokeCliTokens(
     },
     'kill_switch',
     ctx.clock.now(),
+    endAudit(ctx, () => ({
+      actorType: 'user',
+      actorId: admin.userId,
+      detail: { reason: 'kill_switch', by: 'platform' },
+    })),
   );
-  const revoked = ended.length;
-  await recordAudit(ctx, {
-    orgId: where.orgId ?? null,
-    actorType: 'user',
-    actorId: admin.userId,
-    action: 'cli_token.revoked',
-    targetType: 'cli_token',
-    targetId: where.userId ?? where.orgId ?? 'all',
-    detail: { reason: 'kill_switch', by: 'platform', count: revoked },
-  });
-  return revoked;
+  if (ended.length === 0)
+    await recordAudit(ctx, {
+      orgId: where.orgId ?? null,
+      actorType: 'user',
+      actorId: admin.userId,
+      action: 'cli_token.revoked',
+      targetType: 'cli_token',
+      detail: {
+        reason: 'kill_switch',
+        by: 'platform',
+        count: 0,
+        ...(where.userId !== undefined ? { userId: where.userId } : {}),
+      },
+    });
+  return ended.length;
 }
 
-/** A token ended by the system: one `cli_token.revoked` row each, `by: 'system'`. */
-export async function auditSystemEnds(
-  ctx: ServiceContext,
-  ended: { token_id: string; org_id: string | null }[],
-  reason: string,
-): Promise<void> {
-  for (const e of ended)
-    await recordAudit(ctx, {
-      orgId: e.org_id,
-      actorType: 'system',
-      action: 'cli_token.revoked',
-      targetType: 'api_key',
-      targetId: e.token_id,
-      detail: { reason, by: 'system' },
-    });
-}
+const systemEnd = (reason: string) => ({
+  actorType: 'system' as const,
+  detail: { reason, by: 'system' },
+});
 
 /** A person signed out everywhere, or their sandbox was reset: their CLI tokens end with it. */
 export async function endCliTokensOf(
@@ -84,14 +109,22 @@ export async function endCliTokensOf(
   where: { userId: string } | { orgId: string },
   reason: 'sign_out_everywhere' | 'sandbox_reset',
 ) {
-  const ended = await repo.endCliTokensWhere(ctx.env.DB, where, reason, ctx.clock.now());
-  await auditSystemEnds(ctx, ended, reason);
+  const ended = await repo.endCliTokensWhere(
+    ctx.env.DB,
+    where,
+    reason,
+    ctx.clock.now(),
+    endAudit(ctx, () => systemEnd(reason)),
+  );
   return ended.length;
 }
 
 /** Ends approved keys nobody collected (cron). */
 export async function endUnclaimedCliTokens(ctx: ServiceContext): Promise<number> {
-  const ended = await repo.endUnclaimedCliTokens(ctx.env.DB, ctx.clock.now());
-  await auditSystemEnds(ctx, ended, 'unclaimed');
+  const ended = await repo.endUnclaimedCliTokens(
+    ctx.env.DB,
+    ctx.clock.now(),
+    endAudit(ctx, () => systemEnd('unclaimed')),
+  );
   return ended.length;
 }

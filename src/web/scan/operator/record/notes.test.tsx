@@ -36,6 +36,20 @@ describe('staff notes on the record', () => {
     expect(screen.getByText('Jonas W. · Nov 17')).toBeTruthy();
   });
 
+  it('shows the first three notes, then the rest on Show n more', async () => {
+    const api = apiOf({
+      notes: vi.fn(async () => ({
+        items: ['a', 'b', 'c', 'd', 'e'].map((id) => note(id, `Note ${id}`)),
+      })),
+    });
+    render(view(api));
+    await screen.findByText('Note a');
+    expect(screen.queryByText('Note d')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));
+    expect(screen.getByText('Note e')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Show/ })).toBeNull();
+  });
+
   it('opens on the signal, saves one line and shows it first', async () => {
     const api = apiOf();
     const onAdded = vi.fn();
@@ -275,7 +289,8 @@ describe('the note form on a touch screen', () => {
     fireEvent.click(await screen.findByTestId('op-note-add'));
     type('Ask Maya');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Ask Maya'));
-    expect(document.activeElement).toHaveClass('op-staff-note');
+    // Not toHaveTextContent alone: <body> holds the new note's text too before focus moves.
+    await waitFor(() => expect(document.activeElement).toHaveClass('op-staff-note'));
+    expect(document.activeElement).toHaveTextContent('Ask Maya');
   });
 });

@@ -1811,7 +1811,15 @@
           "size": "cr80",
           "face": "front",
           "count": 12,
-          "pages": 16
+          "pages": 16,
+          "fit": {
+            "dropped": 18,
+            "ellipsized": 24576,
+            "overflow": 8,
+            "moved": 37,
+            "omitted": 3,
+            "passes": ["passe"]
+          }
         }
       ]
     }
@@ -1963,6 +1971,37 @@
       "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
       "requestId": "0193a1b2-7c00-7000-8000-d0545441efe1",
       "deviceId": "0193a1b2-7c00-7000-8000-000000000012"
+    }
+  },
+  "passes.postPassesByIdGuestCode": {
+    "description": "Replaces the pass's guest code. The new code is shown once; the old one stops working.",
+    "response": {
+      "code": "NW7K2Q",
+      "expiresAt": 1798790399999
+    }
+  },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "description": "The signature of one accepted agreement as a PNG, never cached. Needs `scanning:admin`. The read is audited. 404 once retention deleted it."
+  },
+  "passes.getPassesByIdAgreements": {
+    "description": "The agreements the pass has accepted, newest first, at most 100. `current` is false once a later published version requires re-acceptance. Needs `scans:read`; `passes:read` is not required.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-b528d3211bad",
+          "agreementId": "0193a1b2-7c00-7000-8000-96de6adb966f",
+          "versionId": "0193a1b2-7c00-7000-8000-db0da45f3a42",
+          "version": 3,
+          "kind": "waiver",
+          "title": "Liability waiver",
+          "acceptedAt": 1795570500000,
+          "signerRole": "guardian",
+          "typedName": "Maya Okafor",
+          "minorName": "Noa Okafor",
+          "hasSignature": true,
+          "current": false
+        }
+      ]
     }
   }
 }

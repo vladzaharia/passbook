@@ -1,15 +1,30 @@
 import { Info } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { DisplayPanels } from '../../display/display-panels.tsx';
 import type { Draft, ScanOutcome } from '../../machine/types.ts';
 import { ValuePicker } from '../../result/value-picker.tsx';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { FamilyBlock } from './family-block.tsx';
 import { History } from './history.tsx';
 import { Notes } from './notes.tsx';
 import { type Fact, factsOf } from './record-facts.ts';
 import { displayOf } from './record-model.ts';
+
+/** The record's own width at which a keys console lays the body out in three columns. */
+const THREE_COLS = 1000;
+
+function useBodyWidth(el: HTMLElement | null): number {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [el]);
+  return width;
+}
 
 const PassPreview = lazy(() =>
   import('../../result/pass-preview.tsx').then((m) => ({ default: m.PassPreview })),
@@ -91,6 +106,7 @@ export function RecordBody({
   const notes = notesOf(o, eventNote);
   // Phone width folds Notes and History into two tabs; wider, both show and the tabs are hidden.
   const [tab, setTab] = useState<'notes' | 'history'>('notes');
+  const [bodyEl, setBodyEl] = useState<HTMLDivElement | null>(null);
   const noteSignal = person?.noteSignal;
   useEffect(() => {
     if (noteSignal) setTab('notes');
@@ -105,93 +121,106 @@ export function RecordBody({
     Boolean(person?.desk);
   const right =
     Boolean(o.bundle ?? o.card?.bundle ?? o.group) || Boolean(o.card?.passView) || Boolean(person);
+  const keys = useCurrentInputMode() === 'keys';
+  const wide = useBodyWidth(bodyEl) >= THREE_COLS && keys;
   if (!left && !right) return null;
+  const top =
+    picker && o.card && desk ? (
+      <ValuePicker
+        card={o.card}
+        draft={picker}
+        onAmount={desk.onAmount}
+        onValue={desk.onValue}
+        onConfirm={desk.onConfirm}
+        onCancel={desk.onCancel}
+      />
+    ) : d && !denied && !o.group ? (
+      <DisplayPanels display={d} />
+    ) : facts.length ? (
+      <Facts facts={facts} />
+    ) : null;
+  const banner = notes.length ? (
+    <div className="op-note">
+      <Info aria-hidden />
+      <div>
+        {notes.map((note) => (
+          <p key={note}>{note}</p>
+        ))}
+      </div>
+    </div>
+  ) : null;
+  const tabs = person?.desk ? (
+    <div role="tablist" className="op-rec-tabs" aria-label={OPERATOR_COPY.record.tabs}>
+      {(['notes', 'history'] as const).map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={tab === id}
+          className="op-rec-tab"
+          onClick={() => setTab(id)}
+        >
+          {OPERATOR_COPY[id].heading}
+        </button>
+      ))}
+    </div>
+  ) : null;
+  const notesPane = person?.desk ? (
+    <div data-pane="notes">
+      <Notes
+        api={person.api}
+        passId={person.passId}
+        openSignal={person.noteSignal}
+        manager={person.manager}
+        onAdded={person.onNoteAdded}
+      />
+    </div>
+  ) : null;
+  const family = right ? <FamilyBlock outcome={o} /> : null;
+  const historyPane = person ? (
+    <div data-pane="history">
+      <History
+        api={person.api}
+        passId={person.passId}
+        zone={person.zone}
+        now={person.now}
+        refresh={person.refresh}
+        changes={person.desk}
+      />
+    </div>
+  ) : null;
+  const passPane = o.card ? (
+    <div className="op-rec-pass">
+      <Suspense fallback={<div className="scan-pass-preview" aria-hidden />}>
+        <PassPreview
+          card={o.card}
+          {...(orgId ? { orgId } : {})}
+          {...(timeZone ? { timeZone } : {})}
+          still
+        />
+      </Suspense>
+    </div>
+  ) : null;
+  // A wide keys console reads in three columns: the pass facts and card, the notes, the history.
+  const columns = wide
+    ? [[top, family, passPane], [banner, notesPane], [historyPane]].filter((col) =>
+        col.some(Boolean),
+      )
+    : [
+        left ? [top, banner, tabs, notesPane] : null,
+        right ? [family, historyPane, passPane] : null,
+      ].filter((col) => col !== null);
   return (
-    <div className="op-rec-body" data-cols={left && right ? 2 : 1} data-tab={tab}>
-      {left ? (
-        <div className="op-col">
-          {picker && o.card && desk ? (
-            <ValuePicker
-              card={o.card}
-              draft={picker}
-              onAmount={desk.onAmount}
-              onValue={desk.onValue}
-              onConfirm={desk.onConfirm}
-              onCancel={desk.onCancel}
-            />
-          ) : d && !denied && !o.group ? (
-            <DisplayPanels display={d} />
-          ) : facts.length ? (
-            <Facts facts={facts} />
-          ) : null}
-          {notes.length ? (
-            <div className="op-note">
-              <Info aria-hidden />
-              <div>
-                {notes.map((note) => (
-                  <p key={note}>{note}</p>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {person?.desk ? (
-            <div role="tablist" className="op-rec-tabs" aria-label={OPERATOR_COPY.record.tabs}>
-              {(['notes', 'history'] as const).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === id}
-                  className="op-rec-tab"
-                  onClick={() => setTab(id)}
-                >
-                  {OPERATOR_COPY[id].heading}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {person?.desk ? (
-            <div data-pane="notes">
-              <Notes
-                api={person.api}
-                passId={person.passId}
-                openSignal={person.noteSignal}
-                manager={person.manager}
-                onAdded={person.onNoteAdded}
-              />
-            </div>
-          ) : null}
+    <div ref={setBodyEl} className="op-rec-body" data-cols={columns.length} data-tab={tab}>
+      {columns.map((col, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the columns are fixed positions
+        <div key={i} className="op-col">
+          {col.filter(Boolean).map((c, j) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the blocks are fixed positions
+            <Fragment key={j}>{c}</Fragment>
+          ))}
         </div>
-      ) : null}
-      {right ? (
-        <div className="op-col">
-          <FamilyBlock outcome={o} />
-          {person ? (
-            <div data-pane="history">
-              <History
-                api={person.api}
-                passId={person.passId}
-                zone={person.zone}
-                now={person.now}
-                refresh={person.refresh}
-                changes={person.desk}
-              />
-            </div>
-          ) : null}
-          {o.card ? (
-            <div className="op-rec-pass">
-              <Suspense fallback={<div className="scan-pass-preview" aria-hidden />}>
-                <PassPreview
-                  card={o.card}
-                  {...(orgId ? { orgId } : {})}
-                  {...(timeZone ? { timeZone } : {})}
-                  still
-                />
-              </Suspense>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      ))}
     </div>
   );
 }

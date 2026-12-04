@@ -13,6 +13,7 @@ describe('ascClient', () => {
   it.each([
     ['ASC_REFUSED: Reserved handle.', 'ASC_REFUSED', 403],
     ['ASC_BUDGET: Call budget reached.', 'RATE_LIMITED', 429],
+    ['ASC_FROZEN: Revoking is frozen; the owner must clear it.', 'ASC_FROZEN', 409],
     ['ASC_NOT_FOUND: Apple answered 404.', 'ASC_NOT_FOUND', 404],
     ['ASC_CONFLICT: Apple answered 409.', 'ASC_CONFLICT', 409],
     ['ASC_AUTH: Apple answered 401.', 'ASC_AUTH', 503],

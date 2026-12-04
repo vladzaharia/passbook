@@ -28,7 +28,9 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
+import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
+import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -55,6 +57,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   showPhoto: true,
   monitorAudience: true,
   appearance: true,
+  display: true,
 })
   .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
   .partial()
@@ -69,7 +72,8 @@ export const SessionCustomerSettingsSchema = z.strictObject({
   showDraft: z.boolean().optional(),
 });
 export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
-export const ScanningSessionSettingsSchema = ScannerSettingsSchema.extend({
+/** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
+export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
@@ -210,13 +214,17 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
-  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
+  ...DeviceTypeFieldsSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
-  settings: ScannerSettingsSchema,
+  /** No `display` here: a session device has no setup-default level (NX14 adds it). */
+  settings: ScannerSettingsSchema.omit({ display: true }),
+  /** A kiosk's own settings (`KioskDeviceSettingsSchema`, scan-kiosk.ts); absent on every other device. */
+  kiosk: z.record(z.string(), z.unknown()).nullable().optional(),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),
@@ -273,12 +281,12 @@ export const CreateScanningDeviceSchema = z
     name: PlainLineSchema(40).optional(),
     /** Absent: a Staff device. */
     deviceRole: CreatableDeviceRoleSchema.default('scan'),
-    /** A Staff device only. Absent: `auto`. */
-    surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: Handheld. A write never takes `auto`; reads still can. */
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.default({}),
+    overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
   .refine(staffOnly, STAFF_ONLY)
   .refine(staffDeviceFieldsValid, PERSONAL);
@@ -286,11 +294,11 @@ export const CreateScanningDeviceSchema = z
 export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
-    surface: ScanSurfaceChoiceSchema.optional(),
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.optional(),
+    overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),
   })
   // The full rule needs the stored row: the server checks the merged device.
@@ -317,4 +325,5 @@ export type ScanWorkspace = z.infer<typeof ScanWorkspaceSchema>;
 export const ReportScanDeviceSchema = z.object({
   capabilities: ReportedScanDeviceCapabilitiesSchema,
   scope: z.object({ orgId: IdSchema, setupId: IdSchema, timeZone: TimeZoneSchema }).optional(),
+  applied: AppliedTypeSchema.optional(),
 });

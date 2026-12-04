@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createApiKeyStore } from './service.ts';
 import {
@@ -21,7 +22,7 @@ beforeEach(async () => {
   await setup();
   // Storage lasts for the whole file; these tests count keys and audit rows.
   await run(h.env.DB, 'DELETE FROM api_keys');
-  await run(h.env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(h.env.DB, 'DELETE FROM audit_log');
 });
 afterEach(teardown);
 

@@ -148,6 +148,7 @@
           "autoEmail": true,
           "onMissing": "keep",
           "voidWhen": [],
+          "objects": ["records"],
           "webhookPrevUntil": null,
           "mode": "poll",
           "intervalSeconds": 900,
@@ -234,6 +235,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -299,6 +301,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -389,6 +392,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 1800,
@@ -874,6 +878,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": 1795658400000,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -929,6 +934,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -1254,7 +1260,7 @@
     }
   },
   "connections.getConnectionsByIdSetup": {
-    "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+    "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
     "response": {
       "direction": "inbound",
       "recipe": "shopify-customers",
@@ -1414,10 +1420,12 @@
   "connections.putConnectionsByIdOutbound": {
     "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
     "request": {
-      "enabled": true
+      "enabled": true,
+      "deleteOnVoid": false
     },
     "response": {
       "enabled": true,
+      "deleteOnVoid": false,
       "pending": 7,
       "dead": 13
     }
@@ -1485,6 +1493,117 @@
     },
     "response": {
       "ok": true
+    }
+  },
+  "connections.getConnectionsByIdConflicts": {
+    "description": "Lists the field conflicts of a connection, newest first. A conflict is a field both sides changed, or one under a manual lock; the winner is applied and the other value is kept here. Filter with status: open or resolved. Needs connections:read.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8fa9905fb2be",
+          "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "objectType": "invoice",
+          "field": "tier",
+          "platformValue": null,
+          "externalValue": null,
+          "winner": "platform",
+          "rule": "master",
+          "state": "open",
+          "kept": "platform",
+          "createdAt": 1794362400000,
+          "resolvedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "connections.postConnectionsByIdConflictsByCidResolve": {
+    "description": "Resolves a conflict by naming the side to keep. platform locks the field on our side; external lifts any lock so the next sync applies the other value. A replay with the same side changes nothing; the other side is refused with 409. Needs connections:write.",
+    "request": {
+      "keep": "platform"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4f21f8a41b68",
+      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "objectType": "invoice",
+      "field": "tier",
+      "platformValue": null,
+      "externalValue": null,
+      "winner": "platform",
+      "rule": "master",
+      "state": "open",
+      "kept": "platform",
+      "createdAt": 1794362400000,
+      "resolvedAt": 1795570500000
+    }
+  },
+  "connections.postConnectionsByIdBackfill": {
+    "request": {
+      "from": 1795485600000,
+      "to": 1795572000000
+    },
+    "response": {
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+      "operationId": "0193a1b2-7c00-7000-8000-e917429a1622"
+    },
+    "description": "Replays a window of the source (epoch milliseconds, at most a year, not in the future) as a sync run of its own. The run is chained at the sync engine's write limit and resumes like any other. Live connections whose connector lists records. Needs connections:write."
+  },
+  "connections.postConnectionsByIdHooksByAction": {
+    "response": {
+      "registered": 15,
+      "expiresAt": 1798790399999
+    },
+    "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write."
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "description": "Makes the key a Zapier connection's hooks are made with and returns its secret once. The key holds `zapier:hooks` only, is bound to this connection for life, never expires and takes no api.keys slot. Calling it again replaces the earlier key and turns the connection's hooks back on. Needs integrations:manage; a key needs connections:write and api-keys:write. 422 CONNECTION_NOT_ZAPIER for any other connection.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000021",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "name": "Zapier: Order hooks",
+      "prefix": "k3Qx9Zt2",
+      "secretPrefix": "pb_test_k3Qx9Zt2",
+      "scopes": ["zapier:hooks"],
+      "mode": "test",
+      "createdBy": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdByName": "Sam Rivera",
+      "createdAt": 1795572000000,
+      "lastUsedAt": null,
+      "expiresAt": null,
+      "revokedAt": null,
+      "kind": "service",
+      "retireAt": null,
+      "ipAllow": [],
+      "templateIds": [],
+      "passStyles": [],
+      "rateTier": "t60",
+      "parentKeyId": null,
+      "rotatedFrom": null
+    }
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+    "response": {
+      "enabled": true,
+      "deleteOnVoid": false,
+      "pending": 2,
+      "dead": 0
+    }
+  },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in."
+  },
+  "connections.getConnectionsByIdZapierKey": {
+    "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000051",
+      "prefix": "k3Qx9Zt2",
+      "secretPrefix": "pb_test_k3Qx9Zt2",
+      "mode": "test",
+      "createdAt": 1794362400000,
+      "lastUsedAt": 1795570500000
     }
   }
 }

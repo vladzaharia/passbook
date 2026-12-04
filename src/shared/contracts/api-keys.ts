@@ -70,7 +70,11 @@ export const MINTABLE_SCOPES = [
   'connections:read',
   'connections:write',
   'webhooks:manage',
+  'zapier:hooks',
+  'connections:credentials',
+  'webhooks:read',
   'brand:manage',
+  'identities:write',
   'org:read',
   'org:write',
   'wallet:write',
@@ -87,6 +91,8 @@ export const MINTABLE_SCOPES = [
   'members:write',
   'billing:read',
   'billing:write',
+  'data-requests:read',
+  'data-requests:write',
   'assistant:run',
   ...MINTABLE_PLATFORM_SCOPES,
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
@@ -95,6 +101,8 @@ export const CREDENTIAL_SCOPES = [
   'scanning:admin',
   'nfc:keys',
   'members:write',
+  'identities:write',
+  'connections:credentials',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Review and release run in Test only (a Live key may only request review): a Live key never holds these, named or through a role. */
 export const TEST_ONLY_SCOPES = [
@@ -243,6 +251,15 @@ export const RotateApiKeySchema = z.object({
 export const ReplayedApiKeySchema = ApiKeySchema;
 /** The mint's answer: `secret` is absent on a replay. One object, so the 201 keeps the fields clients already read. */
 export const MintedApiKeySchema = ApiKeySchema.extend({ secret: z.string().optional() });
+/** A Zapier connection's bound key in the caller's mode: never the secret. */
+export const ZapierKeySchema = ApiKeySchema.pick({
+  id: true,
+  prefix: true,
+  secretPrefix: true,
+  mode: true,
+  createdAt: true,
+  lastUsedAt: true,
+});
 export const RotatedApiKeySchema = z.object({
   key: z.union([CreatedApiKeySchema, ReplayedApiKeySchema]),
   previous: ApiKeySchema,

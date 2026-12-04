@@ -1,4 +1,4 @@
-import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type Check,
   exactlyOne,
@@ -27,7 +27,7 @@ import {
 import type { ScanEventRow } from './repo-scope.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
-import { STAFF_IDLE_MS } from './staff-binding.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 /** The principal a scan write or read is granted to. Throws `SCAN_EPOCHS_MISSING` when the guard did not capture epochs. */
 export function scanPrincipal(actor: ScanActor): Principal {
@@ -93,7 +93,8 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
   const epochs = scanEpochsOf(actor);
   if (!epochs) throw epochsMissing();
   // A till's key acts through its terminal: the key must still be live, in this org and mode, at commit.
-  const checks: Check[] = [];
+  // The SQL tenant is the principal's own org: it must be the org the JS actor (and the binds) name.
+  const checks: Check[] = [{ reason: 'actor', ok: (b) => `a.org_id = ${b.bind(actor.orgId)}` }];
   if (actor.apiKeyId && actor.scanner) {
     if (actor.apiKeyOrgRevision === undefined) throw epochsMissing();
     checks.push(
@@ -137,16 +138,23 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
             {
               id: scanner.id,
               staff_id: actor.staff.id,
-              staff_seen_at: gt(input.now - STAFF_IDLE_MS - 1),
+              staff_auth_epoch: epochs.staff.auth,
+              staff_seen_at: gt(input.now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
             },
             undefined,
             'staff',
           ),
-          bindingNotEnded(scanner.id, input.now),
+          bindingNotEnded(scanner.id, input.now, scanner.deviceRole),
         );
       }
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).
-      else if (
+      // A kiosk is exempt (K-D4): its own acts run as the device (`kioskPrincipal`), whoever is signed
+      // in, and read nothing from the binding; a person's act on it carries that person and is checked above.
+      else if (isKioskRole(scanner.deviceRole)) {
+        // A staff-null kiosk act runs as the guest device: no role yet, or the configured one, never a person's.
+        if (actor.role !== null && actor.role !== actor.settings.roleWithoutSignIn)
+          throw epochsMissing();
+      } else if (
         !(
           (read.stafflessMonitor && isMonitorRole(scanner.deviceRole)) ||
           (read.deviceSocket && isStaffDeviceRole(scanner.deviceRole))

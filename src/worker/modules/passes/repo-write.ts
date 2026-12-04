@@ -1,5 +1,6 @@
 import { ConnectionModeSchema } from '../../../shared/contracts/connections.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
+import { orgLocalMonth } from '../usage/org-month.ts';
 import { createGrant, createRefusal } from './create-grant.ts';
 import { addCreateStatements } from './create-records.ts';
 import { starterFits } from './repo-bulk-principal.ts';
@@ -24,7 +25,14 @@ export async function insertPass(
       execution.kind !== 'connection' &&
       execution.kind !== 'system' &&
       execution.kind !== 'deferred' &&
-      execution.kind !== 'join')
+      execution.kind !== 'join' &&
+      execution.kind !== 'kiosk')
+  )
+    return false;
+  if ((row.source === 'kiosk') !== (execution.kind === 'kiosk')) return false;
+  if (
+    execution.kind === 'kiosk' &&
+    (row.actorType !== 'scanner' || row.actorId !== execution.scannerId || row.replacement)
   )
     return false;
   if (
@@ -56,7 +64,8 @@ export async function insertPass(
       execution.generation !== row.connectionGeneration)
   )
     return false;
-  if (row.source !== 'manual' && row.source !== 'connection') return false;
+  if (row.source !== 'manual' && row.source !== 'connection' && row.source !== 'kiosk')
+    return false;
   if (
     (row.connectionId !== null &&
       (row.expectedConnectionMode === undefined ||
@@ -141,8 +150,9 @@ export async function insertPass(
     }
   }
   let owner = await attachableOwner(ctx.env.DB, row);
+  const fallbackMonth = await orgLocalMonth(ctx, row.orgId, row.now);
   for (let attempt = 0; ; attempt++) {
-    const g = createGrant(ctx, row, retainedScope);
+    const g = createGrant(ctx, row, retainedScope, fallbackMonth);
     try {
       const at = await addCreateStatements(ctx, g, row, owner);
       const results = await g.commit();
@@ -161,11 +171,17 @@ export async function insertPass(
       const reason = createRefusal(error);
       // A lost race is diagnosed by the caller. A lost org or actor on a request is a 403.
       // A join create hands every refusal but a stale owner to the public submit, which answers each one.
-      if (reason === 'entitlement') throw (await overageRefusal(ctx, row.orgId)) ?? error;
+      // Only a new Live issue answers to the pause; a Test create or a replacement names its own entitlement.
+      if (reason === 'entitlement')
+        throw (
+          (row.mode === 'live' && !row.replacement && (await overageRefusal(ctx, row.orgId))) ||
+          error
+        );
       if (
         reason === null ||
         reason === 'limit' ||
-        (execution.kind === 'tenant' && (reason === 'org' || reason === 'actor')) ||
+        ((execution.kind === 'tenant' || execution.kind === 'kiosk') &&
+          (reason === 'org' || reason === 'actor')) ||
         (execution.kind === 'join' && reason !== 'stale')
       )
         throw error;

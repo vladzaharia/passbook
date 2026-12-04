@@ -1,13 +1,17 @@
 /*
  * The operator console. Tokens map the PassBook set; verdict hues are the scanner's. Fine pointer:
- * 36 px controls, 52 px rows. Touch: 44 px, no status bar. Below 1024 one column: the list, and a
- * person opens over it with Back.
+ * 36 px controls, 52 px rows. Touch: 44 px, no status bar. Below 1024 one pane at a time (compact.css).
  */
 .op-app {
   --kb: 0px;
   --op-hit: 44px;
   --op-hit-lg: 52px;
   --op-danger-gap: 24px;
+  --op-list: 360px;
+  --op-floor: 296px;
+  --op-pad: 24px;
+  --op-rec-max: 980px;
+  --op-cap-h: 20px;
   --op-page: var(--pk-surface-page);
   --op-raised: var(--pk-surface-raised);
   --op-inset: color-mix(in oklab, var(--pk-surface-sunken) 55%, var(--pk-surface-raised));
@@ -27,6 +31,7 @@
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
+  container: op-app / inline-size;
 }
 .op-app *,
 .op-app *::before,
@@ -65,10 +70,47 @@
   gap: 14px;
   margin-inline-start: auto;
 }
-.op-status-keys span {
+.op-status-keys span,
+.op-status-help {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+.op-status-hints {
+  display: inline-flex;
+  gap: 14px;
+}
+.op-status-help {
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.op-status-help:hover {
+  background: var(--op-line);
+  color: var(--op-text, inherit);
+}
+.op-status-help:focus-visible {
+  outline: 2px solid var(--pk-focus, currentColor);
+  outline-offset: 1px;
+}
+@container op-app (max-width: 899px) {
+  .op-status-hints {
+    display: none;
+  }
+}
+/* The kit cap hides on coarse pointers; the console's keys mode shows it whatever the pointer. */
+.op-app[data-input="keys"] .op-kbd {
+  display: inline-flex;
+}
+/* data-fired: the keycap flashes as its key fires. */
+.op-kbd[data-fired] {
+  background: var(--op-line);
+  color: var(--op-text, inherit);
 }
 .op-status .op-kbd {
   min-width: 18px;
@@ -76,7 +118,7 @@
   font-size: 10.5px;
 }
 /* Key hints follow the input, not the pointer: an iPad with a Magic Keyboard types. Phones hide them by width. */
-@media (max-width: 599px) {
+@container op-app (max-width: 599px) {
   .op-status-keys,
   .op-kbd {
     display: none;
@@ -112,9 +154,31 @@
 }
 
 /* shortcuts */
+/* The dialog portals out of .op-app: it takes the console tokens itself, so its caps match the rest. */
+.op-help-dialog {
+  --op-raised: var(--pk-surface-raised);
+  --op-line: var(--pk-border-subtle);
+  --op-muted: var(--pk-text-muted);
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+}
 .op-help {
   display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .op-help {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.op-help-col {
+  display: grid;
+  align-content: start;
   gap: 16px;
+}
+.op-help dl > div[data-dim] {
+  opacity: 0.6;
 }
 .op-help h3 {
   margin-bottom: 6px;
@@ -138,7 +202,7 @@
 }
 
 /* breakpoints: the admits chip folds to a count, then one column */
-@media (max-width: 1279px) {
+@container op-app (max-width: 1279px) {
   .op-admits-names {
     display: none;
   }
@@ -146,82 +210,47 @@
     display: inline;
   }
 }
-@media (max-width: 899px) {
+@container op-app (max-width: 899px) {
   .op-admits {
     display: none;
   }
 }
-@media (max-width: 1023px) {
-  .op-close {
-    display: none;
-  }
-  .op-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .op-list-pane {
-    border-inline-end: 0;
-  }
-  .op-record-pane {
-    position: absolute;
-    inset: 56px 0 28px;
-    z-index: 5;
-    padding: 12px 16px 24px;
-    background: var(--op-page);
-    transform: translateX(100%);
-    visibility: hidden;
-  }
-  .op-app[data-record="open"] .op-record-pane {
-    transform: none;
-    visibility: visible;
-  }
-  .op-app:not([data-record="open"]) .op-idle {
-    display: none;
-  }
-  .op-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 40px;
-    margin-bottom: 8px;
-    padding: 0 8px;
-    border: 0;
-    background: transparent;
-    color: var(--pk-accent-fg);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .op-back svg {
-    width: 18px;
-    height: 18px;
-  }
-  .op-org-sub,
-  .op-chip-sub {
-    display: none;
+/* Keys mode: widths by breakpoint (touch keeps its own columns). */
+.op-app[data-input="keys"] {
+  --op-list: 340px;
+  --op-floor: 280px;
+  --op-pad: 20px;
+  --op-btn: 40px;
+}
+/* A container query cannot restyle its own container: the tokens go on the console's children. */
+@container op-app (min-width: 1680px) {
+  .op-app[data-input="keys"] > * {
+    --op-list: 400px;
+    --op-floor: 320px;
+    --op-pad: 24px;
+    --op-rec-max: 1180px;
   }
 }
-@media (max-width: 1023px) {
-  .op-app[data-input="touch"] .op-record-pane {
-    inset-block-end: 0;
+@container op-app (min-width: 1024px) {
+  .op-app[data-input="keys"] .op-body {
+    grid-template-columns: var(--op-list) minmax(0, 1fr);
+  }
+  .op-app[data-input="keys"] .op-record-pane {
+    padding: calc(var(--op-pad) + 30px) var(--op-pad) var(--op-pad);
+  }
+  .op-app[data-input="keys"]:not([data-record="open"]) .op-record-pane {
+    padding-top: 80px;
+  }
+  .op-app[data-input="keys"] .op-close {
+    inset: var(--op-pad) var(--op-pad) auto auto;
+    height: 32px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .op-record-pane {
-    transition:
-      transform var(--pk-duration-moderate, 200ms) var(--pk-ease-enter, ease-out),
-      visibility 0s linear var(--pk-duration-moderate, 200ms);
+@container op-app (min-width: 1280px) {
+  .op-app[data-input="keys"] .op-body[data-floor] {
+    grid-template-columns: var(--op-list) minmax(0, 1fr) var(--op-floor);
   }
-  .op-app[data-record="open"] .op-record-pane {
-    transition-delay: 0s;
-  }
-  .op-record,
-  .op-idle {
-    animation: op-swap 160ms var(--pk-ease-enter, ease-out) backwards;
-  }
-  @keyframes op-swap {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
+}
+.op-app[data-input="keys"] :is(.op-rec-wrap, .op-checking, .op-scan-card, .op-rc-strip) {
+  max-width: var(--op-rec-max);
 }

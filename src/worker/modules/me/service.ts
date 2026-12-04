@@ -1,13 +1,16 @@
 import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type HolderChannels, holderChannels, holderChannelsMany } from '../channels/gate.ts';
 import { voidedAt } from '../events/repo-voided.ts';
+import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -70,21 +73,28 @@ async function toPass(
   row: repo.MyPassRow,
   tags: MyTag[],
   known?: HolderChannels,
+  brandOf: (orgId: string, brandId: string) => Promise<OrgBrand> = (orgId, brandId) =>
+    orgBrandOf(ctx, orgId, brandId),
 ): Promise<MyPassDto> {
   // A stored link that cannot be shown (logged by the reveal) lists without links: rotate it.
-  const plainToken = await revealToken(
-    ctx.env,
-    'pass',
-    row.id,
-    row.org_id,
-    row.download_token,
+  // Null for a linked badge pass too: the page and image links embed the link token.
+  const plainToken = await passLinkToken(
+    ctx,
+    { id: row.id, orgId: row.org_id, downloadToken: row.download_token },
+    'view',
   ).catch((error: unknown) => {
     if (error instanceof AppError && error.code.startsWith('TOKEN_SEAL_')) return null;
     throw error;
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
+  const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
   const passJson = parsePassJson(ctx, row);
   const readOnly = row.read_only === 1;
+  const { linked } = await guardLinkedOutlet(
+    ctx,
+    { id: row.id, linkGeneration: row.link_generation },
+    'withhold',
+  );
   const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
   const presentationEligible =
     row.org_status === 'active' &&
@@ -124,7 +134,14 @@ async function toPass(
     title: row.display_title,
     subtitle: row.display_subtitle,
     templateName: row.template_name,
-    orgName: row.org_name,
+    orgName: brand?.name ?? row.org_name,
+    orgId: row.org_id,
+    brand: brand
+      ? {
+          name: brand.name,
+          logo: brand.logo && { url: brand.logo.path, w: brand.logo.w, h: brand.logo.h },
+        }
+      : null,
     status: row.status,
     mode: row.mode,
     modifiedAt: row.modified_at,
@@ -133,7 +150,8 @@ async function toPass(
     removalMessage: row.removal_message,
     lastRefreshedAt: row.last_refreshed_at,
     refreshRequestedAt: row.refresh_requested_at,
-    downloadUrl: base === null || readOnly || !channels.apple.on ? null : `${base}/pass.pkpass`,
+    downloadUrl:
+      base === null || readOnly || !channels.apple.on || linked ? null : `${base}/pass.pkpass`,
     pageUrl: base,
     presentationEligible,
     channels,
@@ -158,8 +176,16 @@ export async function listMyPasses(
   const page = rows.slice(0, query.limit);
   const tags = await tagsByPass(ctx.env.DB, userId, page, ctx.clock.now());
   const known = await holderChannelsMany(ctx, page.map(gateKey));
+  // One brand read per distinct (org, brand) on the page, not four per pass.
+  const brands = new Map<string, Promise<OrgBrand>>();
+  const brandOf = (orgId: string, brandId: string) => {
+    const key = `${orgId}:${brandId}`;
+    const hit = brands.get(key) ?? orgBrandOf(ctx, orgId, brandId);
+    brands.set(key, hit);
+    return hit;
+  };
   const build = (row: repo.MyPassRow) =>
-    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id));
+    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
   const built = await Promise.all(page.map(build));
   const snapshot = await repo.portfolioSnapshot(
     ctx.env.DB,
@@ -213,7 +239,7 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     const tags = await tagsByPass(ctx.env.DB, userId, [row], ctx.clock.now());
     const [pass, support] = await Promise.all([
       toPass(ctx, row, tags.get(row.id) ?? []),
-      supportContacts(ctx, row.org_id),
+      supportContacts(ctx, row.org_id, row.brand_id),
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');

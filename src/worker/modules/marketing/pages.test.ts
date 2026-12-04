@@ -7,7 +7,7 @@ import type { AppEnv } from '../../platform/env.ts';
 const ORIGIN = 'https://passbook.mobile';
 const SPA = '<!doctype html><div id="root"></div>';
 const ACCESS =
-  '<!doctype html><script src="/assets/marketing-access-x.js"></script><div class="panel acc-ticket" id="acc-ticket"><div id="acc-buddy" data-buddy="curious"></div>' +
+  '<!doctype html><script src="/assets/marketing-access-x.js"></script><div id="acc-turnstile"></div><div class="panel acc-ticket" id="acc-ticket"><div id="acc-buddy" data-buddy="curious"></div>' +
   '<form id="acc-form"></form><div id="acc-done" hidden tabindex="-1"></div></div>';
 const PAGES: Record<string, string> = {
   '/marketing/':
@@ -49,7 +49,6 @@ describe('marketing pages', () => {
     ['/door', 'Door'],
     ['/blueprints', 'Blueprints'],
     ['/build', 'Build'],
-    ['/access', ACCESS],
   ])('%s is public, indexable and under the marketing CSP', async (path, text) => {
     const res = await call(path);
     expect(res.status).toBe(200);
@@ -61,6 +60,18 @@ describe('marketing pages', () => {
     expect(csp).toContain("script-src 'self';");
     expect(csp).not.toMatch(/nonce|unsafe-eval|script-src[^;]*unsafe-inline/);
     expect(res.headers.get('strict-transport-security')).toBeTruthy();
+  });
+
+  it('/access carries the widget key and action and the Turnstile CSP', async () => {
+    const res = await call('/access');
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('data-sitekey="wallet-test-turnstile"');
+    expect(html).toContain('data-action="access_request"');
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300, no-transform');
+    const csp = res.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain('https://challenges.cloudflare.com');
+    expect(csp).toContain('trusted-types passbook-marketing passbook-turnstile');
   });
 
   it('a HEAD has no body', async () => {
@@ -195,7 +206,7 @@ describe('sitemap', () => {
     const xml = await res.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual(
-      ['/', '/door', '/blueprints', '/build', '/access'].map((p) => `${ORIGIN}${p}`),
+      ['/', '/door', '/blueprints', '/build', '/pricing', '/access'].map((p) => `${ORIGIN}${p}`),
     );
   });
 });

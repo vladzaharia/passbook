@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { pageOf } from '@/shared/contracts/common.ts';
 import { ConnectionListSchema } from '@/shared/contracts/connections.ts';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
+import { PlatformOrgSummarySchema } from '@/shared/contracts/orgs.ts';
 import { PassListSchema } from '@/shared/contracts/passes.ts';
 import { TemplateListSchema } from '@/shared/contracts/templates.ts';
 import { UserListSchema } from '@/shared/contracts/users.ts';
@@ -11,6 +13,7 @@ import { isSandbox } from './org-lists.ts';
 import { membershipsQuery, useSession } from './session.ts';
 
 const MIN_QUERY = 2;
+const PlatformOrgListSchema = pageOf(PlatformOrgSummarySchema);
 /** Results per palette group. */
 export const PALETTE_LIMIT = 5;
 
@@ -77,12 +80,40 @@ export function useOrgOptions(enabled = true) {
           slug: membership.orgSlug,
           status: 'active' as const,
           branding: neutralBranding,
+          personal: membership.personal,
         })),
     }),
     [userId],
   );
   const query = useQuery({ ...membershipsQuery, enabled: enabled && Boolean(userId), select });
   return query.isError || scope.isError || scope.isLoading ? { ...query, data: undefined } : query;
+}
+
+/** Platform administrators: every org in the directory (sandboxes are not listed), not only their memberships. */
+export function usePlatformOrgOptions(enabled = true, term = '') {
+  const { isAdmin } = useSession();
+  return useQuery({
+    queryKey: ['orgs', 'list', 'picker', term],
+    queryFn: ({ signal }) =>
+      api.get('/api/v1/orgs', PlatformOrgListSchema, {
+        query: { limit: 200, q: term || undefined },
+        signal,
+      }),
+    enabled: enabled && isAdmin,
+    staleTime: 15_000,
+    select: ({ items }) => ({
+      items: items
+        .filter((org) => org.status === 'active')
+        .map((org) => ({
+          id: org.id,
+          name: org.name,
+          slug: org.slug,
+          status: 'active' as const,
+          branding: neutralBranding,
+          personal: org.personal,
+        })),
+    }),
+  });
 }
 
 /** Palette and picker template search (server ?q=). */

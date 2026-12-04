@@ -120,14 +120,18 @@ type RateLimitConfig = { name: string; simple: { limit: number; period: number }
  * One run pairs dozens of devices from a single IP, far past production's 30 a minute, and a Workbench
  * spec reloads tool pages back to back on one session: each load mints a token and every token use counts
  * against RL_API_TRY (60 a minute), so the 429 on the mint left Home's reads with no token. e2e raises only
- * RL_SCAN_PAIR, RL_LOGIN and RL_API_TRY; the limiters' refusals are covered by unit tests
+ * RL_SCAN_PAIR, RL_LOGIN, RL_API_TRY and RL_MAGIC_LINK (5 links a minute per IP, which a shard's holder
+ * sign-ins pass, and every retry spends another); the limiters' refusals are covered by unit tests
  * (src/worker/modules/scan/scanners-pairing-limit.test.ts).
+ *
+ * Sign-in discovery has a limit that is not a binding: a D1 counter of 10 an hour per address and network
+ * (auth/discover.ts). A long run signs one holder-less developer in more often than that, and the capped
+ * answer is the neutral "Check your email", so e2e raises it with SIGN_IN_DISCOVER_CAP (tools/e2e-server.ts).
  */
+const E2E_RAISED = new Set(['RL_SCAN_PAIR', 'RL_LOGIN', 'RL_API_TRY', 'RL_MAGIC_LINK']);
 function e2eRatelimits(all: RateLimitConfig[] = []): RateLimitConfig[] {
   return all.map((r) =>
-    r.name === 'RL_SCAN_PAIR' || r.name === 'RL_LOGIN' || r.name === 'RL_API_TRY'
-      ? { ...r, simple: { ...r.simple, limit: 100_000 } }
-      : r,
+    E2E_RAISED.has(r.name) ? { ...r, simple: { ...r.simple, limit: 100_000 } } : r,
   );
 }
 
@@ -224,6 +228,9 @@ export default defineConfig(({ command }) => ({
               new URL('./marketing/blueprints.html', import.meta.url),
             ),
             'marketing-build': fileURLToPath(new URL('./marketing/build.html', import.meta.url)),
+            'marketing-pricing': fileURLToPath(
+              new URL('./marketing/pricing.html', import.meta.url),
+            ),
             'marketing-access': fileURLToPath(new URL('./marketing/access.html', import.meta.url)),
           },
         },
@@ -339,6 +346,8 @@ export default defineConfig(({ command }) => ({
       }) => {
         // Arrays append, so the file's own IDP (the production polaris-binding) would follow ours and win. e2e drops it first; the build never takes this branch.
         if (e2e && c.services) c.services = c.services.filter((s) => s.binding !== 'IDP');
+        // The dev server runs the top-level bindings (the plugin ignores `env.e2e` here), so the raised limits go in place too.
+        if (e2e && command === 'serve') c.ratelimits = e2eRatelimits(c.ratelimits);
         return {
           // Local runs only see the .dev.vars secrets that `secrets.required` names (tools/lib/dev-secrets.ts).
           ...(command === 'serve' || e2e ? localSecrets(e2e) : {}),
@@ -364,8 +373,12 @@ export default defineConfig(({ command }) => ({
                   SCIM_BEARER_TOKEN: '',
                   SIGNER_PLATFORM_INTERMEDIATE: '',
                   ADMIN_SYNC_BUCKET_MS: '',
+                  // Declared so the e2e vars file can set it: the per-address sign-in discovery cap (auth/discover.ts).
+                  SIGN_IN_DISCOVER_CAP: '',
                   // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
                   WEBHOOK_TEST_DNS: '',
+                  // Declared so the e2e vars file can set it: the mock siteverify (turnstile.ts honours it only with the test secret).
+                  TURNSTILE_VERIFY_URL: '',
                   // The e2e release and the mock wallets it calls (e2e-release.ts, mock-endpoint.ts).
                   ...(e2eRelease ? { WALLET_E2E_RELEASE: '', WALLET_MOCK_PROVIDERS_URL: '' } : {}),
                 },

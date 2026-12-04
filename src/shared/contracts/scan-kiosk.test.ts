@@ -84,6 +84,8 @@ const config = {
   helpConnected: false,
   nfcReader: { use: false, model: 'any', connection: 'auto' },
   readerEpoch: 0,
+  type: 'kiosk',
+  view: { type: 'kiosk', suspended: { key: 'scanning.selfCheckIn', includedFrom: 'standard' } },
 };
 
 /** Every path the projection may carry. A new field fails this test until a reviewer adds it here. */
@@ -131,6 +133,13 @@ const ALLOWED = new Set([
   'nfcReader.model',
   'nfcReader.connection',
   'readerEpoch',
+  // The device type and what it shows (device type switch, T1): a type name and a plan key, no person.
+  'type',
+  'view',
+  'view.type',
+  'view.suspended',
+  'view.suspended.key',
+  'view.suspended.includedFrom',
 ]);
 
 function paths(value: unknown, prefix = ''): string[] {
@@ -359,10 +368,12 @@ describe('kiosk shape snapshots', () => {
       'readerEpoch',
       'staffedHours',
       'timeZone',
+      'type',
+      'view',
       'walkIn',
     ]);
     expect(keys(KioskHelpViewSchema)).toEqual(['expiresAt', 'handle', 'id', 'onTheWay', 'state']);
-    expect(keys(KioskScanSchema)).toEqual(['code', 'method']);
+    expect(keys(KioskScanSchema)).toEqual(['code', 'method', 'scanId']);
     expect(keys(KioskStaffLookupResultSchema)).toEqual(['items']);
     expect(keys(KioskRosterSchema)).toEqual(['asOf', 'cursor', 'entries', 'sig', 'validUntil']);
     expect(keys(KioskLiveSnapshotSchema)).toEqual(['cursor', 'events']);
@@ -387,8 +398,10 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/kiosk/roster',
       'POST /scan/kiosk/batch',
       'GET /scan/kiosk/live',
-      'POST /staff/pin',
-      'DELETE /staff',
+      'POST /scan/staff',
+      'DELETE /scan/staff',
+      'GET /scan/device/type',
+      'POST /scan/device',
       'POST /scan/kiosk/staff/lookup',
       'POST /scan/kiosk/staff/admit',
       'POST /scan/kiosk/staff/pause',

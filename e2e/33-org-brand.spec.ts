@@ -123,7 +123,7 @@ test('the org brand leads holder pages, and the mark follows its level', async (
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute('src', kit.webLogo.url);
   expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.getByText('Issued with')).toBeVisible();
+  await expect(page.getByText('Powered by', { exact: true })).toBeVisible();
   await shoot(page, 'pass-full');
 
   // The logo is a public, content-addressed image; nothing else lives under /brand.
@@ -138,8 +138,8 @@ test('the org brand leads holder pages, and the mark follows its level', async (
 
   await admin.send('PATCH', `/api/v1/brand${q}`, { mark: 'small' });
   await page.goto(publicPath);
-  await expect(page.getByText('Powered by PassBook')).toBeVisible();
-  await expect(page.getByText('Issued with')).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'PassBook' })).toBeVisible();
+  await expect(page.getByText('Powered by', { exact: true })).toHaveCount(0);
   await shoot(page, 'pass-small');
 
   // `none` is not in this plan.
@@ -181,15 +181,15 @@ test('admin sets the brand from Brand and channels', async ({ browser }) => {
   await page.goto(`/admin/o/${orgId}/brand`);
   await expect(page.getByRole('heading', { name: 'Brand and channels', level: 1 })).toBeVisible();
   const brand = page.getByRole('region', { name: 'Brand', exact: true });
-  await expect(brand.getByRole('radio', { name: 'No PassBook footer' })).toHaveCount(0);
-  await brand.getByRole('radio', { name: 'Powered by PassBook' }).check();
+  await expect(brand.getByRole('radio', { name: 'None' })).toHaveCount(0);
+  await brand.getByRole('radio', { name: 'Logo' }).check();
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('PassBook footer')).toBeVisible();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toBeHidden();
   // The bar's "Saved" and the toast are both brief; the saved level is the durable proof.
-  await expect(brand.getByRole('radio', { name: 'Powered by PassBook' })).toBeChecked();
+  await expect(brand.getByRole('radio', { name: 'Logo' })).toBeChecked();
   await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeHidden();
   await shoot(page, 'admin-brand');
   await ctx.close();
@@ -269,7 +269,7 @@ test('the join page carries the org brand', async ({ browser }) => {
   const page = await visitor.newPage();
   await page.goto(new URL(put.link.url, BASE).pathname);
   await expect(page.locator('header img.org-logo')).toBeVisible();
-  await expect(page.getByText('Issued with')).toBeVisible();
+  await expect(page.getByText('Powered by', { exact: true })).toBeVisible();
   await shoot(page, 'join-full');
   await visitor.close();
   await admin.dispose();

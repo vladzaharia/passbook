@@ -229,6 +229,24 @@ export const byLookupHashStmt = (db: Db, orgId: string, hash: string, mode: 'liv
   lookup(db, orgId, 'lookup_hash', hash, 5, mode);
 export const bySerialStmt = (db: Db, orgId: string, value: string, mode: 'live' | 'test') =>
   lookup(db, orgId, 'serial', value, 5, mode);
+/** The pass whose sealed rolling seed has one of `refs` as its `handle_ref`, in the device's org and mode. */
+export const byRollingRefsStmt = (
+  db: Db,
+  orgId: string,
+  mode: 'live' | 'test',
+  refs: readonly string[],
+) =>
+  byIdsInStmt(
+    db,
+    orgId,
+    mode,
+    {
+      sql: `SELECT pass_id FROM pass_rolling WHERE org_id = ? AND mode = ? AND handle_ref IN (${refs.map(() => '?').join(', ')})`,
+      params: [orgId, mode, ...refs],
+    },
+    'p.id',
+    1,
+  );
 export const byIdStmt = (db: Db, orgId: string, id: string) => lookup(db, orgId, 'id', id, 1);
 /** Candidates in one mode whose id is in `ids` (a subquery), in `order`, at most `limit`. */
 export const byIdsInStmt = (
@@ -287,3 +305,9 @@ export async function candidateById(db: Db, orgId: string, id: string): Promise<
   const row = await byIdStmt(db, orgId, id).first<Raw>();
   return row ? toCandidate(row) : null;
 }
+
+/** The ids of a search page, as a subquery for statements that read the page's passes. */
+export const pageIds = (page: { sql: string; params: readonly SqlValue[] }) => ({
+  sql: `SELECT page.id FROM (${page.sql}) page`,
+  params: page.params,
+});

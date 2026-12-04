@@ -80,6 +80,8 @@ export async function place(
       system: tag.system,
       tag,
       ending: decision.end?.id ?? null,
+      // A same-holder replace or an Undo of a removal keeps its holder; a lapsed binding's next holder is new.
+      existing: decision.status === 'replaced' || (rebind === null && !spare),
     });
     const plan: BindPlan = {
       tagId,
@@ -92,6 +94,7 @@ export async function place(
       holderGeneration: pass.credentialGeneration,
       holderOwner: pass.ownerUserId,
       clearsLost: false,
+      lends: spare && policy.type?.use === 'visitor',
       expiryDays: policy.expiryDays,
       endsAt: policy.endsAt,
       endLapsed: policy.lapsed,

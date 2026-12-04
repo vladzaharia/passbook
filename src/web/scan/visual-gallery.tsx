@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../shared/contracts/scan-setups.ts';
-import { isCustomerRole } from '../../shared/scan-roles.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
@@ -11,7 +10,6 @@ import { LiveScreen } from './live/live-screen.tsx';
 import { FIXTURE_NOW, fixtureOutcome } from './machine/fixture-data.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
 import { type PassInspection, PassInspector } from './result/pass-inspector.tsx';
-import { RoleUnlock } from './role/unlock-sheet.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
@@ -19,6 +17,7 @@ import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
+import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
@@ -128,14 +127,7 @@ function LiveVisual({ session, status }: { session: ScanSession; status: string 
     const timer = window.setTimeout(() => VisualSocket.instances.at(-1)?.publish(row), 40);
     return () => window.clearTimeout(timer);
   }, [installed, status, face]);
-  return (
-    <>
-      <LiveScreen session={session} refetch={async () => undefined} />
-      {isCustomerRole(session.scanner?.deviceRole) ? (
-        <RoleUnlock api={{} as ScanApi} refetch={async () => undefined} />
-      ) : null}
-    </>
-  );
+  return <LiveScreen session={session} refetch={async () => undefined} />;
 }
 
 /** The wall monitor with a busy hall: `count` and `capacity` come from the URL. */
@@ -261,6 +253,7 @@ export function ScanVisualGallery() {
     return (
       <OperatorVisual scenario={OPERATOR_CASES.find((c) => c === params.get('case')) ?? 'idle'} />
     );
+  if (surface === 'kiosk') return <KioskVisual name={params.get('case') ?? 'attract'} />;
   if (surface === 'photo') return <PhotoVisual />;
   if (surface === 'hardware') return <HardwareVisual />;
   if (surface === 'pin-reset') return <PinResetVisual />;

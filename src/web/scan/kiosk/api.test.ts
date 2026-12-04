@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
+import { scanId } from '../platform/id.ts';
+import { CONFIG } from './fixtures.test-support.ts';
+import { fakeKioskServer } from './test-kit.ts';
+
+const view = () => ({ screen: 'welcome' });
+const help = () => ({ id: 'h1', state: 'open', expiresAt: 5, onTheWay: false });
+
+describe('kiosk api', () => {
+  it('has a typed call for every device endpoint on the allowlist, and no other path', async () => {
+    const s = fakeKioskServer({
+      'GET /scan/kiosk/config': () => CONFIG,
+      'POST /scan/kiosk/heartbeat': () => ({ configEpoch: 1, paused: false }),
+      'POST /scan': view,
+      'POST /scan/kiosk/lookup': view,
+      'POST /scan/kiosk/code': view,
+      'POST /scan/kiosk/confirm': view,
+      'GET /scan/kiosk/hosts': () => ({ items: [] }),
+      'POST /scan/kiosk/walk-in': view,
+      'POST /scan/kiosk/handoff/{id}/revoke': () => undefined,
+      'GET /scan/kiosk/roster': () => ({ entries: [], cursor: null, asOf: 1, validUntil: 2 }),
+      'POST /scan/kiosk/batch': () => ({ items: [] }),
+      'GET /scan/kiosk/live': () => ({ cursor: null, events: [] }),
+      'POST /scan/kiosk/staff/lookup': () => ({ items: [] }),
+      'POST /scan/kiosk/staff/admit': view,
+      'POST /scan/kiosk/staff/pause': () => ({ paused: true }),
+      'POST /scan/kiosk/staff/resume': () => ({ paused: false }),
+      'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
+      'POST /scan/help': help,
+      'POST /scan/help/{id}/cancel': help,
+      'GET /scan/help/{id}': help,
+    });
+    const a = s.api;
+    await a.config();
+    await a.hosts();
+    await a.walkIn({
+      details: { firstName: 'A', lastName: 'B', email: 'a@b.co' },
+      acceptances: [],
+      idempotencyKey: 'idem-0001',
+    });
+    await a.batch({
+      items: [{ idempotencyKey: scanId(), code: 'X', method: 'hid', clientTs: 1 }],
+    });
+    await a.heartbeat({ screen: 'home', camera: 'unknown' });
+    await a.scan({ code: 'X', method: 'camera' });
+    await a.lookup({ kind: 'email', value: 'a@b.co' });
+    await a.code({ code: 'ab-c2de' });
+    await a.confirm({ handles: ['h'] });
+    await a.revokeHandoff('ho1');
+    await a.roster();
+    await a.live('c1');
+    await a.staffSignIn({ pin: '123456' });
+    await a.staffSignOut();
+    await a.staffLookup({ q: 'ad' });
+    await a.staffAdmit({ lastRefusal: true });
+    await a.staffPause();
+    await a.staffResume();
+    await a.staffExit({ pin: '123456' });
+    await a.raiseHelp({ topic: 'kiosk_help', idempotencyKey: 'k1' } as never);
+    await a.cancelHelp('h1');
+    await a.help('h1');
+    const seen = s.calls.map((c) => `${c.method} ${c.path}`);
+    // The device type and capability calls belong to the shared scan shell, not the kiosk client.
+    const shell = new Set(['/scan/device/type', '/scan/device']);
+    for (const e of KIOSK_ALLOWED_ENDPOINTS.filter((x) => !shell.has(x.path)))
+      expect(
+        seen.some((p) => new RegExp(`^${e.method} ${e.path.replace('{id}', '[^/]+')}$`).test(p)),
+        `${e.method} ${e.path}`,
+      ).toBe(true);
+  });
+
+  it('throws on a path outside the allowlist', async () => {
+    const s = fakeKioskServer({});
+    await expect(s.api.config()).rejects.toThrow('No fake');
+  });
+});

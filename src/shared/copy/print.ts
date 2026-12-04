@@ -128,10 +128,22 @@ export const PRINT_LABELS: Readonly<Record<string, string>> = {
   reprint: 'A reprint cancels this copy.',
 };
 
-/** The print code in groups of 4, easier to read and to type: `PABC DEFG ... XYZ`. */
+/** The print code in groups of 4, easier to read and to type: `H6K3 4V5J ... WK9J`. */
 export function groupPrintCode(code: string): string {
   return code.match(/.{1,4}/g)?.join(' ') ?? code;
 }
 
-/** The code as a screen reader should say it: groups of 4, each its own phrase. */
-export const spellPrintCode = (code: string): string => groupPrintCode(code).replaceAll(' ', ', ');
+/** The code in rows of `perRow` groups of 4 (never ragged for 32 characters: 8 groups divide by 1, 2, 4, 8). */
+export function printCodeRows(code: string, perRow: number): string[] {
+  const groups = groupPrintCode(code).split(' ');
+  const rows: string[] = [];
+  for (let i = 0; i < groups.length; i += perRow) rows.push(groups.slice(i, i + perRow).join(' '));
+  return rows;
+}
+
+/** The code as a screen reader should say it: each character on its own, groups as phrases. */
+export const spellPrintCode = (code: string): string =>
+  groupPrintCode(code)
+    .split(' ')
+    .map((g) => [...g].join(' '))
+    .join(', ');

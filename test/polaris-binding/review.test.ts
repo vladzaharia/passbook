@@ -415,6 +415,7 @@ describe('L items', () => {
       [
         'allowClientGroups',
         'ensureScim',
+        'ensureSignupSettings',
         'placeRoleGroups',
         'restrictClient',
         'setClientLogo',
@@ -437,6 +438,7 @@ describe('L items', () => {
         'lookup',
         'proveSignup',
         'setDisabled',
+        'setProtectedMember',
         'snapshot',
       ].sort(),
     );

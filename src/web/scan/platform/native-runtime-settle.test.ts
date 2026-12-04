@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanInput } from '../input/types.ts';
 import { fixtureInput, fixtureOutcome, fixtureState } from '../machine/fixtures.test-support.ts';
 import type { ScanState } from '../machine/types.ts';
@@ -71,6 +71,9 @@ function harness(features = ['scanAck', 'scanSettle']) {
     snapshot: () => ({ state }),
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    turnCamera: vi.fn(),
+    refreshCamera: vi.fn(),
+    diagnostics: vi.fn(),
     tagEnded: new Set(),
     fail: vi.fn(),
   });
@@ -97,6 +100,12 @@ function harness(features = ['scanAck', 'scanSettle']) {
   };
 }
 const ops = () => posted.filter((m) => m.op !== 'scanAck' && m.op !== 'customerStatus');
+
+// A `ready` report loads the capability schema on demand. Load it first, or these synchronous tests end
+// while that import is still running and the run fails at teardown.
+beforeAll(async () => {
+  await import('../../../shared/contracts/scanning-sessions.ts');
+}, 60_000);
 
 beforeEach(() => {
   posted.length = 0;
@@ -142,6 +151,19 @@ describe('native settle through the runtime', () => {
       { version: 2, op: 'result', id: 'n1', outcome: 'accepted' },
       { version: 2, op: 'result', id: 'n2', outcome: 'rejected' },
     ]);
+  });
+
+  it('a read sent as the second request is tracked and answered when it shows', () => {
+    const h = harness();
+    h.publish(checking(1));
+    const piped = (s: ScanState) => ({ ...s, pipe: { input: inp(2), key: 'i-n2' } }) as ScanState;
+    h.onRead(() => piped(checking(1)));
+    h.scan('n2');
+    expect(ops()).toEqual([]);
+    h.publish(piped(verdict(1)));
+    expect(ops()).toEqual([]);
+    h.publish(verdict(2));
+    expect(ops()).toEqual([{ version: 2, op: 'result', id: 'n2', outcome: 'accepted' }]);
   });
 
   it('a read that left the next slot unpromoted is dropped as replaced', () => {
@@ -250,6 +272,9 @@ describe('native haptic sender through the runtime', () => {
     snapshot: () => ({ state: ready() }),
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    turnCamera: vi.fn(),
+    refreshCamera: vi.fn(),
+    diagnostics: vi.fn(),
     tagEnded: new Set<(why: 'cancelled' | 'timeout') => void>(),
     fail: vi.fn(),
   });

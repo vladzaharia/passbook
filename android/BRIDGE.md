@@ -48,12 +48,12 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 | --- | --- |
 | `platform`, `appVersion` | `"android"` and the native application version (at most 32 characters). |
 | `camera.available`, `camera.permission` | A camera is currently enumerated (or a built-in camera is known when enumeration throws). Permission is `granted`, `denied`, `restricted`, `unavailable`, or `unknown` from the current OS state and observed permission results. Android cannot always distinguish a first request from permanent denial, so the app uses `unknown` rather than guessing. Reporting never requests permission. |
-| `keyboard.supported`, `keyboard.connected`, `keyboard.connectionObservable` | `true`, `null`, `false`: keyboard-wedge input uses the OS text-input path, but Android cannot reliably identify a connected barcode wedge. Focus must be in the intended native or web input field. |
+| `keyboard.supported`, `keyboard.connected`, `keyboard.connectionObservable` | `true`, `null`, `false`: keyboard-wedge input uses the OS text-input path, but Android cannot reliably identify a connected barcode wedge. |
 | `nfc.available`, `nfc.reading`, `nfc.formats` | `available` means NFC reader hardware is present and enabled; `reading` means native reader mode is active. Supported hardware reports `["wallet-vas"]`, including while NFC is disabled; no hardware reports `[]`. With bridge v2 it also reads third-party tags (`tag-uid`, `tag-sun`; see below). |
 | `vas.deviceSupported`, `vas.available`, `vas.reader`, `vas.reason` | Native NFC hardware support is distinct from verification. `available` is always `false`: no dedicated backend verifier is integrated. `reader` is `"android-native"` when supported, otherwise `"none"`; `reason` explains the limitation. |
 | `externalReader.mode`, `externalReader.connected` | `"keyboard"` and `null`; this does not claim a connected scanner or generic USB/Bluetooth serial support. |
 | `haptics` | `true`: the app plays the `haptic` op. |
-| `customerDisplay.supported`, `customerDisplay.available`, `customerDisplay.active` | All `false`; no customer-display integration is implemented, so the web does not send `customerStatus` or `customerBranding`; if one arrives it is logged at debug level and dropped. A customer display that exists (iOS) receives `customerBranding` as `{branding, sound}`, where `sound` is the Screen's Sound setting, always a boolean. |
+| `customerDisplay.supported`, `customerDisplay.available`, `customerDisplay.active` | `supported` is `true`; `available` while a secondary display can host a customer screen or one is open; `active` while one is open. A customer page receives `customerStatus` and `customerBranding` as `PassBookCustomerDisplay.status` and `.branding`, plus `onmessage({data:'{"op":"customerStatus","status":...}'})` (and the same for branding); accepted and checkedOut return to ready after 4 s, rejected and failed after 6 s. A customer display receives `customerBranding` as `{branding, sound}`, where `sound` is the Screen's Sound setting, always a boolean. |
 | `hardware` | Optional array, at most 16 entries: `{kind, id, name?, builtIn, connected, state, facing?, trigger?, reason?}`. `kind` is `camera`, `barcode`, `nfc`, `keyboard`, `usb`, `bluetooth`, `display`, `haptics` or `speaker`; `state` is `ready`, `active`, `off`, `needs-permission`, `unavailable` or `error`; `connected` is `true`, `false` or `null` (unknown). `id` is at most 64 characters and never a serial or MAC. `name` is the OS name, at most 80 characters; the web keeps it on the device. `reason` is at most 120 characters. Existing fields above are unchanged. See the per-kind table below. |
 
 `hardware` entries on Android and iOS:
@@ -61,7 +61,7 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 | Kind | Android | iOS |
 | --- | --- | --- |
 | `camera` | One per `CameraManager` camera, `facing` from `LENS_FACING` (`front`, `back`, `external`). `state`: `ready` when permission is granted, `needs-permission` otherwise, `unavailable` when restricted. | One per `AVCaptureDevice.DiscoverySession` video device, `facing` from `position`; `external` for external cameras. Same states from authorization. |
-| `barcode` | Built-in reader, `builtIn:true`. A non-external, non-virtual keyboard-source `InputDevice` whose name or descriptor matches a scanner word (scanner, barcode, scan, honeywell, zebra, symbol, datalogic, urovo, newland, sunmi, chainway), or an installed vendor scanner service (Zebra DataWedge, Sunmi, Honeywell, Urovo, Newland) with `state:'ready'`. Listed once. `trigger:'unknown'`. | Not reported. |
+| `barcode` | Built-in reader, `builtIn:true`: an installed vendor scanner service (Zebra DataWedge, Sunmi, Honeywell, Urovo, Newland) with `state:'ready'`. Listed once. `trigger:'unknown'`. A keyboard-source `InputDevice` is never reported as `barcode`, even when its name matches a scanner word; it reports `keyboard`. | Not reported. |
 | `nfc` | Present when the device has an adapter: `ready`, `active` while reading, or `off` with reason "NFC is off in Settings". | Present when `NFCReaderSession.readingAvailable`: `ready`, or `active` while reading. |
 | `keyboard` | External, non-virtual keyboard-source `InputDevice` (a wedge scanner looks like one), `connected:true`. Below API 34 a device with a vendor id counts as external. | `GCKeyboard.coalesced` when a hardware keyboard or wedge scanner is connected, `connected:true`. |
 | `usb` | `UsbManager` devices except hubs, `name` is the product name, `connected:true`. | Not reported. |
@@ -71,13 +71,13 @@ Native object: `window.PassBookNative`. Send JSON strings with `postMessage`; re
 
 Android re-sends `capabilities` on input-device changes, USB attach and detach, NFC adapter changes and resume (input-device, USB, Bluetooth bond and camera-availability changes are debounced 200 ms). iOS re-sends it on keyboard connect and disconnect, and on the other changes above.
 
-Vendor scan broadcasts: when a vendor scanner service is installed the app also listens for its scan intent and delivers reads as `{event:'scan', source:'barcode', value}`. A broadcast can come from any app, so a value only ever becomes a normal `barcode` scan: 1 to 2048 characters, no control characters, one read at a time and duplicates within two seconds dropped by `ScanGate`, exactly as for typed input. Receivers are registered `RECEIVER_EXPORTED`, which Android 13+ requires for broadcasts from other apps. The manual action and extra in Settings still work, and keyboard output keeps working through the input field.
+Vendor scan broadcasts: when a vendor scanner service is installed the app also listens for its scan intent and delivers reads as `{event:'scan', source:'barcode', value}`. A broadcast can come from any app, so a value only ever becomes a normal `barcode` scan: 1 to 2048 characters, no control characters, one read at a time and duplicates within two seconds dropped by `ScanGate`, exactly as for typed input. Receivers are registered `RECEIVER_EXPORTED`, which Android 13+ requires for broadcasts from other apps. The manual action and extra in Settings still work.
 
 | Vendor | Action and extra | Status |
 | --- | --- | --- |
 | Zebra DataWedge | `im.plrs.passbook.reader.action.SCAN`, string extra `com.symbol.datawedge.data_string` | Confirmed. The action is chosen in the profile, so the app sends `SET_CONFIG` once (action `com.symbol.datawedge.api.ACTION`, `CONFIG_MODE` `CREATE_IF_NOT_EXIST`, later versions `UPDATE`, no `RESET_CONFIG`) to create its own device-wide profile "PassBook Scanner" bound to this package: barcode input, Intent output as broadcast (`intent_delivery` 2), no intent category, keystroke output off (profile version 2 adds the KEYSTROKE plugin with `keystroke_output_enabled` false through `UPDATE`, so one scan is not delivered twice; version 1 left it on). It asks for `SEND_RESULT`, stores a done flag only on `SUCCESS`, and logs a failure as `scan.datawedge_config_failed code=<RESULT_CODE>`. The profile stays after uninstall. Receivers also accept the `DEFAULT` category, which DataWedge may add. Not yet run on a Zebra device. [Result codes](https://techdocs.zebra.com/datawedge/latest/guide/api/resultinfo/), [tutorial (category left blank, Broadcast delivery)](https://techdocs.zebra.com/datawedge/latest/guide/api/tutorials/) [Set Config](https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig/), [Intent output](https://techdocs.zebra.com/datawedge/latest/guide/output/intent/) |
 | Sunmi | `com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED`, string extra `data` | Confirmed. Broadcast output must be on (the default; mode switch is `com.sunmi.scanner.ACTION_BAR_DEVICES_SETTING`). [Scanner guide](https://file.cdn.sunmi.com/SUNMIDOCS/Barcode-Scanner-User-Guide-20201202.pdf) |
-| Honeywell | `com.honeywell.sample.action.BARCODE_DATA`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
+| Honeywell | `im.plrs.passbook.reader.action.HONEYWELL_SCAN`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
 | Urovo | `android.intent.ACTION_DECODE_DATA`, `barcode_string` | Action and extra confirmed, service package names unverified, so off. Needs the scanner output mode set to intent (`WEDGE_KEYBOARD_ENABLE` 0). [ScanManager](https://en.urovo.com/developer/android/device/ScanManager.html) |
 | Newland | `nlscan.action.SCANNER_RESULT`, `SCAN_BARCODE1` | Action and extra confirmed, service package names unverified, so off. Needs Output Mode "Output via API" in the scanner settings. [ScanDemo](https://github.com/NewlandAutoID/ScanDemo), [API handbook](https://d1bx683snmhtki.cloudfront.net/MobileTerminal/Newland_Android_PDA_API_Handbook.pdf) |
 
@@ -90,7 +90,20 @@ Broadcast hardening, per vendor. The receiver has to be exported because the sen
 
 "Confirmed" means the vendor documentation was checked, not the sender: any app can send these broadcasts, so reads are bounded and still need a valid code at the server.
 
-Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`.
+Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`. A native checkbox in the Settings dialog sets it (no web UI).
+
+Integrated engines (`ScanEngines`, `ScanEngineHandler`): a vendor is detected by an installed service package or by `Build.MANUFACTURER` (Datalogic has no known package, so only the maker finds it). Every read is parsed from the vendor's extras into a value and a symbology name; trailing CR and LF and a leading AIM identifier (`]` letter modifier) are stripped before the usual bounds. The scan event is unchanged: `source:'barcode'`, `value`. The frozen contract has no symbology or engine field, so those only reach the log as `scan.engine_read engine=<name> symbology=<name>`. Duplicates are dropped by `ScanGate` alone (1500 ms), the web's own dedupe is not repeated here. Added since the first vendors:
+
+| Vendor | Action and extras | Status |
+| --- | --- | --- |
+| Zebra | symbology in `com.symbol.datawedge.label_type` (`LABEL-TYPE-QRCODE`, `-CODE128`, `-PDF417`) | Confirmed. Also detected by maker. |
+| Sunmi | raw bytes in `source_byte` when `data` is absent | Confirmed. No symbology. |
+| Honeywell | claim `com.honeywell.aidc.action.ACTION_CLAIM_SCANNER` sent to `com.intermec.datacollectionservice` while resumed (`DPR_DATA_INTENT`, `DPR_DATA_INTENT_ACTION`); `dataBytes`, one-letter `codeId` (`j` Code 128, `s` QR, `r` PDF417, `w` Data Matrix, `z` Aztec, `b` Code 39) | Unverified, off. Extra names remembered, not checked on a device. |
+| Urovo | `barcode_type`, bytes in `barcode`; scan keys 520 to 523 consumed | Unverified, off. |
+| Newland | no symbology read (`SCAN_BARCODE_TYPE` is a number whose table is not confirmed) | Unverified, off. |
+| Datalogic | `com.datalogic.decodewedge.decode_action`, category `com.datalogic.decodewedge.decode_category`, `com.datalogic.decode.intentwedge.barcode_string`, `.barcode_type` | Unverified, off. Found by maker only. |
+
+Vendor scan keys (Zebra 102 to 104, Urovo 520 to 523) are consumed in `onKeyEvent` while that vendor is in use, so they never reach the WebView as typing. No key event is synthesised. The other vendors' trigger keys are not known, so none are consumed for them. Recorded intents and their expected reads are under `app/src/test/resources/scan-engines/<vendor>/` and replayed by `ScanEnginesTest`.
 
 Snapshots are sent at handshake, when NFC is started/stopped or its adapter changes, on activity pause/resume, and after camera permission results or camera availability callbacks. A new page must handshake again. The supplied `ReaderClient` keeps the legacy ready envelope in `reader.capabilities`; on an update it replaces `reader.capabilities.capabilities`, refreshes the legacy `nfc` boolean, and dispatches a `capabilities` event whose `detail` is the nested snapshot.
 
@@ -114,13 +127,13 @@ sends every later message with that version.
 | Web → app | `{version:2, op:'tagRead', id:string, prompt:string, timeoutMs:number}` |
 | Web → app | `{version:2, op:'tagCancel', id:string}` |
 | Web → app | `{version:2, op:'start'}` / `{version:2, op:'stop'}` with `formats:('wallet-vas'\|'tag')[]` |
-| App → web | `{version:2, event:'scan', id:string, readAt:number, source:'nfc-tag', tag:{uid?:string, uidRandom:boolean, tech:'a'\|'b'\|'isodep'\|'unknown', ndef?:{type:'U'\|'T', value:string}}}` |
+| App → web | `{version:2, event:'scan', id:string, readAt:number, source:'nfc-tag', tag:{uid?:string, uidRandom:boolean, tech:'a'\|'b'\|'isodep'\|'v'\|'f'\|'unknown', type?, chip?, ndef?:{type:'U'\|'T', value:string}}}` |
 
 - `tagRead` is one read, at most 60000 ms. iOS opens the system sheet with
   `prompt`. Android arms reader mode for one tag. `tagCancel` ends it.
 - `start` and `stop` take `formats` for continuous reading (Android). Without
   `formats` they mean `['wallet-vas']`, as in v1.
-- `uid` is hex, 4, 7 or 10 bytes. `uidRandom` is true when the tag shows a random
+- `uid` is hex, 4, 7, 8 or 10 bytes (8: ISO 15693, reversed from Android's LSB-first `getId()` to MSB-first, and sent only if it then starts `E0`; or a FeliCa IDm). `type` is `type4` only after the NDEF application was read (a program or write session does not read it, so IsoDep reports no type there), else `type2`, `type3`, `type4`, `type5` or `classic`; `chip` is set for a Type 2 tag that answers `GET_VERSION`. `ndefWritable`, `capacity` and `locked` are not reported on Android (reader mode skips the NDEF check). `uidRandom` is true when the tag shows a random
   ID (4 bytes, first byte `0x08`); the server refuses it. `ndef.value` is at most
   1024 bytes. A read carries `uid` or `ndef`, never neither.
 - The `scan` event is acknowledged with `result` as in v1. A tag scan is not
@@ -132,9 +145,35 @@ sends every later message with that version.
   leaves any in-flight barcode check alone. VAS is tried first and a SELECT answer of `6A82`
   falls through to the tag read. The same tag read again within two seconds is
   dropped. A tag whose NDEF value is over 1024 bytes is sent with `uid` only.
-- Android ignores `nfcRead` (the iOS one-shot read): continuous reader mode is already reading. FeliCa and ISO 15693 tags (8-byte UIDs) are answered with error `UNSUPPORTED_CARD`; MIFARE Classic is read as tech `a`, UID only.
+- Android ignores `nfcRead` (the iOS one-shot read): continuous reader mode is already reading. FeliCa and ISO 15693 tags are read by their 8-byte ID (tech `f` and `v`); MIFARE Classic is read as tech `a`, UID only.
 - Tag data stays out of logs, analytics and URLs. The server stores a keyed hash
   of the UID, never the UID.
+
+## Tag sessions (feature `tagProgram`)
+
+Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; events `tagSession`, `apdu`, `tagLost`. `tagCommand` and `tagWrite` belong to the tag writer.
+
+- `tagSession{id, prompt, timeoutMs, intent, hold, expiresAt, lock}` arms reader mode for one tag and holds it. `id` is the op id. `intent` is `read` (default), `write` or `program`; `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else the app answers `tagLost{session:id}`. `lock` is ignored until the device-credential hold fetch exists. The app bounds the window itself and relays nothing after it. One session at a time; a second is answered `tagLost`.
+- When a tag is held the app mints a random session id (UUID) and sends `tagSession{id, session, tag}`; `apdu`, `tagSessionEnd` and later `tagLost` use it. Until then every end, refusal or timeout is `tagLost{session: <op id>}`; a `tagSession` that reuses the live session's id is ignored.
+- Exchanges run off the main thread; the window is checked before each APDU, on a monotonic clock.
+- `apdu{id, session, apdus}` relays up to 32 hex APDUs, in order, to the held tag. Each is checked against the shell's allow-list (`test/vectors/reader-allow-list.json`) whatever the page asks. A refused APDU, or an error status other than `9000`/`9100`, stops the relay; the reply is `apdu{id, session, responses, refused?:'APDU_REFUSED'}` with the responses so far. Every `apdu` op gets exactly one reply, for a stale or unknown session too (`responses: []`, refused). A tag error or expiry mid-batch sends the responses so far, then `tagLost`. Built-in NFC never passes `FF 00 00 00` pass-through frames.
+- `tagLost{session}` is sent when the tag leaves, the window or `timeoutMs` ends, or the session is refused. `tagSessionEnd{session}` ends it quietly.
+- Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
+- `frames`, `apdus` and `responses` are never logged or put in crash reports.
+
+## External NFC readers (`nfcReaders`)
+
+Offered when the device has USB host. Contract: `src/shared/contracts/reader-bridge.ts`. Ops `readerDiscover`, `readerPair`, `readerForget`, `readerMode`, `readerArm`, `readerApdu`, `readerCardDone`; events `readers`, `readerCard`, `readerApdu`, `readerCardGone`, `readerError`, `readerModeSet`. ACS readers (USB vendor 0x072F) over CCID; the built-in NFC reader stays a peer on its own ops.
+
+- `readers{readers}` is the full list (at most 4, `transport:'usb'`, `mode:'app'`, `pinned:false`), sent on hello and when a reader's state changes, debounced 200 ms. A reader that went away stays listed as `disconnected` until the app is paused. The id is `r-` plus 8 hex of SHA-256(install salt, serial); `label` keeps 4 characters of the serial. A reader that has no permission yet is `needs-permission` and the system prompt is shown once per attach.
+- `readerArm{reader, intent}` names the allow-list for the reader's card sessions. `read` is every reader's default. `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else `readerError{reader, code:'APDU_REFUSED'}`. At most one reader is armed `write` or `program`: arming another disarms the first. An unknown reader answers `READER_NOT_FOUND`. The intent is read at each APDU, so an expired hold drops to `read` mid-session. A `program` arm ends with its card session. `lock` is ignored until the device-credential hold fetch exists. `hello`, pause and a renderer loss reset the arms.
+- `readerCard{reader, session, atr}`: one session per held card, one reader at a time per card. A card held still is one session. `readerApdu{id, session, apdus}` is checked against `test/vectors/reader-allow-list.json` for the reader's intent and relayed in order; the reply is `readerApdu{id, session, responses, refused?, code?}`, exactly one per op, a stale session included. The shell reads GET_VERSION and page 3 itself before a `write`, and refuses a format write to a page 3 that is not blank. Escapes and key loads are never relayed.
+- `readerCardDone{session}` powers the card off; the next session waits for removal. The app ends a session itself after 10 s without a page message (`readerCardGone`).
+- A reader unplugged mid-command ends the card: the pending `readerApdu` carries `code:'READER_DISCONNECTED'`, then one `readerCardGone`. A card lost mid-exchange carries `CARD_LOST`.
+- A reader that reappears within 2 s with the same ATR on it is the card already read, not a new one, until it is removed.
+- `readerDiscover` and `readerPair` (Bluetooth) answer `readerError{id, code:'READER_UNSUPPORTED'}`. `readerMode` answers `readerModeSet{ok:false}`: the app does not switch a reader's interface mode. `readerForget` closes the reader until it is plugged in again.
+- `passThrough` is true only for an ACR1555U with firmware 1.3.1 or later. Without it the shell sends no `FF 00 00 00` frames and the chip stays `unknown`.
+- `apdus` and `responses` are never logged or put in crash reports.
 
 ## Scan gate (v2 addendum)
 
@@ -180,6 +219,9 @@ sends every later message with that version.
   adds no native buzz on `result`. For a page without it the app keeps its
   100 ms buzz on `result`.
 
+### Scan engine limits
+Vendor broadcasts come from another app, so the receiver is exported. On API 34 and up a broadcast whose sender package is known and not the vendor's is dropped. Older versions, and vendors with no known package, cannot be checked. On a door device an untrusted app can still forge reads or block scanning by using up the rate limit or holding the scan gate. Managed fleets should block side-loading.
+
 ## Receipt acknowledgement (`scanAck`, additive, still v2)
 
 A read used to hold the native gate until its verdict, so a second read during review was dropped silently. The web now acknowledges receipt separately.
@@ -199,15 +241,50 @@ A read used to hold the native gate until its verdict, so a second read during r
 
 ## Shell features (additive, still v2)
 
-Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `lockTask`. Each side sends a feature's messages only when both listed it. Shapes are in `src/shared/contracts/native-shell.ts`. The shell appends `PassBookStaff/<version> (<ios|android>)` to the WebView user agent. New state travels in events, never in the capability snapshot.
+Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `displays`. Each side sends a feature's messages only when both listed it. Shapes are in `src/shared/contracts/native-shell.ts`. The shell appends `PassBookStaff/<version> (<ios|android>)` to the WebView user agent. New state travels in events, never in the capability snapshot.
 
 | Feature | Message |
 |---------|---------|
-| `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path. |
+| `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path outside `/auth`. The app lists `nativeSignIn` in `ready` and `capabilities`; a page that did not list it gets no sign-in. |
 | `shell` | Web to app `{op:'openSettings', id, target:'app'|'shell'|'camera'|'bluetooth'|'nfc'}` (`shell` is the native reader settings) and `{op:'openWindow', id, kind:'admin'|'customer', path}`; app to web `{event:'shellResult', id, ok, code?}`. |
-| `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only; without it the shell resizes the WebView for the keyboard. |
+| `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only. The shell pads itself for the system bars and the keyboard only when the page does not list `insets`; when it does, the page owns the padding. |
+| `displays` | App to web `{event:'displays', deviceKind:'phone'|'foldable'|'tablet', regions:[{id:'main', kind:'inner'|'cover', width, height, available}]}` in CSS px, after `ready` and on change. `outer` (`rearArea`, Android 14+ rear display through `WindowAreaController`, listed only where the device offers it; `available:false, reason:'notOffered'` while it cannot be used) and `external` (`presentation`, one `DisplayManager` presentation display, listed only while connected) follow `main`; each size is the display's own, in CSS px. Web to app `{op:'assignDisplays', id, assign:{outer?, external?}}` is a full mapping (a region left out goes off) and answers `{event:'displaysResult', id, ok, code?}`: `UNSUPPORTED_ROLE` for any role but `customer` or `off`, `REGION_UNAVAILABLE` for `customer` on a region that is not listed or not usable, `UNSUPPORTED` for a bad shape or another region. A refusal applies nothing. A role opens a second WebView (`PassBookCustomerDisplay` only, no `PassBookNative`, navigation limited to the bridge origin) on `<origin>/scan?display-role=customer&region=<id>`. `{op:'displayPost', region, message}` (at most 8192 bytes) reaches that region's page as `PassBookCustomerDisplay.onmessage({data:<JSON string>})`, and is dropped without a reply when the page is not loaded. A removed display, a role set to `off`, an ended rear session or a main page reload closes the surface and forgets its role; assign again after the next `displays`. Posture and hinge travel in `capabilities.layout` `{posture:'unknown'|'folded'|'unfolded'|'half-folded', division:{x,y,width,height}|null}` in CSS px, resent whenever they change. `division` is present only when the fold separates; width or height is 0 for a non-occluding fold; `folded` means only the cover display is in use. |
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
+
+### Shell behaviour
+
+- User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
+- No native chrome: the shell has no header, status line or buttons. Everything on screen is the web page, apart from the load-error view.
+- The screen stays on only while the page has started scanning, and not otherwise.
+- Navigation: the configured origin and PassBook hosts load in the app. Any other https link opens in the browser (the Custom Tabs package, set with `setPackage` so the link does not come back here). Non-https links are refused. One routing rule covers main-frame loads, server redirects, POST requests and new windows.
+- Web login: `/auth/oidc/start` is cancelled and starts native sign-in (`next`, `max_age=0` as `stepUp`, `prompt=login` kept). Any navigation to the issuer host (`id.plrs.im`) is cancelled; the issuer never loads in the app or the browser. A logout that redirects to the issuer loads its `post_logout_redirect_uri` instead when that is an in-app URL without a fragment, else `/scan`.
+- A `hello` or op without `version` is read as version 1 on a `hello` and as the negotiated version otherwise. The contract has no error event, so nothing is sent back.
+- Every `hello` from the main frame of the configured origin gets a `ready`, also a second one on the same page and one that arrives before the page-start callback. Trust is the frame origin the listener is registered for, not the WebView's visible URL, which lags a commit. The page does not need to list `insets` for the shell to answer.
+- `nativeSignIn` is listed only while the configured origin is `https://passbook.mobile` or, in debug builds, the debug dev origin. `wallet.plrs.im` has no App Link or Auth Tab, so it gets no sign-in. A page must list `nativeSignIn` in its `hello` (iOS only checks `ready`; the contract follows Android).
+
+### Sign-in (`nativeSignIn`)
+
+1. On `signIn` the shell makes a verifier `V`, a state `S` and a binding `B` (random, base64url), sets the cookie `__Host-wallet_native=B` (Secure, HttpOnly, Lax, no Domain, `Max-Age` 600 s, not flushed to disk) in the WebView, and opens `/auth/native/start?challenge&state&platform=android&bind&next` on the active trusted origin in an Auth Tab (redirect host and `/auth/native/return`). Without Auth Tab support, or on the debug dev origin, it opens a Custom Tab. With no browser it ends `unavailable` with `NO_BROWSER`.
+2. The browser returns `/auth/native/return?code&state`: through the Auth Tab result, or as a verified App Link to `onNewIntent` (this needs `launchMode="singleTask"`).
+3. The state is compared in constant time and used once. A return whose state does not match, whose `code` is malformed, or that repeats `code` or `state` is ignored and logged by code; it does not end the pending flow. Only a state match consumes it.
+4. The shell posts `code` and `V` to `/auth/native/exchange` inside the WebView, which holds `B`. The server answers with the session cookie and the page navigates. The binding cookie is cleared when the exchange page ends, or after 30 s, and on failure. If there is no WebView the flow ends `failed`.
+5. Cancel, a timeout (10 minutes) or an error send `signInEnded`. A Custom Tab that closes without a return ends `cancelled` after a 1.5 s grace for the App Link to arrive, so a new `signIn` works at once. A second `signIn` while one is pending is refused with `failed`.
+
+The code is never logged or stored. Pending state is in process memory, so a killed process loses the flow. Debug builds (`.debug` suffix) do not verify App Links, so the dev origin signs in through a Custom Tab and the unverified debug App Link.
+
+### App Links
+
+The manifest claims `https://passbook.mobile/scan`, `/scan/…` (also `#pair=`; `/scanner` does not match) and `/auth/native/return` with `autoVerify`. Debug builds add the dev origin without verification. A scanner link loads in the app, on a cold start or `onNewIntent`. A pairing link only fills the Pair view: the web posts the code when the operator taps Pair, so a link cannot re-pair a paired device by itself. A sign-in return goes to the sign-in handler and is ignored unless this process started one. Any other link that reaches the activity opens in the browser. Release fingerprints are published through `APP_LINK_ANDROID`.
+
+### Managed configuration
+
+`res/xml/app_restrictions.xml` declares two keys. Each value is checked against PassBook hosts (https, default port, no user info); an invalid value is dropped and the saved setting stays.
+
+| Key | Meaning |
+|-----|---------|
+| `startUrl` | Start URL, no fragment. Overrides the saved one on each launch without writing it. |
+| `pairUrl` | `https://<PassBook host>/scan#pair=<code>`. Opened once per distinct value. |
 
 ## Backend obligations
 
@@ -215,6 +292,6 @@ For Apple VAS, use the matching pass encryption private key to decrypt the crypt
 
 Authenticate the operator/device and enforce its tenant, venue and operation permissions on the server. Pass identifiers and cryptograms must not enter access logs or analytics. Do not send download links, Apple web-service tokens or pass-signing keys as scan credentials. The web verifier's own authentication and authorization remain required.
 
-Only the configured exact HTTPS origin and main frame can use the bridge. In-app navigation is limited to that origin and PassBook hosts (`passbook.mobile`, `wallet.plrs.im` and their subdomains); any other link opens in the browser, so identity-provider sign-in that leaves those hosts runs in the browser, not the reader. Settings open on press and hold; saving a different origin asks for confirmation naming it, clears cookies, storage and cache, and rebinds the bridge to the new origin. NFC stops and pending results are invalidated on navigation. Other origins never receive the bridge. Test your actual OIDC/passkey flow on the P400; WebView identity-provider support varies. Bridge origin checks do not protect against an XSS in the trusted verifier itself.
+Only the configured exact HTTPS origin and main frame can use the bridge. In-app navigation is limited to that origin and PassBook hosts (`passbook.mobile`, `wallet.plrs.im` and their subdomains); any other link opens in the browser. Every subdomain of those hosts is trusted, so none may serve user-controlled content. The identity provider never loads in the reader: sign-in runs through the native flow. Settings open on press and hold; saving a different origin asks for confirmation naming it, clears cookies, storage and cache, and rebinds the bridge to the new origin. NFC stops and pending results are invalidated on navigation. Other origins never receive the bridge. Test your actual OIDC/passkey flow on the P400; WebView identity-provider support varies. Bridge origin checks do not protect against an XSS in the trusted verifier itself.
 
 Scanner broadcasts are untrusted input from local apps, just like keyboard entry. They grant no extra authority. Install only trusted apps on managed readers.

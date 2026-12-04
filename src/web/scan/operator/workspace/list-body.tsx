@@ -10,7 +10,7 @@ import { RollCallView } from '../lists/roll-call-view.tsx';
 import { resultsLine, SearchResults } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
-import { CameraDock } from './camera-dock.tsx';
+import { type CameraControl, CameraDock } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
 import { TouchPad } from './touch-pad.tsx';
 
@@ -48,7 +48,8 @@ function Body({
   tracks: boolean;
   online: boolean;
   timeZone: string | undefined;
-  videoRef?: { current: HTMLVideoElement | null } | undefined;
+  camera: CameraControl;
+  compact: boolean;
 }) {
   const { ui } = op;
   const view = ui.view;
@@ -68,18 +69,15 @@ function Body({
       error={op.lookup.error}
       wait={op.lookup.seconds}
       timeZone={timeZone}
-      onOpen={(passId) => {
+      onOpen={(passId, key) => {
         if (op.touch) searchField()?.blur();
-        op.open(passId, 'search');
+        op.open(passId, 'search', { opener: key });
       }}
-      {...(op.touch
-        ? {
-            onCheckIn: (passId: string) => {
-              searchField()?.blur();
-              op.open(passId, 'search', { run: 'primary-if-check-in' });
-            },
-          }
-        : {})}
+      query={ui.query}
+      onCheckIn={(passId, key) => {
+        if (op.touch) searchField()?.blur();
+        op.open(passId, 'search', { run: 'primary-if-check-in', opener: key });
+      }}
     />
   ) : call ? (
     <RollCallView
@@ -89,7 +87,7 @@ function Body({
       now={op.clock}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(p) => op.open(p.passId, 'roll-call')}
+      onOpen={(p, key) => op.open(p.passId, 'roll-call', { opener: key })}
       onPrint={wide ? undefined : () => controls.setPrinting(true)}
       onEnd={wide ? undefined : () => controls.setConfirm('end')}
     />
@@ -100,7 +98,8 @@ function Body({
       now={op.clock}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(row) => op.open(row.passId, 'inside')}
+      onOpen={(row, key) => op.open(row.passId, 'inside', { opener: key })}
+      counts={!wide}
       footer={
         <footer className="op-rc-foot">
           <Button
@@ -120,7 +119,7 @@ function Body({
       resolved={op.problems.resolved}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(item) => item.passId && op.open(item.passId, 'problems')}
+      onOpen={(item, key) => item.passId && op.open(item.passId, 'problems', { opener: key })}
       onLetIn={op.actions.letIn}
       onSeen={op.actions.seen}
     />
@@ -131,7 +130,7 @@ function Body({
       unavailable={op.activity.unavailable}
       selectedPassId={selectedPassId}
       timeZone={timeZone}
-      onOpen={(item) => item.passId && op.open(item.passId, 'activity')}
+      onOpen={(item, key) => item.passId && op.open(item.passId, 'activity', { opener: key })}
       onUndo={op.undo}
     />
   );
@@ -139,18 +138,12 @@ function Body({
 
 /** The list body, and in touch the dock under it. */
 export function ListBody(props: Parameters<typeof Body>[0]) {
-  const { op, videoRef } = props;
+  const { op, camera, compact } = props;
   if (!op.touch) return <Body {...props} />;
   return (
     <>
       <Body {...props} />
-      {videoRef ? (
-        <CameraDock
-          op={op}
-          videoRef={videoRef}
-          paused={!op.state.focused || op.state.loop.s === 'paused'}
-        />
-      ) : null}
+      <CameraDock op={op} camera={camera} button={!compact} />
     </>
   );
 }

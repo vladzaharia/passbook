@@ -55,8 +55,10 @@ export const TABLES: Record<string, string[]> = {
   field: ['Plan', 'Valid until', 'Holder email', 'Member ID', 'Visits left'],
   stat: ['Passes', 'Templates', 'Connections', 'Keys'],
   brand: [ORG],
+  brandName: ['Northwind Kids', 'Northwind Cafe', 'Northwind Events'],
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
+  app: ['PassBook', 'PassBook staging'],
   design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
@@ -85,10 +87,13 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^metrics$/, /^name$/, 'org'],
   [/^(users|me)$/, /^name$/, 'person'],
   [/^developer$/, /^name$/, 'person'],
+  [/^platform$/, /^name$/, 'person'],
   [/^me$/, /^title$/, 'pass'],
   [/^assistant$/, /^title$/, 'template'],
   [/^assistant$/, /^label$/, 'component'],
   [/^(nfc|keysets)$/, /^name$/, 'keyset'],
+  [/^(scan|scan-hosts)$/, /^displayName$/, 'person'],
+  [/^polaris$/, /^name$/, 'app'],
 ];
 
 /** Segment word patterns, nearest ancestor first; the first that matches names the entity. */
@@ -104,7 +109,7 @@ const RULES: [RegExp, string][] = [
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [
-    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?)$/,
+    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?|coming)$/,
     'person',
   ],
   // A scanning session is named for a shift or a place, never for the person who runs it.
@@ -117,6 +122,7 @@ const RULES: [RegExp, string][] = [
   [/^(panels?)$/, 'panel'],
   [/^(header|chips?|display|identity)$/, 'header'],
   [/^(byhour|hours?)$/, 'hour'],
+  [/^(brands?)$/, 'brandName'],
   [/^(zones?)$/, 'zone'],
   [/^(places?|parent|occupancy)$/, 'place'],
   [/^(bundles?)$/, 'bundle'],

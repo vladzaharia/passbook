@@ -10,8 +10,14 @@ interface Saved {
   value: string;
 }
 
+// A generated id (useId) differs on the next load, so the label and placeholder come before it.
 const sigOf = (el: Field) =>
-  el.name || el.id || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '';
+  el.name ||
+  el.getAttribute('aria-label') ||
+  el.labels?.[0]?.textContent?.trim() ||
+  el.getAttribute('placeholder') ||
+  el.id ||
+  '';
 
 const keptFields = (): Field[] =>
   [...document.querySelectorAll<Field>(FIELDS)].filter((el) => sigOf(el) !== '' && el.value !== '');

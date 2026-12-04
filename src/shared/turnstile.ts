@@ -6,3 +6,7 @@ export const TURNSTILE_JOIN_ACTION = 'join';
 export const TURNSTILE_SANDBOX_ACTION = 'developer_sandbox';
 /** The action the invitation page's widget sets. */
 export const TURNSTILE_INVITE_ACTION = 'invite';
+/** The action the Request access widget sets. */
+export const TURNSTILE_ACCESS_ACTION = 'access_request';
+/** The action the email-first sign-in widget sets. */
+export const TURNSTILE_SIGN_IN_ACTION = 'sign_in';

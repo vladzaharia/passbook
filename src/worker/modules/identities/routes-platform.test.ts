@@ -230,7 +230,9 @@ describe('POST /platform/apple/identities/{id}/default', () => {
 
   it('flips the default once a device registered a pass, and replays', async () => {
     await slotRow('pi4-root', 'pass.mobile.passbook', 'passes');
-    const personal = await makeOrg(fx, { personalUserId: (await makeUser(fx)).id });
+    const holder = await makeUser(fx);
+    await run(env.DB, `UPDATE users SET last_roles = '["admin"]' WHERE id = ?`, [holder.id]);
+    const personal = await makeOrg(fx, { personalUserId: holder.id });
     const pass = await makePass(fx, { orgId: personal.id, template: makeTemplate().resolved });
     await run(
       env.DB,

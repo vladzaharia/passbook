@@ -4,6 +4,7 @@ import {
   type ScanHelpResolve,
 } from '../../../shared/contracts/scan-help.ts';
 import type { SqlValue } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
@@ -18,11 +19,13 @@ import {
   responderOf,
 } from './help-claim.ts';
 import { requireApprovalsReach } from './help-gate.ts';
+import { levelRefusal, requireNetworkedLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
+import { scanEpochsOf } from './scan-epochs.ts';
 
 export { APPROVALS_PER_HOUR };
 
@@ -151,8 +154,11 @@ export async function resolveHelp(
     if (row.kind !== 'approval') throw stale();
     assertRole(row, who);
   }
+  // The epoch the guard proved is the one recorded: a re-read could launder a bump since then.
+  const captured = who.staffId ? scanEpochsOf(actor)?.staff : undefined;
   const staff = who.staffId ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId) : null;
-  if (who.staffId && !staff) throw helpError('HELP_ROLE', 'This person can no longer answer.');
+  if (who.staffId && (!staff || captured?.id !== who.staffId || staff.auth_epoch !== captured.auth))
+    throw helpError('HELP_ROLE', 'This person can no longer answer.');
   if (
     row.kind === 'approval' &&
     !(await remoteApprovalsOn(ctx.env.DB, row.org_id, row.mode, row.session_id))
@@ -160,8 +166,13 @@ export async function resolveHelp(
     throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
   const approving = body.outcome === 'approved';
   if (approving) await assertUnderCap(ctx, actor, who);
+  if (approving && !(await requireNetworkedLevel(ctx, actor, who))) {
+    // The request stays open; the requester's device is told an in-person override is the way.
+    await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state: 'in_person' });
+    throw levelRefusal();
+  }
   const now = ctx.clock.now();
-  const epoch = staff?.auth_epoch ?? null;
+  const epoch = captured?.auth ?? null;
   const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;
   const done = await decideHelp(
     ctx.env.DB,
@@ -172,6 +183,9 @@ export async function resolveHelp(
       from: ['open', 'claimed'],
       version: row.version,
       now,
+      ...(who.staffId && who.scannerId && captured
+        ? { binding: { scannerId: who.scannerId, staffId: who.staffId, epoch: captured.auth, now } }
+        : {}),
     },
     {
       state,
@@ -200,6 +214,17 @@ export async function resolveHelp(
   );
   if (!done) {
     if (approving) await assertUnderCap(ctx, actor, who);
+    // A request that still stands means the approver's own sign-in ended, not that it moved.
+    const standing = who.staffId ? await helpById(ctx.env.DB, row.org_id, row.mode, id) : null;
+    if (
+      standing &&
+      standing.version === row.version &&
+      ['open', 'claimed'].includes(standing.state)
+    )
+      throw new ConflictError(
+        'The scanner or staff member changed. Try again.',
+        'SCAN_STAFF_CHANGED',
+      );
     throw stale();
   }
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);

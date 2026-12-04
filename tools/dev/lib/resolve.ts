@@ -91,10 +91,21 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
   blueprintId: async (c) =>
     id((await list(await c.platform(), '/api/v1/templates?blueprint=true&limit=1'))[0]),
   connectionId: (c) => firstInOrgs(c, '/api/v1/connections'),
+  requestId: (c) => firstInOrgs(c, '/api/v1/data-requests'),
   keyId: (c) => firstInOrgs(c, '/api/v1/api-keys'),
   platformKeyId: async (c) =>
     id((await list(await c.platform(), '/api/v1/api-keys?orgId=null&limit=1'))[0]),
   endpointId: (c) => firstInOrgs(c, '/api/v1/webhook-endpoints'),
+  agreementId: (c) => firstInOrgs(c, '/api/v1/scan-agreements'),
+  brandId: async (c) => {
+    const org = await c.org();
+    for (const o of await list(await c.platform(), '/api/v1/orgs')) {
+      const rows = await list(org, `/api/v1/orgs/${o.id}/brands`);
+      const brand = rows.find((r) => id(r) !== String(o.id)) ?? rows[0];
+      if (id(brand)) return id(brand);
+    }
+    return undefined;
+  },
   northwindId: (c) => orgBySlug(c, 'northwind'),
   harborId: (c) => orgBySlug(c, 'harbor-lights'),
   frontDoorId: named('/api/v1/scanning-sessions', 'Front door'),
@@ -132,6 +143,8 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
   },
   /** A Workbench tool name: the tool entry redirect picks the remembered context. */
   wbTool: async () => 'logs',
+  /** An approval the holder does not have: the page shows its empty state. */
+  approvalId: async () => 'none',
   myPassId: async (c) => id((await list(await c.holder(), '/api/v1/me/passes?limit=1'))[0]),
 };
 

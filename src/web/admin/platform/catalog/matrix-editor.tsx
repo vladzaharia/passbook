@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { optionLines } from '@/shared/entitlement-options.ts';
 import { UnsavedChangesDialog, useUnsavedChangesGuard } from '@/web/ui/index.ts';
 import { changedMessage, withChanged } from './draft-conflicts.ts';
 import {
@@ -9,6 +10,7 @@ import {
   NO_EDITS,
   placeViolations,
   revertEdit,
+  revertOption,
   reviewItems,
   setEdit,
 } from './draft-edits.ts';
@@ -23,6 +25,7 @@ import {
 import { MatrixSaveBar } from './matrix-save-bar.tsx';
 import { NoRows } from './matrix-states.tsx';
 import { MatrixToolbar } from './matrix-toolbar.tsx';
+import { withRefused } from './patch-problems.ts';
 import { type CatalogDraft, catalogKeys, useValidateVersion } from './queries.ts';
 import { ReviewDialog } from './review-dialog.tsx';
 import { useNarrow } from './use-narrow.ts';
@@ -33,11 +36,14 @@ export function MatrixEditor({
   draft,
   base,
   onBlocked,
+  onDirty,
 }: {
   draft: CatalogDraft;
   base: CatalogDraft | undefined;
   /** The stored draft has an error: a publish would be refused. */
   onBlocked?: (blocked: boolean) => void;
+  /** There are edits not yet saved. */
+  onDirty?: (dirty: boolean) => void;
 }) {
   const client = useQueryClient();
   const [locked, setLocked] = useState(false);
@@ -62,6 +68,8 @@ export function MatrixEditor({
   useEffect(() => onBlocked?.(blocked), [blocked, onBlocked]);
 
   const changes = editCount(edits);
+  const dirty = changes > 0 || typing;
+  useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
   const guard = useUnsavedChangesGuard(!readOnly && (changes > 0 || typing));
   const forced = filter !== 'all' || query.trim() !== '';
   const initialOpen = open ?? new Set(full.areas.slice(0, 1).map((a) => a.title));
@@ -87,8 +95,12 @@ export function MatrixEditor({
     },
   });
   const issues = useMemo(
-    () => withChanged(placeViolations(violations, full).cells, save.changed, edits),
-    [violations, full, save.changed, edits],
+    () =>
+      withRefused(
+        withChanged(placeViolations(violations, full).cells, save.changed, edits),
+        save.refusedCells,
+      ),
+    [violations, full, save.changed, edits, save.refusedCells],
   );
   const items = useMemo(
     () =>
@@ -168,7 +180,13 @@ export function MatrixEditor({
           onDirty={setTyping}
           onCommit={commit}
           onRevert={(ref) => {
-            setEdits((e) => revertEdit(e, ref.plan, ref.key));
+            const line = optionLines(ref.key)?.find((l) => l.id === ref.line);
+            const cell = find(ref);
+            setEdits((e) =>
+              line && cell
+                ? revertOption(e, ref.plan, line, cell)
+                : revertEdit(e, ref.plan, ref.key),
+            );
             setEditing(null);
           }}
         />

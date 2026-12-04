@@ -71,7 +71,7 @@ describe('storage and seed', () => {
     expect(meta.map((m) => m.preset).sort()).toEqual([...ENTITLEMENT_PRESETS].sort());
     for (const m of meta) {
       expect(m.label, m.preset).toBe(PRESET_LABEL[m.preset as EntitlementPreset]);
-      expect(m.is_plan, m.preset).toBe(m.preset === 'developer' ? 0 : 1);
+      expect(m.is_plan, m.preset).toBe(m.preset === 'developer' || m.preset === 'personal' ? 0 : 1);
     }
   });
 
@@ -702,5 +702,13 @@ describe('entitlementsOf per request (review L2)', () => {
     expect((await entitlementsOf(ctx(null), org.id)).print).toBe(0);
     await setPreset(org.id, 'legacy');
     expect((await entitlementsOf(ctx(null), org.id)).print).toBe(1);
+  });
+});
+
+describe('withinLimit adding', () => {
+  it('refuses an amount that is not a whole number of at least 1', () => {
+    for (const adding of [Number.NaN, Number.POSITIVE_INFINITY, 0, 1.5])
+      expect(() => withinLimit('templates', 'SELECT 0', [], adding)).toThrow(/at least 1/);
+    expect(() => withinLimit('templates', 'SELECT 0', [], 1)).not.toThrow();
   });
 });

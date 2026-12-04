@@ -1,5 +1,8 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { BindScope } from './blocks/bind.ts';
+import type { BlockLists } from './blocks/schema.ts';
+import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';
@@ -7,12 +10,14 @@ import type { Credentials } from './guard.ts';
 import type { SlotEdits } from './layout-edits.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
-import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
+import type { Face, Frame, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 /** Display strings, already formatted by the content builder. */
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** The template's print fields (`paper.fields`) with their own labels: what `columns` reads. */
+  extras?: readonly { label?: string; text: string }[];
   /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
   states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
@@ -53,8 +58,11 @@ export interface LayoutInput<D = unknown> {
   /** The print code and its drawing per symbology. */
   code: { value: string; draw: (symbology: 'qr' | 'code128') => CodeDrawing<D> };
   issued?: { n: number; at: string; zone?: string };
-  /** The plan's mark. */
+  /** The plan's credit: the words before the mark (`Powered by`), or the whole line when no mark is drawn. */
   credit?: string;
+  /** Draw the PassBook mark after `credit`; `creditName` is the word after it. */
+  creditMark?: boolean;
+  creditName?: string;
   credentials: Credentials;
   parts?: ReadonlyMap<string, PrintPart>;
   /** Motif drawings by id; `glyph:blueprint` is the template's `display.icon`, resolved by the caller. */
@@ -71,6 +79,10 @@ export interface LayoutInput<D = unknown> {
   links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;
+  /** The org's saved block lists by region; a region without one draws the design's own (03 3.7). */
+  blocks?: BlockLists;
+  /** What the template can bind, when the caller knows it; else the content's own fields. */
+  bind?: BindScope;
 }
 
 export interface FaceCtx<D = unknown> {
@@ -83,6 +95,12 @@ export interface FaceCtx<D = unknown> {
   twoSided: boolean;
   page: Rect;
   options: Readonly<Record<string, string>>;
+  /** The frame's baseline block lists, drawn until the org saves one. */
+  baseline?: Frame['baseline'];
+  /** The frame's region aliases and `none`s (03 3.2). */
+  regions?: Frame['regions'];
+  /** The region being laid out: block sizes are steps from its `base`, up to its `max` (03 3.3). */
+  scale?: { base: number; max: number };
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */
@@ -91,6 +109,10 @@ export interface FaceCtx<D = unknown> {
   undraw: (what: string) => void;
   /** Records a character set as `?` or its base letter. */
   lossy: (flag: boolean) => void;
+  /** Records a block fitted: shrunk, dropped, cut short or still too tall. */
+  fit: (event: FitEvent) => void;
+  /** Records a code whose `well` or `none` ground was refused at draw: it is drawn on the plate. */
+  fallback: (slot: string, reasons: string[]) => void;
 }
 
 /** One slot's output: its items and the height it used from the top of its rect. */
@@ -99,6 +121,10 @@ export interface Drawn<D = unknown> {
   h: number;
   /** Items that must draw above everything else on the face (the code tile and symbol). */
   top?: SceneItem<D>[];
+  /** A region slot: where each drawn block sits, in page mm. Extra output; nothing draws from it. */
+  blocks?: { id: string; rect: Rect }[];
+  /** Fills in items that depend on the face's drawn text, once every slot has drawn. */
+  after?: (texts: Rect[]) => void;
 }
 
 /** Slot drawers work on unknown drawings; only `code` places one, taken from the input. */

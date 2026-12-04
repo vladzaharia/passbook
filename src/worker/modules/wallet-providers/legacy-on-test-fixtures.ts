@@ -1,6 +1,6 @@
 // Since 0229 only an enrolment that is On issues. The old configure route's envelope issued with no enrolment, and
 // many tests still issue through one; they turn it On here. Production never reaches this state (an enable needs
-// a source, a fresh check and, in Live, a Test round trip), so the enable rules are lifted for the one update.
+// a source and a fresh check), so the enable rules are lifted for the one update.
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
@@ -20,7 +20,6 @@ const ENABLE_RULES = [
   'wallet_enrolments_step',
   'wallet_enrolments_enable_source',
   'wallet_enrolments_enable_check',
-  'wallet_enrolments_enable_round_trip',
 ];
 
 /** Turns a legacy envelope account On, as if enabled; a no-op when it already is. */

@@ -1,4 +1,5 @@
 import type { Json } from '../../types.ts';
+import { blocksRule } from './blocks.ts';
 import { listOf, orderedMapOf } from './list.ts';
 import {
   canon,
@@ -70,7 +71,7 @@ const MANIFEST: Record<string, Rule> = {
 };
 
 // One unit: a design, its slot edits, its faces, punch and back make sense only together.
-const DESIGN_GROUP = ['design', 'custom', 'faces', 'punch', 'back'];
+const DESIGN_GROUP = ['design', 'custom', 'faces', 'punch'];
 const count = (n: number, noun: string) => (n === 1 ? `1 ${noun}` : `${n} ${noun}s`);
 /** A design group in a few words, for a conflict row: `ticket-stub, 2 slot edits, punch`. */
 function designText(v: V): string {
@@ -81,7 +82,6 @@ function designText(v: V): string {
     ...(slots ? [count(slots, 'slot edit')] : []),
     ...(typeof v.faces === 'string' ? [`${v.faces} only`] : []),
     ...(v.punch ? ['punch'] : []),
-    ...(Array.isArray(v.back) && v.back.length ? [count(v.back.length, 'back block')] : []),
   ];
   return parts.join(', ');
 }
@@ -90,7 +90,11 @@ MANIFEST.paper = part(
   'paper',
   c(
     mapOf(
-      { fields: set, [DESIGN_GROUP.join('+')]: labeled('Print design', designText) },
+      {
+        fields: set,
+        [DESIGN_GROUP.join('+')]: labeled('Print design', designText),
+        blocks: blocksRule,
+      },
       undefined,
       [DESIGN_GROUP],
     ),
@@ -105,11 +109,18 @@ const ours: Rule = (_cx, _path, _b, o) => o;
 
 /** `name` is the fork's own. Keys outside the table merge atomically by key. */
 export function mergeManifest(cx: Cx, b: unknown, o: unknown, t: unknown): Json {
-  const [mb, mo, mt] = [b, o, t].map((v) => (isObj(v as Json) ? v : {})) as [Obj, Obj, Obj];
+  const [mb, mo, mt] = [b, o, t].map((v) => (isObj(v as Json) ? v : Object.create(null))) as [
+    Obj,
+    Obj,
+    Obj,
+  ];
   const keys = new Set([...Object.keys(mo), ...Object.keys(mt), ...Object.keys(mb)]);
   const merged = new Map<string, Json>();
   for (const k of keys) {
-    const rule = k === 'name' ? ours : (MANIFEST[k] ?? under(k, other));
+    const rule =
+      k === 'name'
+        ? ours
+        : ((Object.hasOwn(MANIFEST, k) ? MANIFEST[k] : undefined) ?? under(k, other));
     const v = rule(cx, [], mb[k], mo[k], mt[k]);
     if (v !== undefined) merged.set(k, v);
   }

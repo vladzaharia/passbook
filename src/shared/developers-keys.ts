@@ -34,7 +34,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'sync',
-    label: 'Import and sync',
+    label: 'Import and sync (no secrets)',
     scopes: [
       'connections:read',
       'connections:write',
@@ -45,7 +45,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'integrations',
-    label: 'Integrations',
+    label: 'Integrations (no secrets)',
     scopes: ['connections:read', 'connections:write', 'webhooks:manage'],
   },
   { id: 'templates', label: 'Template authoring', scopes: ['templates:read', 'templates:write'] },
@@ -65,6 +65,8 @@ export const KEY_PRESETS = [
   },
   /** Acts as terminals the key is bound to, so only an organization service key holds it. */
   { id: 'till', label: 'Till', scopes: ['scans:write', 'scans:read', 'passes:read'] },
+  /** Minted by a Zapier connection's setup, bound to that connection: never offered in the New key sheet. */
+  { id: 'zapier', label: 'Zapier', scopes: ['zapier:hooks'], bound: 'connection' },
 ] as const;
 export type KeyPresetId = (typeof KEY_PRESETS)[number]['id'];
 
@@ -97,6 +99,8 @@ const ORG_ONLY: readonly string[] = [
   'logs:read',
   'billing:read',
   'billing:write',
+  'data-requests:read',
+  'data-requests:write',
   'nfc:read',
   'nfc:write',
   ...TEMPLATE_ACT_AS_SCOPES,
@@ -119,15 +123,19 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'scans:write': 'passes:operate',
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
+  'connections:credentials': 'integrations:manage',
+  'webhooks:read': 'integrations:read',
   'webhooks:manage': 'integrations:manage',
+  'zapier:hooks': 'integrations:manage',
   'brand:manage': 'org:manage',
+  'identities:write': 'org:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
   'wallet:write': 'integrations:manage',
   'scanning:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',
-  'scanning:admin': 'scanning:manage',
-  'nfc:keys': 'scanning:manage',
+  'scanning:admin': 'org:manage',
+  'nfc:keys': 'org:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'api-keys:write': 'integrations:manage',
@@ -137,6 +145,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'members:write': 'members:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
+  'data-requests:read': 'org:read',
+  'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
 
@@ -156,6 +166,8 @@ export function holdableScopes(
       // The key dialog offers organization scopes only; a Platform key is made through the API until it learns the other flavour.
       !isPlatformKeyScope(s) &&
       (kind === 'service' || s !== 'scans:write') &&
+      // The Zapier key is minted by its connection's setup and bound to it, never chosen.
+      s !== 'zapier:hooks' &&
       (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
       (mode === 'live' || !isLiveOnly(s)) &&
@@ -191,7 +203,7 @@ export const ROLL_OVERLAP_HOURS = 1;
 
 /** The presets whose scopes all fit under `ceiling`. */
 export function presetsWithin(ceiling: readonly string[]) {
-  return KEY_PRESETS.filter((p) => p.scopes.every((s) => ceiling.includes(s)));
+  return KEY_PRESETS.filter((p) => !('bound' in p) && p.scopes.every((s) => ceiling.includes(s)));
 }
 
 /** The scopes a sandbox key may hold, in the contract's order. */

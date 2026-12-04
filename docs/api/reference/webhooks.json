@@ -27,6 +27,8 @@
         "lastStatus": null,
         "secretCreatedAt": 1795572000000,
         "previousSecretExpiresAt": null,
+        "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+        "disabledReason": "revoked",
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"
@@ -68,6 +70,8 @@
           "lastStatus": 200,
           "secretCreatedAt": 1794362400000,
           "previousSecretExpiresAt": null,
+          "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "disabledReason": "revoked",
           "createdAt": 1794362400000
         }
       ],
@@ -95,6 +99,8 @@
       "lastStatus": 200,
       "secretCreatedAt": 1794362400000,
       "previousSecretExpiresAt": null,
+      "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "disabledReason": "revoked",
       "createdAt": 1794362400000
     }
   },
@@ -122,6 +128,8 @@
       "lastStatus": 200,
       "secretCreatedAt": 1794362400000,
       "previousSecretExpiresAt": null,
+      "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "disabledReason": "revoked",
       "createdAt": 1794362400000
     }
   },
@@ -249,6 +257,8 @@
         "lastStatus": null,
         "secretCreatedAt": 1795572000000,
         "previousSecretExpiresAt": null,
+        "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+        "disabledReason": "revoked",
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"

@@ -20,8 +20,10 @@ function kindOf(target: string): string {
 function targetsOf(side: Side | null): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   if (!side) return out;
+  // The top-level link keys have their own rows (URL_KEYS below); the gate walk reports them as well.
+  const keyed = new Set(URL_KEYS.map((k) => urlKey(side.passJson, k)));
   for (const { target, slot, id } of slotTargets(side.passJson, side.manifest)) {
-    if (id) continue;
+    if (id || keyed.has(target)) continue;
     const kind = kindOf(target);
     const label = `${SLOT_LABEL[slot]}${SLOT_LABEL[slot] ? kind : kind[0]?.toUpperCase() + kind.slice(1)}`;
     const set = out.get(label) ?? new Set<string>();

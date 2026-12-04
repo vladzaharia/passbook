@@ -5,7 +5,11 @@ import { useOrgScope } from '../../../../lib/org-filter.tsx';
 
 /** Unknown or malformed values fall away instead of breaking the page. */
 const searchSchema = z.object({
-  tab: z.enum(['overview', 'features']).optional().catch(undefined),
+  tab: z
+    .enum(['overview', 'plan', 'features'])
+    .transform((tab) => (tab === 'features' ? 'plan' : tab))
+    .optional()
+    .catch(undefined),
 });
 
 export const Route = createFileRoute('/admin/platform/orgs/$orgId')({

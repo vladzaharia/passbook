@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { renderPrintPage } from '../../ssr/print-page.tsx';
 import type { PrintPageModel } from './page.ts';
 import { pageScene, printPageScene } from './page-scene.ts';
@@ -27,7 +28,7 @@ const stub = () => {
   return { ctx: { ...ctx, env: { DB: {} } } as typeof ctx, warn };
 };
 
-const CODE = 'PABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CODE = DEMO_PRINT_CODE;
 const ready = (title: string, over: Partial<PrintPageModel> = {}) =>
   ({
     state: 'ready',
@@ -75,7 +76,7 @@ describe('print page through the engine', () => {
     expect(out).toContain('<svg');
     expect(out).toContain('Night');
     expect(out).toContain('data-reading');
-    expect(out).toContain('PABC, DEFG, HIJK, LMNO, PQRS, TUVW, XYZ');
+    expect(out).toContain('H 6 K 3, 4 V 5 J, W 3 T 8, 3 4 M M, 4 9 4 V, M 3 W 5, 9 W 3 W, W K 9 J');
   });
 
   it('keeps a guarded value off the page', async () => {

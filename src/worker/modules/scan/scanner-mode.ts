@@ -1,8 +1,10 @@
 import type { z } from 'zod';
 import { type ScannerModeSchema, ScannerSettingsSchema } from '../../../shared/contracts/index.ts';
+import { scanLine } from '../../../shared/copy/scan.ts';
+import { SCAN_GO_LIVE_CUSTOM_SCREEN } from '../../../shared/copy/scan-setup.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
-import { ConflictError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, FeatureNotIncludedError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
@@ -15,7 +17,7 @@ import {
   scannerEpoch,
   sessionEpoch,
 } from './repo-admin-grant.ts';
-import { usesCustomScreen } from './repo-custom-screens.ts';
+import { customScreenTemplate } from './repo-custom-screens.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
 import { addScannerMode } from './repo-scanner-state.ts';
@@ -93,12 +95,24 @@ export async function changeMode(
     scanningSessionForDevice(db, row.orgId, id),
   ]);
   // Go live leaves the Test waiver: every waived feature the scanner uses must be on the Live plan.
+  const customScreen = input.mode === 'live' ? await customScreenTemplate(db, row.orgId) : null;
   const liveChecks =
     input.mode === 'live'
       ? await assertLiveFeatures(ctx, row.orgId, [
           ...liveNeeds(row.deviceRole, JSON.parse(row.settings), device?.surface),
-          ...((await usesCustomScreen(db, row.orgId)) ? [{ key: 'scanning.displayCustom' }] : []),
-        ])
+          ...(customScreen !== null ? [{ key: 'scanning.displayCustom' }] : []),
+        ]).catch((error: unknown) => {
+          if (
+            customScreen !== null &&
+            error instanceof FeatureNotIncludedError &&
+            error.feature === 'scanning.displayCustom'
+          )
+            throw new FeatureNotIncludedError(
+              error.feature,
+              scanLine(SCAN_GO_LIVE_CUSTOM_SCREEN, { name: customScreen }),
+            );
+          throw error;
+        })
       : [];
   const now = ctx.clock.now();
   const g = adminGrant(

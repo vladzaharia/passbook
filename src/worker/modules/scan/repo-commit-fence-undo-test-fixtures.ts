@@ -238,8 +238,8 @@ export function registerCommitFenceUndo() {
       const scanId = await accepted(scanner, pass);
       await run(
         kit.env.DB,
-        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-        [nextStaff.id, kit.clock.now(), kit.clock.now(), scanner.id],
+        'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+        [nextStaff.id, kit.clock.now(), nextStaff.id, kit.clock.now(), scanner.id],
       );
       const idempotencyKey = key();
       const send = () =>

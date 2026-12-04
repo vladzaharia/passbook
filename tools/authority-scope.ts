@@ -17,6 +17,7 @@ import {
 import { scanBans } from './authority-scope-bans.ts';
 import { opaqueFindings, opaqueHash } from './authority-scope-opaque.ts';
 import { OPAQUE_ALLOWLIST } from './authority-scope-opaque-allowlist.ts';
+import { PINS } from './authority-scope-pins.ts';
 import { fragmentPlacement } from './authority-scope-placement.ts';
 import {
   type Cx,
@@ -34,7 +35,7 @@ export {
   UNTENANTED_CHECK_ALLOWLIST,
 };
 
-const root = resolve(import.meta.dirname, '..');
+export const root = resolve(import.meta.dirname, '..');
 const DOC = 'docs/design/authority-epochs.md';
 
 export type Rule =
@@ -107,7 +108,7 @@ const DYNAMIC_WRITE = [
 const BUILDER_INTERNAL = /\b(?:BUILDER|newGrantedStatement|prepareOf|registerPrepare)\b/;
 /** Columns that may change outside a grant: session idle slide, scanner and key last-use stamps (`contact_at`: the server's stamp of a device's last request that is not an upload; `contact_prev_at`, `online_since`: its reconnect grace). */
 const STAMP_ONLY =
-  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
+  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|staff_step_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
 /** Files that name `mode` in a builder call on purpose. Each needs the reason. */
 const TENANT_KEY_ALLOWLIST: Record<string, string> = {
   'src/worker/modules/retention/repo-floors.ts':
@@ -128,6 +129,18 @@ const TENANT_KEY_ALLOWLIST: Record<string, string> = {
     "a platform-scope grant makes the signing-in admin's personal org in one batch: its invitation and membership name the org the same batch inserts; the builder pins every row to the grant's org and user (authority-personal.ts)",
   'src/worker/modules/billing/repo-accounts.ts':
     'a platform money grant moves one org to a plan: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
+  'src/worker/modules/billing/repo-overlay.ts':
+    'a platform money grant accepts a custom plan for one org: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
+  'src/worker/modules/billing/repo-quotes.ts':
+    'a platform money grant saves or changes a draft: it names the customer org (a platform grant pins no tenant), guarded by the quote revision the service read',
+  'src/worker/modules/billing/repo-quote-accept.ts':
+    'a platform money grant accepts one quote: it names the org the quote row already carries, or binds a prospect quote to the org the service checked, guarded by the open status and revision the service read (a platform grant pins no tenant)',
+  'src/worker/modules/billing/repo-credits.ts':
+    'a platform money grant adds one credit to one org: it names the org the service read the billing account for (a platform grant pins no tenant), keyed by that org and the Idempotency-Key',
+  'src/worker/modules/billing/repo-outbox.ts':
+    "a platform-scope job grant claims and finishes one outbox row: it names the org of the row it read and matches by id and lease token; a platform close names the org it closes when it enqueues that org's customer.close rows",
+  'src/worker/modules/billing/repo-inbound.ts':
+    'a platform-scope job grant applies one provider event under its lease: it names the org of the provider ref it read, which must match the event customer ref org; the event org is set once from that ref',
   'src/worker/platform/entitlements.ts':
     'the entitlements row of a new org names the org the same batch just inserted; the one helper every org-insert path calls',
 };
@@ -148,7 +161,10 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // share the invitation secret as their authority): one file out, one in, so the limit stays.
 // 34: keys.reseal (D19b-03) adds repo-reseal.ts, the compromise reseal of every envelope under a fresh DEK.
 // 35: the print claim (design print-cards 4.3) marks a print claimed from its code alone; the holder link is never sent, so no holder grant exists.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 35;
+// 36: the provision accept (repo-provision-accept.ts, provision-user design 6) joins or makes an org for a platform invitee who
+// holds no membership yet, so no grant principal exists; the invitation secret and a strong session are the authority.
+// 37: passes.rolling_reseed (BL11) swaps a rolling seed onto the current master as a platform job with no tenant principal.
+export const RAW_WRITE_ALLOWLIST_LIMIT = 37;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([
@@ -232,7 +248,7 @@ const skipFile = (rel: string) => notProduction(rel) || rel.startsWith(WALLET_MO
  */
 const WALLET_GUARDED = new Set(Object.keys(GUARDED_TABLES).filter((t) => t.startsWith('wallet_')));
 function scanWalletModule(rel: string, text: string): Finding[] {
-  const pinned = [...(RAW_WRITE_ALLOWLIST[rel]?.writes ?? [])];
+  const pinned = rel in RAW_WRITE_ALLOWLIST ? [...(PINS.writes[rel] ?? [])] : [];
   const found: Finding[] = [];
   for (const id of rawWriteStatements(text)) {
     const table = id.slice(0, id.indexOf(':'));
@@ -418,13 +434,14 @@ export function scanFile(
   if (UPDATED_AT_PREDICATE.test(text))
     add('updated-at-predicate', 'updated_at = ? in a WHERE clause (a timestamp is not an epoch)');
   // An allowlisted file may hold exactly the reviewed statements: a new one, or a changed one, is a finding.
-  const pinned = [...(RAW_WRITE_ALLOWLIST[rel]?.writes ?? [])];
+  const pinned = rel in RAW_WRITE_ALLOWLIST ? [...(PINS.writes[rel] ?? [])] : [];
   if (rel in RAW_WRITE_ALLOWLIST)
     for (const detail of opaqueFindings(
       rel,
       uninlinedWriteCalls(text, files && { rel, files }).map((c) => c.slice(c.indexOf(':') + 1)),
       OPAQUE_ALLOWLIST[rel],
       files,
+      PINS.opaque[rel],
     ))
       add('raw-guarded-write', detail);
   if (rel in RAW_WRITE_ALLOWLIST)
@@ -439,7 +456,7 @@ export function scanFile(
     add(
       'raw-guarded-write',
       rel in RAW_WRITE_ALLOWLIST
-        ? `raw write ${id} is not one of the statements reviewed in RAW_WRITE_ALLOWLIST`
+        ? `raw write ${id} is not among the pinned statements: run \`npm run gen\` and review the diff of authority-scope-pins.generated.json`
         : `raw write to ${id.slice(0, id.indexOf(':'))}`,
     );
   }
@@ -545,7 +562,7 @@ export function scanBrandImport(rel: string, text: string): Finding[] {
   return found;
 }
 
-function* sources(dir: string): Generator<string> {
+export function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) yield* sources(path);
@@ -557,7 +574,7 @@ function* sources(dir: string): Generator<string> {
 export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
   const found: Finding[] = [];
   const listed = Object.keys(RAW_WRITE_ALLOWLIST);
-  for (const [rel, entry] of Object.entries(RAW_WRITE_ALLOWLIST)) {
+  for (const rel of listed) {
     const actual = rawWriteStatements(files.get(rel) ?? '', { rel, files });
     if (actual.length === 0)
       found.push({
@@ -567,7 +584,7 @@ export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
       });
     else {
       const left = [...actual];
-      const gone = entry.writes.filter((id) => {
+      const gone = (PINS.writes[rel] ?? []).filter((id) => {
         const at = left.indexOf(id);
         if (at !== -1) left.splice(at, 1);
         return at === -1;
@@ -576,7 +593,7 @@ export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
         found.push({
           rule: 'stale-allowlist',
           file: rel,
-          detail: `RAW_WRITE_ALLOWLIST pins statements the file no longer holds (${gone.join(', ')}): update or remove them`,
+          detail: `RAW_WRITE_ALLOWLIST pins statements the file no longer holds (${gone.join(', ')}): run \`npm run gen\` and review the diff`,
         });
     }
   }

@@ -12,7 +12,16 @@ describe('admin navigation per scope', () => {
       ['Overview'],
       ['Passes', 'Templates', 'Blueprints', 'Connections'],
       ['Messages', 'Scanning', 'Test inbox'],
-      ['Brand and channels', 'Members', 'API keys', 'Audit log', 'Retention', 'Plan', 'Settings'],
+      [
+        'Brand and channels',
+        'Members',
+        'API keys',
+        'Audit log',
+        'Retention',
+        'Data requests',
+        'Plan',
+        'Settings',
+      ],
     ]);
     expect(adminNavGroups(org, false, membershipFixture('o1'))[1]?.[0]?.to).toBe(
       '/admin/o/o1/passes',
@@ -37,7 +46,7 @@ describe('admin navigation per scope', () => {
     const groups = adminNavGroups(PLATFORM, true);
     expect(labels(groups)).toEqual([
       ['Overview'],
-      ['Organizations', 'Users'],
+      ['Organizations', 'Users', 'Polaris ID'],
       ['Status', 'Audit log', 'Retention'],
       ['Plans', 'Wallet accounts', 'API keys', 'Assistant', 'Settings'],
     ]);
@@ -59,7 +68,7 @@ describe('admin navigation per scope', () => {
       ['Overview'],
       ['Passes'],
       ['Test inbox'],
-      ['Brand and channels', 'Retention', 'Plan', 'Settings'],
+      ['Brand and channels', 'Retention', 'Data requests', 'Plan', 'Settings'],
     ]);
     const scanner = membershipFixture('o1', { capabilities: ['scanning:read'] });
     expect(firstAllowedPath(org, false, scanner)).toBe('/admin/o/o1/scanning');

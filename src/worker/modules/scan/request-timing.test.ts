@@ -4,7 +4,9 @@ import { codeOf, key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 
-const SERVER_TIMING = /^guard;dur=\d+, act;dur=\d+, total;dur=\d+, db;desc="trips (\d+)"$/;
+// `cache` closes the header when the guard cache served the request (G2): `hit` or `miss`.
+const SERVER_TIMING =
+  /^guard;dur=\d+, act;dur=\d+, total;dur=\d+, db;desc="trips (\d+)"(?:, cache;desc="(?:hit|miss)")?$/;
 
 const tripsOf = (res: Response): number => {
   const match = SERVER_TIMING.exec(res.headers.get('server-timing') ?? '');
@@ -25,6 +27,7 @@ describe('scan request timing', () => {
     const res = await act(scanner.headers, codeOf(pass));
     expect(res.status).toBe(200);
     expect(tripsOf(res)).toBeLessThanOrEqual(ACTION_TRIPS);
+    expect(res.headers.get('server-timing')).toMatch(/, cache;desc="hit"$/);
     expect(res.headers.get('server-timing')).not.toContain(pass.id);
   });
 

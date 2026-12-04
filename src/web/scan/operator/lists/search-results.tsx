@@ -3,6 +3,10 @@ import type { z } from 'zod';
 import type { ScanLookupResultSchema } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { spokenKeys } from '../keys.ts';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
+import { ListEmpty } from './list-empty.tsx';
+import { Matched } from './match-highlight.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
 import './lists.css';
 
@@ -25,9 +29,17 @@ export function statePill(row: Row, timeZone?: string): { text: string; tone: st
   if (!row.doorState) return null;
   const at = row.lastScanAt ? ` ${sessionTime(row.lastScanAt, timeZone)}` : '';
   return row.doorState === 'in'
-    ? { text: `In${at}`, tone: 'success' }
-    : { text: `Out${at}`, tone: 'neutral' };
+    ? { text: `${S.in}${at}`, tone: 'success' }
+    : { text: `${S.out}${at}`, tone: 'neutral' };
 }
+
+export const CHECK_HINT_ID = 'op-check-hint';
+
+/** What ⌘↵ does, spoken: "Check in: Command Enter". */
+const checkHint = () =>
+  OPERATOR_COPY.keysFor
+    .replace('{label}', OPERATOR_COPY.record.checkIn)
+    .replace('{keys}', spokenKeys('⌘↵'));
 
 export const resultsLine = (n: number) =>
   (n === 1 ? S.results.one : S.results.other).replace('{n}', String(n));
@@ -42,6 +54,7 @@ export function SearchResults({
   error,
   wait,
   timeZone,
+  query = '',
   onOpen,
   onCheckIn,
 }: {
@@ -54,17 +67,25 @@ export function SearchResults({
   error: string;
   wait: number;
   timeZone?: string | undefined;
-  onOpen: (passId: string) => void;
-  /** Touch: a plain list of buttons, each row that can be let in with a Check in of its own. */
-  onCheckIn?: (passId: string) => void;
+  /** The field's text, for the match highlight in keys mode. */
+  query?: string;
+  /** `key` is the tapped row's, in touch: a tap does not focus it, and Back returns to it. */
+  onOpen: (passId: string, key?: string) => void;
+  /** A row that can be let in gets a Check in: a button in touch, a hover and highlight slot in keys. */
+  onCheckIn?: (passId: string, key?: string) => void;
 }) {
   const items = result?.items ?? [];
-  const touch = onCheckIn !== undefined;
+  const touch = useCurrentInputMode() === 'touch';
   return (
-    <section className="op-list" aria-label="Search results" aria-busy={busy}>
+    <section className="op-list" aria-label={S.label} aria-busy={busy}>
       <p className="sr-only" role="status">
         {result && !busy ? `${resultsLine(items.length)}.` : ''}
       </p>
+      {touch ? null : (
+        <span id={CHECK_HINT_ID} hidden>
+          {checkHint()}
+        </span>
+      )}
       {touch ? null : (
         <div className="op-list-head">
           <span>{result ? resultsLine(items.length) : (hint ?? '')}</span>
@@ -83,7 +104,7 @@ export function SearchResults({
         ) : null}
         {touch ? (
           // biome-ignore lint/a11y/noRedundantRoles: list-style none drops the list in Safari
-          <ul id={RESULT_LIST_ID} role="list" aria-label="People" className="op-rows">
+          <ul id={RESULT_LIST_ID} role="list" aria-label={S.people} className="op-rows">
             {items.map((row) => {
               const pill = statePill(row, timeZone);
               const name = row.title;
@@ -93,10 +114,16 @@ export function SearchResults({
                 <li
                   key={row.passId}
                   className="op-row op-result"
+                  data-row-key={`sr-${row.passId}`}
                   data-muted={row.status !== 'active' || undefined}
                   data-testid="op-result"
                 >
-                  <button type="button" className="op-row-main" onClick={() => onOpen(row.passId)}>
+                  <button
+                    type="button"
+                    className="op-row-main"
+                    data-roving
+                    onClick={() => onOpen(row.passId, `sr-${row.passId}`)}
+                  >
                     <PersonAvatar name={name} photoUrl={row.photoUrl} />
                     <span className="op-row-text">
                       <span className="op-row-title" title={name}>
@@ -110,12 +137,12 @@ export function SearchResults({
                       </span>
                     ) : null}
                   </button>
-                  {checkable ? (
+                  {checkable && onCheckIn ? (
                     <button
                       type="button"
                       className="op-checkin"
                       aria-label={OPERATOR_COPY.input.checkInRow.replace('{name}', name)}
-                      onClick={() => onCheckIn(row.passId)}
+                      onClick={() => onCheckIn(row.passId, `sr-${row.passId}`)}
                     >
                       {OPERATOR_COPY.record.checkIn}
                     </button>
@@ -125,11 +152,12 @@ export function SearchResults({
             })}
           </ul>
         ) : (
-          <div id={RESULT_LIST_ID} role="listbox" aria-label="People" className="op-rows">
+          <div id={RESULT_LIST_ID} role="listbox" aria-label={S.people} className="op-rows">
             {items.map((row, index) => {
               const pill = statePill(row, timeZone);
               const name = row.title;
-              const meta = [row.templateName, row.maskedEmail].filter(Boolean).join(' · ');
+              const checkable =
+                onCheckIn !== undefined && row.status === 'active' && row.doorState !== 'in';
               return (
                 // biome-ignore lint/a11y/useKeyWithClickEvents: keys drive the options from the combobox field
                 <div
@@ -138,9 +166,11 @@ export function SearchResults({
                   role="option"
                   tabIndex={-1}
                   aria-selected={index === highlight}
+                  aria-describedby={checkable ? CHECK_HINT_ID : undefined}
                   className="op-row op-result"
                   data-selected={index === highlight || undefined}
                   data-muted={row.status !== 'active' || undefined}
+                  data-checkable={checkable || undefined}
                   data-testid="op-result"
                   onClick={() => onOpen(row.passId)}
                 >
@@ -148,15 +178,35 @@ export function SearchResults({
                     <PersonAvatar name={name} photoUrl={row.photoUrl} />
                     <span className="op-row-text">
                       <span className="op-row-title" title={name}>
-                        {name}
+                        <Matched text={name} query={query} />
                       </span>
-                      <span className="op-row-meta">{meta}</span>
+                      <span className="op-row-meta">
+                        {row.templateName}
+                        {row.maskedEmail ? ' · ' : ''}
+                        {row.maskedEmail ? <Matched text={row.maskedEmail} query={query} /> : null}
+                      </span>
                     </span>
-                    {pill ? (
-                      <span className="op-pill" data-tone={pill.tone}>
-                        {pill.text}
-                      </span>
-                    ) : null}
+                    <span className="op-row-slot">
+                      {pill ? (
+                        <span className="op-pill op-row-pill" data-tone={pill.tone}>
+                          {pill.text}
+                        </span>
+                      ) : null}
+                      {checkable ? (
+                        <button
+                          type="button"
+                          className="op-row-check"
+                          aria-hidden="true"
+                          tabIndex={-1}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onCheckIn(row.passId);
+                          }}
+                        >
+                          {OPERATOR_COPY.record.checkIn}
+                        </button>
+                      ) : null}
+                    </span>
                   </span>
                 </div>
               );
@@ -164,14 +214,18 @@ export function SearchResults({
           </div>
         )}
         {(missed || (result && !items.length)) && !busy ? (
-          <div className="op-empty">
-            <Search aria-hidden />
-            <p className="op-empty-title">{S.none}</p>
-            <p>{S.noneHint}</p>
-          </div>
+          touch ? (
+            <div className="op-empty">
+              <Search aria-hidden />
+              <p className="op-empty-title">{S.none}</p>
+              <p>{S.noneHint}</p>
+            </div>
+          ) : (
+            <ListEmpty>{S.none}</ListEmpty>
+          )
         ) : null}
       </div>
-      {result ? (
+      {result && (touch || result.more) ? (
         <div className="op-list-foot">
           <span>{S[result.more ? 'capped' : 'showing'].replace('{n}', String(items.length))}</span>
         </div>

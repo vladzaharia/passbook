@@ -16,6 +16,8 @@ export interface DeniedEvent {
     | 'PERSON_REQUIRED'
     | 'KEY_CANNOT_ADMINISTER'
     | 'IDP_PLATFORM_ADMIN'
+    | 'APP_SESSION_SCOPE'
+    | 'APP_SESSION_STEP_UP'
     | 'RATE_LIMITED';
   actorType: 'user' | 'api_key' | 'scanner';
   actorId: string;
@@ -49,7 +51,11 @@ export function reportDenied(
     ...(auth.kind === 'api_key' && auth.keyKind === 'platform'
       ? { platformKey: true as const }
       : {}),
-    ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')),
+    // A holder-only session (role `user` alone) leaves no network prefix on its audit row.
+    ipPrefix:
+      auth.kind === 'session' && auth.roles.every((r) => r === 'user')
+        ? null
+        : ipPrefix(c.req.header('cf-connecting-ip')),
     route: c.req.matchedRoutes.findLast((r) => r.method !== 'ALL')?.path ?? c.req.routePath,
   };
   ctx.waitUntil(

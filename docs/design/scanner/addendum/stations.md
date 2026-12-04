@@ -160,6 +160,8 @@ The 8 cap comes from the hub's 10 tags per socket (RT §3; verified: 10 tags × 
 
 ### 2.1 What each role may do
 
+> Superseded: device type is set by an admin; `/scan/role` and device self-switching are removed.
+
 | Route or capability | Scanner (`scan`) | Customer screen | Desk monitor | Notes |
 | --- | --- | --- | --- | --- |
 | `GET /scan/session` | yes | yes (`screen` block) | yes | |

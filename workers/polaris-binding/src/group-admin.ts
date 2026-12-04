@@ -51,8 +51,15 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
           kind: 'role' as const,
           id: e.id,
           name: e.name,
+          delegable: undefined,
         })),
-        ...registry.custom.map((c) => ({ key: c.key, kind: c.kind, id: c.id, name: c.name })),
+        ...registry.custom.map((c) => ({
+          key: c.key,
+          kind: c.kind,
+          id: c.id,
+          name: c.name,
+          delegable: c.kind === 'adopted' ? c.delegable === true : undefined,
+        })),
       ];
       const m = meta('groups');
       const buckets = list.map(() => 'snapshot_group' as const);
@@ -81,6 +88,7 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
           out.push({
             key: e.key,
             kind: e.kind,
+            ...(e.delegable === undefined ? {} : { delegable: e.delegable }),
             name: g.name,
             friendlyName: g.friendlyName,
             members: g.users.length,
@@ -214,7 +222,7 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
       const m0 = ctxMeta('deleteGroup', c);
       const k = await call.guard(m0, () => assertGroupKey(key));
       const m = { ...m0, target: `g:${k}`, delta: 'delete_group' };
-      await gate.requireWrite(m);
+      const { settings } = await gate.requireWrite(m);
       const row = (await listGroupRows(db)).find((x) => x.key === k);
       // Only a custom group the binding made. A delete that stopped half way (`deleting`) may be retried.
       const retry = row?.state === 'deleting';
@@ -241,11 +249,11 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
               throw new IdpError('IDP_CONFLICT', 'This group was renamed in Polaris ID.');
             if (g.users.length || g.clients.length || g.ldap)
               throw new IdpError('IDP_IN_USE', 'This group still has members or apps.');
-            await claim(db, m, { deletes: 1 }, deps.now());
             if (dry) {
               await noteCall(db, 'dry_run', m, deps.now(), 'dry_run');
               return { dryRun: true as const };
             }
+            await claim(db, m, { deletes: 1 }, deps.now(), { caps: settings.breaker, dry });
             sent = true;
             const del = await req('DELETE', r.group(id));
             if (del.status !== 404 && !ok(del)) throw failure(del);

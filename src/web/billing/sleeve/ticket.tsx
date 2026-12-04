@@ -75,7 +75,11 @@ export function Ticket({
           </div>
         </div>
         <div className="sl-stubcol">
-          <div className="sl-stamp-slot">{loading || !stamp ? null : <Stamp state={stamp} />}</div>
+          {loading || stamp ? (
+            <div className="sl-stamp-slot">
+              {loading || !stamp ? null : <Stamp state={stamp} />}
+            </div>
+          ) : null}
           {loading ? (
             <Skeleton className="sl-price-skel" />
           ) : price ? (
@@ -83,9 +87,7 @@ export function Ticket({
               <b>{price.amount}</b>
               {price.per ? <span>{price.per}</span> : null}
             </p>
-          ) : (
-            <div className="sl-price-skel is-empty" />
-          )}
+          ) : null}
           {loading ? stub ? <Skeleton className="sl-stub-skel" /> : null : stub}
         </div>
       </div>

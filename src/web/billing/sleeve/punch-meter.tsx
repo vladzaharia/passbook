@@ -21,7 +21,7 @@ export interface PunchMeterProps {
   sub?: string;
   /** Money or detail after the state, such as "2 blocks · $3.00 so far". */
   extra?: string;
-  size?: 'default' | 'compact';
+  size?: 'default' | 'compact' | 'stack' | 'cell';
   className?: string;
 }
 

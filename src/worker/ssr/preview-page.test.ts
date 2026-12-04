@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { normalize } from '../../shared/pass-view/index.ts';
@@ -80,7 +80,9 @@ describe('preview page paper pane', () => {
     const { html, scene } = await page('Night');
     expect(scene).toBeDefined();
     expect(html).toContain('data-scene');
-    expect(html).toContain('PSAM, PLEA, BCDE, FGHI, JKLM, NOPQ, RST');
+    expect(html).toContain(
+      'H 6 K 3, 4 V 5 J, W 3 T 8, 3 4 M M, 4 9 4 V, M 3 W 5, 9 W 3 W, W K 9 J',
+    );
     expect(html.slice(html.indexOf('data-scene'))).toContain(PAPER_COPY.testMark);
   });
 

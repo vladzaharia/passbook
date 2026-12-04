@@ -9,12 +9,12 @@ import { PairSlot } from '../setup/pair-roll.tsx';
 import { useAddSessionDevice, useRevokeDeviceById, useUpdateSessionDevice } from './api.ts';
 
 type Direction = 'inherit' | 'in' | 'out' | 'both';
-type Layout = 'auto' | 'phone' | 'operator';
+type Layout = 'phone' | 'operator';
 interface Row {
   id: string;
   name: string;
 }
-const LAYOUTS: Layout[] = ['auto', 'phone', 'operator'];
+const LAYOUTS: Layout[] = ['phone', 'operator'];
 const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'inherit', label: 'Session default' },
   { value: 'in', label: 'Entry only' },
@@ -25,7 +25,7 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
 /** A paired device: its layout and direction, changeable now. */
 function PairedRow({ sessionId, device }: { sessionId: string; device: Row }) {
   const update = useUpdateSessionDevice(sessionId, device.id);
-  const [layout, setLayout] = useState<Layout>('auto');
+  const [layout, setLayout] = useState<Layout>('phone');
   const [direction, setDirection] = useState<Direction>('inherit');
   const save = (next: { layout: Layout; direction: Direction }) => {
     update.mutate(
@@ -93,7 +93,7 @@ export function PairSheet({
   const next = useCallback(async () => {
     setError('');
     try {
-      const made = await add.mutateAsync({ surface: 'auto' });
+      const made = await add.mutateAsync({ surface: 'phone' });
       if (closed.current) {
         void revoke.mutateAsync(made.id).catch(() => undefined);
         return;

@@ -24,6 +24,7 @@ export const CHANNEL_REASONS = [
   'printing_off',
   'not_included',
   'blocked',
+  'off',
   'never',
   'template_off',
   'pass_off',
@@ -32,10 +33,10 @@ export const ChannelReasonSchema = z.enum(CHANNEL_REASONS);
 export type ChannelReason = z.infer<typeof ChannelReasonSchema>;
 
 /**
- * The chain an admin sees, top to bottom: PassBook › Plan › Organization › Template › This pass.
+ * The chain an admin sees, top to bottom: PassBook › Plan › Organization › Brand › Template › This pass.
  * `plan` tells entitlement refusals apart from PassBook's own switches; both keep `source: platform`.
  */
-export const CHAIN_LEVELS = ['passbook', 'plan', 'org', 'template', 'pass'] as const;
+export const CHAIN_LEVELS = ['passbook', 'plan', 'org', 'brand', 'template', 'pass'] as const;
 export const ChainLevelSchema = z.enum(CHAIN_LEVELS);
 export type ChainLevel = z.infer<typeof ChainLevelSchema>;
 

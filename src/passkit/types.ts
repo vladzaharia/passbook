@@ -221,10 +221,8 @@ export interface AccessManifest {
 }
 
 export interface ScanManifest {
-  /** 1-6. */
-  actions: ScanAction[];
-  /** A typed member, card or ticket number. */
-  lookup?: { input: string; public?: boolean };
+  actions: ScanAction[]; // 1-6
+  lookup?: { input: string; public?: boolean }; // a typed member, card or ticket number
   window?: { from?: string; until?: string; earlyMinutes?: number; lateMinutes?: number };
   flags?: { input: string; label: string; equals?: string[]; stop?: boolean }[];
   /** The result screen. No display means `defaultScanDisplay` at read, never persisted. */
@@ -234,6 +232,8 @@ export interface ScanManifest {
   /** The weakest tag that may be bound to or admit on this pass (absent: `basic`), and the uses it takes (absent: any). */
   tags?: { min?: 'basic' | 'secure'; uses?: ('member' | 'staff' | 'visitor')[] };
   checkIn?: ScanCheckIn;
+  roles?: { guestCode?: string; hostEmail?: string };
+  rolling?: { interval: 60 | 300 | 600 | 1800 }; // seconds; needs a scan-code barcode
 }
 
 /** A card that fills a strip with stamps; the compositor draws one strip pair per count at save. */
@@ -276,10 +276,10 @@ export interface TemplateManifest {
     status?: Expr;
     search?: string[];
     icon?: string;
-    /** A blueprint's gallery group. Additive and optional, so the schema version stays 1. */
     group?: BlueprintGroup;
-    /** Words the gallery search also matches ("gift", "punch card"). */
     aliases?: string[];
+    family?: { id: string; label: string };
+    variant?: string;
   };
   behaviors?: { use: string; version: number; config: Json }[];
   requires?: { styles?: PassStyle[]; nfc?: boolean };

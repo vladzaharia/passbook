@@ -6,9 +6,11 @@ import { hooksMounts } from './app-routes-hooks.ts';
 import { platformMounts } from './app-routes-platform.ts';
 import { publicMounts } from './app-routes-public.ts';
 import { tenantMounts } from './app-routes-tenant.ts';
+import { assetFetch } from './asset-fetch.ts';
 import { requestLog } from './modules/developer/request-log.ts';
 import { webhookKick } from './modules/webhooks/kick.ts';
 import { apiVersionGate } from './platform/api-version.ts';
+import { resolveSessionIfInScope } from './platform/app-session-scope.ts';
 import { type AuthStores, denyAllStores, SESSION_COOKIE } from './platform/auth.ts';
 import type { Clock } from './platform/clock.ts';
 import { type AppBindings, requestContext } from './platform/context.ts';
@@ -31,7 +33,7 @@ export interface AppOptions {
 }
 
 /** Paths only the Worker answers: an unknown one is a 404, never the SPA. */
-const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|w|hooks|scim|assets|health|marketing|d)(?:\/|$)/;
+const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|u|w|hooks|scim|assets|health|marketing|d)(?:\/|$)/;
 
 /**
  * Every other GET is one of the SPA's pages, served from static assets as the asset layer would
@@ -41,7 +43,7 @@ const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|w|hooks|scim|assets|health|mark
 async function spaPage(c: Context<AppBindings>): Promise<Response | null> {
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') return null;
   if (WORKER_ONLY.test(c.req.path) || c.req.path.includes('.')) return null;
-  return staticAsset(await c.env.ASSETS.fetch(c.req.raw));
+  return staticAsset(await assetFetch(c));
 }
 
 /** The scanner's document and the files only it loads. */
@@ -60,7 +62,7 @@ const scanGate = createMiddleware<AppBindings>(async (c, next) => {
     return out;
   }
   // A file-like path the SPA fallback would refuse; run_worker_first sends it here for the gate.
-  if (c.req.path === '/scan.webmanifest') return staticAsset(await c.env.ASSETS.fetch(c.req.raw));
+  if (c.req.path === '/scan.webmanifest') return staticAsset(await assetFetch(c));
   return next();
 });
 
@@ -82,7 +84,7 @@ export function createApp(options: AppOptions = {}): OpenAPIHono<AppBindings> {
 
   // A missing chunk must not come back as the SPA fallback page (cached immutable under that URL).
   app.get('/assets/*', async (c) => {
-    const res = await c.env.ASSETS.fetch(c.req.raw);
+    const res = await assetFetch(c);
     const html = (res.headers.get('content-type') ?? '').startsWith('text/html');
     if (res.status === 404 || html) {
       return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
@@ -120,7 +122,7 @@ export function createApp(options: AppOptions = {}): OpenAPIHono<AppBindings> {
     documents.full ??= buildOpenApiDocument(app);
     documents.keys ??= keyCallableOnly(documents.full as never);
     const cookie = getCookie(c, SESSION_COOKIE);
-    const session = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
+    const session = cookie ? await resolveSessionIfInScope(c, cookie) : null;
     return c.json((session?.roles.includes('admin') ? documents.full : documents.keys) as never);
   };
   app.get('/api/v1/openapi.json', document);

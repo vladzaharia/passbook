@@ -1,9 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, setStepUpPhase } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { releaseReport, walletRelease } from './wallet-accounts-test-fixtures.ts';
 
@@ -53,19 +53,24 @@ describe('release card', () => {
     const { user, live, container, fetchMock } = await open(releaseReport('google', 'dark'), {
       [ENABLE]: () => json({ applied: false, enrolments: READY }),
     });
-    expect(within(live).getByText('Dark')).toBeInTheDocument();
-    expect(
-      within(live).getByText(
-        "Google Wallet isn't released yet. Turning it on is a code change: the flip PR.",
-      ),
-    ).toBeInTheDocument();
+    expect(within(live).getByText('Off')).toBeInTheDocument();
+
     expect(within(live).getByText(/^Checked /)).toBeInTheDocument();
-    expect(within(live).getByText('Issuing (1)')).toBeInTheDocument();
-    expect(within(live).getByText('Ready (2)')).toBeInTheDocument();
-    await user.click(within(live).getByText('Blocked (1)'));
+    const orgs = within(live).getByText('Organizations').closest('summary');
+    expect(orgs).toHaveTextContent(/1 Issuing\s*2 Ready\s*1 Blocked/);
+    await user.click(orgs as HTMLElement);
+    expect(within(live).getByRole('list', { name: 'Issuing organizations' })).toHaveTextContent(
+      'North',
+    );
+    await user.click(within(live).getByRole('radio', { name: 'Ready 2' }));
+    expect(within(live).getByRole('list', { name: 'Ready organizations' })).toHaveTextContent(
+      'Acme',
+    );
+    await user.click(within(live).getByRole('radio', { name: 'Blocked 1' }));
     expect(within(live).getByText('Check has not passed, Held by PassBook')).toBeInTheDocument();
     expect(within(live).getByText('Awaiting review')).toBeInTheDocument();
-    expect(within(live).getByText('Retired')).toBeInTheDocument();
+    expect(within(live).getByText('No wallet version')).toBeInTheDocument();
+    expect(within(live).getByText('retired')).toBeInTheDocument();
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     expect(await within(live).findByText('These turn on once it is released.')).toBeInTheDocument();
     expect(within(live).queryByRole('button', { name: 'Apply' })).toBeNull();
@@ -73,14 +78,11 @@ describe('release card', () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('shows a draining provider with its rollback line and no apply', async () => {
+  it('shows a draining provider with no apply', async () => {
     const { user, live } = await open(releaseReport('google', 'draining'), {
       [ENABLE]: () => json({ applied: false, enrolments: READY }),
     });
     expect(within(live).getByText('Draining')).toBeInTheDocument();
-    expect(
-      within(live).getByText('Draining. Voids and removals still flow; nothing new is issued.'),
-    ).toBeInTheDocument();
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     await within(live).findByText('Would turn on 2 accounts');
     expect(within(live).queryByRole('button', { name: 'Apply' })).toBeNull();
@@ -103,7 +105,7 @@ describe('release card', () => {
         return json({ applied: body.apply, enrolments: READY });
       },
     });
-    expect(within(live).getByText('Released')).toBeInTheDocument();
+    expect(live).toHaveAttribute('data-headline', 'issuing');
     expect(within(live).queryByText(/isn't released/)).toBeNull();
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     expect(await within(live).findByText('Would turn on 2 accounts')).toBeInTheDocument();
@@ -178,11 +180,55 @@ describe('release card', () => {
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     expect(await screen.findByText(STEP_UP_COPY.title)).toBeInTheDocument();
     expect(within(live).queryByRole('alert')).toBeNull();
+    dismissStepUp();
+  });
+
+  it('re-runs the dry run once from the step-up Confirmed button', async () => {
+    let calls = 0;
+    const { user, live } = await open(releaseReport('google', 'released'), {
+      [ENABLE]: () => {
+        calls += 1;
+        return calls === 1
+          ? problem(403, 'STEP_UP_REQUIRED', 'Sign in again.')
+          : json({ applied: false, enrolments: READY });
+      },
+    });
+    await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
+    await screen.findByText(STEP_UP_COPY.title);
+    act(() => setStepUpPhase('confirmed'));
+    await user.click(await screen.findByRole('button', { name: 'Run dry run' }));
+    await within(live).findByText('Would turn on 2 accounts');
+    expect(calls).toBe(2);
+    dismissStepUp();
+  });
+
+  it('says None, not an illustration, when no organization is enrolled and no credential is set', async () => {
+    const { live } = await open(
+      releaseReport('google', 'released', {
+        enrolments: [],
+        credentials: [],
+        templates: { ready: 0, withOmissions: 0, awaitingReview: 0, none: 0 },
+        instances: { open: 0, retired: 0 },
+      }),
+    );
+    expect(within(live).getByText('Needs credentials')).toBeInTheDocument();
+    expect(within(live).queryByText('None')).toBeNull();
+    expect(within(live).queryByText('Credential')).toBeNull();
+    expect(within(live).queryByRole('group')).toBeNull();
+    expect(live.querySelector('details')).toBeNull();
+  });
+
+  it('headlines what is true, not the code gate', async () => {
+    const { live } = await open(
+      releaseReport('google', 'released', {
+        enrolments: [{ orgId: 'o2', orgName: 'Acme', status: 'ready', blocks: [] }],
+      }),
+    );
+    expect(live).toHaveAttribute('data-headline', 'ready');
   });
 
   it('shows only the tab provider', async () => {
-    const { live } = await open(releaseReport('google', 'released'));
+    await open(releaseReport('google', 'released'));
     expect(screen.getAllByRole('region', { name: /release$/ })).toHaveLength(2);
-    expect(within(live).getByText('Released')).toBeInTheDocument();
   });
 });

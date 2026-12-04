@@ -63,11 +63,15 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
 });
-function session(surface: 'phone' | 'operator', flow: 'auto' | 'choose' = 'auto'): ScanSession {
+function session(
+  surface: 'phone' | 'operator',
+  flow: 'auto' | 'choose' = 'auto',
+  reader: 'none' | 'barcode' | 'nfc' = 'none',
+): ScanSession {
   const base = sessionFixture();
   return {
     ...base,
-    scanner: { ...base.scanner!, settings: { ...base.scanner!.settings, flow } },
+    scanner: { ...base.scanner!, settings: { ...base.scanner!.settings, flow, reader } },
     workspace: {
       session: managedSession,
       device: { ...managedSession.devices[0]!, effectiveSurface: surface },
@@ -78,7 +82,8 @@ async function start(surface: 'phone' | 'operator') {
   const api = { stats: vi.fn().mockResolvedValue(fixtureCounts()) } as unknown as ScanApi;
   const announce = vi.fn();
   runtime = await createRuntime(session(surface), api, () => null, announce);
-  runtime.start();
+  if (surface === 'operator') runtime.startOperator();
+  else runtime.start();
   return { runtime, announce };
 }
 describe('hardware test hold', () => {
@@ -124,7 +129,7 @@ describe('native reads the page cannot take', () => {
 describe('live scanner runtime configuration', () => {
   it('starts an Operator device without opening a camera and updates it without another Start', async () => {
     const { runtime, announce } = await start('operator');
-    expect(runtime.store.getSnapshot().state).toMatchObject({ started: true, camera: 'disabled' });
+    expect(runtime.store.getSnapshot().state).toMatchObject({ started: true, camera: 'off' });
     expect(ports.camera.start).not.toHaveBeenCalled();
     expect(ports.native.start).toHaveBeenCalledOnce();
     expect(announce).toHaveBeenCalledWith(
@@ -134,14 +139,16 @@ describe('live scanner runtime configuration', () => {
     expect(runtime.store.getSnapshot().state).toMatchObject({
       started: true,
       posture: 'desk',
-      camera: 'disabled',
+      camera: 'off',
     });
+    expect(ports.camera.start).not.toHaveBeenCalled();
     runtime.update(session('phone'));
     expect(ports.camera.start).toHaveBeenCalledOnce();
     expect(runtime.store.getSnapshot().state.started).toBe(true);
     runtime.update(session('operator'));
-    expect(runtime.store.getSnapshot().state.camera).toBe('disabled');
+    expect(ports.camera.start).toHaveBeenCalledOnce();
     expect(ports.camera.stop).toHaveBeenCalled();
+    expect(runtime.store.getSnapshot().state.camera).toBe('off');
     await runtime.clear();
   });
 
@@ -195,7 +202,7 @@ describe('live scanner runtime configuration', () => {
     expect(runtime.store.getSnapshot().state).toMatchObject({
       started: true,
       posture: 'desk',
-      camera: 'disabled',
+      camera: 'off',
     });
     window.dispatchEvent(new Event('offline'));
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
@@ -214,7 +221,7 @@ describe('live scanner runtime configuration', () => {
     };
     const native = {
       ...managedSession.devices[0]!.capabilities!.native!,
-      layout: { posture: 'unfolded' as const, division: null },
+      layout: { posture: 'unfolded' as const, division: { x: 420, y: 0, width: 24, height: 800 } },
     };
     await setNativeCapabilities(native);
     const api = { stats: vi.fn().mockResolvedValue(fixtureCounts()) } as unknown as ScanApi;

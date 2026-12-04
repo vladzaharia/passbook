@@ -1,6 +1,7 @@
 import { all, batch, type SqlValue, stmt } from '../../platform/db.ts';
 import { type CaptureMove, moveCaptures } from './repo-rewrap-captures.ts';
 import { GOOGLE_MESSAGES_SELECT, GOOGLE_MESSAGES_UPDATE } from './repo-rewrap-messages.ts';
+import { SEALS_CAS, SEALS_SELECT } from './repo-rewrap-seals.ts';
 import type { PlaceTable, Raw } from './rewrap-tables.ts';
 
 // Raw writes of cron keys.rewrap: one literal statement per envelope place, pinned in
@@ -18,6 +19,8 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   pass_personalizations: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek,
       (SELECT p.org_id FROM passes p WHERE p.id = t.pass_id) AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_personalizations t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
+  auth_native_flows: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, NULL AS x1, NULL AS x2, NULL AS x3, NULL AS x4
+    FROM auth_native_flows t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   apns_keys: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.team_identifier AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM apns_keys t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   connection_oauth_history: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.connection_id AS x1, t.org_id AS x2, NULL AS x3, NULL AS x4
@@ -48,6 +51,8 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
     FROM pass_credential_transfer_payloads t WHERE t.transfer_id > ? AND t.kek_version < ? ORDER BY t.transfer_id LIMIT ?`,
   pass_token_seals: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_token_seals t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
+  pass_rolling: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
+    FROM pass_rolling t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
   pass_auth_seals: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_auth_seals t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
   bundle_token_seals: `SELECT t.bundle_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
@@ -56,6 +61,8 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
     FROM join_link_seals t WHERE t.link_id > ? AND t.kek_version < ? ORDER BY t.link_id LIMIT ?`,
   webhook_endpoint_secrets: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.endpoint_id AS x2, t.mode AS x3, NULL AS x4
     FROM webhook_endpoint_secrets t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
+  scan_agreement_acceptances: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
+    FROM scan_agreement_acceptances t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   scan_push_subscriptions: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM scan_push_subscriptions t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   wallet_credential_versions: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, c.org_id AS x1, c.id AS x2, c.scope AS x3,
@@ -76,6 +83,7 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   nfc_tag_admin_keys: `SELECT t.tag_id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, NULL AS x4
     FROM nfc_tag_admin_keys t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
     WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
+  ...SEALS_SELECT,
 };
 
 export function selectEnvelopes(
@@ -113,6 +121,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
       db,
       `UPDATE pass_personalizations SET kek_version = ?, wrapped_dek = ?
        WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
+      params(m),
+    ),
+  auth_native_flows: (db, m) =>
+    stmt(
+      db,
+      `UPDATE auth_native_flows SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),
   apns_keys: (db, m) =>
@@ -193,6 +208,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
        WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
       params(m),
     ),
+  pass_rolling: (db, m) =>
+    stmt(
+      db,
+      `UPDATE pass_rolling SET kek_version = ?, wrapped_dek = ?
+       WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
+      params(m),
+    ),
   pass_auth_seals: (db, m) =>
     stmt(
       db,
@@ -218,6 +240,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE webhook_endpoint_secrets SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
+  scan_agreement_acceptances: (db, m) =>
+    stmt(
+      db,
+      `UPDATE scan_agreement_acceptances SET kek_version = ?, wrapped_dek = ?
        WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),
@@ -270,6 +299,7 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
        WHERE tag_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING tag_id`,
       params(m),
     ),
+  ...SEALS_CAS,
 };
 
 /** One D1 batch of compare-and-set moves; returns how many rows moved (the rest changed since they were read). */

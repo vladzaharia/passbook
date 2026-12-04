@@ -208,32 +208,88 @@ button.op-tile {
 .op-tile[data-tone="alert"] .op-tile-v {
   color: var(--pk-danger);
 }
-.op-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: auto;
+
+/* keys mode: the idle view reads from the top, stats are slim tiles, and the five keys follow */
+.op-app[data-input="keys"] .op-idle {
+  justify-content: flex-start;
+  min-height: 0;
+}
+.op-app[data-input="keys"] .op-tiles {
   flex: none;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  max-height: none;
+}
+.op-app[data-input="keys"] .op-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 76px;
+  padding: 0 16px;
+}
+.op-app[data-input="keys"] .op-tile > .op-tile-v,
+.op-app[data-input="keys"] .op-tile > p:last-child {
+  margin-top: 0;
+}
+.op-app[data-input="keys"] .op-tile-s {
+  display: none;
+}
+.op-learn {
   padding: 14px 16px;
-  width: 100%;
   border: 1px solid var(--op-line);
   border-radius: 12px;
   background: var(--op-raised);
   color: var(--op-muted);
-  cursor: pointer;
-  font: inherit;
   font-size: 13px;
-  text-align: start;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
 }
-.op-keys:hover {
-  border-color: var(--pk-text-muted);
+.op-learn-t {
+  margin-bottom: 10px;
   color: var(--pk-text-strong);
+  font-size: 13px;
+  font-weight: 600;
 }
-.op-keys span {
+.op-learn-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.op-learn-cell > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+.op-learn-cell[data-learned] .op-kbd {
+  border-color: var(--pk-accent);
+  background: var(--pk-accent);
+  color: var(--pk-accent-contrast, #fff);
+}
+.op-learn-cell .op-kbd svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.op-learn-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--op-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.op-learn-all:hover {
+  color: var(--pk-text-strong);
+}
+.op-learn[data-done] {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
 }

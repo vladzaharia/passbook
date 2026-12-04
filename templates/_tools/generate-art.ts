@@ -17,7 +17,11 @@ import {
   CREDENTIAL, HOTEL, MULTI, STAFF, VISITOR,
   credentialThumb, hotelThumb, multiArt, multiBackground, multiThumb, staffThumb, visitorThumb,
 } from './painters-blueprints2.ts';
-import { eventArt, eventBackground, eventThumb, posterArt } from './painters-scenes.ts';
+import { eventArt, eventBackground, eventThumb } from './painters-scenes.ts';
+import { idCardArt } from './painters-id-card.ts';
+import { credentialArt, membershipArt, permitArt } from './painters-poster-prove.ts';
+import { dayArt, hotelArt, monthlyArt } from './painters-stays.ts';
+import { accessPoster, guestPoster, staffPoster, visitorPoster } from './painters-access-posters.ts';
 import { type Painter, png } from './png.ts';
 
 interface Slot {
@@ -33,17 +37,15 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.ink.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: genericThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: membershipArt },
   ],
   'starter-access-card': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.cobalt.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
-    { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
-  ],
-  'starter-poster-generic': [
-    { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.violet.bg) },
-    { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
-    { file: 'artwork', w: 358, h: 448, paint: posterArt },
+    { file: 'artwork', w: 358, h: 448, paint: accessPoster },
+    { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
   ],
   'starter-event-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.berry.bg) },
@@ -99,20 +101,28 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'icon', w: 38, h: 38, paint: icon(PERMIT.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: permitThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: permitArt },
   ],
   'starter-monthly-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.cobalt.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: monthlyArt },
   ],
   'starter-day-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.sky.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: dayArt },
   ],
   'starter-guest-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.tangerine.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: guestPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
   ],
   'starter-multi-day-pass': [
@@ -128,25 +138,35 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'icon', w: 38, h: 38, paint: icon(HOTEL.bg, HOTEL.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(HOTEL.fg) },
     { file: 'thumbnail', w: 90, h: 90, paint: hotelThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(HOTEL.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: hotelArt },
   ],
   'starter-credential': [
     { file: 'icon', w: 38, h: 38, paint: icon(CREDENTIAL.bg, CREDENTIAL.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(CREDENTIAL.fg) },
     { file: 'thumbnail', w: 90, h: 90, paint: credentialThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(CREDENTIAL.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: credentialArt },
   ],
   'starter-staff-badge': [
     { file: 'icon', w: 38, h: 38, paint: icon(STAFF.bg, STAFF.fg) },
-    { file: 'logo', w: 50, h: 50, paint: logo(STAFF.fg) },
+    { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: staffPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: staffThumb },
   ],
   'starter-visitor-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(VISITOR.bg, VISITOR.fg) },
-    { file: 'logo', w: 50, h: 50, paint: logo(VISITOR.fg) },
+    { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: visitorPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: visitorThumb },
   ],
   'starter-id-card': [
     { file: 'icon', w: 38, h: 38, paint: icon(ID.bg, ID.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(ID.fg) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(ID.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: idCardArt },
     { file: 'thumbnail', w: 90, h: 90, paint: idThumb },
   ],
 };
@@ -158,7 +178,7 @@ const STALE = ['', '@2x', '@3x'].flatMap((x) =>
 );
 
 /** The Google logo (660 px) and thumbnail (1860 px, the hero) are the Apple painters rendered larger. */
-const GOOGLE = new Set(['starter-multi-day-pass', 'starter-hotel-stay', 'starter-credential', 'starter-staff-badge', 'starter-visitor-pass']);
+const GOOGLE = new Set(['starter-multi-day-pass', 'starter-hotel-stay', 'starter-credential', 'starter-staff-badge', 'starter-visitor-pass', 'starter-id-card']);
 function googleArt(dir: string, slots: Slot[]): void {
   const target = join(dir, 'wallets', 'google');
   mkdirSync(target, { recursive: true });

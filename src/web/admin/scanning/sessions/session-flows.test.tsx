@@ -205,22 +205,11 @@ describe('session configuration flows', () => {
     const dialog = screen.getByRole('dialog', { name: 'New session' });
     await user.type(within(dialog).getByRole('textbox', { name: 'Session name' }), 'Evening entry');
     await reachStep(user, dialog, 'Set check-in rules');
-    expect(within(dialog).getByText('Staff access')).toBeInTheDocument();
-    const staffSignIn = within(dialog).getByRole('switch', { name: 'Require staff sign-in' });
-    expect(staffSignIn).toHaveAccessibleDescription(
-      /Tills have no staff PINs and use the access level below/i,
-    );
-    expect(within(dialog).getByText(/Admin-as-scanner sessions use/i)).toHaveTextContent(
-      'the signed-in administrator’s Manager permissions',
-    );
-    await user.click(staffSignIn);
-    await user.click(within(dialog).getByRole('combobox', { name: 'Check-in type' }));
-    await user.click(screen.getByRole('option', { name: 'Track in / out' }));
+    await user.click(within(dialog).getByRole('radio', { name: /^In and out/ }));
     await reachStep(user, dialog, 'Set device defaults');
-    await user.click(
-      within(dialog).getByRole('combobox', { name: 'On scan, tap or entered code' }),
-    );
-    await user.click(screen.getByRole('option', { name: 'Review before check-in' }));
+    expect(within(dialog).getByText('Staff access')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('switch', { name: 'Require staff sign-in' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Review before check-in' }));
     await user.click(await reach(user, dialog, 'Create session'));
     await waitFor(() =>
       expect(s.saved()).toMatchObject({
@@ -270,11 +259,7 @@ describe('session configuration flows', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Add device' }));
     const dialog = screen.getByRole('dialog', { name: 'Add device' });
-    expect(within(dialog).getByRole('radio', { name: /^Kiosk/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(within(dialog).getByText('Not available yet')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Kiosk' })).toBeEnabled();
     await user.click(within(dialog).getByRole('radio', { name: /^Screen/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Device name' }), 'Visitor phone');

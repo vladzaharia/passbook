@@ -11,7 +11,6 @@ import { requireApprovedRelease } from '../templates/releases.ts';
 import { createPassRow, stableStringify } from './create.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
 import { depsOf } from './deps.ts';
-import { linksOf } from './detail.ts';
 import { carryEdits, messageKey, without } from './identity-move-carry.ts';
 import {
   ASK_AGAIN_MS,
@@ -23,9 +22,11 @@ import { fingerprintOf, recarryState } from './identity-move-recarry.ts';
 import { moveVoidCommit } from './identity-move-repoint.ts';
 import { gone, revokeReplacement, SYSTEM } from './identity-move-revoke.ts';
 import { carryState, stageFiles } from './identity-move-state.ts';
+import { passLinks } from './pass-links.ts';
 import { publishPass } from './publish.ts';
 import {
   DAY_MS,
+  getParams,
   type MoveRow,
   markIssued,
   markNotified,
@@ -84,6 +85,7 @@ export async function issueReplacement(
   if (!made) {
     if (!live) return keep('old_gone');
     if (!files) return keep('files_missing');
+    const params = await getParams(db, row.op_id);
     const release = await requireApprovedRelease(ctx, live.templateId, live.orgId, 'live', 'apple');
     const plan = await stampMovePlan(
       ctx,
@@ -98,6 +100,7 @@ export async function issueReplacement(
       releaseId: release.id,
       releaseGeneration: release.generation,
       identityId: row.to_identity_id,
+      brandId: params?.to_brand_set === 1 ? params.to_brand_id : live.brandId,
       input: plan(live).personalization ?? live.personalization,
       holderEmail: live.holderEmail,
       externalId: null,
@@ -302,13 +305,15 @@ export async function remindDue(ctx: ServiceContext, row: MoveRow): Promise<'sen
   if (!made.holderEmail) return 'skipped';
   try {
     const org = await getOrg(db, row.org_id);
-    const url = (await linksOf(ctx, made)).publicUrl;
+    const url = (await passLinks(ctx, made, 'view'))?.publicUrl;
+    // A linked badge pass's link goes out only in the admin's resend.
+    if (!url) return 'skipped';
     const mail = notice(
       baseUrl(ctx.env),
       COPY.reminderSubject,
       COPY.reminderBody(org?.name ?? null, url),
     );
-    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, ...mail });
+    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, orgId: row.org_id, ...mail });
     return 'sent';
   } catch {
     // Provider errors can carry message content: the code and the row are enough. It tries again tomorrow.

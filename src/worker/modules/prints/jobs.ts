@@ -54,7 +54,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
       continue;
     }
     try {
-      const model = await printPageModel(ctx, pass, 'staff', brand);
+      const model = await printPageModel(ctx, pass, 'staff', pass.brandId ? undefined : brand);
       if (model.state === 'ready') {
         const images = await loadImages(
           ctx,
@@ -114,6 +114,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
           count: run.length,
           pages: drawn.perTicket.reduce((a, b) => a + b, 0),
           perTicket: drawn.perTicket,
+          ...(drawn.fit ? { fit: drawn.fit } : {}),
         });
       }
     }

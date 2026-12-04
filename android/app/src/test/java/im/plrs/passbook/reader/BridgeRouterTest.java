@@ -157,10 +157,9 @@ public final class BridgeRouterTest {
 
     @Test public void stubsAdvertiseAndClaimNothing() {
         ReaderContext ctx = new ReaderContext(null, null, null);
-        List<BridgeHandler> stubs = List.of(new SignInHandler(ctx), new LinkRouter(ctx), new ShellHandler(ctx),
-            new LayoutReporter(ctx), new CustomerDisplayHandler(ctx), new TagSessionHandler(ctx),
+        List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null), new ShellHandler(ctx),
             new TagWriteHandler(ctx), new WebChromeHandler(ctx), new DownloadHandler(ctx),
-            new DiagnosticsHandler(ctx), new LockTaskHandler(ctx), new ScanEngineHandler(ctx));
+            new DiagnosticsHandler(ctx), new LockTaskHandler(ctx), new ScanEngineHandler(ctx, null));
         for (BridgeHandler stub : stubs) {
             assertTrue(stub.getClass().getSimpleName(), stub.features().isEmpty());
             assertTrue(stub.getClass().getSimpleName(), stub.ops().isEmpty());

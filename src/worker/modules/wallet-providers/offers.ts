@@ -2,9 +2,10 @@ import type { EffectiveChannels } from '../../../shared/contracts/channels.ts';
 import { revealToken } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordCopy } from '../channels/gate.ts';
+import { holderChannels, recordCopy } from '../channels/gate.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
 import { passForToken } from '../public/service.ts';
 import { ensureSamsungFetchRef } from './callbacks-ref.ts';
 import type { GoogleSaveOffer } from './google-offer.ts';
@@ -53,7 +54,12 @@ export async function listWalletOffers(
 ): Promise<WalletOffer[]> {
   if (!walletProviderEnabled('google') && !walletProviderEnabled('samsung')) return [];
   ctx = captureOfferContext(ctx);
-  const snapshot = await offerPassSnapshot(ctx, passId);
+  const pass = await getPass(ctx.env.DB, passId);
+  if (!pass) return [];
+  const on = channels ?? (await holderChannels(ctx, pass)).effective;
+  const open = (p: 'google' | 'samsung') => walletProviderEnabled(p, pass.mode) && on[p].on;
+  if (!open('google') && !open('samsung')) return [];
+  const snapshot = await offerPassSnapshot(ctx, pass);
   if (!snapshot) return [];
   const { pass: offered } = snapshot;
   const plainToken = await revealToken(
@@ -65,7 +71,7 @@ export async function listWalletOffers(
   );
   const candidates: { eligible: EligibleWalletProvider; offer: WalletOffer }[] = [];
   for (const provider of ['google', 'samsung'] as const) {
-    const eligible = await eligibleWalletProvider(ctx, snapshot, provider, channels);
+    const eligible = await eligibleWalletProvider(ctx, snapshot, provider, on);
     if (!eligible) continue;
     const instance = await getWalletInstance(ctx.env.DB, {
       orgId: snapshot.pass.orgId,

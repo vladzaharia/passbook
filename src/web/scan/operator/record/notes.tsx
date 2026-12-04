@@ -11,6 +11,7 @@ import { type AddResult, useNotes } from './use-notes.ts';
 import './notes.css';
 
 const N = OPERATOR_COPY.notes;
+const SHOWN = 3;
 
 function AddNote({
   open,
@@ -89,6 +90,7 @@ export function Notes({
 }) {
   const notes = useNotes(api, passId, true, onAdded);
   const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
   const seen = useRef(openSignal);
   const from = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -101,7 +103,10 @@ export function Notes({
   }, [openSignal]);
   // Another person: no half-typed note carries over.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new pass closes the form
-  useEffect(() => setOpen(false), [passId]);
+  useEffect(() => {
+    setOpen(false);
+    setAll(false);
+  }, [passId]);
   return (
     <section className="op-block op-notes" aria-label={N.heading} data-testid="op-notes">
       <div className="op-block-h">
@@ -118,7 +123,7 @@ export function Notes({
         </p>
       ) : (
         <ul className="op-staff-notes">
-          {notes.items.map((note) => (
+          {(all ? notes.items : notes.items.slice(0, SHOWN)).map((note) => (
             <NoteItem
               key={note.id}
               note={note}
@@ -129,6 +134,11 @@ export function Notes({
           ))}
         </ul>
       )}
+      {!all && notes.items.length > SHOWN ? (
+        <Button variant="link" data-testid="op-notes-more" onClick={() => setAll(true)}>
+          {OPERATOR_COPY.record.more.replace('{n}', String(notes.items.length - SHOWN))}
+        </Button>
+      ) : null}
       <AddNote
         key={passId}
         open={open}

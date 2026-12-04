@@ -6,6 +6,8 @@ import {
   OidcStartQuerySchema,
   OkSchema,
   SessionResponseSchema,
+  SignInRequestSchema,
+  SignInResponseSchema,
 } from '../../../shared/contracts/index.ts';
 import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
@@ -13,13 +15,16 @@ import { BadRequestError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
+import { continueSignIn } from './continue-handler.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
-import { nativeFallback, nativeGuard } from './native-guard.ts';
+import { nativeFallback, nativeGuard, refuseWebSignInInShell } from './native-guard.ts';
 import { exchangeNative, returnNative, startNative } from './native-handlers.ts';
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
 import { getSession, logout } from './session-handlers.ts';
+import { signIn } from './sign-in-handlers.ts';
+import { stepUpDone } from './step-up-done.ts';
 
 /** /auth */
 // The default body limit is mounted below, after the native guard, so an oversized native body is refused with the native page too.
@@ -29,6 +34,11 @@ authRoutes.use('*', ownRoutesOnly(authRoutes, defaultBodyLimit()));
 authRoutes.use('/magic/*', sameOriginOnly);
 authRoutes.use('/logout', sameOriginOnly);
 authRoutes.use('/magic/*', limitBody(16 * 1024));
+authRoutes.use('/sign-in', sameOriginOnly);
+authRoutes.use('/sign-in', limitBody(16 * 1024));
+// A web sign-in from inside the app's WebView is refused (a hint; the session's client is the control).
+for (const path of ['/oidc/start', '/sign-in', '/magic/request', '/magic/consume', '/breakglass'])
+  authRoutes.use(path, refuseWebSignInInShell);
 authRoutes.use('/breakglass', sameOriginOnly);
 authRoutes.use('/breakglass', limitBody(4 * 1024));
 // Not same-origin: the app's own load has no Origin. The handler's guards take its place.
@@ -115,6 +125,16 @@ register(
   authRoutes,
   'auth',
   {
+    method: 'get',
+    path: '/step-up/done',
+    summary: 'Step-up sign-in window finished (HTML; reports back to the opener)',
+  },
+  stepUpDone,
+);
+register(
+  authRoutes,
+  'auth',
+  {
     method: 'post',
     path: '/magic/request',
     summary: 'Request a magic link (always 202)',
@@ -123,6 +143,31 @@ register(
     response: OkSchema,
   },
   requestMagic,
+);
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'get',
+    path: '/sign-in/continue',
+    summary: "Continue at the signed-in session's own sign-in provider",
+    query: OidcStartQuerySchema,
+    status: 302,
+  },
+  continueSignIn,
+);
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'post',
+    path: '/sign-in',
+    summary: 'Email-first sign-in: email, redirect to an SSO provider, or choose',
+    body: SignInRequestSchema,
+    status: 200,
+    response: SignInResponseSchema,
+  },
+  signIn,
 );
 register(
   authRoutes,

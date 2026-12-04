@@ -1,8 +1,11 @@
+import type { Context } from 'hono';
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
 import { stateWordOption } from '../../../shared/state-word.ts';
 import { writeEvent } from '../../platform/analytics.ts';
+import type { AppBindings } from '../../platform/context.ts';
+import { sameOriginOnly } from '../../platform/csrf.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
@@ -24,6 +27,9 @@ import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
+import { linkedConfirmPage } from '../passes/linked-confirm.ts';
+import { spendLinkUse } from '../passes/linked-delivery.ts';
+import type { Pass } from '../passes/repo-map.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
 import { holderPrintRoutes } from '../prints/routes-holder.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -119,7 +125,7 @@ register(
         nonce: c.var.nonce,
         theme,
         orgName: view.organizationName || model.orgName,
-        brand: await orgBrandOf(svcCtx, pass.orgId),
+        brand: await orgBrandOf(svcCtx, pass.orgId, pass.brandId),
         orgLabel: model.orgName,
         passTitle: pass.displayTitle ?? view.description ?? model.orgName,
         downloadHref: model.channels.effective.apple.on ? `${page}/pass.pkpass` : null,
@@ -135,7 +141,7 @@ register(
         removal: model.removal,
         mode: pass.mode,
         device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(svcCtx, pass.orgId),
+        support: await supportContacts(svcCtx, pass.orgId, pass.brandId),
         ...(notice ? { notice } : {}),
         ...(await holderMailProps(svcCtx, page, pass, Boolean(model.removal), (name) =>
           c.req.query(name),
@@ -215,42 +221,66 @@ register(
     const ctx = svc(c);
     const pass = await passForToken(ctx, c.req.valid('param').token);
     // Gate before the snapshot: a flip landing between them serves one live copy, and the version
-    // bump it causes trips the snapshot check below.
+    // bump it causes trips the snapshot check in downloadPass.
     await appleFileGate(ctx, pass);
-    const snapshot = await capturePassSnapshot(ctx, pass);
-    const response = await serveCurrentPassFile(ctx, pass, c.req.raw);
-    try {
-      await assertPassSnapshot(ctx, snapshot);
-    } catch (error) {
-      await response.body?.cancel();
-      throw error;
-    }
-    if (response.status === 200) {
-      await recordCopy(ctx, pass, 'apple');
-      writeEvent(c.env, {
-        event: 'pass.downloaded',
-        orgId: pass.orgId,
-        templateId: pass.templateId,
-        identityId: pass.identityId,
-        mode: pass.mode,
-      });
-      await recordPassEvent(svc(c), {
-        orgId: pass.orgId,
-        passId: pass.id,
-        mode: pass.mode,
-        kind: 'pass.downloaded',
-        actor: { type: 'holder', id: null },
-      });
-    }
-    try {
-      await assertPassSnapshot(ctx, snapshot);
-    } catch (error) {
-      await response.body?.cancel();
-      throw error;
-    }
-    return response;
+    return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
   },
 );
+
+/** The pass file, with the link's use spent for a staff badge pass. */
+async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Response> {
+  const ctx = svc(c);
+  // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.
+  const giveBack = await spendLinkUse(ctx, pass, 'download');
+  const snapshot = await capturePassSnapshot(ctx, pass).catch(async (error) => {
+    await giveBack();
+    throw error;
+  });
+  const response = await serveCurrentPassFile(ctx, pass, c.req.raw).catch(async (error) => {
+    await giveBack();
+    throw error;
+  });
+  try {
+    await assertPassSnapshot(ctx, snapshot);
+  } catch (error) {
+    await response.body?.cancel();
+    await giveBack();
+    throw error;
+  }
+  if (response.status !== 200) await giveBack();
+  if (response.status === 200) {
+    await recordCopy(ctx, pass, 'apple');
+    writeEvent(c.env, {
+      event: 'pass.downloaded',
+      orgId: pass.orgId,
+      templateId: pass.templateId,
+      identityId: pass.identityId,
+      mode: pass.mode,
+    });
+    await recordPassEvent(svc(c), {
+      orgId: pass.orgId,
+      passId: pass.id,
+      mode: pass.mode,
+      kind: 'pass.downloaded',
+      actor: { type: 'holder', id: null },
+    });
+  }
+  try {
+    await assertPassSnapshot(ctx, snapshot);
+  } catch (error) {
+    await response.body?.cancel();
+    await giveBack();
+    throw error;
+  }
+  return response;
+}
+
+publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) => {
+  const ctx = svc(c);
+  const pass = await passForToken(ctx, c.req.param('token') ?? '');
+  await appleFileGate(ctx, pass);
+  return downloadPass(c, pass);
+});
 
 register(
   publicRoutes,

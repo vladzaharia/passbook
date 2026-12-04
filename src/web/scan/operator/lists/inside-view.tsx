@@ -8,6 +8,8 @@ import { stayText } from '../../machine/access-view.ts';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { useZones, type Zone } from '../floor/use-zones.ts';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
 import { useRoving } from './use-roving.ts';
@@ -47,14 +49,16 @@ function Row({
   stale: boolean;
   roving: ReturnType<typeof useRoving>;
   timeZone?: string | undefined;
-  onOpen: (row: InsideRow) => void;
+  onOpen: (row: InsideRow, key: string) => void;
   onMark: (row: InsideRow) => void;
 }) {
   const name = row.holder ?? ACCESS_COPY.inside.unnamed;
+  const keys = useCurrentInputMode() === 'keys';
   return (
     <li
       className="op-row"
       data-trail
+      data-row-list="inside"
       data-row-key={`in-${row.passId}-${row.place}`}
       data-selected={selected || undefined}
       data-flag={flagged(row) ? 'hu' : undefined}
@@ -67,7 +71,7 @@ function Row({
         tabIndex={roving.tabIndexOf(index)}
         aria-current={selected || undefined}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => onOpen(row)}
+        onClick={() => onOpen(row, `in-${row.passId}-${row.place}`)}
       >
         <PersonAvatar name={name} photoUrl={row.photoUrl} />
         <span className="op-row-text">
@@ -91,6 +95,11 @@ function Row({
             </span>
           ) : null}
         </span>
+        {keys ? (
+          <time className="op-row-time" dateTime={new Date(row.since).toISOString()}>
+            {fill(OPERATOR_COPY.inside.in, { time: sessionTime(row.since, timeZone) })}
+          </time>
+        ) : null}
       </button>
       <button
         type="button"
@@ -108,7 +117,32 @@ function Row({
   );
 }
 
-/** Who is inside now, longest first, with the place filter and Mark out. The Who's in list the sheet had, as a view. */
+/** The chip's accessible name: its parts read as one phrase, not run together. */
+function zoneLabel(z: Zone) {
+  const F = OPERATOR_COPY.floor;
+  const count =
+    z.capacity !== null
+      ? fill(OPERATOR_COPY.top.rollOf, { n: z.inNow, total: z.capacity })
+      : z.inNow;
+  return fill(z.full ? F.zoneFull : F.zone, { name: z.name, count });
+}
+
+function ZoneCount({ zone }: { zone: Zone }) {
+  return (
+    <>
+      <b>
+        {zone.inNow}
+        {zone.capacity !== null ? `/${zone.capacity}` : ''}
+      </b>
+      {zone.full ? <em>{OPERATOR_COPY.floor.full}</em> : null}
+    </>
+  );
+}
+
+/**
+ * Who is inside now, longest first, with the place filter and Mark out. With `counts` (the floor
+ * column is hidden) each place chip carries its count, so the floor's numbers stay on screen.
+ */
 export function InsideView({
   inside,
   online,
@@ -117,17 +151,20 @@ export function InsideView({
   timeZone,
   onOpen,
   footer,
+  counts = false,
 }: {
   inside: ReturnType<typeof useInside>;
   online: boolean;
   now: number;
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (row: InsideRow) => void;
+  onOpen: (row: InsideRow, key: string) => void;
   footer?: React.ReactNode;
+  counts?: boolean;
 }) {
   const roving = useRoving();
   const { state } = inside;
+  const zones = useZones(inside, null);
   const stale = !online || state.error;
   const place = state.place;
   return (
@@ -136,20 +173,33 @@ export function InsideView({
       aria-label={OPERATOR_COPY.tabs.inside}
       data-stale={stale || undefined}
     >
-      {state.places.length > 1 ? (
-        <fieldset className="op-zones" aria-label={V.insideFilter}>
-          {[
-            { key: null, name: ACCESS_COPY.inside.allPlaces },
-            ...state.places.map((p) => ({ key: p.place, name: p.name })),
-          ].map((z) => (
+      {zones.length > 1 ? (
+        <fieldset
+          className="op-zones"
+          aria-label={V.insideFilter}
+          data-counts={counts || undefined}
+        >
+          <button
+            type="button"
+            className="op-zone"
+            aria-pressed={place === null}
+            onClick={() => inside.setPlace(null)}
+          >
+            {ACCESS_COPY.inside.allPlaces}
+          </button>
+          {zones.map((z) => (
             <button
-              key={z.key ?? 'all'}
+              key={z.place}
               type="button"
               className="op-zone"
-              aria-pressed={place === z.key}
-              onClick={() => inside.setPlace(z.key)}
+              data-testid="op-zone"
+              data-full={(counts && z.full) || undefined}
+              aria-pressed={place === z.place}
+              aria-label={counts ? zoneLabel(z) : undefined}
+              onClick={() => inside.setPlace(z.place)}
             >
               {z.name}
+              {counts ? <ZoneCount zone={z} /> : null}
             </button>
           ))}
         </fieldset>

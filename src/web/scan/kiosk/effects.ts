@@ -1,0 +1,170 @@
+import { type KioskView, KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { ScanApiError } from '../api/scan-api.ts';
+import type { KioskApi } from './api.ts';
+import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
+
+export interface EffectEnv {
+  api: KioskApi;
+  dispatch(e: KioskInput): void;
+  state(): KioskState;
+  /** Aborted when the screen is wiped (epoch moves) or the kiosk stops: a guest request in flight is cancelled. */
+  signal(): AbortSignal;
+  newId(): string;
+  /** Resolves after `ms` on the kiosk's clock. */
+  wait(ms: number): Promise<void>;
+  /** The id a pass scan was sent under, for raising its refusal to staff. */
+  scanSent(id: string): void;
+  /** Decides a pass scan from the list, with no connection. Answers through `dispatch`. */
+  offlineScan(epoch: number, code: string, method: 'camera' | 'hid' | 'nfc'): Promise<void>;
+  /** A call that failed and has no screen to tell: classified by `code`, never silent. */
+  report(code: string, error: unknown): void;
+}
+
+const SIGN_OUT_RETRY_MS = 3000;
+
+type Failure = { kind: 'network' | 'rate' | 'server'; retryAfterMs?: number };
+
+export function classify(error: unknown): Failure {
+  if (error instanceof ScanApiError) {
+    if (error.status === 0) return { kind: 'network' };
+    if (error.status === 429)
+      return {
+        kind: 'rate',
+        ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
+      };
+  }
+  return { kind: 'server' };
+}
+
+/** Runs one effect; its answer, or its failure, goes back as an event under the effect's epoch. */
+export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> {
+  const { api, dispatch } = env;
+  const signal = env.signal();
+  const view = async (epoch: number, source: KioskSource, call: Promise<KioskView>) => {
+    try {
+      dispatch({ type: 'view', epoch, source, view: await call });
+    } catch (error) {
+      // Wiped under the request: nothing is waiting for its answer.
+      if (signal.aborted) return;
+      const f = classify(error);
+      if (f.kind === 'network') dispatch({ type: 'net', online: false });
+      dispatch({ type: 'fail', epoch, source, ...f });
+    }
+  };
+  switch (fx.t) {
+    case 'scan':
+      try {
+        const id = env.newId();
+        env.scanSent(id);
+        dispatch({
+          type: 'view',
+          epoch: fx.epoch,
+          source: 'pass',
+          view: await api.scan({ code: fx.code, method: fx.method, scanId: id }),
+        });
+      } catch (error) {
+        const f = classify(error);
+        if (f.kind !== 'network')
+          return dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
+        // The connection dropped under the scan: answer it from the list when the policy allows.
+        dispatch({ type: 'net', online: false });
+        if (env.state().rosterQualifies) return env.offlineScan(fx.epoch, fx.code, fx.method);
+        dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
+      }
+      return;
+    case 'offlineScan':
+      return env.offlineScan(fx.epoch, fx.code, fx.method);
+    case 'lookup':
+      return view(
+        fx.epoch,
+        'lookup',
+        api.lookup(
+          {
+            kind: fx.kind,
+            value: fx.value,
+            ...(fx.direction ? { direction: fx.direction } : {}),
+          },
+          { signal },
+        ),
+      );
+    case 'code':
+      return view(fx.epoch, 'code', api.code({ code: fx.code }, { signal }));
+    case 'confirm':
+      return view(
+        fx.epoch,
+        'confirm',
+        api.confirm(
+          {
+            handles: fx.handles,
+            ...(fx.requestId ? { approval: { requestId: fx.requestId } } : {}),
+          },
+          { signal },
+        ),
+      );
+    case 'walkIn': {
+      const body = KioskWalkInSchema.safeParse({
+        details: fx.draft.details,
+        acceptances: fx.draft.acceptances,
+        ...(fx.draft.hostId ? { hostId: fx.draft.hostId } : {}),
+        idempotencyKey: fx.draft.idempotencyKey,
+      });
+      if (!body.success)
+        return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', kind: 'server' });
+      return view(fx.epoch, 'walkin', api.walkIn(body.data));
+    }
+    case 'helpRaise':
+      try {
+        const key = env.newId();
+        const help = await api.raiseHelp(
+          fx.topic === 'kiosk_admit' && fx.scanId
+            ? { topic: 'kiosk_admit', scanId: fx.scanId, idempotencyKey: key }
+            : { topic: 'kiosk_help', idempotencyKey: key },
+        );
+        dispatch({ type: 'helpRaised', epoch: fx.epoch, view: help });
+      } catch (error) {
+        env.report('kiosk.help_raise_failed', error);
+        dispatch({ type: 'helpFailed', epoch: fx.epoch });
+      }
+      return;
+    case 'helpCancel':
+      return api.cancelHelp(fx.id).then(
+        () => undefined,
+        (error: unknown) => env.report('kiosk.help_cancel_failed', error),
+      );
+    case 'handoffRevoke':
+      return api.revokeHandoff(fx.id).then(
+        () => undefined,
+        (error: unknown) => env.report('kiosk.handoff_revoke_failed', error),
+      );
+    case 'staffSignOut':
+      // One retry; after that the server's own idle limit ends the session.
+      return api
+        .staffSignOut()
+        .catch(async () => {
+          await env.wait(SIGN_OUT_RETRY_MS);
+          return api.staffSignOut();
+        })
+        .then(
+          () => undefined,
+          (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
+        );
+    case 'staffSignIn':
+      try {
+        const session = await api.staffSignIn({ pin: fx.pin });
+        if (!session.staff)
+          return dispatch({ type: 'staffFail', epoch: fx.epoch, error: 'no_staff' });
+        dispatch({
+          type: 'staffIn',
+          epoch: fx.epoch,
+          who: { name: session.staff.name, role: session.staff.role },
+        });
+      } catch (error) {
+        const code = error instanceof ScanApiError ? error.code : 'server_error';
+        // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
+        const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;
+        if (!refused) await api.staffSignOut().catch(() => undefined);
+        dispatch({ type: 'staffFail', epoch: fx.epoch, error: code });
+      }
+      return;
+  }
+}

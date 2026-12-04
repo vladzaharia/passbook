@@ -16,6 +16,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { grantedValues } from '../billing/grants-effective.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { assertFooterAllowed } from './footer-rule.ts';
@@ -24,6 +25,7 @@ import {
   orgEntitlementsRow,
   orgExists,
   orgIsDeveloper,
+  orgIsPersonal,
   presetRows,
   presetValueRows,
   standingOverrides,
@@ -67,13 +69,16 @@ async function stateOf(ctx: ServiceContext, orgId: string): Promise<State> {
   const db = ctx.env.DB;
   if (!(await orgExists(db, orgId))) throw notFound();
   const row = await orgEntitlementsRow(db, orgId);
-  const [allPresets, developer, values, stored] = await Promise.all([
+  const [allPresets, developer, personal, values, stored] = await Promise.all([
     presetRows(db),
     orgIsDeveloper(db, orgId),
+    orgIsPersonal(db, orgId),
     presetValueRows(db),
     standingOverrides(db, orgId, ctx.clock.now()),
   ]);
-  const presets = allPresets.filter((p) => (p.preset === 'developer') === developer);
+  const presets = allPresets.filter(
+    (p) => (p.preset === 'developer') === developer && (p.preset === 'personal') === personal,
+  );
   const byPreset = new Map<string, EntitlementValues>();
   for (const v of values) {
     const known = ENTITLEMENT_KEYS.find((k) => k === v.key);
@@ -216,8 +221,12 @@ export async function setOrgEntitlements(
   if (noOp) return readOrgEntitlements(ctx, orgId);
 
   const base = before.gap ? presetValues('legacy') : (before.lagging ?? before.presetValues);
-  const was = resolve(base, overrideMaps(ctx, stored, now).all);
-  const after = resolve(target.values, next);
+  const granted = await grantedValues(ctx, orgId, {
+    wasBase: resolve(base, overrideMaps(ctx, stored, now).all),
+    afterBase: resolve(target.values, next),
+    now,
+  });
+  const { was, after } = granted;
   assertFooterAllowed(input.preset, after['brand.mark']);
   const impact = entitlementImpact(was, after);
   const touched = new Set([...put.map(([k]) => k), ...remove, ...impact.changes.map((c) => c.key)]);
@@ -240,8 +249,11 @@ export async function setOrgEntitlements(
       expectedRevision: before.revision,
       preset: input.preset,
       presetRevision: target.revision,
+      presetChanged: !create && input.preset !== before.preset,
       now,
       remove,
+      grants: granted.grants,
+      storedGrants: granted.stored,
       put: put.map(([key, o]) => ({
         key,
         value: JSON.stringify(o.value),

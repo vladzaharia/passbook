@@ -15,6 +15,8 @@ import {
   registerStaffAdmin,
   staffAuthority,
 } from './routes-staff-admin.ts';
+import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
+import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
@@ -27,6 +29,10 @@ scanStaffRoutes.use('*', async (c, next) => {
 scanStaffRoutes.use('*', limitBody(16 * 1024));
 /** List, create, edit and reset take a session or a `scanning:admin` key: they register before the session guard. */
 registerStaffAdmin(scanStaffRoutes);
+/** Badge link, unlink and personal-PIN reset: human only, so a key gets 401 before the service runs. */
+registerStaffBadgeWrites(scanStaffRoutes);
+/** The invite takes a session or a live `scanning:admin` key; dismissing a review is a person's. */
+registerStaffBadgeInvite(scanStaffRoutes);
 // Dedicated prefix: the session guard covers every path (an anonymous unknown path is a 401), and the rate limit below needs the session.
 wholeMountUse(scanStaffRoutes, requireTenantSession);
 scanStaffRoutes.use('*', async (c, next) => {
@@ -37,6 +43,7 @@ scanStaffRoutes.use('*', async (c, next) => {
   );
   await next();
 });
+registerStaffBadgeReads(scanStaffRoutes);
 
 register(
   scanStaffRoutes,

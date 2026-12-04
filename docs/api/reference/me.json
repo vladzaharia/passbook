@@ -8,6 +8,7 @@
           "subtitle": "Ada Example",
           "templateName": "Quickstart ticket",
           "orgName": "Northwind Climbing",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
           "status": "active",
           "mode": "live",
           "modifiedAt": 1795399200000,
@@ -94,6 +95,7 @@
       "subtitle": "Ada Example",
       "templateName": "Quickstart ticket",
       "orgName": "Northwind Climbing",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "status": "active",
       "mode": "live",
       "modifiedAt": 1795399200000,
@@ -242,7 +244,8 @@
           "createdAt": 1794362400000,
           "lastSeenAt": 1795570500000,
           "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
-          "current": true
+          "current": true,
+          "revocable": false
         }
       ],
       "nextCursor": "c1.4812"
@@ -261,6 +264,191 @@
   "me.postMePassesByIdLostPhoneConfirmation": {
     "response": {
       "ok": true
+    }
+  },
+  "me.getScannerApps": {
+    "response": {
+      "ios": [
+        {
+          "platform": "ios",
+          "kind": "altstore",
+          "label": "AltStore source",
+          "url": "https://vladzaharia.github.io/passbook/altstore/source.json",
+          "availability": "sideload"
+        }
+      ],
+      "android": [
+        {
+          "platform": "android",
+          "kind": "fdroid",
+          "label": "F-Droid repo",
+          "url": "https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425",
+          "availability": "sideload"
+        }
+      ]
+    }
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "request": {
+      "note": "I was not at the door at that time."
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.getMeApprovals": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
+          "summary": "Refund approved",
+          "device": "iPhone 15",
+          "at": 1795570500000,
+          "requester": "Sam K.",
+          "state": "granted"
+        }
+      ]
+    }
+  },
+  "me.getMeApprovalsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+      "summary": "Refund approved",
+      "device": "iPhone 15",
+      "at": 1795570500000,
+      "requester": "Sam K.",
+      "state": "granted"
+    }
+  },
+  "me.getMeBadges": {
+    "response": {
+      "items": [
+        {
+          "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "orgName": "Northwind Climbing",
+          "role": "door",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "pinSet": false,
+          "active": true,
+          "mode": "live",
+          "onboarding": {
+            "next": "done",
+            "setupCodeExpiresAt": 1795570500000,
+            "hasTag": true
+          }
+        }
+      ]
+    }
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
+      "setupCode": "7KCM-4XHF",
+      "pin": "303548"
+    },
+    "response": {
+      "ok": true,
+      "dryRun": true
+    }
+  },
+  "me.postMeBadgesByStaffIdNotMe": {
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.getMeDataRequests": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0707032b78bb",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "kind": "export",
+          "state": "done",
+          "createdAt": 1794362400000,
+          "dueAt": 1795570500000,
+          "closedAt": null,
+          "exportReady": false,
+          "startsAt": 1795570500000,
+          "timeZone": "America/Los_Angeles"
+        }
+      ]
+    }
+  },
+  "me.postMeDataRequests": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "export",
+      "note": "I no longer use this venue."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-cfe4b564f20c",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false,
+      "startsAt": 1795570500000,
+      "timeZone": "America/Los_Angeles"
+    }
+  },
+  "me.getMeDataRequestsOrgs": {
+    "response": {
+      "items": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Lena Fischer"
+        }
+      ]
+    }
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-24965bf67a14",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false,
+      "startsAt": 1795570500000,
+      "timeZone": "America/Los_Angeles"
+    }
+  },
+  "me.getMeTours": {
+    "response": {
+      "items": [
+        {
+          "tourId": "northwind",
+          "status": "done",
+          "step": 39,
+          "version": 3,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "me.putMeToursByTourId": {
+    "request": {
+      "status": "done",
+      "step": 39,
+      "version": 3
+    },
+    "response": {
+      "tourId": "northwind",
+      "status": "done",
+      "step": 39,
+      "version": 3,
+      "updatedAt": 1795399200000
     }
   }
 }

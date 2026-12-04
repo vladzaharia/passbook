@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { TURNSTILE_SANDBOX_ACTION } from '../../../shared/turnstile.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -8,6 +9,7 @@ import { createJobContext } from '../../platform/service-context.ts';
 import { type OrgPurgeParams, runOrgPurge } from '../../workflows/org-purge.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { handleOperationRun } from '../operations/jobs.ts';
 import { beginPurge } from '../org-lifecycle/purge.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
@@ -53,7 +55,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/'))
-      return Response.json({ success: true });
+      return siteverifyPass(TURNSTILE_SANDBOX_ACTION);
     return realFetch(input, init);
   });
 });

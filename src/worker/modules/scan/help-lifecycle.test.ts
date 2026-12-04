@@ -77,9 +77,9 @@ describe('claim and release', () => {
     const r = await raised(s.first.headers);
     const other = await s.device('scan');
     await kit.env.DB.prepare(
-      'UPDATE scanners SET staff_id=?, staff_since=?, staff_seen_at=? WHERE id=?',
+      'UPDATE scanners SET staff_id=?, staff_since=?, staff_auth_epoch=(SELECT auth_epoch FROM scan_staff WHERE id=?), staff_seen_at=? WHERE id=?',
     )
-      .bind(s.staff.id, kit.clock.now(), kit.clock.now(), other.id)
+      .bind(s.staff.id, kit.clock.now(), s.staff.id, kit.clock.now(), other.id)
       .run();
     expect(await code(await claim(other.headers, r.id, r.version))).toBe('HELP_SELF');
   });
@@ -241,8 +241,8 @@ describe('limits and caps', () => {
     const other = await raised(s.first.headers);
     expect((await get(k.headers, mine.id)).status).toBe(200);
     expect(await code(await get(k.headers, other.id))).toBe('HELP_RESPONDER_DEVICE');
-    const list = await body<{ items: Req[] }>(await kit.get(k.headers, '/help'));
-    expect(list.items.map((i) => i.id)).toEqual([mine.id]);
+    // The kiosk allowlist has no list route: the gate refuses it before the handler.
+    expect(await code(await kit.get(k.headers, '/help'))).toBe('KIOSK_NOT_ALLOWED');
   });
 
   it('caps one approver per hour', () => {

@@ -4,8 +4,10 @@
  * returns nothing, after a logged `PRINT_SPEC_FALLBACK`, and the caller draws the legacy way.
  */
 import type { PDFDocument } from 'pdf-lib';
+import { facesOf } from '../../../passkit/print/frames.ts';
+import { printContext } from '../../../passkit/print/registry.ts';
 import type { Scene } from '../../../passkit/print/scene.ts';
-import type { PrintDesign } from '../../../passkit/print/schema.ts';
+import type { PrintDesign, PrintPart } from '../../../passkit/print/schema.ts';
 import { formatOf, isCard } from '../../../passkit/print/schema-base.ts';
 import type { PaperSize } from '../../../passkit/template/paper-sizes.ts';
 import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
@@ -17,15 +19,29 @@ import { embedSceneImages } from './pdf-images-scene.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
 import { imageRefs, type SpecSheet } from './pdf-spec-input.ts';
-import { specDesignOf, specScene } from './pdf-spec-scene.ts';
+import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback } from './pdf-spec-sheet.ts';
 
 export type { SpecSheet } from './pdf-spec-input.ts';
 export { specDesignOf };
 
-/** The full hash of the resolved design: an edit to it is a new version for every cache. */
-export const designHash = (design: PrintDesign): Promise<string> => pdfFingerprint(design);
+/**
+ * The full hash of the resolved design and the parts its frames use (a frame names a part by id, so
+ * editing a baseline part changes the print though the design is as it was): an edit to either is a
+ * new version for every cache. A design without parts hashes as the design alone.
+ */
+export function designHash(
+  design: PrintDesign,
+  parts: ReadonlyMap<string, PrintPart> = printContext().parts,
+): Promise<string> {
+  const ids = [
+    ...new Set(facesOf(design).flatMap((f) => (f.frame.parts ?? []).map((u) => u.part))),
+  ];
+  const used = ids.sort().map((id) => [id, parts.get(id) ?? null]);
+  return pdfFingerprint(used.length ? { design, parts: used } : design);
+}
 
 export interface SpecOptions {
   assets: AssetSource;
@@ -65,6 +81,8 @@ export function specPlan(
   try {
     const made = specScene(pass, sheet, spec, zone);
     if ('refused' in made) return refuse(made.refused);
+    for (const g of made.scene.groundFallback ?? [])
+      ctx.log.warn('prints.ground_fallback', { code: 'PRINT_GROUND_FALLBACK', slot: g.slot });
     return {
       scene: made.scene,
       sources: imageRefs(sheet) as Map<string, ImageSource>,

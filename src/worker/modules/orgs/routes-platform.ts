@@ -140,7 +140,7 @@ register(
   orgsPlatformRoutes,
   'orgs',
   {
-    auth: { platform: 'platform:orgs' },
+    auth: { platform: 'platform:orgs', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     method: 'delete',
     path: '/{id}',
     summary: 'Delete an organization',

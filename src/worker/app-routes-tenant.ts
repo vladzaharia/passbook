@@ -1,15 +1,23 @@
 import type { Hono } from 'hono';
 import { apiKeysRoutes } from './modules/api-keys/routes.ts';
 import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
+import { scannerAppRoutes } from './modules/app-links/routes-scanner-apps.ts';
 import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
 import { orgBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
+import { orgEventPassRoutes } from './modules/billing/routes-event-pass.ts';
+import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
+import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
+import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
+import { brandsRoutes } from './modules/brands/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
 import { linksRoutes } from './modules/connections/routes-links.ts';
+import { dataRequestRoutes } from './modules/data-requests/routes.ts';
+import { myDataRequestRoutes } from './modules/data-requests/routes-me.ts';
 import { deliveryRoutes } from './modules/delivery/routes.ts';
 import { developerOrgRoutes } from './modules/dev-access/routes-org.ts';
 import { developerRoutes } from './modules/developer/routes.ts';
@@ -24,6 +32,9 @@ import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
 import { userAccessRoutes } from './modules/idp/routes-users.ts';
 import { joinLinksRoutes } from './modules/join/routes-admin.ts';
+import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
+import { scanHostsRoutes } from './modules/kiosk/routes-hosts.ts';
+import { kioskHostRoutes } from './modules/kiosk/routes-hosts-picker.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { messageRulesRoutes } from './modules/message-rules/routes.ts';
 import { metricsRoutes } from './modules/metrics/routes.ts';
@@ -65,6 +76,7 @@ import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
 import { walletEnrolmentRoutes } from './modules/wallet-providers/routes-enrolments.ts';
+import { googleManagedStartRoutes } from './modules/wallet-providers/routes-google-managed.ts';
 import { walletHealthRoutes } from './modules/wallet-providers/routes-health.ts';
 import { walletReissueRoutes } from './modules/wallet-providers/routes-reissue.ts';
 import { walletProviderStatusRoutes } from './modules/wallet-providers/routes-status.ts';
@@ -74,6 +86,7 @@ import { cliPlatformRoutes, cliRoutes } from './modules/workbench/cli-routes.ts'
 import { workbenchRoutes } from './modules/workbench/routes.ts';
 import { requestLogRoutes } from './modules/workbench/routes-logs.ts';
 import { resolveRoutes, workbenchReadRoutes } from './modules/workbench/routes-read.ts';
+import { zapierRoutes } from './modules/zapier/routes.ts';
 import type { AppBindings } from './platform/context.ts';
 
 type Mount = readonly [path: string, routes: Hono<AppBindings>];
@@ -86,7 +99,9 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
   [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
+    ['/api/v1/me/data-requests', myDataRequestRoutes],
     ['/api/v1/me', meRoutes],
+    ['/api/v1/scanner-apps', scannerAppRoutes],
     ['/api/v1/developer', developerRoutes],
     ['/api/v1/workbench', workbenchRoutes],
     ['/api/v1/cli', cliRoutes],
@@ -97,6 +112,10 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
     ['/api/v1/orgs', orgBillingRoutes],
+    ['/api/v1/orgs', orgPlanChangeRoutes],
+    ['/api/v1/orgs', orgPurchaseRoutes],
+    ['/api/v1/orgs', orgEventPassRoutes],
+    ['/api/v1/orgs', orgOverageRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
     ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', orgNoticeRoutes],
@@ -105,9 +124,11 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/invitations', invitationRoutes],
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
+    ['/api/v1/orgs', brandsRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],
+    ['/api/v1/orgs', googleManagedStartRoutes],
     ['/api/v1/orgs', walletEnrolmentRoutes],
     ['/api/v1/orgs', retentionRoutes],
     ['/api/v1/orgs', orgLifecycleRoutes],
@@ -126,12 +147,14 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/message-rules', messageRulesRoutes],
     ['/api/v1/holders', holdersRoutes],
     ['/api/v1/offboard', offboardRoutes],
+    ['/api/v1/data-requests', dataRequestRoutes],
     ['/api/v1/delivery', deliveryRoutes],
     ['/api/v1/assistant', assistantRoutes],
     ['/api/v1/connections', connectionsRoutes],
     ['/api/v1/links', linksRoutes],
     ['/api/v1/connectors', connectorsRoutes],
     ['/api/v1/webhook-endpoints', webhookEndpointsRoutes],
+    ['/api/v1/zapier', zapierRoutes],
     ['/api/v1/events', eventFeedRoutes],
     ['/api/v1/identities', identityRevokeRoutes],
     ['/api/v1/identities', identitiesRoutes],
@@ -158,6 +181,8 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],
     ['/api/v1/scan', scanRoutes],
+    ['/api/v1/scan', kioskHostRoutes],
+    ['/api/v1/scan-hosts', scanHostsRoutes],
     ['/api/v1/scanners', scannersRoutes],
     ['/api/v1/scan-setups', scanSetupsRoutes],
     ['/api/v1/scanning-sessions', scanningSessionsRoutes],
@@ -167,6 +192,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/scan-staff', scanStaffRoutes],
     ['/api/v1/scan-zones', scanZonesRoutes],
     ['/api/v1/scan-agreements', scanAgreementsRoutes],
+    ['/api/v1/kiosk-presets', kioskPresetsRoutes],
     ['/api/v1/scans', scansRoutes],
     ['/api/v1/roll-calls', rollCallRoutes],
     ['/api/v1/scan-display', scanDisplayRoutes],

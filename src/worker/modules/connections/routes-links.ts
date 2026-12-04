@@ -17,29 +17,28 @@ import {
   OutboundBodySchema,
   OutboundSchema,
 } from '../../../shared/contracts/connections-ops.ts';
-import { methodScope, modeOf } from '../../platform/auth.ts';
+import { methodScope } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
-import { authorizeConnection, authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { bindLink, findLinks, listConnectionLinks, unbindLink } from './links.ts';
 import { connectionListOrg } from './list-routes.ts';
-import { listConnectionOps, retryConnectionOp, setConnectionOutbound } from './ops-api.ts';
+import {
+  getConnectionOutbound,
+  listConnectionOps,
+  retryConnectionOp,
+  setConnectionOutbound,
+} from './ops-api.ts';
+import { registerConnectionConflictRoutes } from './routes-conflicts.ts';
 import { registerConnectionVoidHoldRoute } from './routes-void-hold.ts';
 import { requireConnection } from './service-shared.ts';
 
 type C = Context<AppBindings>;
 type Capability = 'integrations:read' | 'integrations:manage';
-
-/** Stored connections and their links have no Test environment. */
-function assertLive(c: C): void {
-  if (modeOf(c.var.auth) !== 'live')
-    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-}
 
 async function authorizeById(c: C, id: string, capability: Capability) {
   const ctx = serviceContext(c);
@@ -61,7 +60,7 @@ export function registerConnectionLinkRoutes(router: OpenAPIHono<AppBindings>): 
       response: LinkListSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const id = c.req.valid('param').id;
       await authorizeById(c, id, 'integrations:read');
       return c.json(await listConnectionLinks(serviceContext(c), id, c.req.valid('query')));
@@ -80,7 +79,7 @@ export function registerConnectionLinkRoutes(router: OpenAPIHono<AppBindings>): 
       response: LinkSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const id = c.req.valid('param').id;
       const authority = await authorizeById(c, id, 'integrations:manage');
       const link = await bindLink(
@@ -104,7 +103,7 @@ export function registerConnectionLinkRoutes(router: OpenAPIHono<AppBindings>): 
       response: OkSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const { id, linkId } = c.req.valid('param');
       const authority = await authorizeById(c, id, 'integrations:manage');
       await unbindLink(serviceContext(c), actorOf(c.var.auth), id, linkId, authority);
@@ -127,7 +126,7 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       response: OpListSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const id = c.req.valid('param').id;
       await authorizeById(c, id, 'integrations:read');
       return c.json(await listConnectionOps(serviceContext(c), id, c.req.valid('query')));
@@ -144,10 +143,27 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       response: OpSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const { id, opId } = c.req.valid('param');
       await authorizeById(c, id, 'integrations:manage');
       return c.json(await retryConnectionOp(serviceContext(c), actorOf(c.var.auth), id, opId));
+    },
+  );
+  register(
+    router,
+    'connections',
+    {
+      method: 'get',
+      path: '/{id}/outbound',
+      summary: 'Read the outbound sync rules and backlog',
+      params: IdParamSchema,
+      response: OutboundSchema,
+    },
+    async (c) => {
+      assertLive(c.var.auth);
+      const id = c.req.valid('param').id;
+      await authorizeById(c, id, 'integrations:read');
+      return c.json(await getConnectionOutbound(serviceContext(c), id));
     },
   );
   register(
@@ -162,16 +178,23 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       response: OutboundSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const id = c.req.valid('param').id;
       await authorizeById(c, id, 'integrations:manage');
-      const { enabled } = c.req.valid('json');
+      const { enabled, deleteOnVoid } = c.req.valid('json');
       return c.json(
-        await setConnectionOutbound(serviceContext(c), actorOf(c.var.auth), id, enabled),
+        await setConnectionOutbound(
+          serviceContext(c),
+          actorOf(c.var.auth),
+          id,
+          enabled,
+          deleteOnVoid,
+        ),
       );
     },
   );
   registerConnectionVoidHoldRoute(router);
+  registerConnectionConflictRoutes(router);
 }
 
 /** /api/v1/links */
@@ -199,7 +222,7 @@ register(
     response: LinkListSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = serviceContext(c);
     const { connectionId, orgId: requested, ...query } = c.req.valid('query');
     const orgId = connectionId

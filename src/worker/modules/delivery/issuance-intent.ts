@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import type { BadgeNoticePayload } from './badge-notice-payload.ts';
 import type { PassEmailNotice } from './binding.ts';
 import {
   bindPass,
@@ -242,6 +243,8 @@ export async function enqueuePassEmail(
     /** Reserved for the durable issuance scheduler. */
     issuanceIntentId?: string;
     schedule?: boolean;
+    /** The stepped-up admin resend of a linked badge pass. */
+    linkedResend?: boolean;
     /** The mail answers a join link: it carries the "You asked for this card" line. */
     joined?: boolean;
     /** A channel went off or codes were replaced: the mail says so. */
@@ -250,6 +253,8 @@ export async function enqueuePassEmail(
     auditEntry?: AuditEntry;
     /** A bulk run: the outbox row names it, so a retried step finds the mail already queued. */
     bulkRunId?: string;
+    /** A staff-badge notice on a Test pass: the mail is captured to the Test inbox, rendered from this. */
+    badgeNotice?: BadgeNoticePayload;
   },
 ): Promise<{ outboxId: string }> {
   const to = strictEmail(input.to);
@@ -288,6 +293,7 @@ export async function enqueuePassEmail(
     ...(also ? { also } : {}),
     ...(input.issuanceIntentId ? { issuanceId: input.issuanceIntentId } : {}),
     ...(input.joined ? { joined: true } : {}),
+    ...(input.linkedResend ? { linkedResend: true } : {}),
     ...(input.notice ? { notice: input.notice } : {}),
   };
   const _recipient = await recipientKey(ctx.env, to);
@@ -304,6 +310,7 @@ export async function enqueuePassEmail(
       attach: input.attach,
       intent,
       ...(input.bulkRunId ? { runId: input.bulkRunId } : {}),
+      ...(input.badgeNotice ? { badgeNotice: input.badgeNotice } : {}),
     },
     now,
     rate: await emailRate(ctx, pass.mode, pass.orgId, to),

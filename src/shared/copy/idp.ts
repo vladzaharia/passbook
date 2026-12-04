@@ -1,6 +1,8 @@
 /** Words for the Polaris ID screens: the Access card, Offboard, groups, claims and the Invite wizard. */
 export const IDP_COPY = {
   role: {
+    platform_admin: 'Platform admin',
+    users: 'User',
     console: 'Console',
     developer: 'Developer',
     support: 'Support',
@@ -18,6 +20,7 @@ export const IDP_COPY = {
   noClaims: 'No claims.',
   claimsStale: 'Sign in again to see claims.',
   claimsSignIn: 'Sign in',
+  claimsStepUp: { label: 'Reading claims', retry: 'Load claims' },
   claimsBreakGlass: 'Not available with break-glass.',
   noGroups: 'No custom groups.',
   claimsReach: 'Claims reach every app that signs in with Polaris ID.',

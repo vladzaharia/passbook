@@ -14,10 +14,10 @@ import { StateView } from './state-view.tsx';
 const isKey = (k: string): k is EntitlementKey => (ENTITLEMENT_KEYS as string[]).includes(k);
 
 /** The first plan on the ladder that includes the feature. */
-function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
+export function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
   const def = entitlementDef(key);
   for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer') continue;
+    if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     const value = def.presets[id];
     const on = def.kind === 'flag' || def.kind === 'limit' ? entitledValue(key, value) : !!value;
     if (on) return { id, name: PRESET_LABEL[id] };

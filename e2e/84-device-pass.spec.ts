@@ -53,7 +53,9 @@ async function sandbox(page: Page): Promise<string> {
   await startOidcAs(page, 'developer', '/workbench/quickstart');
   await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
   const create = page.getByRole('button', { name: 'Create sandbox' });
-  const switcher = page.getByRole('button', { name: /Sandbox · Test\s*, Switch context$/ });
+  const switcher = page
+    .getByRole('combobox', { name: /^Switch context:/ })
+    .filter({ hasText: 'Sandbox · Test' });
   await expect(create.or(switcher).first()).toBeVisible();
   if (await create.isVisible()) await create.click();
   await expect(switcher).toBeVisible({ timeout: 90_000 });

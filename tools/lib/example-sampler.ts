@@ -85,6 +85,7 @@ function shapeFits(ctx: Ctx, s: Json, seed: Json): boolean {
 
 const KIND_KEYS: Record<string, string> = {
   org: 'org',
+  brand: 'brand',
   template: 'template',
   pass: 'pass',
   holder: 'holder',
@@ -227,6 +228,8 @@ function stringFor(key: string, kind: string, ctx: Ctx): string | undefined {
     ],
     [/^(downloadUrl)$/, () => PASS.downloadUrl],
     [/^(publicUrl|url|link|joinUrl|pageUrl)$/, () => PASS.publicUrl],
+    [/^logoUrl$/, () => `${API}/orgs/${IDS.org}/branding/logo/3x?v=1`],
+    [/^iconUrl$/, () => `${API}/orgs/${IDS.org}/branding/icon/3x?v=1`],
     [/^(supportUrl|helpUrl)$/, `${SITE}/help`],
     [/^(webhookUrl|endpointUrl)$/, 'https://hooks.example.com/passbook'],
     [/^assetBaseUrl$/, () => `${API}/assets/${IDS.pass}/`],
@@ -444,7 +447,8 @@ const UNSETTLED =
 function pickEnum(values: unknown[], key: string): unknown {
   if (values.includes(null) && /^(reason|milestone|turnaround)$/.test(key)) return null;
   if (values.includes('')) return '';
-  if (key === 'screen') return 'ok';
+  if (key === 'screen')
+    return values.includes('ok') ? 'ok' : (values.find((x) => x === 'choose') ?? values[0]);
   const settled = values.find((x) => typeof x === 'string' && !UNSETTLED.test(x));
   return (
     PREFER.find((p) => values.includes(p)) ?? settled ?? values.find((x) => x !== null) ?? values[0]
@@ -481,6 +485,7 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  setupCode: t('7KCM-4XHF'),
   period: t('2026-11'),
   publicKey: t(
     'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
@@ -517,6 +522,7 @@ const FIELD: Record<string, Maker> = {
   phaseDetail: t('Reading the template.'),
   interim: t('Choosing a layout for the stamp card.'),
   caller: t('terminal'),
+  arrangement: t('operator-customer'),
   status: t('ok'),
   provider: t('google'),
   action: t('issue'),
@@ -761,6 +767,9 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
         : /accent/i.test(path)
           ? '#ffc400'
           : '#112a4a';
+  if (s.pattern === '^[0-9]{2}$') return '42';
+  if (key === 'maskedEmail' || key === 'holderEmailMasked')
+    return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';
   if (key === 'actionId' || key === 'defaultActionId' || key === 'idempotencyKey')
     return contextString(key, kind, path, ctx) as string;
   if (f === 'date-time')
@@ -851,6 +860,9 @@ const PATTERNS: [string, (seed: string) => string][] = [
   ['^[0-9a-f]{40}$', (s) => hex(s, 40)],
   ['^[0-9a-f]{64}$', (s) => hex(s, 64)],
   ['^[0-9a-f]{8}$', (s) => hex(s, 8)],
+  ['^[0-9a-f]{16}$', (s) => hex(s, 16)],
+  ['^[A-Za-z0-9_-]{87}$', (s) => hex(s, 87)],
+  ['^B[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$', (s) => `B${hex(s, 85)}A`],
   ['^[a-z0-9]{8}$', (s) => hex(s, 8)],
   ['^[0-9a-fA-F]{32}$', (s) => hex32(s)],
   ['^([01]\\d|2[0-3]):[0-5]\\d$', () => '04:00'],

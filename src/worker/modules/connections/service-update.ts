@@ -3,10 +3,10 @@ import { AppError, ConflictError, ForbiddenError, ValidationError } from '../../
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { ConnectionAuthority } from './access.ts';
-import { connectorItem, requireConnectorEntitled } from './entitlement.ts';
 import { schedules } from './health.ts';
 import { assertMayIssue, updateIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
+import { resolveObjects } from './objects.ts';
 import { type ConnectionPatch, type ConnectionRow, patchConnection } from './repo.ts';
 import {
   assertSecretFree,
@@ -16,6 +16,12 @@ import {
   secretFingerprint,
 } from './secret-fingerprint.ts';
 import { dropCredentials, newWebhookSecret, overlapPatch, storeCredential } from './secrets.ts';
+import {
+  assertCredentialOrigin,
+  assertOriginMoveEntitled,
+  originsOf,
+  storedConfig,
+} from './service-origin.ts';
 import { startRelist } from './service-relist.ts';
 import {
   auditActor,
@@ -58,46 +64,6 @@ function assertFixedConfig(
       ]);
     }
   }
-}
-
-export const storedConfig = (def: ReturnType<typeof requireConnector>, conn: ConnectionRow) =>
-  def.configSchema.parse(
-    conn.connectorVersion !== def.version && def.migrate
-      ? def.migrate(conn.connectorVersion, conn.config)
-      : conn.config,
-  );
-
-const originsOf = (urls: string[]) => new Set(urls.map((u) => new URL(u).origin));
-
-/** A stored credential is bound to the origins it was entered for; a new origin needs a new credential. */
-export function assertCredentialOrigin(
-  def: ReturnType<typeof requireConnector>,
-  conn: ConnectionRow,
-  next: Record<string, unknown>,
-  secrets: UpdateInput['secrets'],
-): void {
-  if (!conn.credentialId || !def.urls) return;
-  if (secrets !== undefined && Object.keys(secrets).length > 0) return;
-  const known = originsOf(def.urls(storedConfig(def, conn) as never));
-  const moved = [...originsOf(def.urls(next as never))].some((o) => !known.has(o));
-  if (moved) {
-    throw new ValidationError('Enter the credential again to use a new host.', [
-      { path: 'secrets', message: 'Required when the host changes.' },
-    ]);
-  }
-}
-
-/** A connection the plan no longer includes keeps running and stays editable, but may not move to a new origin. */
-async function assertOriginMoveEntitled(
-  sctx: ServiceContext,
-  def: ReturnType<typeof requireConnector>,
-  conn: ConnectionRow,
-  next: Record<string, unknown>,
-): Promise<void> {
-  if (!def.egress) return;
-  const known = new Set(def.egress(storedConfig(def, conn) as never));
-  if (def.egress(next as never).every((o) => known.has(o))) return;
-  await requireConnectorEntitled(sctx, conn.orgId, connectorItem(def.type, next));
 }
 
 export async function update(
@@ -202,6 +168,11 @@ export async function update(
     if (!sameJson(input.voidWhen, conn.voidWhen)) relist();
     set('voidWhen', input.voidWhen);
   }
+  const objects = input.objects && resolveObjects(def, patch.config ?? conn.config, input.objects);
+  if (objects) {
+    if (!sameJson(objects, conn.objects)) relist();
+    set('objects', objects);
+  }
   for (const key of ['intervalSeconds', 'maxConcurrency', 'requestsPerMinute'] as const) {
     if (input[key] !== undefined) set(key, input[key]);
   }
@@ -232,7 +203,8 @@ export async function update(
       input.webhookSecret !== undefined && pastesSecret(def, conn.config)
         ? await secretFingerprint(sctx, input.webhookSecret)
         : null;
-    if (patch.webhookSecretFp) await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn);
+    if (patch.webhookSecretFp)
+      await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn, actor);
     changed.add('webhookSecret');
   }
 
@@ -294,7 +266,7 @@ export async function update(
   } catch (error) {
     // A reported failure can still follow a committed update; preserve any linked credentials.
     await dropCredentials(sctx, [...newCredentials, ...staleCredentials]);
-    return rethrowSecretReuse(sctx, error);
+    return rethrowSecretReuse(sctx, error, { actor, orgId: conn.orgId, connectionId: conn.id });
   }
   await dropCredentials(sctx, staleCredentials);
   await recordAudit(sctx, {
@@ -319,11 +291,17 @@ export async function update(
       await startRelist(sctx, actor, fresh, authority);
     } catch (error) {
       // The edit is saved; the next Sync now lists from the start.
-      sctx.log.error('connection.relist_failed', {
-        orgId: conn.orgId,
-        connectionId: id,
-        code: error instanceof AppError ? error.code : 'RELIST_FAILED',
-      });
+      const code = error instanceof AppError ? error.code : 'RELIST_FAILED';
+      // A running sync or backfill holds the connection's one run: expected, not a fault.
+      const busy = code === 'CONNECTION_SYNC_RUNNING';
+      sctx.log[busy ? 'info' : 'error'](
+        busy ? 'connection.relist_deferred' : 'connection.relist_failed',
+        {
+          orgId: conn.orgId,
+          connectionId: id,
+          code,
+        },
+      );
     }
   }
   return { ...(await dtoOf(sctx, fresh)), ...(generated ? { webhookSecret: generated } : {}) };

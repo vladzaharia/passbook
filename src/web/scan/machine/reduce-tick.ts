@@ -3,12 +3,14 @@ import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { deadlines } from './deadlines.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out } from './internal.ts';
+import { flushPipe, pipeTimeout } from './pipeline.ts';
 import { expireUnsure, fail } from './reduce-answer.ts';
 import { close } from './reduce-assign.ts';
 import { closeVerdict, settle, toReady } from './reduce-door.ts';
 import { expire } from './reduce-enroll.ts';
 import { begin } from './reduce-read.ts';
 import type { Cmd } from './types.ts';
+import { enterVerdict } from './verdict.ts';
 
 const MAX_STEPS = 16;
 
@@ -43,12 +45,16 @@ function runOne(s: MachineState, kind: string, key: string | undefined, env: Env
     case 'close':
       return closeVerdict(s, env);
     case 'open':
-      return l.s === 'verdict' && l.next ? begin(s, l.next, env) : out(s);
+      return l.s === 'verdict' && l.next && !s.pipe ? begin(s, l.next, env) : out(s);
     case 'clear': {
       if (l.s !== 'member') return out(s);
       const r = toReady(s, env);
       return r;
     }
+    case 'pipe':
+      return flushPipe(s, env);
+    case 'pipeout':
+      return pipeTimeout(s, env);
     case 'unsure':
       return key ? expireUnsure(s, key) : out(s);
     case 'assign':
@@ -61,6 +67,17 @@ function runOne(s: MachineState, kind: string, key: string | undefined, env: Env
       return expire(s, env);
     case 'note':
       return s.assign ? out({ ...s, assign: { ...s.assign, note: null } }) : out(s);
+    case 'unknown': {
+      const w = s.unknownWait;
+      if (!w) return out(s);
+      const cleared = { ...s, unknownWait: null };
+      if (l.s !== 'ready' || s.block) return out(cleared);
+      return enterVerdict(
+        cleared,
+        { input: w.input, card: null, outcome: w.outcome, key: w.key },
+        env,
+      );
+    }
     case 'strip':
       return out({ ...s, assignStrip: null });
     default:

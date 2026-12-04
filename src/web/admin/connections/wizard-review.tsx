@@ -9,7 +9,8 @@ import {
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
 import type { ConnectorInfoSchema, RecipeInfo } from '@/shared/contracts/connections.ts';
-import { connectorIcon, ENTITY } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
+import { ENTITY } from '../../lib/entities.ts';
 import {
   Button,
   Callout,
@@ -21,6 +22,7 @@ import {
 } from '../../ui/index.ts';
 import type { SourceField } from '../mapping/mapping.ts';
 import { senderIcon } from './connector-tiles.ts';
+import { STEP } from './create-wizard-steps.ts';
 import { datasetOfSample } from './demo/datasets.ts';
 import { RecordCard } from './demo/record-card.tsx';
 import { MODE_LABEL } from './labels.ts';
@@ -48,6 +50,7 @@ export function ReviewStep({
   mappings,
   defaultMinutes,
   upload,
+  rules,
   onEdit,
 }: {
   orgName: string;
@@ -59,6 +62,8 @@ export function ReviewStep({
   defaultMinutes: number | undefined;
   /** A file upload syncs when a file is applied. */
   upload?: boolean;
+  /** The Sync rules card, between Mapping and Issuing. */
+  rules?: ReactNode;
   onEdit: (step: number) => void;
 }) {
   const Icon = connectorIcon(connector?.type ?? '');
@@ -76,6 +81,9 @@ export function ReviewStep({
   const minutes = life.intervalMinutes.trim() || (defaultMinutes ? String(defaultMinutes) : '');
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      {connector?.capabilities.auth === 'oauth2' ? (
+        <Callout tone="info" title={`Sign in to ${connector.displayName} after Create`} />
+      ) : null}
       {mappings === 0 ? (
         <Callout tone="warning" title="No mappings">
           {life.autoCreate
@@ -84,7 +92,7 @@ export function ReviewStep({
         </Callout>
       ) : null}
       <Card>
-        <CardHeader title="Setup" actions={edit(1, 'setup')} />
+        <CardHeader title="Connect" actions={edit(STEP.connect, 'connect')} />
         <CardBody>
           <KeyValue
             items={[
@@ -99,7 +107,7 @@ export function ReviewStep({
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Mapping" actions={edit(2, 'mapping')} />
+        <CardHeader title="Mapping" actions={edit(STEP.mapping, 'mapping')} />
         <CardBody>
           <KeyValue
             items={[
@@ -115,8 +123,9 @@ export function ReviewStep({
           />
         </CardBody>
       </Card>
+      {rules}
       <Card>
-        <CardHeader title="Issuing" actions={edit(3, 'issuing')} />
+        <CardHeader title="Issuing" actions={edit(STEP.issuing, 'issuing')} />
         <CardBody>
           <KeyValue
             items={[
@@ -209,9 +218,9 @@ export function WizardAside({
               ? null
               : connector.capabilities.upload
                 ? 'The first row shows here.'
-                : step === 1
+                : step === STEP.connect
                   ? 'Test shows a sample record here.'
-                  : step === 2
+                  : step === STEP.mapping
                     ? 'Test to load a sample.'
                     : null}
           </p>

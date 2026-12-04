@@ -61,22 +61,23 @@ describe('the document', () => {
     expect(exampleFailures(doc as never)).toEqual([]);
   });
 
-  it('has a request and a response example on every key-callable JSON body, each valid and named', () => {
-    const bad: string[] = [];
-    const check = (id: string, what: string, media: Media2 | undefined) => {
-      if (!media) return;
-      if (media.example === undefined) bad.push(`${id}: no ${what} example`);
-      else if (!media.schema || !('$ref' in media.schema)) bad.push(`${id}: ${what} is not named`);
-      else if (validateAgainst(doc, media.schema, media.example).length)
-        bad.push(`${id}: ${what} example does not match its schema`);
-    };
-    for (const op of keyOps) {
-      check(op.operationId, 'request', op.requestBody?.content?.['application/json']);
+  it.each(keyOps.map((op) => [op.operationId, op] as const))(
+    '%s: has a request and a response example on its JSON bodies, each valid and named',
+    (_id, op) => {
+      const bad: string[] = [];
+      const check = (what: string, media: Media2 | undefined) => {
+        if (!media) return;
+        if (media.example === undefined) bad.push(`no ${what} example`);
+        else if (!media.schema || !('$ref' in media.schema)) bad.push(`${what} is not named`);
+        else if (validateAgainst(doc, media.schema, media.example).length)
+          bad.push(`${what} example does not match its schema`);
+      };
+      check('request', op.requestBody?.content?.['application/json']);
       const ok = Object.entries(op.responses ?? {}).find(([code]) => code.startsWith('2'));
-      check(op.operationId, 'response', ok?.[1].content?.['application/json']);
-    }
-    expect(bad).toEqual([]);
-  });
+      check('response', ok?.[1].content?.['application/json']);
+      expect(bad).toEqual([]);
+    },
+  );
 
   it('has example secrets the API-key parser rejects, so none can authenticate', () => {
     const secrets: string[] = [];

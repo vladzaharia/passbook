@@ -64,8 +64,12 @@ export async function makeZone(
 }
 
 /** A door: a paired scanner in its own scanning session that checks these zones. */
-export async function makeDoor(templateIds: string[], zoneIds: string[] = []) {
-  const scanner = await kit.scanner({ templateIds });
+export async function makeDoor(
+  templateIds: string[],
+  zoneIds: string[] = [],
+  settings?: Record<string, unknown>,
+) {
+  const scanner = await kit.scanner({ templateIds, settings });
   const sessionId = kit.fx.ids.id();
   await run(
     kit.env.DB,

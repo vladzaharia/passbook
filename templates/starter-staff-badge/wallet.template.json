@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Staff badge",
-  "description": "Entry check and attendance for your team. Never a door credential.",
+  "description": "Opens your doors. Entry and attendance for your team.",
   "wallets": {
     "schema": 1,
     "google": {
@@ -71,19 +71,6 @@
           "contractor": "Contractor"
         }
       },
-      "zones": {
-        "type": "array",
-        "maxItems": 24,
-        "items": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
-        },
-        "x-label": "Extra zones",
-        "x-group": "Access",
-        "x-order": 60,
-        "x-widget": "access-zones",
-        "x-help": "Pick from the zones in Scanning."
-      },
       "validFrom": {
         "type": "string",
         "format": "date-time",
@@ -146,32 +133,47 @@
   "bindings": [
     {
       "to": {
-        "field": "plan"
+        "field": [
+          "plan-poster",
+          "plan"
+        ]
       },
       "value": "{{lookups.plans[plan].label}}"
     },
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "team"
+        "field": [
+          "team-poster",
+          "team"
+        ]
       },
       "value": "{{team}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "member"
+        "field": [
+          "member-poster",
+          "member"
+        ]
       },
       "value": "{{memberId}}"
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
@@ -185,13 +187,19 @@
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -217,6 +225,11 @@
   "display": {
     "icon": "id-card",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Staff",
     "aliases": [
       "staff",
       "employee",
@@ -226,7 +239,7 @@
       "team"
     ],
     "title": "{{memberName}}",
-    "subtitle": "{{company}} \u00b7 {{memberId}}",
+    "subtitle": "{{company}} · {{memberId}}",
     "status": "{{status}}",
     "search": [
       "memberName",
@@ -270,7 +283,6 @@
     "access": {
       "input": {
         "plan": "plan",
-        "zones": "zones",
         "from": "validFrom",
         "until": "validUntil"
       },

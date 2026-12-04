@@ -1,6 +1,7 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
-import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
-import { passbookCredit } from './passbook-credit.ts';
+import { optionLines } from '../entitlement-options.ts';
+import type { FooterLevel } from '../plan-facts.ts';
+import { creditWords, passbookCredit } from './passbook-credit.ts';
 import { PRINT_ANY } from './print-stock.ts';
 
 /** The plan picker's words. Facts come from the plan's values (`planFacts`); there is no prose per plan. */
@@ -28,21 +29,15 @@ export const CHANNEL_CHIP = {
   google: 'Google',
   samsung: 'Samsung',
   print: PRINT_ANY,
-  nfc: { off: 'NFC', basic: 'NFC tags', secure: 'Copy-proof NFC' } satisfies Record<
-    NfcLevel,
-    string
-  >,
 } as const;
 
-/** The footer as a holder reads it, by the smallest level a plan allows. `none` has no footer to quote. */
-const credit = (level: FooterLevel): string => {
-  const c = passbookCredit(level === 'quiet' ? 'small' : level === 'full' ? 'full' : 'none');
-  return c ? `${c.lead} ${c.name}`.trim() : 'Nothing';
-};
+/** The footer as a holder sees it, by the smallest level a plan allows. */
+const FULL = passbookCredit('full');
+const SMALL = passbookCredit('small');
 export const FOOTER_SAMPLE: Record<FooterLevel, string> = {
-  full: credit('full'),
-  quiet: credit('quiet'),
-  none: PLAN_COPY.none,
+  full: `${FULL ? creditWords(FULL) : ''}, with logo`,
+  quiet: `${SMALL?.name ?? ''} logo`,
+  none: 'Nothing',
 };
 
 /** Where PassBook shows, per footer level (the "info" popover). */
@@ -55,23 +50,34 @@ export const PLAN_PLACES: ReadonlyArray<{
   {
     place: 'Pass pages',
     hint: 'Pass, barcode, bundle, join, tag, print',
-    by: { full: `${credit('full')} and logo`, quiet: credit('quiet'), none: 'Nothing' },
+    by: FOOTER_SAMPLE,
   },
-  { place: 'Emails', by: { full: credit('full'), quiet: credit('quiet'), none: 'Nothing' } },
+  { place: 'Emails', by: FOOTER_SAMPLE },
   {
     place: 'Email sender',
     by: { full: '{Org} via PassBook', quiet: '{Org} via PassBook', none: '{Org} via PassBook' },
   },
-  { place: 'Print sheets', by: { full: credit('full'), quiet: credit('quiet'), none: 'Nothing' } },
+  { place: 'Print sheets', by: FOOTER_SAMPLE },
   { place: 'Scanner screen', by: { full: 'Never', quiet: 'Never', none: 'Never' } },
 ];
 
-export type CompareKind = 'limit' | 'flag' | 'nfc' | 'connectors' | 'footer';
+export type CompareKind = 'limit' | 'flag' | 'option' | 'footer';
 export interface CompareRow {
   key: EntitlementKey;
   label: string;
   kind: CompareKind;
+  /** An option row: the option's line id. */
+  option?: string;
 }
+
+/** One row per option of a split feature. */
+const optionRows = (key: EntitlementKey): CompareRow[] =>
+  (optionLines(key) ?? []).map((line) => ({
+    key,
+    label: line.label,
+    kind: 'option',
+    option: line.id,
+  }));
 
 /** Compare plans: the features that differ between plans and that something enforces, grouped. */
 export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly CompareRow[] }> = [
@@ -82,7 +88,9 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'passes.test', label: 'Test passes', kind: 'limit' },
       { key: 'passes.locations', label: 'Location alerts', kind: 'flag' },
       { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
+      { key: 'passes.rolling', label: 'Rolling codes', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
+      ...optionRows('templates.stylesBlocked'),
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
       { key: 'bundles', label: 'Pass bundles', kind: 'flag' },
       { key: 'passes.issuedPerMonth', label: 'Passes issued per month', kind: 'limit' },
@@ -94,7 +102,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'wallet.google', label: 'Google Wallet', kind: 'flag' },
       { key: 'wallet.samsung', label: 'Samsung Wallet', kind: 'flag' },
       { key: 'print', label: PRINT_ANY, kind: 'flag' },
-      { key: 'nfc', label: 'NFC tags', kind: 'nfc' },
+      ...optionRows('nfc'),
       { key: 'nfc.tags', label: 'NFC tags in use', kind: 'limit' },
       { key: 'nfc.lending', label: 'Tag lending', kind: 'flag' },
       { key: 'nfc.wallet', label: 'NFC in wallet passes', kind: 'flag' },
@@ -103,6 +111,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   {
     group: 'Door',
     rows: [
+      ...optionRows('scanning.rules'),
       { key: 'scanning.devices', label: 'Scanners', kind: 'limit' },
       { key: 'scanning.staff', label: 'Staff accounts', kind: 'limit' },
       { key: 'scanning.zones', label: 'Zones', kind: 'limit' },
@@ -128,12 +137,13 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   {
     group: 'Integrations',
     rows: [
+      ...optionRows('api'),
       { key: 'api.keys', label: 'API keys', kind: 'limit' },
       { key: 'api.ipAllow', label: 'IP allow list', kind: 'flag' },
       { key: 'webhooks', label: 'Webhooks', kind: 'flag' },
       { key: 'webhooks.endpoints', label: 'Webhook endpoints', kind: 'limit' },
       { key: 'connections', label: 'Connections', kind: 'limit' },
-      { key: 'connectors', label: 'Connectors', kind: 'connectors' },
+      ...optionRows('connectors'),
     ],
   },
   {
@@ -146,7 +156,10 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   },
   {
     group: 'Identity',
-    rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
+    rows: [
+      { key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' },
+      { key: 'identity.own', label: 'Own Pass Type ID', kind: 'flag' },
+    ],
   },
   {
     group: 'Data',
@@ -161,18 +174,11 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
 
 /** Keys Compare leaves out, with why. Every registry key is here or in COMPARE_ROWS (a test holds it). */
 export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
-  api: 'same on every plan',
   'api.rateTier': 'a speed, not a count',
   'api.orgRate': 'a speed, not a count',
-  'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
-  'identity.own': 'not enforced',
-  'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',
   'ai.credits': 'not shown on plans yet',
   'passes.issuePaused': 'set by the overage cap, not a plan feature',
 };
-
-export const CONNECTORS_ALL = 'All';
-export const CONNECTORS_BASIC = 'CSV, webhook push and demo';

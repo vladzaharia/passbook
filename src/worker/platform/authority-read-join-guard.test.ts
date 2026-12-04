@@ -6,7 +6,11 @@ import { authorityPredicate } from './authority-read.ts';
 import { actors, seed } from './authority-read-join-fixtures.ts';
 import { assertActorOnce } from './authority-read-once.ts';
 import { GUARDED_TABLES } from './authority-tables.ts';
-import { all } from './db.ts';
+import { all, batch, stmt } from './db.ts';
+
+// Read-only seed shared by the cases below: no case writes.
+let seeded: ReturnType<typeof seed> | undefined;
+const shared = () => (seeded ??= seed());
 
 describe('assertActorOnce evasions', () => {
   const cases: [string, (rows: string) => string][] = [
@@ -58,7 +62,7 @@ describe('assertActorOnce evasions', () => {
     ],
   ];
   it.each(cases)('refuses %s', async (_n, from) => {
-    const s = await seed();
+    const s = await shared();
     const p = authorityPredicate(s.w.x.member(), { scope: 'org_mode', now: s.f.clock.now() });
     expect(() => assertActorOnce(`WITH ${p.ctes} SELECT 1 ${from(p.rows)}`)).toThrow(
       /SQL_ACTOR_REUSE|joins actor_ok once/,
@@ -66,7 +70,7 @@ describe('assertActorOnce evasions', () => {
   });
 
   it('allows the platform term, comments and a nested single reference', async () => {
-    const s = await seed();
+    const s = await shared();
     const p = authorityPredicate(s.w.x.member(), { scope: 'org_mode', now: s.f.clock.now() });
     const ok = (tail: string) => assertActorOnce(`WITH ${p.ctes} SELECT 1 FROM ${p.rows}${tail}`);
     expect(() => ok(`passes x WHERE ${p.platform}`)).not.toThrow();
@@ -80,7 +84,7 @@ describe('assertActorOnce evasions', () => {
 
 describe('platform anchor', () => {
   it('a missing key returns no foreign rows: the sentinel is not NULL', async () => {
-    const s = await seed();
+    const s = await shared();
     const p = authorityPredicate(
       { kind: 'api_key', keyId: 'no-such-key', scope: 'scans:read' },
       { scope: 'platform', now: s.f.clock.now() },
@@ -104,7 +108,7 @@ describe('platform anchor', () => {
 
 describe('the join alone fences', () => {
   it('rows, anchor WHERE and anchor ON read the same rows on every guarded table, without ok', async () => {
-    const s = await seed();
+    const s = await shared();
     const now = s.f.clock.now();
     const norm = (rows: Record<string, unknown>[]) =>
       rows
@@ -112,6 +116,13 @@ describe('the join alone fences', () => {
         .map((r) => JSON.stringify(r))
         .sort();
     let nonEmpty = 0;
+    // `assertActorOnce` is a pure function of the SQL text, and actors share the CTE text.
+    const checked = new Set<string>();
+    const assertOnce = (sql: string) => {
+      if (checked.has(sql)) return;
+      assertActorOnce(sql);
+      checked.add(sql);
+    };
     for (const actor of await actors(s)) {
       if (actor.scope === 'platform' || actor.check) continue;
       const p = authorityPredicate(actor.principal, { scope: actor.scope, now });
@@ -130,22 +141,23 @@ describe('the join alone fences', () => {
             where: `FROM ${p.anchor} CROSS JOIN ${table} x WHERE ${tn}`,
             on: `FROM ${p.anchor} JOIN ${table} x ON ${tn}`,
           };
-          const read = async (from: string) => {
-            const sql = `WITH ${p.ctes} SELECT x.* ${from}`;
-            assertActorOnce(sql);
-            return norm(await all(db, sql, p.params));
-          };
-          const base = await read(forms.rows);
-          for (const [form, from] of Object.entries(forms))
-            expect(await read(from), `${actor.name} ${table} ${scope} ${form}`).toEqual(base);
+          // One round trip per (actor, table, scope): the three forms and the oracle count.
+          const sqls = Object.values(forms).map((from) => `WITH ${p.ctes} SELECT x.* ${from}`);
+          for (const sql of sqls) assertOnce(sql);
           const col = t.org === 'scope' ? 'scope' : t.org;
           const mine = t.org === 'scope' ? `org:${own?.org_id}` : own?.org_id;
+          const results = await batch(db, [
+            ...sqls.map((sql) => stmt(db, sql, p.params)),
+            stmt(db, `SELECT count(*) AS n FROM ${table} WHERE ${col} = ?`, [mine ?? '']),
+          ]);
+          const reads = results
+            .slice(0, 3)
+            .map((r) => norm(r.results as Record<string, unknown>[]));
+          const base = reads[0] ?? [];
+          for (const [i, form] of Object.keys(forms).entries())
+            expect(reads[i], `${actor.name} ${table} ${scope} ${form}`).toEqual(base);
           // Oracle: no row of another org, and never more rows than the org owns.
-          const owned = await all<{ n: number }>(
-            db,
-            `SELECT count(*) AS n FROM ${table} WHERE ${col} = ?`,
-            [mine ?? ''],
-          );
+          const owned = results[3]?.results as { n: number }[];
           expect(
             base.length,
             `${actor.name} ${table} ${scope} never exceeds own rows`,

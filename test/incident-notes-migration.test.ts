@@ -7,7 +7,7 @@ import { all, run } from '../src/worker/platform/db.ts';
 
 type Migration = { name: string; queries: string[] };
 const migration = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS.find((m) =>
-  m.name.endsWith('_status_incident_updates.sql'),
+  m.name.endsWith(`${NUMBER}_status_incident_updates.sql`),
 );
 
 const old = requestLog
@@ -18,7 +18,9 @@ const old = requestLog
   .map((s) => s.trim())
   .filter((s) => /^CREATE (TABLE status_incidents|INDEX status_incidents_started)/.test(s));
 
-describe('0357 incident notes migration', () => {
+const NUMBER = '0520';
+
+describe(`${NUMBER} incident notes migration`, () => {
   it('turns each old note into a note with its first update, and a resolved one into a closed note', async () => {
     if (!migration) throw new Error('The migration is missing.');
     // The test database is already migrated: bring the old shape back, with rows, as production has it.

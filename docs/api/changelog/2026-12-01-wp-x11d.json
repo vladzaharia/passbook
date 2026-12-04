@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "GET /api/v1/connectors 200.items[].oauthScopes: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].oauthScopes: field added",
+      "note": "Lists the scopes the connector asks the vendor for; empty without OAuth."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.oauthScopes: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.oauthScopes: field added",
+      "note": "Lists the scopes the connector asks the vendor for; empty without OAuth."
+    },
+    {
+      "key": "PATCH /api/v1/connections/{id} 200.outbound: field added",
+      "class": "additive",
+      "operationId": "connections.patchConnectionsById",
+      "op": "PATCH /api/v1/connections/{id}",
+      "change": "200.outbound: field added",
+      "note": "Not set by PATCH: the response omits outbound; use PUT /connections/{id}/outbound."
+    },
+    {
+      "key": "POST /api/v1/connections 201.outbound: field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "201.outbound: field added",
+      "note": "The response returns the outbound rules as saved: enabled and deleteOnVoid."
+    },
+    {
+      "key": "POST /api/v1/connections body.deleteOnVoid: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "body.deleteOnVoid: optional input field added",
+      "note": "Set deleteOnVoid on create so a voided or removed pass deletes the vendor record; off keeps it. Needs a connector that deletes."
+    },
+    {
+      "key": "POST /api/v1/connections body.outbound: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "body.outbound: optional input field added",
+      "note": "Set outbound on create to start sending pass changes in the same call as the connection, instead of a follow-up PUT. Needs a connector that writes."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/webhook-secret 200.outbound: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdWebhookSecret",
+      "op": "POST /api/v1/connections/{id}/webhook-secret",
+      "change": "200.outbound: field added",
+      "note": "Not set when rotating the secret: the response omits outbound."
+    },
+    {
+      "key": "PUT /api/v1/connections/{id}/outbound 200.deleteOnVoid: field added",
+      "class": "additive",
+      "operationId": "connections.putConnectionsByIdOutbound",
+      "op": "PUT /api/v1/connections/{id}/outbound",
+      "change": "200.deleteOnVoid: field added",
+      "note": "Returns deleteOnVoid, the stored rule for deleting vendor records on void."
+    },
+    {
+      "key": "PUT /api/v1/connections/{id}/outbound body.deleteOnVoid: optional input field added",
+      "class": "additive",
+      "operationId": "connections.putConnectionsByIdOutbound",
+      "op": "PUT /api/v1/connections/{id}/outbound",
+      "change": "body.deleteOnVoid: optional input field added",
+      "note": "Accepts deleteOnVoid to change the rule; left out keeps what is set."
+    }
+  ]
+}

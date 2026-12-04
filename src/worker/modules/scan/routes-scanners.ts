@@ -9,8 +9,10 @@ import { ScanReachPinSchema } from '../../../shared/contracts/scan-help.ts';
 import { ScanDeviceSignOutSchema } from '../../../shared/contracts/scan-session.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
+import { appSessionScope } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
 import { signOutScanner } from './device-sign-out.ts';
 import { pairHere } from './pairing-token.ts';
@@ -81,12 +83,15 @@ register(
     method: 'post',
     path: '/{id}/pair-here',
     summary: 'Make this browser the scanner',
+    auth: { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     params: IdParamSchema,
     query: RestoreQuerySchema,
     response: ScannerSchema,
   },
   async (c) => {
     const ctx = serviceContext(c);
+    // Restoring a revoked scanner revives a credential: web console only.
+    if (ctx.client === 'app' && restoreOf(c.req.valid('query'))) throw appSessionScope();
     const row = await loadScanner(ctx, c.req.valid('param').id, modeOf(c.var.auth));
     const authority = await scannerAuthority(ctx, authOf(c), row.orgId, 'scanning:manage');
     const issued = await pairHere(

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { type PaperDesign, resolvePaper } from '../../passkit/template/paper.ts';
 import { blueprintPass } from '../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import { TEST_BAND_COPY } from '../../shared/copy/developer.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
@@ -17,6 +17,7 @@ import { drawPaperCode } from '../paper/drawing.ts';
 import { PaperTicket } from '../paper/ticket.tsx';
 import { SamsungCard } from '../wallet-previews/samsung/samsung-card.tsx';
 import './sync-barcode.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { PassCard, PassCardStage } from './index.tsx';
 
 const count = (html: string) => html.split(TEST_BAND_COPY).length - 1;
@@ -34,9 +35,9 @@ async function paper(testBand: boolean, size: PaperDesign['size']) {
     <PaperTicket
       content={content}
       design={design}
-      code="PABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      code={DEMO_PRINT_CODE}
       mark="full"
-      drawing={drawPaperCode(toSvg, design.barcode, 'PABCDEFGHIJKLMNOPQRSTUVWXYZ')}
+      drawing={drawPaperCode(toSvg, design.barcode, DEMO_PRINT_CODE)}
       testBand={testBand}
     />,
   );

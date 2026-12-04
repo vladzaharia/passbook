@@ -70,25 +70,24 @@ jobs:
 
       - name: Install
         if: steps.order.outputs.run == 'true'
-        run: npm ci
+        run: timeout 180 npm ci || timeout 420 npm ci
 
       # typecheck, biome and check:rules are not repeated here (3.5 min of a 5 min deploy): the ci run that triggered
-      # this deploy ran them on exactly this commit. Prove that from its jobs, then re-run only the cheap gen drift check.
+      # this deploy ran them on exactly this commit, or its `gate` reused a full run on an identical tree. Prove that from its jobs, then re-run only the cheap gen drift check.
       - name: ci passed for this commit
         id: proof
         if: steps.order.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
-          [ "$(jq -r .head_sha <<<"$run")" = "$SHA" ] || { echo "::error::ci run $RUN_ID is not for $SHA"; exit 1; }
-          [ "$(jq -r .conclusion <<<"$run")" = success ] || { echo "::error::ci run $RUN_ID did not succeed"; exit 1; }
-          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv')
+          # Same sha, success, path .github/workflows/ci.yml (the name alone is not enough) and a push event.
+          printf '%s' "$run" | node tools/ci-reuse-verdict.ts deploy-run "$SHA" || { echo "::error::ci run $RUN_ID cannot vouch for $SHA"; exit 1; }
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv')
           printf '%s\n' "$jobs"
-          for j in check coverage-node-merge coverage-worker-merge; do
-            printf '%s\n' "$jobs" | grep -qx "$j"$'\tsuccess' || { echo "::error::ci job $j did not succeed for $SHA"; exit 1; }
-          done
+          printf '%s\n' "$jobs" | grep -qx 'gate'$'\tsuccess' || { echo "::error::ci job gate did not succeed for $SHA"; exit 1; }
 
       - name: Gates
         if: steps.order.outputs.run == 'true'
@@ -106,6 +105,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy:check -- --secrets
+
+      # Every folder under workers/: placeholder guard and required Worker secrets, before anything deploys.
+      - name: Check auxiliary Workers
+        if: steps.order.outputs.run == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts check --secrets
 
       - name: Build
         if: steps.order.outputs.run == 'true'
@@ -132,6 +139,38 @@ jobs:
           echo "flag=$flag" >> "$GITHUB_OUTPUT"
           { echo "first<<EOF"; echo "$reasons"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           echo "Deploy flag: ${flag:-none}. ${reasons}"
+
+      # The main Worker calls these over service bindings and must never meet an older one: they deploy first,
+      # and a failure here stops the run before the main Worker. A Worker deploys only when its folder, a shared
+      # import, the lockfile or this workflow changed since deployed/production (tools/deploy-workers.ts).
+      - name: Deploy auxiliary Workers
+        if: steps.order.outputs.run == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREV: ${{ steps.order.outputs.prev }}
+        run: |
+          set -euo pipefail
+          echo "## Auxiliary Workers" >> "$GITHUB_STEP_SUMMARY"
+          for name in $(node tools/deploy-workers.ts list); do
+            config="workers/$name/wrangler.jsonc"
+            if ! node tools/deploy-workers.ts changed "$name" "$PREV"; then
+              echo "- $name: unchanged, skipped" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            previous=$(node tools/deploy-workers.ts current "$name")
+            for db in $(node tools/deploy-workers.ts database "$name"); do
+              npx wrangler d1 migrations apply "$db" --config "$config" --remote
+            done
+            out="$RUNNER_TEMP/$name.wrangler.ndjson"
+            rm -f "$out"
+            WRANGLER_OUTPUT_FILE_PATH="$out" npx wrangler deploy --config "$config"
+            version=$(node tools/deploy-workers.ts verify "$name" "$out")
+            {
+              echo "- $name: version \`$version\` serving at 100%; previous \`$previous\`"
+              echo "  Rollback: \`npx wrangler rollback $previous --config $config\`"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Record state before deploy
         id: before
@@ -164,6 +203,14 @@ jobs:
           set -o pipefail
           # shellcheck disable=SC2086
           npm run deploy -- --apply $FLAG 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+
+      # `wrangler versions deploy` reapplies tail_consumers; a producer without them logs to nobody, so read the live script settings. Runs before the deploy tag moves.
+      - name: Alerts tail check
+        if: steps.deploy.outcome == 'success' && always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
 
       - name: Mark deployed
         if: steps.deploy.outcome == 'success'

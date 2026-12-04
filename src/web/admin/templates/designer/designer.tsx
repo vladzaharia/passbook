@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 import { errorMessage } from '../../../lib/errors.ts';
@@ -13,7 +14,7 @@ import { type CreateDesign, useCreateFlow } from './create-flow.ts';
 import { DesignerModeView, RestoredNotice } from './designer-body.tsx';
 import { undoKeys, useFocusOnAdd } from './designer-effects.ts';
 import { DesignerHeader } from './designer-header.tsx';
-import { type DesignerMode, ModeSwitch, useDesignerModes } from './designer-modes.tsx';
+import { type DesignerMode, ModeSwitch, printMode, useDesignerModes } from './designer-modes.tsx';
 import { clearDraft } from './drafts.ts';
 import { useGoalFlow } from './goal-flow.tsx';
 import { useDesignerHost } from './host.tsx';
@@ -112,8 +113,9 @@ export function Designer({
   const shownPass = useOrgBrandedPass(check.lastBuilt);
 
   const edit = useCallback(
-    (op: Op, merge?: string) => {
-      if (!readOnly) dispatch({ type: 'edit', op, at: Date.now(), ...(merge ? { merge } : {}) });
+    (op: Op, merge?: string, ctx?: OpContext) => {
+      if (!readOnly)
+        dispatch({ type: 'edit', op, at: Date.now(), ...(merge ? { merge } : {}), ...ctx });
     },
     [readOnly],
   );
@@ -126,6 +128,7 @@ export function Designer({
     wallets: wallets.listed,
     initial: view ?? {},
     onView,
+    print: printMode(state.doc.manifest.paper),
   });
   const { mode, setMode, focusTarget, openWallets } = modes;
   const modeSwitch = (

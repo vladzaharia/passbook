@@ -85,7 +85,10 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
   it('refuses an edit of the code and of the typed copy', async () => {
     for (const id of ['code', 'typed']) {
       const t = await fresh();
-      await refused(await send(t, [paper('wide-card'), slot(id, { hide: true })]), 'PAPER_SLOT');
+      await refused(
+        await send(t, [paper('wide-card'), slot(id, { hide: true })]),
+        'PAPER_SLOT_LOCKED',
+      );
     }
   });
 
@@ -95,12 +98,14 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
     await refused(await send(t, ops), 'PAPER_SLOT');
   });
 
-  it('refuses a paper block over 8 KB', async () => {
+  it('refuses a paper block over 16 KB', async () => {
     const t = await fresh();
     const long = 'x'.repeat(500);
+    // Slot text stops at 500 characters, so the slots carry 1000-character expressions to pass the cap.
+    const wide = `"${'x'.repeat(998)}"`;
     const ops = [
       paper('wide-card'),
-      ...many.slice(0, 16).map((id) => slot(id, { text: long })),
+      ...many.slice(0, 16).map((id) => slot(id, { expr: wide })),
       { op: 'paper-back', blocks: Array.from({ length: 6 }, () => ({ text: long })) },
     ];
     await refused(await send(t, ops), 'PAPER_TOO_LARGE');
@@ -116,7 +121,7 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
 });
 
 describe('paper op that changes the design', () => {
-  it('drops the slot edits and back blocks the new design does not offer', async () => {
+  it('drops the slot edits and back blocks the new design does not offer, keeps the rest', async () => {
     const t = await fresh();
     const first = await send(t, [
       paper('wide-card'),
@@ -135,5 +140,19 @@ describe('paper op that changes the design', () => {
     expect(detail.manifest.paper.design).toBe('slim-card');
     expect(detail.manifest.paper.custom?.slots).toEqual({ s1: { text: 'Kept' } });
     expect(detail.manifest.paper).not.toHaveProperty('back');
+  });
+
+  it('leaves paper undefined for a null patch after a slot edit', async () => {
+    const t = await fresh();
+    const first = await send(t, [paper('wide-card'), slot('s0', { text: 'Gone' })]);
+    expect(first.status).toBe(200);
+    const saved = (await first.json()) as { version: string };
+    const second = await send({ id: t.id, base: saved.version }, [{ op: 'paper', patch: null }]);
+    expect(second.status).toBe(200);
+    const version = ((await second.json()) as { version: string }).version;
+    const detail = (await (await kit.call(`/${t.id}/versions/${version}`)).json()) as {
+      manifest: { paper?: unknown };
+    };
+    expect(detail.manifest.paper).toBeUndefined();
   });
 });

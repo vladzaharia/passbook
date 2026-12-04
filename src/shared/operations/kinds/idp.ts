@@ -2,7 +2,9 @@ import { defineOperationKind, type OperationStepDef } from '../define.ts';
 
 /** What each stop says: what happened and what to do, by error code. */
 const errors = {
-  IDP_NOT_READY: 'Polaris ID is paused or not reachable. Retry in a few minutes.',
+  IDP_NOT_READY: 'Polaris ID did not answer. Retry in a few minutes.',
+  IDP_SETUP_REQUIRED: 'Polaris ID needs Set up. Run Set up, then retry.',
+  IDP_SETUP_BLOCKED: 'Set up is blocked. Fix the blocked item on the Set up tab.',
   IDP_UNAVAILABLE: 'Polaris ID is not reachable. Retry in a few minutes.',
   IDP_SYNC_BUSY: 'Another Polaris ID sync is still running. Retry in a few minutes.',
   IDP_NOT_HELD: 'This role is not paused any more.',
@@ -27,8 +29,13 @@ const errors = {
     "PassBook's app in Polaris ID is not set up as expected. Ask the PassBook owner.",
   IDP_SETUP_GROUP_IN_USE: 'A role group is used by another app. Ask the PassBook owner.',
   IDP_SETUP_GROUP_MISSING: 'A required Polaris ID group is missing. Ask the PassBook owner.',
+  IDP_SETUP_GROUP_RENAME:
+    'Sign-in does not accept the new group name yet. Ask the PassBook owner to add it to the sign-in groups.',
   IDP_SETUP_SCIM_PUSH: 'Polaris ID has not pushed users yet. Check the connection, then retry.',
   IDP_SETUP_MIRROR_EMPTY: 'Polaris ID pushed no users or groups. Check the connection, then retry.',
+  IDP_SETUP_SIGNUP: 'Polaris ID will not take the sign-up settings. Ask the PassBook owner.',
+  IDP_SETUP_UNVERIFIED:
+    'Some accounts have not verified their email. Confirm, then run setup again.',
   IDP_SETUP_TOKEN: 'Polaris ID did not take the new SCIM token. Retry.',
 } as const;
 
@@ -115,6 +122,7 @@ export const idpSetup = defineOperationKind({
   failTitle: 'Could not set up Polaris ID',
   steps: [
     { key: 'check', label: 'Check Polaris ID', active: 'Reading the Polaris ID setup' },
+    { key: 'signup_settings', label: 'Sign-up', active: 'Setting the sign-up policy' },
     { key: 'groups', label: 'Groups', active: 'Placing the role groups' },
     { key: 'client_groups', label: 'Allowed groups', active: 'Allowing the groups on the app' },
     { key: 'client_restricted', label: 'Only these groups', active: 'Restricting the app' },

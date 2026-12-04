@@ -96,6 +96,16 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/privacy",
+    "name": "admin-privacy"
+  },
+  {
+    "role": "org",
+    "path": "/admin/o/{orgId}/privacy/{requestId}",
+    "name": "admin-privacy-detail"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/passes",
     "name": "admin-passes"
   },
@@ -166,6 +176,16 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/scanning/sessions/{sessionId}/devices/{scannerId}",
+    "name": "admin-scan-session-device"
+  },
+  {
+    "role": "org",
+    "path": "/admin/o/{orgId}/scanning/agreements/{agreementId}",
+    "name": "admin-scan-agreement"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/members",
     "name": "admin-members"
   },
@@ -173,6 +193,11 @@
     "role": "org",
     "path": "/admin/o/{orgId}/brand",
     "name": "admin-brand"
+  },
+  {
+    "role": "org",
+    "path": "/admin/o/{orgId}/brand/brands/{brandId}",
+    "name": "admin-brand-detail"
   },
   {
     "role": "org",
@@ -273,6 +298,11 @@
     "role": "platform",
     "path": "/admin/platform/status",
     "name": "admin-status"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/polaris-id",
+    "name": "admin-polaris-id"
   },
   {
     "role": "platform",
@@ -448,6 +478,11 @@
     "role": "org",
     "path": "/admin/scanning/events/{eventId}",
     "name": "legacy-scan-event"
+  },
+  {
+    "role": "org",
+    "path": "/admin/scanning/agreements/{agreementId}",
+    "name": "legacy-scan-agreement"
   },
   {
     "role": "org",

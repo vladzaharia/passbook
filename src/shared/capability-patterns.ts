@@ -15,8 +15,15 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
   [/(\/a#)[A-Za-z0-9_.~-]{6,}/gi, '$1[redacted]'],
   // The claim grant: /print-claims/<grant>/pass.pkpass and /google.
   [/(\/print-claims\/)[A-Za-z0-9_.~-]{12,}/gi, '$1[redacted]'],
-  // ?t=, ?sig=, ?code= and the other query tokens.
-  [/([?&](?:t|token|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi, '$1[redacted]'],
+  // ?t=, ?sig=, ?code= and the other query tokens. Print checks also refuse a code link carrying session=, pwd= or jwt=, even with a harmless value.
+  [
+    /((?:[?&]|%3F|%26)(?:[a-z_-]*token|[a-z_-]*secret|api[-_]?key|password|signature|x-amz-[a-z-]+|x-goog-[a-z-]+|[a-z_-]*(?:signature|credential)|jwt|session|pwd|t|code|key|state|sig|exp|p|m)(?:=|%3D))[^&\s"]+/gi,
+    '$1[redacted]',
+  ],
+  // Credentials in a URL: https://user:pass@host.
+  [/(\/\/)[^\s/@:?#]+(?::[^\s/@?#]+)?@/g, '$1[redacted]@'],
+  // The badge setup code, in a fragment or a query.
+  [/((?:[#?&]|%23|%26|%3F)setup[-_]?code(?:=|%3D))[^&%\s"#]+/gi, '$1[redacted]'],
   // The scanner pairing fragment.
   [/#pair=[^&\s"]+/gi, '#pair=[redacted]'],
   // API keys, scanner, try and CLI tokens, webhook secrets.
@@ -28,7 +35,7 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
 ];
 
 /** The claim link, which is allowed as the claim QR only (print designs 01 4.3). */
-export const CLAIM_LINK = /\/a#p[a-z2-7]{6,}/i;
+export const CLAIM_LINK = /\/a#[2-9CFHJKMPRTVWX]{32}(?![2-9CFHJKMPRTVWX])/i;
 
 /** The wallet web service (its paths carry a pass serial) and the wallet image route. Refused on paper; logs keep the path. */
 const ROUTE_ONLY = /\/wallet\/v1(?:\/|$)|\/w\/i\//i;

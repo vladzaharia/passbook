@@ -1,6 +1,10 @@
 /** Test inputs for the layout engine: the fixture designs and one design with every drawn slot. */
+
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import type { PaperSize } from '../template/paper-sizes.ts';
+import { C128_MODULES } from './check-types.ts';
 import alternate from './fixtures/designs/fixture-alternate/design.json' with { type: 'json' };
+import regions from './fixtures/designs/fixture-regions/design.json' with { type: 'json' };
 import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
 import codeTile from './fixtures/parts/code-tile.json' with { type: 'json' };
 import type { LayoutInput } from './layout-types.ts';
@@ -17,6 +21,8 @@ const parse = (d: unknown) => PrintDesignSchema.parse(d as PrintDesignInput);
 const resolved = resolveDesigns([parse(signature), parse(alternate)]).designs;
 export const SIGNATURE = resolved[0] as PrintDesign;
 export const ALTERNATE = resolved[1] as PrintDesign;
+/** All six regions on all five formats, with baselines. */
+export const REGIONS = parse(regions);
 export const PARTS: ReadonlyMap<string, PrintPart> = new Map([
   ['code-tile', PrintPartSchema.parse(codeTile)],
 ]);
@@ -31,6 +37,15 @@ const text = (id: string, role: string, box: object, more: object = {}) => ({
   colour: 'fg',
   box,
   ...more,
+});
+
+const region = (id: string, name: string, box: object) => ({
+  id,
+  type: 'region',
+  region: name,
+  boxes: [box],
+  base: 8,
+  max: 10,
 });
 
 /** Every slot type this package draws, on card (both faces and solo) and on a half sheet. */
@@ -79,7 +94,9 @@ export const EVERY: PrintDesign = parse({
             box: { l: 4, t: 26, w: 38, h: 24 },
           },
           { id: 'code', type: 'code', symbology: 'qr', box: { r: 8, w: 34, b: 4, h: 34 } },
+          region('r-lead', 'lead', { l: 4, t: 15, w: 36, h: 10 }),
         ],
+        regions: { details: 'none', stub: 'none', info: 'none', foot: 'none', cutout: 'none' },
       },
       back: {
         slots: [
@@ -112,7 +129,11 @@ export const EVERY: PrintDesign = parse({
           },
           { id: 'meta', type: 'meta', size: 6, box: { l: 6, b: 3, w: 50, h: 4 } },
           { id: 'credit', type: 'credit', size: 6, box: { r: 4, b: 3, w: 24, h: 4 } },
+          region('r-details', 'details', { l: 57, t: 27, w: 24, h: 6 }),
+          region('r-info', 'info', { l: 57, t: 34, w: 24, h: 6 }),
+          region('r-foot', 'foot', { l: 57, t: 41, w: 24, h: 5.5 }),
         ],
+        regions: { lead: 'none', stub: 'details', cutout: 'none' },
       },
       solo: {
         slots: [
@@ -121,7 +142,11 @@ export const EVERY: PrintDesign = parse({
           { id: 'code', type: 'code', symbology: 'qr', box: { r: 4, w: 30, t: 4, h: 30 } },
           { id: 'typed', type: 'typed', lines: 2, size: 8, box: { r: 3, w: 36, b: 3, h: 13 } },
           { id: 'meta', type: 'meta', size: 6, box: { l: 4, b: 3, w: 40, h: 4 } },
+          region('r-lead', 'lead', { l: 4, t: 15, w: 40, h: 8 }),
+          region('r-details', 'details', { l: 4, t: 24, w: 40, h: 12 }),
+          region('r-foot', 'foot', { l: 4, t: 37, w: 40, h: 9 }),
         ],
+        regions: { stub: 'details', info: 'details', cutout: 'none' },
       },
     },
     half: {
@@ -161,7 +186,12 @@ export const EVERY: PrintDesign = parse({
           { id: 'typed', type: 'typed', lines: 1, size: 10, box: { r: 10, w: 80, b: 22, h: 12 } },
           { id: 'meta', type: 'meta', size: 7, box: { l: 10, b: 8, w: 110, h: 5 } },
           { id: 'credit', type: 'credit', size: 7, box: { r: 10, b: 8, w: 50, h: 5 } },
+          region('r-lead', 'lead', { l: 100, t: 44, w: 50, h: 10 }),
+          region('r-details', 'details', { l: 100, t: 56, w: 50, h: 30 }),
+          region('r-info', 'info', { l: 10, t: 104, w: 100, h: 10 }),
+          region('r-foot', 'foot', { l: 10, t: 115, w: 100, h: 10 }),
         ],
+        regions: { stub: 'none', cutout: 'none' },
       },
     },
   },
@@ -184,9 +214,17 @@ const withExtras = (): PrintDesign => {
         },
         back: {
           ...card?.back,
+          baseline: {
+            details: [
+              { id: 'rule', kind: 'divider' },
+              { id: 'sect', kind: 'field', label: 'Section', text: '{{fields.section}}' },
+              { id: 'note', kind: 'note', title: 'Entry', text: 'One entry per card.' },
+            ],
+          },
           slots: [
-            ...(card?.back?.slots ?? []),
+            ...(card?.back?.slots ?? []).filter((x) => x.id !== 'r-details'),
             { id: 'org', type: 'back', box: { l: 6, t: 32, w: 40, h: 12 } },
+            region('more', 'details', { r: 6, t: 16, w: 36, h: 24 }),
             buddy('ready', { r: 6, b: 10, w: 14, h: 12 }),
           ],
         },
@@ -195,7 +233,17 @@ const withExtras = (): PrintDesign => {
         ...half,
         front: {
           ...half?.front,
-          slots: [...(half?.front?.slots ?? []), buddy('happy', { l: 100, t: 100, w: 14, h: 12 })],
+          baseline: {
+            info: [
+              { id: 'head', kind: 'heading', text: 'Before you go' },
+              { id: 'doors', kind: 'note', text: 'Doors open at 7 pm.' },
+            ],
+          },
+          slots: [
+            ...(half?.front?.slots ?? []).filter((x) => x.id !== 'r-info'),
+            buddy('happy', { l: 100, t: 100, w: 14, h: 12 }),
+            region('info', 'info', { l: 10, t: 108, w: 90, h: 40 }),
+          ],
         },
       },
     },
@@ -203,7 +251,7 @@ const withExtras = (): PrintDesign => {
 };
 export const EXTRAS = withExtras();
 
-export const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+export const CODE = DEMO_PRINT_CODE;
 export const LOOKUP = 'LK-77219';
 export const CAP_URL = 'https://passbook.mobile/p/abcdefgh12';
 export const SCAN = 'SCAN-9F3K2';
@@ -234,7 +282,7 @@ export function inputFor(
     code: {
       value: CODE,
       draw: (sym) =>
-        sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: 332 },
+        sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: C128_MODULES },
     },
     issued: { n: 2, at: '2026-11-19T01:02:00Z', zone: 'Pacific/Auckland' },
     credit: 'Made with PassBook',

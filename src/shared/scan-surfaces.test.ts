@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { roleOfStoredSurface, storedSurfaceFor } from './scan-surfaces.ts';
+import type { ReportedScanDeviceCapabilities } from './contracts/scan-device.ts';
+import {
+  CONSOLE_MIN_HEIGHT,
+  CONSOLE_MIN_WIDTH,
+  reportedCapabilities,
+  roleOfStoredSurface,
+  storedSurfaceFor,
+} from './scan-surfaces.ts';
+
+describe('reportedCapabilities', () => {
+  const at = (width: number, height = 800) =>
+    reportedCapabilities({
+      width,
+      height,
+      surfaces: ['phone'],
+      preferred: 'phone',
+    } as unknown as ReportedScanDeviceCapabilities).preferred;
+  it('prefers the Console from CONSOLE_MIN_WIDTH', () => {
+    expect(CONSOLE_MIN_WIDTH).toBe(900);
+    expect(at(899)).toBe('phone');
+    expect(at(900)).toBe('operator');
+    expect(at(1180, CONSOLE_MIN_HEIGHT)).toBe('operator');
+    expect(at(1180, CONSOLE_MIN_HEIGHT - 1)).toBe('phone');
+  });
+});
 
 describe('storedSurfaceFor', () => {
   it('keeps a Monitor a Monitor and a Customer screen a Customer screen', () => {

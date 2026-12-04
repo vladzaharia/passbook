@@ -7,7 +7,12 @@ import { DEVICE_IDLE_MS } from './auth-store.ts';
 import { effectiveReleaseIdSql, usedRelease } from './effective-release.ts';
 import { channelEpochSql } from './repo-lookup.ts';
 import { keyActsAsTerminalSql } from './repo-sandbox-terminal-sql.ts';
-import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-binding.ts';
+import {
+  KIOSK_STAFF_IDLE_MS,
+  KIOSK_STAFF_MAX_MS,
+  STAFF_IDLE_MS,
+  STAFF_MAX_MS,
+} from './staff-limits.ts';
 
 /** The SQL behind the scan grant checks (`authority-checks.ts`, `scan-pass-checks.ts`, `scan-write-grant.ts`). */
 
@@ -33,13 +38,16 @@ export const apiKeyActsCheck = (keyId: string, scannerId: string, now: number): 
 };
 
 /** No staff was derived: the device must still have no valid binding (none, expired or disabled). */
+// The kiosk CASE arms read the stored row, not the actor: they stay for a row switched to kiosk after the actor was built.
 export const noStaffBindingCheck = (scannerId: string, now: number): Check =>
   rawCheck(
     'staff',
     `NOT EXISTS (SELECT 1 FROM scanners s WHERE s.id = ? AND s.staff_id IS NOT NULL
-              AND COALESCE(s.staff_seen_at >= ?, 0) AND COALESCE(s.staff_since >= ?, 0)
-              AND EXISTS (SELECT 1 FROM scan_staff st WHERE st.id = s.staff_id AND st.disabled_at IS NULL))`,
-    [scannerId, now - STAFF_IDLE_MS, now - STAFF_MAX_MS],
+              AND COALESCE(s.staff_seen_at >= ? - CASE WHEN s.device_role = 'kiosk' THEN ? ELSE ? END, 0)
+              AND COALESCE(s.staff_since >= ? - CASE WHEN s.device_role = 'kiosk' THEN ? ELSE ? END, 0)
+              AND EXISTS (SELECT 1 FROM scan_staff st WHERE st.id = s.staff_id AND st.disabled_at IS NULL
+                AND st.auth_epoch = s.staff_auth_epoch))`,
+    [scannerId, now, KIOSK_STAFF_IDLE_MS, STAFF_IDLE_MS, now, KIOSK_STAFF_MAX_MS, STAFF_MAX_MS],
   );
 
 export const sessionAcceptsTemplateCheck = (sessionId: string, templateId: string): Check =>
@@ -184,10 +192,18 @@ export const dailyAmountCheck = (
  * alias is not so pinned, that compares a tenant column to a bound value, that uses the reserved `g`
  * alias or an `a` other than `a.org_id` / `a.mode`, or that binds a different number of values.
  */
+/** A speculative hit's holds: the connection always, the check-in rules (raw text, null for none) for a check-in. */
+export interface SpecHold {
+  rules?: { raw: string | null };
+}
+
 export function effectiveReleaseCheck(
   passId: string,
   snapshotRaw: string | null | undefined,
+  /** What a speculative read took in the claim batch: it holds at the commit (rules only for a check-in). */
+  hold?: SpecHold,
 ): Check {
+  const rules = hold?.rules;
   const used = usedRelease(snapshotRaw);
   if (used === false) return rawCheck('lineage', '0');
   return {
@@ -208,7 +224,15 @@ export function effectiveReleaseCheck(
                 AND ev.adapter_capabilities = cur.adapter_capabilities
                 AND ev.audience_policy_revision = cur.audience_policy_revision
                 AND ev.org_id IS cur.org_id))`;
-      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same})`;
+      const held = rules
+        ? ` AND (SELECT c.rules FROM pass_check_in c WHERE c.org_id = p.org_id AND c.pass_id = p.id) IS ${b.bind(rules.raw)}`
+        : '';
+      // A speculative read took the standing in the claim batch, where main reads it in the preflight.
+      const connection = hold
+        ? ` AND (p.connection_id IS NULL OR EXISTS (SELECT 1 FROM connections pc
+            WHERE pc.id = p.connection_id AND pc.org_id = p.org_id AND pc.enabled = 1))`
+        : '';
+      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same}${held}${connection})`;
       assertReleaseCheckText(text, b.params.length - before, scope);
       return text;
     },

@@ -1,8 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { seedNote } from '../status/incident-test-fixtures.ts';
+import { specStats } from './act-spec-reads.ts';
+import { resetGuardCache } from './guard-cache.ts';
 import {
   checkIn,
+  checkInById,
   kit,
   lookup,
   type Measure,
@@ -14,23 +17,33 @@ import {
 /**
  * Door budgets on the response path, guard included (D1 round trips, a batch is one; statements).
  * Ceilings are today's numbers. Each package lowers its row and nothing may rise. waitUntil work is
- * counted apart and not budgeted here.
+ * counted apart and not budgeted here. `miss` is a cold isolate (the guard's one batch runs); `hit` is
+ * the same request with the guard cache warm (G2b): a route whose claim grant checks the scanner in
+ * SQL reads nothing first, the others read the scanner's revocation, epochs and staff in one small batch.
  */
 interface Ceiling {
   trips: number;
   stmts: number | null;
 }
 const CEILING = {
-  // G1 (guard to one batch), A1, A2 lower these.
-  'session check-in': { trips: 14, stmts: 58 },
-  // G1, A1, A2 lower these.
-  'no-session check-in': { trips: 8, stmts: 38 },
-  // G1 and L1 lower these.
-  'session lookup': { trips: 14, stmts: 24 },
-  // G2 (guard cache) and L1 lower this; lookup (9 trips) + check-in (8) on a no-session device.
-  'no-session lookup then check-in': { trips: 17, stmts: null },
-  // G1 lowers these.
-  'session resolve': { trips: 14, stmts: 31 },
+  // A2-4 dropped the claim batch's second tombstone clear (the candidate plan's answers it).
+  // A1 took the act's first read into the claim batch; A2 took the preflight into it too (a
+  // speculative read of the pass the credential names): a claim, then the commit.
+  'session check-in miss': { trips: 3, stmts: 46 },
+  'session check-in hit': { trips: 2, stmts: 38 },
+  // G1 raised statements 38 to 42: the guard's one batch carries the session reads whether or not
+  // the device has a session, for 3 fewer trips.
+  'no-session check-in miss': { trips: 3, stmts: 38 },
+  'no-session check-in hit': { trips: 2, stmts: 30 },
+  // L1: the lookup is the guard, one read batch (limits, search, candidates, proofs), one final batch
+  // with its audit row.
+  'session lookup miss': { trips: 3, stmts: 20 },
+  'session lookup hit': { trips: 3, stmts: 13 },
+  // L1 and A2 together: cold lookup (3 trips), then the check-in by the pass id of its row.
+  'no-session lookup then check-in': { trips: 5, stmts: null },
+  'session lookup then check-in': { trips: 5, stmts: null },
+  'session resolve miss': { trips: 5, stmts: 25 },
+  'session resolve hit': { trips: 5, stmts: 18 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
@@ -42,46 +55,76 @@ beforeAll(async () => {
     await measure(checkIn(h, await kit.scanPass(f.templateId)));
     await measure(checkIn(h, await kit.scanPass(f.templateId)));
   }
+  specStats.hit = 0;
+  specStats.miss = 0;
 });
 
 afterAll(() => {
   const rows = Object.entries(CEILING).map(([name, c]) => {
     const m = seen.get(name);
-    return `${name.padEnd(34)} ${String(m?.trips ?? '-').padStart(5)}/${String(c.trips).padEnd(5)} ${String(m?.stmts ?? '-').padStart(5)}/${String(c.stmts ?? '-').padEnd(5)} ${String(m?.waitTrips ?? '-').padStart(4)}`;
+    return `${name.padEnd(38)} ${String(m?.trips ?? '-').padStart(5)}/${String(c.trips).padEnd(5)} ${String(m?.stmts ?? '-').padStart(5)}/${String(c.stmts ?? '-').padEnd(5)} ${String(m?.waitTrips ?? '-').padStart(4)}`;
   });
   process.stdout.write(
-    `\nscan door budget (measured/ceiling)\n${'path'.padEnd(34)} ${'trips'.padStart(11)} ${'stmts'.padStart(11)} ${'wait'.padStart(4)}\n${rows.join('\n')}\n`,
+    `\nscan door budget (measured/ceiling)\n${'path'.padEnd(38)} ${'trips'.padStart(11)} ${'stmts'.padStart(11)} ${'wait'.padStart(4)}\n${rows.join('\n')}\nspeculative preflight: ${specStats.hit} hit, ${specStats.miss} miss\n`,
   );
 });
 
+/** A ceiling is tight: a measure under it fails too, so a package that lowers a number lowers its row. */
 function within(name: keyof typeof CEILING, m: Measure) {
   seen.set(name, m);
   const c: Ceiling = CEILING[name];
-  expect(m.trips, `${name} trips`).toBeLessThanOrEqual(c.trips);
-  if (c.stmts !== null) expect(m.stmts, `${name} statements`).toBeLessThanOrEqual(c.stmts);
+  expect(m.trips, `${name} trips`).toBe(c.trips);
+  if (c.stmts !== null) expect(m.stmts, `${name} statements`).toBe(c.stmts);
+}
+
+/** The request cold, then the same again with the guard cache warm. */
+async function coldWarm(run: () => (ec: ExecutionContext) => Promise<Response>) {
+  resetGuardCache();
+  const miss = await measure(run());
+  const hit = await measure(run());
+  return { miss, hit };
 }
 
 describe('scan door budget', () => {
   it('keeps a session device check-in within its trips and statements', async () => {
-    const pass = await kit.scanPass(f.templateId);
-    within('session check-in', await measure(checkIn(f.sessionHeaders, pass)));
+    const pass = async () => checkIn(f.sessionHeaders, await kit.scanPass(f.templateId));
+    resetGuardCache();
+    within('session check-in miss', await measure(await pass()));
+    within('session check-in hit', await measure(await pass()));
   });
 
   it('keeps a no-session device check-in within its trips and statements', async () => {
-    const pass = await kit.scanPass(f.templateId);
-    within('no-session check-in', await measure(checkIn(f.freeHeaders, pass)));
+    const pass = async () => checkIn(f.freeHeaders, await kit.scanPass(f.templateId));
+    resetGuardCache();
+    within('no-session check-in miss', await measure(await pass()));
+    within('no-session check-in hit', await measure(await pass()));
   });
 
   it('keeps a session device lookup within its trips and statements', async () => {
     const pass = await kit.scanPass(f.templateId);
-    within('session lookup', await measure(lookup(f.sessionHeaders, pass.scanCode ?? '')));
+    const { miss, hit } = await coldWarm(() => lookup(f.sessionHeaders, pass.scanCode ?? ''));
+    within('session lookup miss', miss);
+    within('session lookup hit', hit);
   });
 
   it('keeps a no-session lookup then check-in within its combined trips', async () => {
     const pass = await kit.scanPass(f.templateId);
+    resetGuardCache();
     const a = await measure(lookup(f.freeHeaders, pass.scanCode ?? ''));
-    const b = await measure(checkIn(f.freeHeaders, pass));
+    const b = await measure(checkInById(f.freeHeaders, pass.id));
     within('no-session lookup then check-in', {
+      trips: a.trips + b.trips,
+      stmts: a.stmts + b.stmts,
+      waitTrips: a.waitTrips + b.waitTrips,
+    });
+  });
+
+  it('keeps a session lookup then check-in by pass id within its combined trips', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    resetGuardCache();
+    const a = await measure(lookup(f.sessionHeaders, pass.scanCode ?? ''));
+    const b = await measure(checkInById(f.sessionHeaders, pass.id));
+    within('session lookup then check-in', {
       trips: a.trips + b.trips,
       stmts: a.stmts + b.stmts,
       waitTrips: a.waitTrips + b.waitTrips,
@@ -90,7 +133,15 @@ describe('scan door budget', () => {
 
   it('keeps a session device resolve within its trips and statements', async () => {
     const pass = await kit.scanPass(f.templateId);
-    within('session resolve', await measure(resolve(f.sessionHeaders, pass)));
+    const { miss, hit } = await coldWarm(() => resolve(f.sessionHeaders, pass));
+    within('session resolve miss', miss);
+    within('session resolve hit', hit);
+  });
+
+  it('answers every measured check-in from the claim batch (the speculative hit rate)', () => {
+    // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
+    expect(specStats.miss).toBe(0);
+    expect(specStats.hit).toBe(6);
   });
 
   it('polls the session in the same trips with and without an open scanner notice', async () => {

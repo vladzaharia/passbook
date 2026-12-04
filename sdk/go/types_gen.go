@@ -569,6 +569,331 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingCancelScheduledChangeResponse struct {
+	Removed bool `json:"removed"`
+}
+
+type BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
+
+type BillingCloseResponse struct {
+	ClosedAt       int64                              `json:"closedAt"`
+	FinalStatement BillingCloseResponseFinalStatement `json:"finalStatement"`
+}
+
+type BillingCloseResponseFinalStatement struct {
+	Lines      []BillingCloseResponseFinalStatementLinesItem `json:"lines"`
+	TotalMinor int64                                         `json:"totalMinor"`
+	Period     string                                        `json:"period"`
+}
+
+type BillingCloseResponseFinalStatementLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingCloseResult = BillingCloseResponse
+
+type BillingCreateEventPassBody = BillingCreateEventPassParams
+
+type BillingCreateEventPassParams struct {
+	Size               string   `json:"size"`
+	TemplateIds        []string `json:"templateIds"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	DoorDays           []string `json:"doorDays"`
+	AcceptedTotalMinor *int64   `json:"acceptedTotalMinor,omitempty"`
+}
+
+type BillingCreateEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
+}
+
+type BillingCreateEventPassResult = BillingCreateEventPassResponse
+
+type BillingCreatePurchaseBody = BillingCreatePurchaseParams
+
+type BillingCreatePurchaseParams struct {
+	AddonID            string `json:"addonId"`
+	Quantity           *int64 `json:"quantity,omitempty"`
+	AcceptedTotalMinor *int64 `json:"acceptedTotalMinor,omitempty"`
+	AutoUp             *bool  `json:"autoUp,omitempty"`
+}
+
+type BillingCreatePurchaseResponse struct {
+	Purchases []BillingCreatePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingCreatePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingCreatePurchaseResult = BillingCreatePurchaseResponse
+
+type BillingListAddonsResponse struct {
+	OrgID               string                                `json:"orgId"`
+	PlanID              string                                `json:"planId"`
+	IncludedIds         []string                              `json:"includedIds"`
+	Addons              []BillingListAddonsResponseAddonsItem `json:"addons"`
+	EventPassDefinition string                                `json:"eventPassDefinition"`
+}
+
+type BillingListAddonsResponseAddonsItem struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"`
+	IconKey    string   `json:"iconKey"`
+	PriceMinor int64    `json:"priceMinor"`
+	PerUnit    bool     `json:"perUnit"`
+	Needs      []string `json:"needs"`
+	Held       int64    `json:"held"`
+}
+
+type BillingListAddonsResult = BillingListAddonsResponse
+
+type BillingListPurchasesResponse struct {
+	Purchases []BillingListPurchasesResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingListPurchasesResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingListPurchasesResult = BillingListPurchasesResponse
+
+type BillingOverageCapRetrieveResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+type BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+type BillingOverageCapUpdateParams struct {
+	CapMinor *int64 `json:"capMinor"`
+	Alerts   bool   `json:"alerts"`
+}
+
+type BillingOverageCapUpdateResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
+type BillingPreviewPlanChangeQuery struct {
+	Plan     string  `json:"plan"`
+	Interval string  `json:"interval"`
+	Keep     *string `json:"keep,omitempty"`
+}
+
+type BillingPreviewPlanChangeResponse struct {
+	Kind              string                                           `json:"kind"`
+	Plan              string                                           `json:"plan"`
+	Interval          string                                           `json:"interval"`
+	EffectiveAt       int64                                            `json:"effectiveAt"`
+	EffectiveOn       string                                           `json:"effectiveOn"`
+	TimeZone          string                                           `json:"timeZone"`
+	Lines             []BillingPreviewPlanChangeResponseLinesItem      `json:"lines"`
+	TotalMinor        int64                                            `json:"totalMinor"`
+	DeltaMinor        int64                                            `json:"deltaMinor"`
+	ProrationMinor    int64                                            `json:"prorationMinor"`
+	Ends              []BillingPreviewPlanChangeResponseEndsItem       `json:"ends"`
+	Keep              []BillingPreviewPlanChangeResponseKeepItem       `json:"keep"`
+	Allowances        []BillingPreviewPlanChangeResponseAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                          `json:"holdEnds"`
+	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingPreviewPlanChangeResponseEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	Quantity   int64    `json:"quantity"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingPreviewPlanChangeResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
+type BillingPreviewPurchaseBody = BillingPreviewPurchaseParams
+
+type BillingPreviewPurchaseParams struct {
+	AddonID  string `json:"addonId"`
+	Quantity *int64 `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPurchaseResponse struct {
+	Buys          []BillingPreviewPurchaseResponseBuysItem  `json:"buys"`
+	Lines         []BillingPreviewPurchaseResponseLinesItem `json:"lines"`
+	TotalMinor    int64                                     `json:"totalMinor"`
+	DeltaMinor    int64                                     `json:"deltaMinor"`
+	Nudge         map[string]any                            `json:"nudge"`
+	AutoUpInstead map[string]any                            `json:"autoUpInstead"`
+}
+
+type BillingPreviewPurchaseResponseBuysItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+	Required bool   `json:"required"`
+}
+
+type BillingPreviewPurchaseResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Timing      string  `json:"timing"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+	CreditID    *string `json:"creditId,omitempty"`
+	Size        *string `json:"size,omitempty"`
+}
+
+type BillingPreviewPurchaseResult = BillingPreviewPurchaseResponse
+
+type BillingProjectionRetrieveResponse struct {
+	PlanID      *string                                      `json:"planId"`
+	PeriodStart *int64                                       `json:"periodStart"`
+	PeriodEnd   *int64                                       `json:"periodEnd"`
+	Lines       []BillingProjectionRetrieveResponseLinesItem `json:"lines"`
+	TotalMinor  int64                                        `json:"totalMinor"`
+	ExtrasMinor int64                                        `json:"extrasMinor"`
+	CapMinor    *int64                                       `json:"capMinor"`
+	Percent     int64                                        `json:"percent"`
+	Paused      bool                                         `json:"paused"`
+}
+
+type BillingProjectionRetrieveResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Meter       *string `json:"meter,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
+type BillingRemovePurchaseQuery struct {
+	Both *string `json:"both,omitempty"`
+}
+
+type BillingRemovePurchaseResponse struct {
+	Purchases []BillingRemovePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingRemovePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingRemovePurchaseResult = BillingRemovePurchaseResponse
+
+type BillingRetrieveEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
+}
+
+type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
+
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	PayerOrgID   *string                                `json:"payerOrgId"`
@@ -591,6 +916,86 @@ type BillingRetrieveResponsePurchasesItem struct {
 }
 
 type BillingRetrieveResult = BillingRetrieveResponse
+
+type BillingSetPlanBody = BillingSetPlanParams
+
+type BillingSetPlanParams struct {
+	Plan         string                               `json:"plan"`
+	Interval     string                               `json:"interval"`
+	KeepAddonIds []string                             `json:"keepAddonIds,omitempty"`
+	KeepAddons   []BillingSetPlanParamsKeepAddonsItem `json:"keepAddons,omitempty"`
+}
+
+type BillingSetPlanParamsKeepAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type BillingSetPlanResponse struct {
+	Kind           string                        `json:"kind"`
+	State          string                        `json:"state"`
+	SubscriptionID string                        `json:"subscriptionId"`
+	EffectiveAt    int64                         `json:"effectiveAt"`
+	EffectiveOn    string                        `json:"effectiveOn"`
+	Preview        BillingSetPlanResponsePreview `json:"preview"`
+}
+
+type BillingSetPlanResponsePreview struct {
+	Kind              string                                        `json:"kind"`
+	Plan              string                                        `json:"plan"`
+	Interval          string                                        `json:"interval"`
+	EffectiveAt       int64                                         `json:"effectiveAt"`
+	EffectiveOn       string                                        `json:"effectiveOn"`
+	TimeZone          string                                        `json:"timeZone"`
+	Lines             []BillingSetPlanResponsePreviewLinesItem      `json:"lines"`
+	TotalMinor        int64                                         `json:"totalMinor"`
+	DeltaMinor        int64                                         `json:"deltaMinor"`
+	ProrationMinor    int64                                         `json:"prorationMinor"`
+	Ends              []BillingSetPlanResponsePreviewEndsItem       `json:"ends"`
+	Keep              []BillingSetPlanResponsePreviewKeepItem       `json:"keep"`
+	Allowances        []BillingSetPlanResponsePreviewAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                       `json:"holdEnds"`
+	AnnualCreditMinor int64                                         `json:"annualCreditMinor"`
+}
+
+type BillingSetPlanResponsePreviewAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingSetPlanResponsePreviewEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingSetPlanResponsePreviewKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	Quantity   int64    `json:"quantity"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingSetPlanResponsePreviewLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingSetPlanResult = BillingSetPlanResponse
+
+type BillingUndoPlanChangeResponse struct {
+	SubscriptionID   string   `json:"subscriptionId"`
+	RestoredAddonIds []string `json:"restoredAddonIds"`
+}
+
+type BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 type BlueprintsCheckUseParams struct {
 	OrgID       string                          `json:"orgId"`
@@ -729,6 +1134,223 @@ type BrandWebLogoUploadParams struct {
 }
 
 type BrandWebLogoUploadResult = Org
+
+type BrandsArchiveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsArchiveResult = BrandsArchiveResponse
+
+type BrandsCreateBody = BrandsCreateParams
+
+type BrandsCreateParams struct {
+	Name     string                      `json:"name"`
+	Branding *BrandsCreateParamsBranding `json:"branding,omitempty"`
+}
+
+type BrandsCreateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsCreateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsCreateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsCreateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsCreateResult = BrandsCreateResponse
+
+type BrandsImagesDeleteResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesDeleteResult = BrandsImagesDeleteResponse
+
+type BrandsImagesUploadBody = BrandsImagesUploadParams
+
+type BrandsImagesUploadParams struct {
+	X3             string  `json:"x3"`
+	X2             *string `json:"x2,omitempty"`
+	ConfigRevision *int64  `json:"configRevision,omitempty"`
+}
+
+type BrandsImagesUploadResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesUploadResult = BrandsImagesUploadResponse
+
+type BrandsListItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type BrandsListResponse struct {
+	Items      []BrandsListResponseItemsItem `json:"items"`
+	NextCursor *string                       `json:"nextCursor"`
+	Slots      BrandsListResponseSlots       `json:"slots"`
+}
+
+type BrandsListResponseItemsItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListResponseSlots struct {
+	Limit  *int64 `json:"limit"`
+	Apple  int64  `json:"apple"`
+	Google int64  `json:"google"`
+	Brands int64  `json:"brands"`
+}
+
+type BrandsRetrieveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsRetrieveResult = BrandsRetrieveResponse
+
+type BrandsUpdateBody = BrandsUpdateParams
+
+type BrandsUpdateParams struct {
+	Name             *string                     `json:"name,omitempty"`
+	Branding         *BrandsUpdateParamsBranding `json:"branding,omitempty"`
+	ExpectedRevision int64                       `json:"expectedRevision"`
+}
+
+type BrandsUpdateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsUpdateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsUpdateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsUpdateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsUpdateResult = BrandsUpdateResponse
 
 type Broadcast struct {
 	ID         string          `json:"id"`
@@ -1643,6 +2265,87 @@ type ConnectionRunFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type ConnectionsBackfillBody = ConnectionsBackfillParams
+
+type ConnectionsBackfillParams struct {
+	From int64 `json:"from"`
+	To   int64 `json:"to"`
+}
+
+type ConnectionsBackfillResponse struct {
+	RunID       string  `json:"runId"`
+	OperationID *string `json:"operationId"`
+}
+
+type ConnectionsBackfillResult = ConnectionsBackfillResponse
+
+type ConnectionsConflictsListItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type ConnectionsConflictsListResponse struct {
+	Items      []ConnectionsConflictsListResponseItemsItem `json:"items"`
+	NextCursor *string                                     `json:"nextCursor"`
+}
+
+type ConnectionsConflictsListResponseItemsItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
+
+type ConnectionsConflictsResolveParams struct {
+	Keep string `json:"keep"`
+}
+
+type ConnectionsConflictsResolveResponse struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveResult = ConnectionsConflictsResolveResponse
+
 type ConnectionsCreateBody = ConnectionsCreateParams
 
 type ConnectionsCreateParams struct {
@@ -1659,6 +2362,9 @@ type ConnectionsCreateParams struct {
 	AutoEmail         *bool                                          `json:"autoEmail,omitempty"`
 	OnMissing         *string                                        `json:"onMissing,omitempty"`
 	VoidWhen          []ConnectionsCreateParamsVoidWhenItem          `json:"voidWhen,omitempty"`
+	Objects           []string                                       `json:"objects,omitempty"`
+	Outbound          *bool                                          `json:"outbound,omitempty"`
+	DeleteOnVoid      *bool                                          `json:"deleteOnVoid,omitempty"`
 	Mode              *string                                        `json:"mode,omitempty"`
 	IntervalSeconds   *int64                                         `json:"intervalSeconds,omitempty"`
 	MaxConcurrency    *int64                                         `json:"maxConcurrency,omitempty"`
@@ -1669,6 +2375,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsCreateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsCreateParamsMappingValueTransform struct {
@@ -1698,6 +2406,7 @@ type ConnectionsCreateResponse struct {
 	AutoEmail              bool                                             `json:"autoEmail"`
 	OnMissing              string                                           `json:"onMissing"`
 	VoidWhen               []ConnectionsCreateResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                         `json:"objects"`
 	WebhookPrevUntil       *int64                                           `json:"webhookPrevUntil"`
 	Mode                   string                                           `json:"mode"`
 	IntervalSeconds        *int64                                           `json:"intervalSeconds"`
@@ -1717,17 +2426,25 @@ type ConnectionsCreateResponse struct {
 	WebhookURL             *string                                          `json:"webhookUrl"`
 	CreatedAt              int64                                            `json:"createdAt"`
 	UpdatedAt              int64                                            `json:"updatedAt"`
+	Outbound               *ConnectionsCreateResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                          `json:"webhookSecret,omitempty"`
 }
 
 type ConnectionsCreateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsCreateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsCreateResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsCreateResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsCreateResponseVoidWhenItem struct {
@@ -1737,6 +2454,8 @@ type ConnectionsCreateResponseVoidWhenItem struct {
 }
 
 type ConnectionsCreateResult = ConnectionsCreateResponse
+
+type ConnectionsCreateZapierKeyResult = ApiKeyMinted
 
 type ConnectionsDeleteResponse struct {
 	Ok bool `json:"ok"`
@@ -1937,6 +2656,8 @@ type ConnectionsLinksListQuery struct {
 	Limit      *int64  `json:"limit,omitempty"`
 	ObjectType *string `json:"objectType,omitempty"`
 	ExternalID *string `json:"externalId,omitempty"`
+	State      *string `json:"state,omitempty"`
+	Role       *string `json:"role,omitempty"`
 }
 
 type ConnectionsLinksListResponse struct {
@@ -1973,6 +2694,8 @@ type ConnectionsLinksSearchQuery struct {
 	Limit        *int64  `json:"limit,omitempty"`
 	ObjectType   *string `json:"objectType,omitempty"`
 	ExternalID   *string `json:"externalId,omitempty"`
+	State        *string `json:"state,omitempty"`
+	Role         *string `json:"role,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 }
 
@@ -2009,6 +2732,7 @@ type ConnectionsListItem struct {
 	AutoEmail              bool                                       `json:"autoEmail"`
 	OnMissing              string                                     `json:"onMissing"`
 	VoidWhen               []ConnectionsListItemVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                   `json:"objects"`
 	WebhookPrevUntil       *int64                                     `json:"webhookPrevUntil"`
 	Mode                   string                                     `json:"mode"`
 	IntervalSeconds        *int64                                     `json:"intervalSeconds"`
@@ -2035,6 +2759,8 @@ type ConnectionsListItem struct {
 type ConnectionsListItemMappingValue struct {
 	From      string                                    `json:"from"`
 	Transform *ConnectionsListItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                   `json:"direction,omitempty"`
+	Master    *string                                   `json:"master,omitempty"`
 }
 
 type ConnectionsListItemMappingValueTransform struct {
@@ -2076,6 +2802,7 @@ type ConnectionsListResponseItemsItem struct {
 	AutoEmail              bool                                                    `json:"autoEmail"`
 	OnMissing              string                                                  `json:"onMissing"`
 	VoidWhen               []ConnectionsListResponseItemsItemVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                `json:"objects"`
 	WebhookPrevUntil       *int64                                                  `json:"webhookPrevUntil"`
 	Mode                   string                                                  `json:"mode"`
 	IntervalSeconds        *int64                                                  `json:"intervalSeconds"`
@@ -2102,6 +2829,8 @@ type ConnectionsListResponseItemsItem struct {
 type ConnectionsListResponseItemsItemMappingValue struct {
 	From      string                                                 `json:"from"`
 	Transform *ConnectionsListResponseItemsItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                `json:"direction,omitempty"`
+	Master    *string                                                `json:"master,omitempty"`
 }
 
 type ConnectionsListResponseItemsItemMappingValueTransform struct {
@@ -2173,16 +2902,27 @@ type ConnectionsOpsRetryResponse struct {
 
 type ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
 
+type ConnectionsOutboundRetrieveResponse struct {
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid bool  `json:"deleteOnVoid"`
+	Pending      int64 `json:"pending"`
+	Dead         int64 `json:"dead"`
+}
+
+type ConnectionsOutboundRetrieveResult = ConnectionsOutboundRetrieveResponse
+
 type ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 
 type ConnectionsOutboundSetParams struct {
-	Enabled bool `json:"enabled"`
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid *bool `json:"deleteOnVoid,omitempty"`
 }
 
 type ConnectionsOutboundSetResponse struct {
-	Enabled bool  `json:"enabled"`
-	Pending int64 `json:"pending"`
-	Dead    int64 `json:"dead"`
+	Enabled      bool  `json:"enabled"`
+	DeleteOnVoid bool  `json:"deleteOnVoid"`
+	Pending      int64 `json:"pending"`
+	Dead         int64 `json:"dead"`
 }
 
 type ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
@@ -2275,6 +3015,7 @@ type ConnectionsRetrieveResponse struct {
 	AutoEmail              bool                                               `json:"autoEmail"`
 	OnMissing              string                                             `json:"onMissing"`
 	VoidWhen               []ConnectionsRetrieveResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                           `json:"objects"`
 	WebhookPrevUntil       *int64                                             `json:"webhookPrevUntil"`
 	Mode                   string                                             `json:"mode"`
 	IntervalSeconds        *int64                                             `json:"intervalSeconds"`
@@ -2302,6 +3043,8 @@ type ConnectionsRetrieveResponse struct {
 type ConnectionsRetrieveResponseMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsRetrieveResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsRetrieveResponseMappingValueTransform struct {
@@ -2361,6 +3104,17 @@ type ConnectionsRetrieveSummaryResponseAttentionItem struct {
 
 type ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+type ConnectionsRetrieveZapierKeyResponse struct {
+	ID           string  `json:"id"`
+	Prefix       string  `json:"prefix"`
+	SecretPrefix *string `json:"secretPrefix,omitempty"`
+	Mode         *string `json:"mode,omitempty"`
+	CreatedAt    int64   `json:"createdAt"`
+	LastUsedAt   *int64  `json:"lastUsedAt"`
+}
+
+type ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
+
 type ConnectionsRevokeOauthResponse struct {
 	Revoked bool `json:"revoked"`
 }
@@ -2383,6 +3137,7 @@ type ConnectionsRevokePreviousWebhookSecretResponse struct {
 	AutoEmail              bool                                                                  `json:"autoEmail"`
 	OnMissing              string                                                                `json:"onMissing"`
 	VoidWhen               []ConnectionsRevokePreviousWebhookSecretResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                              `json:"objects"`
 	WebhookPrevUntil       *int64                                                                `json:"webhookPrevUntil"`
 	Mode                   string                                                                `json:"mode"`
 	IntervalSeconds        *int64                                                                `json:"intervalSeconds"`
@@ -2407,6 +3162,8 @@ type ConnectionsRevokePreviousWebhookSecretResponse struct {
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValue struct {
 	From      string                                                               `json:"from"`
 	Transform *ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                              `json:"direction,omitempty"`
+	Master    *string                                                              `json:"master,omitempty"`
 }
 
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform struct {
@@ -2442,6 +3199,7 @@ type ConnectionsRotateWebhookSecretResponse struct {
 	AutoEmail              bool                                                          `json:"autoEmail"`
 	OnMissing              string                                                        `json:"onMissing"`
 	VoidWhen               []ConnectionsRotateWebhookSecretResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                                      `json:"objects"`
 	WebhookPrevUntil       *int64                                                        `json:"webhookPrevUntil"`
 	Mode                   string                                                        `json:"mode"`
 	IntervalSeconds        *int64                                                        `json:"intervalSeconds"`
@@ -2461,17 +3219,25 @@ type ConnectionsRotateWebhookSecretResponse struct {
 	WebhookURL             *string                                                       `json:"webhookUrl"`
 	CreatedAt              int64                                                         `json:"createdAt"`
 	UpdatedAt              int64                                                         `json:"updatedAt"`
+	Outbound               *ConnectionsRotateWebhookSecretResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                                       `json:"webhookSecret,omitempty"`
 }
 
 type ConnectionsRotateWebhookSecretResponseMappingValue struct {
 	From      string                                                       `json:"from"`
 	Transform *ConnectionsRotateWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                      `json:"direction,omitempty"`
+	Master    *string                                                      `json:"master,omitempty"`
 }
 
 type ConnectionsRotateWebhookSecretResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsRotateWebhookSecretResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsRotateWebhookSecretResponseVoidWhenItem struct {
@@ -2531,6 +3297,13 @@ type ConnectionsRunsListResponseItemsItem struct {
 	HttpStatus    *int64  `json:"httpStatus"`
 	DurationMs    *int64  `json:"durationMs"`
 }
+
+type ConnectionsSetHooksResponse struct {
+	Registered int64  `json:"registered"`
+	ExpiresAt  *int64 `json:"expiresAt"`
+}
+
+type ConnectionsSetHooksResult = ConnectionsSetHooksResponse
 
 type ConnectionsSetupRetrieveResponse struct {
 	Direction       string                                        `json:"direction"`
@@ -2670,6 +3443,8 @@ type ConnectionsTestConfigParams struct {
 type ConnectionsTestConfigParamsMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsTestConfigParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsTestConfigParamsMappingValueTransform struct {
@@ -2772,6 +3547,7 @@ type ConnectionsUpdateParams struct {
 	AutoEmail         *bool                                          `json:"autoEmail,omitempty"`
 	OnMissing         *string                                        `json:"onMissing,omitempty"`
 	VoidWhen          []ConnectionsUpdateParamsVoidWhenItem          `json:"voidWhen,omitempty"`
+	Objects           []string                                       `json:"objects,omitempty"`
 	Mode              *string                                        `json:"mode,omitempty"`
 	IntervalSeconds   *int64                                         `json:"intervalSeconds,omitempty"`
 	MaxConcurrency    *int64                                         `json:"maxConcurrency,omitempty"`
@@ -2783,6 +3559,8 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsUpdateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateParamsMappingValueTransform struct {
@@ -2812,6 +3590,7 @@ type ConnectionsUpdateResponse struct {
 	AutoEmail              bool                                             `json:"autoEmail"`
 	OnMissing              string                                           `json:"onMissing"`
 	VoidWhen               []ConnectionsUpdateResponseVoidWhenItem          `json:"voidWhen"`
+	Objects                []string                                         `json:"objects"`
 	WebhookPrevUntil       *int64                                           `json:"webhookPrevUntil"`
 	Mode                   string                                           `json:"mode"`
 	IntervalSeconds        *int64                                           `json:"intervalSeconds"`
@@ -2831,17 +3610,25 @@ type ConnectionsUpdateResponse struct {
 	WebhookURL             *string                                          `json:"webhookUrl"`
 	CreatedAt              int64                                            `json:"createdAt"`
 	UpdatedAt              int64                                            `json:"updatedAt"`
+	Outbound               *ConnectionsUpdateResponseOutbound               `json:"outbound,omitempty"`
 	WebhookSecret          *string                                          `json:"webhookSecret,omitempty"`
 }
 
 type ConnectionsUpdateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsUpdateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateResponseMappingValueTransform struct {
 	Kind    string         `json:"kind"`
 	Options map[string]any `json:"options,omitempty"`
+}
+
+type ConnectionsUpdateResponseOutbound struct {
+	Enabled      bool `json:"enabled"`
+	DeleteOnVoid bool `json:"deleteOnVoid"`
 }
 
 type ConnectionsUpdateResponseVoidWhenItem struct {
@@ -3075,6 +3862,7 @@ type ConnectorsListItem struct {
 	SecretSchema any                                            `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsListItemOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsListItemDefaults                     `json:"defaults"`
+	OauthScopes  []string                                       `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsListItemRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                           `json:"entitled"`
 }
@@ -3102,11 +3890,13 @@ type ConnectorsListItemCapabilitiesOutbound struct {
 }
 
 type ConnectorsListItemCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
+	Window  *bool    `json:"window,omitempty"`
 }
 
 type ConnectorsListItemCapabilitiesWrite struct {
@@ -3143,6 +3933,8 @@ type ConnectorsListItemRecipesItem struct {
 type ConnectorsListItemRecipesItemMappingValue struct {
 	From      string                                              `json:"from"`
 	Transform *ConnectorsListItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                             `json:"direction,omitempty"`
+	Master    *string                                             `json:"master,omitempty"`
 }
 
 type ConnectorsListItemRecipesItemMappingValueTransform struct {
@@ -3182,6 +3974,7 @@ type ConnectorsListResponseItemsItem struct {
 	SecretSchema any                                                         `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsListResponseItemsItemOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsListResponseItemsItemDefaults                     `json:"defaults"`
+	OauthScopes  []string                                                    `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsListResponseItemsItemRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                                        `json:"entitled"`
 }
@@ -3209,11 +4002,13 @@ type ConnectorsListResponseItemsItemCapabilitiesOutbound struct {
 }
 
 type ConnectorsListResponseItemsItemCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
+	Window  *bool    `json:"window,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemCapabilitiesWrite struct {
@@ -3250,6 +4045,8 @@ type ConnectorsListResponseItemsItemRecipesItem struct {
 type ConnectorsListResponseItemsItemRecipesItemMappingValue struct {
 	From      string                                                           `json:"from"`
 	Transform *ConnectorsListResponseItemsItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                          `json:"direction,omitempty"`
+	Master    *string                                                          `json:"master,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemRecipesItemMappingValueTransform struct {
@@ -3267,6 +4064,19 @@ type ConnectorsListResponseItemsItemRecipesItemVoidWhenItem struct {
 	Op     string `json:"op"`
 	Values []any  `json:"values,omitempty"`
 }
+
+type ConnectorsObjectsListResponse struct {
+	Items []ConnectorsObjectsListResponseItemsItem `json:"items"`
+}
+
+type ConnectorsObjectsListResponseItemsItem struct {
+	Key      string  `json:"key"`
+	Label    string  `json:"label"`
+	Required bool    `json:"required"`
+	Scope    *string `json:"scope"`
+}
+
+type ConnectorsObjectsListResult = ConnectorsObjectsListResponse
 
 type ConnectorsRecipeSetupRetrieveResponse struct {
 	Direction       string                                             `json:"direction"`
@@ -3379,6 +4189,7 @@ type ConnectorsRetrieveResponse struct {
 	SecretSchema any                                                    `json:"secretSchema,omitempty"`
 	OutputFields map[string]ConnectorsRetrieveResponseOutputFieldsValue `json:"outputFields"`
 	Defaults     ConnectorsRetrieveResponseDefaults                     `json:"defaults"`
+	OauthScopes  []string                                               `json:"oauthScopes,omitempty"`
 	Recipes      []ConnectorsRetrieveResponseRecipesItem                `json:"recipes,omitempty"`
 	Entitled     bool                                                   `json:"entitled"`
 }
@@ -3406,11 +4217,13 @@ type ConnectorsRetrieveResponseCapabilitiesOutbound struct {
 }
 
 type ConnectorsRetrieveResponseCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
+	Window  *bool    `json:"window,omitempty"`
 }
 
 type ConnectorsRetrieveResponseCapabilitiesWrite struct {
@@ -3447,6 +4260,8 @@ type ConnectorsRetrieveResponseRecipesItem struct {
 type ConnectorsRetrieveResponseRecipesItemMappingValue struct {
 	From      string                                                      `json:"from"`
 	Transform *ConnectorsRetrieveResponseRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                     `json:"direction,omitempty"`
+	Master    *string                                                     `json:"master,omitempty"`
 }
 
 type ConnectorsRetrieveResponseRecipesItemMappingValueTransform struct {
@@ -3505,50 +4320,355 @@ type CreatedScannerAccepts3 struct {
 }
 
 type CreatedScanningDevice struct {
-	ID               string                         `json:"id"`
-	SessionID        string                         `json:"sessionId"`
-	Name             string                         `json:"name"`
-	DeviceRole       string                         `json:"deviceRole"`
-	Surface          *string                        `json:"surface"`
-	EffectiveSurface *string                        `json:"effectiveSurface"`
-	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
-	Input            *string                        `json:"input,omitempty"`
-	Ownership        *string                        `json:"ownership,omitempty"`
-	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
-	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
-	Alerts           *string                        `json:"alerts,omitempty"`
-	Coverage         []string                       `json:"coverage,omitempty"`
-	Overrides        CreatedScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings                `json:"settings"`
-	Capabilities     ScanDeviceCapabilities         `json:"capabilities"`
-	NFCReader        *NfcReaderSettings             `json:"nfcReader,omitempty"`
-	NFCReaderStatus  NfcReaderStatus                `json:"nfcReaderStatus,omitempty"`
-	ReportedAt       *int64                         `json:"reportedAt"`
-	Paired           bool                           `json:"paired"`
-	Online           bool                           `json:"online"`
-	Revoked          bool                           `json:"revoked"`
-	LastSeenAt       *int64                         `json:"lastSeenAt"`
-	UpdatedAt        int64                          `json:"updatedAt"`
-	ConfigRevision   int64                          `json:"configRevision"`
-	SignIn           string                         `json:"signIn"`
-	AdminName        *string                        `json:"adminName"`
-	Pairing          map[string]any                 `json:"pairing"`
+	ID               string                                  `json:"id"`
+	SessionID        string                                  `json:"sessionId"`
+	Name             string                                  `json:"name"`
+	DeviceRole       string                                  `json:"deviceRole"`
+	Surface          *string                                 `json:"surface"`
+	EffectiveSurface *string                                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                                `json:"allowedSurfaces,omitempty"`
+	Type             *string                                 `json:"type,omitempty"`
+	View             *CreatedScanningDeviceView              `json:"view,omitempty"`
+	AllowedTypes     []CreatedScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                          `json:"typeStatus,omitempty"`
+	Input            *string                                 `json:"input,omitempty"`
+	Ownership        *string                                 `json:"ownership,omitempty"`
+	PersonalStaffID  *string                                 `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                                 `json:"signInCeiling,omitempty"`
+	Alerts           *string                                 `json:"alerts,omitempty"`
+	Coverage         []string                                `json:"coverage,omitempty"`
+	Overrides        CreatedScanningDeviceOverrides          `json:"overrides"`
+	Settings         CreatedScanningDeviceSettings           `json:"settings"`
+	Kiosk            map[string]any                          `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
+	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                                  `json:"reportedAt"`
+	Paired           bool                                    `json:"paired"`
+	Online           bool                                    `json:"online"`
+	Revoked          bool                                    `json:"revoked"`
+	LastSeenAt       *int64                                  `json:"lastSeenAt"`
+	UpdatedAt        int64                                   `json:"updatedAt"`
+	ConfigRevision   int64                                   `json:"configRevision"`
+	SignIn           string                                  `json:"signIn"`
+	AdminName        *string                                 `json:"adminName"`
+	Pairing          map[string]any                          `json:"pairing"`
+}
+
+type CreatedScanningDeviceAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
 }
 
 type CreatedScanningDeviceOverrides struct {
-	Flow            *string  `json:"flow,omitempty"`
-	Reader          *string  `json:"reader,omitempty"`
-	Direction       *string  `json:"direction,omitempty"`
-	Lookup          *bool    `json:"lookup,omitempty"`
-	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
-	MonitorAudience *string  `json:"monitorAudience,omitempty"`
-	Appearance      *string  `json:"appearance,omitempty"`
-	Follows         []string `json:"follows,omitempty"`
+	Flow            *string                                `json:"flow,omitempty"`
+	Reader          *string                                `json:"reader,omitempty"`
+	Direction       *string                                `json:"direction,omitempty"`
+	Lookup          *bool                                  `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                  `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                `json:"monitorAudience,omitempty"`
+	Appearance      *string                                `json:"appearance,omitempty"`
+	Display         *CreatedScanningDeviceOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                               `json:"follows,omitempty"`
+}
+
+type CreatedScanningDeviceOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
+type CreatedScanningDeviceSettings struct {
+	CheckIn            *CreatedScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                               `json:"direction,omitempty"`
+	ShowPhoto          *bool                                 `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                                 `json:"acceptAllTemplates,omitempty"`
+	Flow               string                                `json:"flow"`
+	DefaultActionID    *string                               `json:"defaultActionId"`
+	RoleWithoutSignIn  string                                `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                                  `json:"staffSignIn"`
+	LetInAgain         string                                `json:"letInAgain"`
+	Reader             string                                `json:"reader"`
+	Lookup             bool                                  `json:"lookup"`
+	Offline            bool                                  `json:"offline"`
+	WhenOffline        *string                               `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                                `json:"dailyAmount"`
+	HardLimit          *bool                                 `json:"hardLimit,omitempty"`
+	Approvals          *string                               `json:"approvals,omitempty"`
+	Tags               *CreatedScanningDeviceSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                               `json:"appearance,omitempty"`
+	MonitorAudience    *string                               `json:"monitorAudience,omitempty"`
+	Sound              *bool                                 `json:"sound,omitempty"`
+}
+
+type CreatedScanningDeviceSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type CreatedScanningDeviceSettingsTags struct {
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+}
+
+type CreatedScanningDeviceView struct {
+	Type      string                              `json:"type"`
+	Suspended *CreatedScanningDeviceViewSuspended `json:"suspended,omitempty"`
+}
+
+type CreatedScanningDeviceViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
 }
 
 type CurrentBulkRun struct {
 	Run *BulkRun `json:"run,omitempty"`
 }
+
+type DataRequestsApproveBody = DataRequestsApproveParams
+
+type DataRequestsApproveParams struct {
+	RowVersion int64 `json:"rowVersion"`
+}
+
+type DataRequestsApproveResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsApproveResult = DataRequestsApproveResponse
+
+type DataRequestsCreateBody = DataRequestsCreateParams
+
+type DataRequestsCreateParams struct {
+	Kind         string   `json:"kind"`
+	ContactEmail *string  `json:"contactEmail,omitempty"`
+	PassIds      []string `json:"passIds,omitempty"`
+	ExternalIds  []string `json:"externalIds,omitempty"`
+	VerifiedBy   string   `json:"verifiedBy"`
+	Note         *string  `json:"note,omitempty"`
+}
+
+type DataRequestsCreateResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsCreateResult = DataRequestsCreateResponse
+
+type DataRequestsDeclineBody = DataRequestsDeclineParams
+
+type DataRequestsDeclineParams struct {
+	Reason  string `json:"reason"`
+	Message string `json:"message"`
+}
+
+type DataRequestsDeclineResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsDeclineResult = DataRequestsDeclineResponse
+
+type DataRequestsExtendBody = DataRequestsExtendParams
+
+type DataRequestsExtendParams struct {
+	Message string `json:"message"`
+	Days    *int64 `json:"days,omitempty"`
+}
+
+type DataRequestsExtendResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsExtendResult = DataRequestsExtendResponse
+
+type DataRequestsListQuery struct {
+	State *string `json:"state,omitempty"`
+}
+
+type DataRequestsListResponse struct {
+	Items      []DataRequestsListResponseItemsItem `json:"items"`
+	NextCursor *string                             `json:"nextCursor"`
+}
+
+type DataRequestsListResponseItemsItem struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsListResult = DataRequestsListResponse
+
+type DataRequestsRetrieveReceiptResponse struct {
+	Receipt DataRequestsRetrieveReceiptResponseReceipt `json:"receipt"`
+}
+
+type DataRequestsRetrieveReceiptResponseReceipt struct {
+	ID         string  `json:"id"`
+	Cls        string  `json:"cls"`
+	Kind       string  `json:"kind"`
+	RanAt      int64   `json:"ranAt"`
+	CutoffAt   *int64  `json:"cutoffAt"`
+	PolicyDays *int64  `json:"policyDays"`
+	Deleted    int64   `json:"deleted"`
+	Anonymised int64   `json:"anonymised"`
+	Verified   bool    `json:"verified"`
+	OrgID      *string `json:"orgId"`
+	Seq        int64   `json:"seq"`
+	PrevMac    *string `json:"prevMac"`
+	Mac        string  `json:"mac"`
+	RefsDigest *string `json:"refsDigest"`
+	RequestID  *string `json:"requestId"`
+}
+
+type DataRequestsRetrieveReceiptResult = DataRequestsRetrieveReceiptResponse
+
+type DataRequestsRetrieveResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsRetrieveResult = DataRequestsRetrieveResponse
+
+type DataRequestsWithdrawResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsWithdrawResult = DataRequestsWithdrawResponse
 
 type DeliveriesListQuery struct {
 	PassID string `json:"passId"`
@@ -4124,6 +5244,7 @@ type IdentitiesCertificatesRevokeResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4187,6 +5308,7 @@ type IdentitiesCreateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesCreateResponseNfcKeysItem struct {
@@ -4246,6 +5368,7 @@ type IdentitiesListResponse1ItemsItem struct {
 	Issuing            *bool                                         `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                        `json:"nextRotationAt,omitempty"`
 	Handle             *string                                       `json:"handle,omitempty"`
+	BrandID            *string                                       `json:"brandId,omitempty"`
 }
 
 type IdentitiesListResponse1ItemsItemNfcKeysItem struct {
@@ -4311,6 +5434,7 @@ type IdentitiesPushKeyDeleteResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyDeleteResponseNfcKeysItem struct {
@@ -4366,6 +5490,7 @@ type IdentitiesPushKeyUploadResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyUploadResponseNfcKeysItem struct {
@@ -4389,6 +5514,7 @@ type IdentitiesRenewResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4399,7 +5525,60 @@ type IdentitiesRenewResponse struct {
 	FinishedAt *int64  `json:"finishedAt"`
 }
 
-type IdentitiesRenewResult = IdentitiesRenewResponse
+type IdentitiesRetireBody = IdentitiesRetireParams
+
+type IdentitiesRetireParams struct {
+	Confirm string `json:"confirm"`
+}
+
+type IdentitiesRetireResponse struct {
+	ID                 string                                `json:"id"`
+	OrgID              *string                               `json:"orgId"`
+	Label              string                                `json:"label"`
+	PassTypeIdentifier string                                `json:"passTypeIdentifier"`
+	TeamIdentifier     string                                `json:"teamIdentifier"`
+	Source             string                                `json:"source"`
+	CertSha256         *string                               `json:"certSha256"`
+	CertSubject        *string                               `json:"certSubject"`
+	CertSerial         *string                               `json:"certSerial"`
+	NotBefore          *int64                                `json:"notBefore"`
+	NotAfter           *int64                                `json:"notAfter"`
+	DaysRemaining      *int64                                `json:"daysRemaining"`
+	ApnsBinding        *string                               `json:"apnsBinding"`
+	ApnsAvailable      bool                                  `json:"apnsAvailable"`
+	PushMethod         *string                               `json:"pushMethod,omitempty"`
+	PushKey            map[string]any                        `json:"pushKey,omitempty"`
+	ApnsHealth         string                                `json:"apnsHealth"`
+	ApnsCheckedAt      *int64                                `json:"apnsCheckedAt,omitempty"`
+	ApnsReason         *string                               `json:"apnsReason,omitempty"`
+	PassCount          *int64                                `json:"passCount,omitempty"`
+	NFCEnabled         bool                                  `json:"nfcEnabled"`
+	NFCKeys            []IdentitiesRetireResponseNfcKeysItem `json:"nfcKeys,omitempty"`
+	IsDefault          bool                                  `json:"isDefault"`
+	CreatedAt          int64                                 `json:"createdAt"`
+	Kind               *string                               `json:"kind,omitempty"`
+	Status             *string                               `json:"status,omitempty"`
+	Rotation           *string                               `json:"rotation,omitempty"`
+	Issuing            *bool                                 `json:"issuing,omitempty"`
+	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
+	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
+}
+
+type IdentitiesRetireResponseNfcKeysItem struct {
+	ID          string `json:"id"`
+	IdentityID  string `json:"identityId"`
+	OrgID       string `json:"orgId"`
+	KeyID       string `json:"keyId"`
+	State       string `json:"state"`
+	CreatedAt   int64  `json:"createdAt"`
+	ActivatedAt int64  `json:"activatedAt"`
+	RetiredAt   *int64 `json:"retiredAt"`
+	PassCount   int64  `json:"passCount"`
+	PassesLeft  *int64 `json:"passesLeft"`
+}
+
+type IdentitiesRetireResult = IdentitiesRetireResponse
 
 type IdentitiesRetrieveResponse struct {
 	ID                 string                                  `json:"id"`
@@ -4432,6 +5611,7 @@ type IdentitiesRetrieveResponse struct {
 	Issuing            *bool                                   `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                  `json:"nextRotationAt,omitempty"`
 	Handle             *string                                 `json:"handle,omitempty"`
+	BrandID            *string                                 `json:"brandId,omitempty"`
 }
 
 type IdentitiesRetrieveResponseNfcKeysItem struct {
@@ -4489,6 +5669,7 @@ type IdentitiesRotateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesRotateResponseNfcKeysItem struct {
@@ -4548,6 +5729,7 @@ type IdentitiesUpdateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesUpdateResponseNfcKeysItem struct {
@@ -4571,6 +5753,7 @@ type IdentityRunsCancelResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4592,6 +5775,7 @@ type IdentityRunsListResponseItemsItem struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4608,6 +5792,7 @@ type IdentityRunsRetrieveResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4624,6 +5809,7 @@ type IdentityRunsRetryResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4634,8 +5820,11 @@ type IdentityRunsRetryResponse struct {
 	FinishedAt *int64  `json:"finishedAt"`
 }
 
+type IdentityRunsStartManagedBody = IdentityRunsStartManagedParams
+
 type IdentityRunsStartManagedParams struct {
-	Handle *string `json:"handle,omitempty"`
+	Handle  *string `json:"handle,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type IdentityRunsStartManagedResponse struct {
@@ -4644,6 +5833,7 @@ type IdentityRunsStartManagedResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -4653,6 +5843,8 @@ type IdentityRunsStartManagedResponse struct {
 	UpdatedAt  int64   `json:"updatedAt"`
 	FinishedAt *int64  `json:"finishedAt"`
 }
+
+type IdentityRunsStartManagedResult = IdentityRunsStartManagedResponse
 
 type InvitationsCreateBody = InvitationsCreateParams
 
@@ -6002,6 +7194,204 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
+type NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
+
+type NfcTagProgramsCancelParams struct {
+	Scope     *NfcTagProgramsCancelParamsScope `json:"scope,omitempty"`
+	Responses []string                         `json:"responses"`
+	Why       string                           `json:"why"`
+}
+
+type NfcTagProgramsCancelParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsCancelResponse struct {
+	State string `json:"state"`
+}
+
+type NfcTagProgramsCancelResult = NfcTagProgramsCancelResponse
+
+type NfcTagProgramsCompleteBody = NfcTagProgramsCompleteParams
+
+type NfcTagProgramsCompleteParams struct {
+	Scope        *NfcTagProgramsCompleteParamsScope   `json:"scope,omitempty"`
+	Responses    []string                             `json:"responses"`
+	Readback     NfcTagProgramsCompleteParamsReadback `json:"readback"`
+	Bind         *NfcTagProgramsCompleteParamsBind    `json:"bind,omitempty"`
+	EnrollmentID *string                              `json:"enrollmentId,omitempty"`
+}
+
+type NfcTagProgramsCompleteParamsBind struct {
+	PassID string `json:"passId"`
+	Scope  string `json:"scope"`
+}
+
+type NfcTagProgramsCompleteParamsReadback struct {
+	Uid          *string                                   `json:"uid,omitempty"`
+	UidRandom    *bool                                     `json:"uidRandom,omitempty"`
+	Tech         string                                    `json:"tech"`
+	Type         *string                                   `json:"type,omitempty"`
+	Chip         *string                                   `json:"chip,omitempty"`
+	NdefWritable *bool                                     `json:"ndefWritable,omitempty"`
+	Capacity     *int64                                    `json:"capacity,omitempty"`
+	Locked       *bool                                     `json:"locked,omitempty"`
+	Ndef         *NfcTagProgramsCompleteParamsReadbackNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                                     `json:"incomplete,omitempty"`
+	Record       *string                                   `json:"record,omitempty"`
+	Source       string                                    `json:"source"`
+}
+
+type NfcTagProgramsCompleteParamsReadbackNdef struct {
+	Type  string `json:"type"`
+	Value string `json:"value"`
+}
+
+type NfcTagProgramsCompleteParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsCompleteResponse struct {
+	State   string         `json:"state"`
+	Tag     map[string]any `json:"tag"`
+	Binding map[string]any `json:"binding"`
+	Refusal *string        `json:"refusal"`
+}
+
+type NfcTagProgramsCompleteResult = NfcTagProgramsCompleteResponse
+
+type NfcTagProgramsConfirmBody = NfcTagProgramsConfirmParams
+
+type NfcTagProgramsConfirmParams struct {
+	Scope     *NfcTagProgramsConfirmParamsScope `json:"scope,omitempty"`
+	Responses []string                          `json:"responses"`
+}
+
+type NfcTagProgramsConfirmParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsConfirmResponse struct {
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsConfirmResult = NfcTagProgramsConfirmResponse
+
+type NfcTagProgramsProbeBody = NfcTagProgramsProbeParams
+
+type NfcTagProgramsProbeParams struct {
+	Scope     *NfcTagProgramsProbeParamsScope `json:"scope,omitempty"`
+	Responses []string                        `json:"responses"`
+}
+
+type NfcTagProgramsProbeParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsProbeResponse = any
+
+type NfcTagProgramsProbeResponse1 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsProbeResponse2 struct {
+	Next  string   `json:"next"`
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsProbeResponse3 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsProbeResult = NfcTagProgramsProbeResponse
+
+type NfcTagProgramsStartBody = NfcTagProgramsStartParams
+
+type NfcTagProgramsStartParams struct {
+	Scope     *NfcTagProgramsStartParamsScope `json:"scope,omitempty"`
+	Uid       string                          `json:"uid"`
+	Version   string                          `json:"version"`
+	Sig       string                          `json:"sig"`
+	Auth1     string                          `json:"auth1"`
+	Purpose   string                          `json:"purpose"`
+	Transport *string                         `json:"transport,omitempty"`
+	KeysetID  *string                         `json:"keysetId,omitempty"`
+	Idem      string                          `json:"idem"`
+}
+
+type NfcTagProgramsStartParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsStartResponse struct {
+	ID        string   `json:"id"`
+	Resume    bool     `json:"resume"`
+	Apdus     []string `json:"apdus"`
+	ExpiresAt int64    `json:"expiresAt"`
+}
+
+type NfcTagProgramsStartResult = NfcTagProgramsStartResponse
+
+type NfcTagProgramsVerifyBody = NfcTagProgramsVerifyParams
+
+type NfcTagProgramsVerifyParams struct {
+	Scope     *NfcTagProgramsVerifyParamsScope `json:"scope,omitempty"`
+	Responses []string                         `json:"responses"`
+}
+
+type NfcTagProgramsVerifyParamsScope struct {
+	SetupID     *string  `json:"setupId,omitempty"`
+	OrgID       string   `json:"orgId"`
+	EventID     *string  `json:"eventId,omitempty"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+	TimeZone    string   `json:"timeZone"`
+}
+
+type NfcTagProgramsVerifyResponse = any
+
+type NfcTagProgramsVerifyResponse1 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsVerifyResponse2 struct {
+	Next  string   `json:"next"`
+	Apdus []string `json:"apdus"`
+}
+
+type NfcTagProgramsVerifyResponse3 struct {
+	Next   string   `json:"next"`
+	Apdus  []string `json:"apdus"`
+	StopOn string   `json:"stopOn"`
+}
+
+type NfcTagProgramsVerifyResult = NfcTagProgramsVerifyResponse
+
 type NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 
 type NfcTagTypesArchiveParams struct {
@@ -6855,42 +8245,6 @@ type OrgsEntitlementsRetrieveResponseItemsItem struct {
 
 type OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
-type OrgsNoticesCloseParams struct {
-	UpdateID string `json:"updateId"`
-}
-
-type OrgsNoticesListResponse struct {
-	Items []OrgsNoticesListResponseItemsItem `json:"items"`
-}
-
-type OrgsNoticesListResponseItemsItem struct {
-	ID            string                                        `json:"id"`
-	Title         string                                        `json:"title"`
-	Note          string                                        `json:"note"`
-	Component     *string                                       `json:"component"`
-	Impact        string                                        `json:"impact"`
-	Status        string                                        `json:"status"`
-	StartedAt     int64                                         `json:"startedAt"`
-	UpdatedAt     int64                                         `json:"updatedAt"`
-	ResolvedAt    *int64                                        `json:"resolvedAt"`
-	TitleEditedAt *int64                                        `json:"titleEditedAt"`
-	Updates       []OrgsNoticesListResponseItemsItemUpdatesItem `json:"updates"`
-	Audience      string                                        `json:"audience"`
-	Dismissed     bool                                          `json:"dismissed"`
-	Dismissible   bool                                          `json:"dismissible"`
-}
-
-type OrgsNoticesListResponseItemsItemUpdatesItem struct {
-	ID       string `json:"id"`
-	Status   string `json:"status"`
-	Impact   string `json:"impact"`
-	Body     string `json:"body"`
-	PostedAt int64  `json:"postedAt"`
-	EditedAt *int64 `json:"editedAt"`
-}
-
-type OrgsNoticesListResult = OrgsNoticesListResponse
-
 type OrgsPlanRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	Preset       *string                                `json:"preset"`
@@ -6945,6 +8299,10 @@ type OrgsRetrieveLifecycleResponse struct {
 	Purged     bool   `json:"purged"`
 	Held       bool   `json:"held"`
 	CanReopen  bool   `json:"canReopen"`
+}
+
+type OrgsRetrievePassSetupQuery struct {
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type OrgsRetrievePassSetupResult = PassSetup
@@ -7010,7 +8368,8 @@ type OrgsUpdatePassSetupParamsChannels struct {
 }
 
 type OrgsUpdatePassSetupQuery struct {
-	DryRun *string `json:"dryRun,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
+	DryRun  *string `json:"dryRun,omitempty"`
 }
 
 type OrgsUpdatePassSetupResult = PassSetupResult
@@ -7090,13 +8449,13 @@ type PassDetail struct {
 	Personalization  map[string]any                   `json:"personalization"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
-	AssetBaseURL     string                           `json:"assetBaseUrl"`
+	AssetBaseURL     *string                          `json:"assetBaseUrl"`
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`
 	BlockedUsers     []PassDetailBlockedUsersItem     `json:"blockedUsers"`
-	DownloadURL      string                           `json:"downloadUrl"`
-	PublicURL        string                           `json:"publicUrl"`
+	DownloadURL      *string                          `json:"downloadUrl"`
+	PublicURL        *string                          `json:"publicUrl"`
 	TestPreview      *bool                            `json:"testPreview,omitempty"`
 	Channels         *PassDetailChannels              `json:"channels,omitempty"`
 	Registrations    int64                            `json:"registrations"`
@@ -7301,6 +8660,8 @@ type PassImportMappingsSavedItemPlan struct {
 type PassImportMappingsSavedItemPlanMappingValue struct {
 	From      string                                                `json:"from"`
 	Transform *PassImportMappingsSavedItemPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                               `json:"direction,omitempty"`
+	Master    *string                                               `json:"master,omitempty"`
 }
 
 type PassImportMappingsSavedItemPlanMappingValueTransform struct {
@@ -7342,6 +8703,8 @@ type PassImportsCheckParamsPlan struct {
 type PassImportsCheckParamsPlanMappingValue struct {
 	From      string                                           `json:"from"`
 	Transform *PassImportsCheckParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                          `json:"direction,omitempty"`
+	Master    *string                                          `json:"master,omitempty"`
 }
 
 type PassImportsCheckParamsPlanMappingValueTransform struct {
@@ -7581,6 +8944,8 @@ type PassImportsCreateParamsPlan struct {
 type PassImportsCreateParamsPlanMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *PassImportsCreateParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type PassImportsCreateParamsPlanMappingValueTransform struct {
@@ -7937,6 +9302,8 @@ type PassImportsMappingsSaveParamsPlan struct {
 type PassImportsMappingsSaveParamsPlanMappingValue struct {
 	From      string                                                  `json:"from"`
 	Transform *PassImportsMappingsSaveParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                 `json:"direction,omitempty"`
+	Master    *string                                                 `json:"master,omitempty"`
 }
 
 type PassImportsMappingsSaveParamsPlanMappingValueTransform struct {
@@ -8524,6 +9891,8 @@ type PassScannedEventData struct {
 	Override  *bool    `json:"override,omitempty"`
 	Offline   *bool    `json:"offline,omitempty"`
 	Amount    *float64 `json:"amount,omitempty"`
+	Via       *string  `json:"via,omitempty"`
+	HostID    *string  `json:"hostId,omitempty"`
 }
 
 type PassScannedEventHelpRequest struct {
@@ -8681,8 +10050,7 @@ type PassSetupChannelsAppleAccountIssuance2 struct {
 }
 
 type PassSetupChannelsAppleAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsAppleLevelsItem struct {
@@ -8730,8 +10098,7 @@ type PassSetupChannelsGoogleAccountIssuance2 struct {
 }
 
 type PassSetupChannelsGoogleAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsGoogleLevelsItem struct {
@@ -8779,8 +10146,7 @@ type PassSetupChannelsMobileAccountIssuance2 struct {
 }
 
 type PassSetupChannelsMobileAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsMobileLevelsItem struct {
@@ -8828,8 +10194,7 @@ type PassSetupChannelsNfcAccountIssuance2 struct {
 }
 
 type PassSetupChannelsNfcAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsNfcLevelsItem struct {
@@ -8877,8 +10242,7 @@ type PassSetupChannelsPaperAccountIssuance2 struct {
 }
 
 type PassSetupChannelsPaperAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsPaperLevelsItem struct {
@@ -8926,8 +10290,7 @@ type PassSetupChannelsSamsungAccountIssuance2 struct {
 }
 
 type PassSetupChannelsSamsungAccountPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type PassSetupChannelsSamsungLevelsItem struct {
@@ -9316,6 +10679,27 @@ type PassesActivityListResponseItemsItem struct {
 	Data      map[string]any `json:"data"`
 	At        int64          `json:"at"`
 }
+
+type PassesAgreementsListResponse struct {
+	Items []PassesAgreementsListResponseItemsItem `json:"items"`
+}
+
+type PassesAgreementsListResponseItemsItem struct {
+	ID           string  `json:"id"`
+	AgreementID  string  `json:"agreementId"`
+	VersionID    string  `json:"versionId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Title        string  `json:"title"`
+	AcceptedAt   int64   `json:"acceptedAt"`
+	SignerRole   string  `json:"signerRole"`
+	TypedName    string  `json:"typedName"`
+	MinorName    *string `json:"minorName"`
+	HasSignature bool    `json:"hasSignature"`
+	Current      bool    `json:"current"`
+}
+
+type PassesAgreementsListResult = PassesAgreementsListResponse
 
 type PassesAssetsDeleteResponse struct {
 	Ok bool `json:"ok"`
@@ -10188,6 +11572,13 @@ type PassesRotateCodeResponse struct {
 
 type PassesRotateCodeResult = PassesRotateCodeResponse
 
+type PassesRotateGuestCodeResponse struct {
+	Code      string `json:"code"`
+	ExpiresAt int64  `json:"expiresAt"`
+}
+
+type PassesRotateGuestCodeResult = PassesRotateGuestCodeResponse
+
 type PassesRotateLinkResponse struct {
 	DownloadURL string `json:"downloadUrl"`
 	PublicURL   string `json:"publicUrl"`
@@ -10274,6 +11665,10 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAlertsSendTestResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PlatformAppleCallsListQuery struct {
 	Since *int64 `json:"since,omitempty"`
 }
@@ -10307,6 +11702,7 @@ type PlatformAppleIdentitiesCreateResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -10353,6 +11749,7 @@ type PlatformAppleIdentitiesListResponseItemsItem struct {
 	Issuing            *bool                                                     `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                                    `json:"nextRotationAt,omitempty"`
 	Handle             *string                                                   `json:"handle,omitempty"`
+	BrandID            *string                                                   `json:"brandId,omitempty"`
 	Slot               *string                                                   `json:"slot"`
 	Purpose            string                                                    `json:"purpose"`
 	Managed            string                                                    `json:"managed"`
@@ -10448,6 +11845,9 @@ type PlatformAppleIdentityMovesListResponseItemsItem struct {
 type PlatformAppleIdentityMovesPreviewQuery struct {
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesPreviewResponse struct {
@@ -10464,6 +11864,9 @@ type PlatformAppleIdentityMovesStartParams struct {
 	OrgID          string  `json:"orgId"`
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesStartResponse struct {
@@ -10604,6 +12007,1617 @@ type PlatformAuditEntriesListResponseItemsItem struct {
 	RequestID   *string `json:"requestId"`
 	Detail      any     `json:"detail,omitempty"`
 }
+
+type PlatformBillingLinkageListItem struct {
+	ID          string                                   `json:"id"`
+	Signal      string                                   `json:"signal"`
+	Key         string                                   `json:"key"`
+	Status      string                                   `json:"status"`
+	Orgs        []PlatformBillingLinkageListItemOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                  `json:"payerOrgId"`
+	FirstSeenAt int64                                    `json:"firstSeenAt"`
+	DecidedAt   *int64                                   `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageListItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type PlatformBillingLinkageListResponse struct {
+	Items      []PlatformBillingLinkageListResponseItemsItem `json:"items"`
+	NextCursor *string                                       `json:"nextCursor"`
+}
+
+type PlatformBillingLinkageListResponseItemsItem struct {
+	ID          string                                                `json:"id"`
+	Signal      string                                                `json:"signal"`
+	Key         string                                                `json:"key"`
+	Status      string                                                `json:"status"`
+	Orgs        []PlatformBillingLinkageListResponseItemsItemOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                               `json:"payerOrgId"`
+	FirstSeenAt int64                                                 `json:"firstSeenAt"`
+	DecidedAt   *int64                                                `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageListResponseItemsItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
+
+type PlatformBillingLinkageResolveCombineParams struct {
+	PayerOrgID string `json:"payerOrgId"`
+}
+
+type PlatformBillingLinkageResolveCombineResponse struct {
+	ID          string                                                 `json:"id"`
+	Signal      string                                                 `json:"signal"`
+	Key         string                                                 `json:"key"`
+	Status      string                                                 `json:"status"`
+	Orgs        []PlatformBillingLinkageResolveCombineResponseOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                                `json:"payerOrgId"`
+	FirstSeenAt int64                                                  `json:"firstSeenAt"`
+	DecidedAt   *int64                                                 `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageResolveCombineResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
+
+type PlatformBillingLinkageResolveDismissResponse struct {
+	ID          string                                                 `json:"id"`
+	Signal      string                                                 `json:"signal"`
+	Key         string                                                 `json:"key"`
+	Status      string                                                 `json:"status"`
+	Orgs        []PlatformBillingLinkageResolveDismissResponseOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                                `json:"payerOrgId"`
+	FirstSeenAt int64                                                  `json:"firstSeenAt"`
+	DecidedAt   *int64                                                 `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageResolveDismissResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
+type PlatformBillingQuotesAcceptBody = PlatformBillingQuotesAcceptParams
+
+type PlatformBillingQuotesAcceptParams struct {
+	OrgID string  `json:"orgId"`
+	Note  *string `json:"note,omitempty"`
+}
+
+type PlatformBillingQuotesAcceptResponse struct {
+	Quote   PlatformBillingQuotesAcceptResponseQuote   `json:"quote"`
+	Overlay PlatformBillingQuotesAcceptResponseOverlay `json:"overlay"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlay struct {
+	ID             string                                          `json:"id"`
+	OrgID          string                                          `json:"orgId"`
+	CatalogVersion int64                                           `json:"catalogVersion"`
+	BasePlan       string                                          `json:"basePlan"`
+	SubscriptionID string                                          `json:"subscriptionId"`
+	Terms          PlatformBillingQuotesAcceptResponseOverlayTerms `json:"terms"`
+	Note           *string                                         `json:"note"`
+	AcceptedAt     int64                                           `json:"acceptedAt"`
+	Projection     string                                          `json:"projection"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTerms struct {
+	Interval       string                                                              `json:"interval"`
+	PriceMinor     int64                                                               `json:"priceMinor"`
+	TermMonths     int64                                                               `json:"termMonths"`
+	NetDays        int64                                                               `json:"netDays"`
+	Meters         PlatformBillingQuotesAcceptResponseOverlayTermsMeters               `json:"meters"`
+	IncludedAddons []PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem `json:"includedAddons"`
+	Values         map[string]any                                                      `json:"values"`
+	Contract       PlatformBillingQuotesAcceptResponseOverlayTermsContract             `json:"contract"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsContract struct {
+	UptimePct    *float64                                                             `json:"uptimePct"`
+	Credits      []PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem `json:"credits"`
+	NamedContact bool                                                                 `json:"namedContact"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem struct {
+	BelowPct  float64 `json:"belowPct"`
+	CreditPct float64 `json:"creditPct"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMeters struct {
+	LivePasses        any `json:"live_passes"`
+	PassesIssued      any `json:"passes_issued"`
+	Emails            any `json:"emails"`
+	PassUpdates       any `json:"pass_updates"`
+	Scans             any `json:"scans"`
+	APICalls          any `json:"api_calls"`
+	WebhookDeliveries any `json:"webhook_deliveries"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuote struct {
+	ID             string                                           `json:"id"`
+	Revision       int64                                            `json:"revision"`
+	Status         string                                           `json:"status"`
+	Customer       PlatformBillingQuotesAcceptResponseQuoteCustomer `json:"customer"`
+	Input          PlatformBillingQuotesAcceptResponseQuoteInput    `json:"input"`
+	Figures        PlatformBillingQuotesAcceptResponseQuoteFigures  `json:"figures"`
+	QuotedMinor    int64                                            `json:"quotedMinor"`
+	SuggestedMinor int64                                            `json:"suggestedMinor"`
+	Note           *string                                          `json:"note"`
+	CatalogVersion int64                                            `json:"catalogVersion"`
+	Zone           string                                           `json:"zone"`
+	ExpiresOn      string                                           `json:"expiresOn"`
+	ExpiresAt      int64                                            `json:"expiresAt"`
+	Created        PlatformBillingQuotesAcceptResponseQuoteCreated  `json:"created"`
+	Updated        PlatformBillingQuotesAcceptResponseQuoteUpdated  `json:"updated"`
+	Sent           map[string]any                                   `json:"sent"`
+	Accepted       map[string]any                                   `json:"accepted"`
+	Expired        map[string]any                                   `json:"expired"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFigures struct {
+	Cost           PlatformBillingQuotesAcceptResponseQuoteFiguresCost       `json:"cost"`
+	FloorMinor     int64                                                     `json:"floorMinor"`
+	ListEquivalent map[string]any                                            `json:"listEquivalent"`
+	ValueMinor     *int64                                                    `json:"valueMinor"`
+	SuggestedMinor int64                                                     `json:"suggestedMinor"`
+	QuotedMinor    int64                                                     `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesAcceptResponseQuoteFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesAcceptResponseQuoteFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresCost struct {
+	TotalMinor int64                                                          `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRates struct {
+	LivePasses   PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInput struct {
+	Customer    PlatformBillingQuotesAcceptResponseQuoteInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesAcceptResponseQuoteInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesAcceptResponseQuoteInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesAcceptResponseQuoteInputTerms    `json:"terms"`
+	QuotedMinor *int64                                                `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesAcceptResponseQuoteUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesAcceptResult = PlatformBillingQuotesAcceptResponse
+
+type PlatformBillingQuotesEndBody = PlatformBillingQuotesEndParams
+
+type PlatformBillingQuotesEndParams struct {
+	Revision int64 `json:"revision"`
+}
+
+type PlatformBillingQuotesEndResponse struct {
+	ID             string                                   `json:"id"`
+	Revision       int64                                    `json:"revision"`
+	Status         string                                   `json:"status"`
+	Customer       PlatformBillingQuotesEndResponseCustomer `json:"customer"`
+	Input          PlatformBillingQuotesEndResponseInput    `json:"input"`
+	Figures        PlatformBillingQuotesEndResponseFigures  `json:"figures"`
+	QuotedMinor    int64                                    `json:"quotedMinor"`
+	SuggestedMinor int64                                    `json:"suggestedMinor"`
+	Note           *string                                  `json:"note"`
+	CatalogVersion int64                                    `json:"catalogVersion"`
+	Zone           string                                   `json:"zone"`
+	ExpiresOn      string                                   `json:"expiresOn"`
+	ExpiresAt      int64                                    `json:"expiresAt"`
+	Created        PlatformBillingQuotesEndResponseCreated  `json:"created"`
+	Updated        PlatformBillingQuotesEndResponseUpdated  `json:"updated"`
+	Sent           map[string]any                           `json:"sent"`
+	Accepted       map[string]any                           `json:"accepted"`
+	Expired        map[string]any                           `json:"expired"`
+}
+
+type PlatformBillingQuotesEndResponseCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesEndResponseCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesEndResponseFigures struct {
+	Cost           PlatformBillingQuotesEndResponseFiguresCost       `json:"cost"`
+	FloorMinor     int64                                             `json:"floorMinor"`
+	ListEquivalent map[string]any                                    `json:"listEquivalent"`
+	ValueMinor     *int64                                            `json:"valueMinor"`
+	SuggestedMinor int64                                             `json:"suggestedMinor"`
+	QuotedMinor    int64                                             `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesEndResponseFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesEndResponseFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesEndResponseFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesEndResponseFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesEndResponseFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresCost struct {
+	TotalMinor int64                                                  `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesEndResponseFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesEndResponseFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRates struct {
+	LivePasses   PlatformBillingQuotesEndResponseFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesEndResponseFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesEndResponseFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesEndResponseInput struct {
+	Customer    PlatformBillingQuotesEndResponseInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesEndResponseInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesEndResponseInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesEndResponseInputTerms    `json:"terms"`
+	QuotedMinor *int64                                        `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesEndResponseInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesEndResponseInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesEndResponseInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesEndResponseInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesEndResponseUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesEndResult = PlatformBillingQuotesEndResponse
+
+type PlatformBillingQuotesListItem struct {
+	ID             string                                `json:"id"`
+	Status         string                                `json:"status"`
+	Customer       PlatformBillingQuotesListItemCustomer `json:"customer"`
+	SuggestedMinor int64                                 `json:"suggestedMinor"`
+	QuotedMinor    int64                                 `json:"quotedMinor"`
+	MarginPct      float64                               `json:"marginPct"`
+	ExpiresOn      string                                `json:"expiresOn"`
+	UpdatedAt      int64                                 `json:"updatedAt"`
+}
+
+type PlatformBillingQuotesListItemCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type PlatformBillingQuotesListResponse struct {
+	Items      []PlatformBillingQuotesListResponseItemsItem `json:"items"`
+	NextCursor *string                                      `json:"nextCursor"`
+}
+
+type PlatformBillingQuotesListResponseItemsItem struct {
+	ID             string                                             `json:"id"`
+	Status         string                                             `json:"status"`
+	Customer       PlatformBillingQuotesListResponseItemsItemCustomer `json:"customer"`
+	SuggestedMinor int64                                              `json:"suggestedMinor"`
+	QuotedMinor    int64                                              `json:"quotedMinor"`
+	MarginPct      float64                                            `json:"marginPct"`
+	ExpiresOn      string                                             `json:"expiresOn"`
+	UpdatedAt      int64                                              `json:"updatedAt"`
+}
+
+type PlatformBillingQuotesListResponseItemsItemCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesPreviewBody = PlatformBillingQuotesPreviewParams
+
+type PlatformBillingQuotesPreviewParams struct {
+	Customer    PlatformBillingQuotesPreviewParamsCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesPreviewParamsVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesPreviewParamsFeatures `json:"features"`
+	Terms       PlatformBillingQuotesPreviewParamsTerms    `json:"terms"`
+	QuotedMinor *int64                                     `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesPreviewParamsCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesPreviewParamsFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesPreviewParamsTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesPreviewParamsVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesPreviewResponse struct {
+	Cost           PlatformBillingQuotesPreviewResponseCost       `json:"cost"`
+	FloorMinor     int64                                          `json:"floorMinor"`
+	ListEquivalent map[string]any                                 `json:"listEquivalent"`
+	ValueMinor     *int64                                         `json:"valueMinor"`
+	SuggestedMinor int64                                          `json:"suggestedMinor"`
+	QuotedMinor    int64                                          `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesPreviewResponseRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesPreviewResponseRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesPreviewResponseAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesPreviewResponseMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesPreviewResponseFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesPreviewResponseAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseCost struct {
+	TotalMinor int64                                               `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesPreviewResponseCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesPreviewResponseCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesPreviewResponseMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloors struct {
+	LivePasses   PlatformBillingQuotesPreviewResponseRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesPreviewResponseRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRates struct {
+	LivePasses   PlatformBillingQuotesPreviewResponseRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesPreviewResponseRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesPreviewResponseRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResponseRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesPreviewResult = PlatformBillingQuotesPreviewResponse
+
+type PlatformBillingQuotesRetrieveResponse struct {
+	ID             string                                        `json:"id"`
+	Revision       int64                                         `json:"revision"`
+	Status         string                                        `json:"status"`
+	Customer       PlatformBillingQuotesRetrieveResponseCustomer `json:"customer"`
+	Input          PlatformBillingQuotesRetrieveResponseInput    `json:"input"`
+	Figures        PlatformBillingQuotesRetrieveResponseFigures  `json:"figures"`
+	QuotedMinor    int64                                         `json:"quotedMinor"`
+	SuggestedMinor int64                                         `json:"suggestedMinor"`
+	Note           *string                                       `json:"note"`
+	CatalogVersion int64                                         `json:"catalogVersion"`
+	Zone           string                                        `json:"zone"`
+	ExpiresOn      string                                        `json:"expiresOn"`
+	ExpiresAt      int64                                         `json:"expiresAt"`
+	Created        PlatformBillingQuotesRetrieveResponseCreated  `json:"created"`
+	Updated        PlatformBillingQuotesRetrieveResponseUpdated  `json:"updated"`
+	Sent           map[string]any                                `json:"sent"`
+	Accepted       map[string]any                                `json:"accepted"`
+	Expired        map[string]any                                `json:"expired"`
+}
+
+type PlatformBillingQuotesRetrieveResponseCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesRetrieveResponseCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFigures struct {
+	Cost           PlatformBillingQuotesRetrieveResponseFiguresCost       `json:"cost"`
+	FloorMinor     int64                                                  `json:"floorMinor"`
+	ListEquivalent map[string]any                                         `json:"listEquivalent"`
+	ValueMinor     *int64                                                 `json:"valueMinor"`
+	SuggestedMinor int64                                                  `json:"suggestedMinor"`
+	QuotedMinor    int64                                                  `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesRetrieveResponseFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesRetrieveResponseFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesRetrieveResponseFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesRetrieveResponseFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesRetrieveResponseFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresCost struct {
+	TotalMinor int64                                                       `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRates struct {
+	LivePasses   PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesRetrieveResponseFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesRetrieveResponseInput struct {
+	Customer    PlatformBillingQuotesRetrieveResponseInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesRetrieveResponseInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesRetrieveResponseInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesRetrieveResponseInputTerms    `json:"terms"`
+	QuotedMinor *int64                                             `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesRetrieveResponseInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesRetrieveResponseInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesRetrieveResponseInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesRetrieveResponseInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesRetrieveResponseUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesRetrieveResult = PlatformBillingQuotesRetrieveResponse
+
+type PlatformBillingQuotesSaveBody = PlatformBillingQuotesSaveParams
+
+type PlatformBillingQuotesSaveParams struct {
+	Input     PlatformBillingQuotesSaveParamsInput `json:"input"`
+	Note      *string                              `json:"note,omitempty"`
+	ExpiresOn *string                              `json:"expiresOn,omitempty"`
+}
+
+type PlatformBillingQuotesSaveParamsInput struct {
+	Customer    PlatformBillingQuotesSaveParamsInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesSaveParamsInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesSaveParamsInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesSaveParamsInputTerms    `json:"terms"`
+	QuotedMinor *int64                                       `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesSaveParamsInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesSaveParamsInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesSaveParamsInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesSaveParamsInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesSaveResponse struct {
+	ID             string                                    `json:"id"`
+	Revision       int64                                     `json:"revision"`
+	Status         string                                    `json:"status"`
+	Customer       PlatformBillingQuotesSaveResponseCustomer `json:"customer"`
+	Input          PlatformBillingQuotesSaveResponseInput    `json:"input"`
+	Figures        PlatformBillingQuotesSaveResponseFigures  `json:"figures"`
+	QuotedMinor    int64                                     `json:"quotedMinor"`
+	SuggestedMinor int64                                     `json:"suggestedMinor"`
+	Note           *string                                   `json:"note"`
+	CatalogVersion int64                                     `json:"catalogVersion"`
+	Zone           string                                    `json:"zone"`
+	ExpiresOn      string                                    `json:"expiresOn"`
+	ExpiresAt      int64                                     `json:"expiresAt"`
+	Created        PlatformBillingQuotesSaveResponseCreated  `json:"created"`
+	Updated        PlatformBillingQuotesSaveResponseUpdated  `json:"updated"`
+	Sent           map[string]any                            `json:"sent"`
+	Accepted       map[string]any                            `json:"accepted"`
+	Expired        map[string]any                            `json:"expired"`
+}
+
+type PlatformBillingQuotesSaveResponseCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesSaveResponseCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesSaveResponseFigures struct {
+	Cost           PlatformBillingQuotesSaveResponseFiguresCost       `json:"cost"`
+	FloorMinor     int64                                              `json:"floorMinor"`
+	ListEquivalent map[string]any                                     `json:"listEquivalent"`
+	ValueMinor     *int64                                             `json:"valueMinor"`
+	SuggestedMinor int64                                              `json:"suggestedMinor"`
+	QuotedMinor    int64                                              `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesSaveResponseFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesSaveResponseFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesSaveResponseFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesSaveResponseFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesSaveResponseFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresCost struct {
+	TotalMinor int64                                                   `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesSaveResponseFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRates struct {
+	LivePasses   PlatformBillingQuotesSaveResponseFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesSaveResponseFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSaveResponseInput struct {
+	Customer    PlatformBillingQuotesSaveResponseInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesSaveResponseInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesSaveResponseInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesSaveResponseInputTerms    `json:"terms"`
+	QuotedMinor *int64                                         `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesSaveResponseInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesSaveResponseInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesSaveResponseInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesSaveResponseInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesSaveResponseUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesSaveResult = PlatformBillingQuotesSaveResponse
+
+type PlatformBillingQuotesSendBody = PlatformBillingQuotesSendParams
+
+type PlatformBillingQuotesSendParams struct {
+	Revision int64 `json:"revision"`
+}
+
+type PlatformBillingQuotesSendResponse struct {
+	ID             string                                    `json:"id"`
+	Revision       int64                                     `json:"revision"`
+	Status         string                                    `json:"status"`
+	Customer       PlatformBillingQuotesSendResponseCustomer `json:"customer"`
+	Input          PlatformBillingQuotesSendResponseInput    `json:"input"`
+	Figures        PlatformBillingQuotesSendResponseFigures  `json:"figures"`
+	QuotedMinor    int64                                     `json:"quotedMinor"`
+	SuggestedMinor int64                                     `json:"suggestedMinor"`
+	Note           *string                                   `json:"note"`
+	CatalogVersion int64                                     `json:"catalogVersion"`
+	Zone           string                                    `json:"zone"`
+	ExpiresOn      string                                    `json:"expiresOn"`
+	ExpiresAt      int64                                     `json:"expiresAt"`
+	Created        PlatformBillingQuotesSendResponseCreated  `json:"created"`
+	Updated        PlatformBillingQuotesSendResponseUpdated  `json:"updated"`
+	Sent           map[string]any                            `json:"sent"`
+	Accepted       map[string]any                            `json:"accepted"`
+	Expired        map[string]any                            `json:"expired"`
+}
+
+type PlatformBillingQuotesSendResponseCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesSendResponseCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesSendResponseFigures struct {
+	Cost           PlatformBillingQuotesSendResponseFiguresCost       `json:"cost"`
+	FloorMinor     int64                                              `json:"floorMinor"`
+	ListEquivalent map[string]any                                     `json:"listEquivalent"`
+	ValueMinor     *int64                                             `json:"valueMinor"`
+	SuggestedMinor int64                                              `json:"suggestedMinor"`
+	QuotedMinor    int64                                              `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesSendResponseFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesSendResponseFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesSendResponseFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesSendResponseFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesSendResponseFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresCost struct {
+	TotalMinor int64                                                   `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesSendResponseFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesSendResponseFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRates struct {
+	LivePasses   PlatformBillingQuotesSendResponseFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesSendResponseFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesSendResponseFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesSendResponseInput struct {
+	Customer    PlatformBillingQuotesSendResponseInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesSendResponseInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesSendResponseInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesSendResponseInputTerms    `json:"terms"`
+	QuotedMinor *int64                                         `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesSendResponseInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesSendResponseInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesSendResponseInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesSendResponseInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesSendResponseUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesSendResult = PlatformBillingQuotesSendResponse
+
+type PlatformBillingQuotesUpdateBody = PlatformBillingQuotesUpdateParams
+
+type PlatformBillingQuotesUpdateParams struct {
+	Revision  int64                                   `json:"revision"`
+	Input     *PlatformBillingQuotesUpdateParamsInput `json:"input,omitempty"`
+	Note      *string                                 `json:"note,omitempty"`
+	ExpiresOn *string                                 `json:"expiresOn,omitempty"`
+}
+
+type PlatformBillingQuotesUpdateParamsInput struct {
+	Customer    PlatformBillingQuotesUpdateParamsInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesUpdateParamsInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesUpdateParamsInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesUpdateParamsInputTerms    `json:"terms"`
+	QuotedMinor *int64                                         `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesUpdateParamsInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesUpdateParamsInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesUpdateParamsInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesUpdateParamsInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesUpdateResponse struct {
+	ID             string                                      `json:"id"`
+	Revision       int64                                       `json:"revision"`
+	Status         string                                      `json:"status"`
+	Customer       PlatformBillingQuotesUpdateResponseCustomer `json:"customer"`
+	Input          PlatformBillingQuotesUpdateResponseInput    `json:"input"`
+	Figures        PlatformBillingQuotesUpdateResponseFigures  `json:"figures"`
+	QuotedMinor    int64                                       `json:"quotedMinor"`
+	SuggestedMinor int64                                       `json:"suggestedMinor"`
+	Note           *string                                     `json:"note"`
+	CatalogVersion int64                                       `json:"catalogVersion"`
+	Zone           string                                      `json:"zone"`
+	ExpiresOn      string                                      `json:"expiresOn"`
+	ExpiresAt      int64                                       `json:"expiresAt"`
+	Created        PlatformBillingQuotesUpdateResponseCreated  `json:"created"`
+	Updated        PlatformBillingQuotesUpdateResponseUpdated  `json:"updated"`
+	Sent           map[string]any                              `json:"sent"`
+	Accepted       map[string]any                              `json:"accepted"`
+	Expired        map[string]any                              `json:"expired"`
+}
+
+type PlatformBillingQuotesUpdateResponseCreated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesUpdateResponseCustomer struct {
+	OrgID    *string `json:"orgId"`
+	OrgName  *string `json:"orgName"`
+	Prospect *string `json:"prospect"`
+}
+
+type PlatformBillingQuotesUpdateResponseFigures struct {
+	Cost           PlatformBillingQuotesUpdateResponseFiguresCost       `json:"cost"`
+	FloorMinor     int64                                                `json:"floorMinor"`
+	ListEquivalent map[string]any                                       `json:"listEquivalent"`
+	ValueMinor     *int64                                               `json:"valueMinor"`
+	SuggestedMinor int64                                                `json:"suggestedMinor"`
+	QuotedMinor    int64                                                `json:"quotedMinor"`
+	Rates          PlatformBillingQuotesUpdateResponseFiguresRates      `json:"rates"`
+	RateFloors     PlatformBillingQuotesUpdateResponseFiguresRateFloors `json:"rateFloors"`
+	Allowances     PlatformBillingQuotesUpdateResponseFiguresAllowances `json:"allowances"`
+	MarginPct      PlatformBillingQuotesUpdateResponseFiguresMarginPct  `json:"marginPct"`
+	Flags          PlatformBillingQuotesUpdateResponseFiguresFlags      `json:"flags"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresAllowances struct {
+	LivePasses   int64 `json:"live_passes"`
+	PassesIssued int64 `json:"passes_issued"`
+	Emails       int64 `json:"emails"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresCost struct {
+	TotalMinor int64                                                     `json:"totalMinor"`
+	Lines      []PlatformBillingQuotesUpdateResponseFiguresCostLinesItem `json:"lines"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresCostLinesItem struct {
+	Line  string `json:"line"`
+	Minor int64  `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresFlags struct {
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresMarginPct struct {
+	Suggested float64 `json:"suggested"`
+	Quoted    float64 `json:"quoted"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRateFloors struct {
+	LivePasses   PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRates struct {
+	LivePasses   PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses   `json:"live_passes"`
+	PassesIssued PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued `json:"passes_issued"`
+	Emails       PlatformBillingQuotesUpdateResponseFiguresRatesEmails       `json:"emails"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRatesEmails struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued struct {
+	Per   int64 `json:"per"`
+	Minor int64 `json:"minor"`
+}
+
+type PlatformBillingQuotesUpdateResponseInput struct {
+	Customer    PlatformBillingQuotesUpdateResponseInputCustomer `json:"customer"`
+	Volumes     PlatformBillingQuotesUpdateResponseInputVolumes  `json:"volumes"`
+	Features    PlatformBillingQuotesUpdateResponseInputFeatures `json:"features"`
+	Terms       PlatformBillingQuotesUpdateResponseInputTerms    `json:"terms"`
+	QuotedMinor *int64                                           `json:"quotedMinor,omitempty"`
+}
+
+type PlatformBillingQuotesUpdateResponseInputCustomer struct {
+	OrgID         *string        `json:"orgId"`
+	Prospect      *string        `json:"prospect"`
+	Budget        map[string]any `json:"budget"`
+	DiscountClass bool           `json:"discountClass"`
+}
+
+type PlatformBillingQuotesUpdateResponseInputFeatures struct {
+	UptimePct       string `json:"uptimePct"`
+	TeamSync        bool   `json:"teamSync"`
+	AuditSevenYears bool   `json:"auditSevenYears"`
+	NamedContact    bool   `json:"namedContact"`
+	Dpa             bool   `json:"dpa"`
+	StagingOrgs     bool   `json:"stagingOrgs"`
+	OrgAPI          bool   `json:"orgApi"`
+}
+
+type PlatformBillingQuotesUpdateResponseInputTerms struct {
+	TermMonths int64  `json:"termMonths"`
+	Billing    string `json:"billing"`
+	NetDays    int64  `json:"netDays"`
+}
+
+type PlatformBillingQuotesUpdateResponseInputVolumes struct {
+	LivePeak         int64 `json:"livePeak"`
+	PeakMonths       int64 `json:"peakMonths"`
+	IssuedPerMonth   int64 `json:"issuedPerMonth"`
+	EmailsPerMonth   int64 `json:"emailsPerMonth"`
+	Scanners         int64 `json:"scanners"`
+	DoorStaff        int64 `json:"doorStaff"`
+	TeamMembers      int64 `json:"teamMembers"`
+	DeveloperSeats   int64 `json:"developerSeats"`
+	Orgs             int64 `json:"orgs"`
+	WebAddresses     int64 `json:"webAddresses"`
+	ManagedIds       int64 `json:"managedIds"`
+	APIPeakPerMinute int64 `json:"apiPeakPerMinute"`
+}
+
+type PlatformBillingQuotesUpdateResponseUpdated struct {
+	At int64  `json:"at"`
+	By string `json:"by"`
+}
+
+type PlatformBillingQuotesUpdateResult = PlatformBillingQuotesUpdateResponse
 
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`
@@ -10791,6 +13805,70 @@ type PlatformCatalogListVersionsResponseItemsItem struct {
 	PublishedAt *int64 `json:"publishedAt"`
 }
 
+type PlatformCatalogPublishStatusResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
+
+type PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
+
+type PlatformCatalogPublishVersionParams struct {
+	MovePrices string `json:"movePrices"`
+	NoticeDays int64  `json:"noticeDays"`
+}
+
+type PlatformCatalogPublishVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+
+type PlatformCatalogRetireVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+
 type PlatformCatalogRetrieveVersionResponse struct {
 	Version     int64                                              `json:"version"`
 	Status      string                                             `json:"status"`
@@ -10804,6 +13882,7 @@ type PlatformCatalogRetrieveVersionResponse struct {
 	Rows        []PlatformCatalogRetrieveVersionResponseRowsItem   `json:"rows"`
 	Switches    map[string]any                                     `json:"switches"`
 	Terms       PlatformCatalogRetrieveVersionResponseTerms        `json:"terms"`
+	Etag        string                                             `json:"etag"`
 }
 
 type PlatformCatalogRetrieveVersionResponseAddonsItem struct {
@@ -10924,12 +14003,13 @@ type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionRespon
 type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
 
 type PlatformCatalogUpdateVersionParams struct {
-	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
-	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
-	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
-	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
-	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
-	Switches   map[string]any                                           `json:"switches,omitempty"`
+	Plans        map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues   map[string]map[string]any                                `json:"planValues,omitempty"`
+	RemoveValues map[string][]string                                      `json:"removeValues,omitempty"`
+	Meters       map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons       map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows         []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches     map[string]any                                           `json:"switches,omitempty"`
 }
 
 type PlatformCatalogUpdateVersionParamsAddonsValue struct {
@@ -11448,10 +14528,18 @@ type PlatformIdpPauseResponse struct {
 
 type PlatformIdpRetrieveResponse struct {
 	Connected    bool                                              `json:"connected"`
+	State        string                                            `json:"state"`
+	Transport    string                                            `json:"transport"`
+	Layout       *string                                           `json:"layout"`
+	Origin       *string                                           `json:"origin"`
 	Mode         *string                                           `json:"mode"`
 	Frozen       *bool                                             `json:"frozen"`
 	KeyExpiresAt *int64                                            `json:"keyExpiresAt"`
 	Problems     []string                                          `json:"problems"`
+	SetupBlock   []string                                          `json:"setupBlock"`
+	Issues       []PlatformIdpRetrieveResponseIssuesItem           `json:"issues"`
+	Signup       map[string]any                                    `json:"signup"`
+	Client       map[string]any                                    `json:"client"`
 	Budget       map[string]PlatformIdpRetrieveResponseBudgetValue `json:"budget"`
 	LastScimAt   *int64                                            `json:"lastScimAt"`
 	Drift        map[string]int64                                  `json:"drift"`
@@ -11461,6 +14549,13 @@ type PlatformIdpRetrieveResponse struct {
 type PlatformIdpRetrieveResponseBudgetValue struct {
 	Day   float64 `json:"day"`
 	Limit float64 `json:"limit"`
+}
+
+type PlatformIdpRetrieveResponseIssuesItem struct {
+	Code     string  `json:"code"`
+	Role     *string `json:"role"`
+	Severity string  `json:"severity"`
+	Fix      string  `json:"fix"`
 }
 
 type PlatformIdpRetrieveResult = PlatformIdpRetrieveResponse
@@ -11511,6 +14606,10 @@ type PlatformIdpScimBreakerClearResponseOperationStepsItem struct {
 	Group         *string `json:"group"`
 	StartedAt     *int64  `json:"startedAt"`
 	FinishedAt    *int64  `json:"finishedAt"`
+}
+
+type PlatformIdpScimTokenRevokeResponse struct {
+	Revoked bool `json:"revoked"`
 }
 
 type PlatformIdpScimTokenRotateBody = PlatformIdpScimTokenRotateParams
@@ -11585,8 +14684,13 @@ type PlatformIdpSetupRetrieveResponseItemsItem struct {
 }
 
 type PlatformIdpSetupRetrieveResponseItemsItemRowsItem struct {
-	Key   string `json:"key"`
-	State string `json:"state"`
+	Key    string  `json:"key"`
+	State  string  `json:"state"`
+	From   *string `json:"from,omitempty"`
+	To     *string `json:"to,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Action *string `json:"action,omitempty"`
+	Reason *string `json:"reason,omitempty"`
 }
 
 type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse
@@ -11594,8 +14698,9 @@ type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse
 type PlatformIdpSetupStartBody = PlatformIdpSetupStartParams
 
 type PlatformIdpSetupStartParams struct {
-	DryRun *bool    `json:"dryRun,omitempty"`
-	Items  []string `json:"items,omitempty"`
+	DryRun           *bool    `json:"dryRun,omitempty"`
+	Items            []string `json:"items,omitempty"`
+	AcceptUnverified *int64   `json:"acceptUnverified,omitempty"`
 }
 
 type PlatformIdpSetupStartResponse struct {
@@ -11650,17 +14755,36 @@ type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
+	Name      *string  `json:"name,omitempty"`
 	Groups    []string `json:"groups,omitempty"`
 	Developer *bool    `json:"developer,omitempty"`
+	Support   *bool    `json:"support,omitempty"`
 	Personal  *bool    `json:"personal,omitempty"`
+	Org       any      `json:"org,omitempty"`
+}
+
+type PlatformInvitationsCreateParamsOrg1 struct {
+	Mode  string   `json:"mode"`
+	OrgID string   `json:"orgId"`
+	Roles []string `json:"roles"`
+}
+
+type PlatformInvitationsCreateParamsOrg2 struct {
+	Mode   string  `json:"mode"`
+	Name   string  `json:"name"`
+	Slug   string  `json:"slug"`
+	Preset *string `json:"preset,omitempty"`
 }
 
 type PlatformInvitationsCreateResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -11679,9 +14803,12 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
 	Email      string                               `json:"email"`
+	Name       *string                              `json:"name"`
 	Groups     []string                             `json:"groups"`
 	Developer  bool                                 `json:"developer"`
+	Support    bool                                 `json:"support"`
 	Personal   bool                                 `json:"personal"`
+	Org        map[string]any                       `json:"org"`
 	State      string                               `json:"state"`
 	CreatedAt  int64                                `json:"createdAt"`
 	ExpiresAt  int64                                `json:"expiresAt"`
@@ -11698,6 +14825,8 @@ type PlatformInvitationsListItemCreatedBy struct {
 
 type PlatformInvitationsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	State  *string `json:"state,omitempty"`
 }
 
 type PlatformInvitationsListResponse struct {
@@ -11708,9 +14837,12 @@ type PlatformInvitationsListResponse struct {
 type PlatformInvitationsListResponseItemsItem struct {
 	ID         string                                            `json:"id"`
 	Email      string                                            `json:"email"`
+	Name       *string                                           `json:"name"`
 	Groups     []string                                          `json:"groups"`
 	Developer  bool                                              `json:"developer"`
+	Support    bool                                              `json:"support"`
 	Personal   bool                                              `json:"personal"`
+	Org        map[string]any                                    `json:"org"`
 	State      string                                            `json:"state"`
 	CreatedAt  int64                                             `json:"createdAt"`
 	ExpiresAt  int64                                             `json:"expiresAt"`
@@ -11728,9 +14860,12 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 type PlatformInvitationsResendResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -11920,6 +15055,592 @@ type PlatformMetricsRetrieveOverviewResponseTotals struct {
 
 type PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 
+type PlatformOrgsBillingAcceptOverlayBody = PlatformOrgsBillingAcceptOverlayParams
+
+type PlatformOrgsBillingAcceptOverlayParams struct {
+	Terms PlatformOrgsBillingAcceptOverlayParamsTerms `json:"terms"`
+	Note  *string                                     `json:"note,omitempty"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTerms struct {
+	Interval       string                                                          `json:"interval"`
+	PriceMinor     int64                                                           `json:"priceMinor"`
+	TermMonths     int64                                                           `json:"termMonths"`
+	NetDays        int64                                                           `json:"netDays"`
+	Meters         PlatformOrgsBillingAcceptOverlayParamsTermsMeters               `json:"meters"`
+	IncludedAddons []PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem `json:"includedAddons"`
+	Values         map[string]any                                                  `json:"values"`
+	Contract       PlatformOrgsBillingAcceptOverlayParamsTermsContract             `json:"contract"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsContract struct {
+	UptimePct    *float64                                                         `json:"uptimePct"`
+	Credits      []PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem `json:"credits"`
+	NamedContact bool                                                             `json:"namedContact"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem struct {
+	BelowPct  float64 `json:"belowPct"`
+	CreditPct float64 `json:"creditPct"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMeters struct {
+	LivePasses        any `json:"live_passes"`
+	PassesIssued      any `json:"passes_issued"`
+	Emails            any `json:"emails"`
+	PassUpdates       any `json:"pass_updates"`
+	Scans             any `json:"scans"`
+	APICalls          any `json:"api_calls"`
+	WebhookDeliveries any `json:"webhook_deliveries"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponse struct {
+	ID             string                                        `json:"id"`
+	OrgID          string                                        `json:"orgId"`
+	CatalogVersion int64                                         `json:"catalogVersion"`
+	BasePlan       string                                        `json:"basePlan"`
+	SubscriptionID string                                        `json:"subscriptionId"`
+	Terms          PlatformOrgsBillingAcceptOverlayResponseTerms `json:"terms"`
+	Note           *string                                       `json:"note"`
+	AcceptedAt     int64                                         `json:"acceptedAt"`
+	Projection     string                                        `json:"projection"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTerms struct {
+	Interval       string                                                            `json:"interval"`
+	PriceMinor     int64                                                             `json:"priceMinor"`
+	TermMonths     int64                                                             `json:"termMonths"`
+	NetDays        int64                                                             `json:"netDays"`
+	Meters         PlatformOrgsBillingAcceptOverlayResponseTermsMeters               `json:"meters"`
+	IncludedAddons []PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem `json:"includedAddons"`
+	Values         map[string]any                                                    `json:"values"`
+	Contract       PlatformOrgsBillingAcceptOverlayResponseTermsContract             `json:"contract"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsContract struct {
+	UptimePct    *float64                                                           `json:"uptimePct"`
+	Credits      []PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem `json:"credits"`
+	NamedContact bool                                                               `json:"namedContact"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem struct {
+	BelowPct  float64 `json:"belowPct"`
+	CreditPct float64 `json:"creditPct"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMeters struct {
+	LivePasses        any `json:"live_passes"`
+	PassesIssued      any `json:"passes_issued"`
+	Emails            any `json:"emails"`
+	PassUpdates       any `json:"pass_updates"`
+	Scans             any `json:"scans"`
+	APICalls          any `json:"api_calls"`
+	WebhookDeliveries any `json:"webhook_deliveries"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingAcceptOverlayResult = PlatformOrgsBillingAcceptOverlayResponse
+
+type PlatformOrgsBillingRetrieveOverlayResponse struct {
+	ID             string                                          `json:"id"`
+	OrgID          string                                          `json:"orgId"`
+	CatalogVersion int64                                           `json:"catalogVersion"`
+	BasePlan       string                                          `json:"basePlan"`
+	SubscriptionID string                                          `json:"subscriptionId"`
+	Terms          PlatformOrgsBillingRetrieveOverlayResponseTerms `json:"terms"`
+	Note           *string                                         `json:"note"`
+	AcceptedAt     int64                                           `json:"acceptedAt"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTerms struct {
+	Interval       string                                                              `json:"interval"`
+	PriceMinor     int64                                                               `json:"priceMinor"`
+	TermMonths     int64                                                               `json:"termMonths"`
+	NetDays        int64                                                               `json:"netDays"`
+	Meters         PlatformOrgsBillingRetrieveOverlayResponseTermsMeters               `json:"meters"`
+	IncludedAddons []PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem `json:"includedAddons"`
+	Values         map[string]any                                                      `json:"values"`
+	Contract       PlatformOrgsBillingRetrieveOverlayResponseTermsContract             `json:"contract"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsContract struct {
+	UptimePct    *float64                                                             `json:"uptimePct"`
+	Credits      []PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem `json:"credits"`
+	NamedContact bool                                                                 `json:"namedContact"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem struct {
+	BelowPct  float64 `json:"belowPct"`
+	CreditPct float64 `json:"creditPct"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMeters struct {
+	LivePasses        any `json:"live_passes"`
+	PassesIssued      any `json:"passes_issued"`
+	Emails            any `json:"emails"`
+	PassUpdates       any `json:"pass_updates"`
+	Scans             any `json:"scans"`
+	APICalls          any `json:"api_calls"`
+	WebhookDeliveries any `json:"webhook_deliveries"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1 struct {
+	Kind     string `json:"kind"`
+	Included int64  `json:"included"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2 struct {
+	Kind       string `json:"kind"`
+	Included   int64  `json:"included"`
+	BlockSize  int64  `json:"blockSize"`
+	BlockMinor int64  `json:"blockMinor"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3 struct {
+	Kind string `json:"kind"`
+	UpTo int64  `json:"upTo"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformOrgsBillingRetrieveOverlayResult = PlatformOrgsBillingRetrieveOverlayResponse
+
 type PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
 
 type PlatformOrgsBillingSetPlanParams struct {
@@ -11951,6 +15672,26 @@ type PlatformOrgsBillingSetPlanResponsePurchasesItem struct {
 
 type PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
 
+type PlatformOrgsBillingStartEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
+}
+
+type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
+
 type PlatformOrgsCreateBody = PlatformOrgsCreateParams
 
 type PlatformOrgsCreateParams struct {
@@ -11963,6 +15704,85 @@ type PlatformOrgsCreateParams struct {
 }
 
 type PlatformOrgsCreateResult = Org
+
+type PlatformOrgsCreditsCreateBody = PlatformOrgsCreditsCreateParams
+
+type PlatformOrgsCreditsCreateParams struct {
+	AmountMinor int64  `json:"amountMinor"`
+	Currency    string `json:"currency"`
+	Reason      string `json:"reason"`
+	Note        string `json:"note"`
+	ExpiresAt   *int64 `json:"expiresAt"`
+}
+
+type PlatformOrgsCreditsCreateResponse struct {
+	ID             string                                     `json:"id"`
+	OrgID          string                                     `json:"orgId"`
+	AmountMinor    int64                                      `json:"amountMinor"`
+	RemainingMinor int64                                      `json:"remainingMinor"`
+	Currency       string                                     `json:"currency"`
+	Reason         string                                     `json:"reason"`
+	Note           string                                     `json:"note"`
+	ExpiresAt      *int64                                     `json:"expiresAt"`
+	CreatedAt      int64                                      `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsCreateResponseCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                                     `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsCreateResponseCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type PlatformOrgsCreditsCreateResult = PlatformOrgsCreditsCreateResponse
+
+type PlatformOrgsCreditsListItem struct {
+	ID             string                               `json:"id"`
+	OrgID          string                               `json:"orgId"`
+	AmountMinor    int64                                `json:"amountMinor"`
+	RemainingMinor int64                                `json:"remainingMinor"`
+	Currency       string                               `json:"currency"`
+	Reason         string                               `json:"reason"`
+	Note           string                               `json:"note"`
+	ExpiresAt      *int64                               `json:"expiresAt"`
+	CreatedAt      int64                                `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsListItemCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                               `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsListItemCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type PlatformOrgsCreditsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type PlatformOrgsCreditsListResponse struct {
+	Items      []PlatformOrgsCreditsListResponseItemsItem `json:"items"`
+	NextCursor *string                                    `json:"nextCursor"`
+}
+
+type PlatformOrgsCreditsListResponseItemsItem struct {
+	ID             string                                            `json:"id"`
+	OrgID          string                                            `json:"orgId"`
+	AmountMinor    int64                                             `json:"amountMinor"`
+	RemainingMinor int64                                             `json:"remainingMinor"`
+	Currency       string                                            `json:"currency"`
+	Reason         string                                            `json:"reason"`
+	Note           string                                            `json:"note"`
+	ExpiresAt      *int64                                            `json:"expiresAt"`
+	CreatedAt      int64                                             `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsListResponseItemsItemCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                                            `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsListResponseItemsItemCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
 
 type PlatformOrgsDeleteResponse struct {
 	Ok bool `json:"ok"`
@@ -12307,6 +16127,16 @@ type PlatformOrgsRetrieveResponseCounts struct {
 
 type PlatformOrgsRetrieveResult = PlatformOrgsRetrieveResponse
 
+type PlatformOrgsSecurityNoticeCreateParams struct {
+	Subject string `json:"subject"`
+	Body    string `json:"body"`
+}
+
+type PlatformOrgsSecurityNoticeCreateResponse struct {
+	Sent   int64 `json:"sent"`
+	Failed int64 `json:"failed"`
+}
+
 type PlatformOrgsSetStatusBody = PlatformOrgsSetStatusParams
 
 type PlatformOrgsSetStatusParams struct {
@@ -12454,10 +16284,11 @@ type PlatformSettingsRetrieveImpactResponse struct {
 }
 
 type PlatformSettingsRetrieveResponse struct {
-	Items          []PlatformSettingsRetrieveResponseItemsItem `json:"items"`
-	ConfigRevision *int64                                      `json:"configRevision,omitempty"`
-	Oidc           *PlatformSettingsRetrieveResponseOidc       `json:"oidc,omitempty"`
-	Released       *PlatformSettingsRetrieveResponseReleased   `json:"released,omitempty"`
+	Items          []PlatformSettingsRetrieveResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                         `json:"configRevision,omitempty"`
+	Oidc           *PlatformSettingsRetrieveResponseOidc          `json:"oidc,omitempty"`
+	Released       *PlatformSettingsRetrieveResponseReleased      `json:"released,omitempty"`
+	Warnings       []PlatformSettingsRetrieveResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type PlatformSettingsRetrieveResponseItemsItem struct {
@@ -12489,6 +16320,12 @@ type PlatformSettingsRetrieveResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type PlatformSettingsRetrieveResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type PlatformSettingsRetrieveResult = PlatformSettingsRetrieveResponse
 
 type PlatformSettingsUpdateBody = PlatformSettingsUpdateParams
@@ -12499,10 +16336,11 @@ type PlatformSettingsUpdateParams struct {
 }
 
 type PlatformSettingsUpdateResponse struct {
-	Items          []PlatformSettingsUpdateResponseItemsItem `json:"items"`
-	ConfigRevision *int64                                    `json:"configRevision,omitempty"`
-	Oidc           *PlatformSettingsUpdateResponseOidc       `json:"oidc,omitempty"`
-	Released       *PlatformSettingsUpdateResponseReleased   `json:"released,omitempty"`
+	Items          []PlatformSettingsUpdateResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                       `json:"configRevision,omitempty"`
+	Oidc           *PlatformSettingsUpdateResponseOidc          `json:"oidc,omitempty"`
+	Released       *PlatformSettingsUpdateResponseReleased      `json:"released,omitempty"`
+	Warnings       []PlatformSettingsUpdateResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type PlatformSettingsUpdateResponseItemsItem struct {
@@ -12534,80 +16372,22 @@ type PlatformSettingsUpdateResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type PlatformSettingsUpdateResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type PlatformSettingsUpdateResult = PlatformSettingsUpdateResponse
 
-type PlatformStatusAddIncidentUpdateBody = PlatformStatusAddIncidentUpdateParams
-
-type PlatformStatusAddIncidentUpdateParams struct {
-	Status string  `json:"status"`
-	Impact *string `json:"impact,omitempty"`
-	Body   string  `json:"body"`
-}
-
-type PlatformStatusAddIncidentUpdateResponse struct {
-	ID            string                                               `json:"id"`
-	Title         string                                               `json:"title"`
-	Note          string                                               `json:"note"`
-	Component     *string                                              `json:"component"`
-	Impact        string                                               `json:"impact"`
-	Status        string                                               `json:"status"`
-	StartedAt     int64                                                `json:"startedAt"`
-	UpdatedAt     int64                                                `json:"updatedAt"`
-	ResolvedAt    *int64                                               `json:"resolvedAt"`
-	TitleEditedAt *int64                                               `json:"titleEditedAt"`
-	Updates       []PlatformStatusAddIncidentUpdateResponseUpdatesItem `json:"updates"`
-	Audience      string                                               `json:"audience"`
-	Orgs          []PlatformStatusAddIncidentUpdateResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                               `json:"withdrawnAt"`
-}
-
-type PlatformStatusAddIncidentUpdateResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusAddIncidentUpdateResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
-}
-
-type PlatformStatusAddIncidentUpdateResult = PlatformStatusAddIncidentUpdateResponse
-
 type PlatformStatusListIncidentsItem struct {
-	ID            string                                       `json:"id"`
-	Title         string                                       `json:"title"`
-	Note          string                                       `json:"note"`
-	Component     *string                                      `json:"component"`
-	Impact        string                                       `json:"impact"`
-	Status        string                                       `json:"status"`
-	StartedAt     int64                                        `json:"startedAt"`
-	UpdatedAt     int64                                        `json:"updatedAt"`
-	ResolvedAt    *int64                                       `json:"resolvedAt"`
-	TitleEditedAt *int64                                       `json:"titleEditedAt"`
-	Updates       []PlatformStatusListIncidentsItemUpdatesItem `json:"updates"`
-	Audience      string                                       `json:"audience"`
-	Orgs          []PlatformStatusListIncidentsItemOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                       `json:"withdrawnAt"`
-}
-
-type PlatformStatusListIncidentsItemOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusListIncidentsItemUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID         string  `json:"id"`
+	Title      string  `json:"title"`
+	Note       string  `json:"note"`
+	Component  *string `json:"component"`
+	Impact     string  `json:"impact"`
+	StartedAt  int64   `json:"startedAt"`
+	ResolvedAt *int64  `json:"resolvedAt"`
 }
 
 type PlatformStatusListIncidentsQuery struct {
@@ -12620,35 +16400,13 @@ type PlatformStatusListIncidentsResponse struct {
 }
 
 type PlatformStatusListIncidentsResponseItemsItem struct {
-	ID            string                                                    `json:"id"`
-	Title         string                                                    `json:"title"`
-	Note          string                                                    `json:"note"`
-	Component     *string                                                   `json:"component"`
-	Impact        string                                                    `json:"impact"`
-	Status        string                                                    `json:"status"`
-	StartedAt     int64                                                     `json:"startedAt"`
-	UpdatedAt     int64                                                     `json:"updatedAt"`
-	ResolvedAt    *int64                                                    `json:"resolvedAt"`
-	TitleEditedAt *int64                                                    `json:"titleEditedAt"`
-	Updates       []PlatformStatusListIncidentsResponseItemsItemUpdatesItem `json:"updates"`
-	Audience      string                                                    `json:"audience"`
-	Orgs          []PlatformStatusListIncidentsResponseItemsItemOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                                    `json:"withdrawnAt"`
-}
-
-type PlatformStatusListIncidentsResponseItemsItemOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusListIncidentsResponseItemsItemUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID         string  `json:"id"`
+	Title      string  `json:"title"`
+	Note       string  `json:"note"`
+	Component  *string `json:"component"`
+	Impact     string  `json:"impact"`
+	StartedAt  int64   `json:"startedAt"`
+	ResolvedAt *int64  `json:"resolvedAt"`
 }
 
 type PlatformStatusListWorkflowRunsItem struct {
@@ -12689,89 +16447,28 @@ type PlatformStatusOpenIncidentParams struct {
 	Note      string  `json:"note"`
 	Component *string `json:"component,omitempty"`
 	Impact    string  `json:"impact"`
-	Status    *string `json:"status,omitempty"`
-	Audience  any     `json:"audience,omitempty"`
-}
-
-type PlatformStatusOpenIncidentParamsAudience1 struct {
-	Kind string `json:"kind"`
-}
-
-type PlatformStatusOpenIncidentParamsAudience2 struct {
-	Kind   string   `json:"kind"`
-	OrgIds []string `json:"orgIds"`
 }
 
 type PlatformStatusOpenIncidentResponse struct {
-	ID            string                                          `json:"id"`
-	Title         string                                          `json:"title"`
-	Note          string                                          `json:"note"`
-	Component     *string                                         `json:"component"`
-	Impact        string                                          `json:"impact"`
-	Status        string                                          `json:"status"`
-	StartedAt     int64                                           `json:"startedAt"`
-	UpdatedAt     int64                                           `json:"updatedAt"`
-	ResolvedAt    *int64                                          `json:"resolvedAt"`
-	TitleEditedAt *int64                                          `json:"titleEditedAt"`
-	Updates       []PlatformStatusOpenIncidentResponseUpdatesItem `json:"updates"`
-	Audience      string                                          `json:"audience"`
-	Orgs          []PlatformStatusOpenIncidentResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                          `json:"withdrawnAt"`
-}
-
-type PlatformStatusOpenIncidentResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusOpenIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID         string  `json:"id"`
+	Title      string  `json:"title"`
+	Note       string  `json:"note"`
+	Component  *string `json:"component"`
+	Impact     string  `json:"impact"`
+	StartedAt  int64   `json:"startedAt"`
+	ResolvedAt *int64  `json:"resolvedAt"`
 }
 
 type PlatformStatusOpenIncidentResult = PlatformStatusOpenIncidentResponse
 
-type PlatformStatusResolveIncidentBody = PlatformStatusResolveIncidentParams
-
-type PlatformStatusResolveIncidentParams struct {
-	Body *string `json:"body,omitempty"`
-}
-
 type PlatformStatusResolveIncidentResponse struct {
-	ID            string                                             `json:"id"`
-	Title         string                                             `json:"title"`
-	Note          string                                             `json:"note"`
-	Component     *string                                            `json:"component"`
-	Impact        string                                             `json:"impact"`
-	Status        string                                             `json:"status"`
-	StartedAt     int64                                              `json:"startedAt"`
-	UpdatedAt     int64                                              `json:"updatedAt"`
-	ResolvedAt    *int64                                             `json:"resolvedAt"`
-	TitleEditedAt *int64                                             `json:"titleEditedAt"`
-	Updates       []PlatformStatusResolveIncidentResponseUpdatesItem `json:"updates"`
-	Audience      string                                             `json:"audience"`
-	Orgs          []PlatformStatusResolveIncidentResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                             `json:"withdrawnAt"`
-}
-
-type PlatformStatusResolveIncidentResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusResolveIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID         string  `json:"id"`
+	Title      string  `json:"title"`
+	Note       string  `json:"note"`
+	Component  *string `json:"component"`
+	Impact     string  `json:"impact"`
+	StartedAt  int64   `json:"startedAt"`
+	ResolvedAt *int64  `json:"resolvedAt"`
 }
 
 type PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
@@ -12803,121 +16500,6 @@ type PlatformStatusRetrieveResponseComponentsItem struct {
 }
 
 type PlatformStatusRetrieveResult = PlatformStatusRetrieveResponse
-
-type PlatformStatusUpdateIncidentBody = PlatformStatusUpdateIncidentParams
-
-type PlatformStatusUpdateIncidentParams struct {
-	Title  *string  `json:"title,omitempty"`
-	OrgIds []string `json:"orgIds,omitempty"`
-}
-
-type PlatformStatusUpdateIncidentResponse struct {
-	ID            string                                            `json:"id"`
-	Title         string                                            `json:"title"`
-	Note          string                                            `json:"note"`
-	Component     *string                                           `json:"component"`
-	Impact        string                                            `json:"impact"`
-	Status        string                                            `json:"status"`
-	StartedAt     int64                                             `json:"startedAt"`
-	UpdatedAt     int64                                             `json:"updatedAt"`
-	ResolvedAt    *int64                                            `json:"resolvedAt"`
-	TitleEditedAt *int64                                            `json:"titleEditedAt"`
-	Updates       []PlatformStatusUpdateIncidentResponseUpdatesItem `json:"updates"`
-	Audience      string                                            `json:"audience"`
-	Orgs          []PlatformStatusUpdateIncidentResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                            `json:"withdrawnAt"`
-}
-
-type PlatformStatusUpdateIncidentResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusUpdateIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
-}
-
-type PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
-
-type PlatformStatusUpdateIncidentUpdateBody = PlatformStatusUpdateIncidentUpdateParams
-
-type PlatformStatusUpdateIncidentUpdateParams struct {
-	Body string `json:"body"`
-}
-
-type PlatformStatusUpdateIncidentUpdateResponse struct {
-	ID            string                                                  `json:"id"`
-	Title         string                                                  `json:"title"`
-	Note          string                                                  `json:"note"`
-	Component     *string                                                 `json:"component"`
-	Impact        string                                                  `json:"impact"`
-	Status        string                                                  `json:"status"`
-	StartedAt     int64                                                   `json:"startedAt"`
-	UpdatedAt     int64                                                   `json:"updatedAt"`
-	ResolvedAt    *int64                                                  `json:"resolvedAt"`
-	TitleEditedAt *int64                                                  `json:"titleEditedAt"`
-	Updates       []PlatformStatusUpdateIncidentUpdateResponseUpdatesItem `json:"updates"`
-	Audience      string                                                  `json:"audience"`
-	Orgs          []PlatformStatusUpdateIncidentUpdateResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                                  `json:"withdrawnAt"`
-}
-
-type PlatformStatusUpdateIncidentUpdateResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusUpdateIncidentUpdateResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
-}
-
-type PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
-
-type PlatformStatusWithdrawIncidentResponse struct {
-	ID            string                                              `json:"id"`
-	Title         string                                              `json:"title"`
-	Note          string                                              `json:"note"`
-	Component     *string                                             `json:"component"`
-	Impact        string                                              `json:"impact"`
-	Status        string                                              `json:"status"`
-	StartedAt     int64                                               `json:"startedAt"`
-	UpdatedAt     int64                                               `json:"updatedAt"`
-	ResolvedAt    *int64                                              `json:"resolvedAt"`
-	TitleEditedAt *int64                                              `json:"titleEditedAt"`
-	Updates       []PlatformStatusWithdrawIncidentResponseUpdatesItem `json:"updates"`
-	Audience      string                                              `json:"audience"`
-	Orgs          []PlatformStatusWithdrawIncidentResponseOrgsItem    `json:"orgs"`
-	WithdrawnAt   *int64                                              `json:"withdrawnAt"`
-}
-
-type PlatformStatusWithdrawIncidentResponseOrgsItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-}
-
-type PlatformStatusWithdrawIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
-}
-
-type PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 type PlatformTemplatesAssignParams struct {
 	OrgID *string `json:"orgId"`
@@ -13570,7 +17152,8 @@ type PlatformUsersUpdateResult = PlatformUsersUpdateResponse
 type PlatformWalletAccountsGoogleManagedCompleteBody = PlatformWalletAccountsGoogleManagedCompleteParams
 
 type PlatformWalletAccountsGoogleManagedCompleteParams struct {
-	IssuerID string `json:"issuerId"`
+	IssuerID string  `json:"issuerId"`
+	BrandID  *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCompleteResponse struct {
@@ -13588,7 +17171,8 @@ type PlatformWalletAccountsGoogleManagedCompleteResult = PlatformWalletAccountsG
 type PlatformWalletAccountsGoogleManagedCreateBody = PlatformWalletAccountsGoogleManagedCreateParams
 
 type PlatformWalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCreateResponse struct {
@@ -14060,6 +17644,934 @@ type PlatformWalletReleaseRetrieveResponseReleasesItemTemplates struct {
 
 type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
 
+type PrintDesignsCheckFitBody = PrintDesignsCheckFitParams
+
+type PrintDesignsCheckFitParams struct {
+	Design  string                                          `json:"design"`
+	Size    string                                          `json:"size"`
+	Faces   *string                                         `json:"faces,omitempty"`
+	Face    *string                                         `json:"face,omitempty"`
+	Options map[string]string                               `json:"options,omitempty"`
+	Palette *PrintDesignsCheckFitParamsPalette              `json:"palette,omitempty"`
+	Mono    *bool                                           `json:"mono,omitempty"`
+	Edits   map[string]PrintDesignsCheckFitParamsEditsValue `json:"edits,omitempty"`
+	Fields  map[string]any                                  `json:"fields,omitempty"`
+	Back    []string                                        `json:"back,omitempty"`
+	Blocks  *PrintDesignsCheckFitParamsBlocks               `json:"blocks,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocks struct {
+	Lead    []any `json:"lead,omitempty"`
+	Details []any `json:"details,omitempty"`
+	Stub    []any `json:"stub,omitempty"`
+	Info    []any `json:"info,omitempty"`
+	Cutout  []any `json:"cutout,omitempty"`
+	Foot    []any `json:"foot,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem8 struct {
+	ID       string                                                 `json:"id"`
+	From     *string                                                `json:"from,omitempty"`
+	FromHash *string                                                `json:"fromHash,omitempty"`
+	Keep     *bool                                                  `json:"keep,omitempty"`
+	Kind     string                                                 `json:"kind"`
+	Title    *string                                                `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                `json:"source,omitempty"`
+	Columns  any                                                    `json:"columns,omitempty"`
+	Size     *string                                                `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksCutoutItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem8 struct {
+	ID       string                                                  `json:"id"`
+	From     *string                                                 `json:"from,omitempty"`
+	FromHash *string                                                 `json:"fromHash,omitempty"`
+	Keep     *bool                                                   `json:"keep,omitempty"`
+	Kind     string                                                  `json:"kind"`
+	Title    *string                                                 `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                 `json:"source,omitempty"`
+	Columns  any                                                     `json:"columns,omitempty"`
+	Size     *string                                                 `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksDetailsItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem8 struct {
+	ID       string                                               `json:"id"`
+	From     *string                                              `json:"from,omitempty"`
+	FromHash *string                                              `json:"fromHash,omitempty"`
+	Keep     *bool                                                `json:"keep,omitempty"`
+	Kind     string                                               `json:"kind"`
+	Title    *string                                              `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksFootItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                              `json:"source,omitempty"`
+	Columns  any                                                  `json:"columns,omitempty"`
+	Size     *string                                              `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksFootItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem8 struct {
+	ID       string                                               `json:"id"`
+	From     *string                                              `json:"from,omitempty"`
+	FromHash *string                                              `json:"fromHash,omitempty"`
+	Keep     *bool                                                `json:"keep,omitempty"`
+	Kind     string                                               `json:"kind"`
+	Title    *string                                              `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                              `json:"source,omitempty"`
+	Columns  any                                                  `json:"columns,omitempty"`
+	Size     *string                                              `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksInfoItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem8 struct {
+	ID       string                                               `json:"id"`
+	From     *string                                              `json:"from,omitempty"`
+	FromHash *string                                              `json:"fromHash,omitempty"`
+	Keep     *bool                                                `json:"keep,omitempty"`
+	Kind     string                                               `json:"kind"`
+	Title    *string                                              `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                              `json:"source,omitempty"`
+	Columns  any                                                  `json:"columns,omitempty"`
+	Size     *string                                              `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksLeadItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem8 struct {
+	ID       string                                               `json:"id"`
+	From     *string                                              `json:"from,omitempty"`
+	FromHash *string                                              `json:"fromHash,omitempty"`
+	Keep     *bool                                                `json:"keep,omitempty"`
+	Kind     string                                               `json:"kind"`
+	Title    *string                                              `json:"title,omitempty"`
+	Pairs    []PrintDesignsCheckFitParamsBlocksStubItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                              `json:"source,omitempty"`
+	Columns  any                                                  `json:"columns,omitempty"`
+	Size     *string                                              `json:"size,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsCheckFitParamsBlocksStubItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsEditsValue struct {
+	Hide  *bool   `json:"hide,omitempty"`
+	Bind  any     `json:"bind,omitempty"`
+	Label *string `json:"label,omitempty"`
+}
+
+type PrintDesignsCheckFitParamsEditsValueBind1 struct {
+	Role string `json:"role"`
+}
+
+type PrintDesignsCheckFitParamsEditsValueBind2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsCheckFitParamsPalette struct {
+	Bg     string `json:"bg"`
+	Fg     string `json:"fg"`
+	Accent string `json:"accent"`
+}
+
+type PrintDesignsCheckFitResponse struct {
+	Faces  []PrintDesignsCheckFitResponseFacesItem  `json:"faces"`
+	Issues []PrintDesignsCheckFitResponseIssuesItem `json:"issues"`
+}
+
+type PrintDesignsCheckFitResponseFacesItem struct {
+	Face string                                         `json:"face"`
+	Fit  []PrintDesignsCheckFitResponseFacesItemFitItem `json:"fit"`
+}
+
+type PrintDesignsCheckFitResponseFacesItemFitItem struct {
+	Slot   string   `json:"slot"`
+	Block  string   `json:"block"`
+	Event  string   `json:"event"`
+	Face   string   `json:"face"`
+	Size   string   `json:"size"`
+	Pt     *float64 `json:"pt,omitempty"`
+	Rows   *float64 `json:"rows,omitempty"`
+	To     *string  `json:"to,omitempty"`
+	Region *string  `json:"region,omitempty"`
+}
+
+type PrintDesignsCheckFitResponseIssuesItem struct {
+	Severity string  `json:"severity"`
+	Code     string  `json:"code"`
+	Message  string  `json:"message"`
+	Path     *string `json:"path,omitempty"`
+}
+
+type PrintDesignsCheckFitResult = PrintDesignsCheckFitResponse
+
 type PrintDesignsDownloadCalibrationPdfQuery struct {
 	Size string `json:"size"`
 }
@@ -14137,25 +18649,890 @@ type PrintDesignsListResponseDesignsItemOptionsItem struct {
 type PrintDesignsListResult = PrintDesignsListResponse
 
 type PrintDesignsRetrieveQuery struct {
-	Size *string `json:"size,omitempty"`
+	Size  *string `json:"size,omitempty"`
+	Faces *string `json:"faces,omitempty"`
 }
 
 type PrintDesignsRetrieveResponse struct {
-	ID         string                                       `json:"id"`
-	Aliases    []string                                     `json:"aliases"`
-	Name       string                                       `json:"name"`
-	Signature  bool                                         `json:"signature"`
-	Kinds      []string                                     `json:"kinds"`
-	Blueprints []string                                     `json:"blueprints"`
-	Only       bool                                         `json:"only"`
-	Needs      []string                                     `json:"needs"`
-	Sizes      []string                                     `json:"sizes"`
-	Offers     []string                                     `json:"offers"`
-	Options    []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
-	Mono       *string                                      `json:"mono"`
-	Rank       int64                                        `json:"rank"`
-	DefaultFor []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
-	Slots      []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	ID          string                                       `json:"id"`
+	Aliases     []string                                     `json:"aliases"`
+	Name        string                                       `json:"name"`
+	Signature   bool                                         `json:"signature"`
+	Kinds       []string                                     `json:"kinds"`
+	Blueprints  []string                                     `json:"blueprints"`
+	Only        bool                                         `json:"only"`
+	Needs       []string                                     `json:"needs"`
+	Sizes       []string                                     `json:"sizes"`
+	Offers      []string                                     `json:"offers"`
+	Options     []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
+	Mono        *string                                      `json:"mono"`
+	Rank        int64                                        `json:"rank"`
+	DefaultFor  []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
+	Slots       []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	Baseline    PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
+	RegionFaces PrintDesignsRetrieveResponseRegionFaces      `json:"regionFaces"`
+	RegionRules PrintDesignsRetrieveResponseRegionRules      `json:"regionRules"`
+}
+
+type PrintDesignsRetrieveResponseBaseline struct {
+	Lead    []any `json:"lead,omitempty"`
+	Details []any `json:"details,omitempty"`
+	Stub    []any `json:"stub,omitempty"`
+	Info    []any `json:"info,omitempty"`
+	Cutout  []any `json:"cutout,omitempty"`
+	Foot    []any `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem8 struct {
+	ID       string                                                     `json:"id"`
+	From     *string                                                    `json:"from,omitempty"`
+	FromHash *string                                                    `json:"fromHash,omitempty"`
+	Keep     *bool                                                      `json:"keep,omitempty"`
+	Kind     string                                                     `json:"kind"`
+	Title    *string                                                    `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                    `json:"source,omitempty"`
+	Columns  any                                                        `json:"columns,omitempty"`
+	Size     *string                                                    `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineCutoutItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem8 struct {
+	ID       string                                                      `json:"id"`
+	From     *string                                                     `json:"from,omitempty"`
+	FromHash *string                                                     `json:"fromHash,omitempty"`
+	Keep     *bool                                                       `json:"keep,omitempty"`
+	Kind     string                                                      `json:"kind"`
+	Title    *string                                                     `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                     `json:"source,omitempty"`
+	Columns  any                                                         `json:"columns,omitempty"`
+	Size     *string                                                     `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineDetailsItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem8 struct {
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineFootItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineFootItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem8 struct {
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineInfoItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem8 struct {
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineLeadItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem1 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem10 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem11 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem12 struct {
+	ID        string  `json:"id"`
+	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
+	Keep      *bool   `json:"keep,omitempty"`
+	Kind      string  `json:"kind"`
+	Link      any     `json:"link"`
+	Symbology *string `json:"symbology,omitempty"`
+	Size      *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem12Link2 struct {
+	Field string `json:"field"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem2 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Title    *string `json:"title,omitempty"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+	Align    *string `json:"align,omitempty"`
+	Lines    *int64  `json:"lines,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem3 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Label    string  `json:"label"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Emphasis *string `json:"emphasis,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem4 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem5 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem6 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem7 struct {
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem8 struct {
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineStubItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem8PairsItem struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+}
+
+type PrintDesignsRetrieveResponseBaselineStubItem9 struct {
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseDefaultForItem struct {
@@ -14169,11 +19546,63 @@ type PrintDesignsRetrieveResponseOptionsItem struct {
 	Default string   `json:"default"`
 }
 
+type PrintDesignsRetrieveResponseRegionFaces struct {
+	Lead    *string `json:"lead,omitempty"`
+	Details *string `json:"details,omitempty"`
+	Stub    *string `json:"stub,omitempty"`
+	Info    *string `json:"info,omitempty"`
+	Cutout  *string `json:"cutout,omitempty"`
+	Foot    *string `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseRegionRules struct {
+	Lead    *PrintDesignsRetrieveResponseRegionRulesLead    `json:"lead,omitempty"`
+	Details *PrintDesignsRetrieveResponseRegionRulesDetails `json:"details,omitempty"`
+	Stub    *PrintDesignsRetrieveResponseRegionRulesStub    `json:"stub,omitempty"`
+	Info    *PrintDesignsRetrieveResponseRegionRulesInfo    `json:"info,omitempty"`
+	Cutout  *PrintDesignsRetrieveResponseRegionRulesCutout  `json:"cutout,omitempty"`
+	Foot    *PrintDesignsRetrieveResponseRegionRulesFoot    `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesCutout struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesDetails struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesFoot struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesInfo struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesLead struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesStub struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
 type PrintDesignsRetrieveResponseSlotsItem struct {
 	ID       string         `json:"id"`
 	Type     string         `json:"type"`
 	Face     string         `json:"face"`
 	Bind     map[string]any `json:"bind"`
+	Label    string         `json:"label"`
+	Order    int64          `json:"order"`
+	Locked   bool           `json:"locked"`
+	Hideable bool           `json:"hideable"`
 	Editable bool           `json:"editable"`
 }
 
@@ -14217,12 +19646,22 @@ type PrintJobsRetrieveResponse struct {
 }
 
 type PrintJobsRetrieveResponsePartsItem struct {
-	Part  int64  `json:"part"`
-	Label string `json:"label"`
-	Size  string `json:"size"`
-	Face  string `json:"face"`
-	Count int64  `json:"count"`
-	Pages int64  `json:"pages"`
+	Part  int64                                  `json:"part"`
+	Label string                                 `json:"label"`
+	Size  string                                 `json:"size"`
+	Face  string                                 `json:"face"`
+	Count int64                                  `json:"count"`
+	Pages int64                                  `json:"pages"`
+	Fit   *PrintJobsRetrieveResponsePartsItemFit `json:"fit,omitempty"`
+}
+
+type PrintJobsRetrieveResponsePartsItemFit struct {
+	Dropped    int64    `json:"dropped"`
+	Ellipsized int64    `json:"ellipsized"`
+	Overflow   int64    `json:"overflow"`
+	Moved      int64    `json:"moved"`
+	Omitted    *int64   `json:"omitted,omitempty"`
+	Passes     []string `json:"passes"`
 }
 
 type PrintJobsRetrieveResult = PrintJobsRetrieveResponse
@@ -14238,6 +19677,7 @@ type Problem struct {
 	Feature     *string             `json:"feature,omitempty"`
 	Limit       *int64              `json:"limit,omitempty"`
 	Used        *int64              `json:"used,omitempty"`
+	Need        *int64              `json:"need,omitempty"`
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
 	HeadVersion *string             `json:"headVersion,omitempty"`
@@ -15388,6 +20828,78 @@ type ScanHelpRetrieveResponse struct {
 
 type ScanHelpRetrieveResult = ScanHelpRetrieveResponse
 
+type ScanHostsCreateBody = ScanHostsCreateParams
+
+type ScanHostsCreateParams struct {
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      *bool  `json:"notify,omitempty"`
+}
+
+type ScanHostsCreateResponse struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsCreateResult = ScanHostsCreateResponse
+
+type ScanHostsListItem struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Q      *string `json:"q,omitempty"`
+}
+
+type ScanHostsListResponse struct {
+	Items      []ScanHostsListResponseItemsItem `json:"items"`
+	NextCursor *string                          `json:"nextCursor"`
+}
+
+type ScanHostsListResponseItemsItem struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsUpdateBody = ScanHostsUpdateParams
+
+type ScanHostsUpdateParams struct {
+	DisplayName *string `json:"displayName,omitempty"`
+	Email       *string `json:"email,omitempty"`
+	Notify      *bool   `json:"notify,omitempty"`
+	Active      *bool   `json:"active,omitempty"`
+}
+
+type ScanHostsUpdateResponse struct {
+	ID          string `json:"id"`
+	Mode        string `json:"mode"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	Notify      bool   `json:"notify"`
+	Active      bool   `json:"active"`
+	CreatedAt   int64  `json:"createdAt"`
+}
+
+type ScanHostsUpdateResult = ScanHostsUpdateResponse
+
 type ScanLookupRow struct {
 	PassID       string  `json:"passId"`
 	Title        string  `json:"title"`
@@ -15431,6 +20943,7 @@ type ScanOutcome struct {
 	Access              map[string]any      `json:"access,omitempty"`
 	Admit               map[string]any      `json:"admit,omitempty"`
 	Tag                 map[string]any      `json:"tag,omitempty"`
+	Choose              map[string]any      `json:"choose,omitempty"`
 	Occupancy           map[string]any      `json:"occupancy,omitempty"`
 	Display             map[string]any      `json:"display"`
 }
@@ -15463,6 +20976,8 @@ type ScanRecentItemsItem struct {
 }
 
 type ScanRecord struct {
+	DecidedLevel *string         `json:"decidedLevel,omitempty"`
+	SunCheck     *string         `json:"sunCheck,omitempty"`
 	ID           string          `json:"id"`
 	At           int64           `json:"at"`
 	Outcome      string          `json:"outcome"`
@@ -15505,11 +21020,14 @@ type ScanRecordActor struct {
 }
 
 type ScanRoster struct {
-	Entries    []ScanRosterEntriesItem `json:"entries"`
-	Cursor     *string                 `json:"cursor"`
-	AsOf       int64                   `json:"asOf"`
-	ValidUntil int64                   `json:"validUntil"`
-	Sig        *string                 `json:"sig,omitempty"`
+	Entries       []ScanRosterEntriesItem  `json:"entries"`
+	Cursor        *string                  `json:"cursor"`
+	AsOf          int64                    `json:"asOf"`
+	ValidUntil    int64                    `json:"validUntil"`
+	Sig           *string                  `json:"sig,omitempty"`
+	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
+	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
+	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
 }
 
 type ScanRosterEntriesItem struct {
@@ -15518,6 +21036,25 @@ type ScanRosterEntriesItem struct {
 	State  *string `json:"state"`
 	Day    *bool   `json:"day,omitempty"`
 	G      *string `json:"g,omitempty"`
+}
+
+type ScanRosterKeysItem struct {
+	Kid int64  `json:"kid"`
+	Use string `json:"use"`
+	Alg int64  `json:"alg"`
+	X   string `json:"x"`
+}
+
+type ScanRosterSubjectsItem struct {
+	K     string                        `json:"k"`
+	R     string                        `json:"r"`
+	Until int64                         `json:"until"`
+	P     []ScanRosterSubjectsItemPItem `json:"p"`
+}
+
+type ScanRosterSubjectsItemPItem struct {
+	H string `json:"h"`
+	T int64  `json:"t"`
 }
 
 type ScanSession struct {
@@ -15541,7 +21078,6 @@ type ScanSession struct {
 	CsrfToken         *string                    `json:"csrfToken"`
 	UndoWindowMinutes int64                      `json:"undoWindowMinutes"`
 	Counts            ScanCounts                 `json:"counts"`
-	Notices           []ScanSessionNoticesItem   `json:"notices,omitempty"`
 }
 
 type ScanSessionLevels struct {
@@ -15550,13 +21086,11 @@ type ScanSessionLevels struct {
 	Access  string `json:"access"`
 }
 
-type ScanSessionNoticesItem struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	Body      string `json:"body"`
-	Status    string `json:"status"`
-	Impact    string `json:"impact"`
-	UpdatedAt int64  `json:"updatedAt"`
+type ScanSessionOrKiosk = any
+
+type ScanSessionOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
 }
 
 type ScanSessionStaffListItem struct {
@@ -15763,14 +21297,19 @@ type ScanSetupAnswer2SessionsItemDevicesItem struct {
 }
 
 type ScanSetupAnswer2SessionsItemDevicesItemOverrides struct {
-	Flow            *string  `json:"flow,omitempty"`
-	Reader          *string  `json:"reader,omitempty"`
-	Direction       *string  `json:"direction,omitempty"`
-	Lookup          *bool    `json:"lookup,omitempty"`
-	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
-	MonitorAudience *string  `json:"monitorAudience,omitempty"`
-	Appearance      *string  `json:"appearance,omitempty"`
-	Follows         []string `json:"follows,omitempty"`
+	Flow            *string                                                  `json:"flow,omitempty"`
+	Reader          *string                                                  `json:"reader,omitempty"`
+	Direction       *string                                                  `json:"direction,omitempty"`
+	Lookup          *bool                                                    `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                                    `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                                  `json:"monitorAudience,omitempty"`
+	Appearance      *string                                                  `json:"appearance,omitempty"`
+	Display         *ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                                                 `json:"follows,omitempty"`
+}
+
+type ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemSettings struct {
@@ -15816,11 +21355,13 @@ type ScanSetupAnswer2SessionsItemSettingsCustomer struct {
 }
 
 type ScanSetupAnswer2SessionsItemSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemZonesItem1 struct {
@@ -15899,6 +21440,7 @@ type ScanSetupsCreateParamsSettings struct {
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 	Sound              *bool                                  `json:"sound,omitempty"`
+	Display            *ScanSetupsCreateParamsSettingsDisplay `json:"display,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
@@ -15911,12 +21453,18 @@ type ScanSetupsCreateParamsSettingsCheckIn struct {
 	Days            *int64  `json:"days,omitempty"`
 }
 
+type ScanSetupsCreateParamsSettingsDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
 type ScanSetupsCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupsCreateResponse struct {
@@ -16132,6 +21680,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 	Sound              *bool                                  `json:"sound,omitempty"`
+	Display            *ScanSetupsUpdateParamsSettingsDisplay `json:"display,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
@@ -16144,12 +21693,18 @@ type ScanSetupsUpdateParamsSettingsCheckIn struct {
 	Days            *int64  `json:"days,omitempty"`
 }
 
+type ScanSetupsUpdateParamsSettingsDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
 type ScanSetupsUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanSetupsUpdateResponse struct {
@@ -16206,7 +21761,125 @@ type ScanStaff struct {
 	LastScan         map[string]any `json:"lastScan"`
 	Badges           *int64         `json:"badges,omitempty"`
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
+	BadgeState       *string        `json:"badgeState,omitempty"`
 }
+
+type ScanStaffBadgesListResponse struct {
+	Items []ScanStaffBadgesListResponseItemsItem `json:"items"`
+}
+
+type ScanStaffBadgesListResponseItemsItem struct {
+	ID              string                                          `json:"id"`
+	StaffID         string                                          `json:"staffId"`
+	PassID          string                                          `json:"passId"`
+	TemplateName    *string                                         `json:"templateName"`
+	Mode            string                                          `json:"mode"`
+	CreatedByUserID *string                                         `json:"createdByUserId"`
+	CreatedAt       int64                                           `json:"createdAt"`
+	EndedAt         *int64                                          `json:"endedAt"`
+	EndCause        *string                                         `json:"endCause"`
+	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem  `json:"tags,omitempty"`
+	Onboarding      *ScanStaffBadgesListResponseItemsItemOnboarding `json:"onboarding,omitempty"`
+}
+
+type ScanStaffBadgesListResponseItemsItemOnboarding struct {
+	State          string                                               `json:"state"`
+	InvitedAt      *int64                                               `json:"invitedAt"`
+	InviteCount    int64                                                `json:"inviteCount"`
+	ClaimedAt      *int64                                               `json:"claimedAt"`
+	PINSetAt       *int64                                               `json:"pinSetAt"`
+	Wallet         ScanStaffBadgesListResponseItemsItemOnboardingWallet `json:"wallet"`
+	FirstSignInAt  *int64                                               `json:"firstSignInAt"`
+	SetupExpiresAt *int64                                               `json:"setupExpiresAt"`
+	Review         bool                                                 `json:"review"`
+}
+
+type ScanStaffBadgesListResponseItemsItemOnboardingWallet struct {
+	Devices   int64 `json:"devices"`
+	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItem struct {
+	ID      string                                              `json:"id"`
+	Tier    string                                              `json:"tier"`
+	BoundAt int64                                               `json:"boundAt"`
+	BoundBy ScanStaffBadgesListResponseItemsItemTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesListResponseItemsItemTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesPreviewResponse struct {
+	PassID            string                                   `json:"passId"`
+	Tags              []ScanStaffBadgesPreviewResponseTagsItem `json:"tags"`
+	HolderEmailMasked *string                                  `json:"holderEmailMasked,omitempty"`
+	HolderMismatch    *bool                                    `json:"holderMismatch,omitempty"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItem struct {
+	ID      string                                        `json:"id"`
+	Tier    string                                        `json:"tier"`
+	BoundAt int64                                         `json:"boundAt"`
+	BoundBy ScanStaffBadgesPreviewResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesPreviewResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesRetrieveResponse struct {
+	ID              string                                     `json:"id"`
+	StaffID         string                                     `json:"staffId"`
+	PassID          string                                     `json:"passId"`
+	TemplateName    *string                                    `json:"templateName"`
+	Mode            string                                     `json:"mode"`
+	CreatedByUserID *string                                    `json:"createdByUserId"`
+	CreatedAt       int64                                      `json:"createdAt"`
+	EndedAt         *int64                                     `json:"endedAt"`
+	EndCause        *string                                    `json:"endCause"`
+	Tags            []ScanStaffBadgesRetrieveResponseTagsItem  `json:"tags,omitempty"`
+	Onboarding      *ScanStaffBadgesRetrieveResponseOnboarding `json:"onboarding,omitempty"`
+}
+
+type ScanStaffBadgesRetrieveResponseOnboarding struct {
+	State          string                                          `json:"state"`
+	InvitedAt      *int64                                          `json:"invitedAt"`
+	InviteCount    int64                                           `json:"inviteCount"`
+	ClaimedAt      *int64                                          `json:"claimedAt"`
+	PINSetAt       *int64                                          `json:"pinSetAt"`
+	Wallet         ScanStaffBadgesRetrieveResponseOnboardingWallet `json:"wallet"`
+	FirstSignInAt  *int64                                          `json:"firstSignInAt"`
+	SetupExpiresAt *int64                                          `json:"setupExpiresAt"`
+	Review         bool                                            `json:"review"`
+}
+
+type ScanStaffBadgesRetrieveResponseOnboardingWallet struct {
+	Devices   int64 `json:"devices"`
+	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItem struct {
+	ID      string                                         `json:"id"`
+	Tier    string                                         `json:"tier"`
+	BoundAt int64                                          `json:"boundAt"`
+	BoundBy ScanStaffBadgesRetrieveResponseTagsItemBoundBy `json:"boundBy"`
+}
+
+type ScanStaffBadgesRetrieveResponseTagsItemBoundBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type ScanStaffBadgesSendInviteResponse struct {
+	InvitedAt int64 `json:"invitedAt"`
+}
+
+type ScanStaffBadgesSendInviteResult = ScanStaffBadgesSendInviteResponse
 
 type ScanStaffCreateBody = ScanStaffCreateParams
 
@@ -16332,6 +22005,13 @@ type ScanSummaryOverridesLatestItem struct {
 type ScanTemplateRef = map[string]any
 
 type ScanWorkspace = map[string]any
+
+type ScanWorkspaceOrKiosk = any
+
+type ScanWorkspaceOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
+}
 
 type ScanZonesArchiveResponse struct {
 	Occupancy         string                                  `json:"occupancy"`
@@ -16688,6 +22368,7 @@ type ScannerSettings struct {
 	Appearance         *string                 `json:"appearance,omitempty"`
 	MonitorAudience    *string                 `json:"monitorAudience,omitempty"`
 	Sound              *bool                   `json:"sound,omitempty"`
+	Display            *ScannerSettingsDisplay `json:"display,omitempty"`
 }
 
 type ScannerSettingsCheckIn struct {
@@ -16700,12 +22381,18 @@ type ScannerSettingsCheckIn struct {
 	Days            *int64  `json:"days,omitempty"`
 }
 
+type ScannerSettingsDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
 type ScannerSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannerStatusChangedEvent struct {
@@ -16742,6 +22429,46 @@ type ScannerStatusChangedEventHelpRequest struct {
 }
 
 type ScannerStatusChangedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
+type ScannerTypeChangedEvent struct {
+	ID          string                              `json:"id"`
+	Type        string                              `json:"type"`
+	APIVersion  string                              `json:"apiVersion"`
+	CreatedAt   int64                               `json:"createdAt"`
+	OrgID       string                              `json:"orgId"`
+	Mode        string                              `json:"mode"`
+	Pass        any                                 `json:"pass"`
+	Links       []ScannerTypeChangedEventLinksItem  `json:"links,omitempty"`
+	Connection  *ScannerTypeChangedEventConnection  `json:"connection,omitempty"`
+	HelpRequest *ScannerTypeChangedEventHelpRequest `json:"helpRequest,omitempty"`
+	Data        ScannerTypeChangedEventData         `json:"data"`
+	RequestID   *string                             `json:"requestId,omitempty"`
+	Sample      *bool                               `json:"sample,omitempty"`
+	Simulated   *bool                               `json:"simulated,omitempty"`
+}
+
+type ScannerTypeChangedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ScannerTypeChangedEventData struct {
+	ScannerID string `json:"scannerId"`
+	SessionID string `json:"sessionId"`
+	From      string `json:"from"`
+	To        string `json:"to"`
+}
+
+type ScannerTypeChangedEventHelpRequest struct {
+	ID string `json:"id"`
+}
+
+type ScannerTypeChangedEventLinksItem struct {
 	ConnectionID string `json:"connectionId"`
 	ObjectType   string `json:"objectType"`
 	ExternalID   string `json:"externalId"`
@@ -16788,6 +22515,7 @@ type ScannersCreateParamsSettings struct {
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
 	Sound              *bool                                `json:"sound,omitempty"`
+	Display            *ScannersCreateParamsSettingsDisplay `json:"display,omitempty"`
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
@@ -16800,12 +22528,18 @@ type ScannersCreateParamsSettingsCheckIn struct {
 	Days            *int64  `json:"days,omitempty"`
 }
 
+type ScannersCreateParamsSettingsDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
 type ScannersCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannersCreateResult = CreatedScanner
@@ -16908,6 +22642,7 @@ type ScannersUpdateParamsSettings struct {
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
 	Sound              *bool                                `json:"sound,omitempty"`
+	Display            *ScannersUpdateParamsSettingsDisplay `json:"display,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
@@ -16920,55 +22655,134 @@ type ScannersUpdateParamsSettingsCheckIn struct {
 	Days            *int64  `json:"days,omitempty"`
 }
 
+type ScannersUpdateParamsSettingsDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
 type ScannersUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScannersUpdateResult = Scanner
 
 type ScanningDevice struct {
-	ID               string                  `json:"id"`
-	SessionID        string                  `json:"sessionId"`
-	Name             string                  `json:"name"`
-	DeviceRole       string                  `json:"deviceRole"`
-	Surface          *string                 `json:"surface"`
-	EffectiveSurface *string                 `json:"effectiveSurface"`
-	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
-	Input            *string                 `json:"input,omitempty"`
-	Ownership        *string                 `json:"ownership,omitempty"`
-	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
-	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`
-	Alerts           *string                 `json:"alerts,omitempty"`
-	Coverage         []string                `json:"coverage,omitempty"`
-	Overrides        ScanningDeviceOverrides `json:"overrides"`
-	Settings         ScannerSettings         `json:"settings"`
-	Capabilities     ScanDeviceCapabilities  `json:"capabilities"`
-	NFCReader        *NfcReaderSettings      `json:"nfcReader,omitempty"`
-	NFCReaderStatus  NfcReaderStatus         `json:"nfcReaderStatus,omitempty"`
-	ReportedAt       *int64                  `json:"reportedAt"`
-	Paired           bool                    `json:"paired"`
-	Online           bool                    `json:"online"`
-	Revoked          bool                    `json:"revoked"`
-	LastSeenAt       *int64                  `json:"lastSeenAt"`
-	UpdatedAt        int64                   `json:"updatedAt"`
-	ConfigRevision   int64                   `json:"configRevision"`
-	SignIn           string                  `json:"signIn"`
-	AdminName        *string                 `json:"adminName"`
+	ID               string                           `json:"id"`
+	SessionID        string                           `json:"sessionId"`
+	Name             string                           `json:"name"`
+	DeviceRole       string                           `json:"deviceRole"`
+	Surface          *string                          `json:"surface"`
+	EffectiveSurface *string                          `json:"effectiveSurface"`
+	AllowedSurfaces  []string                         `json:"allowedSurfaces,omitempty"`
+	Type             *string                          `json:"type,omitempty"`
+	View             *ScanningDeviceView              `json:"view,omitempty"`
+	AllowedTypes     []ScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                   `json:"typeStatus,omitempty"`
+	Input            *string                          `json:"input,omitempty"`
+	Ownership        *string                          `json:"ownership,omitempty"`
+	PersonalStaffID  *string                          `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                          `json:"signInCeiling,omitempty"`
+	Alerts           *string                          `json:"alerts,omitempty"`
+	Coverage         []string                         `json:"coverage,omitempty"`
+	Overrides        ScanningDeviceOverrides          `json:"overrides"`
+	Settings         ScanningDeviceSettings           `json:"settings"`
+	Kiosk            map[string]any                   `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
+	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                           `json:"reportedAt"`
+	Paired           bool                             `json:"paired"`
+	Online           bool                             `json:"online"`
+	Revoked          bool                             `json:"revoked"`
+	LastSeenAt       *int64                           `json:"lastSeenAt"`
+	UpdatedAt        int64                            `json:"updatedAt"`
+	ConfigRevision   int64                            `json:"configRevision"`
+	SignIn           string                           `json:"signIn"`
+	AdminName        *string                          `json:"adminName"`
+}
+
+type ScanningDeviceAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
 }
 
 type ScanningDeviceOverrides struct {
-	Flow            *string  `json:"flow,omitempty"`
-	Reader          *string  `json:"reader,omitempty"`
-	Direction       *string  `json:"direction,omitempty"`
-	Lookup          *bool    `json:"lookup,omitempty"`
-	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
-	MonitorAudience *string  `json:"monitorAudience,omitempty"`
-	Appearance      *string  `json:"appearance,omitempty"`
-	Follows         []string `json:"follows,omitempty"`
+	Flow            *string                         `json:"flow,omitempty"`
+	Reader          *string                         `json:"reader,omitempty"`
+	Direction       *string                         `json:"direction,omitempty"`
+	Lookup          *bool                           `json:"lookup,omitempty"`
+	ShowPhoto       *bool                           `json:"showPhoto,omitempty"`
+	MonitorAudience *string                         `json:"monitorAudience,omitempty"`
+	Appearance      *string                         `json:"appearance,omitempty"`
+	Display         *ScanningDeviceOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                        `json:"follows,omitempty"`
+}
+
+type ScanningDeviceOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
+type ScanningDeviceSettings struct {
+	CheckIn            *ScanningDeviceSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                        `json:"direction,omitempty"`
+	ShowPhoto          *bool                          `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                          `json:"acceptAllTemplates,omitempty"`
+	Flow               string                         `json:"flow"`
+	DefaultActionID    *string                        `json:"defaultActionId"`
+	RoleWithoutSignIn  string                         `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                           `json:"staffSignIn"`
+	LetInAgain         string                         `json:"letInAgain"`
+	Reader             string                         `json:"reader"`
+	Lookup             bool                           `json:"lookup"`
+	Offline            bool                           `json:"offline"`
+	WhenOffline        *string                        `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                         `json:"dailyAmount"`
+	HardLimit          *bool                          `json:"hardLimit,omitempty"`
+	Approvals          *string                        `json:"approvals,omitempty"`
+	Tags               *ScanningDeviceSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                        `json:"appearance,omitempty"`
+	MonitorAudience    *string                        `json:"monitorAudience,omitempty"`
+	Sound              *bool                          `json:"sound,omitempty"`
+}
+
+type ScanningDeviceSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type ScanningDeviceSettingsTags struct {
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+}
+
+type ScanningDeviceView struct {
+	Type      string                       `json:"type"`
+	Suspended *ScanningDeviceViewSuspended `json:"suspended,omitempty"`
+}
+
+type ScanningDeviceViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
 }
 
 type ScanningSession struct {
@@ -17105,11 +22919,13 @@ type ScanningSessionDetailSettingsCustomer struct {
 }
 
 type ScanningSessionDetailSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionDetailWindow struct {
@@ -17162,11 +22978,13 @@ type ScanningSessionSettingsCustomer struct {
 }
 
 type ScanningSessionSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionWindow struct {
@@ -17242,12 +23060,22 @@ type ScanningSessionsCreateParamsSettingsCustomer struct {
 }
 
 type ScanningSessionsCreateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
+
+type ScanningSessionsDevicesClearPinLockResponse struct {
+	ScannerID    string  `json:"scannerId"`
+	PINLocked    bool    `json:"pinLocked"`
+	PINLockScope *string `json:"pinLockScope"`
+}
+
+type ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
 
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
@@ -17262,20 +23090,300 @@ type ScanningSessionsDevicesCreateParams struct {
 	Alerts          *string                                       `json:"alerts,omitempty"`
 	Coverage        []string                                      `json:"coverage,omitempty"`
 	Overrides       *ScanningSessionsDevicesCreateParamsOverrides `json:"overrides,omitempty"`
+	Kiosk           *ScanningSessionsDevicesCreateParamsKiosk     `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsKiosk struct {
+	Entries                ScanningSessionsDevicesCreateParamsKioskEntries `json:"entries"`
+	FindMeKinds            []string                                        `json:"findMeKinds"`
+	Direction              string                                          `json:"direction"`
+	Hours                  map[string]any                                  `json:"hours"`
+	StaffedHours           map[string]any                                  `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesCreateParamsKioskIdle    `json:"idle"`
+	Help                   ScanningSessionsDevicesCreateParamsKioskHelp    `json:"help"`
+	WalkIn                 map[string]any                                  `json:"walkIn"`
+	KioskExitRole          string                                          `json:"kioskExitRole"`
+	KioskOverrideRole      string                                          `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesCreateParamsKioskNetwork `json:"network"`
+	SignatureRetentionDays *int64                                          `json:"signatureRetentionDays"`
+	PresetID               *string                                         `json:"presetId"`
+	NFCReader              *NfcReaderSettings                              `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesCreateParamsKioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverrides struct {
-	Flow            *string  `json:"flow,omitempty"`
-	Reader          *string  `json:"reader,omitempty"`
-	Direction       *string  `json:"direction,omitempty"`
-	Lookup          *bool    `json:"lookup,omitempty"`
-	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
-	MonitorAudience *string  `json:"monitorAudience,omitempty"`
-	Appearance      *string  `json:"appearance,omitempty"`
-	Follows         []string `json:"follows,omitempty"`
+	Flow            *string                                              `json:"flow,omitempty"`
+	Reader          *string                                              `json:"reader,omitempty"`
+	Direction       *string                                              `json:"direction,omitempty"`
+	Lookup          *bool                                                `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                                `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                              `json:"monitorAudience,omitempty"`
+	Appearance      *string                                              `json:"appearance,omitempty"`
+	Display         *ScanningSessionsDevicesCreateParamsOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                                             `json:"follows,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
+
+type ScanningSessionsDevicesKioskStatusResponse struct {
+	Screen       *string                                          `json:"screen"`
+	At           *int64                                           `json:"at"`
+	Battery      map[string]any                                   `json:"battery"`
+	Camera       *string                                          `json:"camera"`
+	NFCReader    NfcReaderStatus                                  `json:"nfcReader"`
+	Today        ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
+	Help         ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
+	Misses       ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	PINLocked    bool                                             `json:"pinLocked"`
+	PINLockScope *string                                          `json:"pinLockScope"`
+}
+
+type ScanningSessionsDevicesKioskStatusResponseHelp struct {
+	Opened        int64  `json:"opened"`
+	MedianAnswerS *int64 `json:"medianAnswerS"`
+}
+
+type ScanningSessionsDevicesKioskStatusResponseMisses struct {
+	Today  int64 `json:"today"`
+	Locked bool  `json:"locked"`
+}
+
+type ScanningSessionsDevicesKioskStatusResponseToday struct {
+	Pass    int64 `json:"pass"`
+	FindMe  int64 `json:"findMe"`
+	Code    int64 `json:"code"`
+	WalkIn  int64 `json:"walkIn"`
+	Group   int64 `json:"group"`
+	Leaving int64 `json:"leaving"`
+}
+
+type ScanningSessionsDevicesKioskStatusResult = ScanningSessionsDevicesKioskStatusResponse
+
+type ScanningSessionsDevicesPauseResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
+
+type ScanningSessionsDevicesReloadResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
+
+type ScanningSessionsDevicesResumeResponse struct {
+	ScannerID string `json:"scannerId"`
+	Paused    bool   `json:"paused"`
+	At        int64  `json:"at"`
+}
+
+type ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+type ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
+
+type ScanningSessionsDevicesSetTypeParams struct {
+	Type        string                                     `json:"type"`
+	Arrangement *string                                    `json:"arrangement,omitempty"`
+	Kiosk       *ScanningSessionsDevicesSetTypeParamsKiosk `json:"kiosk,omitempty"`
+	Revision    int64                                      `json:"revision"`
+	DryRun      *bool                                      `json:"dryRun,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKiosk struct {
+	Entries                ScanningSessionsDevicesSetTypeParamsKioskEntries `json:"entries"`
+	FindMeKinds            []string                                         `json:"findMeKinds"`
+	Direction              string                                           `json:"direction"`
+	Hours                  map[string]any                                   `json:"hours"`
+	StaffedHours           map[string]any                                   `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesSetTypeParamsKioskIdle    `json:"idle"`
+	Help                   ScanningSessionsDevicesSetTypeParamsKioskHelp    `json:"help"`
+	WalkIn                 map[string]any                                   `json:"walkIn"`
+	KioskExitRole          string                                           `json:"kioskExitRole"`
+	KioskOverrideRole      string                                           `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesSetTypeParamsKioskNetwork `json:"network"`
+	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays"`
+	PresetID               *string                                          `json:"presetId"`
+	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesSetTypeParamsKioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesSetTypeResponse struct {
+	ID               string                                                   `json:"id"`
+	SessionID        string                                                   `json:"sessionId"`
+	Name             string                                                   `json:"name"`
+	DeviceRole       string                                                   `json:"deviceRole"`
+	Surface          *string                                                  `json:"surface"`
+	EffectiveSurface *string                                                  `json:"effectiveSurface"`
+	AllowedSurfaces  []string                                                 `json:"allowedSurfaces,omitempty"`
+	Type             *string                                                  `json:"type,omitempty"`
+	View             *ScanningSessionsDevicesSetTypeResponseView              `json:"view,omitempty"`
+	AllowedTypes     []ScanningSessionsDevicesSetTypeResponseAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                                           `json:"typeStatus"`
+	Input            *string                                                  `json:"input,omitempty"`
+	Ownership        *string                                                  `json:"ownership,omitempty"`
+	PersonalStaffID  *string                                                  `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                                                  `json:"signInCeiling,omitempty"`
+	Alerts           *string                                                  `json:"alerts,omitempty"`
+	Coverage         []string                                                 `json:"coverage,omitempty"`
+	Overrides        ScanningSessionsDevicesSetTypeResponseOverrides          `json:"overrides"`
+	Settings         ScanningSessionsDevicesSetTypeResponseSettings           `json:"settings"`
+	Kiosk            map[string]any                                           `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
+	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                                                   `json:"reportedAt"`
+	Paired           bool                                                     `json:"paired"`
+	Online           bool                                                     `json:"online"`
+	Revoked          bool                                                     `json:"revoked"`
+	LastSeenAt       *int64                                                   `json:"lastSeenAt"`
+	UpdatedAt        int64                                                    `json:"updatedAt"`
+	ConfigRevision   int64                                                    `json:"configRevision"`
+	SignIn           string                                                   `json:"signIn"`
+	AdminName        *string                                                  `json:"adminName"`
+	Resolved         ScanningSessionsDevicesSetTypeResponseResolved           `json:"resolved"`
+	Warnings         []ScanningSessionsDevicesSetTypeResponseWarningsItem     `json:"warnings"`
+	Refusal          map[string]any                                           `json:"refusal"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseOverrides struct {
+	Flow            *string                                                 `json:"flow,omitempty"`
+	Reader          *string                                                 `json:"reader,omitempty"`
+	Direction       *string                                                 `json:"direction,omitempty"`
+	Lookup          *bool                                                   `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                                   `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                                 `json:"monitorAudience,omitempty"`
+	Appearance      *string                                                 `json:"appearance,omitempty"`
+	Display         *ScanningSessionsDevicesSetTypeResponseOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                                                `json:"follows,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseResolved struct {
+	Type   string  `json:"type"`
+	Shows  string  `json:"shows"`
+	Reason *string `json:"reason"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseSettings struct {
+	CheckIn            *ScanningSessionsDevicesSetTypeResponseSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                                                `json:"direction,omitempty"`
+	ShowPhoto          *bool                                                  `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                                                  `json:"acceptAllTemplates,omitempty"`
+	Flow               string                                                 `json:"flow"`
+	DefaultActionID    *string                                                `json:"defaultActionId"`
+	RoleWithoutSignIn  string                                                 `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                                                   `json:"staffSignIn"`
+	LetInAgain         string                                                 `json:"letInAgain"`
+	Reader             string                                                 `json:"reader"`
+	Lookup             bool                                                   `json:"lookup"`
+	Offline            bool                                                   `json:"offline"`
+	WhenOffline        *string                                                `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                                                 `json:"dailyAmount"`
+	HardLimit          *bool                                                  `json:"hardLimit,omitempty"`
+	Approvals          *string                                                `json:"approvals,omitempty"`
+	Tags               *ScanningSessionsDevicesSetTypeResponseSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                                                `json:"appearance,omitempty"`
+	MonitorAudience    *string                                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                                  `json:"sound,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseSettingsTags struct {
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseView struct {
+	Type      string                                               `json:"type"`
+	Suspended *ScanningSessionsDevicesSetTypeResponseViewSuspended `json:"suspended,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
+}
+
+type ScanningSessionsDevicesSetTypeResponseWarningsItem struct {
+	Code   string  `json:"code"`
+	Detail *string `json:"detail,omitempty"`
+}
+
+type ScanningSessionsDevicesSetTypeResult = ScanningSessionsDevicesSetTypeResponse
 
 type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 
@@ -17290,20 +23398,113 @@ type ScanningSessionsDevicesUpdateParams struct {
 	Coverage        []string                                      `json:"coverage,omitempty"`
 	Overrides       *ScanningSessionsDevicesUpdateParamsOverrides `json:"overrides,omitempty"`
 	Revision        *int64                                        `json:"revision,omitempty"`
+	Kiosk           *ScanningSessionsDevicesUpdateParamsKiosk     `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKiosk struct {
+	Entries                *ScanningSessionsDevicesUpdateParamsKioskEntries `json:"entries,omitempty"`
+	FindMeKinds            []string                                         `json:"findMeKinds,omitempty"`
+	Direction              *string                                          `json:"direction,omitempty"`
+	Hours                  map[string]any                                   `json:"hours,omitempty"`
+	StaffedHours           map[string]any                                   `json:"staffedHours,omitempty"`
+	Idle                   *ScanningSessionsDevicesUpdateParamsKioskIdle    `json:"idle,omitempty"`
+	Help                   *ScanningSessionsDevicesUpdateParamsKioskHelp    `json:"help,omitempty"`
+	WalkIn                 map[string]any                                   `json:"walkIn,omitempty"`
+	KioskExitRole          *string                                          `json:"kioskExitRole,omitempty"`
+	KioskOverrideRole      *string                                          `json:"kioskOverrideRole,omitempty"`
+	Network                *ScanningSessionsDevicesUpdateParamsKioskNetwork `json:"network,omitempty"`
+	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays,omitempty"`
+	PresetID               *string                                          `json:"presetId,omitempty"`
+	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesUpdateParamsKioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverrides struct {
-	Flow            *string  `json:"flow,omitempty"`
-	Reader          *string  `json:"reader,omitempty"`
-	Direction       *string  `json:"direction,omitempty"`
-	Lookup          *bool    `json:"lookup,omitempty"`
-	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
-	MonitorAudience *string  `json:"monitorAudience,omitempty"`
-	Appearance      *string  `json:"appearance,omitempty"`
-	Follows         []string `json:"follows,omitempty"`
+	Flow            *string                                              `json:"flow,omitempty"`
+	Reader          *string                                              `json:"reader,omitempty"`
+	Direction       *string                                              `json:"direction,omitempty"`
+	Lookup          *bool                                                `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                                `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                              `json:"monitorAudience,omitempty"`
+	Appearance      *string                                              `json:"appearance,omitempty"`
+	Display         *ScanningSessionsDevicesUpdateParamsOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                                             `json:"follows,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
+
+type ScanningSessionsKioskPresetsResponse struct {
+	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItem struct {
+	ID       string                                                `json:"id"`
+	Label    string                                                `json:"label"`
+	Settings ScanningSessionsKioskPresetsResponseItemsItemSettings `json:"settings"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettings struct {
+	Entries                ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries `json:"entries"`
+	FindMeKinds            []string                                                     `json:"findMeKinds"`
+	Direction              string                                                       `json:"direction"`
+	Hours                  map[string]any                                               `json:"hours"`
+	StaffedHours           map[string]any                                               `json:"staffedHours"`
+	Idle                   ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle    `json:"idle"`
+	Help                   ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp    `json:"help"`
+	KioskExitRole          string                                                       `json:"kioskExitRole"`
+	KioskOverrideRole      string                                                       `json:"kioskOverrideRole"`
+	Network                ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork `json:"network"`
+	SignatureRetentionDays *int64                                                       `json:"signatureRetentionDays"`
+	NFCReader              *NfcReaderSettings                                           `json:"nfcReader,omitempty"`
+	WalkIn                 map[string]any                                               `json:"walkIn"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 type ScanningSessionsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
@@ -17432,11 +23633,13 @@ type ScanningSessionsSetupParamsDoorsItemMoreCustomer struct {
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemScanners1 struct {
@@ -17565,11 +23768,13 @@ type ScanningSessionsUpdateParamsSettingsCustomer struct {
 }
 
 type ScanningSessionsUpdateParamsSettingsTags struct {
-	Assign       *string  `json:"assign,omitempty"`
-	AssignAll    *string  `json:"assignAll,omitempty"`
-	Level        *string  `json:"level,omitempty"`
-	Types        []string `json:"types,omitempty"`
-	ConfirmBasic *string  `json:"confirmBasic,omitempty"`
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
 type ScanningSessionsUpdateResult = ScanningSessionDetail
@@ -17628,6 +23833,19 @@ type SessionActivityItemsItem struct {
 	GroupSize  *int64  `json:"groupSize,omitempty"`
 }
 
+type SettingsBadgePolicyRetrieveResponse struct {
+	Enabled               bool                                      `json:"enabled"`
+	Levels                SettingsBadgePolicyRetrieveResponseLevels `json:"levels"`
+	OverrideFactor        string                                    `json:"overrideFactor"`
+	OverrideBudgetPerHour int64                                     `json:"overrideBudgetPerHour"`
+}
+
+type SettingsBadgePolicyRetrieveResponseLevels struct {
+	SignIn  string `json:"signIn"`
+	Approve string `json:"approve"`
+	Access  string `json:"access"`
+}
+
 type SettingsReplyToConfirmParams struct {
 	OrgID string `json:"orgId"`
 	Token string `json:"token"`
@@ -17653,10 +23871,11 @@ type SettingsReplyToRetrieveResponse struct {
 }
 
 type SettingsRetrieveResponse struct {
-	Items          []SettingsRetrieveResponseItemsItem `json:"items"`
-	ConfigRevision *int64                              `json:"configRevision,omitempty"`
-	Oidc           *SettingsRetrieveResponseOidc       `json:"oidc,omitempty"`
-	Released       *SettingsRetrieveResponseReleased   `json:"released,omitempty"`
+	Items          []SettingsRetrieveResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                 `json:"configRevision,omitempty"`
+	Oidc           *SettingsRetrieveResponseOidc          `json:"oidc,omitempty"`
+	Released       *SettingsRetrieveResponseReleased      `json:"released,omitempty"`
+	Warnings       []SettingsRetrieveResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type SettingsRetrieveResponseItemsItem struct {
@@ -17688,6 +23907,12 @@ type SettingsRetrieveResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type SettingsRetrieveResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type SettingsUpdateParams struct {
 	Scope          *string        `json:"scope,omitempty"`
 	Values         map[string]any `json:"values"`
@@ -17695,10 +23920,11 @@ type SettingsUpdateParams struct {
 }
 
 type SettingsUpdateResponse struct {
-	Items          []SettingsUpdateResponseItemsItem `json:"items"`
-	ConfigRevision *int64                            `json:"configRevision,omitempty"`
-	Oidc           *SettingsUpdateResponseOidc       `json:"oidc,omitempty"`
-	Released       *SettingsUpdateResponseReleased   `json:"released,omitempty"`
+	Items          []SettingsUpdateResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                               `json:"configRevision,omitempty"`
+	Oidc           *SettingsUpdateResponseOidc          `json:"oidc,omitempty"`
+	Released       *SettingsUpdateResponseReleased      `json:"released,omitempty"`
+	Warnings       []SettingsUpdateResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type SettingsUpdateResponseItemsItem struct {
@@ -17730,6 +23956,12 @@ type SettingsUpdateResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type SettingsUpdateResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type StagedBrandAsset struct {
 	Slot      string `json:"slot"`
 	Sha       string `json:"sha"`
@@ -17754,7 +23986,10 @@ type TemplateDetail struct {
 	Shared                *bool                        `json:"shared,omitempty"`
 	Icon                  *string                      `json:"icon,omitempty"`
 	Group                 *string                      `json:"group,omitempty"`
+	Family                *TemplateDetailFamily        `json:"family,omitempty"`
+	Variant               *string                      `json:"variant,omitempty"`
 	Aliases               []string                     `json:"aliases,omitempty"`
+	BrandID               *string                      `json:"brandId,omitempty"`
 	FromBlueprint         map[string]any               `json:"fromBlueprint,omitempty"`
 	OpenReview            *bool                        `json:"openReview,omitempty"`
 	PassCount             int64                        `json:"passCount"`
@@ -17769,6 +24004,11 @@ type TemplateDetail struct {
 	PassesBlocked         *int64                       `json:"passesBlocked,omitempty"`
 	Restorable            *bool                        `json:"restorable,omitempty"`
 	Release               *TemplateDetailRelease       `json:"release,omitempty"`
+}
+
+type TemplateDetailFamily struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 type TemplateDetailRelease struct {
@@ -17987,31 +24227,45 @@ type TemplateRolloutUpdatingItem struct {
 }
 
 type TemplateSummary struct {
-	ID            string         `json:"id"`
-	OrgID         *string        `json:"orgId"`
-	OrgName       *string        `json:"orgName"`
-	Slug          string         `json:"slug"`
-	Name          string         `json:"name"`
-	Description   *string        `json:"description"`
-	Origin        string         `json:"origin"`
-	Status        string         `json:"status"`
-	ActiveVersion *string        `json:"activeVersion"`
-	Styles        []string       `json:"styles"`
-	Blueprint     *bool          `json:"blueprint,omitempty"`
-	Shared        *bool          `json:"shared,omitempty"`
-	Icon          *string        `json:"icon,omitempty"`
-	Group         *string        `json:"group,omitempty"`
-	Aliases       []string       `json:"aliases,omitempty"`
-	FromBlueprint map[string]any `json:"fromBlueprint,omitempty"`
-	OpenReview    *bool          `json:"openReview,omitempty"`
-	PassCount     int64          `json:"passCount"`
-	CreatedAt     int64          `json:"createdAt"`
-	UpdatedAt     int64          `json:"updatedAt"`
+	ID            string                 `json:"id"`
+	OrgID         *string                `json:"orgId"`
+	OrgName       *string                `json:"orgName"`
+	Slug          string                 `json:"slug"`
+	Name          string                 `json:"name"`
+	Description   *string                `json:"description"`
+	Origin        string                 `json:"origin"`
+	Status        string                 `json:"status"`
+	ActiveVersion *string                `json:"activeVersion"`
+	Styles        []string               `json:"styles"`
+	Blueprint     *bool                  `json:"blueprint,omitempty"`
+	Shared        *bool                  `json:"shared,omitempty"`
+	Icon          *string                `json:"icon,omitempty"`
+	Group         *string                `json:"group,omitempty"`
+	Family        *TemplateSummaryFamily `json:"family,omitempty"`
+	Variant       *string                `json:"variant,omitempty"`
+	Aliases       []string               `json:"aliases,omitempty"`
+	BrandID       *string                `json:"brandId,omitempty"`
+	FromBlueprint map[string]any         `json:"fromBlueprint,omitempty"`
+	OpenReview    *bool                  `json:"openReview,omitempty"`
+	PassCount     int64                  `json:"passCount"`
+	CreatedAt     int64                  `json:"createdAt"`
+	UpdatedAt     int64                  `json:"updatedAt"`
 }
+
+type TemplateSummaryFamily struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+type TemplatesApplyOpsBody = TemplatesApplyOpsParams
 
 type TemplatesApplyOpsParams struct {
 	BaseVersion string           `json:"baseVersion"`
 	Ops         []map[string]any `json:"ops"`
+}
+
+type TemplatesApplyOpsQuery struct {
+	DryRun *string `json:"dryRun,omitempty"`
 }
 
 type TemplatesApplyOpsResponse struct {
@@ -18055,6 +24309,32 @@ type TemplatesApplyOpsResponseReportIssuesItem struct {
 type TemplatesApplyOpsResponseReportIssuesItemFix struct {
 	Action string `json:"action"`
 }
+
+type TemplatesApplyOpsResult = TemplatesApplyOpsResponse
+
+type TemplatesBrandPreviewQuery struct {
+	BrandID *string `json:"brandId,omitempty"`
+}
+
+type TemplatesBrandPreviewResponse struct {
+	LivePassesStay int64   `json:"livePassesStay"`
+	StayBrandID    *string `json:"stayBrandId"`
+	LivePasses     int64   `json:"livePasses"`
+}
+
+type TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
+
+type TemplatesBrandSetBody = TemplatesBrandSetParams
+
+type TemplatesBrandSetParams struct {
+	BrandID *string `json:"brandId"`
+}
+
+type TemplatesBrandSetResponse struct {
+	Template TemplateDetail `json:"template"`
+}
+
+type TemplatesBrandSetResult = TemplatesBrandSetResponse
 
 type TemplatesCandidatesApproveBody = TemplatesCandidatesApproveParams
 
@@ -18103,6 +24383,7 @@ type TemplatesCandidatesCreateResponse struct {
 	AudiencePolicyRevision  float64                                          `json:"audiencePolicyRevision"`
 	AuthorID                string                                           `json:"authorId"`
 	VersionAuthorID         *string                                          `json:"versionAuthorId"`
+	BrandID                 *string                                          `json:"brandId,omitempty"`
 	AuthorName              *string                                          `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                          `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                            `json:"createdAt"`
@@ -18143,6 +24424,7 @@ type TemplatesCandidatesListItem struct {
 	AudiencePolicyRevision  float64                                    `json:"audiencePolicyRevision"`
 	AuthorID                string                                     `json:"authorId"`
 	VersionAuthorID         *string                                    `json:"versionAuthorId"`
+	BrandID                 *string                                    `json:"brandId,omitempty"`
 	AuthorName              *string                                    `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                    `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                      `json:"createdAt"`
@@ -18237,6 +24519,7 @@ type TemplatesCandidatesListResponseItemsItem struct {
 	AudiencePolicyRevision  float64                                                 `json:"audiencePolicyRevision"`
 	AuthorID                string                                                  `json:"authorId"`
 	VersionAuthorID         *string                                                 `json:"versionAuthorId"`
+	BrandID                 *string                                                 `json:"brandId,omitempty"`
 	AuthorName              *string                                                 `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                                 `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                                   `json:"createdAt"`
@@ -18282,6 +24565,7 @@ type TemplatesCandidatesPromoteResponse struct {
 	AudiencePolicyRevision  float64                                           `json:"audiencePolicyRevision"`
 	AuthorID                string                                            `json:"authorId"`
 	VersionAuthorID         *string                                           `json:"versionAuthorId"`
+	BrandID                 *string                                           `json:"brandId,omitempty"`
 	AuthorName              *string                                           `json:"authorName,omitempty"`
 	VersionAuthorName       *string                                           `json:"versionAuthorName,omitempty"`
 	CreatedAt               int64                                             `json:"createdAt"`
@@ -18809,6 +25093,7 @@ type TemplatesReleasesCreateResponse struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -18837,6 +25122,7 @@ type TemplatesReleasesListItem struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -18876,6 +25162,7 @@ type TemplatesReleasesListResponseItemsItem struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -18983,6 +25270,19 @@ type TemplatesReleasesRetrieveImpactResponsePasses struct {
 
 type TemplatesReleasesRetrieveImpactResult = TemplatesReleasesRetrieveImpactResponse
 
+type TemplatesReleasesRevokeParams struct {
+	OrgID     string `json:"orgId"`
+	Mode      string `json:"mode"`
+	Provider  string `json:"provider"`
+	ReleaseID string `json:"releaseId"`
+	Reason    string `json:"reason"`
+}
+
+type TemplatesReleasesRevokeResponse struct {
+	ReleaseID string `json:"releaseId"`
+	RevokedAt int64  `json:"revokedAt"`
+}
+
 type TemplatesReleasesRollbackParams struct {
 	OrgID              string `json:"orgId"`
 	Mode               string `json:"mode"`
@@ -19010,6 +25310,7 @@ type TemplatesReleasesRollbackResponse struct {
 	CreatedAt               int64   `json:"createdAt"`
 	CandidateID             *string `json:"candidateId"`
 	ApprovalID              *string `json:"approvalId"`
+	BrandID                 *string `json:"brandId,omitempty"`
 	SourceReleaseID         *string `json:"sourceReleaseId,omitempty"`
 	SourceReleaseGeneration *int64  `json:"sourceReleaseGeneration,omitempty"`
 	SourceReleaseHash       *string `json:"sourceReleaseHash,omitempty"`
@@ -19323,6 +25624,10 @@ type TerminalActParamsApproval2 struct {
 }
 
 type TerminalActParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalActParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 
@@ -19337,9 +25642,11 @@ type TerminalActParamsInput2 struct {
 }
 
 type TerminalActParamsInput3 struct {
-	Tag    TerminalActParamsInput3Tag `json:"tag"`
-	Method string                     `json:"method"`
-	PassID *string                    `json:"passId,omitempty"`
+	Tag      TerminalActParamsInput3Tag `json:"tag"`
+	Method   string                     `json:"method"`
+	PassID   *string                    `json:"passId,omitempty"`
+	ChooseOf *string                    `json:"chooseOf,omitempty"`
+	Choice   *int64                     `json:"choice,omitempty"`
 }
 
 type TerminalActParamsInput3Tag struct {
@@ -19352,6 +25659,8 @@ type TerminalActParamsInput3Tag struct {
 	Capacity     *int64                          `json:"capacity,omitempty"`
 	Locked       *bool                           `json:"locked,omitempty"`
 	Ndef         *TerminalActParamsInput3TagNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                           `json:"incomplete,omitempty"`
+	Record       *string                         `json:"record,omitempty"`
 	Source       string                          `json:"source"`
 }
 
@@ -19391,9 +25700,11 @@ type TerminalResolveParamsInput2 struct {
 }
 
 type TerminalResolveParamsInput3 struct {
-	Tag    TerminalResolveParamsInput3Tag `json:"tag"`
-	Method string                         `json:"method"`
-	PassID *string                        `json:"passId,omitempty"`
+	Tag      TerminalResolveParamsInput3Tag `json:"tag"`
+	Method   string                         `json:"method"`
+	PassID   *string                        `json:"passId,omitempty"`
+	ChooseOf *string                        `json:"chooseOf,omitempty"`
+	Choice   *int64                         `json:"choice,omitempty"`
 }
 
 type TerminalResolveParamsInput3Tag struct {
@@ -19406,6 +25717,8 @@ type TerminalResolveParamsInput3Tag struct {
 	Capacity     *int64                              `json:"capacity,omitempty"`
 	Locked       *bool                               `json:"locked,omitempty"`
 	Ndef         *TerminalResolveParamsInput3TagNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                               `json:"incomplete,omitempty"`
+	Record       *string                             `json:"record,omitempty"`
 	Source       string                              `json:"source"`
 }
 
@@ -19442,6 +25755,10 @@ type TerminalScansUndoParamsApproval2 struct {
 }
 
 type TerminalScansUndoParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalScansUndoParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 
@@ -19474,6 +25791,8 @@ type TerminalSignOutEverywhereParamsRead struct {
 	Capacity     *int64                                   `json:"capacity,omitempty"`
 	Locked       *bool                                    `json:"locked,omitempty"`
 	Ndef         *TerminalSignOutEverywhereParamsReadNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                                    `json:"incomplete,omitempty"`
+	Record       *string                                  `json:"record,omitempty"`
 	Source       string                                   `json:"source"`
 }
 
@@ -19545,8 +25864,19 @@ type UsageRetrieveResponseMetersItem struct {
 
 type UsageRetrieveResult = UsageRetrieveResponse
 
+type WalletAccountsGoogleIssuersRetireResponse struct {
+	CredentialID string  `json:"credentialId"`
+	BrandID      *string `json:"brandId"`
+	RetiredAt    int64   `json:"retiredAt"`
+}
+
+type WalletAccountsGoogleIssuersRetireResult = WalletAccountsGoogleIssuersRetireResponse
+
+type WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
+
 type WalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type WalletAccountsGoogleManagedCreateResponse struct {
@@ -19558,6 +25888,8 @@ type WalletAccountsGoogleManagedCreateResponse struct {
 	IssuerID   *string `json:"issuerId"`
 	UpdatedAt  int64   `json:"updatedAt"`
 }
+
+type WalletAccountsGoogleManagedCreateResult = WalletAccountsGoogleManagedCreateResponse
 
 type WalletAccountsGoogleManagedRetrieveResponse struct {
 	Run map[string]any `json:"run"`
@@ -19771,8 +26103,7 @@ type WalletEnrollmentsDisableResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsDisableResponsePrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type WalletEnrollmentsEnableParams struct {
@@ -19802,8 +26133,7 @@ type WalletEnrollmentsEnableResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsEnableResponsePrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type WalletEnrollmentsListResponse struct {
@@ -19834,8 +26164,7 @@ type WalletEnrollmentsListResponseItemsItemIssuance2 struct {
 }
 
 type WalletEnrollmentsListResponseItemsItemPrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type WalletEnrollmentsRevokeParams struct {
@@ -19865,8 +26194,7 @@ type WalletEnrollmentsRevokeResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsRevokeResponsePrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type WalletEnrollmentsUpdateParams struct {
@@ -19897,8 +26225,7 @@ type WalletEnrollmentsUpdateResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsUpdateResponsePrerequisites struct {
-	Check     bool  `json:"check"`
-	RoundTrip *bool `json:"roundTrip"`
+	Check bool `json:"check"`
 }
 
 type WalletHealthListResponse struct {
@@ -19906,15 +26233,16 @@ type WalletHealthListResponse struct {
 }
 
 type WalletHealthListResponseItemsItem struct {
-	Provider         string `json:"provider"`
-	Mode             string `json:"mode"`
-	Tone             string `json:"tone"`
-	LastSuccessAt    *int64 `json:"lastSuccessAt"`
-	Queued           int64  `json:"queued"`
-	Failed24h        int64  `json:"failed24h"`
-	Uncertain        int64  `json:"uncertain"`
-	UncertainWaiting int64  `json:"uncertainWaiting"`
-	CallbackAt       *int64 `json:"callbackAt"`
+	Provider          string `json:"provider"`
+	Mode              string `json:"mode"`
+	Tone              string `json:"tone"`
+	LastSuccessAt     *int64 `json:"lastSuccessAt"`
+	Queued            int64  `json:"queued"`
+	Failed24h         int64  `json:"failed24h"`
+	Uncertain         int64  `json:"uncertain"`
+	UncertainWaiting  int64  `json:"uncertainWaiting"`
+	UnconfirmedClosed int64  `json:"unconfirmedClosed"`
+	CallbackAt        *int64 `json:"callbackAt"`
 }
 
 type WalletHealthListResult = WalletHealthListResponse
@@ -19935,6 +26263,8 @@ type WalletIdentitiesListResponseItemsItem struct {
 	ID             string  `json:"id"`
 	Provider       string  `json:"provider"`
 	OrgID          *string `json:"orgId"`
+	BrandID        *string `json:"brandId,omitempty"`
+	BrandName      *string `json:"brandName,omitempty"`
 	Label          string  `json:"label"`
 	Identifier     string  `json:"identifier"`
 	Kind           string  `json:"kind"`
@@ -20156,6 +26486,8 @@ type WebhookEndpoint struct {
 	LastStatus              *int64   `json:"lastStatus"`
 	SecretCreatedAt         *int64   `json:"secretCreatedAt"`
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
+	OwnerConnectionID       *string  `json:"ownerConnectionId"`
+	DisabledReason          *string  `json:"disabledReason"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -20264,6 +26596,7 @@ type WebhookEndpointsEnsureCaptureResult = CaptureEndpointCreated
 
 type WebhookEndpointsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Owner  *string `json:"owner,omitempty"`
 }
 
 type WebhookEndpointsRetrieveResult = WebhookEndpoint
@@ -20466,3 +26799,32 @@ type WebhookTestResult struct {
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
 }
+
+type ZapierHooksCreateBody = ZapierHooksCreateParams
+
+type ZapierHooksCreateParams struct {
+	HookURL     string   `json:"hookUrl"`
+	Event       string   `json:"event"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+}
+
+type ZapierHooksCreateResponse struct {
+	ID        string `json:"id"`
+	Event     string `json:"event"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+type ZapierRetrieveCurrentResponse struct {
+	OrgID        string `json:"orgId"`
+	OrgName      string `json:"orgName"`
+	ConnectionID string `json:"connectionId"`
+	Mode         string `json:"mode"`
+}
+
+type ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+type ZapierSamplesRetrieveResponse = []WebhookEvent
+
+type ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

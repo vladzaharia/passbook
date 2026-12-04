@@ -9,8 +9,8 @@ export async function signIn(scannerId: string, staffId: string): Promise<void> 
   const now = kit.clock.now();
   await run(
     kit.env.DB,
-    'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-    [staffId, now, now, scannerId],
+    'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+    [staffId, now, staffId, now, scannerId],
   );
 }
 

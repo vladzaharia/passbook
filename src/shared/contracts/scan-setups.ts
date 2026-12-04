@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
-import { ScannerSettingsSchema, ScanReasonSchema, TimeZoneSchema } from './scan.ts';
+import { ScannerSettingsWriteSchema, ScanReasonSchema, TimeZoneSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
 import { ScanCustomerViewSchema } from './scan-customer.ts';
 import { CreatableDeviceRoleSchema } from './scan-device.ts';
@@ -32,7 +32,7 @@ export const CreateScannerSetupSchema = z.object({
   kind: ScannerKindSchema.default('device'),
   deviceRole: CreatableDeviceRoleSchema.default('scan'),
   accepts: ScannerAcceptsSchema.nullable().optional(),
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
   timeZone: TimeZoneSchema,
   watch: ScanWatchSchema.nullable().optional(),
   /** An admin-managed setup uses its owner's platform session, never a device token. */
@@ -42,7 +42,7 @@ export const UpdateScannerSetupSchema = z.object({
   name: PlainLineSchema(40).optional(),
   deviceRole: CreatableDeviceRoleSchema.optional(),
   accepts: ScannerAcceptsSchema.nullable().optional(),
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
   watch: ScanWatchSchema.nullable().optional(),
 });
 export const CreatedScannerSetupSchema = ScannerSetupSchema.extend({

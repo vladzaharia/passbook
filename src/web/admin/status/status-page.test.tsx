@@ -216,7 +216,7 @@ describe('status page', () => {
       'href',
       '/admin/connections/c1',
     );
-    expect(screen.getByText('Polaris ID')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByText('Polaris ID')).toBeInTheDocument();
     const platform = screen.getByRole('list', { name: 'Platform' });
     expect(within(platform).getByText('2 queued, 1 failed')).toBeInTheDocument();
     expect(within(platform).queryByText('Backlog')).toBeNull();
@@ -276,6 +276,43 @@ describe('status page', () => {
     expect(
       within(screen.getByRole('region', { name: 'Overall status' })).getByText(/Checked/),
     ).toBeInTheDocument();
+  });
+
+  it('sends a test alert and refetches the status', async () => {
+    let posts = 0;
+    const { fetchMock } = await renderApp('/admin/status', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/status': () => json(status),
+        '/api/v1/status/workflows': noRuns,
+        '/api/v1/platform/alerts/test': (_url, init) => {
+          if (init?.method === 'POST') posts += 1;
+          return json({ ok: true });
+        },
+      },
+    });
+    const statusCalls = () =>
+      fetchMock.mock.calls.filter(
+        (c) => new URL(String(c[0]), 'http://localhost').pathname === '/api/v1/status',
+      ).length;
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Send test alert' }));
+    expect(await screen.findByText('Test alert sent')).toBeInTheDocument();
+    expect(posts).toBe(1);
+    await waitFor(() => expect(statusCalls()).toBeGreaterThan(1));
+  });
+
+  it('reports a failed test alert', async () => {
+    await renderApp('/admin/status', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/status': () => json(status),
+        '/api/v1/status/workflows': noRuns,
+        '/api/v1/platform/alerts/test': () =>
+          problem(503, 'ALERTS_UNAVAILABLE', 'No alerts binding: nothing is mailed.'),
+      },
+    });
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Send test alert' }));
+    expect(await screen.findByText('Could not send test alert')).toBeInTheDocument();
   });
 
   it('keeps the previous assessment visible if a fresh check fails', async () => {

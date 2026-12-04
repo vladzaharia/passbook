@@ -33,6 +33,7 @@ async function plan(ctx: ServiceContext, params: MoveParams, check: () => Promis
       identityId: params.from_identity_id,
       after,
       limit: PAGE,
+      scope: { brandId: params.brand_id, templateId: params.template_id },
     });
     const last = page[page.length - 1];
     if (!last) return;

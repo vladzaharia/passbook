@@ -93,8 +93,8 @@ export async function station(
     const at = kit.clock.now();
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-      [staff.id, at, at, scanner.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+      [staff.id, at, staff.id, at, scanner.id],
     );
   }
   return { scanner, headers: scanner.headers, sessionId };

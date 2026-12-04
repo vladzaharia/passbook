@@ -201,10 +201,12 @@ describe('create connection wizard', () => {
     expect(testPosts.map((body) => body.orgId)).toEqual([ORG.id, ORG.id]);
     expect(testPosts[0]).toMatchObject({ connectorType: 'json-feed' });
     await next(user);
+    await next(user);
     // Mapping: the template is chosen here.
     await user.click(screen.getByRole('combobox', { name: 'Template' }));
     await user.click(await screen.findByRole('option', { name: 'Copper card' }));
     await user.click(await screen.findByRole('button', { name: 'Auto-map by name' }));
+    await next(user);
     await next(user);
     // Lifecycle: no template select; interval in minutes for poll.
     expect(screen.queryByRole('combobox', { name: /Template/ })).toBeNull();
@@ -212,6 +214,7 @@ describe('create connection wizard', () => {
     await next(user);
     expect(screen.getByText('Copper card')).toBeInTheDocument();
     await next(user);
+    await user.click(await screen.findByRole('button', { name: 'Open connection' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/connections\/c9$/),
     );
@@ -280,6 +283,7 @@ describe('create connection wizard', () => {
       expect(screen.queryByRole('link', { name: 'Templates' })).not.toBeInTheDocument();
       await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
       await next(user);
+      await next(user);
       await user.click(await screen.findByRole('combobox', { name: 'Template' }));
       await user.click(await screen.findByRole('option', { name: 'Copper card' }));
       await waitFor(() => expect(scopes).toContain('org2'));
@@ -292,6 +296,7 @@ describe('create connection wizard', () => {
         expect(screen.queryByText('Required fields without a source')).not.toBeInTheDocument();
       }
 
+      await next(user);
       await next(user);
       await next(user);
       if (shared) {
@@ -342,6 +347,7 @@ describe('create connection wizard', () => {
 
     await toConfig(user, /Webhook push/);
     await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
+    await next(user);
     await next(user);
     await user.click(await screen.findByRole('combobox', { name: 'Template' }));
     await user.click(await screen.findByRole('option', { name: 'Copper card' }));
@@ -465,14 +471,18 @@ describe('create connection wizard', () => {
     await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
     await next(user);
     await next(user);
+    await next(user);
+    await next(user);
     expect(await screen.findByRole('radio', { name: /Webhook/ })).toBeChecked();
     expect(screen.queryByRole('spinbutton', { name: 'Interval' })).toBeNull();
     await user.click(screen.getByRole('checkbox', { name: 'Create passes for new records' }));
     await next(user);
     expect(await screen.findByText('Choose a template on Mapping to create passes.')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
     await user.click(await screen.findByRole('combobox', { name: 'Template' }));
     await user.click(await screen.findByRole('option', { name: 'Copper card' }));
+    await next(user);
     await next(user);
     await next(user);
     expect(await screen.findByText('No mappings')).toBeInTheDocument();
@@ -494,9 +504,11 @@ describe('create connection wizard', () => {
     await toConfig(user, /Webhook push/);
     await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
     await next(user);
+    await next(user);
     expect(await screen.findByText('Nothing mapped yet')).toBeVisible();
     // The same Test as on Configuration, so a sample can be loaded here.
     expect(screen.getByRole('button', { name: 'Test' })).toBeVisible();
+    await next(user);
     await next(user);
     await next(user);
     expect(await screen.findByRole('button', { name: 'Create without mappings' })).toBeEnabled();
@@ -528,7 +540,7 @@ describe('create connection wizard', () => {
       });
       await toConfig(user, /Webhook push/);
       await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
-      for (let i = 0; i < 4; i++) await next(user);
+      for (let i = 0; i < 6; i++) await next(user);
       await waitFor(() => expect(posts).toHaveLength(1));
       expect(posts[0]?.orgId).toBe(ORG.id);
       await act(async () => {
@@ -587,7 +599,7 @@ describe('create connection wizard', () => {
     await user.clear(screen.getByLabelText('Records'));
     await user.type(screen.getByLabelText('Records'), '/items');
     expect(screen.getByText(/"items": \[/)).toBeInTheDocument();
-    for (let i = 0; i < 4; i++) await next(user);
+    for (let i = 0; i < 6; i++) await next(user);
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/connections\/c9\/setup$/),
     );
@@ -597,7 +609,7 @@ describe('create connection wizard', () => {
     expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Copy signing secret' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
-    expect(document.querySelectorAll('[data-locked]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-locked]')).toHaveLength(7);
     await user.click(screen.getByRole('checkbox', { name: 'I saved the secret' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { name: 'Sign and send', level: 2 })).toBeVisible();
@@ -640,9 +652,35 @@ describe('create connection wizard', () => {
     await toConfig(user);
     await user.type(await screen.findByLabelText(/^Name/), 'Upstream');
     await user.type(screen.getByLabelText(/Base URL/), 'https://10.0.0.1');
-    for (let i = 0; i < 4; i++) await next(user);
-    expect(await screen.findByText('Fix the highlighted fields on Setup.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Edit setup' }));
+    for (let i = 0; i < 6; i++) await next(user);
+    expect(await screen.findByText('Fix the highlighted fields on Connect.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit connect' }));
     expect(await screen.findByText('Host is not allowed.')).toBeInTheDocument();
+  });
+});
+
+describe('create connection wizard, locked connector', () => {
+  it('shows Included from Admit One for Zapier on Stub and blocks Next', async () => {
+    const user = userEvent.setup();
+    const ZAPIER = {
+      ...CONNECTOR,
+      type: 'zapier',
+      displayName: 'Zapier',
+      description: 'Zaps get your events.',
+      entitled: false,
+      capabilities: { poll: false, delta: false, webhook: false, import: false, snapshot: false },
+    };
+    localStorage.removeItem('wallet-org-filter');
+    await renderApp('/admin/connections/new', {
+      session: 'admin',
+      memberships: [membership],
+      handlers: {
+        ...wizard([]),
+        '/api/v1/connectors': () => json({ items: [HTTP, ZAPIER], nextCursor: null }),
+      },
+    });
+    await user.click(await screen.findByRole('radio', { name: /Zapier/ }));
+    expect(await screen.findByText('Included from Admit One')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
   });
 });

@@ -1,3 +1,4 @@
+import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
 import type { PaperTicket } from './paper.ts';
 import { canonical } from './pdf-cache.ts';
 
@@ -19,6 +20,10 @@ export async function paperHash(ticket: PaperTicket): Promise<string> {
   // The org's own words (`text:` bindings) are copy, not pass values: they stay out.
   const bound = Object.fromEntries(
     Object.entries(c.bound ?? {}).filter(([key]) => !key.startsWith('text:')),
+  );
+  // The saved block definitions, not their evaluated text: an edit makes a print stale like any design edit.
+  const blocks = Object.fromEntries(
+    Object.entries(blockListsOf(ticket.design)).filter(([, list]) => list && list.length > 0),
   );
   const values = {
     title: c.title,
@@ -47,6 +52,7 @@ export async function paperHash(ticket: PaperTicket): Promise<string> {
     // binding, not slot: a design switch with the same bindings changes nothing.
     ...(Object.keys(bound).length ? { bound } : {}),
     ...(derived.length ? { back: derived } : {}),
+    ...(Object.keys(blocks).length ? { blocks } : {}),
   };
   const data = new TextEncoder().encode(`v${PAPER_HASH_V}:${canonical(values)}`);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));

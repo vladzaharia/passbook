@@ -1,5 +1,6 @@
 import { isUnverifiedEmail, knownEmail, maskEmail, normalizeEmail } from '../../../shared/email.ts';
 import { identityLinkedEmail } from '../../email/identity-linked.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, IdpEmailNotPrimaryError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -181,6 +182,7 @@ export async function linkLifted(
   row: Parameters<typeof repo.insertIdentityStmt>[1],
 ): Promise<boolean> {
   const db = ctx.env.DB;
+  const subjectDigest = await keyedDigest(ctx.env, 'audit.idp-subject.v1', row.subject);
   const audit = auditStmtWhere(
     db,
     ctx,
@@ -189,7 +191,7 @@ export async function linkLifted(
       action: 'auth.identity_linked_moved_primary',
       targetType: 'user',
       targetId: row.userId,
-      detail: { provider: row.provider, subject: row.subject },
+      detail: { provider: row.provider, subjectDigest },
     },
     repo.IDENTITY_LINKED_SQL,
     [row.provider, row.subject, row.userId],

@@ -1,0 +1,100 @@
+@preconcurrency import CoreNFC
+import Foundation
+
+/// What a connected tag says about itself, as a widened `TagRead`: ID (ISO 15693 and FeliCa included), tech,
+/// NFC Forum type, chip, NDEF state and the first Text or URI record. Shared by the desk read and the tag session.
+enum TagProbe {
+    struct Basics {
+        let identifier: Data
+        let tech: String
+        let type: String?
+        let ndef: NFCNDEFTag
+    }
+
+    static func basics(_ tag: NFCTag) -> Basics? {
+        switch tag {
+        case .miFare(let tag):
+            let desfire = tag.mifareFamily == .desfire
+            let type2 = tag.mifareFamily == .ultralight
+            return Basics(identifier: tag.identifier, tech: desfire ? "isodep" : "a", type: desfire ? "type4" : type2 ? "type2" : nil, ndef: tag)
+        case .iso7816(let tag):
+            return Basics(identifier: tag.identifier, tech: "isodep", type: "type4", ndef: tag)
+        case .iso15693(let tag):
+            // An ID that cannot be put in bridge order goes out with no UID, never as raw bytes.
+            let id = TagRecordParser.iso15693Uid(tag.identifier, manufacturer: UInt8(truncatingIfNeeded: tag.icManufacturerCode)) ?? Data()
+            return Basics(identifier: id, tech: "v", type: "type5", ndef: tag)
+        case .feliCa(let tag):
+            return Basics(identifier: tag.currentIDm, tech: "f", type: "type3", ndef: tag)
+        @unknown default:
+            return nil
+        }
+    }
+
+    /// Call after `connect`. Answers nil when the tag has neither an ID the contract takes nor an NDEF record.
+    static func describe(_ tag: NFCTag, _ done: @escaping @Sendable (TagReadResult?) -> Void) {
+        guard let basics = basics(tag) else { done(nil); return }
+        nonisolated(unsafe) let probed = basics
+        chip(of: tag) { chip in
+            nonisolated(unsafe) let ndefTag = probed.ndef
+            ndefTag.queryNDEFStatus { status, capacity, error in
+                let queried = error == nil && status != .notSupported
+                guard queried else { done(assemble(probed, chip: chip, status: nil, capacity: nil, record: nil)); return }
+                ndefTag.readNDEF { message, error in
+                    let record = error == nil ? message?.records.lazy.compactMap {
+                        TagRecordParser.record(wellKnown: $0.typeNameFormat == .nfcWellKnown, type: $0.type, payload: $0.payload, maxBytes: TagRecordParser.maxTagNDEFBytes)
+                    }.first : nil
+                    done(assemble(probed, chip: chip, status: status, capacity: capacity, record: record))
+                }
+            }
+        }
+    }
+
+    private static func assemble(_ basics: Basics, chip: String?, status: NFCNDEFStatus?, capacity: Int?, record: TagRecordParser.Record?) -> TagReadResult? {
+        let id = TagRecordParser.identity(basics.identifier, tech: basics.tech)
+        guard id.uid != nil || record != nil else { return nil }
+        var result = TagReadResult(uid: id.uid, uidRandom: id.uidRandom, tech: id.tech, ndef: record)
+        result.type = basics.type
+        result.chip = chip
+        if let status {
+            result.ndefWritable = status == .readWrite
+            result.locked = status == .readOnly
+            result.capacity = capacity.map { min(max($0, 0), 65_535) }
+        }
+        return result
+    }
+
+    /// Type 2 chips answer `GET_VERSION` (`60`, a read-list command); the chip name comes from that answer only.
+    /// A Type 4 tag answers the native `GetVersion` (`90 60 00 00 00`): NTAG 424 DNA is `ntag424`, and any other
+    /// DESFire-family answer, or none, is `desfire`. Both are Secure tier: a Basic write never touches them.
+    private static func chip(of tag: NFCTag, _ done: @escaping @Sendable (String?) -> Void) {
+        let getVersion = Data([0x90, 0x60, 0x00, 0x00, 0x00])
+        switch tag {
+        case .miFare(let miFare) where miFare.mifareFamily == .ultralight:
+            nonisolated(unsafe) let ultralight = miFare
+            ultralight.sendMiFareCommand(commandPacket: Data([0x60])) { response, error in
+                guard error == nil, response.count == 8 else { done(nil); return }
+                let chip = Type2Chip.fromVersion(TagRecordParser.hex(response))
+                done(chip == .unknown ? nil : chip.rawValue)
+            }
+        case .miFare(let miFare) where miFare.mifareFamily == .desfire:
+            nonisolated(unsafe) let desfire = miFare
+            desfire.sendMiFareCommand(commandPacket: getVersion) { response, error in
+                done(secureChip(error == nil ? response : Data()))
+            }
+        case .iso7816(let card):
+            guard let apdu = NFCISO7816APDU(data: getVersion) else { done(nil); return }
+            nonisolated(unsafe) let iso = card
+            iso.sendCommand(apdu: apdu) { response, sw1, _, error in
+                done(error == nil && sw1 == 0x91 ? secureChip(response) : nil)
+            }
+        default:
+            done(nil)
+        }
+    }
+
+    /// The first `GetVersion` frame: vendor 04 (NXP), hardware type 04 and subtype 02 are NTAG 424 DNA.
+    static func secureChip(_ response: Data) -> String {
+        let b = [UInt8](response)
+        return b.count >= 4 && b[0] == 0x04 && b[1] == 0x04 && b[2] == 0x02 ? "ntag424" : "desfire"
+    }
+}

@@ -1,6 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { recentAdminApi, stepUpAdmin, uid } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
 
@@ -80,7 +79,7 @@ async function answerProbe(page: Page, pattern: string, posts: Record<string, un
 test('connection page: fetch a sample, click through it, prove page 2, save', async ({ page }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',
@@ -134,7 +133,7 @@ test('connection page: fetch a sample, click through it, prove page 2, save', as
 test('connection page: the platform refusing an address is one line', async ({ page }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',
@@ -182,6 +181,8 @@ test('wizard: fetch a sample on the configuration step and carry its fields to M
   await expect(page.getByRole('radio', { name: 'Cursor' })).toBeChecked();
   await shots(page, 'rest-wizard-sample');
   await page.getByRole('button', { name: 'Next' }).click();
+  // Objects: a REST API reads one object, so the default stands.
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('combobox', { name: 'Template', exact: true }).click();
   await page.getByRole('option', { name: seed.template.name }).click();
   // The sample's fields are matched to the template's, so Mapping opens with rows.
@@ -195,7 +196,7 @@ test('connection page: no list is a curious question, and a missing holder email
 }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',

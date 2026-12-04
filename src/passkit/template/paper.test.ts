@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { TemplateManifest } from '../types.ts';
 import { validateManifest } from './manifest.ts';
-import {
-  DERIVED_PAPER,
-  PAPER_SPECS,
-  paperManifestIssues,
-  resolvePaper,
-  withKind,
-} from './paper.ts';
-import { paperContent } from './paper-content.ts';
+import { DERIVED_PAPER, PAPER_SPECS, resolvePaper, withKind } from './paper.ts';
+import { paperContent } from './paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
 import { overlaps, paperBoxes } from './paper-geometry.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const withPaper = (paper: unknown): TemplateManifest =>
   ({ ...EVENT_MANIFEST, paper }) as unknown as TemplateManifest;
@@ -21,7 +16,7 @@ describe('paper block validation', () => {
   it('has no issues when absent or when valid', () => {
     expect(paperManifestIssues(EVENT_MANIFEST)).toEqual([]);
     expect(
-      codes({ schema: 1, size: 'half', barcode: 'code128', fields: ['level'], holder: false }),
+      codes({ schema: 1, size: 'a4', barcode: 'code128', fields: ['level'], holder: false }),
     ).toEqual([]);
     expect(codes({ schema: 1, size: 'a4', barcode: 'qr', terms: 'See {{terms}}' })).toEqual([]);
   });
@@ -145,8 +140,8 @@ describe('paper design', () => {
   it('derives when absent or invalid, fills defaults when present', () => {
     expect(resolvePaper(undefined)).toBe(DERIVED_PAPER);
     expect(resolvePaper({ nope: true })).toBe(DERIVED_PAPER);
-    expect(resolvePaper({ schema: 1, size: 'half', barcode: 'code128', holder: false })).toEqual({
-      size: 'half',
+    expect(resolvePaper({ schema: 1, size: 'a4', barcode: 'code128', holder: false })).toEqual({
+      size: 'a4',
       barcode: 'code128',
       fields: [],
       holder: false,

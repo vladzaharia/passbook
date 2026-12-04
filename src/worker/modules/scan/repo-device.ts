@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
@@ -33,11 +34,23 @@ export interface ScannerRow {
   revokedAt: number | null;
   staffId: string | null;
   staffSince: number | null;
+  /** The staff `auth_epoch` this binding was made under; a different current epoch ends it. */
+  staffAuthEpoch: number;
   staffSeenAt: number | null;
   /** When the binding last proved the PIN (sign-in, extend, confirm), or null with no binding. */
   staffConfirmedAt: number | null;
   /** The binding lasts until then, or null for `staffSince` + the default. */
   staffUntil: number | null;
+  /** What the binding was made with (`0472`); null for a PIN binding. */
+  staffVia: string | null;
+  staffBadgeId: string | null;
+  /** The pass's generations at bind (`0472`); a move ends the binding. */
+  staffBadgeCredentialGeneration: number | null;
+  staffBadgeLifecycleGeneration: number | null;
+  staffLevel: AssuranceLevel | null;
+  /** A step-up held on this binding, and the last user action that kept it. */
+  staffStepLevel: AssuranceLevel | null;
+  staffStepSeenAt: number | null;
   ownership: 'shared' | 'personal';
   personalStaffId: string | null;
   signInCeiling: ScanRole;
@@ -46,7 +59,7 @@ export interface ScannerRow {
   [EPOCHS]?: Epochs;
 }
 
-interface Raw {
+export interface Raw {
   id: string;
   org_id: string;
   mode: Mode;
@@ -68,9 +81,17 @@ interface Raw {
   revoked_at: number | null;
   staff_id: string | null;
   staff_since: number | null;
+  staff_auth_epoch: number;
   staff_seen_at: number | null;
   staff_confirmed_at: number | null;
   staff_until: number | null;
+  staff_via: string | null;
+  staff_badge_id: string | null;
+  staff_badge_credential_generation: number | null;
+  staff_badge_lifecycle_generation: number | null;
+  staff_level: AssuranceLevel | null;
+  staff_step_level: AssuranceLevel | null;
+  staff_step_seen_at: number | null;
   ownership: 'shared' | 'personal';
   personal_staff_id: string | null;
   sign_in_ceiling: ScanRole;
@@ -80,19 +101,30 @@ interface Raw {
   has_screens: number;
 }
 
-const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
-  csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_seen_at, staff_confirmed_at, staff_until,
+/** Whether another device in the scanner's org and mode is a live screen (not a scanner). */
+export const HAS_SCREENS_SQL = `EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
+    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL)`;
+
+export const scannerHasScreens = async (db: D1Database, id: string): Promise<boolean> =>
+  (
+    await first<{ n: number }>(db, `SELECT ${HAS_SCREENS_SQL} AS n FROM scanners WHERE id = ?`, [
+      id,
+    ])
+  )?.n === 1;
+
+export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
+  csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
+  staff_via, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
-  EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
-    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL) AS has_screens`;
+  ${HAS_SCREENS_SQL} AS has_screens`;
 
 /**
  * Read with the credential columns in the same row, they are the epochs the actor is later checked
  * against. They hang off the row under a symbol key, like `scan-epochs.ts`: a spread keeps them,
  * `JSON.stringify` and strict zod schemas ignore them.
  */
-const toRow = (r: Raw): ScannerRow => ({
+export const toRow = (r: Raw): ScannerRow => ({
   id: r.id,
   orgId: r.org_id,
   mode: r.mode,
@@ -114,9 +146,17 @@ const toRow = (r: Raw): ScannerRow => ({
   revokedAt: r.revoked_at,
   staffId: r.staff_id,
   staffSince: r.staff_since,
+  staffAuthEpoch: r.staff_auth_epoch,
   staffSeenAt: r.staff_seen_at,
   staffConfirmedAt: r.staff_confirmed_at,
   staffUntil: r.staff_until,
+  staffVia: r.staff_via,
+  staffBadgeId: r.staff_badge_id,
+  staffBadgeCredentialGeneration: r.staff_badge_credential_generation,
+  staffBadgeLifecycleGeneration: r.staff_badge_lifecycle_generation,
+  staffLevel: r.staff_level,
+  staffStepLevel: r.staff_step_level,
+  staffStepSeenAt: r.staff_step_seen_at,
   ownership: r.ownership,
   personalStaffId: r.personal_staff_id,
   signInCeiling: r.sign_in_ceiling,

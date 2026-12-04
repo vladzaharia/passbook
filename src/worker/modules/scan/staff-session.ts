@@ -1,9 +1,16 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { ConflictError, ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import {
+  AppError,
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  UnauthenticatedError,
+} from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { cancelAdmitOnAct } from '../kiosk/handles.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
 import { type ScanActor, scanScannerCsrfProof, withRole } from './actor.ts';
 import { captureScanEpochs } from './authority-checks.ts';
@@ -46,7 +53,18 @@ export function requireSignIn(actor: ScanActor) {
  * Re-read the binding after a mutation, in case another staff change won the race. The mutation has
  * committed, so a capture that lost a race to a later change is rebuilt from the rows as they are now.
  */
-export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promise<ScanSession> {
+export async function staffSession(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  /** A sign-in this request just verified: its binding follows a role change that landed before the readback. */
+  signedIn?: {
+    staffId: string;
+    pinHash: string;
+    pinSetAt: number;
+    authBump: number;
+    session?: { id: string; configEpoch: number };
+  },
+): Promise<ScanSession> {
   const previous = staffScanner(actor);
   const keyEnv = captureCredentialKeyEnv(ctx.env);
   for (let attempt = 0; ; attempt++) {
@@ -60,7 +78,7 @@ export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promi
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     if (scanner.mode !== actor.mode)
       throw new ConflictError('Configuration changed. Reload and retry.', 'SCAN_CONFIG_CHANGED');
-    if (!isStaffDeviceRole(scanner.deviceRole))
+    if (!isStaffDeviceRole(scanner.deviceRole) && !isKioskRole(scanner.deviceRole))
       throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
     if (!scanner.csrfSecret || !actor.scannerCsrfProof)
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
@@ -70,6 +88,49 @@ export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promi
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     scanner.csrfSecret = null;
     const staff = scanner.staffId ? await getStaff(ctx.env.DB, actor.orgId, scanner.staffId) : null;
+    // Same person, same verified PIN (not reset), same badge state, still active: only a role or name
+    // moved since the bind, so bind again at the committed epoch under the fence a first sign-in meets.
+    if (
+      signedIn &&
+      attempt < 3 &&
+      staff &&
+      staff.authEpoch !== undefined &&
+      staff.authEpoch !== scanner.staffAuthEpoch &&
+      staff.id === signedIn.staffId &&
+      staff.pinHash === signedIn.pinHash &&
+      staff.pinSetAt === signedIn.pinSetAt &&
+      staff.authBump === signedIn.authBump &&
+      !staff.pinResetRequired &&
+      staff.disabledAt === null
+    ) {
+      // A refused retry ends the stale binding now, so the next request does not audit its end.
+      try {
+        if (scannerEpochsOf(scanner).config !== scannerEpochsOf(previous).config)
+          throw new ConflictError(
+            'The scanner or staff member changed. Try again.',
+            'SCAN_STAFF_CHANGED',
+          );
+        await checkSignInFence(ctx, scanner, staff);
+      } catch (error) {
+        // The refusal is the answer; a failed cleanup must not replace it.
+        await unbindStaff(ctx, scanner).catch((unbindError: unknown) => {
+          ctx.log.error('scan.staff_unbind_failed', {
+            scannerId: scanner.id,
+            code: unbindError instanceof AppError ? unbindError.code : 'SCAN_STAFF_UNBIND_FAILED',
+          });
+        });
+        throw error;
+      }
+      await bindStaff(
+        ctx,
+        previous,
+        { id: staff.id, authEpoch: staff.authEpoch },
+        signedIn.session,
+      ).catch(async (error: unknown) => {
+        throw await scannerRefusal(ctx, actor, error);
+      });
+      continue;
+    }
     actor.scanner = scanner;
     delete actor.scanningSession;
     await bindScanningSession(ctx, actor);
@@ -123,11 +184,25 @@ export async function signInStaff(
 ): Promise<ScanSession> {
   const scanner = requireSignIn(actor);
   const { staffId, pin } = input;
+  // A kiosk signs in by PIN alone; a name would route around its own counters.
+  if (isKioskRole(scanner.deviceRole) && staffId)
+    throw new BadRequestError('A kiosk signs in with a PIN only.');
   // With no name, the PIN picks the person among the org's active staff.
   const staff = staffId
     ? await getStaff(ctx.env.DB, actor.orgId, staffId)
     : await checkPinOnly(ctx, scanner, pin);
   if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
+  // An unattended screen never shows the new PIN the server sets: that is fetched on a staff device.
+  if (
+    isKioskRole(scanner.deviceRole) &&
+    staff &&
+    (await getStaff(ctx.env.DB, actor.orgId, staff.id))?.pinResetRequired
+  )
+    throw new AppError(
+      'KIOSK_PIN_RESET',
+      409,
+      'Set your PIN on a staff device, then sign in here.',
+    );
   if (staff) await checkSignInFence(ctx, scanner, staff);
   const bound = actor.scanningSession;
   const sessionEpoch = scanEpochsOf(actor)?.session;
@@ -145,7 +220,17 @@ export async function signInStaff(
   ).catch(async (error: unknown) => {
     throw await scannerRefusal(ctx, actor, error);
   });
-  return staffSession(ctx, actor);
+  // Staff at the screen end a pending remote admit, so a late grant never greets the next guest (K-D18).
+  if (isKioskRole(scanner.deviceRole)) await cancelAdmitOnAct(ctx, actor);
+  return staffSession(ctx, actor, {
+    staffId: staff.id,
+    pinHash: staff.pinHash,
+    pinSetAt: staff.pinSetAt ?? -1,
+    authBump: staff.authBump ?? -1,
+    ...(bound && sessionEpoch
+      ? { session: { id: bound.id, configEpoch: sessionEpoch.config } }
+      : {}),
+  });
 }
 
 export async function signOutStaff(ctx: ServiceContext, actor: ScanActor): Promise<ScanSession> {

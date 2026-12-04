@@ -81,3 +81,16 @@ export function drawPaperCode(
     return undefined;
   }
 }
+
+/** The symbol alone, without the quiet zone: the scene engine places the quiet zone itself. Its viewBox spans the modules. */
+export function symbolOnly<D extends SlotCodeDrawing>(
+  d: D,
+): { drawing: { viewBox: string; paths: D['paths'] }; modules: number } {
+  const [vx = 0, vy = 0, , vh = 0] = d.viewBox.split(' ').map(Number);
+  const pad = (d.whole - d.symbol) / 2;
+  const viewBox =
+    d.kind === 'qr'
+      ? `${vx + pad} ${vy + pad} ${d.symbol} ${d.symbol}`
+      : `${vx + pad} ${vy} ${d.symbol} ${vh}`;
+  return { drawing: { viewBox, paths: d.paths }, modules: d.modules };
+}

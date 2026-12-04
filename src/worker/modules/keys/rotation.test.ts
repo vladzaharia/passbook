@@ -22,8 +22,10 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { loadIdentityKey } from '../identities/db-resolver.ts';
 import { clearPushKeyCache, loadPushKey } from '../identities/push-key-store.ts';
 import type { IdentityRow } from '../identities/repo.ts';
+import { getSignature } from '../kiosk/signature-store.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialReferences } from '../passes/credential-references.ts';
+import { handleRollingReseed } from '../passes/rolling-reseed-job.ts';
 import { remacCapabilityTokens } from '../passes/token-remac.ts';
 import { passForToken } from '../public/service.ts';
 import { openBody } from '../sandbox/captured-body.ts';
@@ -38,8 +40,10 @@ import { recordMacRoots } from './mac-root-check.ts';
 import { packedEnvelopeColumns } from './packed-scan-test-fixtures.ts';
 import { DONE, rewrapEnvelopes } from './rewrap.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
-import { seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
+import { seedNativeFlow, seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
 import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
+import { seedSealPlaces } from './rotation-seals-test-fixtures.ts';
+import { seedSignature } from './rotation-signature-test-fixtures.ts';
 import { rowsOnKek, type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
@@ -204,8 +208,11 @@ async function rotate(macKeyRotation: boolean) {
   }
   seeded.plain.push(await seedTransfer(t, kek1));
   seeded.plain.push(await seedOAuthHistory(t, kek1));
+  seeded.plain.push(await seedNativeFlow(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
+  await seedSealPlaces(t, kek1);
+  seeded.signatureId = await seedSignature(t);
   const epochsBefore = await epochs(db);
 
   // 3. The rewrap moves every envelope; nothing else changes.
@@ -228,6 +235,9 @@ async function rotate(macKeyRotation: boolean) {
     { ...done, startedAt: kit.clock.now() - 25 * HOUR },
     kit.clock.now(),
   );
+  // Rolling seeds still derive from root 1, so it is not retirable until the reseed has moved them.
+  expect(await checkKeys(jobCtx())).toMatchObject({ state: 'verified', data: { retirable: '' } });
+  await handleRollingReseed({ kind: 'passes.rolling_reseed', fromVersion: 1, after: '' }, jobCtx());
   expect(await checkKeys(jobCtx())).toMatchObject({ state: 'verified', data: { retirable: '1' } });
   delete env.KEK_V1;
 
@@ -265,6 +275,27 @@ async function expectEverythingOpens(r: Rotated) {
   const org = kit.org.id;
   const ring = await loadKekRing(kit.env);
   expect([...ring.keys.keys()]).toEqual([2]);
+  const sig = await first<{
+    kek_version: number;
+    wrapped_dek: ArrayBuffer;
+    iv: ArrayBuffer;
+    signature_object: string;
+  }>(
+    db,
+    'SELECT kek_version, wrapped_dek, iv, signature_object FROM scan_agreement_acceptances WHERE id = ?',
+    [seeded.signatureId],
+  );
+  expect(sig?.kek_version).toBe(2);
+  expect(
+    await getSignature(r.jobCtx(), {
+      orgId: org,
+      acceptanceId: seeded.signatureId as string,
+      object: sig?.signature_object as string,
+      kekVersion: 2,
+      wrappedDek: new Uint8Array(sig?.wrapped_dek ?? []),
+      iv: new Uint8Array(sig?.iv ?? []),
+    }),
+  ).not.toBeNull();
 
   // Real readers.
   expect(
@@ -364,25 +395,25 @@ async function expectEverythingOpens(r: Rotated) {
       ciphertext: ArrayBuffer;
     }>(
       db,
-      `SELECT ${hmacColumns(p.table)} FROM ${p.table} WHERE ${p.table === 'pass_personalizations' ? 'pass_id' : p.table === 'pass_credential_transfer_payloads' ? 'transfer_id' : p.table === 'nfc_tag_sun' || p.table === 'nfc_tag_admin_keys' ? 'tag_id' : 'id'} = ?`,
+      `SELECT ${hmacColumns(p.table)} FROM ${p.table} WHERE ${p.table === 'pass_personalizations' || p.table === 'pass_rolling' ? 'pass_id' : p.table === 'pass_credential_transfer_payloads' ? 'transfer_id' : p.table === 'nfc_tag_sun' || p.table === 'nfc_tag_admin_keys' ? 'tag_id' : 'id'} = ?`,
       [p.id],
     );
     expect(row?.kek_version, p.table).toBe(2);
-    expect(
-      await decryptSecretText(
-        ring,
-        {
-          kekVersion: 2,
-          iv: new Uint8Array(row?.iv ?? []),
-          wrappedDek: new Uint8Array(row?.wrapped_dek ?? []),
-          ciphertext: new Uint8Array(row?.ciphertext ?? []),
-        },
-        p.table === 'wallet_google_messages'
-          ? googleMessageAad(p.kind, p.id)
-          : credentialAad(p.id, p.org, p.kind),
-      ),
-      p.table,
-    ).toBe(p.text);
+    // The reseed replaced the rolling seed with a fresh one: it must open, not match the fixture text.
+    const opened = await decryptSecretText(
+      ring,
+      {
+        kekVersion: 2,
+        iv: new Uint8Array(row?.iv ?? []),
+        wrappedDek: new Uint8Array(row?.wrapped_dek ?? []),
+        ciphertext: new Uint8Array(row?.ciphertext ?? []),
+      },
+      p.table === 'wallet_google_messages'
+        ? googleMessageAad(p.kind, p.id)
+        : credentialAad(p.id, p.org, p.kind),
+    );
+    if (p.table === 'pass_rolling') expect(opened.length, p.table).toBeGreaterThan(0);
+    else expect(opened, p.table).toBe(p.text);
   }
 
   // Evidence is unchanged: retired credentials are still recognized.

@@ -3,10 +3,10 @@ import { parseEntitlementValue } from '@/shared/contracts/entitlements.ts';
 import type { OrgPlanDto, PlanFeatureKey } from '@/shared/contracts/org-plan.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { CHANNEL_CHIP } from '@/shared/copy/plans.ts';
+import { optionRows } from '@/shared/entitlement-options-display.ts';
 import { type FooterLevel, type NfcLevel, planFacts } from '@/shared/plan-facts.ts';
 
-/** A limit reads as near at this share of its cap. */
-export const NEAR = 0.8;
+import { meterState } from '@/web/billing/sleeve/meter-state.ts';
 
 /** Short names for the limits people count; the rest use the feature label. */
 const SHORT: Partial<Record<EntitlementKey, string>> = {
@@ -40,10 +40,8 @@ export interface MeterRow extends LimitRow {
   period: string;
 }
 
-const stateOf = (limit: number | null, used: number | null): LimitRow['state'] => {
-  const share = limit !== null && limit > 0 && used !== null ? used / limit : 0;
-  return share >= 1 ? 'full' : share >= NEAR ? 'near' : 'ok';
-};
+const stateOf = (limit: number | null, used: number | null): LimitRow['state'] =>
+  meterState(used, limit);
 
 /** The limits a plan tile lists, in this order. */
 const TILE_LIMITS = [
@@ -54,7 +52,11 @@ const TILE_LIMITS = [
   'api.keys',
 ] as const satisfies readonly EntitlementKey[];
 
-/** A channel's name wherever it is listed. Copy-proof NFC is a level above NFC tags, and lists after it. */
+/** The options a held level of a split feature includes, one name each: Basic NFC tags, Secure NFC tags. */
+const optionNames = (key: string, level: string): string[] =>
+  (optionRows(key, level) ?? []).filter((r) => r.read.state === 'on').map((r) => r.line.label);
+
+/** A channel's name wherever it is listed; NFC lists one name per option it includes. */
 function channelNames(f: {
   google: boolean;
   samsung: boolean;
@@ -66,8 +68,7 @@ function channelNames(f: {
     ...(f.google ? [CHANNEL_CHIP.google] : []),
     ...(f.samsung ? [CHANNEL_CHIP.samsung] : []),
     ...(f.print ? [CHANNEL_CHIP.print] : []),
-    ...(f.nfc === 'off' ? [] : [CHANNEL_CHIP.nfc.basic]),
-    ...(f.nfc === 'secure' ? [CHANNEL_CHIP.nfc.secure] : []),
+    ...(f.nfc === 'off' ? [] : optionNames('nfc', f.nfc)),
   ];
 }
 
@@ -87,7 +88,6 @@ export function viewOfValues(values: Record<string, unknown>): PlanView {
 }
 
 const OTHER_FEATURE: Partial<Record<PlanFeatureKey, string>> = {
-  api: ENTITLEMENT_LABEL.api,
   webhooks: ENTITLEMENT_LABEL.webhooks,
   'templates.uploads': ENTITLEMENT_LABEL['templates.uploads'],
   'identity.managed': ENTITLEMENT_LABEL['identity.managed'],
@@ -130,9 +130,9 @@ export function viewOfOrgPlan(plan: OrgPlanDto): PlanView {
     nfc: nfc === 'secure' ? 'secure' : nfc ? 'basic' : 'off',
   }).filter((n) => n !== CHANNEL_CHIP.apple || has('apple') !== undefined);
   const others = plan.features.flatMap((f) => {
+    if (f.key === 'api') return optionNames('api', f.level ?? 'read');
     const name = OTHER_FEATURE[f.key];
-    if (name === undefined) return [];
-    return [f.key === 'api' && f.level === 'read' ? `${name}, read only` : name];
+    return name === undefined ? [] : [name];
   });
   const metered = new Set<EntitlementKey>(plan.meters.map((m) => m.key));
   return {

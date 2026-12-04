@@ -71,5 +71,1938 @@
         }
       ]
     }
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "description": "Returns what a plan change costs, which add-ons it ends and which it keeps, as it would be applied. Dates are in the organization time zone.",
+    "response": {
+      "kind": "upgrade",
+      "plan": "Day pass",
+      "interval": "month",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "timeZone": "America/Los_Angeles",
+      "lines": [
+        {
+          "kind": "plan",
+          "amountMinor": 8,
+          "plan": "Day pass",
+          "to": "ada@example.com",
+          "addonId": "0193a1b2-7c00-7000-8000-eb3e1fb3aa9f",
+          "meter": "live_passes",
+          "quantity": 13
+        }
+      ],
+      "totalMinor": 128,
+      "deltaMinor": 21,
+      "prorationMinor": 5,
+      "ends": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-0f01d9b399fb",
+          "creditMinor": 3
+        }
+      ],
+      "keep": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
+          "inUse": 30,
+          "quantity": 13,
+          "priceMinor": 30,
+          "requires": ["require"],
+          "ticked": false
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "live_passes",
+          "from": 1795485600000,
+          "to": 1795572000000
+        }
+      ],
+      "holdEnds": "2026-12-01",
+      "annualCreditMinor": 2
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "description": "Changes the plan: an upgrade starts now, a downgrade at the next period start. Needs billing:write on a key, or a fresh sign-in on a session. Returns the preview that was applied.",
+    "request": {
+      "plan": "Day pass",
+      "interval": "month",
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"],
+      "keepAddons": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-147d5a170a2b",
+          "quantity": 13
+        }
+      ]
+    },
+    "response": {
+      "kind": "upgrade",
+      "state": "applied",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-74be93f80797",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "preview": {
+        "kind": "upgrade",
+        "plan": "Day pass",
+        "interval": "month",
+        "effectiveAt": 1795570500000,
+        "effectiveOn": "2026-12-01",
+        "timeZone": "America/Los_Angeles",
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-ee0f0316cca9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "deltaMinor": 21,
+        "prorationMinor": 5,
+        "ends": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-ffc529a50d0c",
+            "creditMinor": 3
+          }
+        ],
+        "keep": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
+            "inUse": 30,
+            "quantity": 13,
+            "priceMinor": 30,
+            "requires": ["require"],
+            "ticked": false
+          }
+        ],
+        "allowances": [
+          {
+            "meter": "live_passes",
+            "from": 1795485600000,
+            "to": 1795572000000
+          }
+        ],
+        "holdEnds": "2026-12-01",
+        "annualCreditMinor": 2
+      }
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "description": "Undoes an upgrade chosen in the last 7 days of the same period. Restores the add-ons it ended and reverses their credit.",
+    "response": {
+      "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
+    }
+  },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "description": "Drops the scheduled downgrade. Returns removed false when none was scheduled.",
+    "response": {
+      "removed": false
+    }
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "description": "Ends the subscription and its add-ons now and creates the final statement. Needs billing:write on a key, or a fresh sign-in on a session.",
+    "response": {
+      "closedAt": 1795570500000,
+      "finalStatement": {
+        "lines": [
+          {
+            "kind": "plan",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-e0d3b73aa6b9",
+            "meter": "live_passes",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "period": "2026-11"
+      }
+    }
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "description": "Returns the month so far rated on the organization's plan: each line, the total, the extras and the percent of the overage cap. Amounts are in minor units.",
+    "response": {
+      "planId": "admit-one",
+      "periodStart": 1764575400000,
+      "periodEnd": 1767253800000,
+      "lines": [
+        {
+          "kind": "plan",
+          "amountMinor": 3900
+        },
+        {
+          "kind": "extra",
+          "amountMinor": 14000,
+          "meter": "emails",
+          "quantity": 70000
+        }
+      ],
+      "totalMinor": 17900,
+      "extrasMinor": 14000,
+      "capMinor": 14900,
+      "percent": 93,
+      "paused": false
+    }
+  },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "description": "Returns the overage cap, the cap in force, the extras so far this month and whether new passes are paused.",
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-73a89d9f0bd7",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "description": "Sets the overage cap and whether alerts are sent at 50, 80 and 100 percent. A null cap follows the plan's default. Raising the cap lifts the pause.",
+    "request": {
+      "capMinor": 33,
+      "alerts": false
+    },
+    "response": {
+      "capMinor": 33,
+      "effectiveCapMinor": 31,
+      "alerts": false,
+      "extrasMinor": 23,
+      "percent": 4,
+      "alertLevel": 22,
+      "paused": false,
+      "planId": "0193a1b2-7c00-7000-8000-0ae6f142cdde",
+      "periodStart": 7,
+      "periodEnd": 2592000007
+    }
+  },
+  "billing.getOrgsByIdBillingAddons": {
+    "description": "Lists the add-ons and packs sold on the organization's plan, with the add-ons each one needs.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "planId": "starter",
+      "includedIds": ["webhooks"],
+      "addons": [
+        {
+          "id": "extra-scanners",
+          "name": "Extra scanners",
+          "kind": "pack",
+          "iconKey": "scanner",
+          "priceMinor": 1900,
+          "perUnit": false,
+          "needs": [],
+          "held": 1
+        }
+      ],
+      "eventPassDefinition": "event-pass"
+    }
+  },
+  "billing.postOrgsByIdBillingPurchasesPreview": {
+    "description": "Prices an add-on together with the add-ons it needs, and says what the next plan would save. Nothing is charged.",
+    "request": {
+      "addonId": "extra-scanners",
+      "quantity": 1
+    },
+    "response": {
+      "buys": [
+        {
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "required": false
+        }
+      ],
+      "lines": [
+        {
+          "kind": "addon",
+          "amountMinor": 1900,
+          "timing": "advance",
+          "addonId": "extra-scanners",
+          "quantity": 1
+        }
+      ],
+      "totalMinor": 5800,
+      "deltaMinor": 1900,
+      "nudge": null,
+      "autoUpInstead": null
+    }
+  },
+  "billing.postOrgsByIdBillingPurchases": {
+    "description": "Buys an add-on with the add-ons it needs. Send an Idempotency-Key; a changed preview is refused with PREVIEW_CHANGED.",
+    "request": {
+      "addonId": "extra-scanners",
+      "quantity": 1,
+      "acceptedTotalMinor": 5800
+    },
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": null,
+          "endsOn": null
+        }
+      ]
+    }
+  },
+  "billing.getOrgsByIdBillingPurchases": {
+    "description": "Lists the add-ons the organization holds or has coming.",
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": null,
+          "endsOn": null
+        }
+      ]
+    }
+  },
+  "billing.deleteOrgsByIdBillingPurchasesByPid": {
+    "description": "Removes an add-on at the end of the period. Pass both=true to remove the add-ons that need it as well.",
+    "response": {
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "addonId": "extra-scanners",
+          "quantity": 1,
+          "status": "active",
+          "renews": true,
+          "requiredBy": null,
+          "acceptedTotalMinor": 5800,
+          "startsAt": 1796112000000,
+          "startsOn": "2026-12-01",
+          "endsAt": 1798790400000,
+          "endsOn": "2026-12-31"
+        }
+      ]
+    }
+  },
+  "billing.postOrgsByIdBillingEventPasses": {
+    "description": "Buys an event pass: a size, its templates and up to 10 door days. Send an Idempotency-Key.",
+    "request": {
+      "size": "M",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "onSaleFrom": "2026-12-01",
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "acceptedTotalMinor": 4900
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "pending",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": null,
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
+    }
+  },
+  "billing.getOrgsByIdBillingEventPassesByPid": {
+    "description": "Returns an event pass with its templates, door days and charge.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "pending",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": null,
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
+    "description": "Starts a pending event pass on terms. Platform billing only.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "size": "M",
+      "status": "active",
+      "timeZone": "America/Los_Angeles",
+      "onSaleFrom": "2026-12-01",
+      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "doorDays": ["2026-12-12", "2026-12-13"],
+      "releasedDoorDays": [],
+      "feeMinor": 4900,
+      "acceptedTotalMinor": 4900,
+      "startsAt": 1796112000000,
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
+    }
+  },
+  "billing.getPlatformBillingLinkage": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6a3cee26d8f2",
+          "signal": "admin",
+          "key": "tier",
+          "status": "open",
+          "orgs": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+              "name": "Northwind Climbing",
+              "slug": "northwind-climbing"
+            }
+          ],
+          "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "firstSeenAt": 1794362400000,
+          "decidedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    },
+    "description": "Lists findings where organizations share an admin, signing identity, billing contact or non-free email domain. Filter by status; the default is open."
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "request": {
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-266d9c2497df",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding is one customer and names the organization that pays. The payer must be one of the finding organizations. Audited."
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-28bb0e7ffa4e",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited."
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "description": "Returns the Enterprise custom plan in force for an organization: its price, meters, included add-ons, entitlement values and contract terms. Needs platform:catalog on a key.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "description": "Accepts negotiated Enterprise terms. They replace the organization's subscription from now, and their entitlement values follow. Below the plan floor a note is required. Repeating the same terms changes nothing. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000,
+      "projection": "pending"
+    }
+  },
+  "billing.postPlatformBillingQuotesEstimate": {
+    "description": "Works out the Enterprise pricing guide for a customer's volumes, features and terms: the cost to serve, the floor, the cheapest self-serve plan that covers them, the suggested price, block rates and allowances, and the margin at the suggested and quoted prices. Saves nothing. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "customer": {
+        "orgId": null,
+        "prospect": "Ridgeline Climbing Gyms",
+        "budget": {
+          "lowMinor": 300000,
+          "highMinor": 450000
+        },
+        "discountClass": false
+      },
+      "volumes": {
+        "livePeak": 40000,
+        "peakMonths": 6,
+        "issuedPerMonth": 30000,
+        "emailsPerMonth": 60000,
+        "scanners": 40,
+        "doorStaff": 200,
+        "teamMembers": 30,
+        "developerSeats": 5,
+        "orgs": 1,
+        "webAddresses": 1,
+        "managedIds": 1,
+        "apiPeakPerMinute": 600
+      },
+      "features": {
+        "uptimePct": "99.9",
+        "teamSync": true,
+        "auditSevenYears": false,
+        "namedContact": true,
+        "dpa": true,
+        "stagingOrgs": false,
+        "orgApi": false
+      },
+      "terms": {
+        "termMonths": 24,
+        "billing": "annual",
+        "netDays": 30
+      }
+    },
+    "response": {
+      "cost": {
+        "totalMinor": 18650,
+        "lines": [
+          {
+            "line": "live_passes",
+            "minor": 348
+          },
+          {
+            "line": "emails",
+            "minor": 2100
+          },
+          {
+            "line": "scanners",
+            "minor": 160
+          },
+          {
+            "line": "support",
+            "minor": 16000
+          },
+          {
+            "line": "payment",
+            "minor": 42
+          }
+        ]
+      },
+      "floorMinor": 250000,
+      "listEquivalent": {
+        "plan": "business",
+        "totalMinor": 65700,
+        "addons": [
+          {
+            "id": "managed-pass-type-id",
+            "quantity": 1
+          },
+          {
+            "id": "team-sync",
+            "quantity": 1
+          }
+        ]
+      },
+      "valueMinor": 133665,
+      "suggestedMinor": 300000,
+      "quotedMinor": 300000,
+      "rates": {
+        "live_passes": {
+          "per": 100,
+          "minor": 100
+        },
+        "passes_issued": {
+          "per": 100,
+          "minor": 60
+        },
+        "emails": {
+          "per": 1000,
+          "minor": 117
+        }
+      },
+      "rateFloors": {
+        "live_passes": {
+          "per": 100,
+          "minor": 6
+        },
+        "passes_issued": {
+          "per": 100,
+          "minor": 0
+        },
+        "emails": {
+          "per": 1000,
+          "minor": 117
+        }
+      },
+      "allowances": {
+        "live_passes": 50000,
+        "passes_issued": 40000,
+        "emails": 80000
+      },
+      "marginPct": {
+        "suggested": 93.8,
+        "quoted": 93.8
+      },
+      "flags": {
+        "belowFloor": false,
+        "belowBudget": false,
+        "marginTooLow": false,
+        "apiAboveTiers": false
+      }
+    }
+  },
+  "billing.postPlatformBillingQuotes": {
+    "description": "Saves an Enterprise quote as a draft. The server works out every figure from the inputs; a client never sends one. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "note": "Pilot pricing through March.",
+      "expiresOn": "2026-12-31"
+    },
+    "response": {
+      "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+      "revision": 1,
+      "status": "draft",
+      "customer": {
+        "orgId": null,
+        "orgName": null,
+        "prospect": "Ridgeline Climbing Gyms"
+      },
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "figures": {
+        "cost": {
+          "totalMinor": 18650,
+          "lines": [
+            {
+              "line": "live_passes",
+              "minor": 348
+            },
+            {
+              "line": "emails",
+              "minor": 2100
+            },
+            {
+              "line": "scanners",
+              "minor": 160
+            },
+            {
+              "line": "support",
+              "minor": 16000
+            },
+            {
+              "line": "payment",
+              "minor": 42
+            }
+          ]
+        },
+        "floorMinor": 250000,
+        "listEquivalent": {
+          "plan": "business",
+          "totalMinor": 65700,
+          "addons": [
+            {
+              "id": "managed-pass-type-id",
+              "quantity": 1
+            },
+            {
+              "id": "team-sync",
+              "quantity": 1
+            }
+          ]
+        },
+        "valueMinor": 133665,
+        "suggestedMinor": 300000,
+        "quotedMinor": 300000,
+        "rates": {
+          "live_passes": {
+            "per": 100,
+            "minor": 100
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 60
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "rateFloors": {
+          "live_passes": {
+            "per": 100,
+            "minor": 6
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 0
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "allowances": {
+          "live_passes": 50000,
+          "passes_issued": 40000,
+          "emails": 80000
+        },
+        "marginPct": {
+          "suggested": 93.8,
+          "quoted": 93.8
+        },
+        "flags": {
+          "belowFloor": false,
+          "belowBudget": false,
+          "marginTooLow": false,
+          "apiAboveTiers": false
+        }
+      },
+      "quotedMinor": 300000,
+      "suggestedMinor": 300000,
+      "note": "Pilot pricing through March.",
+      "catalogVersion": 7,
+      "zone": "America/Los_Angeles",
+      "expiresOn": "2026-12-31",
+      "expiresAt": 1798790400000,
+      "created": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "updated": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "sent": null,
+      "accepted": null,
+      "expired": null
+    }
+  },
+  "billing.getPlatformBillingQuotes": {
+    "description": "Lists saved quotes, newest first, with optional status and organization filters. Needs platform:billing.money on a key.",
+    "response": {
+      "items": [
+        {
+          "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+          "status": "draft",
+          "customer": {
+            "orgId": null,
+            "orgName": null,
+            "prospect": "Ridgeline Climbing Gyms"
+          },
+          "suggestedMinor": 300000,
+          "quotedMinor": 300000,
+          "marginPct": 93.8,
+          "expiresOn": "2026-12-31",
+          "updatedAt": 1796112000000
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "billing.getPlatformBillingQuotesById": {
+    "description": "Returns one saved quote with its inputs and figures. A draft or sent quote past its valid-until day reads expired. Needs platform:billing.money on a key.",
+    "response": {
+      "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+      "revision": 1,
+      "status": "draft",
+      "customer": {
+        "orgId": null,
+        "orgName": null,
+        "prospect": "Ridgeline Climbing Gyms"
+      },
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "figures": {
+        "cost": {
+          "totalMinor": 18650,
+          "lines": [
+            {
+              "line": "live_passes",
+              "minor": 348
+            },
+            {
+              "line": "emails",
+              "minor": 2100
+            },
+            {
+              "line": "scanners",
+              "minor": 160
+            },
+            {
+              "line": "support",
+              "minor": 16000
+            },
+            {
+              "line": "payment",
+              "minor": 42
+            }
+          ]
+        },
+        "floorMinor": 250000,
+        "listEquivalent": {
+          "plan": "business",
+          "totalMinor": 65700,
+          "addons": [
+            {
+              "id": "managed-pass-type-id",
+              "quantity": 1
+            },
+            {
+              "id": "team-sync",
+              "quantity": 1
+            }
+          ]
+        },
+        "valueMinor": 133665,
+        "suggestedMinor": 300000,
+        "quotedMinor": 300000,
+        "rates": {
+          "live_passes": {
+            "per": 100,
+            "minor": 100
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 60
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "rateFloors": {
+          "live_passes": {
+            "per": 100,
+            "minor": 6
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 0
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "allowances": {
+          "live_passes": 50000,
+          "passes_issued": 40000,
+          "emails": 80000
+        },
+        "marginPct": {
+          "suggested": 93.8,
+          "quoted": 93.8
+        },
+        "flags": {
+          "belowFloor": false,
+          "belowBudget": false,
+          "marginTooLow": false,
+          "apiAboveTiers": false
+        }
+      },
+      "quotedMinor": 300000,
+      "suggestedMinor": 300000,
+      "note": "Pilot pricing through March.",
+      "catalogVersion": 7,
+      "zone": "America/Los_Angeles",
+      "expiresOn": "2026-12-31",
+      "expiresAt": 1798790400000,
+      "created": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "updated": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "sent": null,
+      "accepted": null,
+      "expired": null
+    }
+  },
+  "billing.patchPlatformBillingQuotesById": {
+    "description": "Changes a draft quote at the revision you loaded; the figures are worked out again. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "revision": 1,
+      "expiresOn": "2027-01-15"
+    },
+    "response": {
+      "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+      "revision": 2,
+      "status": "draft",
+      "customer": {
+        "orgId": null,
+        "orgName": null,
+        "prospect": "Ridgeline Climbing Gyms"
+      },
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "figures": {
+        "cost": {
+          "totalMinor": 18650,
+          "lines": [
+            {
+              "line": "live_passes",
+              "minor": 348
+            },
+            {
+              "line": "emails",
+              "minor": 2100
+            },
+            {
+              "line": "scanners",
+              "minor": 160
+            },
+            {
+              "line": "support",
+              "minor": 16000
+            },
+            {
+              "line": "payment",
+              "minor": 42
+            }
+          ]
+        },
+        "floorMinor": 250000,
+        "listEquivalent": {
+          "plan": "business",
+          "totalMinor": 65700,
+          "addons": [
+            {
+              "id": "managed-pass-type-id",
+              "quantity": 1
+            },
+            {
+              "id": "team-sync",
+              "quantity": 1
+            }
+          ]
+        },
+        "valueMinor": 133665,
+        "suggestedMinor": 300000,
+        "quotedMinor": 300000,
+        "rates": {
+          "live_passes": {
+            "per": 100,
+            "minor": 100
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 60
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "rateFloors": {
+          "live_passes": {
+            "per": 100,
+            "minor": 6
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 0
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "allowances": {
+          "live_passes": 50000,
+          "passes_issued": 40000,
+          "emails": 80000
+        },
+        "marginPct": {
+          "suggested": 93.8,
+          "quoted": 93.8
+        },
+        "flags": {
+          "belowFloor": false,
+          "belowBudget": false,
+          "marginTooLow": false,
+          "apiAboveTiers": false
+        }
+      },
+      "quotedMinor": 300000,
+      "suggestedMinor": 300000,
+      "note": "Pilot pricing through March.",
+      "catalogVersion": 7,
+      "zone": "America/Los_Angeles",
+      "expiresOn": "2027-01-15",
+      "expiresAt": 1798790400000,
+      "created": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "updated": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "sent": null,
+      "accepted": null,
+      "expired": null
+    }
+  },
+  "billing.postPlatformBillingQuotesByIdSend": {
+    "description": "Marks a draft quote sent. The figures are checked against today's rates first; if rates or allowances changed, the quote is refused as stale. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "revision": 2
+    },
+    "response": {
+      "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+      "revision": 3,
+      "status": "sent",
+      "customer": {
+        "orgId": null,
+        "orgName": null,
+        "prospect": "Ridgeline Climbing Gyms"
+      },
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "figures": {
+        "cost": {
+          "totalMinor": 18650,
+          "lines": [
+            {
+              "line": "live_passes",
+              "minor": 348
+            },
+            {
+              "line": "emails",
+              "minor": 2100
+            },
+            {
+              "line": "scanners",
+              "minor": 160
+            },
+            {
+              "line": "support",
+              "minor": 16000
+            },
+            {
+              "line": "payment",
+              "minor": 42
+            }
+          ]
+        },
+        "floorMinor": 250000,
+        "listEquivalent": {
+          "plan": "business",
+          "totalMinor": 65700,
+          "addons": [
+            {
+              "id": "managed-pass-type-id",
+              "quantity": 1
+            },
+            {
+              "id": "team-sync",
+              "quantity": 1
+            }
+          ]
+        },
+        "valueMinor": 133665,
+        "suggestedMinor": 300000,
+        "quotedMinor": 300000,
+        "rates": {
+          "live_passes": {
+            "per": 100,
+            "minor": 100
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 60
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "rateFloors": {
+          "live_passes": {
+            "per": 100,
+            "minor": 6
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 0
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "allowances": {
+          "live_passes": 50000,
+          "passes_issued": 40000,
+          "emails": 80000
+        },
+        "marginPct": {
+          "suggested": 93.8,
+          "quoted": 93.8
+        },
+        "flags": {
+          "belowFloor": false,
+          "belowBudget": false,
+          "marginTooLow": false,
+          "apiAboveTiers": false
+        }
+      },
+      "quotedMinor": 300000,
+      "suggestedMinor": 300000,
+      "note": "Pilot pricing through March.",
+      "catalogVersion": 7,
+      "zone": "America/Los_Angeles",
+      "expiresOn": "2026-12-31",
+      "expiresAt": 1798790400000,
+      "created": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "updated": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "sent": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "accepted": null,
+      "expired": null
+    }
+  },
+  "billing.postPlatformBillingQuotesByIdExpire": {
+    "description": "Ends a draft or sent quote so it can no longer be accepted. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "revision": 3
+    },
+    "response": {
+      "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+      "revision": 4,
+      "status": "expired",
+      "customer": {
+        "orgId": null,
+        "orgName": null,
+        "prospect": "Ridgeline Climbing Gyms"
+      },
+      "input": {
+        "customer": {
+          "orgId": null,
+          "prospect": "Ridgeline Climbing Gyms",
+          "budget": {
+            "lowMinor": 300000,
+            "highMinor": 450000
+          },
+          "discountClass": false
+        },
+        "volumes": {
+          "livePeak": 40000,
+          "peakMonths": 6,
+          "issuedPerMonth": 30000,
+          "emailsPerMonth": 60000,
+          "scanners": 40,
+          "doorStaff": 200,
+          "teamMembers": 30,
+          "developerSeats": 5,
+          "orgs": 1,
+          "webAddresses": 1,
+          "managedIds": 1,
+          "apiPeakPerMinute": 600
+        },
+        "features": {
+          "uptimePct": "99.9",
+          "teamSync": true,
+          "auditSevenYears": false,
+          "namedContact": true,
+          "dpa": true,
+          "stagingOrgs": false,
+          "orgApi": false
+        },
+        "terms": {
+          "termMonths": 24,
+          "billing": "annual",
+          "netDays": 30
+        }
+      },
+      "figures": {
+        "cost": {
+          "totalMinor": 18650,
+          "lines": [
+            {
+              "line": "live_passes",
+              "minor": 348
+            },
+            {
+              "line": "emails",
+              "minor": 2100
+            },
+            {
+              "line": "scanners",
+              "minor": 160
+            },
+            {
+              "line": "support",
+              "minor": 16000
+            },
+            {
+              "line": "payment",
+              "minor": 42
+            }
+          ]
+        },
+        "floorMinor": 250000,
+        "listEquivalent": {
+          "plan": "business",
+          "totalMinor": 65700,
+          "addons": [
+            {
+              "id": "managed-pass-type-id",
+              "quantity": 1
+            },
+            {
+              "id": "team-sync",
+              "quantity": 1
+            }
+          ]
+        },
+        "valueMinor": 133665,
+        "suggestedMinor": 300000,
+        "quotedMinor": 300000,
+        "rates": {
+          "live_passes": {
+            "per": 100,
+            "minor": 100
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 60
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "rateFloors": {
+          "live_passes": {
+            "per": 100,
+            "minor": 6
+          },
+          "passes_issued": {
+            "per": 100,
+            "minor": 0
+          },
+          "emails": {
+            "per": 1000,
+            "minor": 117
+          }
+        },
+        "allowances": {
+          "live_passes": 50000,
+          "passes_issued": 40000,
+          "emails": 80000
+        },
+        "marginPct": {
+          "suggested": 93.8,
+          "quoted": 93.8
+        },
+        "flags": {
+          "belowFloor": false,
+          "belowBudget": false,
+          "marginTooLow": false,
+          "apiAboveTiers": false
+        }
+      },
+      "quotedMinor": 300000,
+      "suggestedMinor": 300000,
+      "note": "Pilot pricing through March.",
+      "catalogVersion": 7,
+      "zone": "America/Los_Angeles",
+      "expiresOn": "2026-12-31",
+      "expiresAt": 1798790400000,
+      "created": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "updated": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      },
+      "sent": null,
+      "accepted": null,
+      "expired": {
+        "at": 1796112000000,
+        "by": "Priya Nair"
+      }
+    }
+  },
+  "billing.postPlatformBillingQuotesByIdAccept": {
+    "description": "Accepts a saved quote for an organization: its terms become the org's Enterprise overlay and the quote closes in one step. Needs an Idempotency-Key, platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "note": "Pilot pricing through March."
+    },
+    "response": {
+      "quote": {
+        "id": "019a1b2c-3d4e-7f50-8a61-b2c3d4e5f607",
+        "revision": 4,
+        "status": "accepted",
+        "customer": {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Ridgeline Climbing Gyms",
+          "prospect": "Ridgeline Climbing Gyms"
+        },
+        "input": {
+          "customer": {
+            "orgId": null,
+            "prospect": "Ridgeline Climbing Gyms",
+            "budget": {
+              "lowMinor": 300000,
+              "highMinor": 450000
+            },
+            "discountClass": false
+          },
+          "volumes": {
+            "livePeak": 40000,
+            "peakMonths": 6,
+            "issuedPerMonth": 30000,
+            "emailsPerMonth": 60000,
+            "scanners": 40,
+            "doorStaff": 200,
+            "teamMembers": 30,
+            "developerSeats": 5,
+            "orgs": 1,
+            "webAddresses": 1,
+            "managedIds": 1,
+            "apiPeakPerMinute": 600
+          },
+          "features": {
+            "uptimePct": "99.9",
+            "teamSync": true,
+            "auditSevenYears": false,
+            "namedContact": true,
+            "dpa": true,
+            "stagingOrgs": false,
+            "orgApi": false
+          },
+          "terms": {
+            "termMonths": 24,
+            "billing": "annual",
+            "netDays": 30
+          }
+        },
+        "figures": {
+          "cost": {
+            "totalMinor": 18650,
+            "lines": [
+              {
+                "line": "live_passes",
+                "minor": 348
+              },
+              {
+                "line": "emails",
+                "minor": 2100
+              },
+              {
+                "line": "scanners",
+                "minor": 160
+              },
+              {
+                "line": "support",
+                "minor": 16000
+              },
+              {
+                "line": "payment",
+                "minor": 42
+              }
+            ]
+          },
+          "floorMinor": 250000,
+          "listEquivalent": {
+            "plan": "business",
+            "totalMinor": 65700,
+            "addons": [
+              {
+                "id": "managed-pass-type-id",
+                "quantity": 1
+              },
+              {
+                "id": "team-sync",
+                "quantity": 1
+              }
+            ]
+          },
+          "valueMinor": 133665,
+          "suggestedMinor": 300000,
+          "quotedMinor": 300000,
+          "rates": {
+            "live_passes": {
+              "per": 100,
+              "minor": 100
+            },
+            "passes_issued": {
+              "per": 100,
+              "minor": 60
+            },
+            "emails": {
+              "per": 1000,
+              "minor": 117
+            }
+          },
+          "rateFloors": {
+            "live_passes": {
+              "per": 100,
+              "minor": 6
+            },
+            "passes_issued": {
+              "per": 100,
+              "minor": 0
+            },
+            "emails": {
+              "per": 1000,
+              "minor": 117
+            }
+          },
+          "allowances": {
+            "live_passes": 50000,
+            "passes_issued": 40000,
+            "emails": 80000
+          },
+          "marginPct": {
+            "suggested": 93.8,
+            "quoted": 93.8
+          },
+          "flags": {
+            "belowFloor": false,
+            "belowBudget": false,
+            "marginTooLow": false,
+            "apiAboveTiers": false
+          }
+        },
+        "quotedMinor": 300000,
+        "suggestedMinor": 300000,
+        "note": "Pilot pricing through March.",
+        "catalogVersion": 7,
+        "zone": "America/Los_Angeles",
+        "expiresOn": "2026-12-31",
+        "expiresAt": 1798790400000,
+        "created": {
+          "at": 1796112000000,
+          "by": "Priya Nair"
+        },
+        "updated": {
+          "at": 1796112000000,
+          "by": "Priya Nair"
+        },
+        "sent": {
+          "at": 1796112000000,
+          "by": "Priya Nair"
+        },
+        "accepted": {
+          "at": 1796112000000,
+          "by": "Priya Nair",
+          "overlayId": "0193a1b2-7c00-7000-8000-0000000000c1"
+        },
+        "expired": null
+      },
+      "overlay": {
+        "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "catalogVersion": 3,
+        "basePlan": "enterprise",
+        "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "terms": {
+          "interval": "month",
+          "priceMinor": 250000,
+          "termMonths": 12,
+          "netDays": 30,
+          "meters": {
+            "live_passes": {
+              "kind": "blocks",
+              "included": 75000,
+              "blockSize": 100,
+              "blockMinor": 100
+            },
+            "passes_issued": {
+              "kind": "blocks",
+              "included": 300000,
+              "blockSize": 100,
+              "blockMinor": 20
+            },
+            "emails": {
+              "kind": "agreed"
+            },
+            "pass_updates": {
+              "kind": "agreed"
+            },
+            "scans": {
+              "kind": "agreed"
+            },
+            "api_calls": {
+              "kind": "agreed"
+            },
+            "webhook_deliveries": {
+              "kind": "agreed"
+            }
+          },
+          "includedAddons": [
+            {
+              "addonId": "extra-scanners",
+              "quantity": 4
+            }
+          ],
+          "values": {
+            "ai.credits": 5000
+          },
+          "contract": {
+            "uptimePct": 99.9,
+            "credits": [
+              {
+                "belowPct": 99.9,
+                "creditPct": 10
+              }
+            ],
+            "namedContact": true
+          }
+        },
+        "note": null,
+        "acceptedAt": 1796112000000,
+        "projection": "pending"
+      }
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "description": "Records a USD credit that is applied to the organization's invoices. Needs platform:billing and the money scope; send an Idempotency-Key.",
+    "request": {
+      "amountMinor": 2500,
+      "currency": "usd",
+      "reason": "goodwill",
+      "note": "Pilot pricing through March.",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "amountMinor": 2500,
+      "remainingMinor": 1800,
+      "currency": "usd",
+      "reason": "goodwill",
+      "note": "Pilot pricing through March.",
+      "expiresAt": 1798790399999,
+      "createdAt": 1796112000000,
+      "createdBy": {
+        "kind": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011"
+      },
+      "revokedAt": null
+    }
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "description": "Lists the organization's credits, newest first, with what remains of each.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "amountMinor": 2500,
+          "remainingMinor": 1800,
+          "currency": "usd",
+          "reason": "goodwill",
+          "note": "Pilot pricing through March.",
+          "expiresAt": 1798790399999,
+          "createdAt": 1796112000000,
+          "createdBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "revokedAt": null
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
   }
 }

@@ -9,10 +9,12 @@ import {
 } from '../../../shared/contracts/index.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
+import { appSessionScope } from '../../platform/errors-denial.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, type C, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
@@ -35,6 +37,8 @@ const ADMIN = {
   capability: 'scanning:manage',
   feature: 'scanning.devices',
 } as const;
+/** A credential is minted: a session signed in within ten minutes; a key is exempt as before. */
+const MINT = { ...ADMIN, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 /** The poll is a read: a `scan-setup:read` key follows a pairing it did not make. */
 const READ = { scope: 'scan-setup:read', capability: 'scanning:read' } as const;
 
@@ -68,7 +72,15 @@ export function registerScannerCredentials(router: Router): void {
       method: 'post',
       path: '/',
       summary: 'Create a scanner (a device comes with a pairing code)',
-      auth: { ...ADMIN, scope: ['scanning:admin', 'scanning:write'] },
+      auth: {
+        ...ADMIN,
+        scope: ['scanning:admin', 'scanning:write'],
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          // Only a device comes with a pairing code.
+          when: async (c) => (await c.req.json().catch(() => null))?.kind === 'device',
+        },
+      },
       body: CreateScannerSchema,
       status: 201,
       response: CreatedScannerSchema,
@@ -119,14 +131,16 @@ export function registerScannerCredentials(router: Router): void {
       method: 'post',
       path: '/{id}/pairing',
       summary: 'A new pairing code (replaces any live one)',
-      auth: ADMIN,
+      auth: MINT,
       params: IdParamSchema,
       query: RestoreQuerySchema,
       response: ScannerPairingSchema,
     },
     async (c) => {
-      const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const restore = restoreOf(c.req.valid('query'));
+      // Restoring a revoked scanner revives a credential: web console only.
+      if (restore && serviceContext(c).client === 'app') throw appSessionScope();
+      const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const origin = new URL(c.req.url).origin;
       return credentialOnce(c, t.ctx, {
         orgId: t.row.orgId,
@@ -163,7 +177,7 @@ export function registerScannerCredentials(router: Router): void {
       method: 'post',
       path: '/{id}/token',
       summary: 'A till token, shown once (replaces the old one)',
-      auth: ADMIN,
+      auth: MINT,
       params: IdParamSchema,
       query: RestoreQuerySchema,
       response: TerminalTokenSchema,

@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { ChannelSchema } from '../../shared/contracts/channels.ts';
-import { ModeSchema } from '../../shared/contracts/common.ts';
+import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
+import { BadgeNoticePayloadSchema } from '../modules/delivery/badge-notice-payload.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -12,11 +13,45 @@ export const JobSchema = z.discriminatedUnion('kind', [
     operationId: z.string().min(1).max(64),
     attempt: z.number().int().positive(),
   }),
+  /** Moves a published catalog version's plans to its values, one preset and 50 orgs per call. */
+  z.object({ kind: z.literal('catalog.publish_move'), runId: z.string().min(1) }),
+  /** Refreshes the one-customer-many-orgs findings. */
+  z.object({
+    kind: z.literal('billing.linkage'),
+    /** When the pass began; findings not seen since then drop after the last slice. */
+    since: z.number().int().optional(),
+    /** The last org of the previous slice. */
+    after: z.string().optional(),
+  }),
+  /** Sends the org's due provider calls in order, a few per message. */
+  z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Applies one stored provider event to the refs. */
+  z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
   /** A guest pass's window inputs changed: its lent tags end with the new window. */
   z.object({ kind: z.literal('tags.lent_window'), passId: z.string(), orgId: z.string() }),
+  /** Re-keys one page of an org's passes for kiosk Find me, then queues the next page after `after`. */
+  z.object({
+    kind: z.literal('kiosk.lookup_backfill'),
+    orgId: z.string(),
+    after: z.string(),
+    /** Re-keys this one pass only (a failed index write), with no next page. */
+    passId: IdSchema.optional(),
+    /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
+    attempt: z.number().int().min(0).max(3).optional(),
+  }),
+  /** Tells the host of a kiosk guest they have arrived. Ids only: the handler reads the address. */
+  z.object({
+    kind: z.literal('kiosk.host_notice'),
+    orgId: z.string(),
+    mode: ModeSchema,
+    passId: IdSchema,
+    scannerId: IdSchema,
+    hostId: IdSchema.optional(),
+    at: z.number().int(),
+  }),
   z.object({
     kind: z.literal('webhook.deliver'),
     endpointId: z.string(),
@@ -37,6 +72,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** channel_off: the digital channels whose copies stopped working, for the mail's line. */
     channels: z.array(z.enum(['mobile', 'apple', 'google', 'samsung'])).optional(),
   }),
+  /** Files a staff-badge notice of a Test pass in the Test inbox; names and ids only. */
+  z.object({
+    kind: z.literal('badge.notice_test'),
+    orgId: z.string(),
+    passId: z.string(),
+    notice: BadgeNoticePayloadSchema,
+  }),
   /** Tells an org's admins that a retention class shortens. One job per org and class. */
   z.object({
     kind: z.literal('retention.notice'),
@@ -44,6 +86,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     cls: z.enum(RETENTION_CLASSES),
     days: z.number().int().positive(),
     from: z.number().int().nonnegative(),
+  }),
+  /** Erases the passes of one approved erasure request, then writes its receipt. */
+  z.object({
+    kind: z.literal('data_request.erase'),
+    requestId: z.string().min(1),
+    /** The pass ref a continued run starts past. */
+    after: z.string().optional(),
   }),
   z.object({
     kind: z.literal('pass.refresh'),
@@ -190,6 +239,12 @@ export const JobSchema = z.discriminatedUnion('kind', [
     full: z.boolean().optional(),
     requestedBy: z.string().min(1),
   }),
+  /** An org's plan changed: its Live Zapier hooks stop or resume as the plan now says. */
+  z.object({
+    kind: z.literal('zapier.plan'),
+    orgId: z.string().min(1),
+    revision: z.number().int().min(0),
+  }),
   /** A bulk "turn off and replace codes": the pass gets a new scan code once its windows are closed. */
   z.object({
     kind: z.literal('channel.replace_code'),
@@ -216,6 +271,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** The operation that shows this job, and its attempt. */
     operationId: z.string().min(1).max(64).optional(),
     attempt: z.number().int().positive().optional(),
+  }),
+  /** Moves one page of rolling seeds off master `fromVersion` (an org's, or all) onto fresh seeds, then queues the next. */
+  z.object({
+    kind: z.literal('passes.rolling_reseed'),
+    fromVersion: z.number().int().positive(),
+    orgId: IdSchema.optional(),
+    after: z.string(),
   }),
   z.object({
     kind: z.literal('template.fork_update'),

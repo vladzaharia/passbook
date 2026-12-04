@@ -1,0 +1,15 @@
+{
+  "vendor": "urovo",
+  "verified": false,
+  "sender": "com.ubx.scanner",
+  "action": "android.intent.ACTION_DECODE_DATA",
+  "extras": {
+    "barcode_string": "PB0012345678",
+    "barcode_type": "Code 128",
+    "length": 0
+  },
+  "expect": {
+    "value": "PB0012345678",
+    "symbology": "code128"
+  }
+}

@@ -15,7 +15,10 @@ import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { registerPassChannelRoutes } from '../channels/routes.ts';
 import { registerEventRoutes } from '../events/routes.ts';
+import { registerGuestCodeRoutes } from '../kiosk/routes-guest-code.ts';
 import { registerPassPrintRoutes } from '../prints/routes.ts';
+import { registerAcceptanceRoutes } from '../scan-agreements/routes-acceptances.ts';
+import { registerSignatureRoutes } from '../scan-agreements/routes-signature.ts';
 import { bindPassConnection } from './connection-bind.ts';
 import { diffVersions, getPassDetail, getVersionDetail } from './detail.ts';
 import {
@@ -34,6 +37,7 @@ import { registerActionRoutes } from './routes-actions.ts';
 import { registerAssetRoutes } from './routes-assets.ts';
 import { registerBulkRoutes } from './routes-bulk.ts';
 import { registerBulkRunRoutes } from './routes-bulk-runs.ts';
+import { linkedPassStepUp, steppedUpNow } from './routes-bulk-step-up.ts';
 import { registerCheckInRoutes } from './routes-check-in.ts';
 import { registerListRoute } from './routes-list.ts';
 import { registerMemberPhotoRoutes } from './routes-member-photo.ts';
@@ -51,13 +55,15 @@ passesRoutes.use('*', defaultBodyLimit(/\/(?:assets\/[^/]+|member-photo)$/));
 const keyGuard = requireTenantSessionOrApiKey(
   methodScope({ read: 'passes:read', write: 'passes:write' }),
 );
-const BULK_JOB = /\/bulk-print\//;
+/** Routes owned by another scope: a key needs that scope alone (bulk-print jobs, a pass's agreements and their signatures). */
+const OTHER_SCOPE =
+  /\/bulk-print\/|\/passes\/[0-9a-f-]{36}\/agreements(?:\/[0-9a-f-]{36}\/signature)?$/;
 guard(
   passesRoutes,
-  declareKeyAccess((c, next) => (BULK_JOB.test(c.req.path) ? next() : keyGuard(c, next)), {
+  declareKeyAccess((c, next) => (OTHER_SCOPE.test(c.req.path) ? next() : keyGuard(c, next)), {
     read: ['passes:read'],
     write: ['passes:write'],
-    only: /^(?!.*\/bulk-print\/)/,
+    only: /^(?!.*\/bulk-print\/)(?!.*\/agreements(?:\/[0-9a-f-]{36}\/signature)?$)/,
   }),
 );
 
@@ -189,13 +195,14 @@ register(
   },
 );
 
+passesRoutes.post('/:id/rotate-link', linkedPassStepUp);
 register(
   passesRoutes,
   'passes',
   {
     method: 'post',
     path: '/{id}/rotate-link',
-    summary: 'Rotate the download link',
+    summary: 'Rotate the download link and email it to the holder',
     params: IdParamSchema,
     response: RotateLinkResponseSchema,
   },
@@ -203,7 +210,7 @@ register(
     const ctx = svc(c);
     const id = c.req.valid('param').id;
     const { scope, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-    return c.json(await rotateLink(ctx, actorFor(c), id, scope, authority));
+    return c.json(await rotateLink(ctx, actorFor(c), id, scope, authority, steppedUpNow(c)));
   },
 );
 
@@ -257,6 +264,9 @@ registerAssetRoutes(passesRoutes);
 registerMemberPhotoRoutes(passesRoutes);
 registerPhotoImportRoutes(passesRoutes);
 registerCheckInRoutes(passesRoutes);
+registerGuestCodeRoutes(passesRoutes);
+registerAcceptanceRoutes(passesRoutes);
+registerSignatureRoutes(passesRoutes);
 registerStampsRoutes(passesRoutes);
 registerTermRoutes(passesRoutes);
 registerBulkRoutes(passesRoutes);

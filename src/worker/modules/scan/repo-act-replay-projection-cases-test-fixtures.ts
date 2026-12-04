@@ -9,6 +9,7 @@ import {
   out,
   reviseReplayTemplate,
 } from './act-test-fixtures.ts';
+import { expectBindingEnded, rebindStaff } from './staff-rebind-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
 
 export function registerReplayProjection() {
@@ -97,6 +98,8 @@ export function registerReplayProjection() {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [manager.id],
     );
+    await expectBindingEnded(() => act(scanner.headers, codeOf(pass), { idempotencyKey }));
+    await rebindStaff(kit.env, kit.clock, scanner.id, manager.id);
     const replay = await out(await act(scanner.headers, codeOf(pass), { idempotencyKey }));
     expect(replay).toMatchObject({
       kind: 'ok',
@@ -165,6 +168,8 @@ export function registerReplayProjection() {
       "UPDATE scan_staff SET role = 'door', updated_at = updated_at + 1 WHERE id = ?",
       [manager.id],
     );
+    await expectBindingEnded(() => act(scanner.headers, codeOf(pass), { idempotencyKey }));
+    await rebindStaff(kit.env, kit.clock, scanner.id, manager.id);
     const replay = await out(await act(scanner.headers, codeOf(pass), { idempotencyKey }));
     expectReceipt(replay, original);
     expect(replay.action).toBeNull();

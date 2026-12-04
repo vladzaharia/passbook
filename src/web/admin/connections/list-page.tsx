@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionSummarySchema } from '@/shared/contracts/connections.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { connectorIcon } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';

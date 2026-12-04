@@ -124,9 +124,6 @@
   height: var(--sl-price-h);
   width: 100%;
 }
-.sl-price-skel.is-empty {
-  display: block;
-}
 .sl-stub-skel {
   height: var(--sl-stub-row);
 }

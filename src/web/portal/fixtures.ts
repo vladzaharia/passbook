@@ -7,6 +7,8 @@ export function passFixture(over: Partial<MyPass> = {}): MyPass {
     subtitle: null,
     templateName: 'Membership',
     orgName: 'Henrys',
+    orgId: 'o1',
+    brand: null,
     status: 'active',
     presentationEligible: true,
     mode: 'live',

@@ -36,11 +36,12 @@ import { AUTH_ACTIONS } from './actions-auth.ts';
 import { BROADCAST_RUN_ACTIONS } from './actions-broadcast.ts';
 import { CONNECTION_FILE_ACTIONS } from './actions-connection-files.ts';
 import { CONNECTION_LINK_ACTIONS } from './actions-connection-links.ts';
+import { DATA_REQUEST_ACTIONS } from './actions-data-requests.ts';
 import { DEVELOPER_ACTIONS } from './actions-developer.ts';
 import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
+import { KIOSK_ACTIONS } from './actions-kiosk.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
-import { SCAN_PIN_ACTIONS } from './actions-scan-pin.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
 import { TEMPLATE_VERSION_ACTIONS } from './actions-template-version.ts';
 import { USER_PASSES_ACTIONS } from './actions-user-passes.ts';
@@ -130,6 +131,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.create': a('Pass created', ENTITY.pass.icon, 'success'),
   'pass.delete': a('Pass deleted', I.delete, 'danger'),
   'pass.photo.put': a('Member photo saved', ImagePlus, 'info'),
+  'pass.photo.restore': a('Member photo restored', ImagePlus, 'warning'),
   'pass.photo.delete': a('Member photo removed', ImageMinus, 'warning'),
   'pass.check_in.put': a('Check-in rules changed', Settings, 'info'),
   'visitor.create': a('Visitor invited', ENTITY.visitor.icon, 'success'),
@@ -172,7 +174,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanner.setup_create': a('Scanner setup created', ENTITY.scanner.icon, 'success'),
   'scanner.setup_update': a('Scanner setup changed', Settings, 'info'),
   'scanner.update': a('Scanner changed', I.edit, 'info'),
-  'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'),
+  'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'), // retired; old audit rows
   'scanner.pairing_create': a('Pairing code made', QrCode, 'info'),
   'scanner.pair': a('Scanner paired', ENTITY.scanner.icon, 'success'),
   'scanner.unpair': a('Scanner unpaired', ENTITY.scanner.icon, 'neutral'),
@@ -182,6 +184,9 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanner.mode_change': a('Scanner mode changed', FlaskConical, 'info'),
   'scanner.token_replace': a('Scanner token replaced', I.rotate, 'info'),
   'scan_display.preview': a('Display previewed', Eye, 'info'),
+  'scan_staff.badge_invite': a('Badge invite sent', MailPlus, 'info'),
+  'scan_staff.badge_pin_not_me': a('Badge PIN reported as not me', ShieldAlert, 'warning'),
+  'scan_staff.badge_review_dismiss': a('Badge review dismissed', ShieldCheck, 'info'),
   'scan_staff.create': a('Staff member added', UserPlus, 'success'),
   'scan_staff.pin_reset': a('Staff PIN reset', Lock, 'info'),
   'scan_event.create': a('Event created', ENTITY.event.icon, 'success'),
@@ -251,29 +256,16 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'template.delete': a('Template deleted', I.delete, 'danger'),
   'template.manifest': a('Template manifest changed', I.edit, 'info'),
   'template.release': a('Template version released', CircleCheck, 'success'),
-  'template.system_approve': a(
-    'Wallet projection approved by the platform',
-    CircleCheck,
-    'success',
-  ),
-  'template.system_candidate': a(
-    'Wallet projection created by the platform',
-    ENTITY.version.icon,
-    'info',
-  ),
-  'template.system_release': a(
-    'Wallet projection released by the platform',
-    CircleCheck,
-    'success',
-  ),
   'template.restore': a('Template restored', I.restore, 'success'),
   'template.rollback': a('Template rolled back', I.restore, 'warning'),
+  'template.release_revoke': a('Template release withdrawn', I.restore, 'warning'),
   'template.upload': a('Template uploaded', ENTITY.template.icon, 'success'),
   ...AUTH_ACTIONS,
   ...MEMBER_ACTIONS,
   ...CONNECTION_FILE_ACTIONS,
   ...CONNECTION_LINK_ACTIONS,
-  ...SCAN_PIN_ACTIONS,
+  ...KIOSK_ACTIONS,
+  ...DATA_REQUEST_ACTIONS,
   ...TAG_KEY_ACTIONS,
   ...BROADCAST_RUN_ACTIONS,
   ...DEVELOPER_ACTIONS,
@@ -323,7 +315,6 @@ export const humanize = (code: string) =>
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? humanize(action);
 }
-
 /** Label, glyph and tone; unknown codes get the audit glyph in neutral. */
 export function actionOf(action: string): ActionEntry {
   return ACTIONS[action] ?? a(humanize(action), ENTITY.audit.icon, 'neutral');

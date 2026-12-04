@@ -2,6 +2,7 @@ import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/cr
 import type { AppEnv } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import { createLogger } from '../../platform/log.ts';
+import { orderedCandidates, requireBrandOf } from './brand-order.ts';
 import {
   envIdentityPresent,
   type IdentityResolver,
@@ -11,20 +12,19 @@ import {
   type ResolvedIdentity,
   readEnvIdentity,
 } from './env-identity.ts';
-import {
-  getCredentialBlob,
-  getDefaultRow,
-  getIdentityRow,
-  type IdentityRow,
-  orgDefaultIdentityId,
-} from './repo.ts';
+import { getCredentialBlob, getDefaultRow, getIdentityRow, type IdentityRow } from './repo.ts';
 
-// Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint.
+// Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint, kept for ten minutes.
 // signManifest keeps its own non-extractable CryptoKey cache on top of this.
-const keyCache = new Map<string, string>();
+const KEY_TTL_MS = 10 * 60_000;
+const keyCache = new Map<string, { pem: string; until: number }>();
 
 export function clearIdentityKeyCache(): void {
   keyCache.clear();
+}
+
+function dropExpiredKeys(now: number): void {
+  for (const [key, entry] of keyCache) if (entry.until <= now) keyCache.delete(key);
 }
 
 const notFound = () => new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
@@ -36,11 +36,16 @@ export function apnsBindingPresent(env: AppEnv, binding: string | null): boolean
 }
 
 /** Decrypts the private key PEM of a DB identity. Throws if the credential is missing or unreadable. */
-export async function loadIdentityKey(env: AppEnv, row: IdentityRow): Promise<string> {
+export async function loadIdentityKey(
+  env: AppEnv,
+  row: IdentityRow,
+  now: () => number = Date.now,
+): Promise<string> {
   if (!row.credential_id) throw notFound();
   const cacheKey = `${row.credential_id}:${row.cert_sha256}`;
+  dropExpiredKeys(now());
   const cached = keyCache.get(cacheKey);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) return cached.pem;
   const credentialId = row.credential_id;
   const blob = await getCredentialBlob(env.DB, credentialId);
   if (!blob) throw notFound();
@@ -61,7 +66,8 @@ export async function loadIdentityKey(env: AppEnv, row: IdentityRow): Promise<st
     throw new UnavailableError('The signing key cannot be decrypted.', 'IDENTITY_KEY_UNREADABLE');
   }
   // Settled values only: a promise created in one request cannot be awaited from another.
-  keyCache.set(cacheKey, pem);
+  dropExpiredKeys(now());
+  keyCache.set(cacheKey, { pem, until: now() + KEY_TTL_MS });
   return pem;
 }
 
@@ -223,7 +229,7 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
     async peekById(id) {
       return peeked(await peekRow(id));
     },
-    async peekForOrg(orgId, identityId, now) {
+    async peekForOrg(orgId, identityId, now, opts) {
       const scoped = async (id: string) => {
         const meta = await peekRow(id);
         if (meta.purpose !== 'passes') throw notFound();
@@ -232,16 +238,16 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       };
       if (identityId) {
         const found = await scoped(identityId);
+        await requireBrandOf(env.DB, found.id, opts);
         const refused = await refusal(env, found.id, now);
         if (refused) throw refused;
         return found;
       }
-      const orgDefault = await orgDefaultIdentityId(env.DB, orgId);
-      if (orgDefault) {
-        const refused = await refusal(env, orgDefault, now);
-        if (!refused) return scoped(orgDefault);
+      for (const candidate of await orderedCandidates(env.DB, orgId, opts)) {
+        const refused = await refusal(env, candidate, now);
+        if (!refused) return scoped(candidate);
         if (refused.code !== 'IDENTITY_RETIRED') {
-          await scoped(orgDefault);
+          await scoped(candidate);
           throw refused;
         }
       }
@@ -257,7 +263,7 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       if (refused) throw refused;
       return peeked(platformRow);
     },
-    async forOrg(orgId, identityId, now) {
+    async forOrg(orgId, identityId, now, opts) {
       // An org may use its own identities and global ones, never another org's.
       const scoped = async (id: string) => {
         // A platform-only identity (device test) is no org's to use, named or defaulted: refuse before decrypting.
@@ -270,19 +276,19 @@ export function createDbIdentityResolver(env: AppEnv): IdentityResolver {
       // A named identity is refused when it cannot issue; defaults fall through to the next one.
       if (identityId) {
         const identity = await scoped(identityId);
+        await requireBrandOf(env.DB, identity.id, opts);
         const refused = await refusal(env, identity.id, now);
         if (refused) throw refused;
         return identity;
       }
-      const orgDefault = await orgDefaultIdentityId(env.DB, orgId);
-      if (orgDefault) {
+      for (const candidate of await orderedCandidates(env.DB, orgId, opts)) {
         // The refusal comes before the material: a retired legacy row whose env material is gone cannot resolve.
-        const refused = await refusal(env, orgDefault, now);
-        if (!refused) return scoped(orgDefault);
-        // Only a retired default hands over to the next one: a pass never changes identity, so an
-        // expired one must refuse instead of quietly issuing under another pass type.
+        const refused = await refusal(env, candidate, now);
+        if (!refused) return scoped(candidate);
+        // Only a retired one hands over to the next: a pass never changes identity, so an expired
+        // brand or org ID must refuse instead of quietly issuing under another pass type.
         if (refused.code !== 'IDENTITY_RETIRED') {
-          await scoped(orgDefault);
+          await scoped(candidate);
           throw refused;
         }
       }

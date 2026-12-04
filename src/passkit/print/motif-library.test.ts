@@ -18,10 +18,13 @@ const IDS = [
   'street-map',
   'guilloche',
   'bar',
+  'ruled',
+  'ruled-paper',
+  'ruled-dot',
 ];
 
 describe('the motif library', () => {
-  it('holds the fifteen drawings', () => {
+  it('holds every drawing', () => {
     expect([...MOTIFS.keys()].sort()).toEqual([...IDS].sort());
   });
 

@@ -1,12 +1,13 @@
 import { validateInput } from '../../../passkit/build.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { Personalization } from '../../../passkit/types.ts';
-import { revealToken } from '../../platform/capability-token.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import type { Ids } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { createPassRow } from '../passes/create.ts';
 import type { JoinKeys } from '../passes/create-types.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { type JoinReadiness, joinReadiness } from './readiness.ts';
 import type { PublicLink } from './repo-issues.ts';
@@ -16,6 +17,8 @@ export interface OpenRelease {
   version: string;
   readiness: JoinReadiness;
   template: Awaited<ReturnType<typeof resolveTemplate>>;
+  /** The brand of the Live release: the page and the card speak for it; null is the org. */
+  brandId: string | null;
 }
 
 /** The active release of the link's mode (never another mode's) when it can take public sign-ups. */
@@ -27,7 +30,9 @@ export async function openRelease(
   if (!release) return null;
   const template = await resolveTemplate(ctx, link.orgId, link.templateId, release.version);
   const readiness = joinReadiness(template.manifest, link.nameInput);
-  return readiness.issues.length > 0 ? null : { version: release.version, readiness, template };
+  return readiness.issues.length > 0
+    ? null
+    : { version: release.version, readiness, template, brandId: release.brandId ?? null };
 }
 
 /** Ten random digits, zero padded. */
@@ -82,5 +87,8 @@ export async function createJoinCard(
     actor: { type: 'system', id: `join:${link.id}` },
     joinKeys: o.keys,
   });
-  return { token: await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken) };
+  const token = await passLinkToken(ctx, pass, 'view');
+  // A card made just now has no badge link: a null here is a refusal, never a missing token.
+  if (!token) throw new ForbiddenError();
+  return { token };
 }

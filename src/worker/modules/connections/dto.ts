@@ -5,6 +5,7 @@ import { connectors } from '../../connectors/registry.ts';
 import type { AnyConnector } from '../../connectors/types.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { baseUrl } from '../../platform/env.ts';
+import { defaultObjects } from './objects.ts';
 import type { ConnectionRow } from './repo.ts';
 import type { ArrivalSummary } from './repo-webhook-arrivals.ts';
 
@@ -65,6 +66,8 @@ export function toDto(
             k,
             {
               from: v.from,
+              ...(v.direction ? { direction: v.direction } : {}),
+              ...(v.master ? { master: v.master } : {}),
               ...(v.transform
                 ? {
                     transform: {
@@ -83,6 +86,7 @@ export function toDto(
     autoEmail: c.autoEmail,
     onMissing: c.onMissing,
     voidWhen: c.voidWhen,
+    objects: c.objects ?? defaultObjects(connectors.get(c.connectorType), shown.config),
     webhookPrevUntil: c.webhookPrevCredentialId ? c.webhookPrevUntil : null,
     mode: c.mode,
     intervalSeconds: c.intervalSeconds,
@@ -114,6 +118,16 @@ function jsonSchemaOf(schema: z.ZodType): Json {
   return z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Json;
 }
 
+/** What the vendor sign-in asks for; the scopes of a connector that varies them by config show as empty. */
+function scopesOf(def: AnyConnector): string[] {
+  if (!def.oauth) return [];
+  try {
+    return def.oauth.scopes(new Proxy({}, { get: () => 'probe.invalid' }) as never);
+  } catch {
+    return [];
+  }
+}
+
 export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSchema> {
   const caps = def.capabilities;
   return {
@@ -136,6 +150,8 @@ export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSc
         delta: caps.read?.delta === true,
         import: caps.read?.import === true,
         upload: caps.read?.upload === true,
+        objects: [...(caps.read?.objects ?? [])],
+        window: caps.read?.window === true,
       },
       write: {
         objects: Object.fromEntries(
@@ -150,6 +166,7 @@ export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSc
     secretSchema: def.secretSchema ? jsonSchemaOf(def.secretSchema) : null,
     outputFields: def.outputFields,
     defaults: def.defaults,
+    oauthScopes: scopesOf(def),
     recipes: (def.recipes ?? []).map((r) => ({ ...r, entitled: true })),
     entitled: true,
   };

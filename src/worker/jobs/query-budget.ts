@@ -36,12 +36,18 @@ export function estimateQueries(job: Job): number {
     // A kind's hook may do a whole run's work: it spends an invocation.
     case 'operation.run':
       return QUEUE_QUERY_BUDGET;
+    // The pass, the claim, the device reads, the results, the gone tally (two counters) and the events.
+    case 'push.deliver':
+      return 17;
     case 'message_rule.check':
       return 14;
     // Measured 7 with an in-memory registry: the row, the outbox check and commit, the dispatch.
     // The D1 registry adds its template reads.
     case 'pass.boundary_refresh':
       return 10;
+    // One page read and a batch per pass of the page (`PAGE` in the kiosk module's jobs.ts).
+    case 'kiosk.lookup_backfill':
+      return 105;
     default:
       return 15;
   }

@@ -55,7 +55,7 @@ export const TAG_COPY = {
     rowDisabled: {
       offline: 'Offline · seen {ago}',
       noTags: "Can't read tags",
-      requestsOff: 'Admin requests off',
+      requestsOff: 'Console requests off',
       busy: 'Busy with another tag request',
       testScanner: 'Test scanner',
       liveScanner: 'Live scanner',
@@ -170,7 +170,7 @@ export const TAG_COPY = {
       help: 'Staff assign tags from the ⋯ menu.',
     },
     requests: {
-      label: 'Admin requests',
+      label: 'Console requests',
       help: 'Admins can send tag requests to this scanner from a pass.',
     },
     readerTags: { label: 'Tags', help: 'A USB reader that types tag IDs.' },

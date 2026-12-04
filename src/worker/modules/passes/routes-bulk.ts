@@ -13,6 +13,7 @@ import { bulkPassAction, selectBulkPasses } from './bulk-actions.ts';
 import { resolveFilterPasses } from './find.ts';
 import { actorFor, assertOrg, authOf, passScopeOf, svc, tenantAuthorityOf } from './http.ts';
 import { limitKeyReissues } from './key-reissue-limit.ts';
+import { hideForeign, requireTenantPassRead } from './pass-access.ts';
 import { getPass } from './repo-read-pass.ts';
 import { bulkNeedsStepUp, stepUpWhen } from './routes-bulk-step-up.ts';
 
@@ -51,6 +52,7 @@ export function registerBulkRoutes(passesRoutes: ReturnType<typeof createRouter>
         if (!firstId) throw new NotFoundError('Some passes were not found.', 'PASS_NOT_FOUND');
         const first = await getPass(ctx.env.DB, firstId, scope);
         if (!first) throw new NotFoundError('Some passes were not found.', 'PASS_NOT_FOUND');
+        await hideForeign(() => requireTenantPassRead(ctx, authOf(c), first.orgId));
         orgId = first.orgId;
       }
       const authority = await tenantAuthorityOf(ctx, authOf(c), orgId, 'passes:operate');

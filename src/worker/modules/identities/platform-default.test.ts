@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeOrg, makePass, makeTemplate, makeUser } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { Actor } from '../../platform/context.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
@@ -111,7 +112,7 @@ beforeEach(async () => {
   kit = await setupKit();
   await run(kit.env.DB, 'DELETE FROM registrations');
   await run(kit.env.DB, 'DELETE FROM devices');
-  await run(kit.env.DB, "DELETE FROM audit_log WHERE action = 'identity.apns_probe'");
+  await editAuditLog(kit.env.DB, "DELETE FROM audit_log WHERE action = 'identity.apns_probe'");
   await run(kit.env.DB, "DELETE FROM signing_identities WHERE id LIKE 'slot-%'");
   await run(kit.env.DB, "DELETE FROM credentials WHERE id LIKE 'cred-slot-%'");
   await run(
@@ -142,6 +143,28 @@ describe('setPlatformDefault', () => {
         )
       ).length,
     ).toBe(1);
+  });
+
+  it('audits only a real move: a racing flip to the same target writes no row (L)', async () => {
+    const id = await slotRow();
+    await deviceTest(id);
+    const row = await getIdentityRow(kit.env.DB, id);
+    if (!row) throw new Error('missing row');
+    const entry = { actorType: 'system', action: 'identity.platform_default_changed' } as const;
+    const rows = async () =>
+      (
+        await all(
+          kit.env.DB,
+          "SELECT 1 FROM audit_log WHERE action = 'identity.platform_default_changed'",
+        )
+      ).length;
+    // The file shares one database: count from what earlier tests left.
+    const before = await rows();
+    expect(await switchDefault(kit.env.DB, kit.ctx, row, kit.clock.now(), entry)).toBe(true);
+    // The loser read the row before the winner's batch: its own batch finds the target already the default.
+    expect(await switchDefault(kit.env.DB, kit.ctx, row, kit.clock.now(), entry)).toBe(false);
+    expect(await rows()).toBe(before + 1);
+    expect(await flags(id)).toEqual({ is_default: 1, issuing: 1 });
   });
 
   it('refuses without a healthy push, and writes nothing', async () => {

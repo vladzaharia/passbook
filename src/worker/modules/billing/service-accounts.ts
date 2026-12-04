@@ -10,8 +10,10 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
+import { orgIsDeveloper, orgIsPersonal } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
+import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
 import {
   accountRow,
   activeSubscription,
@@ -94,6 +96,17 @@ export async function setOrgPlan(
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const plan = await catalogPlan(db, version.version, input.plan);
   if (!plan) throw new ValidationError('That plan is not in the catalog.', [], 'PLAN_NOT_FOUND');
+  // The `developer` and `personal` presets belong to developer and personal orgs, and those take no other (triggers hold the same).
+  const [developer, personal] = await Promise.all([
+    orgIsDeveloper(db, orgId),
+    orgIsPersonal(db, orgId),
+  ]);
+  if ((input.plan === 'developer') !== developer || (input.plan === 'personal') !== personal)
+    throw new ValidationError(
+      'That plan does not fit this organization type. Choose another plan.',
+      [{ path: 'plan', message: 'Not available for this organization.' }],
+      'PLAN_ORG_KIND_MISMATCH',
+    );
   if (
     sub.plan_id === input.plan &&
     sub.interval === input.interval &&
@@ -101,6 +114,7 @@ export async function setOrgPlan(
   )
     return readOrgBilling(ctx, orgId);
 
+  await guardPlanChange(ctx, orgId, input.plan);
   const now = ctx.clock.now();
   const by = await byUserOfCaller(db, admin);
   try {
@@ -136,6 +150,7 @@ export async function setOrgPlan(
     // A change that landed between the read and the write moved the subscription or the revision: the batch aborted whole.
     if (error instanceof ConflictError && error.code === 'BILLING_CHANGED') throw changed();
     if (classifyD1Error(error)?.kind === 'unique') throw changed();
+    if (isStubSlotAbort(error)) throw stubSlotTaken();
     throw error;
   }
   ctx.log.info('billing.plan_set', { orgId, plan: input.plan });

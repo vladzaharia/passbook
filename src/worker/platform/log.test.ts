@@ -67,6 +67,51 @@ describe('redaction', () => {
       expect(out).toContain(kept);
   });
 
+  it('redacts setup codes by key at any depth', () => {
+    const out = JSON.stringify(
+      redact({
+        setupCode: 'S1',
+        setup_code: 'S2',
+        nested: { 'setup-code': 'S3' },
+        setupIssuedAt: 5,
+      }),
+    );
+    expect(out).not.toMatch(/S[123]/);
+    expect(out).toContain('"setupIssuedAt":5');
+    expect(JSON.stringify(redact({ setupCodeExpiresAt: 99, setupCodeHash: 'h' }))).toBe(
+      '{"setupCodeExpiresAt":99,"setupCodeHash":"[redacted]"}',
+    );
+    expect(
+      redactString('see /account/badges/setup#setupCode=ABCD-1234 and ?setup_code=X1&a=2'),
+    ).toBe('see /account/badges/setup#setupCode=[redacted] and ?setup_code=[redacted]&a=2');
+  });
+
+  it('redacts secret-named query values and URL credentials', () => {
+    const out = redactString(
+      'https://u:hunter2@h.test/x?id_token=A1&api_key=B2&client-secret=C3&password=D4&X-Amz-Signature=E5&ok=1',
+    );
+    expect(out).not.toMatch(/hunter2|A1|B2|C3|D4|E5/);
+    expect(out).toContain('ok=1');
+  });
+
+  it('redacts username-only userinfo, signed-URL parameters and encoded separators', () => {
+    const out = redactString(
+      'https://ghp_abc@github.com/x?X-Goog-Signature=S1&X-Goog-Credential=S2&jwt=S3&session=S4&pwd=S5 u%3Faccess_token%3DS6',
+    );
+    expect(out).not.toMatch(/ghp_abc|S1|S2|S3|S4|S5|S6/);
+    expect(redactString('https://h.test?x=1:2@3')).toBe('https://h.test?x=1:2@3');
+  });
+
+  it('redacts encoded setup code links', () => {
+    for (const url of [
+      'x%23setupCode%3DABCD1234',
+      'x%3FsetupCode=ABCD1234',
+      'x?a=1%26setup_code%3DABCD1234',
+    ]) {
+      expect(redactString(url)).not.toContain('ABCD');
+    }
+  });
+
   it('redacts pairing codes by key and by link, and keeps a bare code', () => {
     const out = JSON.stringify(
       redact({

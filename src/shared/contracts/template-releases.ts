@@ -44,6 +44,8 @@ export const TemplateCandidateSchema = z.object({
   audiencePolicyRevision: z.number(),
   authorId: IdSchema,
   versionAuthorId: IdSchema.nullable(),
+  /** The template's brand when the candidate was made; null is the organization itself. */
+  brandId: IdSchema.nullable().optional(),
   authorName: z.string().nullable().optional(),
   versionAuthorName: z.string().nullable().optional(),
   createdAt: TimestampSchema,
@@ -78,6 +80,8 @@ export const TemplateReleaseSchema = z.object({
   createdAt: TimestampSchema,
   candidateId: IdSchema.nullable(),
   approvalId: IdSchema.nullable(),
+  /** The brand this release's passes carry; null is the organization itself. */
+  brandId: IdSchema.nullable().optional(),
   sourceReleaseId: IdSchema.optional(),
   sourceReleaseGeneration: z.number().int().positive().optional(),
   sourceReleaseHash: z.string().optional(),
@@ -174,6 +178,18 @@ export const RollbackTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
   reason: z.string().trim().min(1).max(500),
 });
 export type RollbackTemplateRelease = z.infer<typeof RollbackTemplateReleaseSchema>;
+
+/** A release withdrawn as a rollback target; it stays in the history. */
+export const RevokeTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
+  releaseId: IdSchema,
+  reason: z.string().trim().min(1).max(500),
+});
+export type RevokeTemplateRelease = z.infer<typeof RevokeTemplateReleaseSchema>;
+export const TemplateReleaseRevocationSchema = z.strictObject({
+  releaseId: IdSchema,
+  revokedAt: z.number().int(),
+});
+export type TemplateReleaseRevocation = z.infer<typeof TemplateReleaseRevocationSchema>;
 
 export const TemplateCandidateParamSchema = z.strictObject({
   id: IdSchema,

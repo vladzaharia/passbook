@@ -48,6 +48,26 @@ describe('apple-provisioner budget', () => {
     );
     await expect(api.listCertificates('PT1')).rejects.toThrow(/^ASC_BUDGET/);
   });
+
+  it('caps the day across all methods at 400', async () => {
+    await seedPassType('pass.mobile.passbook.henrys', 'PT1');
+    const { api, clock, seen } = stubApple(() => ({ body: { data: [] } }));
+    const fill = async (count: number) => {
+      const insert = env.DB.prepare(
+        "INSERT INTO asc_calls (call_id, phase, method, at) VALUES (?, 'start', ?, ?)",
+      );
+      await env.DB.batch(
+        Array.from({ length: count }, (_, i) =>
+          insert.bind(`t${i}`, `other${i % 4}`, clock.now - 120_000 - i),
+        ),
+      );
+    };
+    await fill(399);
+    await api.listCertificates('PT1');
+    expect(seen).toHaveLength(1);
+    await expect(api.listCertificates('PT1')).rejects.toThrow(/^ASC_BUDGET/);
+    expect(seen).toHaveLength(1);
+  });
 });
 
 describe('apple-provisioner ledger', () => {
@@ -133,7 +153,7 @@ describe('apple-provisioner revoke', () => {
 
   it('revokes with reason compromised, for an allowlisted pass type, once an hour', async () => {
     await seedPassType('pass.mobile.passbook.henrys', 'PT1');
-    await seedCertificate('C2', 'PT1', 25 * 3_600_000, true);
+    await seedCertificate('C2', 'PT1', 8 * 86_400_000, true);
     const { api, seen, clock } = stubApple(apple('PT1'));
     await api.revokeCertificate('C1', 'compromised');
     expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([
@@ -159,7 +179,7 @@ describe('apple-provisioner revoke', () => {
 
   it('keeps the hourly slot after a refused lookup', async () => {
     await seedPassType('pass.mobile.passbook.henrys', 'PT1');
-    await seedCertificate('C2', 'PT1', 25 * 3_600_000, true);
+    await seedCertificate('C2', 'PT1', 8 * 86_400_000, true);
     let ownerId = 'OTHER';
     const { api } = stubApple((seen) => apple(ownerId)(seen));
     await expect(api.revokeCertificate('C1', 'compromised')).rejects.toThrow(/^ASC_REFUSED/);

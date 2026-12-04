@@ -71,7 +71,7 @@ export async function shareGoogleIssuer(
   }
   const secret = { ...access.credentials, issuerId };
   const hash = await issuerHash(issuerId);
-  const current = await activeOrgGoogle(ctx.env.DB, orgId, mode);
+  const current = await activeOrgGoogle(ctx.env.DB, orgId, mode, null);
   if (current) {
     if (current.signer_ref !== access.credential.id || current.identity_hash !== hash)
       throw new ConflictError(

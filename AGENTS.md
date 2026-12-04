@@ -8,7 +8,7 @@ Spec: `docs/design/platform-architecture.md`. Audits: `docs/audits/2026-10-31/`.
 - `npm run format` fixes style. `npm run test:unit|worker|web` run one project. `npm run test:e2e` needs `npm run dev:vars` once.
 - `npm run dev` starts vite with the Worker and local D1 (`npm run db:local` first). `npm run dev:oidc` starts the mock Pocket ID.
 - `npm run gen` rewrites `src/generated/*` and `worker-configuration.d.ts`. Commit the result. A changed API field also gets its entry in the branch's own file in `docs/api/changelog/<date>-<branch>.json`: write the one-line `note` there (`check-developers` fails without it); there is no `unreleased.json` and no release step.
-- `npm run coverage` (v8 for unit and web, istanbul for worker). `npm run deploy:check` and `npm run deploy` refuse placeholder ids; never run `deploy -- --apply` or anything `--remote` from an agent. CI deploys every green `main` commit (`.github/workflows/deploy.yml`); you never deploy. Operations: `docs/operations.md`.
+- `npm run coverage` (v8 for unit and web, istanbul for worker). `npm run deploy:check` and `npm run deploy` refuse placeholder ids; never run `deploy -- --apply` or anything `--remote` from an agent. CI deploys every green `main` commit, the auxiliary Workers under `workers/*` first, then the main Worker (`.github/workflows/deploy.yml`); you never deploy by hand. They deploy first, so an RPC change must stay compatible with the previous main Worker for one deploy. Operations: `docs/operations.md`.
 - Worker tests block unmocked `fetch` (`test/setup/block-network.ts`); stub `globalThis.fetch` in the test and restore it.
 
 ## Layering
@@ -54,6 +54,16 @@ Test routes before auth exists: `createApp({ stores: fakeAuth().stores })` and s
 - IDs are UUIDv7 text, times are integer ms, emails go through `normalizeEmail`/`strictEmail` (`src/shared/email.ts`).
 - Secrets at rest use `platform/crypto.ts` envelope encryption. Session, magic-link and API-key tokens are stored hashed.
 - Worker tests get all migrations applied and a generated signing identity (`makeEnv()`). Tests never read `.dev.vars` or `.secrets/`.
+
+## Handing over a PR
+
+- Run `npm run check:combined` on a head that contains current main before marking ready. It runs the inventories, snapshots and budgets that a combination breaks. A PR whose own CI is red is not ready.
+- Before handing over, merge the newest `origin/land/sweep-N` into the head and run `npm run test:inventories` (stale lists, route and audit inventories, the secrets scan) and `npm run check:rules`, plus every test that names a rule the PR changes. During work: `npm run test:related`.
+- A PR's CI runs only while the PR is ready and carries the `ci` label; runners are kept for main and its deploy. Ask the integrator whether a main run is coming and add the label only if none is. A sweep's run is the usual verdict.
+- Migrations take any number above main's max; the integrator renumbers at merge with `tools/renumber-migrations.ts` (`--check` lists what moves), then `npm run gen`.
+- Tests never hard-code a migration number other than their own file's, via a named constant.
+- A new route, table, page or operation adds its inventory entries in the same PR. After a route or schema change, `npm run gen:snapshots` then `npm run gen` refresh the OpenAPI and route snapshots (it writes the reference examples between two snapshot passes).
+- A new cross-cutting test joins `tools/check-combined.ts`.
 
 ## Copy and docs
 

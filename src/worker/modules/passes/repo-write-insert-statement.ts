@@ -12,7 +12,8 @@ const OWNER_SQL = `(SELECT CASE WHEN count(*) = 1 THEN min(u.id) END FROM users 
 /** The one active user who verified the holder email and is not blocked from this pass, or null. */
 export async function attachableOwner(db: D1Database, row: NewPassRow): Promise<string | null> {
   // An address typed into a public form proves nothing: a joined pass never attaches to an account.
-  if (!row.holderEmail || row.execution.kind === 'join') return null;
+  if (!row.holderEmail || row.execution.kind === 'join' || row.execution.kind === 'kiosk')
+    return null;
   const found = await first<{ id: string | null }>(db, `SELECT ${OWNER_SQL} AS id`, [
     row.holderEmail,
     row.id,
@@ -31,13 +32,14 @@ export function grantPassInsert(
   row: NewPassRow,
   requested: string | null,
 ): GrantedStatement {
-  const join = row.execution.kind === 'join';
+  const join = row.execution.kind === 'join' || row.execution.kind === 'kiosk';
   const ownerUserId = join ? null : requested;
   return g.insertSelect(
     'passes',
     [
       'id',
       'identity_id',
+      'brand_id',
       'serial',
       'template_id',
       'template_version',
@@ -73,6 +75,7 @@ export function grantPassInsert(
     [
       row.id,
       row.identityId,
+      row.brandId ?? null,
       row.serial,
       row.templateId,
       row.templateVersion,

@@ -10,11 +10,11 @@ import {
   presetValues,
 } from '../../../shared/contracts/entitlements.ts';
 import { type EntitlementValues, entitlementImpact } from '../../../shared/entitlement-impact.ts';
-import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { grantedValues } from '../billing/grants-effective.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { assertFooterAllowed } from './footer-rule.ts';
@@ -25,7 +25,13 @@ import {
   storedOverrides,
   writeEntitlements,
 } from './repo-entitlements.ts';
-import { pendingCount, pendingCounts, pendingOrgs, writePreset } from './repo-presets.ts';
+import {
+  type PresetCaller,
+  pendingCount,
+  pendingCounts,
+  pendingOrgs,
+  writePreset,
+} from './repo-presets.ts';
 import { resolve } from './service-entitlements.ts';
 
 /** Organizations one call moves: each is a grant, an audit row and a queue send. The rest wait for the next call. */
@@ -71,7 +77,7 @@ export async function listPresets(ctx: ServiceContext): Promise<EntitlementPrese
 /** One organization moves with its preset: its revision, an audit row, and the channel runs the plan change asks for. */
 async function moveOrg(
   ctx: ServiceContext,
-  admin: PlatformCaller,
+  admin: PresetCaller,
   by: string,
   actor: Actor,
   p: {
@@ -79,6 +85,8 @@ async function moveOrg(
     presetRevision: number;
     before: EntitlementValues;
     after: EntitlementValues;
+    /** No edit is recorded behind the revision (a seeded preset, or an org put back by a migration). */
+    unrecorded: boolean;
   },
   org: { org_id: string; revision: number; preset_revision: number },
 ): Promise<boolean> {
@@ -92,7 +100,7 @@ async function moveOrg(
   );
   // `previous_values` is one edit back. An org further behind (an org save raced two edits) has no recorded
   // before: journal it as a full re-evaluation from everything on, so every channel the plan blocks now is stopped.
-  const gap = org.preset_revision < p.presetRevision - 1;
+  const gap = p.unrecorded || org.preset_revision < p.presetRevision - 1;
   if (gap)
     ctx.log.warn('entitlement.preset_gap', {
       orgId: org.org_id,
@@ -100,8 +108,12 @@ async function moveOrg(
       code: 'PRESET_GAP',
       behind: p.presetRevision - org.preset_revision,
     });
-  const was = resolve(gap ? presetValues('legacy') : p.before, all);
-  const after = resolve(p.after, standing);
+  const granted = await grantedValues(ctx, org.org_id, {
+    wasBase: resolve(gap ? presetValues('legacy') : p.before, all),
+    afterBase: resolve(p.after, standing),
+    now,
+  });
+  const { was, after } = granted;
   const impact = entitlementImpact(was, after);
   const revision = org.revision + 1;
   try {
@@ -114,6 +126,8 @@ async function moveOrg(
       presetRevision: p.presetRevision,
       now,
       remove: expired,
+      grants: granted.grants,
+      storedGrants: granted.stored,
       put: [],
       audit: {
         ...auditActor(actor),
@@ -160,12 +174,12 @@ async function moveOrg(
 export async function setPreset(
   ctx: ServiceContext,
   actor: Actor,
-  admin: PlatformCaller,
+  admin: PresetCaller,
   input: SetEntitlementPresetInput,
   limit = FANOUT_MAX,
 ): Promise<SetEntitlementPresetResult> {
   const db = ctx.env.DB;
-  const by = await byUserOfCaller(db, admin);
+  const by = 'system' in admin ? admin.userId : await byUserOfCaller(db, admin);
   const meta = (await presetRows(db)).find((p) => p.preset === input.preset);
   if (!meta) throw new NotFoundError('Preset not found.', 'PRESET_NOT_FOUND');
   if (input.expectedRevision !== meta.revision) throw changed();
@@ -175,11 +189,6 @@ export async function setPreset(
     ([key, value]) => !same(current[key as keyof EntitlementValues], value),
   );
   const waiting = await pendingCount(db, input.preset, meta.revision);
-  if (waiting > 0 && meta.previous_values === null)
-    throw new ConflictError(
-      'This preset has no record of its last change. Ask an engineer to move its organizations.',
-      'PRESET_MOVING',
-    );
   let revision = meta.revision;
   let before = parseValuesJson(ctx, meta.previous_values);
   let after = current;
@@ -231,7 +240,9 @@ export async function setPreset(
   } else if (waiting === 0) return { preset: await presetOf(ctx, input.preset), moved: 0 };
 
   let moved = 0;
-  const move = { preset: input.preset, presetRevision: revision, before, after };
+  // Without a recorded edit the orgs still waiting are re-evaluated in full, as an org further behind is.
+  const unrecorded = edits.length === 0 && meta.previous_values === null;
+  const move = { preset: input.preset, presetRevision: revision, before, after, unrecorded };
   for (const org of await pendingOrgs(db, input.preset, revision, limit)) {
     try {
       if (await moveOrg(ctx, admin, by, actor, move, org)) moved++;

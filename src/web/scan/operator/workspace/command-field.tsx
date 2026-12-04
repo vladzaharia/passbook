@@ -1,12 +1,15 @@
-import { Search, X } from 'lucide-react';
-import { type ReactNode, useEffect } from 'react';
+import { Camera, Search, X } from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { SCAN_TRAY_COPY as TRAY } from '../../../../shared/copy/scan-tray.ts';
+import { Kbd as KitKbd } from '../../../ui/kbd.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
+import { ariaKeys, detectPlatform } from '../keys.ts';
 import { RESULT_LIST_ID, resultId } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
+import type { CameraControl } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
 import { useCurrentInputMode } from './input-mode.ts';
 
@@ -14,8 +17,13 @@ const C = OPERATOR_COPY;
 
 export type Readiness = 'ready' | 'blurred' | 'offline';
 
+/** The kit cap, sized for the console. */
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="op-kbd">{children}</kbd>;
+  return (
+    <KitKbd className="op-kbd rounded-[5px] border-(--op-line) px-[5px] font-[inherit]">
+      {children}
+    </KitKbd>
+  );
 }
 
 /** The soft keyboard goes away on a pointerdown outside the field and its results, never on a scroll. */
@@ -42,6 +50,7 @@ export function CommandField({
   activeId,
   pad = false,
   onPad,
+  camera = null,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -52,10 +61,14 @@ export function CommandField({
   /** Touch: the keypad is showing instead of the soft keyboard. */
   pad?: boolean;
   onPad?: (next: boolean) => void;
+  /** Compact tier: the camera opens from the field, not from a dock. */
+  camera?: CameraControl | null;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDismissOutside(touch);
   const offline = readiness === 'offline';
+  const platform = detectPlatform();
+  const [focused, setFocused] = useState(false);
   const togglePad = () => {
     // Focus only inside the tap, so the soft keyboard opens.
     flushSync(() => onPad?.(!pad));
@@ -89,17 +102,19 @@ export function CommandField({
                 'aria-controls': searching ? RESULT_LIST_ID : undefined,
                 'aria-autocomplete': 'list' as const,
                 'aria-activedescendant': activeId,
-                'aria-keyshortcuts': '/ Meta+K Control+K',
+                'aria-keyshortcuts': ['/', '⌘K', '⌘↵'].map((k) => ariaKeys(k, platform)).join(' '),
               })}
           aria-label={C.field.label}
           autoComplete="off"
           spellCheck={false}
           autoCapitalize="none"
           maxLength={1024}
-          placeholder={offline ? C.field.offline : allowPeople ? C.field.placeholder : 'Code'}
+          placeholder={offline ? C.field.offline : allowPeople ? C.field.placeholder : C.field.code}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onValueRestore={onChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
         />
         {touch ? (
           <>
@@ -117,6 +132,18 @@ export function CommandField({
                 <X aria-hidden />
               </button>
             ) : null}
+            {camera?.available ? (
+              <button
+                type="button"
+                className="op-field-btn"
+                aria-label={C.input.camera}
+                aria-pressed={camera.open}
+                aria-disabled={camera.paused || undefined}
+                onClick={camera.open ? camera.close : camera.start}
+              >
+                <Camera aria-hidden />
+              </button>
+            ) : null}
             <button
               type="button"
               className="op-field-btn"
@@ -129,7 +156,7 @@ export function CommandField({
           </>
         ) : (
           <span className="op-field-key" aria-hidden>
-            <Kbd>{value ? 'Esc' : '/'}</Kbd>
+            {value ? <Kbd>Esc</Kbd> : focused ? null : <Kbd>/</Kbd>}
           </span>
         )}
       </div>
@@ -148,9 +175,11 @@ export function CommandField({
 export function OperatorField({
   op,
   readiness,
+  camera = null,
 }: {
   op: ReturnType<typeof useOperator>;
   readiness: Readiness;
+  camera?: CameraControl | null;
 }) {
   const { ui, results } = op;
   const open = searching(ui);
@@ -166,6 +195,7 @@ export function OperatorField({
       }
       pad={op.pad}
       onPad={op.setPad}
+      camera={camera}
     />
   );
 }

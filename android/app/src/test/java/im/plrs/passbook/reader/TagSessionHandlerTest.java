@@ -1,0 +1,70 @@
+package im.plrs.passbook.reader;
+
+import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.when;
+
+import android.app.Activity;
+import android.os.Handler;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+
+public final class TagSessionHandlerTest {
+    @Test public void apduAfterDestroyGetsOneRefusedReply() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return true; }
+            @Override public boolean isReady() { return true; }
+        };
+        TagSessionHandler tags = new TagSessionHandler(ctx, mock(NfcController.class));
+        tags.onDestroy();
+        JSONObject apdu = new JSONObject().put("op", "apdu").put("id", "a1").put("session", "s1").put("apdus", new JSONArray().put("00A4040000"));
+        tags.handle(apdu, ctx);
+        assertEquals(1, sent.size());
+        assertEquals("apdu", sent.get(0).getString("event"));
+        assertEquals("APDU_REFUSED", sent.get(0).getString("refused"));
+        assertEquals(0, sent.get(0).getJSONArray("responses").length());
+    }
+
+    @Test public void oneWindowedArmAcrossBuiltInAndUsb() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return true; }
+            @Override public boolean isReady() { return true; }
+        };
+        NfcController nfc = mock(NfcController.class);
+        when(nfc.available()).thenReturn(true);
+        TagSessionHandler tags = new TagSessionHandler(ctx, nfc);
+        boolean[] usbWindow = {true};
+        ctx.windowSource("usb", () -> usbWindow[0]);
+        long expires = System.currentTimeMillis() + 60_000;
+        JSONObject program = new JSONObject().put("op", "tagSession").put("id", "t1").put("intent", "program").put("hold", "h").put("expiresAt", expires).put("timeoutMs", 30_000);
+        tags.handle(program, ctx);
+        assertEquals("tagLost", sent.get(0).getString("event"));
+        verify(nfc, never()).hold(any());
+        assertFalse("a refused session holds nothing", ctx.windowBusy("usb"));
+        usbWindow[0] = false;
+        tags.handle(program, ctx);
+        assertTrue("the built-in session now holds the window", ctx.windowBusy("usb"));
+        assertFalse(ctx.windowBusy("tag"));
+        tags.onDestroy();
+    }
+}

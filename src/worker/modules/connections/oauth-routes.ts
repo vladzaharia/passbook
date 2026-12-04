@@ -8,26 +8,28 @@ import {
   OAuthStartSchema,
 } from '../../../shared/contracts/index.ts';
 import { connectors } from '../../connectors/registry.ts';
-import { modeOf, SESSION_COOKIE } from '../../platform/auth.ts';
+import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { SessionAuth } from '../../platform/auth-types.ts';
 import { type AppBindings, actorOf } from '../../platform/context.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
+import { registerConnectionHookRoutes } from './hooks-routes.ts';
 import { finishOAuth, startOAuth } from './oauth-flow.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
 import { getConnection } from './repo.ts';
+import { requireCredentialScope } from './trust-guard.ts';
 
 const TypeParamSchema = z.object({ type: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/) });
 const notFound = () => new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
 
 /** The connection and its OAuth connector, for a caller who may manage it; a stranger gets a 404. */
 async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
-  if (modeOf(c.var.auth) !== 'live') throw notFound();
+  assertLive(c.var.auth);
   const ctx = serviceContext(c);
   const conn = await getConnection(ctx.env.DB, id);
   if (!conn) throw notFound();
@@ -39,16 +41,21 @@ async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
 
 /** POST /api/v1/connections/{id}/oauth/start and /revoke. */
 export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>): void {
+  registerConnectionHookRoutes(router);
   // Connecting or disconnecting a vendor changes what the connection trusts: a recent sign-in, for a person.
   router.use(
     '/:id/oauth/start',
     rateLimit(
       'RL_API_KEY',
-      (c) => `connection-oauth-start:${actorOf(c.var.auth).id ?? clientIp(c)}`,
+      (c) => `connection-oauth-start:${actorOf(c.var.auth).id ?? clientBucket(c)}`,
     ),
   );
   router.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
   router.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
+  router.post(
+    '/:id/oauth/revoke',
+    requireCredentialScope(async () => true),
+  );
   register(
     router,
     'connections',
@@ -112,7 +119,7 @@ export function registerOAuthCallbackRoute(router: OpenAPIHono<AppBindings>): vo
       if (!session || !def?.oauth) throw refuse();
       const done = await finishOAuth(serviceContext(c), def, session, c.req.valid('query'));
       const back = `${baseUrl(c.env)}/admin/connections/${encodeURIComponent(done.connectionId)}`;
-      return c.redirect(`${back}?oauth=${done.connected ? 'connected' : 'failed'}`, 302);
+      return c.redirect(`${back}?oauth=${done.outcome}`, 302);
     },
   );
 }

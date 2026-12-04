@@ -146,6 +146,16 @@ describe('card last-scan privacy', () => {
     await run(kit.env.DB, "UPDATE scan_staff SET role='door', updated_at=updated_at+1 WHERE id=?", [
       staff.id,
     ]);
+    // The downgrade ends the sign-in: the card route refuses the stale binding.
+    const stale = await kit.post(scanner.headers, '/resolve', body(pass.id));
+    expect(stale.status).toBe(403);
+    // The person signs in again and holds the role they have now.
+    await run(
+      kit.env.DB,
+      `UPDATE scanners SET staff_id = ?1, staff_since = ?2, staff_seen_at = ?2,
+         staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?1) WHERE id = ?3`,
+      [staff.id, kit.clock.now(), scanner.id],
+    );
     const downgraded = await card(scanner.headers, pass.id);
     expect(downgraded.lastScans.find((row) => row.scanId === scanId)).toBeUndefined();
     expect(downgraded.actions.find((item) => item.id === 'enter')).toMatchObject({

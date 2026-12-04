@@ -46,6 +46,8 @@ const SCOPES = [
   'nfc:write',
   'wallet:read',
   'billing:read',
+  'data-requests:read',
+  'data-requests:write',
 ];
 
 /** A sandbox key holds no key minting, terminal scope or scanning setup (SANDBOX_KEY_SCOPES). */
@@ -154,14 +156,20 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
         org.id,
         credentialPrefix,
         await sha256Hex(credentialSecret),
-        JSON.stringify(['scanning:admin', 'nfc:keys', 'members:read', 'members:write']),
+        JSON.stringify([
+          'scanning:admin',
+          'nfc:keys',
+          'members:read',
+          'members:write',
+          'identities:write',
+        ]),
         owner.userId,
         kit.clock.now(),
         kit.clock.now() + 30 * 86_400_000,
       ],
     );
   const CREDENTIAL_PATH =
-    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
+    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|passes\/[^/]+\/agreements\/[^/]+\/signature|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
   const app = createApp({
     stores: {
       ...denyAllStores,
@@ -289,7 +297,12 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
   const calls: Call[] = [];
   const fetchLike = async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = new URL(swap(String(input instanceof Request ? input.url : input)));
-    const body = typeof init.body === 'string' ? adaptInputs(swap(init.body)) : init.body;
+    let body = typeof init.body === 'string' ? adaptInputs(swap(init.body)) : init.body;
+    // Only a platform admin picks a handle; the org's Live key takes its slug's.
+    if (typeof body === 'string' && /\/identities\/apple$/.test(url.pathname)) {
+      const { handle: _handle, ...rest } = JSON.parse(body);
+      body = JSON.stringify(rest);
+    }
     const headers = new Headers(init.headers);
     // The pairing poll is a read (`scan-setup:read`): the sandbox key keeps it.
     const poll = (init.method ?? 'GET') === 'GET' && url.pathname.endsWith('/pairing');

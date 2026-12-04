@@ -5,8 +5,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import type { RetainedIssuanceClaim } from '../passes/repo-write-retained.ts';
+import { guardInbound } from './conflicts.ts';
 import { getDeps } from './deps.ts';
-import { applyMapping } from './mapping.ts';
 import { gateRecord } from './record-gates.ts';
 import {
   describeFailure,
@@ -219,7 +219,7 @@ export async function applyIncoming(
     nextSyncAt,
   );
   if (gated) return gated;
-  const fields = applyMapping(conn.mapping, incoming.record);
+  const fields = await guardInbound(sctx, conn, ref, pass, incoming.record);
   const fail = async (error: unknown): Promise<Applied> => {
     if (!snapshot && (await fenced())) return { outcome: 'fenced' };
     if (

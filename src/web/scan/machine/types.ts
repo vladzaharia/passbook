@@ -235,6 +235,8 @@ export type Cmd =
   | { c: 'focus'; target: 'done' | 'region' | 'enter-code' | 'card-heading' | 'action' }
   | { c: 'chip'; chip: 'just_now' | 'already_open' | { same: string } }
   | { c: 'celebrate' }
+  /** A stable code for the console: the scanner has no client log. */
+  | { c: 'log'; code: 'scan.read.dropped' }
   /** The card layer: the view runs FLIP from the violet pass's live box. Timers stay in useScanMachine. */
   | { c: 'card.rise'; kind: CardLayer['kind']; id: string }
   | { c: 'card.tuck' }

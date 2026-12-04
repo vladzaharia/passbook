@@ -28,19 +28,31 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     '/device',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true, screens: true }),
   );
-  router.use('/role', manageSessionActor);
+  router.use(
+    '/device/type',
+    requireScanActor({
+      capability: 'scanning:read',
+      staffOptional: true,
+      screens: true,
+      keepIdle: true,
+    }),
+  );
   router.use('/session/open-now', operateActor);
   router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/pin',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
+  for (const path of ['/staff/badge', '/staff/badge/pin', '/staff/step-up'])
+    router.use(path, requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/extend',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
+  // The action's claim grant re-checks the scanner and org in SQL, so a cached guard reads nothing first.
+  const actionActor = requireScanActor({ capability: 'passes:operate', grant: true });
   router.use('/actions', (c, next) =>
-    (c.req.method === 'POST' ? operateActor : manageActor)(c, next),
+    (c.req.method === 'POST' ? actionActor : manageActor)(c, next),
   );
   // A draft is the desk's own, like the actions it previews.
   const draftActor = requireScanActor({ capability: 'passes:operate', rateNamespace: 'draft' });

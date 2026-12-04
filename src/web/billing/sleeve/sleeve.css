@@ -14,3 +14,10 @@
     align-items: start;
   }
 }
+/* Without pockets the ticket keeps a card's width: rows read label, punches, figure close together. */
+.sl-sleeve:not(.has-pockets) {
+  max-width: 46rem;
+}
+.sl-sleeve.is-fill {
+  max-width: none;
+}

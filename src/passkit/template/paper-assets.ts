@@ -34,6 +34,10 @@ export const PRINT_ART_SLOTS = [
   'print-sponsor-3',
   'print-sponsor-4',
   'print-sponsor-5',
+  'print-image-1',
+  'print-image-2',
+  'print-image-3',
+  'print-image-4',
 ] as const;
 export type PrintArtSlot = (typeof PRINT_ART_SLOTS)[number];
 
@@ -51,6 +55,11 @@ const PRINT_ART_BOX_MM: Record<PrintArtSlot, readonly [number, number]> = {
   'print-sponsor-3': [30, 12],
   'print-sponsor-4': [30, 12],
   'print-sponsor-5': [30, 12],
+  // `image` blocks (03 3.3): a venue map or floor plan, up to a card face.
+  'print-image-1': [85.6, 54],
+  'print-image-2': [85.6, 54],
+  'print-image-3': [85.6, 54],
+  'print-image-4': [85.6, 54],
 };
 
 const PRINT_DPI = 300;

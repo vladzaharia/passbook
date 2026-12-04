@@ -4,8 +4,8 @@ import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import type { EnableReadyResult } from '@/shared/contracts/wallet-release.ts';
 import { enableReadyConfirm } from '@/web/lib/confirms-wallet.ts';
 import { pluralize } from '@/web/lib/format.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
-import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
+import { Button, ConfirmDialog, toast } from '@/web/ui/index.ts';
 import { PROVIDER_NAME, safeError } from './copy.ts';
 import { useEnableReady } from './queries.ts';
 import { isReadyChanged, PARTIAL, RELEASE_COPY } from './release-copy.ts';
@@ -29,8 +29,8 @@ function diffLine(before: Org[], after: Org[]): string {
 
 /**
  * The enable-ready dry run for one provider and mode. Apply sends the dry run's exact `orgIds`;
- * a changed list (409) says what changed and offers the dry run again. Step-up is the kit's: the
- * api layer opens its dialog and the person clicks again once signed in.
+ * a changed list (409) says what changed and offers the dry run again. A step-up answer opens the
+ * shared dialog, whose Confirmed state offers the same action once.
  */
 export function ReleaseApply({
   provider,
@@ -55,7 +55,12 @@ export function ReleaseApply({
     try {
       setDry(await actions.dryRun(provider, mode));
     } catch (cause) {
-      if (!isStepUp(cause)) toast.error(safeError(cause), 'Could not run the dry run');
+      if (isStepUp(cause))
+        requestStepUp({
+          label: RELEASE_COPY.stepUp.dryRun.label,
+          retry: { label: RELEASE_COPY.stepUp.dryRun.retry, run: run },
+        });
+      else toast.error(safeError(cause), 'Could not run the dry run');
     } finally {
       setBusy(false);
     }
@@ -71,7 +76,13 @@ export function ReleaseApply({
       setDry(undefined);
       toast.success(`Turned on ${pluralize(result.enrolments.length, 'account')}`);
     } catch (cause) {
-      if (isStepUp(cause)) return;
+      if (isStepUp(cause)) {
+        requestStepUp({
+          label: RELEASE_COPY.stepUp.apply.label,
+          retry: { label: RELEASE_COPY.stepUp.apply.retry, run: () => apply(reviewed) },
+        });
+        return;
+      }
       setDry(undefined);
       if (!isReadyChanged(cause)) {
         setProblem(`${safeError(cause)} ${PARTIAL}`);
@@ -90,10 +101,15 @@ export function ReleaseApply({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm" variant="outline" loading={busy} onClick={() => void run()}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="min-w-28"
+          loading={busy}
+          onClick={() => void run()}
+        >
           {dry ? 'Run again' : RELEASE_COPY.dryRun}
         </Button>
-        {dry ? null : <span className="text-xs text-fg-muted">{RELEASE_COPY.dryRunNote}</span>}
       </div>
       {problem ? (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm text-danger">
@@ -104,14 +120,17 @@ export function ReleaseApply({
         </div>
       ) : null}
       {dry && ready.length === 0 ? (
-        <StateView size="inline" art="wallet" title={RELEASE_COPY.nothingReady} />
+        <p className="text-sm text-fg-muted">{RELEASE_COPY.nothingReady}</p>
       ) : null}
       {dry && ready.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-fg-strong">
             Would turn on {pluralize(ready.length, 'account')}
           </p>
-          <ul aria-label="Dry run" className="list-disc pl-5 text-sm text-fg-muted">
+          <ul
+            aria-label="Dry run"
+            className="max-h-48 list-disc overflow-y-auto pl-5 text-sm text-fg-muted"
+          >
             {ready.map((o) => (
               <li key={o.orgId}>{o.orgName}</li>
             ))}

@@ -108,13 +108,20 @@ describe.each(Object.entries(SURFACES))('org shell on %s', (_name, render) => {
     expect(html).not.toMatch(/src="https?:/);
   });
 
-  it('draws the mark per level: full wordmark, one small line, nothing', () => {
-    expect(render(brand())).toContain('Issued with');
-    expect(render(small)).toContain('Powered by PassBook');
-    expect(render(small)).not.toContain('Issued with');
+  it('draws the credit per level: text with the mark, the mark alone, nothing', () => {
+    const full = render(brand());
+    expect(full).toMatch(
+      /<span>Powered by<\/span><span aria-hidden="true"><svg.*<\/svg><\/span><span>PassBook<\/span>/,
+    );
+    expect(full).not.toContain('Issued with');
+    expect(full).not.toContain('aria-label="PassBook"');
+    const mark = render(small);
+    expect(mark).toContain('<span role="img" aria-label="PassBook"><svg');
+    expect(mark).not.toContain('Powered by');
     const off = render(none);
     expect(off).not.toContain('Issued with');
-    expect(off).not.toContain('Powered by PassBook');
+    expect(off).not.toContain('Powered by');
+    expect(off).not.toContain('aria-label="PassBook"');
   });
 
   it('puts the accent in the page as tokens, from a validated hex only', () => {
@@ -176,9 +183,16 @@ describe('email band', () => {
   });
 
   it('ends the card with the mark line for its level', () => {
-    expect(shell(brand())).toContain('Issued with <b>PassBook</b>');
-    expect(shell(small)).toContain('Powered by PassBook');
-    expect(shell(none)).not.toMatch(/Issued with|Powered by/);
+    const full = shell(brand());
+    expect(full).toMatch(/Powered by&nbsp;<picture>.*alt="".*<\/picture>&nbsp;PassBook<\/td>/);
+    expect(full).toContain('https://passbook.test/email/mark/passbook-light-2x.png');
+    const mark = shell(small);
+    expect(mark).toContain('alt="PassBook"');
+    expect(mark).toContain('https://passbook.test/email/mark/passbook-light-2x.png');
+    expect(mark).toContain('https://passbook.test/email/mark/passbook-dark-3x.png 3x');
+    expect(mark).not.toMatch(/Issued with|Powered by/);
+    const off = shell(none);
+    expect(off).not.toMatch(/Issued with|Powered by|alt="PassBook"/);
   });
 
   it('falls back to the name when there is no logo', () => {
@@ -214,8 +228,12 @@ describe('pass and bundle emails', () => {
     for (const render of [pass, bundle]) {
       const full = render(brand());
       expect(full.html).toContain(`https://passbook.test/brand/org-1/${SHA}.png`);
-      expect(full.text).toContain('Issued with PassBook');
-      expect(render(small).text).toContain('Powered by PassBook');
+      expect(full.text).toContain('Powered by PassBook');
+      expect(full.html).not.toContain('alt="PassBook"');
+      const mark = render(small);
+      expect(mark.html).toContain('alt="PassBook"');
+      expect(mark.text).toContain('PassBook');
+      expect(mark.text).not.toContain('Powered by');
       const off = render(none);
       expect(off.html).not.toMatch(/Issued with|Powered by/);
       expect(off.text).not.toMatch(/Issued with|Powered by/);

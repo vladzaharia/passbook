@@ -4,6 +4,7 @@ import { boxRect, type Rect } from './box.ts';
 import type { Face, Frame, PrintDesign, PrintPart } from './schema.ts';
 import { FORMAT_SIZES, FORMATS, formatOf, isCard, type PrintFormat } from './schema-base.ts';
 import type { Slot } from './schema-slots.ts';
+import { drawsIn } from './slot-rules.ts';
 
 export interface FaceRef {
   format: PrintFormat;
@@ -54,6 +55,12 @@ export const pageRect = (size: PaperSize): Rect => ({
   h: PAPER_SPECS[size].heightMm,
 });
 
+/**
+ * The page a frame is written on. Frames are portrait pages, so a Ledger frame is a Tabloid frame
+ * that the sheet turns a quarter; layout and `checkDesign` both place it on the Tabloid page.
+ */
+export const layoutPage = (size: PaperSize): Rect => pageRect(size === 'ledger' ? 'tabloid' : size);
+
 export interface Placed {
   slot: Slot;
   rect: Rect;
@@ -61,6 +68,8 @@ export interface Placed {
   z: number;
   order: number;
   part?: string;
+  /** A `region` slot only: every box in page mm, in fill order; `rect` is the first. */
+  boxes?: Rect[];
 }
 
 /** The frame's slots in page mm. Parts missing from `parts` are returned by id. */
@@ -68,11 +77,18 @@ export function placeSlots(
   frame: Frame,
   page: Rect,
   parts: ReadonlyMap<string, PrintPart>,
+  /** Leaves out the slots that draw only in the other ink; absent keeps every slot. */
+  ink?: 'colour' | 'mono',
 ): { placed: Placed[]; missing: string[] } {
   const placed: Placed[] = [];
   const missing: string[] = [];
+  const rectsOf = (slot: Slot, within: Rect): Pick<Placed, 'rect' | 'boxes'> => {
+    if (slot.type !== 'region') return { rect: boxRect(slot.box, within) };
+    const boxes = slot.boxes.map((b) => boxRect(b, within));
+    return { rect: boxes[0] as Rect, boxes };
+  };
   for (const slot of frame.slots ?? [])
-    placed.push({ slot, rect: boxRect(slot.box, page), z: slot.z ?? 0, order: placed.length });
+    placed.push({ slot, ...rectsOf(slot, page), z: slot.z ?? 0, order: placed.length });
   for (const use of frame.parts ?? []) {
     const part = parts.get(use.part);
     if (!part) {
@@ -83,13 +99,13 @@ export function placeSlots(
     for (const slot of part.slots)
       placed.push({
         slot,
-        rect: boxRect(slot.box, area),
+        ...rectsOf(slot, area),
         z: slot.z ?? use.z ?? 0,
         order: placed.length,
         part: part.id,
       });
   }
-  return { placed, missing };
+  return { placed: ink ? placed.filter((p) => drawsIn(p.slot, ink)) : placed, missing };
 }
 
 /** Whether `a` draws above `b`. */

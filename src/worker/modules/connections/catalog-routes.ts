@@ -1,9 +1,11 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { z } from 'zod';
+import { isNamedConnector } from '../../../shared/contracts/connections-mapping.ts';
 import {
   ConnectorInfoSchema,
   ConnectorListSchema,
+  ConnectorObjectListSchema,
   CursorQuerySchema,
   IdSchema,
   RecipeSetupParamSchema,
@@ -20,6 +22,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { orgIdOf, requireTenantSessionOrApiKey } from '../passes/http.ts';
 import { authorizeConnection } from './access.ts';
 import { connectorInfo } from './dto.ts';
+import { objectItems } from './objects.ts';
 
 const ConnectionOrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 
@@ -50,6 +53,10 @@ function flagged(e: Entitlements, def: AnyConnector): z.infer<typeof ConnectorIn
   const info = connectorInfo(def);
   const allowed = (item: string) => isEntitled(e, 'connectors', item);
   if (info.recipes.length === 0) return { ...info, entitled: allowed(def.type) };
+  if (isNamedConnector(def.type)) {
+    const on = allowed(`${def.type}/webhook`);
+    return { ...info, entitled: on, recipes: info.recipes.map((r) => ({ ...r, entitled: on })) };
+  }
   return {
     ...info,
     entitled: allowed(`${def.type}/custom`),
@@ -57,10 +64,15 @@ function flagged(e: Entitlements, def: AnyConnector): z.infer<typeof ConnectorIn
   };
 }
 
+/** Connectors the list keeps below their plan, so the picker can say which plan includes them. */
+const PLAN_GATED: ReadonlySet<string> = new Set(['zapier']);
+
 /** The list shows only what the plan allows: entitled recipes, and a connector only when something of it is. */
 function listed(info: z.infer<typeof ConnectorInfoSchema>): z.infer<typeof ConnectorInfoSchema>[] {
   const recipes = info.recipes.filter((r) => r.entitled);
-  return info.entitled || recipes.length > 0 ? [{ ...info, recipes }] : [];
+  return info.entitled || recipes.length > 0 || PLAN_GATED.has(info.type)
+    ? [{ ...info, recipes }]
+    : [];
 }
 
 /** Platform catalog or a tenant-scoped integration catalog. */
@@ -102,6 +114,24 @@ export function registerConnectorCatalogRoutes(router: OpenAPIHono<AppBindings>)
       if (!def) throw new NotFoundError('Connector type not found.', 'CONNECTOR_NOT_FOUND');
       if (orgId === undefined) return c.json(connectorInfo(def));
       return c.json(flagged(await entitlementsOf(serviceContext(c), orgId), def));
+    },
+  );
+  register(
+    router,
+    'connectors',
+    {
+      method: 'get',
+      path: '/{type}/objects',
+      summary: 'List what a connector type can sync',
+      params: z.object({ type: z.string() }),
+      query: ConnectionOrgQuerySchema,
+      response: ConnectorObjectListSchema,
+    },
+    async (c) => {
+      await authorizeCatalog(c, c.req.valid('query').orgId);
+      const def = connectors.get(c.req.valid('param').type);
+      if (!def) throw new NotFoundError('Connector type not found.', 'CONNECTOR_NOT_FOUND');
+      return c.json({ items: objectItems(def) });
     },
   );
   register(

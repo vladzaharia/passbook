@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { connectorDefinitions } from '../../generated/connectors.ts';
+import { CONNECTOR_NAME } from '../../shared/copy/connectors.ts';
 import csvUrl from './csv-url/index.ts';
 import demo from './demo/index.ts';
 import fileUpload from './file-upload/index.ts';
@@ -7,6 +9,14 @@ import httpJson from './http-json/index.ts';
 import { connectors, defineRegistry } from './registry.ts';
 import { type AnyConnector, declareCapabilities } from './types.ts';
 import webhookPush from './webhook-push/index.ts';
+
+describe('connector names', () => {
+  it('names every built-in connector once, from the shared copy', () => {
+    expect(Object.fromEntries(connectorDefinitions.map((c) => [c.type, c.displayName]))).toEqual(
+      CONNECTOR_NAME,
+    );
+  });
+});
 
 describe('connector registry webhook reference metadata', () => {
   it('exposes metadata on the discovered built-ins without enabling unsupported webhooks', () => {
@@ -39,23 +49,63 @@ describe('connector registry webhook reference metadata', () => {
   });
 });
 
+describe('read.window', () => {
+  it('is declared by demo alone among the built-ins, and only with a pull method', () => {
+    const windowed = connectors.list().filter((d) => d.capabilities.read?.window);
+    expect(windowed.map((d) => d.type)).toEqual(['demo']);
+    for (const d of windowed) {
+      expect(d.capabilities.read?.list).toBe(true);
+      expect(d.listChanges).toBeTypeOf('function');
+    }
+  });
+});
+
 describe('built-in capability declarations', () => {
+  it('every built-in names the objects it reads, all in its catalog', () => {
+    for (const d of [csvUrl, demo, fileUpload, httpJson, webhookPush]) {
+      const read = d.capabilities.read ?? {};
+      const reads = read.fetch || read.list || read.upload || read.import;
+      const objects = read.objects ?? [];
+      expect(!reads || objects.length > 0, d.type).toBe(true);
+      for (const o of objects) expect(Object.keys(d.objects ?? {}), d.type).toContain(o);
+    }
+  });
+
   it('declares read-only v2 capabilities and keeps the flags the core reads', () => {
     const declared = [csvUrl, demo, fileUpload, httpJson, webhookPush].map((d) => [
       d.type,
       d.capabilities,
     ]);
     expect(declared).toEqual([
-      ['csv-url', { read: { fetch: true, list: true }, auth: 'none', poll: true }],
+      [
+        'csv-url',
+        {
+          read: { fetch: true, list: true, objects: ['records'] },
+          auth: 'none',
+          poll: true,
+        },
+      ],
       [
         'demo',
-        { read: { fetch: true, list: true, delta: true }, auth: 'none', poll: true, delta: true },
+        {
+          read: { fetch: true, list: true, delta: true, window: true, objects: ['records'] },
+          auth: 'none',
+          poll: true,
+          delta: true,
+        },
       ],
-      ['file-upload', { read: { fetch: true, upload: true }, auth: 'none', upload: true }],
+      [
+        'file-upload',
+        {
+          read: { fetch: true, upload: true, objects: ['records'] },
+          auth: 'none',
+          upload: true,
+        },
+      ],
       [
         'http-json',
         {
-          read: { fetch: true, list: true, delta: true },
+          read: { fetch: true, list: true, delta: true, objects: ['records'] },
           inbound: { webhook: 'manual' },
           auth: 'secret',
           poll: true,
@@ -81,7 +131,7 @@ const writer: AnyConnector = {
   ...demo,
   type: 'probe',
   capabilities: declareCapabilities({
-    read: { list: true },
+    read: { list: true, objects: ['member'] },
     write: { objects: { member: ['update'] } },
     outbound: { events: ['pass.scanned'] },
     auth: 'none',

@@ -10,6 +10,7 @@ import {
 import {
   ScanMethodSchema,
   ScannerSettingsSchema,
+  ScannerSettingsWriteSchema,
   ScanReasonSchema,
   ScanRecordKindSchema,
   ScanRecordMethodSchema,
@@ -17,6 +18,8 @@ import {
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
+import { BadgeStateSchema } from './scan-badge-state.ts';
+import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
 /** What the device does: scan (a Staff device), face a customer, watch scans, or serve guests (a kiosk). A display never scans. */
@@ -88,13 +91,13 @@ export const CreateScannerSchema = z.object({
   /** Creating a display is a later stream; widening this enum is additive. */
   kind: z.enum(['device', 'terminal']),
   accepts: ScannerAcceptsSchema,
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
   timeZone: TimeZoneSchema,
 });
 export const UpdateScannerSchema = z.object({
   name: PlainLineSchema(40).optional(),
   accepts: ScannerAcceptsSchema.optional(),
-  settings: ScannerSettingsSchema.partial().optional(),
+  settings: ScannerSettingsWriteSchema.partial().optional(),
 });
 /** `detachEvent` lets the change go through while the scanner sits on an event of the old mode. */
 export const ScannerModeSchema = z.object({
@@ -138,7 +141,6 @@ export const ScannerStatsSchema = z.object({
   methods: z.record(ScanMethodSchema, z.number().int()),
   lastSeenAt: TimestampSchema.nullable(),
 });
-
 const EventMatchSchema = z.object({
   input: z.string().min(1).max(64),
   values: z.array(z.string().min(1).max(120)).min(1).max(20),
@@ -193,44 +195,7 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   status: z.enum(['upcoming', 'live', 'ended', 'archived']).optional(),
   q: z.string().trim().max(80).optional(),
 });
-export const ScanRecordSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  outcome: ScanRecordOutcomeSchema,
-  reason: ScanReasonSchema.nullable(),
-  kind: ScanRecordKindSchema.nullable(),
-  actionId: z.string().nullable(),
-  actionLabel: z.string().nullable(),
-  direction: z.enum(['in', 'out']).nullable(),
-  passId: IdSchema.nullable(),
-  passTitle: z.string().nullable(),
-  templateId: IdSchema.nullable(),
-  templateName: z.string().nullable(),
-  eventId: IdSchema.nullable(),
-  eventName: z.string().nullable(),
-  scannerId: IdSchema.nullable(),
-  scannerName: z.string().nullable(),
-  staffId: IdSchema.nullable(),
-  staffName: z.string().nullable(),
-  /** The API key a till scanned with. */
-  apiKeyId: IdSchema.nullable().default(null),
-  approvedBy: z.string().nullable(),
-  method: ScanRecordMethodSchema,
-  amount: z.number().nullable(),
-  before: z.any().nullable(),
-  after: z.any().nullable(),
-  passVersion: z.number().int().nullable(),
-  override: z.boolean(),
-  offline: z.boolean(),
-  passState: z.enum(['voided', 'expired', 'suspended']).nullable().default(null),
-  unverified: z.boolean().default(false),
-  late: z.boolean().default(false), // A back-dated offline read: it counts at the time it synced.
-  actor: z.object({ type: z.enum(['scanner', 'user']), id: z.string() }),
-  undoneAt: TimestampSchema.nullable(),
-  undoneBy: z.string().nullable(),
-  undoes: IdSchema.nullable(),
-});
-export type ScanRecordDto = z.infer<typeof ScanRecordSchema>;
+export { type ScanRecordDto, ScanRecordSchema } from './scanners-records.ts';
 export const ScanEventLiveSchema = z.object({
   arrived: z.number().int(),
   inside: z.number().int().nullable(),
@@ -273,6 +238,7 @@ export const ScanStaffSchema = z.object({
   lastScan: z.object({ at: TimestampSchema, scannerName: z.string() }).nullable(),
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
+  badgeState: BadgeStateSchema.optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,

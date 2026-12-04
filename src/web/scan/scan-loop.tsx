@@ -13,6 +13,7 @@ import { loopCard } from './loop-card.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
+import { nextChecking } from './machine/derive.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
 import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
@@ -22,7 +23,7 @@ import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { CameraLayer } from './ui/camera-layer.tsx';
-import { SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
+import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { modeLabel } from './ui/mode-label.ts';
@@ -82,7 +83,7 @@ export function ScanLoop({
   const logoUrl = scanBrandLogoUrl(branding, session);
   const counts = s.counts ?? session.counts;
   const flags = useLoopFlags(runtime, session, s, phone);
-  const { nativeCapabilities, duoLayout, operator, operatorPane, handheld } = flags;
+  const { layout, duoLayout, operator, operatorPane, handheld } = flags;
   const { auto, workspace, readerUsable } = flags;
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
@@ -139,6 +140,7 @@ export function ScanLoop({
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>
+      {nextChecking(s) ? <NextChip /> : null}
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
       {tags.chip}
@@ -148,7 +150,7 @@ export function ScanLoop({
     <ScanAppView
       branding={branding}
       surface={duoLayout ? 'duo' : operator ? 'operator' : 'phone'}
-      layout={nativeCapabilities?.layout}
+      layout={layout}
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }

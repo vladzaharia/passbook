@@ -6,9 +6,11 @@ import { actorFor, authOf, passScopeOf, svc } from './http.ts';
 import { newPassCode } from './new-code.ts';
 import { tenantPassForWrite } from './pass-access.ts';
 import { resendEmail } from './pass-service-delivery.ts';
+import { linkedPassStepUp, steppedUpNow } from './routes-bulk-step-up.ts';
 
 /** Holder email actions. */
 export function registerActionRoutes(passesRoutes: ReturnType<typeof createRouter>): void {
+  passesRoutes.post('/:id/resend-email', linkedPassStepUp);
   register(
     passesRoutes,
     'passes',
@@ -47,7 +49,17 @@ export function registerActionRoutes(passesRoutes: ReturnType<typeof createRoute
       const auth = authOf(c);
       const { scope, pass, authority } = await tenantPassForWrite(ctx, auth, id, passScopeOf(c));
       const run = async () => {
-        await resendEmail(ctx, actorFor(c), id, body, scope, authority);
+        await resendEmail(
+          ctx,
+          actorFor(c),
+          id,
+          body,
+          scope,
+          authority,
+          undefined,
+          undefined,
+          steppedUpNow(c),
+        );
         return { ok: true as const };
       };
       return idempotentJson(

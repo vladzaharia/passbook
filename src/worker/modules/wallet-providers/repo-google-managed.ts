@@ -3,7 +3,7 @@ import type { SourceVersionRow } from './repo-account-source.ts';
 import type { CredentialRow } from './repo-credentials.ts';
 
 const COLUMNS =
-  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at';
+  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at, brand_id, retired_at';
 
 /** The platform's active Google credential of a mode: PassBook's service account and parent issuer. */
 export function activePlatformGoogle(
@@ -24,12 +24,13 @@ export function activeOrgGoogle(
   db: D1Database,
   orgId: string,
   mode: 'live' | 'test',
+  brandId: string | null = null,
 ): Promise<CredentialRow | null> {
   return first<CredentialRow>(
     db,
     `SELECT ${COLUMNS} FROM wallet_credentials
-     WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND mode = ? AND revoked_at IS NULL`,
-    [orgId, mode],
+     WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND mode = ? AND brand_id IS ? AND revoked_at IS NULL`,
+    [orgId, mode, brandId],
   );
 }
 
@@ -174,38 +175,12 @@ export function versionRow(
     db,
     `SELECT v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
        v.kek_version, v.iv, v.wrapped_dek, v.ciphertext, c.scope, c.org_id AS credential_org_id, c.mode,
-       c.provider, c.identity_hash AS credential_identity, c.revoked_at
+       c.provider, c.identity_hash AS credential_identity, c.revoked_at, v.signer_ref
      FROM wallet_credentials c
      JOIN wallet_credential_versions v ON v.credential_id = c.id AND v.id = COALESCE(?, c.current_version_id)
      WHERE c.id = ?`,
     [versionId, credentialId],
   );
-}
-
-/**
- * Claims a run for one job. `busy`: another job holds an unexpired lease (the caller retries later, so a
- * crashed holder's run is picked up once its lease ends). `closed`: the run is finished or parked.
- */
-export async function claimRun(
-  db: D1Database,
-  id: string,
-  now: number,
-  leaseMs: number,
-): Promise<'claimed' | 'busy' | 'closed'> {
-  const { changes } = await run(
-    db,
-    `UPDATE identity_runs SET state = 'running', lease_until = ?, attempt = attempt + 1, updated_at = ?
-     WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')
-       AND (lease_until IS NULL OR lease_until < ?)`,
-    [now + leaseMs, now, id, now],
-  );
-  if (changes === 1) return 'claimed';
-  const open = await first<{ id: string }>(
-    db,
-    "SELECT id FROM identity_runs WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')",
-    [id],
-  );
-  return open ? 'busy' : 'closed';
 }
 
 /** Runs whose holder died: running with a lease that ran out. */
@@ -220,10 +195,6 @@ export function expiredLeaseRuns(
      ORDER BY id LIMIT 25`,
     [now],
   );
-}
-
-export async function releaseRun(db: D1Database, id: string): Promise<void> {
-  await run(db, 'UPDATE identity_runs SET lease_until = NULL WHERE id = ?', [id]);
 }
 
 /** Provision runs another job is working on right now. */
@@ -241,6 +212,7 @@ export interface ClaimRow {
   issuer_id: string;
   org_id: string;
   origin: 'created' | 'shared' | 'manual';
+  brand_id?: string | null;
 }
 
 export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | null> {
@@ -255,8 +227,8 @@ export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | n
 export async function insertClaim(db: D1Database, c: ClaimRow & { now: number }): Promise<boolean> {
   const { changes } = await run(
     db,
-    'INSERT OR IGNORE INTO wallet_google_issuers (issuer_id, org_id, origin, claimed_at) VALUES (?, ?, ?, ?)',
-    [c.issuer_id, c.org_id, c.origin, c.now],
+    'INSERT OR IGNORE INTO wallet_google_issuers (issuer_id, org_id, origin, claimed_at, brand_id) VALUES (?, ?, ?, ?, ?)',
+    [c.issuer_id, c.org_id, c.origin, c.now, c.brand_id ?? null],
   );
   return changes === 1;
 }
@@ -274,11 +246,15 @@ export async function moveClaim(
   return changes === 1;
 }
 
-export async function claimedIssuersOf(db: D1Database, orgId: string): Promise<ClaimRow[]> {
+export async function claimedIssuersOf(
+  db: D1Database,
+  orgId: string,
+  brandId: string | null = null,
+): Promise<ClaimRow[]> {
   return all<ClaimRow>(
     db,
-    "SELECT issuer_id, org_id, origin FROM wallet_google_issuers WHERE org_id = ? AND origin = 'created' ORDER BY claimed_at",
-    [orgId],
+    "SELECT issuer_id, org_id, origin FROM wallet_google_issuers WHERE org_id = ? AND brand_id IS ? AND origin = 'created' ORDER BY claimed_at",
+    [orgId, brandId],
   );
 }
 

@@ -27,10 +27,20 @@ export const LIMITS: Record<Bucket, { perMinute: number; perDay: number }> = {
   client_write: { perMinute: 3, perDay: 9 },
   scim_write: { perMinute: 1, perDay: 4 },
   scim_sync: { perMinute: 1, perDay: 10 },
+  // The one configuration write (sign-up settings): a handful a day is already a wrong loop.
+  config_write: { perMinute: 1, perDay: 3 },
+  // Platform admin adds: three in a day is already a wrong loop. Removals have their own budget, so adds can never block one.
+  // Users membership: a person gets half a system job's budget.
+  admin_change: { perMinute: 1, perDay: 3 },
+  admin_remove: { perMinute: 10, perDay: 30 },
+  users_change: { perMinute: 10, perDay: 50 },
+  users_change_system: { perMinute: 20, perDay: 200 },
 };
 const REFUSALS_PER_MINUTE = 30;
 const MINUTE = 60_000;
 const DAY = 86_400_000;
+/** A call whose change never went out (refused, already done, send failed) is refunded: it does not count against its bucket. */
+const LIVE = `AND NOT EXISTS (SELECT 1 FROM idp_calls r WHERE r.call_id = idp_calls.call_id AND r.phase = 'end' AND r.status = 'REFUNDED')`;
 
 /** What a ledger row says about a call. Ids and short codes only: no email, name, token, url or key. */
 export interface Meta {
@@ -134,7 +144,7 @@ export async function reserve(
 ): Promise<void> {
   const limit = LIMITS[bucket];
   const counted = (window: number) =>
-    `(SELECT count(*) FROM idp_calls WHERE phase = 'start' AND bucket = ?2 AND at > ?10 - ${window})`;
+    `(SELECT count(*) FROM idp_calls WHERE phase = 'start' AND bucket = ?2 AND at > ?10 - ${window} ${LIVE})`;
   const values = [callId, bucket, m.method, m.target, m.ref, m.actor, m.reason, m.role, m.delta];
   const res = await db
     .prepare(
@@ -159,10 +169,44 @@ export async function reserve(
   throw new IdpError('IDP_BUDGET', `Call budget reached for ${bucket}.`);
 }
 
+/** Gives a reserved call back to its budget. The ledger stays append-only: a `REFUNDED` end row takes the start row out of the counts. */
+export async function refund(
+  db: D1Database,
+  callId: string,
+  bucket: Bucket,
+  m: Meta,
+  at: number,
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO idp_calls (call_id, phase, method, bucket, target, caller, actor, reason, role, delta, status, at)
+       VALUES (?, 'end', ?, ?, ?, ?, ?, ?, ?, ?, 'REFUNDED', ?)`,
+    )
+    .bind(callId, m.method, bucket, m.target, m.ref, m.actor, m.reason, m.role, m.delta, at)
+    .run();
+}
+
+/** Live (not refunded) starts of a bucket in the last `window` ms, other than `exceptCallId`. */
+export async function liveStarts(
+  db: D1Database,
+  bucket: Bucket,
+  at: number,
+  window: number,
+  exceptCallId: string,
+): Promise<number> {
+  const row = await db
+    .prepare(
+      `SELECT count(*) AS n FROM idp_calls WHERE phase = 'start' AND bucket = ? AND at > ? - ${window} AND call_id != ? ${LIVE}`,
+    )
+    .bind(bucket, at, exceptCallId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
 export async function dayCount(db: D1Database, bucket: string, at: number): Promise<number> {
   const row = await db
     .prepare(
-      `SELECT count(*) AS n FROM idp_calls WHERE phase = 'start' AND bucket = ? AND at > ? - ${DAY}`,
+      `SELECT count(*) AS n FROM idp_calls WHERE phase = 'start' AND bucket = ? AND at > ? - ${DAY} ${LIVE}`,
     )
     .bind(bucket, at)
     .first<{ n: number }>();

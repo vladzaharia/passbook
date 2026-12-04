@@ -98,7 +98,7 @@ function Row({
           ) : null}
         </span>
       </div>
-      <ChainBadge levels={row.levels} templates={row.templates} />
+      <ChainBadge levels={row.levels} templates={row.templates} compact />
     </li>
   );
 }

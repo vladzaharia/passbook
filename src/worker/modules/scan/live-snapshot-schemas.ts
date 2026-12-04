@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AssuranceLevelSchema } from '../../../shared/contracts/assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
 import { ScanRoleSchema } from '../../../shared/contracts/scan.ts';
 
@@ -24,9 +25,17 @@ export const scannerSnapshot = z.strictObject({
   revokedAt: TimestampSchema.nullable(),
   staffId: IdSchema.nullable(),
   staffSince: TimestampSchema.nullable(),
+  staffAuthEpoch: z.number().int().nonnegative(),
   staffSeenAt: TimestampSchema.nullable(),
   staffConfirmedAt: TimestampSchema.nullable(),
   staffUntil: TimestampSchema.nullable(),
+  staffVia: z.string().nullable(),
+  staffBadgeId: IdSchema.nullable(),
+  staffBadgeCredentialGeneration: z.number().int().nullable(),
+  staffBadgeLifecycleGeneration: z.number().int().nullable(),
+  staffLevel: AssuranceLevelSchema.nullable(),
+  staffStepLevel: AssuranceLevelSchema.nullable(),
+  staffStepSeenAt: TimestampSchema.nullable(),
   ownership: z.enum(['shared', 'personal']),
   personalStaffId: IdSchema.nullable(),
   signInCeiling: ScanRoleSchema,

@@ -11,11 +11,17 @@ export type EventName =
   | 'pass.unregistered'
   | 'push.result'
   | 'email.result'
+  // A pass or bundle mail skipped for a suppressed recipient; outcome is the scope (org or platform).
+  | 'email.suppressed'
   | 'sync.run'
   | 'refresh.requested'
   | 'auth.sign_in'
   | 'scan.result'
+  // A native shell's crash report; outcome is the kind, no device or person.
+  | 'scan.app_crash'
   | 'join.refused'
+  // One per org API-key request under /api/v1; the api_calls meter counts the Live ones.
+  | 'api.call'
   | 'tag.sun_failed'
   | 'tag.sun_limited'
   // An identity move whose replacement registered 7 days ago on a device that never armed the old pass's void.
@@ -28,7 +34,11 @@ export type EventName =
   | 'dev.change'
   | 'dev.home'
   | 'dev.fail'
-  | 'dev.ttfp';
+  | 'dev.ttfp'
+  // Console tour status changes; outcome is the tour id, value the step, no person.
+  | 'tour.started'
+  | 'tour.finished'
+  | 'tour.dismissed';
 
 export interface AnalyticsEvent {
   event: EventName;

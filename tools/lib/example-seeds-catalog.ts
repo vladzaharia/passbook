@@ -82,9 +82,29 @@ const DRAFT = {
   etag: '"9f3c1a7e52b84d60a1c3e7f0"',
 };
 
+const RUN = {
+  runId: '0193a1b2-7c00-7000-8000-0000000000e1',
+  version: 3,
+  kind: 'publish',
+  status: 'running',
+  movePrices: 'none',
+  noticeDays: 14,
+  presetsTotal: 8,
+  presetsDone: 2,
+  current: 'season',
+  orgsMoved: 41,
+  notices: 6,
+  errorCode: null,
+  startedAt: 1796090000000,
+  finishedAt: null,
+};
+
 export const CATALOG_SEEDS: Record<string, unknown> = {
   'catalog.getCatalog response': CATALOG,
-  'catalog.getPlatformCatalogVersionsById response': DETAIL,
+  'catalog.getPlatformCatalogVersionsById response': {
+    ...DETAIL,
+    etag: '"9f3c1a7e52b84d60a1c3e7f0"',
+  },
   'catalog.postPlatformCatalogVersions response': DRAFT,
   'catalog.patchPlatformCatalogVersionsById response': DRAFT,
   'catalog.patchPlatformCatalogVersionsById request': {
@@ -102,4 +122,18 @@ export const CATALOG_SEEDS: Record<string, unknown> = {
       },
     ],
   },
+  'catalog.postPlatformCatalogVersionsByIdPublish request': { movePrices: 'none', noticeDays: 14 },
+  'catalog.postPlatformCatalogVersionsByIdPublish response': RUN,
+  'catalog.postPlatformCatalogVersionsByIdRetire response': {
+    ...RUN,
+    kind: 'retire',
+    status: 'done',
+    presetsTotal: 0,
+    presetsDone: 0,
+    current: null,
+    orgsMoved: 0,
+    notices: 0,
+    finishedAt: 1796090001000,
+  },
+  'catalog.getPlatformCatalogVersionsByIdPublishStatus response': RUN,
 };

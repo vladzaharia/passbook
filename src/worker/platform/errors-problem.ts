@@ -1,5 +1,5 @@
 import { HTTPException } from 'hono/http-exception';
-import { ZodError } from 'zod';
+import type { ZodError } from 'zod';
 import { AppError, type FieldIssue } from './errors-core.ts';
 import { isInternalCode } from './internal-codes.ts';
 
@@ -14,9 +14,12 @@ export interface Problem {
   feature?: string;
   limit?: number;
   used?: number;
+  /** An OVER_NEW_LIMIT refusal: what the new plan has to hold, so `need - limit` is the shortfall. */
+  need?: number;
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  reason?: string;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -40,6 +43,15 @@ const TITLES: Record<number, string> = {
   503: 'Service unavailable',
 };
 
+/** Tags a ZodError raised by the router's request validation: only that one is a 422; any other is a server fault. */
+export class RequestInvalid extends Error {
+  readonly error: ZodError;
+  constructor(error: ZodError) {
+    super('Invalid request.');
+    this.error = error;
+  }
+}
+
 export function zodIssues(error: ZodError): FieldIssue[] {
   return error.issues.map((issue) => ({
     path: issue.path.map(String).join('.'),
@@ -60,19 +72,33 @@ export function toProblem(
   let feature: string | undefined;
   let limit: number | undefined;
   let used: number | undefined;
+  let need: number | undefined;
   let signInUrl: string | undefined;
   let operationId: string | undefined;
   let headVersion: string | undefined;
+  let reason: string | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
-    ({ status, code, issues, headers, feature, limit, used, signInUrl, operationId, headVersion } =
-      error);
+    ({
+      status,
+      code,
+      issues,
+      headers,
+      feature,
+      limit,
+      used,
+      need,
+      signInUrl,
+      operationId,
+      headVersion,
+      removedReason: reason,
+    } = error);
     detail = error.message;
-  } else if (error instanceof ZodError) {
+  } else if (error instanceof RequestInvalid) {
     status = 422;
     code = 'VALIDATION';
     detail = 'Invalid request.';
-    issues = zodIssues(error);
+    issues = zodIssues(error.error);
   } else if (error instanceof HTTPException) {
     status = error.status;
     code = status === 404 ? 'NOT_FOUND' : status === 413 ? 'PAYLOAD_TOO_LARGE' : 'HTTP_ERROR';
@@ -89,9 +115,11 @@ export function toProblem(
     ...(feature ? { feature } : {}),
     ...(limit === undefined ? {} : { limit }),
     ...(used === undefined ? {} : { used }),
+    ...(need === undefined ? {} : { need }),
     ...(signInUrl ? { signInUrl } : {}),
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
+    ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
     ...(headers ? { headers } : {}),
   };
 }

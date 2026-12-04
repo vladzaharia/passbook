@@ -95,8 +95,8 @@ public final class HandlerRegistryTest {
         BridgeRouter.requireUniqueOps(all);
     }
 
-    @Test public void featuresAreScanAckScanSettleAndInsets() {
-        assertEquals(List.of("scanAck", "scanSettle", "insets"), router.features());
+    @Test public void featuresAreScanAckScanSettleNativeSignInDisplaysAndInsets() {
+        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "displays", "insets"), router.features());
     }
 
     @Test public void helloTellsEveryHandlerBeforeReadyIsSent() {
@@ -111,9 +111,24 @@ public final class HandlerRegistryTest {
         JSONObject ready = page.last();
         assertEquals("ready", ready.optString("event"));
         assertEquals(2, ready.optInt("version"));
-        assertEquals("[\"scanAck\",\"scanSettle\",\"insets\"]", ready.optJSONArray("features").toString());
+        assertEquals("[\"scanAck\",\"scanSettle\",\"nativeSignIn\",\"displays\",\"insets\"]", ready.optJSONArray("features").toString());
         assertFalse(ready.optBoolean("diagnostics"));
         assertFalse(ready.optBoolean("ecp"));
+    }
+
+    @Test public void everyHelloGetsItsOwnReady() {
+        router.dispatch(op("hello"), ctx);
+        router.dispatch(op("hello"), ctx);
+        assertEquals(2, page.sent.size());
+        assertEquals("ready", page.sent.get(0).optString("event"));
+        assertEquals("ready", page.sent.get(1).optString("event"));
+    }
+
+    @Test public void nativeSignInIsOnlyListedWhereItCanComplete() {
+        ctx.config = new ReaderConfig("https://wallet.plrs.im/scan", List.of("pass.im.plrs.wallet"), "", "");
+        assertEquals(List.of("scanAck", "scanSettle", "displays", "insets"), router.features());
+        ctx.config = new ReaderConfig("https://passbook.mobile/scan", List.of("pass.im.plrs.wallet"), "", "");
+        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "displays", "insets"), router.features());
     }
 
     @Test public void helloIsServedWhileTheActivityIsPaused() {
@@ -241,5 +256,29 @@ public final class HandlerRegistryTest {
         page.version = 1;
         registry.nfc.tag(null);
         assertTrue(page.sent.isEmpty());
+    }
+
+    @Test public void assignDisplaysIsAnsweredAndRefusedWithoutAnyDisplay() {
+        JSONObject assign = new JSONObject();
+        ReaderContext.put(assign, "external", "customer");
+        JSONObject message = op("assignDisplays");
+        ReaderContext.put(message, "id", "a1"); ReaderContext.put(message, "assign", assign);
+        router.dispatch(message, ctx);
+        assertEquals("displaysResult", page.last().optString("event"));
+        assertEquals("a1", page.last().optString("id"));
+        assertFalse(page.last().optBoolean("ok"));
+        assertEquals("REGION_UNAVAILABLE", page.last().optString("code"));
+        assertTrue(unclaimed.isEmpty());
+    }
+
+    @Test public void displayPostAndCustomerOpsAreClaimedAndDroppedWithoutASecondaryPage() {
+        JSONObject post = op("displayPost");
+        ReaderContext.put(post, "region", "external"); ReaderContext.put(post, "message", new JSONObject());
+        router.dispatch(post, ctx);
+        JSONObject status = op("customerStatus");
+        ReaderContext.put(status, "status", "accepted");
+        router.dispatch(status, ctx);
+        assertTrue(page.sent.isEmpty());
+        assertTrue(unclaimed.isEmpty());
     }
 }

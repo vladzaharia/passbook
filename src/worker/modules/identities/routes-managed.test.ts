@@ -154,6 +154,23 @@ describe('GET /wallet-identities', () => {
     const none = await call(`/api/v1/wallet-identities?status=retired&orgId=${orgB}`, admin);
     expect(await items(none)).toEqual([]);
   });
+
+  it('names the brand of a brand identity, null for the organization', async () => {
+    const now = fx.clock.now();
+    await run(
+      env.DB,
+      `INSERT OR IGNORE INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES ('wi-brand', ?, 'Kids Club', '{}', 'active', 1, ?, ?)`,
+      [orgB, now, now],
+    );
+    await insertIdentity('wi-c', orgB);
+    await run(env.DB, "UPDATE signing_identities SET brand_id = 'wi-brand' WHERE id = 'wi-c'");
+    const res = await call(`/api/v1/wallet-identities?orgId=${orgB}`, admin);
+    const rows = ((await res.json()) as { items: { id: string; brandName: string | null }[] })
+      .items;
+    expect(rows.find((r) => r.id === 'wi-c')?.brandName).toBe('Kids Club');
+    expect(rows.find((r) => r.id === 'wi-b')?.brandName).toBeNull();
+  });
 });
 
 describe('POST /orgs/{orgId}/identities/apple', () => {
@@ -391,7 +408,7 @@ describe('identity actions', () => {
          VALUES ('wc-old', 'wi-b', 'asc', 'superseded', 'asc-1', 5, ?),
                 ('wc-up', 'wi-b', 'upload', 'superseded', NULL, 5, ?),
                 ('wc-new', 'wi-b', 'asc', 'active', 'asc-2', 6, NULL)`,
-        [now - 100 * HOUR, now - 100 * HOUR],
+        [now - 200 * HOUR, now - 200 * HOUR],
       );
     });
     const revoke = (
@@ -415,17 +432,14 @@ describe('identity actions', () => {
       expect(created).toHaveLength(1);
     });
 
-    it('waits for the reissue or 72 hours', async () => {
+    it('waits 7 days after the renewal', async () => {
       await run(env.DB, "UPDATE identity_certificates SET ended_at = ? WHERE id = 'wc-old'", [
-        fx.clock.now() - HOUR,
+        fx.clock.now() - 6 * 24 * HOUR,
       ]);
       await expectProblem(await revoke('wc-old'), 409, 'IDENTITY_REISSUE_PENDING');
-      await run(
-        env.DB,
-        `INSERT INTO workflow_runs (instance_id, kind, target_id, status, started_at, finished_at)
-         VALUES ('wf-1', 'bulk_reissue', 'wi-b', 'complete', ?, ?)`,
-        [fx.clock.now() - 30 * 60_000, fx.clock.now()],
-      );
+      await run(env.DB, "UPDATE identity_certificates SET ended_at = ? WHERE id = 'wc-old'", [
+        fx.clock.now() - 7 * 24 * HOUR,
+      ]);
       expect((await revoke('wc-old')).status).toBe(202);
     });
 

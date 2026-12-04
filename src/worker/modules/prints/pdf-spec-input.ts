@@ -6,27 +6,14 @@ import type { PassColours } from '../../../passkit/print/palette.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
 import type { PrintDesign, PrintMotif } from '../../../passkit/print/schema.ts';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
+import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, type SlotCodeDrawing } from '../../../web/paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-
-/** The symbol alone: the engine places the quiet zone itself. */
-function symbolOnly(d: SlotCodeDrawing): {
-  drawing: SceneDrawing;
-  modules: number;
-} {
-  const [vx = 0, vy = 0, , vh = 0] = d.viewBox.split(' ').map(Number);
-  const pad = (d.whole - d.symbol) / 2;
-  const viewBox =
-    d.kind === 'qr'
-      ? `${vx + pad} ${vy + pad} ${d.symbol} ${d.symbol}`
-      : `${vx + pad} ${vy} ${d.symbol} ${vh}`;
-  return { drawing: { viewBox, paths: d.paths }, modules: d.modules };
-}
 
 const plain = (v: unknown): string | readonly string[] | undefined =>
   typeof v === 'string' ||
@@ -39,7 +26,7 @@ const plain = (v: unknown): string | readonly string[] | undefined =>
  * literal or an expression an org bound to a slot is a field under its whole key (`text:Hello`), and
  * the org's back blocks are the `back` role, one block each.
  */
-function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
+export function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
   const roles: Record<string, string | readonly string[]> = {};
   const fields: Record<string, string | readonly string[]> = {};
   for (const [key, value] of Object.entries(c.bound ?? {})) {
@@ -58,7 +45,14 @@ function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
     const at = Date.parse(c[role] ?? '');
     if (Number.isFinite(at)) times[role] = at;
   }
-  return { roles, fields, brand: c.brand, times, zone };
+  return {
+    roles,
+    fields,
+    extras: c.extras,
+    brand: c.brand,
+    times,
+    zone,
+  };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
@@ -152,11 +146,14 @@ export function specInput(
   const custom = typeof paper.palette === 'object' ? paper.palette : undefined;
   const brand = paper.palette === 'brand' ? sheet.brand : undefined;
   const edits = editsOf(paper);
+  const lists = blockListsOf(paper);
+  const blocks = Object.keys(lists).length ? lists : undefined;
   return {
     design: spec,
     size: paper.size,
     ...(paper.faces ? { faces: paper.faces } : {}),
     content: layoutContent(c, zone),
+    ...(blocks ? { blocks } : {}),
     options: Object.fromEntries(paper.custom?.options ?? []),
     colours: {
       pass: brand ?? c.colors,
@@ -202,7 +199,13 @@ export function specInput(
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),
-    ...(credit ? { credit: `${credit.lead} ${credit.name}`.trim() } : {}),
+    ...(credit
+      ? {
+          credit: credit.text,
+          creditMark: credit.mark,
+          ...(credit.label ? { creditName: credit.name } : {}),
+        }
+      : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
       scanCode: pass.scanCode,

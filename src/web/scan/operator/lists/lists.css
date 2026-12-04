@@ -1,4 +1,5 @@
 /* The operator's list rows: avatars, verdict discs, rows, pills. Tokens come from workspace.css. */
+@import "./keys-lists.css";
 .op-list {
   display: flex;
   flex-direction: column;
@@ -231,12 +232,14 @@
 }
 
 /* A tall touch screen: rows grow with the pane, up to a cap, so the list is not a strip above blank. */
-@media (pointer: coarse) and (orientation: portrait) and (min-width: 700px) {
-  .op-list-scroll {
-    container-type: size;
-  }
-  .op-row {
-    min-height: clamp(60px, 11cqh, 96px);
+@media (pointer: coarse) and (orientation: portrait) {
+  @container op-app (min-width: 700px) {
+    .op-list-scroll {
+      container-type: size;
+    }
+    .op-row {
+      min-height: clamp(60px, 11cqh, 96px);
+    }
   }
 }
 

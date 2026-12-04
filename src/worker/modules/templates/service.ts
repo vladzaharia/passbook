@@ -27,7 +27,7 @@ import {
   type TemplateRow,
   type VersionRow,
 } from './repo.ts';
-import { type ListedTemplate, listTemplates } from './repo-list.ts';
+import { familyOf, type ListedTemplate, listTemplates } from './repo-list.ts';
 import { hasApprovedLiveHead } from './repo-mutations.ts';
 import { olderLivePassesForOrg } from './repo-usage.ts';
 import {
@@ -49,7 +49,7 @@ type Detail = z.infer<typeof TemplateDetailSchema>;
 type VersionDetail = z.infer<typeof TemplateVersionDetailSchema>;
 
 type Lineage = Pick<Summary, 'icon' | 'group' | 'aliases' | 'fromBlueprint'> &
-  Partial<Pick<Summary, 'openReview'>>;
+  Partial<Pick<Summary, 'openReview' | 'family' | 'variant'>>;
 
 export function summaryOf(
   row: TemplateRow,
@@ -70,9 +70,12 @@ export function summaryOf(
     styles: row.styles,
     blueprint: row.blueprint,
     shared: row.shared,
+    brandId: row.brandId,
     icon: lineage.icon,
     group: lineage.group,
     aliases: lineage.aliases,
+    ...(lineage.family ? { family: lineage.family } : {}),
+    ...(lineage.variant ? { variant: lineage.variant } : {}),
     fromBlueprint: lineage.fromBlueprint,
     openReview: lineage.openReview ?? false,
     passCount,
@@ -154,7 +157,7 @@ export async function detail(
   let total = 0;
   for (const n of counts.values()) total += n;
   const source = row.sourceBlueprint ? await getTemplate(ctx.env.DB, row.sourceBlueprint) : null;
-  const { icon, group, aliases } = display.manifest.display ?? {};
+  const { icon, group, aliases, family, variant } = display.manifest.display ?? {};
   const { older, settled } =
     passOrgId === null
       ? { older: 0, settled: false }
@@ -174,6 +177,7 @@ export async function detail(
         icon: typeof icon === 'string' ? icon : null,
         group: typeof group === 'string' ? group : null,
         aliases: Array.isArray(aliases) ? aliases.filter((a) => typeof a === 'string') : [],
+        ...familyOf(family, variant),
         fromBlueprint: source ? { id: source.id, name: source.name } : null,
       },
     ),

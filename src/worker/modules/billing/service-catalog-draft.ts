@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import { canonical, diffCatalogDocs } from '../../../shared/catalog/diff.ts';
 import { checkCatalog } from '../../../shared/catalog/rules.ts';
 import { BILLED_METERS, LADDER, SOFT_METERS } from '../../../shared/catalog/types.ts';
+import {
+  ENTITLEMENTS,
+  type EntitlementKey,
+  parseEntitlementValue,
+} from '../../../shared/contracts/entitlements.ts';
 import type {
   CatalogDiffSchema,
   CatalogDraftSchema,
@@ -11,6 +16,7 @@ import type {
 import type { Actor } from '../../platform/actor.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { FieldIssue } from '../../platform/errors-core.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   getVersionRow,
@@ -73,28 +79,87 @@ export async function createDraft(ctx: ServiceContext, actor: Actor): Promise<Dr
   return draftOf(ctx, await rowOf(ctx, version));
 }
 
+const ptr = (...parts: (string | number)[]) =>
+  `/${parts.map((p) => String(p).replaceAll('~', '~0').replaceAll('/', '~1')).join('/')}`;
+
 function checkRefs(patch: Patch, detail: Awaited<ReturnType<typeof versionDetail>>): void {
   const plans = new Set(detail.plans.map((p) => p.id));
   const addons = new Set(detail.addons.map((a) => a.id));
   const bad: string[] = [];
-  const need = (set: Set<string>, ids: Iterable<string>, what: string) => {
-    for (const id of ids) if (!set.has(id)) bad.push(`${what} ${id}`);
+  const issues: FieldIssue[] = [];
+  const need = (set: Set<string>, id: string, what: string, path: string) => {
+    if (set.has(id)) return;
+    bad.push(`${what} ${id}`);
+    issues.push({ path, message: `Unknown ${what}.`, code: 'unknown' });
   };
-  need(plans, Object.keys(patch.plans ?? {}), 'plan');
-  need(plans, Object.keys(patch.planValues ?? {}), 'plan');
-  need(plans, Object.keys(patch.meters ?? {}), 'plan');
-  need(addons, Object.keys(patch.addons ?? {}), 'add-on');
-  for (const fields of Object.values(patch.addons ?? {}))
-    need(plans, Object.keys(fields.plans ?? {}), 'plan');
-  const meters = new Set<string>([...BILLED_METERS, ...SOFT_METERS]);
-  for (const m of Object.values(patch.meters ?? {})) need(meters, Object.keys(m), 'meter');
-  const ladder = new Set<string>(LADDER);
-  for (const r of patch.rows ?? []) {
-    if (r.ord >= detail.rows.length) bad.push(`row ${r.ord}`);
-    need(ladder, Object.keys(r.cells ?? {}), 'cell plan');
+  for (const id of Object.keys(patch.plans ?? {})) need(plans, id, 'plan', ptr('plans', id));
+  for (const id of Object.keys(patch.planValues ?? {}))
+    need(plans, id, 'plan', ptr('planValues', id));
+  for (const id of Object.keys(patch.removeValues ?? {}))
+    need(plans, id, 'plan', ptr('removeValues', id));
+  for (const id of Object.keys(patch.meters ?? {})) need(plans, id, 'plan', ptr('meters', id));
+  for (const [id, fields] of Object.entries(patch.addons ?? {})) {
+    need(addons, id, 'add-on', ptr('addons', id));
+    for (const plan of Object.keys(fields.plans ?? {}))
+      need(plans, plan, 'plan', ptr('addons', id, 'plans', plan));
   }
+  const meters = new Set<string>([...BILLED_METERS, ...SOFT_METERS]);
+  for (const [plan, m] of Object.entries(patch.meters ?? {}))
+    for (const meter of Object.keys(m)) need(meters, meter, 'meter', ptr('meters', plan, meter));
+  const ladder = new Set<string>(LADDER);
+  (patch.rows ?? []).forEach((r, i) => {
+    if (r.ord >= detail.rows.length) {
+      bad.push(`row ${r.ord}`);
+      issues.push({ path: ptr('rows', i), message: 'Unknown row.', code: 'unknown' });
+    }
+    for (const plan of Object.keys(r.cells ?? {}))
+      need(ladder, plan, 'cell plan', ptr('rows', i, 'cells', plan));
+  });
   if (bad.length)
-    throw new ValidationError(`Unknown: ${bad.join(', ')}.`, [], 'CATALOG_PATCH_UNKNOWN');
+    throw new ValidationError(`Unknown: ${bad.join(', ')}.`, issues, 'CATALOG_PATCH_UNKNOWN');
+  checkValues(patch);
+}
+
+/** Every entitlement key must exist and every value must parse for its kind; nothing malformed is stored. */
+function checkValues(patch: Patch): void {
+  const isKey = (k: string): k is EntitlementKey => Object.hasOwn(ENTITLEMENTS, k);
+  const bad: string[] = [];
+  const issues: FieldIssue[] = [];
+  const add = (detail: string, path: string, message: string, code: string) => {
+    bad.push(detail);
+    issues.push({ path, message, code });
+  };
+  for (const [plan, values] of Object.entries(patch.planValues ?? {}))
+    for (const [key, value] of Object.entries(values)) {
+      const path = ptr('planValues', plan, key);
+      if (!isKey(key)) add(`key ${key}`, path, 'Not an entitlement.', 'unknown_key');
+      else if (parseEntitlementValue(key, value) === undefined) {
+        const noLimit = value === null && ENTITLEMENTS[key].kind !== 'limit';
+        add(
+          `value for ${plan}.${key}`,
+          path,
+          noLimit ? 'No limit only applies to limits.' : 'Not a valid value for this entitlement.',
+          noLimit ? 'null_not_allowed' : 'invalid_value',
+        );
+      } else if (patch.removeValues?.[plan]?.includes(key))
+        add(
+          `${plan}.${key} set and removed`,
+          path,
+          'Set and removed in one patch.',
+          'set_and_removed',
+        );
+    }
+  for (const [plan, keys] of Object.entries(patch.removeValues ?? {}))
+    for (const key of keys)
+      if (!isKey(key))
+        add(
+          `key ${key} (${plan})`,
+          ptr('removeValues', plan, key),
+          'Not an entitlement.',
+          'unknown_key',
+        );
+  if (bad.length)
+    throw new ValidationError(`Invalid: ${bad.join(', ')}.`, issues, 'CATALOG_PATCH_INVALID');
 }
 
 /** Merge a patch into a draft. `ifMatch` is the etag of the version the editor saw. */
@@ -138,7 +203,7 @@ export async function diffAgainstCurrent(
   const current = await latestPublishedVersion(ctx.env.DB);
   if (!current) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const [a, b] = await Promise.all([
-    versionDetail(ctx.env.DB, current),
+    versionDetail(ctx.env.DB, current, false),
     versionDetail(ctx.env.DB, row),
   ]);
   const strip = ({ version: _v, status: _s, createdAt: _c, publishedAt: _p, ...rest }: typeof a) =>

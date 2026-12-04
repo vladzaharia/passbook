@@ -17,6 +17,7 @@ export const ENTITLEMENT_PRESETS = [
   'enterprise',
   'legacy',
   'developer',
+  'personal',
 ] as const;
 export const EntitlementPresetSchema = z.enum(ENTITLEMENT_PRESETS);
 export type EntitlementPreset = z.infer<typeof EntitlementPresetSchema>;

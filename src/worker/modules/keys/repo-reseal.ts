@@ -89,6 +89,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   pass_personalizations: `UPDATE pass_personalizations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
+  auth_native_flows: `UPDATE auth_native_flows SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   apns_keys: `UPDATE apns_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   connection_oauth_history: `UPDATE connection_oauth_history SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
@@ -113,6 +115,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE transfer_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING transfer_id AS pk`,
   pass_token_seals: `UPDATE pass_token_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
+  pass_rolling: `UPDATE pass_rolling SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   pass_auth_seals: `UPDATE pass_auth_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   bundle_token_seals: `UPDATE bundle_token_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
@@ -135,12 +139,53 @@ const CAS: Record<PlaceTable, string> = {
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
   nfc_tag_programs: `UPDATE nfc_tag_programs SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
+  // The ciphertext is in R2: the row moves to a new object with its new key data (reseal-signatures.ts).
+  scan_agreement_acceptances: `UPDATE scan_agreement_acceptances SET kek_version = ?, iv = ?, wrapped_dek = ?, signature_object = ?, signature_key = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND signature_object IS ?
+      AND signature_key IS NOT NULL AND signature_deleted_at IS NULL RETURNING id AS pk`,
   nfc_tag_admin_keys: `UPDATE nfc_tag_admin_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
+  devices: `UPDATE devices SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
+  registrations: `UPDATE registrations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
+  device_pass_devices: `UPDATE device_pass_devices SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
+  connection_file_keys: `UPDATE connection_file_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE file_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING file_id AS pk`,
 };
 
 /** Whether a place has a reseal statement: the drift test checks every registered place. */
 export const hasResealStatement = (table: string): boolean => Object.hasOwn(CAS, table);
+
+/** A signature moving to a new object: the row's key data as read and the replacement. */
+export interface SignatureMove {
+  pk: string;
+  fromObject: string;
+  from: { kek: number; iv: Uint8Array; wrapped: Uint8Array };
+  to: { kek: number; iv: Uint8Array; wrapped: Uint8Array };
+}
+
+/** Moves one acceptance row to its new object when it is still exactly as read; resolves to whether it won. */
+export async function resealSignatureRow(
+  db: D1Database,
+  m: SignatureMove,
+  next: { object: string; key: string },
+): Promise<boolean> {
+  const rows = await all<{ pk: string }>(db, CAS.scan_agreement_acceptances, [
+    m.to.kek,
+    m.to.iv,
+    m.to.wrapped,
+    next.object,
+    next.key,
+    m.pk,
+    m.from.kek,
+    m.from.iv,
+    m.from.wrapped,
+    m.fromObject,
+  ]);
+  return rows.length > 0;
+}
 
 /**
  * One D1 batch: for each row a mark then the compare-and-set, then the place's marks are deleted.
@@ -187,4 +232,28 @@ export async function claimResealCursor(
     [key, JSON.stringify(cursor), now],
   );
   return won.length > 0;
+}
+
+export interface SignatureRaw {
+  pk: string;
+  org_id: string;
+  signature_object: string;
+  kek_version: number;
+  wrapped_dek: unknown;
+  iv: unknown;
+}
+
+/** The live signatures with key data after `after`, in key order. */
+export function selectSignatures(
+  db: D1Database,
+  after: string | null,
+  limit: number,
+): Promise<SignatureRaw[]> {
+  return all<SignatureRaw>(
+    db,
+    `SELECT id AS pk, org_id, signature_object, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
+      WHERE id > ? AND kek_version IS NOT NULL AND signature_object IS NOT NULL AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
+      ORDER BY id LIMIT ?`,
+    [after ?? '', limit],
+  );
 }

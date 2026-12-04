@@ -1,6 +1,13 @@
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { localDate } from '../../../shared/zoned.ts';
-import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../types.ts';
-import { type Config, config } from './config.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
+import {
+  type ConnectorDefinition,
+  ConnectorError,
+  declareCapabilities,
+  type ListWindow,
+} from '../types.ts';
+import { type Config, config, DEFAULT_ANCHOR } from './config.ts';
 import { buildClassic, CLASSIC_FIELDS, classicRef } from './datasets/classic.ts';
 import { buildRecord, DATASET_DEFS, indexOf, refOf } from './datasets/index.ts';
 
@@ -48,6 +55,13 @@ function refs(c: Config): string[] {
   return Array.from({ length: c.count }, (_, i) => toRef(i + 1));
 }
 
+const HOUR_MS = 3_600_000;
+
+/** When record `index` happened upstream: hourly from the anchor day. Not a record field, so goldens hold. */
+export function stampOf(c: Config, index: number): number {
+  return Date.parse(`${c.anchor ?? DEFAULT_ANCHOR}T00:00:00Z`) + index * HOUR_MS;
+}
+
 function maybeFail(c: Config): void {
   if (c.fail === 'auth') throw new ConnectorError('AUTH', { permanent: true, httpStatus: 401 });
   if (c.fail === 'forbidden') {
@@ -71,12 +85,13 @@ function parseCursor(cursor: string | null, revision: number): number {
 const definition: ConnectorDefinition<Config, undefined> = {
   type: 'demo',
   version: 2,
-  displayName: 'Demo',
+  displayName: CONNECTOR_NAME.demo,
   description: 'Sample records to try a sync.',
   category: 'try',
+  objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
-    read: { fetch: true, list: true, delta: true },
+    read: { fetch: true, list: true, delta: true, window: true, objects: ['records'] },
     auth: 'none',
   }),
   egress: () => [],
@@ -88,7 +103,9 @@ const definition: ConnectorDefinition<Config, undefined> = {
 
   /** Version 1 had no datasets: it is `classic`. */
   migrate(_old, stored) {
-    return config.parse({ ...(stored as object), dataset: 'classic' });
+    const parsed = config.safeParse({ ...(stored as object), dataset: 'classic' });
+    if (!parsed.success) throw new ConnectorError('CONFIG', { permanent: true });
+    return parsed.data;
   },
 
   /** The org's local date, once at create; an update that leaves it out keeps the stored one. */
@@ -112,14 +129,23 @@ const definition: ConnectorDefinition<Config, undefined> = {
     return { status: 'ok', ...l.build(index) };
   },
 
-  async listChanges(ctx, cursor) {
+  async listChanges(ctx, cursor, window?: ListWindow) {
     const c = ctx.connection.config;
     maybeFail(c);
     const l = layout(c);
-    const all = [
+    const everything = [
       ...refs(c),
       ...c.missing.filter((m) => !(l.indexOf(m) !== null && (l.indexOf(m) ?? 0) <= c.count)),
     ];
+    // A deletion has no date here, so a window never lists one: a backfill only creates and changes.
+    const all = window
+      ? everything.filter((ref) => {
+          const index = l.indexOf(ref);
+          if (index === null) return false;
+          const at = stampOf(c, index);
+          return at >= window.since && at < window.until;
+        })
+      : everything;
     const offset = parseCursor(cursor, c.revision);
     if (c.fail === 'page_two' && offset > 0)
       throw new ConnectorError('UPSTREAM', { httpStatus: 503 });

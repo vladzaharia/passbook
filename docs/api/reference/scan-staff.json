@@ -71,6 +71,105 @@
       }
     }
   },
+  "scan-staff.postScanStaffByIdBadges": {
+    "description": "Links a pass to a staff member as their badge, by pass id or by template and member number. acceptedTags must equal the tags the preview showed, or BADGE_TAGS_CHANGED. Needs a person with org:manage and a recent sign-in; an API key is refused. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+    "request": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "acceptedTags": ["acceptedTag"]
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4a257b1fcdd5",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null,
+      "tags": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000082",
+          "tier": "secure",
+          "boundAt": 1795570500000,
+          "boundBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-c96eb3e3195b"
+          }
+        }
+      ],
+      "onboarding": {
+        "state": "ready",
+        "invitedAt": 1795570500000,
+        "inviteCount": 18,
+        "claimedAt": 1795570500000,
+        "pinSetAt": 1795570500000,
+        "wallet": {
+          "devices": 4,
+          "takeovers": 6,
+          "google": false
+        },
+        "firstSignInAt": 1795570500000,
+        "setupExpiresAt": 1795570500000,
+        "review": false
+      },
+      "setupCode": "7KCM-4XHF",
+      "setupExpiresAt": 1795570500000
+    }
+  },
+  "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
+    "description": "Unlinks a staff badge. Needs a person with scanning:manage; no step-up, so a lost badge ends fast. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-54444e5e7aac",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null,
+      "tags": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000082",
+          "tier": "secure",
+          "boundAt": 1795570500000,
+          "boundBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-24b708a794ce"
+          }
+        }
+      ],
+      "onboarding": {
+        "state": "ready",
+        "invitedAt": 1795570500000,
+        "inviteCount": 18,
+        "claimedAt": 1795570500000,
+        "pinSetAt": 1795570500000,
+        "wallet": {
+          "devices": 4,
+          "takeovers": 6,
+          "google": false
+        },
+        "firstSignInAt": 1795570500000,
+        "setupExpiresAt": 1795570500000,
+        "review": false
+      }
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgePinReset": {
+    "description": "Clears a staff member's personal badge PIN, so badge sign-in asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
+    "response": {
+      "badgePinSet": false,
+      "setup": {
+        "setupCode": "7KCM-4XHF",
+        "setupExpiresAt": 1795570500000
+      }
+    },
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-943f3783f68e"
+    }
+  },
   "scan-staff.postScanStaffByIdResetPin": {
     "description": "Replaces a staff PIN and reveals the new one once.",
     "response": {
@@ -98,6 +197,123 @@
   "scan-staff.postScanStaffResetUntagged": {
     "response": {
       "flagged": 27
+    }
+  },
+  "scan-staff.getScanStaffByIdBadges": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6063020734d8",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "templateName": "Day pass",
+          "mode": "live",
+          "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+          "createdAt": 1794362400000,
+          "endedAt": null,
+          "endCause": null,
+          "tags": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-000000000082",
+              "tier": "secure",
+              "boundAt": 1795570500000,
+              "boundBy": {
+                "kind": "user",
+                "id": "0193a1b2-7c00-7000-8000-c173bf9985cf"
+              }
+            }
+          ],
+          "onboarding": {
+            "state": "ready",
+            "invitedAt": 1795570500000,
+            "inviteCount": 18,
+            "claimedAt": 1795570500000,
+            "pinSetAt": 1795570500000,
+            "wallet": {
+              "devices": 4,
+              "takeovers": 6,
+              "google": false
+            },
+            "firstSignInAt": 1795570500000,
+            "setupExpiresAt": 1795570500000,
+            "review": false
+          }
+        }
+      ]
+    }
+  },
+  "scan-staff.getScanStaffByIdBadgesByBadgeId": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-fba2db4d5192",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateName": "Day pass",
+      "mode": "live",
+      "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdAt": 1794362400000,
+      "endedAt": null,
+      "endCause": null,
+      "tags": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000082",
+          "tier": "secure",
+          "boundAt": 1795570500000,
+          "boundBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-1658e083da9d"
+          }
+        }
+      ],
+      "onboarding": {
+        "state": "ready",
+        "invitedAt": 1795570500000,
+        "inviteCount": 18,
+        "claimedAt": 1795570500000,
+        "pinSetAt": 1795570500000,
+        "wallet": {
+          "devices": 4,
+          "takeovers": 6,
+          "google": false
+        },
+        "firstSignInAt": 1795570500000,
+        "setupExpiresAt": 1795570500000,
+        "review": false
+      }
+    }
+  },
+  "scan-staff.getScanStaffByIdBadgesPreview": {
+    "response": {
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "tags": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000082",
+          "tier": "secure",
+          "boundAt": 1795570500000,
+          "boundBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-aeb9bf7df3c2"
+          }
+        }
+      ],
+      "holderEmailMasked": "s•••@e•••.com",
+      "holderMismatch": false
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
+    "response": {
+      "setupCode": "7KCM-4XHF",
+      "setupExpiresAt": 1795570500000
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "description": "Sends the staff member their badge invite email again.",
+    "response": {
+      "invitedAt": 1795570500000
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "response": {
+      "ok": true
     }
   }
 }

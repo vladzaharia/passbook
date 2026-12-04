@@ -4,6 +4,8 @@
  * sheet is drawn from the same table.
  */
 
+import type { RowList } from './lists/row-keys.ts';
+
 export type OperatorView = 'activity' | 'problems' | 'inside';
 
 /** Where focus is: the command field, another text control (a note), or anywhere else. */
@@ -13,10 +15,13 @@ export type Command =
   | { c: 'focus-search' }
   | { c: 'clear' }
   | { c: 'blur-field' }
+  | { c: 'focus-record' }
   | { c: 'close-record' }
   | { c: 'move'; by: 1 | -1 }
   | { c: 'open' }
   | { c: 'primary' }
+  | { c: 'check-in-row' }
+  | { c: 'save-text' }
   | { c: 'out' }
   | { c: 'note' }
   | { c: 'photo' }
@@ -51,6 +56,61 @@ export function keyLabel(text: string, platform: Platform = detectPlatform()): s
   return text.replace('⌘', 'Ctrl+').replace('⌥', platform === 'linux' ? 'Alt+Shift+' : 'Alt+');
 }
 
+const SPOKEN: Record<string, string> = {
+  '↵': 'Enter',
+  Esc: 'Escape',
+  '↑': 'Up',
+  '↓': 'Down',
+  '/': 'Slash',
+  '?': 'Question mark',
+};
+
+/** A cap as aria-keyshortcuts names it: `⌘↵` is `Meta+Enter` on a Mac and `Control+Enter` elsewhere. */
+export function ariaKeys(text: string, platform: Platform = detectPlatform()): string {
+  const ARIA: Record<string, string> = {
+    '↵': 'Enter',
+    Esc: 'Escape',
+    '?': 'Shift+?',
+    '↑': 'ArrowUp',
+    '↓': 'ArrowDown',
+  };
+  const range = /^⌥(\d)-(\d)$/.exec(text);
+  if (range) {
+    const [from, to] = [Number(range[1]), Number(range[2])];
+    return Array.from({ length: to - from + 1 }, (_, i) => ariaKeys(`⌥${from + i}`, platform)).join(
+      ' ',
+    );
+  }
+  let rest = text;
+  const mods: string[] = [];
+  if (rest.startsWith('⌘')) {
+    mods.push(platform === 'mac' ? 'Meta' : 'Control');
+    rest = rest.slice(1);
+  }
+  if (rest.startsWith('⌥')) {
+    mods.push('Alt');
+    if (platform === 'linux') mods.push('Shift');
+    rest = rest.slice(1);
+  }
+  return [...mods, ARIA[rest] ?? rest].join('+');
+}
+
+/** A cap as a person says it: "Command Enter", "Control Enter", "Option 1". */
+export function spokenKeys(text: string, platform: Platform = detectPlatform()): string {
+  const words: string[] = [];
+  let rest = text;
+  if (rest.startsWith('⌘')) {
+    words.push(platform === 'mac' ? 'Command' : 'Control');
+    rest = rest.slice(1);
+  }
+  if (rest.startsWith('⌥')) {
+    words.push(platform === 'linux' ? 'Alt Shift' : platform === 'mac' ? 'Option' : 'Alt');
+    rest = rest.slice(1);
+  }
+  words.push(SPOKEN[rest] ?? rest);
+  return words.join(' ');
+}
+
 export interface KeyContext {
   platform: Platform;
   /** The focused control holds text, so ⌘Z there is its own undo. */
@@ -63,9 +123,15 @@ export interface KeyContext {
   /** The views that exist, in tab order: ⌥1 is the first. */
   views: readonly OperatorView[];
   fieldText: boolean;
+  /** A person is open or a scan's result is on show. */
   record: boolean;
+  /** The Console shows one pane at a time (under 1024 px), and `front` says which. */
+  compact?: boolean;
+  front?: 'list' | 'record';
   rollCall: boolean;
   walkIn: boolean;
+  /** The list whose row holds focus: O acts on a Who's in row, S and X on a roll-call row, with no record open. */
+  rowList?: RowList | null;
   /** This device has a scan it may undo now. */
   undoable: boolean;
 }
@@ -90,12 +156,21 @@ export function isPrintable(k: KeyInput): boolean {
   return k.key.length === 1 && !k.ctrl && !k.meta && !k.alt;
 }
 
+/** The person is what the keys act on: open, and in compact also the pane in front, never one behind the list. */
+const personHere = (c: KeyContext): boolean => c.record && (!c.compact || c.front === 'record');
+
 function chord(k: KeyInput, c: KeyContext): Resolved | null {
   const mod = c.platform === 'mac' ? k.meta : k.ctrl;
   const stray = c.platform === 'mac' ? k.ctrl : k.meta;
   const letter = k.key.toLowerCase();
   if (stray) return null;
   if (mod && !k.alt) {
+    if (k.key === 'Enter') {
+      // One chord means do it: the row's check in from the field, the primary in a record, Save in a note.
+      if (c.zone === 'search') return now({ c: 'check-in-row' });
+      if (c.zone === 'text') return now({ c: 'save-text' });
+      return personHere(c) ? now({ c: 'primary' }) : null;
+    }
     if (letter === 'k') return now({ c: 'focus-search' });
     // A text control keeps its own undo; with nothing to undo the browser keeps ⌘Z too.
     if (letter === 'z' && !k.shift)
@@ -113,24 +188,36 @@ function chord(k: KeyInput, c: KeyContext): Resolved | null {
 }
 
 function inField(k: KeyInput, c: KeyContext): Resolved | null {
-  if (k.key === 'Escape') return now({ c: c.fieldText ? 'clear' : 'blur-field' });
+  if (k.key === 'Escape') {
+    if (c.fieldText) return now({ c: 'clear' });
+    // Compact, a person in front: Esc goes to them; the next Esc (from there) is Back.
+    return now({ c: c.compact && personHere(c) ? 'focus-record' : 'blur-field' });
+  }
   if (k.key === 'ArrowDown') return now({ c: 'move', by: 1 });
   if (k.key === 'ArrowUp') return now({ c: 'move', by: -1 });
   if (k.key === 'Enter') return now({ c: 'open' });
+  // A character in a field with text; on its own it asks for the sheet (a code never starts with it).
+  if (k.key === '?' && !c.fieldText) return now({ c: 'help' });
   return null;
 }
 
 function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
-  if (k.key === 'Escape') return c.record ? now({ c: 'close-record' }) : null;
+  const person = personHere(c);
+  if (k.key === 'Escape') return person ? now({ c: 'close-record' }) : null;
   if (k.key === 'Enter')
-    return c.record && !c.interactive && !c.typingRecently ? now({ c: 'primary' }) : null;
+    return person && !c.interactive && !c.typingRecently ? now({ c: 'primary' }) : null;
   if (!isPrintable(k)) return null;
   // Space is a button's key and a page's scroll: never the start of a search.
   if (k.key === ' ') return null;
   const letter = k.key.toLowerCase();
   if (k.key === '/') return later({ c: 'focus-search' });
   if (k.key === '?') return later({ c: 'help' });
-  if (c.record && !k.shift) {
+  if (c.rowList && !k.shift) {
+    if (c.rowList === 'inside' && letter === 'o') return later({ c: 'out' }, false);
+    if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
+    if (c.rowList === 'roll' && letter === 'x') return later({ c: 'gone' }, false);
+  }
+  if (person && !k.shift) {
     if (letter === 'o') return later({ c: 'out' }, false);
     if (letter === 'n') return later({ c: 'note' });
     if (letter === 'p') return later({ c: 'photo' });
@@ -166,9 +253,10 @@ export const SHORTCUTS: readonly ShortcutRow[] = [
   { id: 'search', group: 'find', keys: ['/', '⌘K'], label: 'Search' },
   { id: 'move', group: 'find', keys: ['↑', '↓'], label: 'Move' },
   { id: 'open', group: 'find', keys: ['↵'], label: 'Open, or scan a typed code' },
+  { id: 'check-in-row', group: 'find', keys: ['⌘↵'], label: 'Check in' },
   { id: 'clear', group: 'find', keys: ['Esc'], label: 'Clear, then leave the field' },
   { id: 'walk-in', group: 'find', keys: ['⌥N'], label: 'Add a walk-in', when: 'walkIn' },
-  { id: 'primary', group: 'record', keys: ['↵'], label: 'Primary action', when: 'record' },
+  { id: 'primary', group: 'record', keys: ['↵', '⌘↵'], label: 'Primary action', when: 'record' },
   { id: 'out', group: 'record', keys: ['O'], label: 'Mark out', when: 'record' },
   { id: 'note', group: 'record', keys: ['N'], label: 'Add a note', when: 'record' },
   { id: 'photo', group: 'record', keys: ['P'], label: 'Add a photo', when: 'record' },

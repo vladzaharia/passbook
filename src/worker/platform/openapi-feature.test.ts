@@ -12,6 +12,7 @@ type Doc = { paths: Record<string, Record<string, { 'x-feature'?: unknown }>> };
  */
 const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/templates/uploads': 'templates.uploads',
+  'post /api/v1/scan/kiosk/walk-in': { key: 'scanning.kioskWalkIn', testWaived: true },
   'post /api/v1/scanning-sessions/setup': 'scanning.devices',
   'post /api/v1/templates/{id}/scan-setup': 'scanning.devices',
   'patch /api/v1/scan-events/{id}': 'scanning.devices',
@@ -32,9 +33,11 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanners/{id}/token': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices': 'scanning.devices',
   'post /api/v1/scanners/{id}/revoke': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
+  'post /api/v1/orgs/{orgId}/print-designs/fit': { key: 'print', testWaived: true },
   'post /api/v1/orgs/{orgId}/print-designs/preview': { key: 'print', testWaived: true },
   'post /api/v1/passes/{id}/prints': { key: 'print', testWaived: true },
   'post /api/v1/bundles': { key: 'bundles', testWaived: true },
@@ -45,6 +48,28 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/nfc/keysets': { key: 'nfc', atLeast: 'secure' },
   'post /api/v1/orgs/{orgId}/identities/apple': 'identity.managed',
   'post /api/v1/orgs/{orgId}/wallet-accounts/google/managed': 'identity.managed',
+  // Kiosk self check-in: documented, enforced by the service and its grant.
+  'get /api/v1/scan-hosts': { key: 'scanning.selfCheckIn', testWaived: true },
+  'get /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
+  'patch /api/v1/scan-hosts/{id}': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/passes/{id}/guest-code': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/scan-hosts': { key: 'scanning.selfCheckIn', testWaived: true },
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
+  'get /api/v1/passes/{id}/agreements': { key: 'scanning.kioskWalkIn', testWaived: true },
+  'get /api/v1/passes/{id}/agreements/{aid}/signature': {
+    key: 'scanning.kioskWalkIn',
+    testWaived: true,
+  },
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume': {
+    key: 'scanning.selfCheckIn',
+    testWaived: true,
+  },
 };
 
 it('writes x-feature on exactly the operations that declare a feature', () => {

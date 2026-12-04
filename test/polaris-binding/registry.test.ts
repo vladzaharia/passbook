@@ -60,6 +60,7 @@ describe('registry', () => {
       [
         'allowClientGroups',
         'ensureScim',
+        'ensureSignupSettings',
         'placeRoleGroups',
         'restrictClient',
         'setClientLogo',
@@ -82,6 +83,7 @@ describe('registry', () => {
         'lookup',
         'proveSignup',
         'setDisabled',
+        'setProtectedMember',
         'snapshot',
       ].sort(),
     );

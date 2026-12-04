@@ -11,17 +11,12 @@ import {
   withKind,
 } from '@/passkit/template/paper.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_SIZE_COPY } from '@/shared/copy/print-sizes.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import {
-  CheckboxField,
-  FormField,
-  Input,
-  SegmentedControl,
-  Select,
-  SwitchRow,
-} from '../../../ui/index.ts';
+import { FormField, Input, Select, SwitchRow } from '../../../ui/index.ts';
+import { Choice } from './print-choice.tsx';
 import { useCommit } from './print-commit.ts';
 
 const BARCODES = [
@@ -50,6 +45,7 @@ interface Props {
 /** Ticket class, barcode, holder sheet, the buddy, fold marks and who may print. */
 export function PrintBasics({ saved, kind, onEdit }: Props) {
   const full = PAPER_SPECS[saved.size].layout === 'page';
+  const code128 = supportsCode128(saved.size);
   return (
     <div className="flex flex-col gap-3">
       <FormField label={PRINT_COPY.kindLabel}>
@@ -59,13 +55,13 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
             options={KINDS}
             value={saved.kind ?? AUTO}
             onValueChange={(v) => onEdit({ kind: v === AUTO ? null : (v as PaperKind) })}
-            className="w-full sm:w-64"
+            className="w-full"
           />
         )}
       </FormField>
-      {supportsCode128(saved.size) ? (
-        <SegmentedControl
-          label={STOCK.barcode}
+      {code128 ? (
+        <Choice
+          label={COPY.code}
           options={BARCODES}
           value={saved.barcode}
           onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
@@ -81,7 +77,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
               )}
               value={!saved.sheet || saved.sheet === 'letter' ? OWN : saved.sheet}
               onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as PaperSheet) })}
-              className="w-full sm:w-64"
+              className="w-full"
             />
           )}
         </FormField>
@@ -92,16 +88,16 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
         onCheckedChange={(on) => onEdit({ buddy: on })}
       />
       {full ? (
-        <CheckboxField
+        <SwitchRow
           label={PRINT_COPY.foldLabel}
           checked={saved.fold}
-          onCheckedChange={(on) => onEdit({ fold: on === true })}
+          onCheckedChange={(on) => onEdit({ fold: on })}
         />
       ) : null}
-      <CheckboxField
+      <SwitchRow
         label={STOCK.holders}
         checked={withKind(saved, kind).holder}
-        onCheckedChange={(on) => onEdit({ holder: on === true, effectiveKind: kind })}
+        onCheckedChange={(on) => onEdit({ holder: on, effectiveKind: kind })}
       />
     </div>
   );

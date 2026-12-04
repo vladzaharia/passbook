@@ -5,7 +5,7 @@ export async function useBlueprintWizard(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name: 'Make it yours' })).toBeVisible();
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Logo and colour' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pick the look' })).toBeVisible();
   await page.getByRole('button', { name: /^(Next|Review)$/ }).click();
   await expect(page.getByRole('heading', { name: 'Check and create' })).toBeVisible();
   await page.getByRole('button', { name: 'Create template' }).click();

@@ -34,6 +34,7 @@ export const CHANNEL_REASON_COPY: Record<ChannelReason, string> = {
   printing_off: '{channel}: printing off for all organizations',
   not_included: '{channel}: not included for this organization',
   blocked: '{channel}: blocked for this organization',
+  off: '{channel}: off',
   never: '{channel}: never on for this template',
   template_off: '{channel}: off for this template',
   pass_off: '{channel}: off for this pass',
@@ -51,6 +52,7 @@ export const channelReasonText = (reason: ChannelReason): string => {
 /** Only these can leave copies behind; a block of them never retires or replaces copies. */
 const LEAVES_COPIES = new Set<ChannelReason>([
   'blocked',
+  'off',
   'not_enrolled',
   'tags_off',
   'not_included',
@@ -96,6 +98,8 @@ export const channelWhy = (
       return { text: 'Off for this organization', fix: 'org', copiesStay: true };
     case 'blocked':
       return { text: 'Off for this organization', fix: 'org', copiesStay: true };
+    case 'off':
+      return { text: 'Off', fix: 'wallet', copiesStay: true };
     case 'printing_off':
       return { text: 'Off for the platform', fix: 'platform', copiesStay: false };
     case 'not_included':

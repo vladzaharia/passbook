@@ -10,16 +10,8 @@ import { type ConnectionRow, getConnection } from './repo.ts';
 import { listDuePassRefs } from './repo-passes.ts';
 import { insertRun, syncRunCurrent } from './repo-runs.ts';
 import { advanceConnectionCursor, setWorkflowStatus } from './repo-sync.ts';
-import { classify, type Failure } from './runtime.ts';
-import { applyChanges, type Change } from './sync-apply.ts';
-import {
-  type StaleCode,
-  type StepResult,
-  stopped,
-  syncContext,
-  syncKeysetCurrent,
-  tryPrepare,
-} from './sync-context.ts';
+import type { Failure } from './runtime.ts';
+import { type StaleCode, syncContext, syncKeysetCurrent, tryPrepare } from './sync-context.ts';
 
 export const MAX_PASSES_PER_RUN = 500;
 export const MAX_PAGES_PER_RUN = 200;
@@ -59,7 +51,7 @@ export async function startRun(
     connectionId: string;
     orgId: string;
     runId: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     generation: number;
     credentialKeysetCommitment: string;
     instanceId?: string;
@@ -177,92 +169,6 @@ export async function startRun(
     mode: conn.mode,
     credentialKeysetCommitment,
     startedAt,
-  };
-}
-
-export type PageFetch =
-  | { ok: true; changes: Change[]; cursor: string | null; hasMore: boolean; note?: string }
-  | { ok: false; result: StepResult };
-
-/** The listChanges request for one page. Applying and the cursor move are separate steps. */
-export async function fetchListPage(
-  sctx: ServiceContext,
-  p: {
-    connectionId: string;
-    orgId: string;
-    generation: number;
-    mode: ConnectionRow['mode'];
-    cursor: string | null;
-    credentialKeysetCommitment: string;
-  },
-): Promise<PageFetch> {
-  if (!(await syncKeysetCurrent(sctx, p.credentialKeysetCommitment)))
-    return { ok: false, result: stopped(null, true, p.cursor) };
-  const context = await syncContext(sctx, p.connectionId, p.orgId, p.generation, p.mode);
-  if (!context.conn) return { ok: false, result: stopped(null, true, p.cursor, context.staleCode) };
-  const conn = context.conn;
-  const prep = await tryPrepare(sctx, conn);
-  if ('code' in prep) return { ok: false, result: stopped(prep, false, p.cursor) };
-  if (!prep.def.listChanges) {
-    const failure: Failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };
-    return { ok: false, result: stopped(failure, false, p.cursor) };
-  }
-  if (!(await syncKeysetCurrent(sctx, p.credentialKeysetCommitment)))
-    return { ok: false, result: stopped(null, true, p.cursor) };
-  const current = await syncContext(sctx, p.connectionId, p.orgId, p.generation, p.mode);
-  if (!current.conn) return { ok: false, result: stopped(null, true, p.cursor, current.staleCode) };
-  try {
-    const page = await prep.def.listChanges(prep.cc, p.cursor);
-    return {
-      ok: true,
-      changes: page.changes,
-      cursor: page.cursor,
-      hasMore: page.hasMore,
-      ...(page.note ? { note: page.note } : {}),
-    };
-  } catch (error) {
-    return { ok: false, result: stopped(classify(error), false, p.cursor) };
-  }
-}
-
-/** Applies one slice of a page. */
-export async function applySlice(
-  sctx: ServiceContext,
-  p: {
-    connectionId: string;
-    orgId: string;
-    generation: number;
-    mode: ConnectionRow['mode'];
-    changes: Change[];
-    release: ConnectionReleaseSnapshot;
-    credentialKeysetCommitment: string;
-  },
-): Promise<StepResult> {
-  if (!(await syncKeysetCurrent(sctx, p.credentialKeysetCommitment)))
-    return stopped(null, true, null);
-  const context = await syncContext(sctx, p.connectionId, p.orgId, p.generation, p.mode);
-  if (!context.conn) return stopped(null, true, null, context.staleCode);
-  const conn = context.conn;
-  const prep = await tryPrepare(sctx, conn);
-  if ('code' in prep) return stopped(prep, false, null);
-  const { totals, failure, samples, stale, staleCode, releaseBlocked } = await applyChanges(
-    sctx,
-    conn,
-    prep,
-    p.changes,
-    p.release,
-    undefined,
-    p.credentialKeysetCommitment,
-  );
-  return {
-    ...totals,
-    failure,
-    stale,
-    ...(stale ? { staleCode: staleCode ?? ('STALE_CONTEXT' as const) } : {}),
-    ...(releaseBlocked ? { releaseBlocked } : {}),
-    cursor: null,
-    hasMore: false,
-    samples,
   };
 }
 

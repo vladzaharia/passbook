@@ -1,15 +1,14 @@
 import {
   Activity,
   ArrowRightLeft,
-  Braces,
   Building2,
   Cable,
   CalendarCheck,
   DoorOpen,
   DraftingCompass,
   FileBadge,
-  FileSpreadsheet,
-  FileUp,
+  FileLock2,
+  FileSignature,
   History,
   IdCard,
   Image,
@@ -25,11 +24,9 @@ import {
   SearchX,
   Send,
   Smartphone,
-  Sparkles,
   Ticket,
   User,
   UsersRound,
-  Webhook,
   Workflow,
 } from 'lucide-react';
 import type { ArtName } from '../ui/art/index.ts';
@@ -82,21 +79,13 @@ export const ENTITY = {
   event: { label: 'Event', plural: 'events', icon: CalendarCheck, art: 'passes' },
   visitor: { label: 'Visitor', plural: 'visitors', icon: DoorOpen, art: 'people' },
   staff: { label: 'Staff', plural: 'staff', icon: IdCard, art: 'people' },
+  dataRequest: { label: 'Request', plural: 'requests', icon: FileLock2, art: 'lock' },
+  agreement: { label: 'Agreement', plural: 'agreements', icon: FileSignature, art: 'log' },
   search: { label: 'Result', plural: 'results', icon: SearchX, art: 'lens' },
 } as const satisfies Record<string, Entity>;
 
 export type EntityKind = keyof typeof ENTITY;
 export const ENTITY_KINDS = Object.keys(ENTITY) as EntityKind[];
-
-/** Connector glyphs; unknown connectors use the connection icon. */
-export const CONNECTOR_ICON: Record<string, LucideIcon> = {
-  demo: Sparkles,
-  'http-json': Braces,
-  'webhook-push': Webhook,
-  'csv-url': FileSpreadsheet,
-  'file-upload': FileUp,
-};
-export const connectorIcon = (id: string): LucideIcon => CONNECTOR_ICON[id] ?? Cable;
 
 /** Delivery channel glyphs: push sends to devices, email mails the holder. */
 export const DELIVERY_ICON: Record<string, LucideIcon> = { push: Send, email: Mail };

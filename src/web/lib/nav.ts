@@ -1,7 +1,9 @@
 import {
+  FileLock2,
   Gauge,
   Hourglass,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   type LucideIcon,
   Settings,
@@ -54,6 +56,12 @@ const retention: NavSection = {
   icon: Hourglass,
   keywords: ['holds', 'legal hold', 'receipts', 'deletion', 'privacy'],
 };
+const dataRequests: NavSection = {
+  label: 'Data requests',
+  section: '/privacy',
+  icon: FileLock2,
+  keywords: ['erasure', 'delete data', 'export', 'gdpr', 'ccpa', 'privacy'],
+};
 const plan: NavSection = {
   label: 'Plan',
   section: '/plan',
@@ -87,6 +95,7 @@ export const ORG_NAV: readonly (readonly NavSection[])[] = [
     apiKeys,
     audit,
     retention,
+    dataRequests,
     plan,
     { ...settings, keywords: ['organization', 'branding'] },
   ],
@@ -101,6 +110,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
     {
       ...page('Groups', '/groups', 'group', ['polaris id', 'claims', 'rules', 'access']),
       requires: 'polaris',
+    },
+    {
+      label: 'Polaris ID',
+      section: '/polaris-id',
+      icon: KeyRound,
+      keywords: ['idp', 'sso', 'sign-in', 'groups', 'scim', 'sign-up', 'invitations'],
     },
   ],
   [page('Status', '/status', 'status', ['health']), audit, retention],

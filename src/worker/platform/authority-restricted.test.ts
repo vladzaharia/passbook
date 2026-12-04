@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
-import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import {
+  INSERT_ONLY_PURPOSES,
+  mergeColumnRules,
+  RESTRICTED_COLUMNS,
+  RESTRICTED_TABLES,
+  restrictedColumnRefusal,
+  updateColumnRefusal,
+  upsertColumnRefusal,
+} from './authority-restricted.ts';
 import { GUARDED_TABLES } from './authority-tables.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
@@ -15,6 +23,8 @@ const CREATE = [
   'platform.job.developer_sandbox.create',
 ];
 
+const BILLING_CHANGE = ['org.billing.plan_change', 'org.billing.close', 'platform.billing.close'];
+
 describe('assembled restricted tables', () => {
   it('match the lists before the split', () => {
     expect(RESTRICTED_TABLES).toEqual({
@@ -27,22 +37,80 @@ describe('assembled restricted tables', () => {
         'platform.job.developer_sandbox.create',
         'platform.org.entitlements_set',
         'org.job.entitlement_expiry',
+        'platform.job.catalog_publish',
+        'org.job.billing.projection',
       ],
-      org_entitlement_overrides: ['platform.org.entitlements_set', 'org.job.entitlement_expiry'],
-      entitlement_preset_meta: ['platform.entitlement_preset.update'],
-      entitlement_presets: ['platform.entitlement_preset.update'],
+      org_entitlement_overrides: [
+        'platform.org.entitlements_set',
+        'org.job.entitlement_expiry',
+        'platform.job.catalog_publish',
+      ],
+      org_entitlement_grants: [
+        'org.job.billing.projection',
+        'platform.org.entitlements_set',
+        'org.job.entitlement_expiry',
+        'org.job.catalog_notice',
+        'platform.job.catalog_publish',
+      ],
+      entitlement_value_ranks: [],
+      entitlement_preset_meta: [
+        'platform.entitlement_preset.update',
+        'platform.job.catalog_publish',
+      ],
+      entitlement_presets: ['platform.entitlement_preset.update', 'platform.job.catalog_publish'],
+      catalog_publish_runs: ['platform.catalog.publish', 'platform.job.catalog_publish'],
       ...Object.fromEntries(
         CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
       ),
-      billing_accounts: [...CREATE, 'platform.billing.plan_set'],
-      billing_subscriptions: [...CREATE, 'platform.billing.plan_set'],
-      billing_purchases: ['platform.billing.purchase'],
+      billing_accounts: [
+        ...CREATE,
+        'platform.billing.plan_set',
+        'platform.billing.overlay_accept',
+        ...BILLING_CHANGE,
+        'org.billing.purchase',
+      ],
+      billing_subscriptions: [
+        ...CREATE,
+        'platform.billing.plan_set',
+        'platform.billing.overlay_accept',
+        ...BILLING_CHANGE,
+      ],
+      catalog_overlays: ['platform.billing.overlay_accept'],
+      billing_quotes: [
+        'platform.billing.quote_save',
+        'platform.billing.quote_status',
+        'platform.billing.overlay_accept',
+      ],
+      billing_purchases: [
+        'org.billing.purchase',
+        'platform.billing.overlay_accept',
+        ...BILLING_CHANGE,
+      ],
+      billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
+      billing_overage_alerts: ['org.job.billing.overage'],
+      billing_linkage_findings: ['platform.billing.linkage_decide', 'platform.job.billing_linkage'],
+      billing_credits: ['platform.billing.credit'],
+      billing_provider_refs: ['platform.job.billing_outbox', 'platform.job.billing_inbound_apply'],
+      billing_outbox: [
+        'org.billing.close',
+        'platform.billing.close',
+        'platform.job.billing_outbox',
+      ],
+      billing_inbound_events: [
+        'platform.job.billing_inbound_ingest',
+        'platform.job.billing_inbound_apply',
+      ],
+      event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
+      event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
     });
     expect(INSERT_ONLY_PURPOSES).toEqual({
       billing_accounts: CREATE,
       billing_subscriptions: CREATE,
+      billing_credits: ['platform.billing.credit'],
+      billing_outbox: ['org.billing.close', 'platform.billing.close'],
+      billing_inbound_events: ['platform.job.billing_inbound_ingest'],
       org_entitlements: [
         'platform.job.template_sync',
         'platform.job.developer_sandbox.create',
@@ -58,5 +126,55 @@ describe('platform tables that take inserts and deletes', () => {
   it('are all restricted to named purposes', () => {
     for (const [table, t] of Object.entries(GUARDED_TABLES))
       if (t.platform?.rows) expect(RESTRICTED_TABLES[table], table).toBeDefined();
+  });
+});
+
+describe('restricted columns', () => {
+  it('only the publish purpose sets a catalog version status', () => {
+    const publish = ['platform.catalog.publish'];
+    expect(RESTRICTED_COLUMNS).toEqual({
+      catalog_versions: { status: publish, published_at: publish },
+    });
+    const refuse = (purpose: string, col: string) =>
+      restrictedColumnRefusal('catalog_versions', purpose, [col]);
+    expect(refuse('platform.catalog.save', 'status')).toMatch(/platform\.catalog\.publish/);
+    expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
+    expect(refuse('platform.catalog.publish', 'status')).toBe(null);
+  });
+});
+
+describe('column rules', () => {
+  it('merge per table and column across areas', () => {
+    expect(
+      mergeColumnRules([
+        { columns: { t: { a: ['p1'], b: ['p1'] } } },
+        { columns: { t: { a: ['p2', 'p1'], c: ['p3'] }, u: { x: ['p4'] } } },
+      ]),
+    ).toEqual({ t: { a: ['p1', 'p2'], b: ['p1'], c: ['p3'] }, u: { x: ['p4'] } });
+  });
+
+  it('only name columns the platform table lets a grant write', () => {
+    for (const [table, cols] of Object.entries(RESTRICTED_COLUMNS)) {
+      const allowed = GUARDED_TABLES[table]?.platform?.columns ?? [];
+      for (const column of Object.keys(cols))
+        expect(allowed, `${table}.${column}`).toContain(column);
+    }
+  });
+
+  it('refuse an update or upsert column for a purpose not listed', () => {
+    const only = RESTRICTED_COLUMNS.catalog_versions?.status?.[0] ?? '';
+    expect(only).not.toBe('');
+    const t = 'catalog_versions';
+    expect(updateColumnRefusal(t, 'other.purpose', { set: { status: 1 } })).toContain(only);
+    expect(updateColumnRefusal(t, only, { set: { status: 1 } })).toBeNull();
+    for (const o of [
+      { update: ['status'] },
+      { copy: { status: 'x' } },
+      { set: { published_at: 1 } },
+    ]) {
+      expect(upsertColumnRefusal(t, 'other.purpose', o)).toContain(only);
+      expect(upsertColumnRefusal(t, only, o)).toBeNull();
+    }
+    expect(upsertColumnRefusal(t, 'other.purpose', { update: ['doc_json'] })).toBeNull();
   });
 });

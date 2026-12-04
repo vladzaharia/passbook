@@ -51,7 +51,7 @@ curl "https://passbook.mobile/api/v1/passes" \
 | `wallet:write` | turn a Google or Samsung account on for a channel that is already allowed (`PATCH /orgs/{orgId}/pass-setup`). Allowing or blocking a channel needs `org:write`. Needs `integrations:manage` to delegate |
 | `api-keys:write` | child keys of the calling key: mint, list, read, rotate, retire, revoke; rotate itself. A service key only (see Child keys) |
 | `scanning:admin` | Door credentials: pairing codes (`POST /scanners/{id}/pairing`), till tokens (`POST /scanners/{id}/token`), staff (`/scan-staff` list, create, edit, reset PIN), the code on `POST /scanners` and `POST /scanning-sessions/{id}/devices`, and `POST /scanning-sessions/setup` with staff and paired devices. PINs, codes and tokens come back once. Org-bound, live keys only, expiry within 90 days, rate limited. Only an `org_admin` session with Polaris ID sign-in and step-up mints it, by naming it in `scopes`: no role or parent key includes it |
-| `nfc:keys` | Secure tag keysets: `/nfc/keysets` list, create, rotate, retire, revoke, re-enrol, disable, import. Generated keys come back once. Live keys of one organization, with an expiry within 90 days. Only an `org_admin` session with Polaris ID sign-in and step-up mints it, by naming it in `scopes`: no role or parent key includes it |
+| `nfc:keys` | Secure tag keysets: `/nfc/keysets` list, create, rotate, retire, revoke, re-enrol, disable, import. Generated keys come back once. A session changing keysets needs `org:manage` (listing needs `scanning:read`); `scanning:manage` alone does not reach tag keys. Live keys of one organization, with an expiry within 90 days. Only an `org_admin` session with Polaris ID sign-in and step-up mints it, by naming it in `scopes`: no role or parent key includes it |
 | `scanning:write` | `POST /templates/{id}/scan-setup`: make a template's scanning events and session. Needs `scanning:manage` to delegate, so only `org_admin` can mint it. It reads the event names, venues and dates on the template's issued passes, and reaches nothing else |
 | `scan-setup:read` | `GET /scan-setups` and `GET /scan-setups/{id}`: read the org's managed scanner and screen setups. Needs `scanning:read` to delegate. Also `GET /scanners/{id}/pairing`, the pairing poll (never the code). Reaches nothing else; another org's setup is a 404 |
 
@@ -78,7 +78,7 @@ Rollout: a key made before 1 December 2026 that is sent from a browser still wor
 
 **Roles.** `roles` holds role presets: `org_admin`, `integration_admin`, `template_author`, `template_reviewer`,
 `template_publisher`, `pass_operator`, `read_only`. The role's scopes are copied into the key's `scopes` when it is made and the role stays as a label: a bundle that gains a scope later never reaches an existing key. A creator can give a role only if every scope in it is within their own roles
-(`403 API_KEY_SCOPE_EXCEEDS_CREATOR`). The terminal scope `scans:write` and the credential scopes `scanning:admin` and `nfc:keys` are never in a role: name them in `scopes`.
+(`403 API_KEY_SCOPE_EXCEEDS_CREATOR`). The terminal scope `scans:write` and the credential scopes `scanning:admin` and `nfc:keys` are never in a role: name them in `scopes`. `zapier:hooks` is never in a role or a generic key (`422 API_KEY_SCOPE_CONNECTION_BOUND`): `POST /connections/{id}/zapier-key` makes it for one Zapier connection (`422 CONNECTION_NOT_ZAPIER` for any other), shows the secret once, ends the connection's earlier key, takes no `api.keys` slot, and needs `integrations:manage` (a key needs `connections:write` and `api-keys:write`).
 
 **Expiry and retirement.** `expiresAt` is fixed when the key is made. `POST /api-keys/{id}/retire` with
 `{"orgId": ..., "retireAt": <ms>}` ends the key at that instant, once, never after `expiresAt`
@@ -932,7 +932,10 @@ A PIN, pairing code or till token appears once, in the answer of the call that m
 | `GET /scan-staff` | `scanning:admin` | The org's staff, plain accounts (no activity or locks); another org is an empty page, a platform key 404 |
 | `POST /scan-staff` | `scanning:admin` | Adds a person; the PIN comes back once. A taken name is 409 `STAFF_NAME_TAKEN` |
 | `PATCH /scan-staff/{id}` | `scanning:admin` | Renames, changes the role or disables a person; a disable signs them out everywhere |
-| `POST /scan-staff/{id}/reset-pin` | `scanning:admin` | A new PIN, once; the old one stops and the person is signed out of every device |
+| `POST /scan-staff/{id}/reset-pin` | `scanning:admin` | A new PIN, once; the old one stops and the person is signed out of every device. A person who has or had a badge needs `org:manage` (403 `FORBIDDEN` otherwise) |
+| `POST /scan-staff/{id}/badges` | none: person only | Links a pass (`passId`, or `templateId` and `memberId`) as a staff badge. Needs `org:manage` and a recent sign-in; a key gets 401. `acceptedTags` must equal the tags `GET /scan-staff/{id}/badges/preview` showed, or 409 `BADGE_TAGS_CHANGED`. 409 `BADGE_PASS_LINKED`, `BADGE_PASS_AMBIGUOUS`, `BADGE_LIMIT` |
+| `DELETE /scan-staff/{id}/badges/{badgeId}` | none: person only | Unlinks a badge and signs the person out of every device. Needs `scanning:manage`, no step-up |
+| `POST /scan-staff/{id}/badge-pin/reset` | none: person only | Clears the personal badge PIN; same rule as the link. `GET /scan-staff/{id}/badges`, `/badges/{badgeId}` and `/badges/preview` are session only |
 | `GET /nfc/keysets` | `nfc:keys` | The org's keysets and their key versions; never key material. Another org is 404 `ORG_NOT_FOUND` |
 | `POST /nfc/keysets` | `nfc:keys` | Makes a keyset (needs the `nfc` feature at Secure). Generated keys come back once in `keys`; typed-in keys are never echoed |
 | `POST /nfc/keysets/{id}/rotate` | `nfc:keys` | A new key version; the same once-only rule. A key is never asked for a step-up |
@@ -1063,7 +1066,7 @@ Session only: no API key reaches these routes (an export hands over every holder
 | Call | Does |
 | --- | --- |
 | `GET /api/v1/brand` | the kit: `accent`, `webLogo` (`/brand/{orgId}/{sha}.png`, `w`, `h`), support contacts, `mark` (what holders see), `markChosen`, `markAllowed`, `configRevision` |
-| `PATCH /api/v1/brand` | `accent` (hex, `null` clears) and `mark` (`full`, `small`, `none`). `none` is `403 BRAND_MARK_NOT_ALLOWED` until the org's plan includes it |
+| `PATCH /api/v1/brand` | `accent` (hex, `null` clears) and `mark`: `full` is "Powered by", the PassBook logo and the name, `small` the PassBook logo alone, `none` nothing. `none` is `403 BRAND_MARK_NOT_ALLOWED` until the org's plan includes it |
 | `PUT /api/v1/brand/web-logo` | `{ "png": "<base64>" }`: a still PNG, at most 1024 by 512 px and 512 KB |
 | `DELETE /api/v1/brand/web-logo` | removes it |
 

@@ -1,6 +1,6 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { type Api, freshAdminApi, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type Api, freshAdminApi, recentAdminState, uid } from './helpers/api.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
@@ -12,6 +12,7 @@ import {
   polarisGroups,
   signInLinkAs,
   snapshotWindow,
+  thawBinding,
 } from './helpers/polaris.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -19,8 +20,8 @@ import { stubTurnstile } from './helpers/turnstile.ts';
 /**
  * Polaris access, end to end (pocketid-binding-design.md section 9, PB-E): the real Polaris ID binding Worker runs beside the app
  * over a mock Polaris ID (test/mock-oidc/admin-api.ts), writes are live, and the minute cron drains. Journeys run in order on one
- * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last: the binding has
- * no thaw, so a rerun needs a fresh server (tools/e2e-server.ts starts one).
+ * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last, and thawed after: later
+ * specs (98) send invitations, which a frozen binding refuses.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -37,7 +38,7 @@ async function freshAdmin(browser: Browser) {
 }
 async function adminPage(browser: Browser): Promise<{ page: Page; context: BrowserContext }> {
   await freshAdmin(browser);
-  const context = await browser.newContext({ storageState: stateFile('admin') });
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   return { page: await context.newPage(), context };
 }
 
@@ -79,10 +80,10 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => await admin?.dispose());
 
 test.describe('connected', () => {
-  test('Settings and Groups show Polaris ID access', async ({ browser }) => {
+  test('Polaris ID and Groups show Polaris ID access', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await expect(page.getByRole('heading', { name: 'Polaris ID access' })).toBeVisible();
+    await page.goto('/admin/platform/polaris-id');
+    await expect(page.getByRole('heading', { name: 'Polaris ID' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check now' })).toBeEnabled();
     await page.goto('/admin/platform/groups');
     await expect(page.getByRole('heading', { name: 'Groups' }).first()).toBeVisible();
@@ -141,6 +142,19 @@ test.describe('a member joins, is paused, restored and offboarded', () => {
       async () => (await polarisGroups(sub)).includes('passbook_console'),
       'console',
     );
+  });
+
+  test('a Polaris-linked address typed at /login goes to Polaris ID', async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await stubTurnstile(page);
+    await signInLinkAs(page, sub);
+    await page.goto('/login');
+    await expect(page.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveCount(0);
+    await continueWithEmail(page, address);
+    await page.waitForURL((u) => u.pathname !== '/login');
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toHaveCount(0);
+    await context.close();
   });
 
   test('the owner takes the role: the badge shows and Restore puts it back', async ({
@@ -241,6 +255,8 @@ test.describe('groups, rules, members and claims', () => {
     });
     const { page, context } = await adminPage(browser);
     await page.goto(`/admin/platform/groups/${key}`);
+    // The group read goes to Polaris ID and can outlast the 5 s heading check: wait for it to finish.
+    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Crew' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Rules' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
@@ -358,13 +374,14 @@ test.describe('operations', () => {
   }) => {
     test.setTimeout(300_000);
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
+    await page.goto('/admin/platform/polaris-id');
     await snapshotWindow();
     await page.getByRole('button', { name: 'Check now' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Check now' }).click();
     await expect(page.getByRole('button', { name: 'Done' })).toBeVisible({ timeout: 90_000 });
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Dry run' }).click();
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Dry run' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Run' }).click();
     await expect(page.getByRole('button', { name: 'Done' })).toBeVisible({ timeout: 90_000 });
     await page.getByRole('button', { name: 'Done' }).click();
@@ -407,25 +424,33 @@ test.describe('the SCIM breaker', () => {
       )
       .toBe(true);
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await expect(page.getByText('SCIM breaker tripped')).toBeVisible();
+    await page.goto('/admin/platform/polaris-id?tab=sync');
+    await expect(page.getByText('Open', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Clear breaker' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Clear' }).click();
-    await expect(page.getByText('SCIM breaker tripped')).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Clear breaker' })).toHaveCount(0, {
+      timeout: 60_000,
+    });
+    await expect(page.getByText('Closed', { exact: true })).toBeVisible();
     await context.close();
   });
 });
 
 test.describe('freeze', () => {
+  test.afterAll(thawBinding);
+
   test('Pause changes stops writes and disables Check now', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await page.getByRole('button', { name: 'Pause changes' }).click();
+    await page.goto('/admin/platform/polaris-id');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Pause changes' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel(/^Reason/).fill('End-to-end freeze');
     await dialog.getByRole('button', { name: 'Pause changes' }).click();
     await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Pause changes' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Paused' })).toBeDisabled();
+    await page.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Pause changes' })).toHaveCount(0);
     await context.close();
     const status = await admin.get<{ frozen: boolean }>('/api/v1/platform/idp');
     expect(status.frozen).toBe(true);

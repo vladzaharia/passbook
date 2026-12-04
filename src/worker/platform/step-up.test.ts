@@ -8,7 +8,7 @@ import { type AppBindings, requestContext } from './context.ts';
 import type { AppEnv } from './env.ts';
 import { handleError } from './error-handler.ts';
 import { buildOpenApiDocument } from './openapi-document.ts';
-import { stepUpOf } from './sign-in-guard.ts';
+import { stepUpOf, stepUpStartFor } from './sign-in-guard.ts';
 
 const ORIGIN = 'https://wallet.test';
 const MIN = 60_000;
@@ -176,6 +176,7 @@ const SENSITIVE: [string, string, unknown?][] = [
     { email: 'new@example.test', roles: ['integration_admin'] },
   ],
   ['POST', '/api/v1/orgs/o1/identities/apple', {}],
+  ['POST', '/api/v1/orgs/o1/brands', { name: 'Kids Club' }],
   ['POST', '/api/v1/identities', {}],
   ['POST', '/api/v1/identities/i1/rotate', {}],
   ['PUT', '/api/v1/identities/i1/push-key', {}],
@@ -201,6 +202,17 @@ const SENSITIVE: [string, string, unknown?][] = [
   ['POST', '/api/v1/nfc/keysets/k1/rotate', {}],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', replace: true, dryRun: false }],
   ['POST', '/api/v1/users/u1/emails', { email: 'x@example.test' }],
+  // Scanner credentials: a pairing code, a till token, a PIN, a Manager role.
+  ['POST', '/api/v1/scanners', { orgId: 'o1', name: 'Door', kind: 'device' }],
+  ['POST', '/api/v1/scanners/s1/pairing'],
+  ['POST', '/api/v1/scanners/s1/token'],
+  ['POST', '/api/v1/scanners/s1/pair-here'],
+  ['POST', '/api/v1/scan-staff', { orgId: 'o1', name: 'Jo', role: 'door' }],
+  ['POST', '/api/v1/scan-staff/s1/reset-pin'],
+  ['PATCH', '/api/v1/scan-staff/s1', { role: 'manager' }],
+  ['POST', '/api/v1/scanning-sessions/s1/devices', {}],
+  ['POST', '/api/v1/scanning-sessions/setup', {}],
+  ['POST', '/api/v1/scan-setups', {}],
 ];
 
 // Calls that must not be asked: the same routes without the sensitive part.
@@ -226,6 +238,9 @@ const NOT_ASKED: [string, string, unknown][] = [
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'email.senderName': 'X' } }],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', replace: true, dryRun: true }],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', dryRun: false }],
+  ['POST', '/api/v1/scanners', { orgId: 'o1', name: 'Till', kind: 'terminal' }],
+  ['PATCH', '/api/v1/scan-staff/s1', { role: 'door' }],
+  ['POST', '/api/v1/scanning-sessions/setup?dryRun=true', {}],
   // Asked only when an organization is on the preset (presets.test.ts holds that side).
   [
     'PUT',
@@ -234,13 +249,23 @@ const NOT_ASKED: [string, string, unknown][] = [
   ],
 ];
 
+// One app per fake: building the app (every route) costs more than the request.
+const routeFake = fakeAuth(ORIGIN);
+const apps = new WeakMap<object, ReturnType<typeof createApp>>();
+const appFor = (fake: ReturnType<typeof fakeAuth>) => {
+  const known = apps.get(fake);
+  if (known) return known;
+  const app = createApp({ stores: fake.stores });
+  apps.set(fake, app);
+  return app;
+};
+
 async function codeOf(
   fake: ReturnType<typeof fakeAuth>,
   headers: Record<string, string>,
   [method, path, body]: [string, string, unknown?],
 ) {
-  const app = createApp({ stores: fake.stores });
-  const res = await app.request(
+  const res = await appFor(fake).request(
     `${ORIGIN}${path}`,
     {
       method,
@@ -255,9 +280,11 @@ async function codeOf(
   return { status: res.status, code: ((await res.json()) as { code?: string }).code };
 }
 
+type StepUpDoc = { paths: Record<string, Record<string, { 'x-step-up'?: unknown }>> };
+
 describe('step-up route inventory', () => {
   it.each(SENSITIVE)('%s %s asks for a fresh sign-in', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -267,7 +294,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(NOT_ASKED)('%s %s with no sensitive field is not asked', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -277,7 +304,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(SENSITIVE)('%s %s never asks an API key', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(
       fake,
       fake.apiKey({
@@ -290,7 +317,7 @@ describe('step-up route inventory', () => {
   });
 
   // The one list of routes that ask, read from the guards themselves. A new one shows here in review.
-  const app = createApp({ stores: fakeAuth(ORIGIN).stores });
+  const app = appFor(routeFake);
   const declared = app.routes
     .filter((r) => stepUpOf(r.handler))
     .map((r) => `${r.method} ${r.path}`)
@@ -299,8 +326,12 @@ describe('step-up route inventory', () => {
   it('lists every route that asks', () => {
     expect(declared).toMatchInlineSnapshot(`
       [
+        "DELETE /api/v1/connections/:id/zapier-hooks/:hookId",
         "DELETE /api/v1/developer/sandbox",
         "DELETE /api/v1/identities/:id/push-key",
+        "DELETE /api/v1/orgs/:id",
+        "DELETE /api/v1/orgs/:id/billing/purchases/:pid",
+        "DELETE /api/v1/orgs/:id/billing/scheduled-change",
         "DELETE /api/v1/orgs/:id/developers/:userId",
         "DELETE /api/v1/platform/idp/groups/:key",
         "DELETE /api/v1/platform/idp/groups/:key/members/:id",
@@ -309,13 +340,20 @@ describe('step-up route inventory', () => {
         "DELETE /api/v1/users/:id/emails/:email",
         "DELETE /api/v1/users/:id/holds/:role",
         "DELETE /api/v1/users/:id/sessions/:sessionId",
+        "GET /api/v1/platform/billing/linkage",
+        "GET /api/v1/platform/billing/quotes",
+        "GET /api/v1/platform/billing/quotes/:id",
         "GET /api/v1/platform/idp/groups/:key/claims",
+        "GET /api/v1/platform/orgs/:id/billing/overlay",
         "GET /api/v1/users/:id/claims",
         "PATCH /api/v1/broadcasts/:id",
         "PATCH /api/v1/connections/:id",
         "PATCH /api/v1/orgs/:id/memberships/:membershipId",
+        "PATCH /api/v1/orgs/:orgId/brands/:brandId",
+        "PATCH /api/v1/platform/billing/quotes/:id",
         "PATCH /api/v1/platform/idp/groups/:key",
         "PATCH /api/v1/platform/idp/groups/:key/claims",
+        "PATCH /api/v1/scan-staff/:id",
         "PATCH /api/v1/users/:id/claims",
         "PATCH /api/v1/webhook-endpoints/:id",
         "POST /api/v1/api-keys",
@@ -329,6 +367,10 @@ describe('step-up route inventory', () => {
         "POST /api/v1/connections/:id/probe",
         "POST /api/v1/connections/:id/void-hold",
         "POST /api/v1/connections/:id/webhook-secret",
+        "POST /api/v1/connections/:id/zapier-key",
+        "POST /api/v1/data-requests",
+        "POST /api/v1/data-requests/:id/approve",
+        "POST /api/v1/data-requests/:id/decline",
         "POST /api/v1/developer/device-passes",
         "POST /api/v1/developer/device-passes/:id/again",
         "POST /api/v1/developer/device-passes/:id/code",
@@ -336,6 +378,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/developer/sandbox/reopen",
         "POST /api/v1/developer/sandbox/reset",
         "POST /api/v1/identities",
+        "POST /api/v1/identities/:id/renew",
+        "POST /api/v1/identities/:id/retire",
         "POST /api/v1/identities/:id/revoke-certificate",
         "POST /api/v1/identities/:id/rotate",
         "POST /api/v1/nfc/keysets/:id/disable",
@@ -345,22 +389,43 @@ describe('step-up route inventory', () => {
         "POST /api/v1/nfc/keysets/:id/rotate",
         "POST /api/v1/operations/:id/cancel",
         "POST /api/v1/operations/:id/retry",
+        "POST /api/v1/orgs/:id/billing/close",
+        "POST /api/v1/orgs/:id/billing/event-passes",
+        "POST /api/v1/orgs/:id/billing/plan-change",
+        "POST /api/v1/orgs/:id/billing/plan-change/undo",
+        "POST /api/v1/orgs/:id/billing/purchases",
+        "POST /api/v1/orgs/:id/billing/purchases/preview",
         "POST /api/v1/orgs/:id/developer-invitations",
         "POST /api/v1/orgs/:id/invitations",
         "POST /api/v1/orgs/:id/invitations/:invitationId/resend",
         "POST /api/v1/orgs/:id/status",
+        "POST /api/v1/orgs/:orgId/brands",
         "POST /api/v1/orgs/:orgId/close",
         "POST /api/v1/orgs/:orgId/exports",
         "POST /api/v1/orgs/:orgId/exports/:exportId/link",
         "POST /api/v1/orgs/:orgId/identities/apple",
         "POST /api/v1/orgs/:orgId/reopen",
+        "POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire",
+        "POST /api/v1/orgs/:orgId/wallet-accounts/google/managed",
         "POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke",
+        "POST /api/v1/passes/:id/resend-email",
+        "POST /api/v1/passes/:id/rotate-link",
         "POST /api/v1/passes/bulk",
         "POST /api/v1/passes/bulk-runs",
+        "POST /api/v1/platform/alerts/test",
         "POST /api/v1/platform/apple/identities",
         "POST /api/v1/platform/apple/identities/:id/default",
         "POST /api/v1/platform/apple/identity-moves",
         "POST /api/v1/platform/apple/identity-moves/:moveId/arm",
+        "POST /api/v1/platform/billing/linkage/:id/combine",
+        "POST /api/v1/platform/billing/linkage/:id/dismiss",
+        "POST /api/v1/platform/billing/quotes",
+        "POST /api/v1/platform/billing/quotes/:id/accept",
+        "POST /api/v1/platform/billing/quotes/:id/expire",
+        "POST /api/v1/platform/billing/quotes/:id/send",
+        "POST /api/v1/platform/billing/quotes/estimate",
+        "POST /api/v1/platform/catalog/versions/:id/publish",
+        "POST /api/v1/platform/catalog/versions/:id/retire",
         "POST /api/v1/platform/cli-tokens/revoke",
         "POST /api/v1/platform/device-passes/unblock",
         "POST /api/v1/platform/device-passes/void",
@@ -371,13 +436,31 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/idp/groups/ensure",
         "POST /api/v1/platform/idp/reconcile",
         "POST /api/v1/platform/idp/scim-breaker/clear",
+        "POST /api/v1/platform/idp/scim-token/revoke",
         "POST /api/v1/platform/idp/scim-token/rotate",
         "POST /api/v1/platform/idp/setup",
         "POST /api/v1/platform/invitations",
         "POST /api/v1/platform/invitations/:id/resend",
+        "POST /api/v1/platform/orgs/:id/billing/credits",
+        "POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start",
+        "POST /api/v1/platform/orgs/:id/billing/overlay",
         "POST /api/v1/platform/orgs/:id/billing/plan",
+        "POST /api/v1/platform/orgs/:id/security-notice",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
+        "POST /api/v1/scan-setups",
+        "POST /api/v1/scan-staff",
+        "POST /api/v1/scan-staff/:id/badge-pin/reset",
+        "POST /api/v1/scan-staff/:id/badges",
+        "POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code",
+        "POST /api/v1/scan-staff/:id/reset-pin",
+        "POST /api/v1/scanners",
+        "POST /api/v1/scanners/:id/pair-here",
+        "POST /api/v1/scanners/:id/pairing",
+        "POST /api/v1/scanners/:id/token",
+        "POST /api/v1/scanning-sessions/:id/devices",
+        "POST /api/v1/scanning-sessions/:id/devices/:deviceId/type",
+        "POST /api/v1/scanning-sessions/setup",
         "POST /api/v1/users/:id/emails",
         "POST /api/v1/users/:id/emails/:email/primary",
         "POST /api/v1/users/:id/offboard",
@@ -388,6 +471,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/webhook-endpoints/:id/captures/secret",
         "POST /api/v1/webhook-endpoints/:id/secret",
         "PUT /api/v1/identities/:id/push-key",
+        "PUT /api/v1/orgs/:id/billing/overage-cap",
+        "PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider",
         "PUT /api/v1/platform/entitlement-presets",
         "PUT /api/v1/platform/settings",
         "PUT /api/v1/platform/wallet-credentials",
@@ -396,10 +481,11 @@ describe('step-up route inventory', () => {
     `);
   });
 
+  let docCache: StepUpDoc | undefined;
+  const openApiDoc = () => (docCache ??= buildOpenApiDocument(app) as unknown as StepUpDoc);
+
   it('marks them in the OpenAPI document', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     expect(doc.paths['/api/v1/api-keys']?.post?.['x-step-up']).toEqual({
       maxAgeSec: 600,
       conditional: false,
@@ -419,9 +505,7 @@ describe('step-up route inventory', () => {
     'POST /api/v1/join-links/{templateId}/rotate': 'join link',
   };
   it('leaves no secret-minting route without it', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     const missing: string[] = [];
     for (const [path, item] of Object.entries(doc.paths))
       for (const [method, op] of Object.entries(item)) {
@@ -430,5 +514,26 @@ describe('step-up route inventory', () => {
         if (!op['x-step-up'] && !(key in EXEMPT)) missing.push(key);
       }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('stepUpStartFor', () => {
+  it('asks Polaris ID again, same origin only', () => {
+    expect(stepUpStartFor({ amr: 'oidc' })).toBe('/auth/oidc/start?prompt=login&max_age=0');
+    expect(stepUpStartFor({ amr: 'oidc' }, '/admin/x?a=1')).toBe(
+      `/auth/oidc/start?prompt=login&max_age=0&next=${encodeURIComponent('/admin/x?a=1')}`,
+    );
+  });
+
+  it('sends a break-glass session to the token page', () => {
+    expect(stepUpStartFor({ amr: 'breakglass' }, '/admin')).toBe('/auth/breakglass?next=%2Fadmin');
+    expect(stepUpStartFor({ amr: 'breakglass' })).toBe('/auth/breakglass');
+  });
+
+  it('drops a next that is not a same-origin path', () => {
+    for (const bad of ['https://evil.test/', '//evil.test', '/\\evil.test', 'javascript:1'])
+      expect(stepUpStartFor({ amr: 'oidc' }, bad), bad).toBe(
+        '/auth/oidc/start?prompt=login&max_age=0',
+      );
   });
 });

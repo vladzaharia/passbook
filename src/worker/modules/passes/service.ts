@@ -3,6 +3,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { deliverPush } from '../delivery/push.ts';
+import { assertGuestCodeUntouched } from '../kiosk/guest-code.ts';
 import type { RunWrite } from './bulk-write.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { currentSummary, detailOf, toSummary } from './detail.ts';
@@ -31,6 +32,7 @@ export interface Actor {
 }
 
 const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
+const CHANGED_MESSAGE = 'The pass or authorization changed. Retry.';
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export async function listPassSummaries(
@@ -63,6 +65,7 @@ export async function updatePass(
     sourceRef?: string;
   },
 ) {
+  await assertGuestCodeUntouched(ctx, passId, options.scope, patch.input);
   let resetContext: ConnectionPassContext | undefined;
   if (patch.resetToConnection?.length) {
     const pass = await getPassForWrite(ctx.env.DB, passId, options.scope);
@@ -287,7 +290,7 @@ export async function deletePass(
     throw new ConflictError('The pass changed. Retry.', 'PASS_CONFLICT');
   // Before the void: a hold or a pending transfer that landed after the candidate was read keeps the pass whole.
   if (options.unlessHeld && (await retentionBlock(ctx.env.DB, pass.orgId, passId)))
-    throw new ConflictError('The pass or authorization changed. Retry.', 'PASS_CONFLICT');
+    throw new ConflictError(CHANGED_MESSAGE, 'PASS_CONFLICT');
   if (pass.status === 'active') {
     pass = (
       await publishPass(ctx, {
@@ -313,8 +316,7 @@ export async function deletePass(
   const deleted = authority
     ? await softDeletePassGranted(ctx, pass, authority)
     : await softDeletePass(ctx.env.DB, pass, now, options.unlessHeld, extra);
-  if (!deleted)
-    throw new ConflictError('The pass or authorization changed. Retry.', 'PASS_CONFLICT');
+  if (!deleted) throw new ConflictError(CHANGED_MESSAGE, 'PASS_CONFLICT');
   await recordAudit(ctx, {
     orgId: pass.orgId,
     actorType: actor.type,

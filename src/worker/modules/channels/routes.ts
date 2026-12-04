@@ -25,7 +25,12 @@ import {
   svc,
   tenantAuthorityOf,
 } from '../passes/http.ts';
-import { tenantPassForRead, tenantPassForWrite } from '../passes/pass-access.ts';
+import {
+  hideForeign,
+  requireTenantPassRead,
+  tenantPassForRead,
+  tenantPassForWrite,
+} from '../passes/pass-access.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { assertWritableMode } from '../passes/scope.ts';
 import * as repo from './repo.ts';
@@ -59,6 +64,7 @@ export function registerPassChannelRoutes(passesRoutes: Router): void {
       const first = body.orgId ? null : await getPass(ctx.env.DB, ids[0] ?? '', scope);
       const orgId = body.orgId ?? first?.orgId;
       if (!orgId) throw new NotFoundError('Some passes were not found.', 'PASS_NOT_FOUND');
+      if (first) await hideForeign(() => requireTenantPassRead(ctx, authOf(c), orgId));
       const authority = await tenantAuthorityOf(ctx, authOf(c), orgId, 'passes:operate');
       const pinned = { ...scope, orgId: authority.orgId };
       const passes = [];

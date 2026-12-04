@@ -8,6 +8,7 @@
 
 import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { bringLine, paperNoun } from '../../shared/copy/print-kinds.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr, PassJson, Personalization, TemplateManifest } from '../types.ts';
 import type { RoleValue } from '../wallets/types.ts';
@@ -118,6 +119,8 @@ export interface PaperContentInput {
    * org's edits apply to these only: an edit of an unknown slot, or of a hidden one, binds nothing.
    */
   slots?: Iterable<{ id: string; bind?: Binding }>;
+  /** Where the slots come from when `slots` is absent. */
+  designs: readonly PrintDesign[];
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -126,10 +129,8 @@ const text = (v: RoleValue | undefined): string | undefined => {
   return undefined;
 };
 
-const plain = (v: unknown): string | undefined => {
-  if (typeof v === 'string' || typeof v === 'number') return String(v).trim() || undefined;
-  return undefined;
-};
+const plain = (v: unknown): string | undefined =>
+  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;
@@ -240,9 +241,8 @@ export function paperContent(input: PaperContentInput): PaperContent {
     const key = ref.split('.').at(-1);
     const f = fields.find((x) => x.path === ref || x.key === key);
     const value = f?.text.trim();
-    // Never a second door credential: a field equal to the lookup value, a barcode message, its
-    // alt text, the scan code or the serial.
-    if (!f || !value || credentials.has(value)) return [];
+    // Never a second door credential, bare or inside longer text (blocks draw these raw).
+    if (!f || !value || isCredential(value)) return [];
     return [{ ...(f.label ? { label: f.label } : {}), text: value }];
   });
   const mono = design.ink === 'mono';
@@ -324,7 +324,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
-    slots: input.slots ?? designSlots(design, kind),
+    slots: input.slots ?? designSlots(design, kind, input.designs),
     design,
   });
 }

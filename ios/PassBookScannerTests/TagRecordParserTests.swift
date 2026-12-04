@@ -1,3 +1,4 @@
+import CoreNFC
 import XCTest
 @testable import PassBookScanner
 
@@ -18,7 +19,8 @@ final class TagRecordParserTests: XCTestCase {
         XCTAssertEqual(TagRecordParser.uidHex(Data([1, 2, 3, 4])), "01020304")
         XCTAssertNotNil(TagRecordParser.uidHex(Data(repeating: 1, count: 7)))
         XCTAssertNotNil(TagRecordParser.uidHex(Data(repeating: 1, count: 10)))
-        XCTAssertNil(TagRecordParser.uidHex(Data(repeating: 1, count: 8)))
+        XCTAssertNotNil(TagRecordParser.uidHex(Data(repeating: 1, count: 8)))
+        XCTAssertNil(TagRecordParser.uidHex(Data(repeating: 1, count: 9)))
         XCTAssertNil(TagRecordParser.uidHex(Data()))
     }
 
@@ -74,12 +76,74 @@ final class TagRecordParserTests: XCTestCase {
         XCTAssertEqual(id.tech, "a")
     }
 
-    func testIso15693AndFeliCaIdsAreEightBytesAndCarryNoUid() {
-        for first: UInt8 in [0xE0, 0x01] {
-            let id = TagRecordParser.identity(Data([first, 0x02, 3, 4, 5, 6, 7, 8]), tech: "unknown")
-            XCTAssertNil(id.uid)
-            XCTAssertFalse(id.uidRandom)
-            XCTAssertEqual(id.tech, "unknown")
+    func testIso15693AndFeliCaIdsAreEightBytes() {
+        let v = TagRecordParser.identity(Data([0xE0, 0x04, 1, 2, 3, 4, 5, 6]), tech: "v")
+        XCTAssertEqual(v.uid, "E0040102030405" + "06")
+        XCTAssertEqual(v.tech, "v")
+        let f = TagRecordParser.identity(Data([0x01, 0x02, 3, 4, 5, 6, 7, 8]), tech: "f")
+        XCTAssertEqual(f.uid, "0102030405060708")
+        XCTAssertFalse(f.uidRandom)
+    }
+
+    func testAnIso15693IdNotInBridgeOrderCarriesNoUid() {
+        let id = TagRecordParser.identity(Data([0x01, 0x02, 3, 4, 5, 6, 7, 0xE0]), tech: "v")
+        XCTAssertNil(id.uid)
+        XCTAssertNil(TagRecordParser.identity(Data([0xE0, 1, 2]), tech: "v").uid)
+        // `TagProbe` hands over an empty id when the declared order does not check out: no uid, never raw bytes.
+        XCTAssertNil(TagRecordParser.identity(Data(), tech: "v").uid)
+    }
+
+    func testIdLengthsFollowTheContract() {
+        for count in [4, 7, 8, 10] { XCTAssertNotNil(TagRecordParser.uidHex(Data(repeating: 1, count: count))) }
+        for count in [0, 3, 5, 6, 9, 11] { XCTAssertNil(TagRecordParser.uidHex(Data(repeating: 1, count: count))) }
+    }
+
+    func testIso15693IdentifierIsDeclaredMsbFirst() {
+        XCTAssertEqual(TagRecordParser.iso15693IdentifierOrder, .msb)
+    }
+
+    func testIso15693OrderIsDeclaredNeverGuessed() {
+        let msb = Data([0xE0, 0x04, 0x01, 0x00, 0xA1, 0xB2, 0xC3, 0xD4])
+        XCTAssertEqual(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04), msb)
+        XCTAssertEqual(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04, order: .msb), msb)
+        XCTAssertEqual(TagRecordParser.iso15693Uid(Data(msb.reversed()), manufacturer: 0x04, order: .lsb), msb)
+        // The other order is refused, not reversed to fit.
+        XCTAssertNil(TagRecordParser.iso15693Uid(Data(msb.reversed()), manufacturer: 0x04))
+        XCTAssertNil(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04, order: .lsb))
+        XCTAssertNil(TagRecordParser.iso15693Uid(msb, manufacturer: 0x07))
+        XCTAssertNil(TagRecordParser.iso15693Uid(Data([0xE0, 0x04, 1]), manufacturer: 0x04))
+    }
+
+    func testWidenedReadCarriesTypeChipAndNdefState() {
+        var read = TagReadResult(uid: "E0040100A1B2C3D4", uidRandom: false, tech: "v", ndef: .init(type: "U", value: "https://x.test"))
+        read.type = "type5"
+        read.chip = "ntag216"
+        read.ndefWritable = true
+        read.capacity = 888
+        read.locked = false
+        let wire = read.wire
+        XCTAssertEqual(wire["source"] as? String, "native")
+        XCTAssertEqual(wire["uid"] as? String, "E0040100A1B2C3D4")
+        XCTAssertEqual(wire["type"] as? String, "type5")
+        XCTAssertEqual(wire["chip"] as? String, "ntag216")
+        XCTAssertEqual(wire["ndefWritable"] as? Bool, true)
+        XCTAssertEqual(wire["capacity"] as? Int, 888)
+        XCTAssertEqual(wire["locked"] as? Bool, false)
+        XCTAssertEqual((wire["ndef"] as? [String: String])?["type"], "U")
+    }
+
+    func testReadWithoutAnIdOmitsTheKey() {
+        let wire = TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: nil).wire
+        XCTAssertNil(wire["uid"])
+        XCTAssertEqual(wire["tech"] as? String, "unknown")
+    }
+
+    func testNFCReaderCapsRecordAt1024Bytes() {
+        func payload(_ n: Int) -> NFCNDEFPayload {
+            NFCNDEFPayload(format: .nfcWellKnown, type: Data([0x54]), identifier: Data(),
+                           payload: Data([0x02, 0x65, 0x6E] + [UInt8](repeating: 0x61, count: n)))
         }
+        XCTAssertNotNil(NFCReader.decode(payload(1024)))
+        XCTAssertNil(NFCReader.decode(payload(1025)))
     }
 }

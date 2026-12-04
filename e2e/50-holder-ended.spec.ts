@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiAs, createPass, uid } from './helpers/api.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { type AgentId, pathOf, shoot, withAgent } from './helpers/holder-agents.ts';
 import { nextSignInMail, snapshotMail } from './helpers/mail.ts';
 import { readSeed } from './helpers/seed.ts';
@@ -167,8 +168,7 @@ test('a failed browser check shows at submit beside the reason line, not instead
     await expect(
       page.getByText('Could not verify this browser. Reload and try again.'),
     ).toHaveCount(0);
-    await page.getByLabel('Email').fill('sam@example.com');
-    await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+    await continueWithEmail(page, 'sam@example.com');
     await expect(
       page.getByText('Could not verify this browser. Reload and try again.'),
     ).toBeVisible();

@@ -4,6 +4,8 @@ import { getPointer, isPointer } from './pointer.ts';
 export interface MappingEntry {
   from: string;
   transform?: { kind: string; options?: Record<string, Json> | undefined } | undefined;
+  direction?: 'in' | 'out' | 'both' | undefined;
+  master?: 'platform' | 'external' | undefined;
 }
 
 export interface MappingIssue {
@@ -38,6 +40,12 @@ export function mappingIssues(
     const path = `mapping.${field}`;
     if (!FIELD.test(field) || RESERVED.has(field)) {
       issues.push({ path, message: 'Invalid field name.' });
+    }
+    if ((entry.direction === 'both') !== (entry.master !== undefined)) {
+      issues.push({
+        path: `${path}.master`,
+        message: 'Only a field that goes both ways has a master.',
+      });
     }
     const kind = entry.transform?.kind;
     if (kind !== 'constant' && !isPointer(entry.from)) {

@@ -1,6 +1,12 @@
 /** Extra statuses a code is raised with, beside its most common one: `CODE status file` (file relative to src/worker). Each is reviewed and deliberate (reason beside it); a new one fails error-catalog.test.ts until it is listed here, so first ask whether it should use the code's usual status or a new code.
  * IDEMPOTENCY_KEY_REUSED is 422 everywhere but the 409 kept for clients that have not pinned PassBook-Version 2026-11-22 (docs/api/versions.json). */
 export const EXTRA_STATUS_SITES: readonly string[] = [
+  // An add-on id in the path that does not exist is 404; an unknown add-on in an overlay's terms is a field error (422).
+  'ADDON_NOT_FOUND 422 modules/billing/service-overlay-prepare.ts',
+  // Removing an add-on others depend on is a conflict (409); a plan change whose keep list drops a dependency is a validation error.
+  'ADDON_REQUIRED 422 modules/billing/plan-change-addons.ts',
+  // A refused badge is 403 on the wire; the grant's stale/staff/org code map is its internal 409 refusal, rethrown as 403.
+  'BADGE_NOT_ACCEPTED 409 modules/scan/staff-badge-sign-in.ts',
   // Missing X-Device header is a validation error; the live socket refusing a non-scanner is a 403.
   'DEVICE_REQUIRED 422 modules/scan/guard-api-key.ts',
   // Adding an address another account owns is a conflict; sign-in proving it refuses the claim (403).
@@ -16,6 +22,7 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   // A missing org in the path is 404; an unknown org named in an incident's audience is a validation error (422).
   'ORG_NOT_FOUND 422 modules/status/incidents-edit.ts',
   'ORG_NOT_FOUND 422 modules/status/incidents.ts',
+  'PIN_INVALID 403 modules/me/service-badge-pin.ts',
   // A scanner token that is revoked is 401; pairing a revoked scanner from the console is a conflict.
   'SCANNER_REVOKED 409 modules/scan/pairing-token.ts',
   // Scanner-facing refusals are 403 (the device stops); console actions on the same state are 409/422.
@@ -24,6 +31,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'SCANNING_SESSION_SETTINGS_INVALID 403 modules/scan/scanning-workspace.ts',
   // Undoing a scan in another mode is forbidden; assigning an event across modes is a validation error.
   'SCAN_MODE_MISMATCH 422 modules/scan/scanner-mode.ts',
+  // Changing a PIN with no bound staff session is a conflict; the kiosk lookup refusing a device with no signed-in staff is a 403.
+  'STAFF_SIGN_IN_REQUIRED 409 modules/scan/staff-self-pin.ts',
   // An archived template named in a body field is a validation error; changing one is a conflict.
   'TEMPLATE_ARCHIVED 422 modules/scan/events-validation.ts',
   'TEMPLATE_ARCHIVED 422 modules/scan/scanner-validation.ts',

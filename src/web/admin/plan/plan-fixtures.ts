@@ -1,4 +1,7 @@
+import type { z } from 'zod';
+import type { OrgOwnEntitlementsSchema } from '@/shared/contracts/entitlement-admin.ts';
 import type { OrgPlanDto } from '@/shared/contracts/org-plan.ts';
+import type { Usage, UsageDaily } from '@/shared/contracts/usage.ts';
 
 export const planFixture = (over: Partial<OrgPlanDto> = {}): OrgPlanDto => ({
   orgId: 'o1',
@@ -48,4 +51,37 @@ export const planFixture = (over: Partial<OrgPlanDto> = {}): OrgPlanDto => ({
     },
   },
   ...over,
+});
+
+export const usageFixture = (meters: Record<string, number> = {}): Usage => ({
+  orgId: 'o1',
+  period: '2026-11',
+  startMs: 1793520000000,
+  endMs: 1796025600000,
+  timeZone: 'America/Los_Angeles',
+  meters: Object.entries(meters).map(([meter, value]) => ({
+    meter: meter as Usage['meters'][number]['meter'],
+    kind: meter === 'live_passes' ? ('peak' as const) : ('total' as const),
+    value,
+  })),
+});
+
+export const dailyFixture = (values: number[] = [10, 40, 25]): UsageDaily => ({
+  orgId: 'o1',
+  meter: 'live_passes',
+  period: '2026-11',
+  startMs: 1793520000000,
+  endMs: 1796025600000,
+  timeZone: 'America/Los_Angeles',
+  days: values.map((value, i) => ({ day: `2026-11-${String(i + 1).padStart(2, '0')}`, value })),
+});
+
+export const ownFixture = (
+  items: { key: string; value: unknown }[] = [],
+): z.input<typeof OrgOwnEntitlementsSchema> => ({
+  orgId: 'o1',
+  preset: 'standard',
+  label: 'Season Pass',
+  items: items.map((i) => ({ ...i, source: 'preset' as const })) as never,
+  usage: {},
 });

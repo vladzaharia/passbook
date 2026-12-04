@@ -19,7 +19,7 @@ export type Reason =
   | { kind: 'platform_grant' }
   | { kind: 'org_rule'; ruleId: string; orgId: string }
   | { kind: 'group_member'; memberId: string; source: 'manual' | 'invitation' }
-  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation'] };
+  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation']; via?: 'org_rule' };
 
 export interface Desired {
   subject: string;
@@ -54,10 +54,11 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
 /**
  * What a Polaris ID subject should hold, from D1 alone (design 1 section 3.2, design 2 section 2.2):
  * - console: a live membership in an active or suspended org (never a personal org; developer sandboxes count),
- *   or an open claim on a member invitation, or on a developer invitation paired with an open member one;
+ *   or an open claim on a member invitation, on a developer invitation paired with an open member one, or on a
+ *   platform invitation that brings an org;
  * - developer: a live sponsorship, a live platform grant, or an open claim on a developer or platform invitation
  *   that asks for it;
- * - support: a live platform grant;
+ * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
@@ -94,11 +95,12 @@ export async function desiredState(db: D1Database, subject: string, now: number)
     if (c.invitation === 'member') add(targets, 'console', reason);
     if (c.invitation === 'developer') add(targets, 'developer', reason);
     if (c.invitation === 'platform' && c.developer === 1) add(targets, 'developer', reason);
+    if (c.invitation === 'platform' && c.org === 1) add(targets, 'console', reason);
     // A paired developer invitation also carries its member invitation: console and the rules of its roles.
     if (c.invitation === 'developer' && c.org_id) add(targets, 'console', reason);
     if (c.org_id && c.org_roles)
       for (const r of await ruleSourcesForRoles(db, c.org_id, c.org_roles))
-        add(targets, asGroup(r.group_key), reason);
+        add(targets, asGroup(r.group_key), { ...reason, via: 'org_rule' });
     if (c.groups) {
       const keys: string[] = JSON.parse(c.groups);
       for (const key of await liveGroupKeys(db, keys)) add(targets, asGroup(key), reason);

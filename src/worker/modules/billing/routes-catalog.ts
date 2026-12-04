@@ -1,5 +1,5 @@
 import {
-  CatalogVersionDetailSchema,
+  CatalogDraftSchema,
   CatalogVersionListSchema,
   CatalogVersionParamSchema,
   CursorQuerySchema,
@@ -58,12 +58,13 @@ register(
     path: '/versions/{id}',
     summary: 'One catalog version with every row and the per-plan entitlement values',
     params: CatalogVersionParamSchema,
-    response: CatalogVersionDetailSchema,
+    response: CatalogDraftSchema,
     codes: ['CATALOG_NOT_FOUND'],
   },
   async (c) => {
     const detail = await getCatalogVersion(serviceContext(c), c.req.valid('param').id);
-    c.header('etag', await catalogEtag(detail));
-    return c.json(detail);
+    const etag = await catalogEtag(detail);
+    c.header('etag', etag);
+    return c.json({ ...detail, etag });
   },
 );

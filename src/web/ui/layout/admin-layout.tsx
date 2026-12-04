@@ -19,6 +19,7 @@ import { ModeAnnouncer } from './mode-announcer.tsx';
 import { ModeSwitch } from './mode-switch.tsx';
 import { NoticeBanner } from './notice-banner.tsx';
 import { AdminPalette } from './palette.tsx';
+import { BackToScanner } from './scanner-entry.tsx';
 import { ScopeSwitcher } from './scope-switcher.tsx';
 import { SidebarNav } from './sidebar.tsx';
 import { SidebarFoot } from './sidebar-foot.tsx';
@@ -62,7 +63,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         data-tone={tone}
         className="flex h-14 shrink-0 items-center border-b border-border px-4"
       >
-        <Wordmark to={home} />
+        <Wordmark to={home} surface="Console" />
       </div>
       <div className="shrink-0 px-4 py-3">
         <ScopeSwitcher />
@@ -78,10 +79,15 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     brand: (
       <div className="flex items-center gap-2 lg:hidden">
         <IconButton label="Menu" icon={<Menu aria-hidden />} onClick={() => setNavOpen(true)} />
-        <Wordmark to={home} />
+        <Wordmark to={home} surface="Console" tight />
       </div>
     ),
-    nav: <BridgeChip />,
+    nav: (
+      <>
+        <BackToScanner />
+        <BridgeChip />
+      </>
+    ),
     search: (
       <MenubarSearch
         label="Search"
@@ -111,7 +117,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
           <SheetContent
             side="left"
             title="Navigation"
-            header={<Wordmark to={home} hello={false} />}
+            header={<Wordmark to={home} hello={false} surface="Console" />}
           >
             <div className="px-5 pb-2">
               <ScopeSwitcher onNavigate={() => setNavOpen(false)} />

@@ -43,6 +43,95 @@
       "url": ""
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "tier-poster",
+        "label": "Tier",
+        "value": "Standard",
+        "changeMessage": "Your tier is now %@."
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Alex Morgan"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "since-poster",
+        "label": "Since",
+        "value": "2026-01-01T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "status-poster",
+        "label": "Status",
+        "value": "Active",
+        "changeMessage": "Your status is now %@."
+      },
+      {
+        "key": "guests-poster",
+        "label": "Guests left",
+        "value": 4
+      },
+      {
+        "key": "plan-poster",
+        "label": "Plan",
+        "value": ""
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "site-poster",
+        "label": "Website",
+        "value": ""
+      },
+      {
+        "key": "renew-poster",
+        "label": "Renew",
+        "value": ""
+      },
+      {
+        "key": "phone-poster",
+        "label": "Phone",
+        "value": "",
+        "dataDetectorTypes": [
+          "PKDataDetectorTypePhoneNumber"
+        ]
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Present the barcode when asked."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {

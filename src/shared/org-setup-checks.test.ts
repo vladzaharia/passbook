@@ -332,6 +332,7 @@ function run(state: 'failed' | 'waiting') {
     kind: 'provision' as const,
     targetType: 'org' as const,
     targetId: 'org_1',
+    brandId: null,
     state,
     step: 'certificate',
     attempt: 1,

@@ -10,6 +10,8 @@ import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
 import { type RollFilter, rollCount, rollRows } from '../floor/floor-model.ts';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
+import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
 import { useRoving } from './use-roving.ts';
 import '../floor/roll-call-strip.css';
@@ -39,7 +41,7 @@ function Row({
   selected: boolean;
   roving: ReturnType<typeof useRoving>;
   timeZone?: string | undefined;
-  onOpen: (p: RollCallPerson) => void;
+  onOpen: (p: RollCallPerson, key: string) => void;
   onMark: RollCallState['mark'];
 }) {
   const name = p.holder ?? ACCESS_COPY.inside.unnamed;
@@ -49,6 +51,7 @@ function Row({
     <li
       className="op-row"
       data-trail
+      data-row-list="roll"
       data-row-key={`rc-${p.passId}`}
       data-selected={selected || undefined}
       data-lapsed={p.notConfirmedOut || undefined}
@@ -60,7 +63,7 @@ function Row({
         data-roving
         tabIndex={roving.tabIndexOf(index)}
         onFocus={() => roving.onFocusRow(index)}
-        onClick={() => onOpen(p)}
+        onClick={() => onOpen(p, `rc-${p.passId}`)}
       >
         <PersonAvatar name={name} />
         <span className="op-row-text">
@@ -132,12 +135,13 @@ export function RollCallView({
   now: number;
   selectedPassId: string | null;
   timeZone?: string | undefined;
-  onOpen: (p: RollCallPerson) => void;
+  onOpen: (p: RollCallPerson, key: string) => void;
   /** Print and End live here when there is no floor beside the list. */
   onPrint?: (() => void) | undefined;
   onEnd?: (() => void) | undefined;
 }) {
   const roving = useRoving();
+  const keys = useCurrentInputMode() === 'keys';
   const [filter, setFilter] = useState<RollFilter>('open');
   const c = call.counts;
   const confirmed = c.present + c.out;
@@ -196,7 +200,13 @@ export function RollCallView({
         ))}
       </fieldset>
       <div className="op-list-scroll" data-stale={stale || undefined}>
-        {!rows.length ? <p className="op-list-note">{R.empty}</p> : null}
+        {!rows.length ? (
+          keys ? (
+            <ListEmpty>{R.empty}</ListEmpty>
+          ) : (
+            <p className="op-list-note">{R.empty}</p>
+          )
+        ) : null}
         <ul className="op-rows" onKeyDown={roving.onKeyDown} data-testid="roll-call-list">
           {rows.map((p, index) => (
             <Row

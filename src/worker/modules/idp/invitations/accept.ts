@@ -4,10 +4,12 @@ import { hasDeveloperAccess } from '../../../../shared/spaces.ts';
 import type { SessionAuth } from '../../../platform/auth.ts';
 import { ConflictError, ForbiddenError, IdpSignInRequiredError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { guardMembershipGrant, withStubSlot } from '../../billing/linkage-guard.ts';
 import { assertIdpReady, developerLimit } from '../../dev-access/availability.ts';
 import { pendingCount } from '../../dev-access/repo.ts';
 import { type GroupSource, liveSponsorCount } from '../../dev-access/repo-sponsors.ts';
 import { getOrgAccess } from '../../orgs/access.ts';
+import { assertRolesEntitled } from '../../orgs/role-gate.ts';
 import { idpClient } from '../client.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation } from '../repo-invite-claims.ts';
@@ -75,14 +77,19 @@ async function acceptMemberInvite(
   userId: string,
   proven: readonly string[],
 ): Promise<InvitationAccept> {
+  // An advanced role issued before a downgrade is refused here; the invitation stays pending to re-issue.
+  await assertRolesEntitled(ctx, invite.row.org_id, invite.roles);
+  await guardMembershipGrant(ctx, invite.row.org_id, userId, invite.roles);
   const membershipId = ctx.ids.id();
-  const landed = await acceptMember(ctx, {
-    invitationId: invite.row.id,
-    orgId: invite.row.org_id,
-    userId,
-    membershipId,
-    now: ctx.clock.now(),
-  });
+  const landed = await withStubSlot(() =>
+    acceptMember(ctx, {
+      invitationId: invite.row.id,
+      orgId: invite.row.org_id,
+      userId,
+      membershipId,
+      now: ctx.clock.now(),
+    }),
+  );
   if (!landed) throw invalidInvitation();
   const membership = await getOrgAccess(ctx, userId, invite.row.org_id);
   if (!membership || membership.id !== membershipId) throw changed();
@@ -121,6 +128,7 @@ async function acceptDeveloperInvite(
   proven: { own: string | null; all: string[] },
 ): Promise<InvitationAccept> {
   const { row } = invite;
+  await assertRolesEntitled(ctx, row.org_id, invite.roles);
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const limit = await developerLimit(ctx, row.org_id);
@@ -134,18 +142,21 @@ async function acceptDeveloperInvite(
         'DEVELOPER_LIMIT_REACHED',
       );
   }
+  if (row.member_id) await guardMembershipGrant(ctx, row.org_id, session.userId, invite.roles);
   const { source, subject } = await developerPath(ctx, invite, session, subjects, proven);
-  const landed = await acceptDeveloper(ctx, {
-    invitationId: row.id,
-    orgId: row.org_id,
-    userId: session.userId,
-    subject,
-    source,
-    memberInvitationId: row.member_id,
-    membershipId: ctx.ids.id(),
-    sponsorId: ctx.ids.id(),
-    now,
-  });
+  const landed = await withStubSlot(() =>
+    acceptDeveloper(ctx, {
+      invitationId: row.id,
+      orgId: row.org_id,
+      userId: session.userId,
+      subject,
+      source,
+      memberInvitationId: row.member_id,
+      membershipId: ctx.ids.id(),
+      sponsorId: ctx.ids.id(),
+      now,
+    }),
+  );
   if (!landed) throw changed();
   await settleAccepted(ctx, invite, proven.all);
   return outcomeOf(

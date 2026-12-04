@@ -8,6 +8,9 @@ import { EXTRA_STATUS_SITES } from './error-status-sites.ts';
 
 /** Each multi-status code with the status shown first: raised at the most sites; on a tie the 5xx when the tie spans 4xx and 5xx, else the lower. */
 const COMMON: Record<string, number> = {
+  ADDON_NOT_FOUND: 404,
+  ADDON_REQUIRED: 409,
+  BADGE_NOT_ACCEPTED: 403,
   DEVICE_REQUIRED: 403,
   EMAIL_TAKEN: 403,
   IDEMPOTENCY_KEY_REUSED: 422,
@@ -15,11 +18,13 @@ const COMMON: Record<string, number> = {
   IDP_REFUSED: 409,
   OPERATION_NOT_RETRYABLE: 404,
   ORG_NOT_FOUND: 404,
+  PIN_INVALID: 400,
   SCANNER_REVOKED: 401,
   SCANNING_SESSION_CLOSED: 403,
   SCANNING_SESSION_PAUSED: 409,
   SCANNING_SESSION_SETTINGS_INVALID: 422,
   SCAN_MODE_MISMATCH: 403,
+  STAFF_SIGN_IN_REQUIRED: 403,
   TEMPLATE_ARCHIVED: 409,
   VERSION_INVALID: 409,
   WEBHOOK_STALE_CONTEXT: 503,
@@ -27,11 +32,14 @@ const COMMON: Record<string, number> = {
 
 /** The statuses tied for most common raise site. */
 const TIES: Record<string, number[]> = {
+  ADDON_NOT_FOUND: [404, 422],
+  ADDON_REQUIRED: [409, 422],
   EMAIL_TAKEN: [403, 409],
   OPERATION_NOT_RETRYABLE: [404, 409],
   SCANNER_REVOKED: [401, 409],
   SCANNING_SESSION_CLOSED: [403, 409],
   SCAN_MODE_MISMATCH: [403, 422],
+  STAFF_SIGN_IN_REQUIRED: [403, 409],
   WEBHOOK_STALE_CONTEXT: [409, 503],
 };
 
@@ -41,7 +49,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(15);
+    expect(multi).toHaveLength(Object.keys(COMMON).length);
   });
 
   it('carries the tied set where raise sites tie', () => {
@@ -107,7 +115,8 @@ describe('error catalog coverage', () => {
     const missing = new Set<string>();
     for (const { path, src } of sources(WORKER)) {
       if (NOT_HTTP.some((part) => path.includes(part))) continue;
-      for (const call of src.matchAll(/(?:\bsuper|new \w+Error)\(([^;]*?)\);/g))
+      // A ConnectorError carries a connector reason (NO_KEY, RATE_LIMITED), never an API code, wherever it is raised.
+      for (const call of src.matchAll(/(?:\bsuper|new (?!Connector)\w+Error)\(([^;]*?)\);/g))
         for (const lit of (call[1] ?? '').matchAll(/'([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)'/g)) {
           const code = lit[1] ?? '';
           if (!catalog.has(code) && !isInternalCode(code)) missing.add(code);

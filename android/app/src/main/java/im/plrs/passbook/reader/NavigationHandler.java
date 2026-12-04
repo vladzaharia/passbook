@@ -1,10 +1,7 @@
 package im.plrs.passbook.reader;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Message;
-import android.util.Log;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -50,14 +47,8 @@ final class NavigationHandler implements BridgeHandler {
         return true;
     }
 
+    /** The same routing as a link tap: in-app pages load, the web login and the issuer are taken over, the rest leaves. */
     private void open(Uri url) {
-        switch (NavigationPolicy.decide(url.toString(), ctx.config.origin())) {
-            case IN_APP -> { if (ctx.web != null) ctx.web.view.loadUrl(url.toString()); }
-            case EXTERNAL -> {
-                try { ctx.activity.startActivity(new Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE)); }
-                catch (ActivityNotFoundException none) { Log.w("PassBook", "nav.no_browser"); }
-            }
-            case REFUSE -> Log.w("PassBook", "nav.refused");
-        }
+        if (ctx.web != null && ctx.web.allow(url)) ctx.web.view.loadUrl(url.toString());
     }
 }

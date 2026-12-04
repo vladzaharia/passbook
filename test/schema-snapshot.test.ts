@@ -1,6 +1,9 @@
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
+import type { Mode } from '../src/shared/contracts/common.ts';
+import type { WalletProvider } from '../src/shared/contracts/wallet-providers.ts';
+import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
 
 type Master = { type: string; name: string; sql: string };
 
@@ -29,6 +32,26 @@ const tables = async (db: D1Database) => {
 it('the snapshot the setup applies equals the real migrations, schema and seed data', async () => {
   const real = (env as unknown as Record<string, D1Database>).KEYSET_TEST_DB_31 as D1Database;
   await applyD1Migrations(real, env.TEST_MIGRATIONS);
+  // The setup starts the wallet release dark (test/setup/apply-migrations.ts); everything else is as migrated.
+  const released = await real
+    .prepare('SELECT provider, mode, state, changed_at FROM wallet_provider_releases')
+    .all<{
+      provider: string;
+      mode: string;
+      state: string;
+      changed_at: number;
+    }>();
+  // The shipped constant and the migrated rows are the same release.
+  for (const r of released.results)
+    expect(r.state, `${r.provider} ${r.mode}`).toBe(
+      RELEASE[r.provider as WalletProvider][r.mode as Mode],
+    );
+  for (const r of released.results)
+    await env.DB.prepare(
+      'UPDATE wallet_provider_releases SET state = ?, changed_at = ? WHERE provider = ? AND mode = ?',
+    )
+      .bind(r.state, r.changed_at, r.provider, r.mode)
+      .run();
   expect(await schema(env.DB)).toEqual(await schema(real));
   expect(await tables(env.DB)).toEqual(await tables(real));
 });

@@ -7,6 +7,7 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
 import { approveAsFences } from './repo-approve-as-fence.ts';
+import { type OverrideSpend, overrideCheck, spendOverride } from './repo-override-grant.ts';
 import { redeemCheck, type ScanRedeem, spendRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
@@ -22,6 +23,8 @@ export interface ScanApprover {
   sole?: { scanId: string };
   /** The approval is a remote one: the approved help request this scan spends. */
   redeem?: ScanRedeem;
+  /** An in-person override (BL6): the granted override this scan spends. */
+  override?: OverrideSpend;
   /** An Approve as (D29): the scan row also records this named person (`approved_for`). */
   approvedFor?: string;
   /** What `scan.approval.decided` records for this decision; ids only. */
@@ -32,17 +35,19 @@ export interface ScanApprover {
 export interface ApprovalDecision {
   pinMode: 'always' | 'shared' | 'never';
   pinEntered: boolean;
-  via: 'pin' | 'approve_as';
+  via: 'pin' | 'approve_as' | 'badge';
   requesterScannerId: string | null;
   approverScannerId: string | null;
   tappedByStaffId: string | null;
   /** The person whose PIN approved, when it is not the one signed in. */
   approverStaffId?: string;
   approveAsStaffId: string | null;
+  /** An in-person override (BL6): the grant this decision spent. */
+  overrideId?: string;
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'hold' | 'roll_call' | 'note'}`;
+  purpose: `org_mode.scan.${'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;
@@ -88,6 +93,9 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       ...(actor.tag ? [tagBindingCheck(actor.tag)] : []),
       ...(i.checks ?? []),
       ...(i.approver?.approvedFor ? approveAsFences(actor, i.approver.approvedFor, i.now) : []),
+      ...(i.approver?.override
+        ? [overrideCheck(actor.orgId, actor.mode, i.approver.override, i.now)]
+        : []),
       ...(i.approver?.redeem
         ? [redeemCheck(actor.orgId, actor.mode, i.approver, i.approver.redeem, i.now)]
         : i.approver
@@ -125,17 +133,27 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
         : []),
     ],
     ...(i.tables
-      ? { tables: i.approver?.redeem ? [...i.tables, 'scan_help_requests'] : i.tables }
+      ? {
+          tables: [
+            ...i.tables,
+            ...(i.approver?.redeem ? ['scan_help_requests'] : []),
+            ...(i.approver?.override ? ['scan_overrides'] : []),
+          ],
+        }
       : {}),
     codes: {
       lineage: 'SCAN_PASS_CHANGED',
       config: 'SCAN_CONFIG_CHANGED',
-      staff: i.approver?.redeem ? 'APPROVAL_GRANT_INVALID' : 'SCAN_STAFF_CHANGED',
+      staff:
+        i.approver?.redeem || i.approver?.override
+          ? 'APPROVAL_GRANT_INVALID'
+          : 'SCAN_STAFF_CHANGED',
       stale: 'SCAN_IN_PROGRESS',
       ...i.codes,
     },
   });
   if (i.approver?.redeem) spendRedeem(g, i.approver.redeem, i.now);
+  if (i.approver?.override) spendOverride(g, i.approver.override, i.now);
   // The audit row commits with the scan: nothing records the approval without the grant holding.
   if (i.approver?.sole)
     g.add(

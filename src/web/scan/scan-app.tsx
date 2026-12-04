@@ -2,11 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
-import { SCAN_COPY } from '../../shared/copy/scan.ts';
-import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
+import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from '../../shared/copy/scan-ended.ts';
+import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
@@ -26,8 +27,8 @@ const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paire
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
 );
-const RoleUnlock = lazy(() =>
-  import('./role/unlock-sheet.tsx').then((m) => ({ default: m.RoleUnlock })),
+const KioskBoot = lazy(() =>
+  import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
 );
 const LiveScreen = lazy(() =>
   import('./live/live-screen.tsx').then((m) => ({ default: m.LiveScreen })),
@@ -79,6 +80,8 @@ function ScanBoot() {
   const [machine, setMachine] = useState<ScanState | null>(null);
   const session = useScanSession(api, csrf, machine);
   refresh.current = session.refetch;
+  const { refetch } = session;
+  const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
@@ -128,12 +131,12 @@ function ScanBoot() {
               title={
                 session.session.workspace.session.status === 'paused'
                   ? UI_COPY.paused
-                  : SCAN_COPY.sessionEnded.title
+                  : SESSION_ENDED_COPY.title
               }
               line={
                 session.session.workspace.session.status === 'paused'
                   ? pausedLine(session.session.pausedBy)
-                  : SCAN_COPY.sessionEnded.line
+                  : SESSION_ENDED_COPY.line
               }
               {...(session.session.workspace.session.status !== 'paused' && canManage
                 ? {
@@ -152,18 +155,14 @@ function ScanBoot() {
           }
         />
       );
-    if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
+    if (isKioskDevice(session.session))
       return (
-        <>
-          <LiveScreen session={session.session} refetch={session.refetch} />
-          {session.session.scanner?.kind === 'device' &&
-          isCustomerRole(session.session.scanner.deviceRole) ? (
-            <Suspense fallback={null}>
-              <RoleUnlock api={api} refetch={session.refetch} />
-            </Suspense>
-          ) : null}
-        </>
+        <Suspense fallback={null}>
+          <KioskBoot session={session.session} api={api} onExit={exitKiosk} />
+        </Suspense>
       );
+    if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
+      return <LiveScreen session={session.session} refetch={session.refetch} />;
     if (session.session.state === 'staff_required')
       return (
         <ScanShell
@@ -266,7 +265,7 @@ function ScanBoot() {
   ) : session.phase === 'loading' ? (
     <StageChecking />
   ) : session.ended ? (
-    <Stage kind="ended" title={SCAN_COPY.sessionEnded.title} line={SCAN_COPY.sessionEnded.line} />
+    <Stage kind="ended" title={SESSION_ENDED_COPY.title} line={SESSION_ENDED_COPY.line} />
   ) : session.phase === 'error' ? (
     <Stage
       kind="offline"
@@ -281,7 +280,7 @@ function ScanBoot() {
       line="Check the connection and try again."
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
-          {SCAN_COPY.actions.tryAgain}
+          {TRY_AGAIN_COPY}
         </button>
       }
     />

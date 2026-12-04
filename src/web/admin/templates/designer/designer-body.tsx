@@ -1,3 +1,4 @@
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 // Lazy boundaries of the designer core (lazy-boundary.test.ts holds them).
 //
 // Eager, in the first load: the reducer and ops, the draft and save flow, the stage with the Apple
@@ -5,6 +6,7 @@
 // Data panel and form. Everything below loads when what opens it does, behind a skeleton of the same
 // size, so a panel never flashes empty or moves what is around it:
 //   - Scan screen and its display editor, samples and preview (scan/scan-mode-safe.tsx)
+//   - Card or Paper print mode, with the layout engine and font metrics (print-mode.tsx)
 //   - Wallets, with the Google and Samsung previews and compilers (wallets/wallets-mode.tsx)
 //   - Paper and print (stage.tsx, when the Paper channel opens)
 //   - every outline section but Template and Style, the stamps editor among them (outline.tsx)
@@ -31,6 +33,7 @@ import type { WalletName } from './wallets/roles-model.ts';
 import type { WalletChannels } from './wallets/use-wallet-channels.ts';
 
 /** Wallets loads when its mode opens, behind a skeleton of the same columns (the Scan screen does the same). */
+const PrintMode = lazy(() => import('./print-mode.tsx').then((m) => ({ default: m.PrintMode })));
 const WalletsMode = lazy(() =>
   import('./wallets/wallets-mode.tsx').then((m) => ({ default: m.WalletsMode })),
 );
@@ -88,7 +91,7 @@ export function DesignerModeView({
   wallets: WalletChannels;
   wallet: WalletName | undefined;
   onWallet: (wallet: WalletName) => void;
-  edit: (op: Op, merge?: string) => void;
+  edit: (op: Op, merge?: string, ctx?: OpContext) => void;
   assetBase: string;
   stripUrl: string | null;
 }) {
@@ -108,6 +111,12 @@ export function DesignerModeView({
           onWallet={onWallet}
           onPass={onPass}
         />
+      </Suspense>
+    );
+  if (mode === 'print')
+    return (
+      <Suspense fallback={<WalletsSkeleton />}>
+        <PrintMode templateId={templateId} orgId={orgId} issues={issuesList} />
       </Suspense>
     );
   if (mode === 'scan')
@@ -143,7 +152,11 @@ export function DesignerModeView({
           manifest={doc.manifest}
           templateId={creating ? undefined : templateId}
           orgId={orgId}
-          onPaper={readOnly || phone ? undefined : (patch) => edit({ op: 'paper', patch }, 'paper')}
+          onPaper={
+            readOnly || phone
+              ? undefined
+              : (patch, ctx) => edit({ op: 'paper', patch }, 'paper', ctx)
+          }
           passJson={shown}
           target={previewTargetOf(doc.passJson, doc.target)}
           assets={doc.assets}

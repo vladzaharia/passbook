@@ -3,6 +3,7 @@ import { condCheck, exists, tenantCheck } from '../../platform/authority-cond.ts
 import type { ScanActor } from './guard.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { APPROVED } from './repo-help-transition.ts';
+import { liveBindingSql } from './repo-staff-binding-check.ts';
 
 /**
  * What Approve as re-checks inside the commit: neither the tapper nor the named person is past the
@@ -12,6 +13,7 @@ import { APPROVED } from './repo-help-transition.ts';
  */
 export function approveAsFences(actor: ScanActor, namedId: string, now: number): Check[] {
   const since = now - APPROVAL_HOUR_MS;
+  const live = liveBindingSql('d', 's', now);
   const capFor = (id: string) =>
     tenantCheck(
       'staff',
@@ -24,7 +26,13 @@ export function approveAsFences(actor: ScanActor, namedId: string, now: number):
   return [
     ...(actor.staff ? [capFor(actor.staff.id)] : []),
     capFor(namedId),
-    condCheck('staff', exists('scanners', { staff_id: namedId, revoked_at: null })),
+    tenantCheck(
+      'staff',
+      `EXISTS (SELECT 1 FROM scanners d, scan_staff s WHERE d.org_id = {org} AND d.mode = {mode}
+           AND s.org_id = {org} AND s.id = d.staff_id AND d.staff_id = ? AND d.revoked_at IS NULL AND d.device_role = 'scan'
+           AND ${live.sql})`,
+      [namedId, ...live.params],
+    ),
     condCheck(
       'config',
       exists('settings', { key: 'scan.approvalPin', value: JSON.stringify('never') }),

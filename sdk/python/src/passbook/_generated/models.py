@@ -80,9 +80,68 @@ __all__ = [
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
     "AuditEntriesListResult",
+    "BillingCancelScheduledChangeResponse",
+    "BillingCancelScheduledChangeResult",
+    "BillingCloseResponse",
+    "BillingCloseResponseFinalStatement",
+    "BillingCloseResponseFinalStatementLinesItem",
+    "BillingCloseResult",
+    "BillingCreateEventPassBody",
+    "BillingCreateEventPassParams",
+    "BillingCreateEventPassResponse",
+    "BillingCreateEventPassResult",
+    "BillingCreatePurchaseBody",
+    "BillingCreatePurchaseParams",
+    "BillingCreatePurchaseResponse",
+    "BillingCreatePurchaseResponsePurchasesItem",
+    "BillingCreatePurchaseResult",
+    "BillingListAddonsResponse",
+    "BillingListAddonsResponseAddonsItem",
+    "BillingListAddonsResult",
+    "BillingListPurchasesResponse",
+    "BillingListPurchasesResponsePurchasesItem",
+    "BillingListPurchasesResult",
+    "BillingOverageCapRetrieveResponse",
+    "BillingOverageCapRetrieveResult",
+    "BillingOverageCapUpdateBody",
+    "BillingOverageCapUpdateParams",
+    "BillingOverageCapUpdateResponse",
+    "BillingOverageCapUpdateResult",
+    "BillingPreviewPlanChangeResponse",
+    "BillingPreviewPlanChangeResponseAllowancesItem",
+    "BillingPreviewPlanChangeResponseEndsItem",
+    "BillingPreviewPlanChangeResponseKeepItem",
+    "BillingPreviewPlanChangeResponseLinesItem",
+    "BillingPreviewPlanChangeResult",
+    "BillingPreviewPurchaseBody",
+    "BillingPreviewPurchaseParams",
+    "BillingPreviewPurchaseResponse",
+    "BillingPreviewPurchaseResponseBuysItem",
+    "BillingPreviewPurchaseResponseLinesItem",
+    "BillingPreviewPurchaseResult",
+    "BillingProjectionRetrieveResponse",
+    "BillingProjectionRetrieveResponseLinesItem",
+    "BillingProjectionRetrieveResult",
+    "BillingRemovePurchaseResponse",
+    "BillingRemovePurchaseResponsePurchasesItem",
+    "BillingRemovePurchaseResult",
+    "BillingRetrieveEventPassResponse",
+    "BillingRetrieveEventPassResult",
     "BillingRetrieveResponse",
     "BillingRetrieveResponsePurchasesItem",
     "BillingRetrieveResult",
+    "BillingSetPlanBody",
+    "BillingSetPlanParams",
+    "BillingSetPlanParamsKeepAddonsItem",
+    "BillingSetPlanResponse",
+    "BillingSetPlanResponsePreview",
+    "BillingSetPlanResponsePreviewAllowancesItem",
+    "BillingSetPlanResponsePreviewEndsItem",
+    "BillingSetPlanResponsePreviewKeepItem",
+    "BillingSetPlanResponsePreviewLinesItem",
+    "BillingSetPlanResult",
+    "BillingUndoPlanChangeResponse",
+    "BillingUndoPlanChangeResult",
     "BlueprintsCheckUseParams",
     "BlueprintsCheckUseParamsVersion",
     "BlueprintsCheckUseParamsVersionAssetsItem1",
@@ -108,6 +167,33 @@ __all__ = [
     "BrandWebLogoUploadBody",
     "BrandWebLogoUploadParams",
     "BrandWebLogoUploadResult",
+    "BrandsArchiveResponse",
+    "BrandsArchiveResult",
+    "BrandsCreateBody",
+    "BrandsCreateParams",
+    "BrandsCreateParamsBranding",
+    "BrandsCreateParamsBrandingPassColors",
+    "BrandsCreateResponse",
+    "BrandsCreateResult",
+    "BrandsImagesDeleteResponse",
+    "BrandsImagesDeleteResult",
+    "BrandsImagesUploadBody",
+    "BrandsImagesUploadParams",
+    "BrandsImagesUploadResponse",
+    "BrandsImagesUploadResult",
+    "BrandsListItem",
+    "BrandsListResponse",
+    "BrandsListResponseItemsItem",
+    "BrandsListResponseSlots",
+    "BrandsListResult",
+    "BrandsRetrieveResponse",
+    "BrandsRetrieveResult",
+    "BrandsUpdateBody",
+    "BrandsUpdateParams",
+    "BrandsUpdateParamsBranding",
+    "BrandsUpdateParamsBrandingPassColors",
+    "BrandsUpdateResponse",
+    "BrandsUpdateResult",
     "Broadcast",
     "BroadcastCounts",
     "BroadcastTarget",
@@ -244,6 +330,18 @@ __all__ = [
     "ConnectionRunFailedEventData",
     "ConnectionRunFailedEventHelpRequest",
     "ConnectionRunFailedEventLinksItem",
+    "ConnectionsBackfillBody",
+    "ConnectionsBackfillParams",
+    "ConnectionsBackfillResponse",
+    "ConnectionsBackfillResult",
+    "ConnectionsConflictsListItem",
+    "ConnectionsConflictsListResponse",
+    "ConnectionsConflictsListResponseItemsItem",
+    "ConnectionsConflictsListResult",
+    "ConnectionsConflictsResolveBody",
+    "ConnectionsConflictsResolveParams",
+    "ConnectionsConflictsResolveResponse",
+    "ConnectionsConflictsResolveResult",
     "ConnectionsCreateBody",
     "ConnectionsCreateParams",
     "ConnectionsCreateParamsMappingValue",
@@ -252,8 +350,10 @@ __all__ = [
     "ConnectionsCreateResponse",
     "ConnectionsCreateResponseMappingValue",
     "ConnectionsCreateResponseMappingValueTransform",
+    "ConnectionsCreateResponseOutbound",
     "ConnectionsCreateResponseVoidWhenItem",
     "ConnectionsCreateResult",
+    "ConnectionsCreateZapierKeyResult",
     "ConnectionsDeleteResponse",
     "ConnectionsDeleteResult",
     "ConnectionsFilesApplyResponse",
@@ -305,6 +405,8 @@ __all__ = [
     "ConnectionsOpsListResult",
     "ConnectionsOpsRetryResponse",
     "ConnectionsOpsRetryResult",
+    "ConnectionsOutboundRetrieveResponse",
+    "ConnectionsOutboundRetrieveResult",
     "ConnectionsOutboundSetBody",
     "ConnectionsOutboundSetParams",
     "ConnectionsOutboundSetResponse",
@@ -334,6 +436,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRetrieveZapierKeyResponse",
+    "ConnectionsRetrieveZapierKeyResult",
     "ConnectionsRevokeOauthResponse",
     "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
@@ -344,12 +448,15 @@ __all__ = [
     "ConnectionsRotateWebhookSecretResponse",
     "ConnectionsRotateWebhookSecretResponseMappingValue",
     "ConnectionsRotateWebhookSecretResponseMappingValueTransform",
+    "ConnectionsRotateWebhookSecretResponseOutbound",
     "ConnectionsRotateWebhookSecretResponseVoidWhenItem",
     "ConnectionsRotateWebhookSecretResult",
     "ConnectionsRunsListItem",
     "ConnectionsRunsListResponse",
     "ConnectionsRunsListResponseItemsItem",
     "ConnectionsRunsListResult",
+    "ConnectionsSetHooksResponse",
+    "ConnectionsSetHooksResult",
     "ConnectionsSetupRetrieveResponse",
     "ConnectionsSetupRetrieveResponseProvider",
     "ConnectionsSetupRetrieveResponseProviderDocsItem",
@@ -395,6 +502,7 @@ __all__ = [
     "ConnectionsUpdateResponse",
     "ConnectionsUpdateResponseMappingValue",
     "ConnectionsUpdateResponseMappingValueTransform",
+    "ConnectionsUpdateResponseOutbound",
     "ConnectionsUpdateResponseVoidWhenItem",
     "ConnectionsUpdateResult",
     "ConnectionsUploadsCreateBody",
@@ -455,6 +563,9 @@ __all__ = [
     "ConnectorsListResponseItemsItemRecipesItemOutputFieldsValue",
     "ConnectorsListResponseItemsItemRecipesItemVoidWhenItem",
     "ConnectorsListResult",
+    "ConnectorsObjectsListResponse",
+    "ConnectorsObjectsListResponseItemsItem",
+    "ConnectorsObjectsListResult",
     "ConnectorsRecipeSetupRetrieveResponse",
     "ConnectorsRecipeSetupRetrieveResponseProvider",
     "ConnectorsRecipeSetupRetrieveResponseProviderDocsItem",
@@ -490,8 +601,41 @@ __all__ = [
     "CreatedScannerAccepts2",
     "CreatedScannerAccepts3",
     "CreatedScanningDevice",
+    "CreatedScanningDeviceAllowedTypesItem",
     "CreatedScanningDeviceOverrides",
+    "CreatedScanningDeviceOverridesDisplay",
+    "CreatedScanningDeviceSettings",
+    "CreatedScanningDeviceSettingsCheckIn",
+    "CreatedScanningDeviceSettingsTags",
+    "CreatedScanningDeviceView",
+    "CreatedScanningDeviceViewSuspended",
     "CurrentBulkRun",
+    "DataRequestsApproveBody",
+    "DataRequestsApproveParams",
+    "DataRequestsApproveResponse",
+    "DataRequestsApproveResult",
+    "DataRequestsCreateBody",
+    "DataRequestsCreateParams",
+    "DataRequestsCreateResponse",
+    "DataRequestsCreateResult",
+    "DataRequestsDeclineBody",
+    "DataRequestsDeclineParams",
+    "DataRequestsDeclineResponse",
+    "DataRequestsDeclineResult",
+    "DataRequestsExtendBody",
+    "DataRequestsExtendParams",
+    "DataRequestsExtendResponse",
+    "DataRequestsExtendResult",
+    "DataRequestsListResponse",
+    "DataRequestsListResponseItemsItem",
+    "DataRequestsListResult",
+    "DataRequestsRetrieveReceiptResponse",
+    "DataRequestsRetrieveReceiptResponseReceipt",
+    "DataRequestsRetrieveReceiptResult",
+    "DataRequestsRetrieveResponse",
+    "DataRequestsRetrieveResult",
+    "DataRequestsWithdrawResponse",
+    "DataRequestsWithdrawResult",
     "DeliveriesListResponse",
     "DeliveriesListResponseItemsItem",
     "DeliveriesListResult",
@@ -601,7 +745,11 @@ __all__ = [
     "IdentitiesPushKeyUploadResponseNfcKeysItem",
     "IdentitiesPushKeyUploadResult",
     "IdentitiesRenewResponse",
-    "IdentitiesRenewResult",
+    "IdentitiesRetireBody",
+    "IdentitiesRetireParams",
+    "IdentitiesRetireResponse",
+    "IdentitiesRetireResponseNfcKeysItem",
+    "IdentitiesRetireResult",
     "IdentitiesRetrieveResponse",
     "IdentitiesRetrieveResponseNfcKeysItem",
     "IdentitiesRetrieveResult",
@@ -620,8 +768,10 @@ __all__ = [
     "IdentityRunsListResponseItemsItem",
     "IdentityRunsRetrieveResponse",
     "IdentityRunsRetryResponse",
+    "IdentityRunsStartManagedBody",
     "IdentityRunsStartManagedParams",
     "IdentityRunsStartManagedResponse",
+    "IdentityRunsStartManagedResult",
     "InvitationsCreateBody",
     "InvitationsCreateParams",
     "InvitationsCreateResponse",
@@ -818,6 +968,45 @@ __all__ = [
     "NfcKeysetsRotateResult",
     "NfcReaderSettings",
     "NfcReaderStatus",
+    "NfcTagProgramsCancelBody",
+    "NfcTagProgramsCancelParams",
+    "NfcTagProgramsCancelParamsScope",
+    "NfcTagProgramsCancelResponse",
+    "NfcTagProgramsCancelResult",
+    "NfcTagProgramsCompleteBody",
+    "NfcTagProgramsCompleteParams",
+    "NfcTagProgramsCompleteParamsBind",
+    "NfcTagProgramsCompleteParamsReadback",
+    "NfcTagProgramsCompleteParamsReadbackNdef",
+    "NfcTagProgramsCompleteParamsScope",
+    "NfcTagProgramsCompleteResponse",
+    "NfcTagProgramsCompleteResult",
+    "NfcTagProgramsConfirmBody",
+    "NfcTagProgramsConfirmParams",
+    "NfcTagProgramsConfirmParamsScope",
+    "NfcTagProgramsConfirmResponse",
+    "NfcTagProgramsConfirmResult",
+    "NfcTagProgramsProbeBody",
+    "NfcTagProgramsProbeParams",
+    "NfcTagProgramsProbeParamsScope",
+    "NfcTagProgramsProbeResponse",
+    "NfcTagProgramsProbeResponse1",
+    "NfcTagProgramsProbeResponse2",
+    "NfcTagProgramsProbeResponse3",
+    "NfcTagProgramsProbeResult",
+    "NfcTagProgramsStartBody",
+    "NfcTagProgramsStartParams",
+    "NfcTagProgramsStartParamsScope",
+    "NfcTagProgramsStartResponse",
+    "NfcTagProgramsStartResult",
+    "NfcTagProgramsVerifyBody",
+    "NfcTagProgramsVerifyParams",
+    "NfcTagProgramsVerifyParamsScope",
+    "NfcTagProgramsVerifyResponse",
+    "NfcTagProgramsVerifyResponse1",
+    "NfcTagProgramsVerifyResponse2",
+    "NfcTagProgramsVerifyResponse3",
+    "NfcTagProgramsVerifyResult",
     "NfcTagTypesArchiveBody",
     "NfcTagTypesArchiveParams",
     "NfcTagTypesArchiveResponse",
@@ -903,11 +1092,6 @@ __all__ = [
     "OrgsEntitlementsRetrieveResponse",
     "OrgsEntitlementsRetrieveResponseItemsItem",
     "OrgsEntitlementsRetrieveResult",
-    "OrgsNoticesCloseParams",
-    "OrgsNoticesListResponse",
-    "OrgsNoticesListResponseItemsItem",
-    "OrgsNoticesListResponseItemsItemUpdatesItem",
-    "OrgsNoticesListResult",
     "OrgsPlanRetrieveResponse",
     "OrgsPlanRetrieveResponseFeaturesItem",
     "OrgsPlanRetrieveResponseLimitsItem",
@@ -1230,6 +1414,9 @@ __all__ = [
     "PassesActivityListResponse",
     "PassesActivityListResponseItemsItem",
     "PassesActivityListResult",
+    "PassesAgreementsListResponse",
+    "PassesAgreementsListResponseItemsItem",
+    "PassesAgreementsListResult",
     "PassesAssetsDeleteResponse",
     "PassesAssetsDeleteResult",
     "PassesAssetsListItem",
@@ -1374,6 +1561,8 @@ __all__ = [
     "PassesRetrieveResult",
     "PassesRotateCodeResponse",
     "PassesRotateCodeResult",
+    "PassesRotateGuestCodeResponse",
+    "PassesRotateGuestCodeResult",
     "PassesRotateLinkResponse",
     "PassesRotateLinkResult",
     "PassesSendEmailBody",
@@ -1398,6 +1587,7 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
     "PlatformAppleCallsListResult",
@@ -1428,6 +1618,246 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformBillingLinkageListItem",
+    "PlatformBillingLinkageListItemOrgsItem",
+    "PlatformBillingLinkageListResponse",
+    "PlatformBillingLinkageListResponseItemsItem",
+    "PlatformBillingLinkageListResponseItemsItemOrgsItem",
+    "PlatformBillingLinkageListResult",
+    "PlatformBillingLinkageResolveCombineBody",
+    "PlatformBillingLinkageResolveCombineParams",
+    "PlatformBillingLinkageResolveCombineResponse",
+    "PlatformBillingLinkageResolveCombineResponseOrgsItem",
+    "PlatformBillingLinkageResolveCombineResult",
+    "PlatformBillingLinkageResolveDismissResponse",
+    "PlatformBillingLinkageResolveDismissResponseOrgsItem",
+    "PlatformBillingLinkageResolveDismissResult",
+    "PlatformBillingQuotesAcceptBody",
+    "PlatformBillingQuotesAcceptParams",
+    "PlatformBillingQuotesAcceptResponse",
+    "PlatformBillingQuotesAcceptResponseOverlay",
+    "PlatformBillingQuotesAcceptResponseOverlayTerms",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsContract",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMeters",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3",
+    "PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4",
+    "PlatformBillingQuotesAcceptResponseQuote",
+    "PlatformBillingQuotesAcceptResponseQuoteCreated",
+    "PlatformBillingQuotesAcceptResponseQuoteCustomer",
+    "PlatformBillingQuotesAcceptResponseQuoteFigures",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresCost",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresFlags",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRates",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses",
+    "PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued",
+    "PlatformBillingQuotesAcceptResponseQuoteInput",
+    "PlatformBillingQuotesAcceptResponseQuoteInputCustomer",
+    "PlatformBillingQuotesAcceptResponseQuoteInputFeatures",
+    "PlatformBillingQuotesAcceptResponseQuoteInputTerms",
+    "PlatformBillingQuotesAcceptResponseQuoteInputVolumes",
+    "PlatformBillingQuotesAcceptResponseQuoteUpdated",
+    "PlatformBillingQuotesAcceptResult",
+    "PlatformBillingQuotesEndBody",
+    "PlatformBillingQuotesEndParams",
+    "PlatformBillingQuotesEndResponse",
+    "PlatformBillingQuotesEndResponseCreated",
+    "PlatformBillingQuotesEndResponseCustomer",
+    "PlatformBillingQuotesEndResponseFigures",
+    "PlatformBillingQuotesEndResponseFiguresAllowances",
+    "PlatformBillingQuotesEndResponseFiguresCost",
+    "PlatformBillingQuotesEndResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesEndResponseFiguresFlags",
+    "PlatformBillingQuotesEndResponseFiguresMarginPct",
+    "PlatformBillingQuotesEndResponseFiguresRateFloors",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesEndResponseFiguresRates",
+    "PlatformBillingQuotesEndResponseFiguresRatesEmails",
+    "PlatformBillingQuotesEndResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesEndResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesEndResponseInput",
+    "PlatformBillingQuotesEndResponseInputCustomer",
+    "PlatformBillingQuotesEndResponseInputFeatures",
+    "PlatformBillingQuotesEndResponseInputTerms",
+    "PlatformBillingQuotesEndResponseInputVolumes",
+    "PlatformBillingQuotesEndResponseUpdated",
+    "PlatformBillingQuotesEndResult",
+    "PlatformBillingQuotesListItem",
+    "PlatformBillingQuotesListItemCustomer",
+    "PlatformBillingQuotesListResponse",
+    "PlatformBillingQuotesListResponseItemsItem",
+    "PlatformBillingQuotesListResponseItemsItemCustomer",
+    "PlatformBillingQuotesListResult",
+    "PlatformBillingQuotesPreviewBody",
+    "PlatformBillingQuotesPreviewParams",
+    "PlatformBillingQuotesPreviewParamsCustomer",
+    "PlatformBillingQuotesPreviewParamsFeatures",
+    "PlatformBillingQuotesPreviewParamsTerms",
+    "PlatformBillingQuotesPreviewParamsVolumes",
+    "PlatformBillingQuotesPreviewResponse",
+    "PlatformBillingQuotesPreviewResponseAllowances",
+    "PlatformBillingQuotesPreviewResponseCost",
+    "PlatformBillingQuotesPreviewResponseCostLinesItem",
+    "PlatformBillingQuotesPreviewResponseFlags",
+    "PlatformBillingQuotesPreviewResponseMarginPct",
+    "PlatformBillingQuotesPreviewResponseRateFloors",
+    "PlatformBillingQuotesPreviewResponseRateFloorsEmails",
+    "PlatformBillingQuotesPreviewResponseRateFloorsLivePasses",
+    "PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued",
+    "PlatformBillingQuotesPreviewResponseRates",
+    "PlatformBillingQuotesPreviewResponseRatesEmails",
+    "PlatformBillingQuotesPreviewResponseRatesLivePasses",
+    "PlatformBillingQuotesPreviewResponseRatesPassesIssued",
+    "PlatformBillingQuotesPreviewResult",
+    "PlatformBillingQuotesRetrieveResponse",
+    "PlatformBillingQuotesRetrieveResponseCreated",
+    "PlatformBillingQuotesRetrieveResponseCustomer",
+    "PlatformBillingQuotesRetrieveResponseFigures",
+    "PlatformBillingQuotesRetrieveResponseFiguresAllowances",
+    "PlatformBillingQuotesRetrieveResponseFiguresCost",
+    "PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesRetrieveResponseFiguresFlags",
+    "PlatformBillingQuotesRetrieveResponseFiguresMarginPct",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloors",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesRetrieveResponseFiguresRates",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesEmails",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesRetrieveResponseInput",
+    "PlatformBillingQuotesRetrieveResponseInputCustomer",
+    "PlatformBillingQuotesRetrieveResponseInputFeatures",
+    "PlatformBillingQuotesRetrieveResponseInputTerms",
+    "PlatformBillingQuotesRetrieveResponseInputVolumes",
+    "PlatformBillingQuotesRetrieveResponseUpdated",
+    "PlatformBillingQuotesRetrieveResult",
+    "PlatformBillingQuotesSaveBody",
+    "PlatformBillingQuotesSaveParams",
+    "PlatformBillingQuotesSaveParamsInput",
+    "PlatformBillingQuotesSaveParamsInputCustomer",
+    "PlatformBillingQuotesSaveParamsInputFeatures",
+    "PlatformBillingQuotesSaveParamsInputTerms",
+    "PlatformBillingQuotesSaveParamsInputVolumes",
+    "PlatformBillingQuotesSaveResponse",
+    "PlatformBillingQuotesSaveResponseCreated",
+    "PlatformBillingQuotesSaveResponseCustomer",
+    "PlatformBillingQuotesSaveResponseFigures",
+    "PlatformBillingQuotesSaveResponseFiguresAllowances",
+    "PlatformBillingQuotesSaveResponseFiguresCost",
+    "PlatformBillingQuotesSaveResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesSaveResponseFiguresFlags",
+    "PlatformBillingQuotesSaveResponseFiguresMarginPct",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloors",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesSaveResponseFiguresRates",
+    "PlatformBillingQuotesSaveResponseFiguresRatesEmails",
+    "PlatformBillingQuotesSaveResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesSaveResponseInput",
+    "PlatformBillingQuotesSaveResponseInputCustomer",
+    "PlatformBillingQuotesSaveResponseInputFeatures",
+    "PlatformBillingQuotesSaveResponseInputTerms",
+    "PlatformBillingQuotesSaveResponseInputVolumes",
+    "PlatformBillingQuotesSaveResponseUpdated",
+    "PlatformBillingQuotesSaveResult",
+    "PlatformBillingQuotesSendBody",
+    "PlatformBillingQuotesSendParams",
+    "PlatformBillingQuotesSendResponse",
+    "PlatformBillingQuotesSendResponseCreated",
+    "PlatformBillingQuotesSendResponseCustomer",
+    "PlatformBillingQuotesSendResponseFigures",
+    "PlatformBillingQuotesSendResponseFiguresAllowances",
+    "PlatformBillingQuotesSendResponseFiguresCost",
+    "PlatformBillingQuotesSendResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesSendResponseFiguresFlags",
+    "PlatformBillingQuotesSendResponseFiguresMarginPct",
+    "PlatformBillingQuotesSendResponseFiguresRateFloors",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesSendResponseFiguresRates",
+    "PlatformBillingQuotesSendResponseFiguresRatesEmails",
+    "PlatformBillingQuotesSendResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesSendResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesSendResponseInput",
+    "PlatformBillingQuotesSendResponseInputCustomer",
+    "PlatformBillingQuotesSendResponseInputFeatures",
+    "PlatformBillingQuotesSendResponseInputTerms",
+    "PlatformBillingQuotesSendResponseInputVolumes",
+    "PlatformBillingQuotesSendResponseUpdated",
+    "PlatformBillingQuotesSendResult",
+    "PlatformBillingQuotesUpdateBody",
+    "PlatformBillingQuotesUpdateParams",
+    "PlatformBillingQuotesUpdateParamsInput",
+    "PlatformBillingQuotesUpdateParamsInputCustomer",
+    "PlatformBillingQuotesUpdateParamsInputFeatures",
+    "PlatformBillingQuotesUpdateParamsInputTerms",
+    "PlatformBillingQuotesUpdateParamsInputVolumes",
+    "PlatformBillingQuotesUpdateResponse",
+    "PlatformBillingQuotesUpdateResponseCreated",
+    "PlatformBillingQuotesUpdateResponseCustomer",
+    "PlatformBillingQuotesUpdateResponseFigures",
+    "PlatformBillingQuotesUpdateResponseFiguresAllowances",
+    "PlatformBillingQuotesUpdateResponseFiguresCost",
+    "PlatformBillingQuotesUpdateResponseFiguresCostLinesItem",
+    "PlatformBillingQuotesUpdateResponseFiguresFlags",
+    "PlatformBillingQuotesUpdateResponseFiguresMarginPct",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloors",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses",
+    "PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued",
+    "PlatformBillingQuotesUpdateResponseFiguresRates",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesEmails",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses",
+    "PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued",
+    "PlatformBillingQuotesUpdateResponseInput",
+    "PlatformBillingQuotesUpdateResponseInputCustomer",
+    "PlatformBillingQuotesUpdateResponseInputFeatures",
+    "PlatformBillingQuotesUpdateResponseInputTerms",
+    "PlatformBillingQuotesUpdateResponseInputVolumes",
+    "PlatformBillingQuotesUpdateResponseUpdated",
+    "PlatformBillingQuotesUpdateResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -1455,6 +1885,14 @@ __all__ = [
     "PlatformCatalogListVersionsResponse",
     "PlatformCatalogListVersionsResponseItemsItem",
     "PlatformCatalogListVersionsResult",
+    "PlatformCatalogPublishStatusResponse",
+    "PlatformCatalogPublishStatusResult",
+    "PlatformCatalogPublishVersionBody",
+    "PlatformCatalogPublishVersionParams",
+    "PlatformCatalogPublishVersionResponse",
+    "PlatformCatalogPublishVersionResult",
+    "PlatformCatalogRetireVersionResponse",
+    "PlatformCatalogRetireVersionResult",
     "PlatformCatalogRetrieveVersionResponse",
     "PlatformCatalogRetrieveVersionResponseAddonsItem",
     "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
@@ -1563,11 +2001,13 @@ __all__ = [
     "PlatformIdpPauseResponse",
     "PlatformIdpRetrieveResponse",
     "PlatformIdpRetrieveResponseBudgetValue",
+    "PlatformIdpRetrieveResponseIssuesItem",
     "PlatformIdpRetrieveResult",
     "PlatformIdpScimBreakerClearResponse",
     "PlatformIdpScimBreakerClearResponseOperation",
     "PlatformIdpScimBreakerClearResponseOperationStartedBy",
     "PlatformIdpScimBreakerClearResponseOperationStepsItem",
+    "PlatformIdpScimTokenRevokeResponse",
     "PlatformIdpScimTokenRotateBody",
     "PlatformIdpScimTokenRotateParams",
     "PlatformIdpScimTokenRotateResponse",
@@ -1587,6 +2027,8 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
     "PlatformInvitationsCreateParams",
+    "PlatformInvitationsCreateParamsOrg1",
+    "PlatformInvitationsCreateParamsOrg2",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
     "PlatformInvitationsListItem",
@@ -1621,14 +2063,132 @@ __all__ = [
     "PlatformMetricsRetrieveOverviewResponseSetup",
     "PlatformMetricsRetrieveOverviewResponseTotals",
     "PlatformMetricsRetrieveOverviewResult",
+    "PlatformOrgsBillingAcceptOverlayBody",
+    "PlatformOrgsBillingAcceptOverlayParams",
+    "PlatformOrgsBillingAcceptOverlayParamsTerms",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsContract",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMeters",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingAcceptOverlayResponse",
+    "PlatformOrgsBillingAcceptOverlayResponseTerms",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsContract",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMeters",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingAcceptOverlayResult",
+    "PlatformOrgsBillingRetrieveOverlayResponse",
+    "PlatformOrgsBillingRetrieveOverlayResponseTerms",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsContract",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMeters",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingRetrieveOverlayResult",
     "PlatformOrgsBillingSetPlanBody",
     "PlatformOrgsBillingSetPlanParams",
     "PlatformOrgsBillingSetPlanResponse",
     "PlatformOrgsBillingSetPlanResponsePurchasesItem",
     "PlatformOrgsBillingSetPlanResult",
+    "PlatformOrgsBillingStartEventPassResponse",
+    "PlatformOrgsBillingStartEventPassResult",
     "PlatformOrgsCreateBody",
     "PlatformOrgsCreateParams",
     "PlatformOrgsCreateResult",
+    "PlatformOrgsCreditsCreateBody",
+    "PlatformOrgsCreditsCreateParams",
+    "PlatformOrgsCreditsCreateResponse",
+    "PlatformOrgsCreditsCreateResponseCreatedBy",
+    "PlatformOrgsCreditsCreateResult",
+    "PlatformOrgsCreditsListItem",
+    "PlatformOrgsCreditsListItemCreatedBy",
+    "PlatformOrgsCreditsListResponse",
+    "PlatformOrgsCreditsListResponseItemsItem",
+    "PlatformOrgsCreditsListResponseItemsItemCreatedBy",
+    "PlatformOrgsCreditsListResult",
     "PlatformOrgsDeleteResponse",
     "PlatformOrgsEntitlementsRetrieveResponse",
     "PlatformOrgsEntitlementsRetrieveResponseItemsItem",
@@ -1679,6 +2239,8 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsSecurityNoticeCreateParams",
+    "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
     "PlatformOrgsSetStatusParams",
     "PlatformOrgsSetStatusResponse",
@@ -1705,6 +2267,7 @@ __all__ = [
     "PlatformSettingsRetrieveResponseItemsItem",
     "PlatformSettingsRetrieveResponseOidc",
     "PlatformSettingsRetrieveResponseReleased",
+    "PlatformSettingsRetrieveResponseWarningsItem",
     "PlatformSettingsRetrieveResult",
     "PlatformSettingsUpdateBody",
     "PlatformSettingsUpdateParams",
@@ -1712,20 +2275,11 @@ __all__ = [
     "PlatformSettingsUpdateResponseItemsItem",
     "PlatformSettingsUpdateResponseOidc",
     "PlatformSettingsUpdateResponseReleased",
+    "PlatformSettingsUpdateResponseWarningsItem",
     "PlatformSettingsUpdateResult",
-    "PlatformStatusAddIncidentUpdateBody",
-    "PlatformStatusAddIncidentUpdateParams",
-    "PlatformStatusAddIncidentUpdateResponse",
-    "PlatformStatusAddIncidentUpdateResponseOrgsItem",
-    "PlatformStatusAddIncidentUpdateResponseUpdatesItem",
-    "PlatformStatusAddIncidentUpdateResult",
     "PlatformStatusListIncidentsItem",
-    "PlatformStatusListIncidentsItemOrgsItem",
-    "PlatformStatusListIncidentsItemUpdatesItem",
     "PlatformStatusListIncidentsResponse",
     "PlatformStatusListIncidentsResponseItemsItem",
-    "PlatformStatusListIncidentsResponseItemsItemOrgsItem",
-    "PlatformStatusListIncidentsResponseItemsItemUpdatesItem",
     "PlatformStatusListIncidentsResult",
     "PlatformStatusListWorkflowRunsItem",
     "PlatformStatusListWorkflowRunsResponse",
@@ -1733,38 +2287,14 @@ __all__ = [
     "PlatformStatusListWorkflowRunsResult",
     "PlatformStatusOpenIncidentBody",
     "PlatformStatusOpenIncidentParams",
-    "PlatformStatusOpenIncidentParamsAudience1",
-    "PlatformStatusOpenIncidentParamsAudience2",
     "PlatformStatusOpenIncidentResponse",
-    "PlatformStatusOpenIncidentResponseOrgsItem",
-    "PlatformStatusOpenIncidentResponseUpdatesItem",
     "PlatformStatusOpenIncidentResult",
-    "PlatformStatusResolveIncidentBody",
-    "PlatformStatusResolveIncidentParams",
     "PlatformStatusResolveIncidentResponse",
-    "PlatformStatusResolveIncidentResponseOrgsItem",
-    "PlatformStatusResolveIncidentResponseUpdatesItem",
     "PlatformStatusResolveIncidentResult",
     "PlatformStatusRetrieveResponse",
     "PlatformStatusRetrieveResponseBuild",
     "PlatformStatusRetrieveResponseComponentsItem",
     "PlatformStatusRetrieveResult",
-    "PlatformStatusUpdateIncidentBody",
-    "PlatformStatusUpdateIncidentParams",
-    "PlatformStatusUpdateIncidentResponse",
-    "PlatformStatusUpdateIncidentResponseOrgsItem",
-    "PlatformStatusUpdateIncidentResponseUpdatesItem",
-    "PlatformStatusUpdateIncidentResult",
-    "PlatformStatusUpdateIncidentUpdateBody",
-    "PlatformStatusUpdateIncidentUpdateParams",
-    "PlatformStatusUpdateIncidentUpdateResponse",
-    "PlatformStatusUpdateIncidentUpdateResponseOrgsItem",
-    "PlatformStatusUpdateIncidentUpdateResponseUpdatesItem",
-    "PlatformStatusUpdateIncidentUpdateResult",
-    "PlatformStatusWithdrawIncidentResponse",
-    "PlatformStatusWithdrawIncidentResponseOrgsItem",
-    "PlatformStatusWithdrawIncidentResponseUpdatesItem",
-    "PlatformStatusWithdrawIncidentResult",
     "PlatformTemplatesAssignParams",
     "PlatformTemplatesShareParams",
     "PlatformUsersAccessRetrieveResponse",
@@ -1939,6 +2469,102 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResponseReleasesItemInstances",
     "PlatformWalletReleaseRetrieveResponseReleasesItemTemplates",
     "PlatformWalletReleaseRetrieveResult",
+    "PrintDesignsCheckFitBody",
+    "PrintDesignsCheckFitParams",
+    "PrintDesignsCheckFitParamsBlocks",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem1",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem10",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem11",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem12",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem2",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem3",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem4",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem5",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem6",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem7",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem8",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem9",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem1",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem10",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem11",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem12",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem2",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem3",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem4",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem5",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem6",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem7",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem8",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem9",
+    "PrintDesignsCheckFitParamsBlocksFootItem1",
+    "PrintDesignsCheckFitParamsBlocksFootItem10",
+    "PrintDesignsCheckFitParamsBlocksFootItem11",
+    "PrintDesignsCheckFitParamsBlocksFootItem12",
+    "PrintDesignsCheckFitParamsBlocksFootItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksFootItem2",
+    "PrintDesignsCheckFitParamsBlocksFootItem3",
+    "PrintDesignsCheckFitParamsBlocksFootItem4",
+    "PrintDesignsCheckFitParamsBlocksFootItem5",
+    "PrintDesignsCheckFitParamsBlocksFootItem6",
+    "PrintDesignsCheckFitParamsBlocksFootItem7",
+    "PrintDesignsCheckFitParamsBlocksFootItem8",
+    "PrintDesignsCheckFitParamsBlocksFootItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksFootItem9",
+    "PrintDesignsCheckFitParamsBlocksInfoItem1",
+    "PrintDesignsCheckFitParamsBlocksInfoItem10",
+    "PrintDesignsCheckFitParamsBlocksInfoItem11",
+    "PrintDesignsCheckFitParamsBlocksInfoItem12",
+    "PrintDesignsCheckFitParamsBlocksInfoItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksInfoItem2",
+    "PrintDesignsCheckFitParamsBlocksInfoItem3",
+    "PrintDesignsCheckFitParamsBlocksInfoItem4",
+    "PrintDesignsCheckFitParamsBlocksInfoItem5",
+    "PrintDesignsCheckFitParamsBlocksInfoItem6",
+    "PrintDesignsCheckFitParamsBlocksInfoItem7",
+    "PrintDesignsCheckFitParamsBlocksInfoItem8",
+    "PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksInfoItem9",
+    "PrintDesignsCheckFitParamsBlocksLeadItem1",
+    "PrintDesignsCheckFitParamsBlocksLeadItem10",
+    "PrintDesignsCheckFitParamsBlocksLeadItem11",
+    "PrintDesignsCheckFitParamsBlocksLeadItem12",
+    "PrintDesignsCheckFitParamsBlocksLeadItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksLeadItem2",
+    "PrintDesignsCheckFitParamsBlocksLeadItem3",
+    "PrintDesignsCheckFitParamsBlocksLeadItem4",
+    "PrintDesignsCheckFitParamsBlocksLeadItem5",
+    "PrintDesignsCheckFitParamsBlocksLeadItem6",
+    "PrintDesignsCheckFitParamsBlocksLeadItem7",
+    "PrintDesignsCheckFitParamsBlocksLeadItem8",
+    "PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksLeadItem9",
+    "PrintDesignsCheckFitParamsBlocksStubItem1",
+    "PrintDesignsCheckFitParamsBlocksStubItem10",
+    "PrintDesignsCheckFitParamsBlocksStubItem11",
+    "PrintDesignsCheckFitParamsBlocksStubItem12",
+    "PrintDesignsCheckFitParamsBlocksStubItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksStubItem2",
+    "PrintDesignsCheckFitParamsBlocksStubItem3",
+    "PrintDesignsCheckFitParamsBlocksStubItem4",
+    "PrintDesignsCheckFitParamsBlocksStubItem5",
+    "PrintDesignsCheckFitParamsBlocksStubItem6",
+    "PrintDesignsCheckFitParamsBlocksStubItem7",
+    "PrintDesignsCheckFitParamsBlocksStubItem8",
+    "PrintDesignsCheckFitParamsBlocksStubItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksStubItem9",
+    "PrintDesignsCheckFitParamsEditsValue",
+    "PrintDesignsCheckFitParamsEditsValueBind1",
+    "PrintDesignsCheckFitParamsEditsValueBind2",
+    "PrintDesignsCheckFitParamsPalette",
+    "PrintDesignsCheckFitResponse",
+    "PrintDesignsCheckFitResponseFacesItem",
+    "PrintDesignsCheckFitResponseFacesItemFitItem",
+    "PrintDesignsCheckFitResponseIssuesItem",
+    "PrintDesignsCheckFitResult",
     "PrintDesignsDownloadPreviewPdfBody",
     "PrintDesignsDownloadPreviewPdfParams",
     "PrintDesignsDownloadPreviewPdfParamsEditsValue",
@@ -1950,8 +2576,101 @@ __all__ = [
     "PrintDesignsListResponseDesignsItemOptionsItem",
     "PrintDesignsListResult",
     "PrintDesignsRetrieveResponse",
+    "PrintDesignsRetrieveResponseBaseline",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem1",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem10",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem11",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem12",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem2",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem3",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem4",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem5",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem6",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem7",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem8",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineCutoutItem9",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem1",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem10",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem11",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem12",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem2",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem3",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem4",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem5",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem6",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem7",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem8",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineDetailsItem9",
+    "PrintDesignsRetrieveResponseBaselineFootItem1",
+    "PrintDesignsRetrieveResponseBaselineFootItem10",
+    "PrintDesignsRetrieveResponseBaselineFootItem11",
+    "PrintDesignsRetrieveResponseBaselineFootItem12",
+    "PrintDesignsRetrieveResponseBaselineFootItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineFootItem2",
+    "PrintDesignsRetrieveResponseBaselineFootItem3",
+    "PrintDesignsRetrieveResponseBaselineFootItem4",
+    "PrintDesignsRetrieveResponseBaselineFootItem5",
+    "PrintDesignsRetrieveResponseBaselineFootItem6",
+    "PrintDesignsRetrieveResponseBaselineFootItem7",
+    "PrintDesignsRetrieveResponseBaselineFootItem8",
+    "PrintDesignsRetrieveResponseBaselineFootItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineFootItem9",
+    "PrintDesignsRetrieveResponseBaselineInfoItem1",
+    "PrintDesignsRetrieveResponseBaselineInfoItem10",
+    "PrintDesignsRetrieveResponseBaselineInfoItem11",
+    "PrintDesignsRetrieveResponseBaselineInfoItem12",
+    "PrintDesignsRetrieveResponseBaselineInfoItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineInfoItem2",
+    "PrintDesignsRetrieveResponseBaselineInfoItem3",
+    "PrintDesignsRetrieveResponseBaselineInfoItem4",
+    "PrintDesignsRetrieveResponseBaselineInfoItem5",
+    "PrintDesignsRetrieveResponseBaselineInfoItem6",
+    "PrintDesignsRetrieveResponseBaselineInfoItem7",
+    "PrintDesignsRetrieveResponseBaselineInfoItem8",
+    "PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineInfoItem9",
+    "PrintDesignsRetrieveResponseBaselineLeadItem1",
+    "PrintDesignsRetrieveResponseBaselineLeadItem10",
+    "PrintDesignsRetrieveResponseBaselineLeadItem11",
+    "PrintDesignsRetrieveResponseBaselineLeadItem12",
+    "PrintDesignsRetrieveResponseBaselineLeadItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineLeadItem2",
+    "PrintDesignsRetrieveResponseBaselineLeadItem3",
+    "PrintDesignsRetrieveResponseBaselineLeadItem4",
+    "PrintDesignsRetrieveResponseBaselineLeadItem5",
+    "PrintDesignsRetrieveResponseBaselineLeadItem6",
+    "PrintDesignsRetrieveResponseBaselineLeadItem7",
+    "PrintDesignsRetrieveResponseBaselineLeadItem8",
+    "PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineLeadItem9",
+    "PrintDesignsRetrieveResponseBaselineStubItem1",
+    "PrintDesignsRetrieveResponseBaselineStubItem10",
+    "PrintDesignsRetrieveResponseBaselineStubItem11",
+    "PrintDesignsRetrieveResponseBaselineStubItem12",
+    "PrintDesignsRetrieveResponseBaselineStubItem12Link2",
+    "PrintDesignsRetrieveResponseBaselineStubItem2",
+    "PrintDesignsRetrieveResponseBaselineStubItem3",
+    "PrintDesignsRetrieveResponseBaselineStubItem4",
+    "PrintDesignsRetrieveResponseBaselineStubItem5",
+    "PrintDesignsRetrieveResponseBaselineStubItem6",
+    "PrintDesignsRetrieveResponseBaselineStubItem7",
+    "PrintDesignsRetrieveResponseBaselineStubItem8",
+    "PrintDesignsRetrieveResponseBaselineStubItem8PairsItem",
+    "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
     "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseRegionFaces",
+    "PrintDesignsRetrieveResponseRegionRules",
+    "PrintDesignsRetrieveResponseRegionRulesCutout",
+    "PrintDesignsRetrieveResponseRegionRulesDetails",
+    "PrintDesignsRetrieveResponseRegionRulesFoot",
+    "PrintDesignsRetrieveResponseRegionRulesInfo",
+    "PrintDesignsRetrieveResponseRegionRulesLead",
+    "PrintDesignsRetrieveResponseRegionRulesStub",
     "PrintDesignsRetrieveResponseSlotsItem",
     "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
@@ -1961,6 +2680,7 @@ __all__ = [
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
     "PrintJobsRetrieveResponsePartsItem",
+    "PrintJobsRetrieveResponsePartsItemFit",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
@@ -2108,6 +2828,18 @@ __all__ = [
     "ScanHelpListResult",
     "ScanHelpRetrieveResponse",
     "ScanHelpRetrieveResult",
+    "ScanHostsCreateBody",
+    "ScanHostsCreateParams",
+    "ScanHostsCreateResponse",
+    "ScanHostsCreateResult",
+    "ScanHostsListItem",
+    "ScanHostsListResponse",
+    "ScanHostsListResponseItemsItem",
+    "ScanHostsListResult",
+    "ScanHostsUpdateBody",
+    "ScanHostsUpdateParams",
+    "ScanHostsUpdateResponse",
+    "ScanHostsUpdateResult",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
@@ -2118,9 +2850,13 @@ __all__ = [
     "ScanRecordActor",
     "ScanRoster",
     "ScanRosterEntriesItem",
+    "ScanRosterKeysItem",
+    "ScanRosterSubjectsItem",
+    "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
-    "ScanSessionNoticesItem",
+    "ScanSessionOrKiosk",
+    "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -2152,6 +2888,7 @@ __all__ = [
     "ScanSetupAnswer2SessionsItem",
     "ScanSetupAnswer2SessionsItemDevicesItem",
     "ScanSetupAnswer2SessionsItemDevicesItemOverrides",
+    "ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay",
     "ScanSetupAnswer2SessionsItemSettings",
     "ScanSetupAnswer2SessionsItemSettingsCheckIn",
     "ScanSetupAnswer2SessionsItemSettingsCustomer",
@@ -2167,6 +2904,7 @@ __all__ = [
     "ScanSetupsCreateParamsAccepts2",
     "ScanSetupsCreateParamsSettings",
     "ScanSetupsCreateParamsSettingsCheckIn",
+    "ScanSetupsCreateParamsSettingsDisplay",
     "ScanSetupsCreateParamsSettingsTags",
     "ScanSetupsCreateResponse",
     "ScanSetupsCreateResponseAccepts1",
@@ -2192,12 +2930,29 @@ __all__ = [
     "ScanSetupsUpdateParamsAccepts2",
     "ScanSetupsUpdateParamsSettings",
     "ScanSetupsUpdateParamsSettingsCheckIn",
+    "ScanSetupsUpdateParamsSettingsDisplay",
     "ScanSetupsUpdateParamsSettingsTags",
     "ScanSetupsUpdateResponse",
     "ScanSetupsUpdateResponseAccepts1",
     "ScanSetupsUpdateResponseAccepts2",
     "ScanSetupsUpdateResponseAccepts3",
     "ScanStaff",
+    "ScanStaffBadgesListResponse",
+    "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesListResponseItemsItemOnboarding",
+    "ScanStaffBadgesListResponseItemsItemOnboardingWallet",
+    "ScanStaffBadgesListResponseItemsItemTagsItem",
+    "ScanStaffBadgesListResponseItemsItemTagsItemBoundBy",
+    "ScanStaffBadgesPreviewResponse",
+    "ScanStaffBadgesPreviewResponseTagsItem",
+    "ScanStaffBadgesPreviewResponseTagsItemBoundBy",
+    "ScanStaffBadgesRetrieveResponse",
+    "ScanStaffBadgesRetrieveResponseOnboarding",
+    "ScanStaffBadgesRetrieveResponseOnboardingWallet",
+    "ScanStaffBadgesRetrieveResponseTagsItem",
+    "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
+    "ScanStaffBadgesSendInviteResponse",
+    "ScanStaffBadgesSendInviteResult",
     "ScanStaffCreateBody",
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
@@ -2221,6 +2976,8 @@ __all__ = [
     "ScanSummaryOverridesLatestItem",
     "ScanTemplateRef",
     "ScanWorkspace",
+    "ScanWorkspaceOrKiosk",
+    "ScanWorkspaceOrKiosk2",
     "ScanZonesArchiveResponse",
     "ScanZonesArchiveResponseCheckedAtItem",
     "ScanZonesArchiveResponsePlansItem",
@@ -2261,18 +3018,25 @@ __all__ = [
     "ScannerAccepts3",
     "ScannerSettings",
     "ScannerSettingsCheckIn",
+    "ScannerSettingsDisplay",
     "ScannerSettingsTags",
     "ScannerStatusChangedEvent",
     "ScannerStatusChangedEventConnection",
     "ScannerStatusChangedEventData",
     "ScannerStatusChangedEventHelpRequest",
     "ScannerStatusChangedEventLinksItem",
+    "ScannerTypeChangedEvent",
+    "ScannerTypeChangedEventConnection",
+    "ScannerTypeChangedEventData",
+    "ScannerTypeChangedEventHelpRequest",
+    "ScannerTypeChangedEventLinksItem",
     "ScannersCreateBody",
     "ScannersCreateParams",
     "ScannersCreateParamsAccepts1",
     "ScannersCreateParamsAccepts2",
     "ScannersCreateParamsSettings",
     "ScannersCreateParamsSettingsCheckIn",
+    "ScannersCreateParamsSettingsDisplay",
     "ScannersCreateParamsSettingsTags",
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
@@ -2295,10 +3059,18 @@ __all__ = [
     "ScannersUpdateParamsAccepts2",
     "ScannersUpdateParamsSettings",
     "ScannersUpdateParamsSettingsCheckIn",
+    "ScannersUpdateParamsSettingsDisplay",
     "ScannersUpdateParamsSettingsTags",
     "ScannersUpdateResult",
     "ScanningDevice",
+    "ScanningDeviceAllowedTypesItem",
     "ScanningDeviceOverrides",
+    "ScanningDeviceOverridesDisplay",
+    "ScanningDeviceSettings",
+    "ScanningDeviceSettingsCheckIn",
+    "ScanningDeviceSettingsTags",
+    "ScanningDeviceView",
+    "ScanningDeviceViewSuspended",
     "ScanningSession",
     "ScanningSessionAccepts1",
     "ScanningSessionAccepts2",
@@ -2326,14 +3098,66 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsCheckIn",
     "ScanningSessionsCreateParamsSettingsCustomer",
     "ScanningSessionsCreateParamsSettingsTags",
+    "ScanningSessionsDevicesClearPinLockResponse",
+    "ScanningSessionsDevicesClearPinLockResult",
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
+    "ScanningSessionsDevicesCreateParamsKiosk",
+    "ScanningSessionsDevicesCreateParamsKioskEntries",
+    "ScanningSessionsDevicesCreateParamsKioskHelp",
+    "ScanningSessionsDevicesCreateParamsKioskIdle",
+    "ScanningSessionsDevicesCreateParamsKioskNetwork",
     "ScanningSessionsDevicesCreateParamsOverrides",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplay",
     "ScanningSessionsDevicesCreateResult",
+    "ScanningSessionsDevicesKioskStatusResponse",
+    "ScanningSessionsDevicesKioskStatusResponseHelp",
+    "ScanningSessionsDevicesKioskStatusResponseMisses",
+    "ScanningSessionsDevicesKioskStatusResponseToday",
+    "ScanningSessionsDevicesKioskStatusResult",
+    "ScanningSessionsDevicesPauseResponse",
+    "ScanningSessionsDevicesPauseResult",
+    "ScanningSessionsDevicesReloadResponse",
+    "ScanningSessionsDevicesReloadResult",
+    "ScanningSessionsDevicesResumeResponse",
+    "ScanningSessionsDevicesResumeResult",
+    "ScanningSessionsDevicesSetTypeBody",
+    "ScanningSessionsDevicesSetTypeParams",
+    "ScanningSessionsDevicesSetTypeParamsKiosk",
+    "ScanningSessionsDevicesSetTypeParamsKioskEntries",
+    "ScanningSessionsDevicesSetTypeParamsKioskHelp",
+    "ScanningSessionsDevicesSetTypeParamsKioskIdle",
+    "ScanningSessionsDevicesSetTypeParamsKioskNetwork",
+    "ScanningSessionsDevicesSetTypeResponse",
+    "ScanningSessionsDevicesSetTypeResponseAllowedTypesItem",
+    "ScanningSessionsDevicesSetTypeResponseOverrides",
+    "ScanningSessionsDevicesSetTypeResponseOverridesDisplay",
+    "ScanningSessionsDevicesSetTypeResponseResolved",
+    "ScanningSessionsDevicesSetTypeResponseSettings",
+    "ScanningSessionsDevicesSetTypeResponseSettingsCheckIn",
+    "ScanningSessionsDevicesSetTypeResponseSettingsTags",
+    "ScanningSessionsDevicesSetTypeResponseView",
+    "ScanningSessionsDevicesSetTypeResponseViewSuspended",
+    "ScanningSessionsDevicesSetTypeResponseWarningsItem",
+    "ScanningSessionsDevicesSetTypeResult",
     "ScanningSessionsDevicesUpdateBody",
     "ScanningSessionsDevicesUpdateParams",
+    "ScanningSessionsDevicesUpdateParamsKiosk",
+    "ScanningSessionsDevicesUpdateParamsKioskEntries",
+    "ScanningSessionsDevicesUpdateParamsKioskHelp",
+    "ScanningSessionsDevicesUpdateParamsKioskIdle",
+    "ScanningSessionsDevicesUpdateParamsKioskNetwork",
     "ScanningSessionsDevicesUpdateParamsOverrides",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateResult",
+    "ScanningSessionsKioskPresetsResponse",
+    "ScanningSessionsKioskPresetsResponseItemsItem",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettings",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork",
+    "ScanningSessionsKioskPresetsResult",
     "ScanningSessionsListResponse",
     "ScanningSessionsListResult",
     "ScanningSessionsOverrideHoursBody",
@@ -2380,6 +3204,8 @@ __all__ = [
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
+    "SettingsBadgePolicyRetrieveResponse",
+    "SettingsBadgePolicyRetrieveResponseLevels",
     "SettingsReplyToConfirmParams",
     "SettingsReplyToConfirmResponse",
     "SettingsReplyToResendConfirmationParams",
@@ -2389,13 +3215,16 @@ __all__ = [
     "SettingsRetrieveResponseItemsItem",
     "SettingsRetrieveResponseOidc",
     "SettingsRetrieveResponseReleased",
+    "SettingsRetrieveResponseWarningsItem",
     "SettingsUpdateParams",
     "SettingsUpdateResponse",
     "SettingsUpdateResponseItemsItem",
     "SettingsUpdateResponseOidc",
     "SettingsUpdateResponseReleased",
+    "SettingsUpdateResponseWarningsItem",
     "StagedBrandAsset",
     "TemplateDetail",
+    "TemplateDetailFamily",
     "TemplateDetailRelease",
     "TemplateDetailReleaseReview1",
     "TemplateDetailReleaseReview2",
@@ -2429,12 +3258,21 @@ __all__ = [
     "TemplateRolloutFailedItem",
     "TemplateRolloutUpdatingItem",
     "TemplateSummary",
+    "TemplateSummaryFamily",
+    "TemplatesApplyOpsBody",
     "TemplatesApplyOpsParams",
     "TemplatesApplyOpsResponse",
     "TemplatesApplyOpsResponseAssetsItem",
     "TemplatesApplyOpsResponseReport",
     "TemplatesApplyOpsResponseReportIssuesItem",
     "TemplatesApplyOpsResponseReportIssuesItemFix",
+    "TemplatesApplyOpsResult",
+    "TemplatesBrandPreviewResponse",
+    "TemplatesBrandPreviewResult",
+    "TemplatesBrandSetBody",
+    "TemplatesBrandSetParams",
+    "TemplatesBrandSetResponse",
+    "TemplatesBrandSetResult",
     "TemplatesCandidatesApproveBody",
     "TemplatesCandidatesApproveParams",
     "TemplatesCandidatesApproveResponse",
@@ -2545,6 +3383,8 @@ __all__ = [
     "TemplatesReleasesRetrieveImpactResponseMore",
     "TemplatesReleasesRetrieveImpactResponsePasses",
     "TemplatesReleasesRetrieveImpactResult",
+    "TemplatesReleasesRevokeParams",
+    "TemplatesReleasesRevokeResponse",
     "TemplatesReleasesRollbackParams",
     "TemplatesReleasesRollbackResponse",
     "TemplatesRetrieveInputSchemaResult",
@@ -2598,6 +3438,7 @@ __all__ = [
     "TerminalActParamsApproval1",
     "TerminalActParamsApproval2",
     "TerminalActParamsApproval3",
+    "TerminalActParamsApproval4",
     "TerminalActParamsInput1",
     "TerminalActParamsInput2",
     "TerminalActParamsInput3",
@@ -2619,6 +3460,7 @@ __all__ = [
     "TerminalScansUndoParamsApproval1",
     "TerminalScansUndoParamsApproval2",
     "TerminalScansUndoParamsApproval3",
+    "TerminalScansUndoParamsApproval4",
     "TerminalScansUndoParamsScope",
     "TerminalScansUndoResult",
     "TerminalSignOutEverywhereBody",
@@ -2636,8 +3478,12 @@ __all__ = [
     "UsageRetrieveResponse",
     "UsageRetrieveResponseMetersItem",
     "UsageRetrieveResult",
+    "WalletAccountsGoogleIssuersRetireResponse",
+    "WalletAccountsGoogleIssuersRetireResult",
+    "WalletAccountsGoogleManagedCreateBody",
     "WalletAccountsGoogleManagedCreateParams",
     "WalletAccountsGoogleManagedCreateResponse",
+    "WalletAccountsGoogleManagedCreateResult",
     "WalletAccountsGoogleManagedRetrieveResponse",
     "WalletAccountsGoogleSharedCreateParams",
     "WalletAccountsGoogleSharedCreateResponse",
@@ -2782,6 +3628,14 @@ __all__ = [
     "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
+    "ZapierHooksCreateBody",
+    "ZapierHooksCreateParams",
+    "ZapierHooksCreateResponse",
+    "ZapierHooksCreateResult",
+    "ZapierRetrieveCurrentResponse",
+    "ZapierRetrieveCurrentResult",
+    "ZapierSamplesRetrieveResponse",
+    "ZapierSamplesRetrieveResult",
 ]
 
 class ApiKeyActivity(_Model):
@@ -2816,7 +3670,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -2831,7 +3685,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2860,7 +3714,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2893,7 +3747,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2919,7 +3773,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2944,7 +3798,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2967,7 +3821,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "zapier:hooks", "connections:credentials", "webhooks:read", "brand:manage", "identities:write", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -2983,7 +3837,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3013,7 +3867,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3221,6 +4075,257 @@ class AuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class BillingCancelScheduledChangeResponse(_Model):
+    removed: bool
+
+class BillingCloseResponse(_Model):
+    closedAt: int
+    finalStatement: BillingCloseResponseFinalStatement
+
+class BillingCloseResponseFinalStatement(_Model):
+    lines: _List[BillingCloseResponseFinalStatementLinesItem]
+    totalMinor: int
+    period: str
+
+class BillingCloseResponseFinalStatementLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
+class BillingCreateEventPassParams(_Model):
+    size: _Literal["S", "M", "L", "XL"] | str
+    templateIds: _List[str]
+    onSaleFrom: str
+    doorDays: _List[str]
+    acceptedTotalMinor: int | None = None
+
+class BillingCreateEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
+    attendees: int
+    emails: int
+
+class BillingCreatePurchaseParams(_Model):
+    addonId: str
+    quantity: int | None = None
+    acceptedTotalMinor: int | None = None
+    autoUp: bool | None = None
+
+class BillingCreatePurchaseResponse(_Model):
+    purchases: _List[BillingCreatePurchaseResponsePurchasesItem]
+
+class BillingCreatePurchaseResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingListAddonsResponse(_Model):
+    orgId: str
+    planId: str
+    includedIds: _List[str]
+    addons: _List[BillingListAddonsResponseAddonsItem]
+    eventPassDefinition: str
+
+class BillingListAddonsResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    iconKey: str
+    priceMinor: int
+    perUnit: bool
+    needs: _List[str]
+    held: int
+
+class BillingListPurchasesResponse(_Model):
+    purchases: _List[BillingListPurchasesResponsePurchasesItem]
+
+class BillingListPurchasesResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingOverageCapRetrieveResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
+class BillingOverageCapUpdateParams(_Model):
+    capMinor: int | None
+    alerts: bool
+
+class BillingOverageCapUpdateResponse(_Model):
+    capMinor: int | None
+    effectiveCapMinor: int | None
+    alerts: bool
+    extrasMinor: int
+    percent: int
+    alertLevel: int
+    paused: bool
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+
+class BillingPreviewPlanChangeResponse(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    plan: str
+    interval: _Literal["month", "year"] | str
+    effectiveAt: int
+    effectiveOn: str
+    timeZone: str
+    lines: _List[BillingPreviewPlanChangeResponseLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    prorationMinor: int
+    ends: _List[BillingPreviewPlanChangeResponseEndsItem]
+    keep: _List[BillingPreviewPlanChangeResponseKeepItem]
+    allowances: _List[BillingPreviewPlanChangeResponseAllowancesItem]
+    holdEnds: str | None
+    annualCreditMinor: int
+
+class BillingPreviewPlanChangeResponseAllowancesItem(_Model):
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str
+    from_: int | None = _Field(alias="from")
+    to: int | None
+
+class BillingPreviewPlanChangeResponseEndsItem(_Model):
+    addonId: str
+    creditMinor: int
+
+class BillingPreviewPlanChangeResponseKeepItem(_Model):
+    addonId: str
+    inUse: int
+    quantity: int
+    priceMinor: int
+    requires: _List[str]
+    ticked: bool
+
+class BillingPreviewPlanChangeResponseLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
+class BillingPreviewPurchaseParams(_Model):
+    addonId: str
+    quantity: int | None = None
+
+class BillingPreviewPurchaseResponse(_Model):
+    buys: _List[BillingPreviewPurchaseResponseBuysItem]
+    lines: _List[BillingPreviewPurchaseResponseLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    nudge: _Dict[str, _Any] | None
+    autoUpInstead: _Dict[str, _Any] | None
+
+class BillingPreviewPurchaseResponseBuysItem(_Model):
+    addonId: str
+    quantity: int
+    required: bool
+
+class BillingPreviewPurchaseResponseLinesItem(_Model):
+    kind: str
+    amountMinor: int
+    timing: _Literal["advance", "arrears"] | str
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: str | None = None
+    quantity: int | None = None
+    creditId: str | None = None
+    size: str | None = None
+
+class BillingProjectionRetrieveResponse(_Model):
+    planId: str | None
+    periodStart: int | None
+    periodEnd: int | None
+    lines: _List[BillingProjectionRetrieveResponseLinesItem]
+    totalMinor: int
+    extrasMinor: int
+    capMinor: int | None
+    percent: int
+    paused: bool
+
+class BillingProjectionRetrieveResponseLinesItem(_Model):
+    kind: str
+    amountMinor: int
+    meter: str | None = None
+    addonId: str | None = None
+    quantity: int | None = None
+
+class BillingRemovePurchaseResponse(_Model):
+    purchases: _List[BillingRemovePurchaseResponsePurchasesItem]
+
+class BillingRemovePurchaseResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    requiredBy: str | None
+    acceptedTotalMinor: int | None
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
+class BillingRetrieveEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
+    attendees: int
+    emails: int
+
 class BillingRetrieveResponse(_Model):
     orgId: str
     payerOrgId: str | None
@@ -3239,6 +4344,71 @@ class BillingRetrieveResponsePurchasesItem(_Model):
     startsOn: str
     endsAt: int | None
     endsOn: str | None
+
+class BillingSetPlanParams(_Model):
+    plan: str
+    interval: _Literal["month", "year"] | str
+    keepAddonIds: _List[str] | None = None
+    keepAddons: _List[BillingSetPlanParamsKeepAddonsItem] | None = None
+
+class BillingSetPlanParamsKeepAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class BillingSetPlanResponse(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    state: _Literal["applied", "scheduled"] | str
+    subscriptionId: str
+    effectiveAt: int
+    effectiveOn: str
+    preview: BillingSetPlanResponsePreview
+
+class BillingSetPlanResponsePreview(_Model):
+    kind: _Literal["upgrade", "downgrade", "switch"] | str
+    plan: str
+    interval: _Literal["month", "year"] | str
+    effectiveAt: int
+    effectiveOn: str
+    timeZone: str
+    lines: _List[BillingSetPlanResponsePreviewLinesItem]
+    totalMinor: int
+    deltaMinor: int
+    prorationMinor: int
+    ends: _List[BillingSetPlanResponsePreviewEndsItem]
+    keep: _List[BillingSetPlanResponsePreviewKeepItem]
+    allowances: _List[BillingSetPlanResponsePreviewAllowancesItem]
+    holdEnds: str | None
+    annualCreditMinor: int
+
+class BillingSetPlanResponsePreviewAllowancesItem(_Model):
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str
+    from_: int | None = _Field(alias="from")
+    to: int | None
+
+class BillingSetPlanResponsePreviewEndsItem(_Model):
+    addonId: str
+    creditMinor: int
+
+class BillingSetPlanResponsePreviewKeepItem(_Model):
+    addonId: str
+    inUse: int
+    quantity: int
+    priceMinor: int
+    requires: _List[str]
+    ticked: bool
+
+class BillingSetPlanResponsePreviewLinesItem(_Model):
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry"] | str
+    amountMinor: int
+    plan: str | None = None
+    to: str | None = None
+    addonId: str | None = None
+    meter: _Literal["live_passes", "passes_issued", "emails"] | str | None = None
+    quantity: int | None = None
+
+class BillingUndoPlanChangeResponse(_Model):
+    subscriptionId: str
+    restoredAddonIds: _List[str]
 
 class BlueprintsCheckUseParams(_Model):
     orgId: str
@@ -3340,6 +4510,183 @@ class BrandUpdateParams(_Model):
 class BrandWebLogoUploadParams(_Model):
     png: str
     configRevision: int | None = None
+
+class BrandsArchiveResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsCreateParams(_Model):
+    name: str
+    branding: BrandsCreateParamsBranding | None = None
+
+class BrandsCreateParamsBranding(_Model):
+    accent: str | None = None
+    supportEmail: str | None = None
+    supportUrl: str | None = None
+    passColors: BrandsCreateParamsBrandingPassColors | None = None
+    logoHasName: bool | None = None
+
+class BrandsCreateParamsBrandingPassColors(_Model):
+    background: str
+    foreground: str
+    label: str
+
+class BrandsCreateResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsImagesDeleteResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsImagesUploadParams(_Model):
+    x3: str
+    x2: str | None = None
+    configRevision: int | None = None
+
+class BrandsImagesUploadResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsListItem(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsListResponse(_Model):
+    items: _List[BrandsListResponseItemsItem]
+    nextCursor: str | None
+    slots: BrandsListResponseSlots
+
+class BrandsListResponseItemsItem(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsListResponseSlots(_Model):
+    limit: int | None
+    apple: int
+    google: int
+    brands: int
+
+class BrandsRetrieveResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsUpdateParams(_Model):
+    name: str | None = None
+    branding: BrandsUpdateParamsBranding | None = None
+    expectedRevision: int
+
+class BrandsUpdateParamsBranding(_Model):
+    accent: str | None = None
+    supportEmail: str | None = None
+    supportUrl: str | None = None
+    passColors: BrandsUpdateParamsBrandingPassColors | None = None
+    logoHasName: bool | None = None
+
+class BrandsUpdateParamsBrandingPassColors(_Model):
+    background: str
+    foreground: str
+    label: str
+
+class BrandsUpdateResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
 
 class Broadcast(_Model):
     id: str
@@ -4070,6 +5417,66 @@ class ConnectionRunFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class ConnectionsBackfillParams(_Model):
+    from_: int = _Field(alias="from")
+    to: int
+
+class ConnectionsBackfillResponse(_Model):
+    runId: str
+    operationId: str | None
+
+class ConnectionsConflictsListItem(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
+class ConnectionsConflictsListResponse(_Model):
+    items: _List[ConnectionsConflictsListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsConflictsListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
+class ConnectionsConflictsResolveParams(_Model):
+    keep: _Literal["platform", "external"] | str
+
+class ConnectionsConflictsResolveResponse(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
 class ConnectionsCreateParams(_Model):
     orgId: str
     connectorType: str
@@ -4084,6 +5491,9 @@ class ConnectionsCreateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsCreateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
+    outbound: bool | None = None
+    deleteOnVoid: bool | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -4093,6 +5503,8 @@ class ConnectionsCreateParams(_Model):
 class ConnectionsCreateParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsCreateParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsCreateParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4119,6 +5531,7 @@ class ConnectionsCreateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsCreateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4138,15 +5551,22 @@ class ConnectionsCreateResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsCreateResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsCreateResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsCreateResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsCreateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsCreateResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsCreateResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -4359,6 +5779,7 @@ class ConnectionsListItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4384,6 +5805,8 @@ class ConnectionsListItem(_Model):
 class ConnectionsListItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsListItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsListItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4414,6 +5837,7 @@ class ConnectionsListResponseItemsItem(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsListResponseItemsItemVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4439,6 +5863,8 @@ class ConnectionsListResponseItemsItem(_Model):
 class ConnectionsListResponseItemsItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsListResponseItemsItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsListResponseItemsItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4495,11 +5921,19 @@ class ConnectionsOpsRetryResponse(_Model):
     createdAt: int
     updatedAt: int
 
+class ConnectionsOutboundRetrieveResponse(_Model):
+    enabled: bool
+    deleteOnVoid: bool
+    pending: int
+    dead: int
+
 class ConnectionsOutboundSetParams(_Model):
     enabled: bool
+    deleteOnVoid: bool | None = None
 
 class ConnectionsOutboundSetResponse(_Model):
     enabled: bool
+    deleteOnVoid: bool
     pending: int
     dead: int
 
@@ -4568,6 +6002,7 @@ class ConnectionsRetrieveResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRetrieveResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4594,6 +6029,8 @@ class ConnectionsRetrieveResponse(_Model):
 class ConnectionsRetrieveResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRetrieveResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRetrieveResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4642,6 +6079,14 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     lastErrorCode: str | None
     lastErrorAt: int | None
 
+class ConnectionsRetrieveZapierKeyResponse(_Model):
+    id: str
+    prefix: str
+    secretPrefix: str | None = None
+    mode: _Literal["live", "test"] | str | None = None
+    createdAt: int
+    lastUsedAt: int | None
+
 class ConnectionsRevokeOauthResponse(_Model):
     revoked: _Literal[True]
 
@@ -4661,6 +6106,7 @@ class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRevokePreviousWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4684,6 +6130,8 @@ class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
 class ConnectionsRevokePreviousWebhookSecretResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4710,6 +6158,7 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsRotateWebhookSecretResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -4729,15 +6178,22 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsRotateWebhookSecretResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsRotateWebhookSecretResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRotateWebhookSecretResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRotateWebhookSecretResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsRotateWebhookSecretResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsRotateWebhookSecretResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -4786,9 +6242,13 @@ class ConnectionsRunsListResponseItemsItem(_Model):
     httpStatus: int | None
     durationMs: int | None
 
+class ConnectionsSetHooksResponse(_Model):
+    registered: int
+    expiresAt: int | None
+
 class ConnectionsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectionsSetupRetrieveResponseProvider
@@ -4897,6 +6357,8 @@ class ConnectionsTestConfigParams(_Model):
 class ConnectionsTestConfigParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsTestConfigParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsTestConfigParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4977,6 +6439,7 @@ class ConnectionsUpdateParams(_Model):
     autoEmail: bool | None = None
     onMissing: _Literal["keep", "flag", "void"] | str | None = None
     voidWhen: _List[ConnectionsUpdateParamsVoidWhenItem] | None = None
+    objects: _List[str] | None = None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str | None = None
     intervalSeconds: int | None = None
     maxConcurrency: int | None = None
@@ -4987,6 +6450,8 @@ class ConnectionsUpdateParams(_Model):
 class ConnectionsUpdateParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsUpdateParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsUpdateParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5013,6 +6478,7 @@ class ConnectionsUpdateResponse(_Model):
     autoEmail: bool
     onMissing: _Literal["keep", "flag", "void"] | str
     voidWhen: _List[ConnectionsUpdateResponseVoidWhenItem]
+    objects: _List[str]
     webhookPrevUntil: int | None
     mode: _Literal["poll", "webhook", "hybrid", "manual", "snapshot"] | str
     intervalSeconds: int | None
@@ -5032,15 +6498,22 @@ class ConnectionsUpdateResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    outbound: ConnectionsUpdateResponseOutbound | None = None
     webhookSecret: str | None = None
 
 class ConnectionsUpdateResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsUpdateResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsUpdateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
     options: _Dict[str, _Any] | None = None
+
+class ConnectionsUpdateResponseOutbound(_Model):
+    enabled: bool
+    deleteOnVoid: bool
 
 class ConnectionsUpdateResponseVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
@@ -5224,6 +6697,7 @@ class ConnectorsListItem(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsListItemOutputFieldsValue]
     defaults: ConnectorsListItemDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsListItemRecipesItem] | None = None
     entitled: bool
 
@@ -5252,6 +6726,8 @@ class ConnectorsListItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsListItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -5283,6 +6759,8 @@ class ConnectorsListItemRecipesItem(_Model):
 class ConnectorsListItemRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsListItemRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsListItemRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5313,6 +6791,7 @@ class ConnectorsListResponseItemsItem(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsListResponseItemsItemOutputFieldsValue]
     defaults: ConnectorsListResponseItemsItemDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsListResponseItemsItemRecipesItem] | None = None
     entitled: bool
 
@@ -5341,6 +6820,8 @@ class ConnectorsListResponseItemsItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsListResponseItemsItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -5372,6 +6853,8 @@ class ConnectorsListResponseItemsItemRecipesItem(_Model):
 class ConnectorsListResponseItemsItemRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsListResponseItemsItemRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsListResponseItemsItemRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5386,9 +6869,18 @@ class ConnectorsListResponseItemsItemRecipesItemVoidWhenItem(_Model):
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
 
+class ConnectorsObjectsListResponse(_Model):
+    items: _List[ConnectorsObjectsListResponseItemsItem]
+
+class ConnectorsObjectsListResponseItemsItem(_Model):
+    key: str
+    label: str
+    required: bool
+    scope: str | None
+
 class ConnectorsRecipeSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectorsRecipeSetupRetrieveResponseProvider
@@ -5480,6 +6972,7 @@ class ConnectorsRetrieveResponse(_Model):
     secretSchema: _Any | None = None
     outputFields: _Dict[str, ConnectorsRetrieveResponseOutputFieldsValue]
     defaults: ConnectorsRetrieveResponseDefaults
+    oauthScopes: _List[str] | None = None
     recipes: _List[ConnectorsRetrieveResponseRecipesItem] | None = None
     entitled: bool
 
@@ -5508,6 +7001,8 @@ class ConnectorsRetrieveResponseCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsRetrieveResponseCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -5539,6 +7034,8 @@ class ConnectorsRetrieveResponseRecipesItem(_Model):
 class ConnectorsRetrieveResponseRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsRetrieveResponseRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsRetrieveResponseRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5594,6 +7091,10 @@ class CreatedScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    view: CreatedScanningDeviceView | None = None
+    allowedTypes: _List[CreatedScanningDeviceAllowedTypesItem] | None = None
+    typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -5601,7 +7102,8 @@ class CreatedScanningDevice(_Model):
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
     overrides: CreatedScanningDeviceOverrides
-    settings: ScannerSettings
+    settings: CreatedScanningDeviceSettings
+    kiosk: _Dict[str, _Any] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -5616,6 +7118,15 @@ class CreatedScanningDevice(_Model):
     adminName: str | None
     pairing: _Dict[str, _Any] | None
 
+class CreatedScanningDeviceAllowedTypesItem(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    allowed: bool
+    fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
+    addonId: str | None = None
+
 class CreatedScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
@@ -5624,10 +7135,252 @@ class CreatedScanningDeviceOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: CreatedScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+
+class CreatedScanningDeviceOverridesDisplay(_Model):
+    arrangement: str | None = None
+
+class CreatedScanningDeviceSettings(_Model):
+    checkIn: CreatedScanningDeviceSettingsCheckIn | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    showPhoto: bool | None = None
+    acceptAllTemplates: bool | None = None
+    flow: _Literal["auto", "choose"] | str
+    defaultActionId: str | None
+    roleWithoutSignIn: _Literal["door", "desk"] | str
+    staffSignIn: bool
+    letInAgain: _Literal["anyone", "manager", "never"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str
+    lookup: bool
+    offline: bool
+    whenOffline: _Literal["stop", "decide", "list"] | str | None = None
+    dailyAmount: int | None
+    hardLimit: bool | None = None
+    approvals: _Literal["managers", "desk"] | str | None = None
+    tags: CreatedScanningDeviceSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
+
+class CreatedScanningDeviceSettingsCheckIn(_Model):
+    mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
+    eventId: str | None = None
+    validFrom: int | None = None
+    validUntil: int | None = None
+    durationMinutes: int | None = None
+    durationFrom: _Literal["first_scan", "issued"] | str | None = None
+    days: int | None = None
+
+class CreatedScanningDeviceSettingsTags(_Model):
+    assign: _Literal["desk", "manager", "never"] | str | None = None
+    assignAll: _Literal["desk", "manager", "never"] | str | None = None
+    level: _Literal["off", "basic", "secure"] | str | None = None
+    types: _List[str | _Literal["standard"] | str] | None = None
+    confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+
+class CreatedScanningDeviceView(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    suspended: CreatedScanningDeviceViewSuspended | None = None
+
+class CreatedScanningDeviceViewSuspended(_Model):
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
 
 class CurrentBulkRun(_Model):
     run: BulkRun | None = None
+
+class DataRequestsApproveParams(_Model):
+    rowVersion: int
+
+class DataRequestsApproveResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsCreateParams(_Model):
+    kind: _Literal["export", "erasure"] | str
+    contactEmail: str | None = None
+    passIds: _List[str] | None = None
+    externalIds: _List[str] | None = None
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other"] | str
+    note: str | None = None
+
+class DataRequestsCreateResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsDeclineParams(_Model):
+    reason: _Literal["legal_obligation", "contract", "not_identified", "other"] | str
+    message: str
+
+class DataRequestsDeclineResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsExtendParams(_Model):
+    message: str
+    days: int | None = None
+
+class DataRequestsExtendResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsListResponse(_Model):
+    items: _List[DataRequestsListResponseItemsItem]
+    nextCursor: str | None
+
+class DataRequestsListResponseItemsItem(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsRetrieveReceiptResponse(_Model):
+    receipt: DataRequestsRetrieveReceiptResponseReceipt
+
+class DataRequestsRetrieveReceiptResponseReceipt(_Model):
+    id: str
+    cls: str
+    kind: _Literal["sweep", "visitor", "erasure"] | str
+    ranAt: int
+    cutoffAt: int | None
+    policyDays: int | None
+    deleted: int
+    anonymised: int
+    verified: bool
+    orgId: str | None
+    seq: int
+    prevMac: str | None
+    mac: str
+    refsDigest: str | None
+    requestId: str | None
+
+class DataRequestsRetrieveResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsWithdrawResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
 
 class DeliveriesListResponse(_Model):
     items: _List[DeliveriesListResponseItemsItem]
@@ -5747,7 +7500,7 @@ class EventsListDeliveriesResponse(_Model):
 
 class EventsListDeliveriesResponseItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -6067,8 +7820,9 @@ class IdentitiesCertificatesRevokeResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6125,6 +7879,7 @@ class IdentitiesCreateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesCreateResponseNfcKeysItem(_Model):
     id: str
@@ -6176,6 +7931,7 @@ class IdentitiesListResponse1ItemsItem(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesListResponse1ItemsItemNfcKeysItem(_Model):
     id: str
@@ -6237,6 +7993,7 @@ class IdentitiesPushKeyDeleteResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesPushKeyDeleteResponseNfcKeysItem(_Model):
     id: str
@@ -6285,6 +8042,7 @@ class IdentitiesPushKeyUploadResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesPushKeyUploadResponseNfcKeysItem(_Model):
     id: str
@@ -6302,8 +8060,9 @@ class IdentitiesRenewResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6312,6 +8071,54 @@ class IdentitiesRenewResponse(_Model):
     createdAt: int
     updatedAt: int
     finishedAt: int | None
+
+class IdentitiesRetireParams(_Model):
+    confirm: str
+
+class IdentitiesRetireResponse(_Model):
+    id: str
+    orgId: str | None
+    label: str
+    passTypeIdentifier: str
+    teamIdentifier: str
+    source: _Literal["env", "db"] | str
+    certSha256: str | None
+    certSubject: str | None
+    certSerial: str | None
+    notBefore: int | None
+    notAfter: int | None
+    daysRemaining: int | None
+    apnsBinding: str | None
+    apnsAvailable: bool
+    pushMethod: _Literal["certificate", "key", "none"] | str | None = None
+    pushKey: _Dict[str, _Any] | None = None
+    apnsHealth: _Literal["unknown", "healthy", "failing"] | str
+    apnsCheckedAt: int | None = None
+    apnsReason: str | None = None
+    passCount: int | None = None
+    nfcEnabled: bool
+    nfcKeys: _List[IdentitiesRetireResponseNfcKeysItem] | None = None
+    isDefault: bool
+    createdAt: int
+    kind: _Literal["platform", "managed", "own"] | str | None = None
+    status: _Literal["provisioning", "active", "renewing", "expiring", "expired", "retired", "failed"] | str | None = None
+    rotation: _Literal["auto", "csr", "manual"] | str | None = None
+    issuing: bool | None = None
+    nextRotationAt: int | None = None
+    handle: str | None = None
+    brandId: str | None = None
+
+class IdentitiesRetireResponseNfcKeysItem(_Model):
+    id: str
+    identityId: str
+    orgId: str
+    keyId: str
+    state: _Literal["active", "retiring", "retired"] | str
+    createdAt: int
+    activatedAt: int
+    retiredAt: int | None
+    passCount: int
+    passesLeft: int | None
 
 class IdentitiesRetrieveResponse(_Model):
     id: str
@@ -6344,6 +8151,7 @@ class IdentitiesRetrieveResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesRetrieveResponseNfcKeysItem(_Model):
     id: str
@@ -6394,6 +8202,7 @@ class IdentitiesRotateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesRotateResponseNfcKeysItem(_Model):
     id: str
@@ -6446,6 +8255,7 @@ class IdentitiesUpdateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesUpdateResponseNfcKeysItem(_Model):
     id: str
@@ -6463,8 +8273,9 @@ class IdentityRunsCancelResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6482,8 +8293,9 @@ class IdentityRunsListResponseItemsItem(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6497,8 +8309,9 @@ class IdentityRunsRetrieveResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6512,8 +8325,9 @@ class IdentityRunsRetryResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -6525,13 +8339,15 @@ class IdentityRunsRetryResponse(_Model):
 
 class IdentityRunsStartManagedParams(_Model):
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentityRunsStartManagedResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -7642,6 +9458,151 @@ class NfcReaderSettings(_Model):
     model: _Literal["any", "acr1555u", "acr1552u"] | str
     connection: _Literal["auto", "usb", "bluetooth", "keyboard"] | str
 
+class NfcTagProgramsCancelParams(_Model):
+    scope: NfcTagProgramsCancelParamsScope | None = None
+    responses: _List[str]
+    why: _Literal["lost", "cancelled", "timeout"] | str
+
+class NfcTagProgramsCancelParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsCancelResponse(_Model):
+    state: _Literal["interrupted"] | str
+
+class NfcTagProgramsCompleteParams(_Model):
+    scope: NfcTagProgramsCompleteParamsScope | None = None
+    responses: _List[str]
+    readback: NfcTagProgramsCompleteParamsReadback
+    bind: NfcTagProgramsCompleteParamsBind | None = None
+    enrollmentId: str | None = None
+
+class NfcTagProgramsCompleteParamsBind(_Model):
+    passId: str
+    scope: _Literal["pass", "user"] | str
+
+class NfcTagProgramsCompleteParamsReadback(_Model):
+    uid: str | None = None
+    uidRandom: bool | None = None
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
+    ndef: NfcTagProgramsCompleteParamsReadbackNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
+
+class NfcTagProgramsCompleteParamsReadbackNdef(_Model):
+    type: _Literal["U", "T"] | str
+    value: str
+
+class NfcTagProgramsCompleteParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsCompleteResponse(_Model):
+    state: _Literal["started", "scripted", "programmed", "interrupted", "failed", "reset", "abandoned"] | str
+    tag: _Dict[str, _Any] | None
+    binding: _Dict[str, _Any] | None
+    refusal: _Literal["PASS_NOT_FOUND", "TAG_ASSIGN_FORBIDDEN", "TAG_NO_ACCOUNT", "TAG_HOLDER_CHANGED", "TAG_PASS_REMOVED", "TAG_PASS_VOIDED", "TAG_PASS_EXPIRED", "TAG_ASSURANCE_LOW", "TAG_TYPE_NOT_FOUND", "TAG_TYPE_ARCHIVED", "TAG_TYPE_SYSTEM", "TAG_TYPE_CHOOSE", "TAG_TYPE_MISMATCH", "TAG_USE_MISMATCH", "TAG_TYPE_SCOPE", "TAG_TYPE_LIMIT", "TAG_BIND_REFUSED", None] | str
+
+class NfcTagProgramsConfirmParams(_Model):
+    scope: NfcTagProgramsConfirmParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsConfirmParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsConfirmResponse(_Model):
+    apdus: _List[str]
+
+class NfcTagProgramsProbeParams(_Model):
+    scope: NfcTagProgramsProbeParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsProbeParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsProbeResponse1(_Model):
+    next: _Literal["probe"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsProbeResponse2(_Model):
+    next: _Literal["reauth"] | str
+    apdus: _List[str]
+
+class NfcTagProgramsProbeResponse3(_Model):
+    next: _Literal["script"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsStartParams(_Model):
+    scope: NfcTagProgramsStartParamsScope | None = None
+    uid: str
+    version: str
+    sig: str
+    auth1: str
+    purpose: _Literal["blank", "rekey"] | str
+    transport: str | None = None
+    keysetId: str | None = None
+    idem: str
+
+class NfcTagProgramsStartParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsStartResponse(_Model):
+    id: str
+    resume: bool
+    apdus: _List[str]
+    expiresAt: int
+
+class NfcTagProgramsVerifyParams(_Model):
+    scope: NfcTagProgramsVerifyParamsScope | None = None
+    responses: _List[str]
+
+class NfcTagProgramsVerifyParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class NfcTagProgramsVerifyResponse1(_Model):
+    next: _Literal["probe"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsVerifyResponse2(_Model):
+    next: _Literal["reauth"] | str
+    apdus: _List[str]
+
+class NfcTagProgramsVerifyResponse3(_Model):
+    next: _Literal["script"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
 class NfcTagTypesArchiveParams(_Model):
     version: int
 
@@ -8364,39 +10325,9 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
-
-class OrgsNoticesCloseParams(_Model):
-    updateId: str
-
-class OrgsNoticesListResponse(_Model):
-    items: _List[OrgsNoticesListResponseItemsItem]
-
-class OrgsNoticesListResponseItemsItem(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[OrgsNoticesListResponseItemsItemUpdatesItem]
-    audience: _Literal["platform", "org"] | str
-    dismissed: bool
-    dismissible: bool
-
-class OrgsNoticesListResponseItemsItemUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
 
 class OrgsPlanRetrieveResponse(_Model):
     orgId: str
@@ -8414,12 +10345,12 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
 class OrgsPlanRetrieveResponseMetersItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     meter: _Literal["passes_issued", "emails", "ai_credits"] | str
     limit: int | None
     used: int
@@ -8563,13 +10494,13 @@ class PassDetail(_Model):
     personalization: _Dict[str, _Any]
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
-    assetBaseUrl: str
+    assetBaseUrl: str | None
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
-    downloadUrl: str
-    publicUrl: str
+    downloadUrl: str | None
+    publicUrl: str | None
     testPreview: bool | None = None
     channels: PassDetailChannels | None = None
     registrations: int
@@ -8596,42 +10527,42 @@ class PassDetailChannels(_Model):
 class PassDetailChannelsApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassDetailChannelsGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassDetailChannelsMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassDetailChannelsNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassDetailChannelsPaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassDetailChannelsSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -8746,6 +10677,8 @@ class PassImportMappingsSavedItemPlan(_Model):
 class PassImportMappingsSavedItemPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportMappingsSavedItemPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportMappingsSavedItemPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8779,6 +10712,8 @@ class PassImportsCheckParamsPlan(_Model):
 class PassImportsCheckParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsCheckParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsCheckParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8983,6 +10918,8 @@ class PassImportsCreateParamsPlan(_Model):
 class PassImportsCreateParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsCreateParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsCreateParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -9277,6 +11214,8 @@ class PassImportsMappingsSaveParamsPlan(_Model):
 class PassImportsMappingsSaveParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsMappingsSaveParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsMappingsSaveParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -9778,6 +11717,8 @@ class PassScannedEventData(_Model):
     override: bool | None = None
     offline: bool | None = None
     amount: float | None = None
+    via: str | None = None
+    hostId: str | None = None
 
 class PassScannedEventHelpRequest(_Model):
     id: str
@@ -9821,7 +11762,7 @@ class PassSetupBrand(_Model):
 
 class PassSetupBrandAccent(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandEmail(_Model):
     fromName: PassSetupBrandEmailFromName
@@ -9829,21 +11770,21 @@ class PassSetupBrandEmail(_Model):
 
 class PassSetupBrandEmailFromName(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandIcon(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandLogo(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandLogoHasName(_Model):
     value: bool | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandMark(_Model):
     chosen: _Literal["full", "small", "none"] | str
@@ -9852,11 +11793,11 @@ class PassSetupBrandMark(_Model):
 
 class PassSetupBrandName(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandPassColors(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandSupport(_Model):
@@ -9865,15 +11806,15 @@ class PassSetupBrandSupport(_Model):
 
 class PassSetupBrandSupportEmail(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandSupportUrl(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandWebLogo(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     sameAsLogo: bool
 
 class PassSetupChannels(_Model):
@@ -9912,12 +11853,11 @@ class PassSetupChannelsAppleAccountIssuance2(_Model):
 
 class PassSetupChannelsAppleAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsAppleLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsAppleTemplates(_Model):
@@ -9954,12 +11894,11 @@ class PassSetupChannelsGoogleAccountIssuance2(_Model):
 
 class PassSetupChannelsGoogleAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsGoogleLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsGoogleTemplates(_Model):
@@ -9996,12 +11935,11 @@ class PassSetupChannelsMobileAccountIssuance2(_Model):
 
 class PassSetupChannelsMobileAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsMobileLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsMobileTemplates(_Model):
@@ -10038,12 +11976,11 @@ class PassSetupChannelsNfcAccountIssuance2(_Model):
 
 class PassSetupChannelsNfcAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsNfcLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsNfcTemplates(_Model):
@@ -10080,12 +12017,11 @@ class PassSetupChannelsPaperAccountIssuance2(_Model):
 
 class PassSetupChannelsPaperAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsPaperLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsPaperTemplates(_Model):
@@ -10122,12 +12058,11 @@ class PassSetupChannelsSamsungAccountIssuance2(_Model):
 
 class PassSetupChannelsSamsungAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsSamsungLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassSetupChannelsSamsungTemplates(_Model):
@@ -10188,42 +12123,42 @@ class PassSetupTemplatesItemChannels(_Model):
 class PassSetupTemplatesItemChannelsApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassSetupTemplatesItemChannelsGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassSetupTemplatesItemChannelsMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassSetupTemplatesItemChannelsNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassSetupTemplatesItemChannelsPaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassSetupTemplatesItemChannelsSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -10452,6 +12387,23 @@ class PassesActivityListResponseItemsItem(_Model):
     data: _Dict[str, _Any]
     at: int
 
+class PassesAgreementsListResponse(_Model):
+    items: _List[PassesAgreementsListResponseItemsItem]
+
+class PassesAgreementsListResponseItemsItem(_Model):
+    id: str
+    agreementId: str
+    versionId: str
+    version: int
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    acceptedAt: int
+    signerRole: _Literal["self", "guardian"] | str
+    typedName: str
+    minorName: str | None
+    hasSignature: bool
+    current: bool
+
 class PassesAssetsDeleteResponse(_Model):
     ok: _Literal[True]
 
@@ -10573,42 +12525,42 @@ class PassesChannelsRetrieveResponseEffective(_Model):
 class PassesChannelsRetrieveResponseEffectiveApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsRetrieveResponseEffectiveGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsRetrieveResponseEffectiveMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsRetrieveResponseEffectiveNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsRetrieveResponseEffectivePaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsRetrieveResponseEffectiveSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -10621,39 +12573,39 @@ class PassesChannelsRetrieveResponseLevels(_Model):
     nfc: _List[PassesChannelsRetrieveResponseLevelsNfcItem] | None = None
 
 class PassesChannelsRetrieveResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseOverrides(_Model):
@@ -10711,42 +12663,42 @@ class PassesChannelsUpdateResponseEffective(_Model):
 class PassesChannelsUpdateResponseEffectiveApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsUpdateResponseEffectiveGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsUpdateResponseEffectiveMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsUpdateResponseEffectiveNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsUpdateResponseEffectivePaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class PassesChannelsUpdateResponseEffectiveSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -10759,39 +12711,39 @@ class PassesChannelsUpdateResponseLevels(_Model):
     nfc: _List[PassesChannelsUpdateResponseLevelsNfcItem] | None = None
 
 class PassesChannelsUpdateResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseOverrides(_Model):
@@ -11113,6 +13065,10 @@ class PassesRetrieveProviderStatusResponseProviders2Reported(_Model):
 class PassesRotateCodeResponse(_Model):
     ok: _Literal[True]
 
+class PassesRotateGuestCodeResponse(_Model):
+    code: str
+    expiresAt: int
+
 class PassesRotateLinkResponse(_Model):
     downloadUrl: str
     publicUrl: str
@@ -11156,6 +13112,9 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
 
+class PlatformAlertsSendTestResponse(_Model):
+    ok: _Literal[True]
+
 class PlatformAppleCallsListResponse(_Model):
     items: _List[PlatformAppleCallsListResponseItemsItem]
     available: bool
@@ -11178,8 +13137,9 @@ class PlatformAppleIdentitiesCreateResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -11224,6 +13184,7 @@ class PlatformAppleIdentitiesListResponseItemsItem(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
     slot: _Literal["root", "devtest", None] | str
     purpose: _Literal["passes", "device_test"] | str
     managed: _Literal["connector", "deployment"] | str
@@ -11309,6 +13270,9 @@ class PlatformAppleIdentityMovesStartParams(_Model):
     orgId: str
     fromIdentityId: str
     toIdentityId: str | None = None
+    brandId: str | None = None
+    templateId: str | None = None
+    toBrandId: str | None = None
 
 class PlatformAppleIdentityMovesStartResponse(_Model):
     id: str
@@ -11412,6 +13376,1351 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     targetLabel: str | None = None
     requestId: str | None
     detail: _Any | None = None
+
+class PlatformBillingLinkageListItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageListResponse(_Model):
+    items: _List[PlatformBillingLinkageListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformBillingLinkageListResponseItemsItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListResponseItemsItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListResponseItemsItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveCombineParams(_Model):
+    payerOrgId: str
+
+class PlatformBillingLinkageResolveCombineResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveCombineResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveCombineResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveDismissResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveDismissResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingQuotesAcceptParams(_Model):
+    orgId: str
+    note: str | None = None
+
+class PlatformBillingQuotesAcceptResponse(_Model):
+    quote: PlatformBillingQuotesAcceptResponseQuote
+    overlay: PlatformBillingQuotesAcceptResponseOverlay
+
+class PlatformBillingQuotesAcceptResponseOverlay(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformBillingQuotesAcceptResponseOverlayTerms
+    note: str | None
+    acceptedAt: int
+    projection: _Literal["pending"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformBillingQuotesAcceptResponseOverlayTermsMeters
+    includedAddons: _List[PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformBillingQuotesAcceptResponseOverlayTermsContract
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMeters(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4
+    passes_issued: PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4
+    emails: PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4
+    pass_updates: PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4
+    scans: PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4
+    api_calls: PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4
+    webhook_deliveries: PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3 | PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformBillingQuotesAcceptResponseOverlayTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformBillingQuotesAcceptResponseQuote(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesAcceptResponseQuoteCustomer
+    input: PlatformBillingQuotesAcceptResponseQuoteInput
+    figures: PlatformBillingQuotesAcceptResponseQuoteFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesAcceptResponseQuoteCreated
+    updated: PlatformBillingQuotesAcceptResponseQuoteUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesAcceptResponseQuoteCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesAcceptResponseQuoteCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesAcceptResponseQuoteFigures(_Model):
+    cost: PlatformBillingQuotesAcceptResponseQuoteFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesAcceptResponseQuoteFiguresRates
+    rateFloors: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors
+    allowances: PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances
+    marginPct: PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct
+    flags: PlatformBillingQuotesAcceptResponseQuoteFiguresFlags
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem]
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesAcceptResponseQuoteInput(_Model):
+    customer: PlatformBillingQuotesAcceptResponseQuoteInputCustomer
+    volumes: PlatformBillingQuotesAcceptResponseQuoteInputVolumes
+    features: PlatformBillingQuotesAcceptResponseQuoteInputFeatures
+    terms: PlatformBillingQuotesAcceptResponseQuoteInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesAcceptResponseQuoteInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesAcceptResponseQuoteInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesAcceptResponseQuoteInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesAcceptResponseQuoteUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesEndParams(_Model):
+    revision: int
+
+class PlatformBillingQuotesEndResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesEndResponseCustomer
+    input: PlatformBillingQuotesEndResponseInput
+    figures: PlatformBillingQuotesEndResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesEndResponseCreated
+    updated: PlatformBillingQuotesEndResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesEndResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesEndResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesEndResponseFigures(_Model):
+    cost: PlatformBillingQuotesEndResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesEndResponseFiguresRates
+    rateFloors: PlatformBillingQuotesEndResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesEndResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesEndResponseFiguresMarginPct
+    flags: PlatformBillingQuotesEndResponseFiguresFlags
+
+class PlatformBillingQuotesEndResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesEndResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesEndResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesEndResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesEndResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesEndResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesEndResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesEndResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesEndResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesEndResponseFiguresRatesEmails
+
+class PlatformBillingQuotesEndResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesEndResponseInput(_Model):
+    customer: PlatformBillingQuotesEndResponseInputCustomer
+    volumes: PlatformBillingQuotesEndResponseInputVolumes
+    features: PlatformBillingQuotesEndResponseInputFeatures
+    terms: PlatformBillingQuotesEndResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesEndResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesEndResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesEndResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesEndResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesEndResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesListItem(_Model):
+    id: str
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesListItemCustomer
+    suggestedMinor: int
+    quotedMinor: int
+    marginPct: float
+    expiresOn: str
+    updatedAt: int
+
+class PlatformBillingQuotesListItemCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesListResponse(_Model):
+    items: _List[PlatformBillingQuotesListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformBillingQuotesListResponseItemsItem(_Model):
+    id: str
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesListResponseItemsItemCustomer
+    suggestedMinor: int
+    quotedMinor: int
+    marginPct: float
+    expiresOn: str
+    updatedAt: int
+
+class PlatformBillingQuotesListResponseItemsItemCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesPreviewParams(_Model):
+    customer: PlatformBillingQuotesPreviewParamsCustomer
+    volumes: PlatformBillingQuotesPreviewParamsVolumes
+    features: PlatformBillingQuotesPreviewParamsFeatures
+    terms: PlatformBillingQuotesPreviewParamsTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesPreviewParamsCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesPreviewParamsFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesPreviewParamsTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesPreviewParamsVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesPreviewResponse(_Model):
+    cost: PlatformBillingQuotesPreviewResponseCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesPreviewResponseRates
+    rateFloors: PlatformBillingQuotesPreviewResponseRateFloors
+    allowances: PlatformBillingQuotesPreviewResponseAllowances
+    marginPct: PlatformBillingQuotesPreviewResponseMarginPct
+    flags: PlatformBillingQuotesPreviewResponseFlags
+
+class PlatformBillingQuotesPreviewResponseAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesPreviewResponseCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesPreviewResponseCostLinesItem]
+
+class PlatformBillingQuotesPreviewResponseCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesPreviewResponseMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesPreviewResponseRateFloors(_Model):
+    live_passes: PlatformBillingQuotesPreviewResponseRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued
+    emails: PlatformBillingQuotesPreviewResponseRateFloorsEmails
+
+class PlatformBillingQuotesPreviewResponseRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRates(_Model):
+    live_passes: PlatformBillingQuotesPreviewResponseRatesLivePasses
+    passes_issued: PlatformBillingQuotesPreviewResponseRatesPassesIssued
+    emails: PlatformBillingQuotesPreviewResponseRatesEmails
+
+class PlatformBillingQuotesPreviewResponseRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesPreviewResponseRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesRetrieveResponseCustomer
+    input: PlatformBillingQuotesRetrieveResponseInput
+    figures: PlatformBillingQuotesRetrieveResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesRetrieveResponseCreated
+    updated: PlatformBillingQuotesRetrieveResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesRetrieveResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesRetrieveResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesRetrieveResponseFigures(_Model):
+    cost: PlatformBillingQuotesRetrieveResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesRetrieveResponseFiguresRates
+    rateFloors: PlatformBillingQuotesRetrieveResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesRetrieveResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesRetrieveResponseFiguresMarginPct
+    flags: PlatformBillingQuotesRetrieveResponseFiguresFlags
+
+class PlatformBillingQuotesRetrieveResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesRetrieveResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesRetrieveResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesRetrieveResponseFiguresRatesEmails
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesRetrieveResponseInput(_Model):
+    customer: PlatformBillingQuotesRetrieveResponseInputCustomer
+    volumes: PlatformBillingQuotesRetrieveResponseInputVolumes
+    features: PlatformBillingQuotesRetrieveResponseInputFeatures
+    terms: PlatformBillingQuotesRetrieveResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesRetrieveResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesRetrieveResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesRetrieveResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesRetrieveResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesRetrieveResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSaveParams(_Model):
+    input: PlatformBillingQuotesSaveParamsInput
+    note: str | None = None
+    expiresOn: str | None = None
+
+class PlatformBillingQuotesSaveParamsInput(_Model):
+    customer: PlatformBillingQuotesSaveParamsInputCustomer
+    volumes: PlatformBillingQuotesSaveParamsInputVolumes
+    features: PlatformBillingQuotesSaveParamsInputFeatures
+    terms: PlatformBillingQuotesSaveParamsInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSaveParamsInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSaveParamsInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSaveParamsInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSaveParamsInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSaveResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesSaveResponseCustomer
+    input: PlatformBillingQuotesSaveResponseInput
+    figures: PlatformBillingQuotesSaveResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesSaveResponseCreated
+    updated: PlatformBillingQuotesSaveResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesSaveResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSaveResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesSaveResponseFigures(_Model):
+    cost: PlatformBillingQuotesSaveResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesSaveResponseFiguresRates
+    rateFloors: PlatformBillingQuotesSaveResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesSaveResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesSaveResponseFiguresMarginPct
+    flags: PlatformBillingQuotesSaveResponseFiguresFlags
+
+class PlatformBillingQuotesSaveResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesSaveResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesSaveResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesSaveResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesSaveResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesSaveResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesSaveResponseFiguresRatesEmails
+
+class PlatformBillingQuotesSaveResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSaveResponseInput(_Model):
+    customer: PlatformBillingQuotesSaveResponseInputCustomer
+    volumes: PlatformBillingQuotesSaveResponseInputVolumes
+    features: PlatformBillingQuotesSaveResponseInputFeatures
+    terms: PlatformBillingQuotesSaveResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSaveResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSaveResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSaveResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSaveResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSaveResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSendParams(_Model):
+    revision: int
+
+class PlatformBillingQuotesSendResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesSendResponseCustomer
+    input: PlatformBillingQuotesSendResponseInput
+    figures: PlatformBillingQuotesSendResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesSendResponseCreated
+    updated: PlatformBillingQuotesSendResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesSendResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesSendResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesSendResponseFigures(_Model):
+    cost: PlatformBillingQuotesSendResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesSendResponseFiguresRates
+    rateFloors: PlatformBillingQuotesSendResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesSendResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesSendResponseFiguresMarginPct
+    flags: PlatformBillingQuotesSendResponseFiguresFlags
+
+class PlatformBillingQuotesSendResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesSendResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesSendResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesSendResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesSendResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesSendResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesSendResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesSendResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesSendResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesSendResponseFiguresRatesEmails
+
+class PlatformBillingQuotesSendResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesSendResponseInput(_Model):
+    customer: PlatformBillingQuotesSendResponseInputCustomer
+    volumes: PlatformBillingQuotesSendResponseInputVolumes
+    features: PlatformBillingQuotesSendResponseInputFeatures
+    terms: PlatformBillingQuotesSendResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesSendResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesSendResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesSendResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesSendResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesSendResponseUpdated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesUpdateParams(_Model):
+    revision: int
+    input: PlatformBillingQuotesUpdateParamsInput | None = None
+    note: str | None = None
+    expiresOn: str | None = None
+
+class PlatformBillingQuotesUpdateParamsInput(_Model):
+    customer: PlatformBillingQuotesUpdateParamsInputCustomer
+    volumes: PlatformBillingQuotesUpdateParamsInputVolumes
+    features: PlatformBillingQuotesUpdateParamsInputFeatures
+    terms: PlatformBillingQuotesUpdateParamsInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesUpdateParamsInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesUpdateParamsInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesUpdateParamsInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesUpdateParamsInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesUpdateResponse(_Model):
+    id: str
+    revision: int
+    status: _Literal["draft", "sent", "accepted", "expired"] | str
+    customer: PlatformBillingQuotesUpdateResponseCustomer
+    input: PlatformBillingQuotesUpdateResponseInput
+    figures: PlatformBillingQuotesUpdateResponseFigures
+    quotedMinor: int
+    suggestedMinor: int
+    note: str | None
+    catalogVersion: int
+    zone: str
+    expiresOn: str
+    expiresAt: int
+    created: PlatformBillingQuotesUpdateResponseCreated
+    updated: PlatformBillingQuotesUpdateResponseUpdated
+    sent: _Dict[str, _Any] | None
+    accepted: _Dict[str, _Any] | None
+    expired: _Dict[str, _Any] | None
+
+class PlatformBillingQuotesUpdateResponseCreated(_Model):
+    at: int
+    by: str
+
+class PlatformBillingQuotesUpdateResponseCustomer(_Model):
+    orgId: str | None
+    orgName: str | None
+    prospect: str | None
+
+class PlatformBillingQuotesUpdateResponseFigures(_Model):
+    cost: PlatformBillingQuotesUpdateResponseFiguresCost
+    floorMinor: int
+    listEquivalent: _Dict[str, _Any] | None
+    valueMinor: int | None
+    suggestedMinor: int
+    quotedMinor: int
+    rates: PlatformBillingQuotesUpdateResponseFiguresRates
+    rateFloors: PlatformBillingQuotesUpdateResponseFiguresRateFloors
+    allowances: PlatformBillingQuotesUpdateResponseFiguresAllowances
+    marginPct: PlatformBillingQuotesUpdateResponseFiguresMarginPct
+    flags: PlatformBillingQuotesUpdateResponseFiguresFlags
+
+class PlatformBillingQuotesUpdateResponseFiguresAllowances(_Model):
+    live_passes: int
+    passes_issued: int
+    emails: int
+
+class PlatformBillingQuotesUpdateResponseFiguresCost(_Model):
+    totalMinor: int
+    lines: _List[PlatformBillingQuotesUpdateResponseFiguresCostLinesItem]
+
+class PlatformBillingQuotesUpdateResponseFiguresCostLinesItem(_Model):
+    line: _Literal["live_passes", "emails", "scanners", "support", "payment"] | str
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresFlags(_Model):
+    belowFloor: bool
+    belowBudget: bool
+    marginTooLow: bool
+    apiAboveTiers: bool
+
+class PlatformBillingQuotesUpdateResponseFiguresMarginPct(_Model):
+    suggested: float
+    quoted: float
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloors(_Model):
+    live_passes: PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses
+    passes_issued: PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued
+    emails: PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRateFloorsPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRates(_Model):
+    live_passes: PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses
+    passes_issued: PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued
+    emails: PlatformBillingQuotesUpdateResponseFiguresRatesEmails
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesEmails(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesLivePasses(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseFiguresRatesPassesIssued(_Model):
+    per: int
+    minor: int
+
+class PlatformBillingQuotesUpdateResponseInput(_Model):
+    customer: PlatformBillingQuotesUpdateResponseInputCustomer
+    volumes: PlatformBillingQuotesUpdateResponseInputVolumes
+    features: PlatformBillingQuotesUpdateResponseInputFeatures
+    terms: PlatformBillingQuotesUpdateResponseInputTerms
+    quotedMinor: int | None = None
+
+class PlatformBillingQuotesUpdateResponseInputCustomer(_Model):
+    orgId: str | None
+    prospect: str | None
+    budget: _Dict[str, _Any] | None
+    discountClass: bool
+
+class PlatformBillingQuotesUpdateResponseInputFeatures(_Model):
+    uptimePct: _Literal["99.5", "99.9"] | str
+    teamSync: bool
+    auditSevenYears: bool
+    namedContact: bool
+    dpa: bool
+    stagingOrgs: bool
+    orgApi: bool
+
+class PlatformBillingQuotesUpdateResponseInputTerms(_Model):
+    termMonths: _Literal[12] | _Literal[24] | _Literal[36]
+    billing: _Literal["annual", "monthly"] | str
+    netDays: _Literal[30] | _Literal[45] | _Literal[60]
+
+class PlatformBillingQuotesUpdateResponseInputVolumes(_Model):
+    livePeak: int
+    peakMonths: int
+    issuedPerMonth: int
+    emailsPerMonth: int
+    scanners: int
+    doorStaff: int
+    teamMembers: int
+    developerSeats: int
+    orgs: int
+    webAddresses: int
+    managedIds: int
+    apiPeakPerMinute: int
+
+class PlatformBillingQuotesUpdateResponseUpdated(_Model):
+    at: int
+    by: str
 
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
@@ -11562,6 +14871,58 @@ class PlatformCatalogListVersionsResponseItemsItem(_Model):
     createdAt: int
     publishedAt: int | None
 
+class PlatformCatalogPublishStatusResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
+class PlatformCatalogPublishVersionParams(_Model):
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+
+class PlatformCatalogPublishVersionResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
+class PlatformCatalogRetireVersionResponse(_Model):
+    runId: str
+    version: int
+    kind: _Literal["publish", "retire"] | str
+    status: _Literal["running", "done", "failed"] | str
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    presetsTotal: int
+    presetsDone: int
+    current: str | None
+    orgsMoved: int
+    notices: int
+    errorCode: str | None
+    startedAt: int
+    finishedAt: int | None
+
 class PlatformCatalogRetrieveVersionResponse(_Model):
     version: int
     status: _Literal["draft", "published"] | str
@@ -11575,6 +14936,7 @@ class PlatformCatalogRetrieveVersionResponse(_Model):
     rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
     switches: _Dict[str, _Any]
     terms: PlatformCatalogRetrieveVersionResponseTerms
+    etag: str
 
 class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
     id: str
@@ -11677,6 +15039,7 @@ class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
 class PlatformCatalogUpdateVersionParams(_Model):
     plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
     planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    removeValues: _Dict[str, _List[str]] | None = None
     meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
     addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
     rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None
@@ -12080,10 +15443,18 @@ class PlatformIdpPauseResponse(_Model):
 
 class PlatformIdpRetrieveResponse(_Model):
     connected: bool
+    state: _Literal["absent", "unreachable", "auth", "ok"] | str
+    transport: _Literal["service_binding"] | str
+    layout: str | None
+    origin: str | None
     mode: _Literal["dry_run", "live", None] | str
     frozen: bool | None
     keyExpiresAt: int | None
     problems: _List[str]
+    setupBlock: _List[str]
+    issues: _List[PlatformIdpRetrieveResponseIssuesItem]
+    signup: _Dict[str, _Any] | None
+    client: _Dict[str, _Any] | None
     budget: _Dict[str, PlatformIdpRetrieveResponseBudgetValue]
     lastScimAt: int | None
     drift: _Dict[str, int]
@@ -12092,6 +15463,12 @@ class PlatformIdpRetrieveResponse(_Model):
 class PlatformIdpRetrieveResponseBudgetValue(_Model):
     day: float
     limit: float
+
+class PlatformIdpRetrieveResponseIssuesItem(_Model):
+    code: str
+    role: str | None
+    severity: _Literal["blocks_setup", "warning"] | str
+    fix: _Literal["setup", "owner", "deploy"] | str
 
 class PlatformIdpScimBreakerClearResponse(_Model):
     operation: PlatformIdpScimBreakerClearResponseOperation
@@ -12136,6 +15513,9 @@ class PlatformIdpScimBreakerClearResponseOperationStepsItem(_Model):
     group: str | None
     startedAt: int | None
     finishedAt: int | None
+
+class PlatformIdpScimTokenRevokeResponse(_Model):
+    revoked: bool
 
 class PlatformIdpScimTokenRotateParams(_Model):
     dryRun: bool | None = None
@@ -12189,7 +15569,7 @@ class PlatformIdpSetupRetrieveResponse(_Model):
     items: _List[PlatformIdpSetupRetrieveResponseItemsItem]
 
 class PlatformIdpSetupRetrieveResponseItemsItem(_Model):
-    key: _Literal["binding", "polaris_settings", "client", "groups", "client_groups", "client_restricted", "client_logo", "scim_token", "scim_provider", "scim_sync", "scim_mirror", "write_mode"] | str
+    key: _Literal["binding", "polaris_settings", "signup_settings", "client", "groups", "client_groups", "client_restricted", "client_logo", "scim_token", "scim_provider", "scim_sync", "scim_mirror", "write_mode"] | str
     status: _Literal["done", "needed", "blocked"] | str
     reason: str | None = None
     owner: bool | None = None
@@ -12200,10 +15580,16 @@ class PlatformIdpSetupRetrieveResponseItemsItem(_Model):
 class PlatformIdpSetupRetrieveResponseItemsItemRowsItem(_Model):
     key: str
     state: _Literal["placed", "allowed", "needed"] | str
+    from_: str | None = _Field(default=None, alias="from")
+    to: str | None = None
+    name: str | None = None
+    action: _Literal["done", "create", "use", "rename", "keep", "blocked"] | str | None = None
+    reason: str | None = None
 
 class PlatformIdpSetupStartParams(_Model):
     dryRun: bool | None = None
-    items: _List[_Literal["groups", "client_groups", "client_restricted", "client_logo", "scim_provider", "scim_sync"] | str] | None = None
+    items: _List[_Literal["signup_settings", "groups", "client_groups", "client_restricted", "client_logo", "scim_provider", "scim_sync"] | str] | None = None
+    acceptUnverified: int | None = None
 
 class PlatformIdpSetupStartResponse(_Model):
     operation: PlatformIdpSetupStartResponseOperation
@@ -12251,16 +15637,33 @@ class PlatformIdpSetupStartResponseOperationStepsItem(_Model):
 
 class PlatformInvitationsCreateParams(_Model):
     email: str
+    name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
+    support: bool | None = None
     personal: bool | None = None
+    org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
+
+class PlatformInvitationsCreateParamsOrg1(_Model):
+    mode: _Literal["existing"] | str
+    orgId: str
+    roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
+
+class PlatformInvitationsCreateParamsOrg2(_Model):
+    mode: _Literal["new"] | str
+    name: str
+    slug: str
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12277,9 +15680,12 @@ class PlatformInvitationsCreateResponseCreatedBy(_Model):
 class PlatformInvitationsListItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12299,9 +15705,12 @@ class PlatformInvitationsListResponse(_Model):
 class PlatformInvitationsListResponseItemsItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12317,9 +15726,12 @@ class PlatformInvitationsListResponseItemsItemCreatedBy(_Model):
 class PlatformInvitationsResendResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -12476,6 +15888,484 @@ class PlatformMetricsRetrieveOverviewResponseTotals(_Model):
     scans: int
     scanRefused: int
 
+class PlatformOrgsBillingAcceptOverlayParams(_Model):
+    terms: PlatformOrgsBillingAcceptOverlayParamsTerms
+    note: str | None = None
+
+class PlatformOrgsBillingAcceptOverlayParamsTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingAcceptOverlayParamsTermsMeters
+    includedAddons: _List[PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingAcceptOverlayParamsTermsContract
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4
+    api_calls: PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponse(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformOrgsBillingAcceptOverlayResponseTerms
+    note: str | None
+    acceptedAt: int
+    projection: _Literal["pending"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingAcceptOverlayResponseTermsMeters
+    includedAddons: _List[PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingAcceptOverlayResponseTermsContract
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4
+    api_calls: PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponse(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformOrgsBillingRetrieveOverlayResponseTerms
+    note: str | None
+    acceptedAt: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingRetrieveOverlayResponseTermsMeters
+    includedAddons: _List[PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingRetrieveOverlayResponseTermsContract
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4
+    api_calls: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
 class PlatformOrgsBillingSetPlanParams(_Model):
     plan: str
     interval: _Literal["month", "year"] | str
@@ -12500,6 +16390,23 @@ class PlatformOrgsBillingSetPlanResponsePurchasesItem(_Model):
     endsAt: int | None
     endsOn: str | None
 
+class PlatformOrgsBillingStartEventPassResponse(_Model):
+    id: str
+    orgId: str
+    size: str
+    status: _Literal["pending", "active", "ended"] | str
+    timeZone: str
+    onSaleFrom: str
+    templateIds: _List[str]
+    doorDays: _List[str]
+    releasedDoorDays: _List[str]
+    feeMinor: int
+    acceptedTotalMinor: int
+    startsAt: int | None
+    endsAt: int
+    attendees: int
+    emails: int
+
 class PlatformOrgsCreateParams(_Model):
     slug: str
     name: str
@@ -12507,6 +16414,68 @@ class PlatformOrgsCreateParams(_Model):
     branding: OrgBranding | None = None
     preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
     addMe: bool | None = None
+
+class PlatformOrgsCreditsCreateParams(_Model):
+    amountMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+
+class PlatformOrgsCreditsCreateResponse(_Model):
+    id: str
+    orgId: str
+    amountMinor: int
+    remainingMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+    createdAt: int
+    createdBy: PlatformOrgsCreditsCreateResponseCreatedBy
+    revokedAt: int | None
+
+class PlatformOrgsCreditsCreateResponseCreatedBy(_Model):
+    kind: _Literal["user", "api_key"] | str
+    id: str
+
+class PlatformOrgsCreditsListItem(_Model):
+    id: str
+    orgId: str
+    amountMinor: int
+    remainingMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+    createdAt: int
+    createdBy: PlatformOrgsCreditsListItemCreatedBy
+    revokedAt: int | None
+
+class PlatformOrgsCreditsListItemCreatedBy(_Model):
+    kind: _Literal["user", "api_key"] | str
+    id: str
+
+class PlatformOrgsCreditsListResponse(_Model):
+    items: _List[PlatformOrgsCreditsListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformOrgsCreditsListResponseItemsItem(_Model):
+    id: str
+    orgId: str
+    amountMinor: int
+    remainingMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+    createdAt: int
+    createdBy: PlatformOrgsCreditsListResponseItemsItemCreatedBy
+    revokedAt: int | None
+
+class PlatformOrgsCreditsListResponseItemsItemCreatedBy(_Model):
+    kind: _Literal["user", "api_key"] | str
+    id: str
 
 class PlatformOrgsDeleteResponse(_Model):
     ok: _Literal[True]
@@ -12521,7 +16490,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -12554,7 +16523,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -12697,12 +16666,12 @@ class PlatformOrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class PlatformOrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
 class PlatformOrgsPlanRetrieveResponseMetersItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     meter: _Literal["passes_issued", "emails", "ai_credits"] | str
     limit: int | None
     used: int
@@ -12773,6 +16742,14 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsSecurityNoticeCreateParams(_Model):
+    subject: str
+    body: str
+
+class PlatformOrgsSecurityNoticeCreateResponse(_Model):
+    sent: int
+    failed: int
 
 class PlatformOrgsSetStatusParams(_Model):
     status: _Literal["active", "suspended"] | str
@@ -12885,6 +16862,7 @@ class PlatformSettingsRetrieveResponse(_Model):
     configRevision: int | None = None
     oidc: PlatformSettingsRetrieveResponseOidc | None = None
     released: PlatformSettingsRetrieveResponseReleased | None = None
+    warnings: _List[PlatformSettingsRetrieveResponseWarningsItem] | None = None
 
 class PlatformSettingsRetrieveResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -12912,6 +16890,11 @@ class PlatformSettingsRetrieveResponseReleased(_Model):
     google: bool
     samsung: bool
 
+class PlatformSettingsRetrieveResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
+
 class PlatformSettingsUpdateParams(_Model):
     values: _Dict[str, _Any]
     configRevision: int | None = None
@@ -12921,6 +16904,7 @@ class PlatformSettingsUpdateResponse(_Model):
     configRevision: int | None = None
     oidc: PlatformSettingsUpdateResponseOidc | None = None
     released: PlatformSettingsUpdateResponseReleased | None = None
+    warnings: _List[PlatformSettingsUpdateResponseWarningsItem] | None = None
 
 class PlatformSettingsUpdateResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -12948,68 +16932,19 @@ class PlatformSettingsUpdateResponseReleased(_Model):
     google: bool
     samsung: bool
 
-class PlatformStatusAddIncidentUpdateParams(_Model):
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str | None = None
-    body: str
-
-class PlatformStatusAddIncidentUpdateResponse(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusAddIncidentUpdateResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusAddIncidentUpdateResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusAddIncidentUpdateResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusAddIncidentUpdateResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
+class PlatformSettingsUpdateResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
 
 class PlatformStatusListIncidentsItem(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
-    updatedAt: int
     resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusListIncidentsItemUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusListIncidentsItemOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusListIncidentsItemOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusListIncidentsItemUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
 
 class PlatformStatusListIncidentsResponse(_Model):
     items: _List[PlatformStatusListIncidentsResponseItemsItem]
@@ -13019,30 +16954,10 @@ class PlatformStatusListIncidentsResponseItemsItem(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
-    updatedAt: int
     resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusListIncidentsResponseItemsItemUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusListIncidentsResponseItemsItemOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusListIncidentsResponseItemsItemOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusListIncidentsResponseItemsItemUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
 
 class PlatformStatusListWorkflowRunsItem(_Model):
     instanceId: str
@@ -13071,78 +16986,26 @@ class PlatformStatusListWorkflowRunsResponseItemsItem(_Model):
 class PlatformStatusOpenIncidentParams(_Model):
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str = None
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str = None
     impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring"] | str | None = None
-    audience: PlatformStatusOpenIncidentParamsAudience1 | PlatformStatusOpenIncidentParamsAudience2 | None = None
-
-class PlatformStatusOpenIncidentParamsAudience1(_Model):
-    kind: _Literal["all"] | str
-
-class PlatformStatusOpenIncidentParamsAudience2(_Model):
-    kind: _Literal["orgs"] | str
-    orgIds: _List[str]
 
 class PlatformStatusOpenIncidentResponse(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
-    updatedAt: int
     resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusOpenIncidentResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusOpenIncidentResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusOpenIncidentResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusOpenIncidentResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
-
-class PlatformStatusResolveIncidentParams(_Model):
-    body: str | None = None
 
 class PlatformStatusResolveIncidentResponse(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
-    updatedAt: int
     resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusResolveIncidentResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusResolveIncidentResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusResolveIncidentResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusResolveIncidentResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
 
 class PlatformStatusRetrieveResponse(_Model):
     overall: _Literal["failing", "degraded", "not_configured", "configured", "not_in_use", "verified"] | str
@@ -13162,100 +17025,6 @@ class PlatformStatusRetrieveResponseComponentsItem(_Model):
     detail: str | None
     checkedAt: int
     data: _Dict[str, str | float | bool | None] | None = None
-
-class PlatformStatusUpdateIncidentParams(_Model):
-    title: str | None = None
-    orgIds: _List[str] | None = None
-
-class PlatformStatusUpdateIncidentResponse(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusUpdateIncidentResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusUpdateIncidentResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusUpdateIncidentResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusUpdateIncidentResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
-
-class PlatformStatusUpdateIncidentUpdateParams(_Model):
-    body: str
-
-class PlatformStatusUpdateIncidentUpdateResponse(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusUpdateIncidentUpdateResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusUpdateIncidentUpdateResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusUpdateIncidentUpdateResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusUpdateIncidentUpdateResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
-
-class PlatformStatusWithdrawIncidentResponse(_Model):
-    id: str
-    title: str
-    note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    startedAt: int
-    updatedAt: int
-    resolvedAt: int | None
-    titleEditedAt: int | None
-    updates: _List[PlatformStatusWithdrawIncidentResponseUpdatesItem]
-    audience: _Literal["all", "orgs"] | str
-    orgs: _List[PlatformStatusWithdrawIncidentResponseOrgsItem]
-    withdrawnAt: int | None
-
-class PlatformStatusWithdrawIncidentResponseOrgsItem(_Model):
-    id: str
-    name: str
-
-class PlatformStatusWithdrawIncidentResponseUpdatesItem(_Model):
-    id: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    body: str
-    postedAt: int
-    editedAt: int | None
-    postedBy: str | None
 
 class PlatformTemplatesAssignParams(_Model):
     orgId: str | None
@@ -13791,6 +17560,7 @@ class PlatformUsersUpdateResponse(_Model):
 
 class PlatformWalletAccountsGoogleManagedCompleteParams(_Model):
     issuerId: str
+    brandId: str | None = None
 
 class PlatformWalletAccountsGoogleManagedCompleteResponse(_Model):
     runId: str
@@ -13803,6 +17573,7 @@ class PlatformWalletAccountsGoogleManagedCompleteResponse(_Model):
 
 class PlatformWalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
+    brandId: str | None = None
 
 class PlatformWalletAccountsGoogleManagedCreateResponse(_Model):
     runId: str
@@ -14161,7 +17932,7 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemEnrolmentsItem(_Model):
     orgId: str
     orgName: str
     status: _Literal["issuing", "ready", "blocked"] | str
-    blocks: _List[_Literal["plan", "source", "verified", "check", "round_trip", "hold", "revoked", "legacy", "channel_off", "org", "org_off", "hold_released"] | str]
+    blocks: _List[_Literal["plan", "source", "verified", "check", "hold", "revoked", "legacy", "channel_off", "org", "org_off", "hold_released"] | str]
 
 class PlatformWalletReleaseRetrieveResponseReleasesItemInstances(_Model):
     open: int
@@ -14172,6 +17943,836 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
     withOmissions: int
     awaitingReview: int
     none: int
+
+class PrintDesignsCheckFitParams(_Model):
+    design: str
+    size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
+    faces: _Literal["both", "front"] | str | None = None
+    face: _Literal["all", "front", "back"] | str | None = None
+    options: _Dict[str, str] | None = None
+    palette: PrintDesignsCheckFitParamsPalette | None = None
+    mono: bool | None = None
+    edits: _Dict[str, PrintDesignsCheckFitParamsEditsValue] | None = None
+    fields: _Dict[str, str | _List[str]] | None = None
+    back: _List[str] | None = None
+    blocks: PrintDesignsCheckFitParamsBlocks | None = None
+
+class PrintDesignsCheckFitParamsBlocks(_Model):
+    lead: _List[PrintDesignsCheckFitParamsBlocksLeadItem1 | PrintDesignsCheckFitParamsBlocksLeadItem2 | PrintDesignsCheckFitParamsBlocksLeadItem3 | PrintDesignsCheckFitParamsBlocksLeadItem4 | PrintDesignsCheckFitParamsBlocksLeadItem5 | PrintDesignsCheckFitParamsBlocksLeadItem6 | PrintDesignsCheckFitParamsBlocksLeadItem7 | PrintDesignsCheckFitParamsBlocksLeadItem8 | PrintDesignsCheckFitParamsBlocksLeadItem9 | PrintDesignsCheckFitParamsBlocksLeadItem10 | PrintDesignsCheckFitParamsBlocksLeadItem11 | PrintDesignsCheckFitParamsBlocksLeadItem12] | None = None
+    details: _List[PrintDesignsCheckFitParamsBlocksDetailsItem1 | PrintDesignsCheckFitParamsBlocksDetailsItem2 | PrintDesignsCheckFitParamsBlocksDetailsItem3 | PrintDesignsCheckFitParamsBlocksDetailsItem4 | PrintDesignsCheckFitParamsBlocksDetailsItem5 | PrintDesignsCheckFitParamsBlocksDetailsItem6 | PrintDesignsCheckFitParamsBlocksDetailsItem7 | PrintDesignsCheckFitParamsBlocksDetailsItem8 | PrintDesignsCheckFitParamsBlocksDetailsItem9 | PrintDesignsCheckFitParamsBlocksDetailsItem10 | PrintDesignsCheckFitParamsBlocksDetailsItem11 | PrintDesignsCheckFitParamsBlocksDetailsItem12] | None = None
+    stub: _List[PrintDesignsCheckFitParamsBlocksStubItem1 | PrintDesignsCheckFitParamsBlocksStubItem2 | PrintDesignsCheckFitParamsBlocksStubItem3 | PrintDesignsCheckFitParamsBlocksStubItem4 | PrintDesignsCheckFitParamsBlocksStubItem5 | PrintDesignsCheckFitParamsBlocksStubItem6 | PrintDesignsCheckFitParamsBlocksStubItem7 | PrintDesignsCheckFitParamsBlocksStubItem8 | PrintDesignsCheckFitParamsBlocksStubItem9 | PrintDesignsCheckFitParamsBlocksStubItem10 | PrintDesignsCheckFitParamsBlocksStubItem11 | PrintDesignsCheckFitParamsBlocksStubItem12] | None = None
+    info: _List[PrintDesignsCheckFitParamsBlocksInfoItem1 | PrintDesignsCheckFitParamsBlocksInfoItem2 | PrintDesignsCheckFitParamsBlocksInfoItem3 | PrintDesignsCheckFitParamsBlocksInfoItem4 | PrintDesignsCheckFitParamsBlocksInfoItem5 | PrintDesignsCheckFitParamsBlocksInfoItem6 | PrintDesignsCheckFitParamsBlocksInfoItem7 | PrintDesignsCheckFitParamsBlocksInfoItem8 | PrintDesignsCheckFitParamsBlocksInfoItem9 | PrintDesignsCheckFitParamsBlocksInfoItem10 | PrintDesignsCheckFitParamsBlocksInfoItem11 | PrintDesignsCheckFitParamsBlocksInfoItem12] | None = None
+    cutout: _List[PrintDesignsCheckFitParamsBlocksCutoutItem1 | PrintDesignsCheckFitParamsBlocksCutoutItem2 | PrintDesignsCheckFitParamsBlocksCutoutItem3 | PrintDesignsCheckFitParamsBlocksCutoutItem4 | PrintDesignsCheckFitParamsBlocksCutoutItem5 | PrintDesignsCheckFitParamsBlocksCutoutItem6 | PrintDesignsCheckFitParamsBlocksCutoutItem7 | PrintDesignsCheckFitParamsBlocksCutoutItem8 | PrintDesignsCheckFitParamsBlocksCutoutItem9 | PrintDesignsCheckFitParamsBlocksCutoutItem10 | PrintDesignsCheckFitParamsBlocksCutoutItem11 | PrintDesignsCheckFitParamsBlocksCutoutItem12] | None = None
+    foot: _List[PrintDesignsCheckFitParamsBlocksFootItem1 | PrintDesignsCheckFitParamsBlocksFootItem2 | PrintDesignsCheckFitParamsBlocksFootItem3 | PrintDesignsCheckFitParamsBlocksFootItem4 | PrintDesignsCheckFitParamsBlocksFootItem5 | PrintDesignsCheckFitParamsBlocksFootItem6 | PrintDesignsCheckFitParamsBlocksFootItem7 | PrintDesignsCheckFitParamsBlocksFootItem8 | PrintDesignsCheckFitParamsBlocksFootItem9 | PrintDesignsCheckFitParamsBlocksFootItem10 | PrintDesignsCheckFitParamsBlocksFootItem11 | PrintDesignsCheckFitParamsBlocksFootItem12] | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksCutoutItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksDetailsItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksFootItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksFootItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksFootItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksFootItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksInfoItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksInfoItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksInfoItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksLeadItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksLeadItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksLeadItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksStubItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksStubItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksStubItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksStubItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsEditsValue(_Model):
+    hide: _Literal[True] | None = None
+    bind: PrintDesignsCheckFitParamsEditsValueBind1 | PrintDesignsCheckFitParamsEditsValueBind2 | None = None
+    label: str | None = None
+
+class PrintDesignsCheckFitParamsEditsValueBind1(_Model):
+    role: str
+
+class PrintDesignsCheckFitParamsEditsValueBind2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsPalette(_Model):
+    bg: str
+    fg: str
+    accent: str
+
+class PrintDesignsCheckFitResponse(_Model):
+    faces: _List[PrintDesignsCheckFitResponseFacesItem]
+    issues: _List[PrintDesignsCheckFitResponseIssuesItem]
+
+class PrintDesignsCheckFitResponseFacesItem(_Model):
+    face: _Literal["front", "back", "solo"] | str
+    fit: _List[PrintDesignsCheckFitResponseFacesItemFitItem]
+
+class PrintDesignsCheckFitResponseFacesItemFitItem(_Model):
+    slot: str
+    block: str
+    event: str
+    face: str
+    size: str
+    pt: float | None = None
+    rows: float | None = None
+    to: str | None = None
+    region: str | None = None
+
+class PrintDesignsCheckFitResponseIssuesItem(_Model):
+    severity: _Literal["error", "warning", "info"] | str
+    code: str
+    message: str
+    path: str | None = None
 
 class PrintDesignsDownloadPreviewPdfParams(_Model):
     design: str
@@ -14241,6 +18842,785 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    baseline: PrintDesignsRetrieveResponseBaseline
+    regionFaces: PrintDesignsRetrieveResponseRegionFaces
+    regionRules: PrintDesignsRetrieveResponseRegionRules
+
+class PrintDesignsRetrieveResponseBaseline(_Model):
+    lead: _List[PrintDesignsRetrieveResponseBaselineLeadItem1 | PrintDesignsRetrieveResponseBaselineLeadItem2 | PrintDesignsRetrieveResponseBaselineLeadItem3 | PrintDesignsRetrieveResponseBaselineLeadItem4 | PrintDesignsRetrieveResponseBaselineLeadItem5 | PrintDesignsRetrieveResponseBaselineLeadItem6 | PrintDesignsRetrieveResponseBaselineLeadItem7 | PrintDesignsRetrieveResponseBaselineLeadItem8 | PrintDesignsRetrieveResponseBaselineLeadItem9 | PrintDesignsRetrieveResponseBaselineLeadItem10 | PrintDesignsRetrieveResponseBaselineLeadItem11 | PrintDesignsRetrieveResponseBaselineLeadItem12] | None = None
+    details: _List[PrintDesignsRetrieveResponseBaselineDetailsItem1 | PrintDesignsRetrieveResponseBaselineDetailsItem2 | PrintDesignsRetrieveResponseBaselineDetailsItem3 | PrintDesignsRetrieveResponseBaselineDetailsItem4 | PrintDesignsRetrieveResponseBaselineDetailsItem5 | PrintDesignsRetrieveResponseBaselineDetailsItem6 | PrintDesignsRetrieveResponseBaselineDetailsItem7 | PrintDesignsRetrieveResponseBaselineDetailsItem8 | PrintDesignsRetrieveResponseBaselineDetailsItem9 | PrintDesignsRetrieveResponseBaselineDetailsItem10 | PrintDesignsRetrieveResponseBaselineDetailsItem11 | PrintDesignsRetrieveResponseBaselineDetailsItem12] | None = None
+    stub: _List[PrintDesignsRetrieveResponseBaselineStubItem1 | PrintDesignsRetrieveResponseBaselineStubItem2 | PrintDesignsRetrieveResponseBaselineStubItem3 | PrintDesignsRetrieveResponseBaselineStubItem4 | PrintDesignsRetrieveResponseBaselineStubItem5 | PrintDesignsRetrieveResponseBaselineStubItem6 | PrintDesignsRetrieveResponseBaselineStubItem7 | PrintDesignsRetrieveResponseBaselineStubItem8 | PrintDesignsRetrieveResponseBaselineStubItem9 | PrintDesignsRetrieveResponseBaselineStubItem10 | PrintDesignsRetrieveResponseBaselineStubItem11 | PrintDesignsRetrieveResponseBaselineStubItem12] | None = None
+    info: _List[PrintDesignsRetrieveResponseBaselineInfoItem1 | PrintDesignsRetrieveResponseBaselineInfoItem2 | PrintDesignsRetrieveResponseBaselineInfoItem3 | PrintDesignsRetrieveResponseBaselineInfoItem4 | PrintDesignsRetrieveResponseBaselineInfoItem5 | PrintDesignsRetrieveResponseBaselineInfoItem6 | PrintDesignsRetrieveResponseBaselineInfoItem7 | PrintDesignsRetrieveResponseBaselineInfoItem8 | PrintDesignsRetrieveResponseBaselineInfoItem9 | PrintDesignsRetrieveResponseBaselineInfoItem10 | PrintDesignsRetrieveResponseBaselineInfoItem11 | PrintDesignsRetrieveResponseBaselineInfoItem12] | None = None
+    cutout: _List[PrintDesignsRetrieveResponseBaselineCutoutItem1 | PrintDesignsRetrieveResponseBaselineCutoutItem2 | PrintDesignsRetrieveResponseBaselineCutoutItem3 | PrintDesignsRetrieveResponseBaselineCutoutItem4 | PrintDesignsRetrieveResponseBaselineCutoutItem5 | PrintDesignsRetrieveResponseBaselineCutoutItem6 | PrintDesignsRetrieveResponseBaselineCutoutItem7 | PrintDesignsRetrieveResponseBaselineCutoutItem8 | PrintDesignsRetrieveResponseBaselineCutoutItem9 | PrintDesignsRetrieveResponseBaselineCutoutItem10 | PrintDesignsRetrieveResponseBaselineCutoutItem11 | PrintDesignsRetrieveResponseBaselineCutoutItem12] | None = None
+    foot: _List[PrintDesignsRetrieveResponseBaselineFootItem1 | PrintDesignsRetrieveResponseBaselineFootItem2 | PrintDesignsRetrieveResponseBaselineFootItem3 | PrintDesignsRetrieveResponseBaselineFootItem4 | PrintDesignsRetrieveResponseBaselineFootItem5 | PrintDesignsRetrieveResponseBaselineFootItem6 | PrintDesignsRetrieveResponseBaselineFootItem7 | PrintDesignsRetrieveResponseBaselineFootItem8 | PrintDesignsRetrieveResponseBaselineFootItem9 | PrintDesignsRetrieveResponseBaselineFootItem10 | PrintDesignsRetrieveResponseBaselineFootItem11 | PrintDesignsRetrieveResponseBaselineFootItem12] | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineCutoutItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineCutoutItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineDetailsItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineDetailsItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineFootItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineFootItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineFootItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineFootItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineFootItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineInfoItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineInfoItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineInfoItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineLeadItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineLeadItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineLeadItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineStubItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem12Link2(_Model):
+    field: str
+
+class PrintDesignsRetrieveResponseBaselineStubItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsRetrieveResponseBaselineStubItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsRetrieveResponseBaselineStubItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsRetrieveResponseBaselineStubItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
 
 class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
@@ -14251,11 +19631,55 @@ class PrintDesignsRetrieveResponseOptionsItem(_Model):
     values: _List[str]
     default: str
 
+class PrintDesignsRetrieveResponseRegionFaces(_Model):
+    lead: _Literal["front", "back", "solo"] | str | None = None
+    details: _Literal["front", "back", "solo"] | str | None = None
+    stub: _Literal["front", "back", "solo"] | str | None = None
+    info: _Literal["front", "back", "solo"] | str | None = None
+    cutout: _Literal["front", "back", "solo"] | str | None = None
+    foot: _Literal["front", "back", "solo"] | str | None = None
+
+class PrintDesignsRetrieveResponseRegionRules(_Model):
+    lead: PrintDesignsRetrieveResponseRegionRulesLead | None = None
+    details: PrintDesignsRetrieveResponseRegionRulesDetails | None = None
+    stub: PrintDesignsRetrieveResponseRegionRulesStub | None = None
+    info: PrintDesignsRetrieveResponseRegionRulesInfo | None = None
+    cutout: PrintDesignsRetrieveResponseRegionRulesCutout | None = None
+    foot: PrintDesignsRetrieveResponseRegionRulesFoot | None = None
+
+class PrintDesignsRetrieveResponseRegionRulesCutout(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesDetails(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesFoot(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesInfo(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesLead(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesStub(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
 class PrintDesignsRetrieveResponseSlotsItem(_Model):
     id: str
     type: str
     face: _Literal["front", "back", "solo"] | str
     bind: _Dict[str, _Any] | None
+    label: str
+    order: int
+    locked: bool
+    hideable: bool
     editable: bool
 
 class PrintJobsCreateParams(_Model):
@@ -14289,6 +19713,15 @@ class PrintJobsRetrieveResponsePartsItem(_Model):
     face: _Literal["front", "back", "all"] | str
     count: int
     pages: int
+    fit: PrintJobsRetrieveResponsePartsItemFit | None = None
+
+class PrintJobsRetrieveResponsePartsItemFit(_Model):
+    dropped: int
+    ellipsized: int
+    overflow: int
+    moved: int
+    omitted: int | None = None
+    passes: _List[str]
 
 class Problem(_Model):
     type: str
@@ -14301,6 +19734,7 @@ class Problem(_Model):
     feature: str | None = None
     limit: int | None = None
     used: int | None = None
+    need: int | None = None
     signInUrl: str | None = None
     operationId: str | None = None
     headVersion: str | None = None
@@ -14393,7 +19827,7 @@ class ReleaseResponse2(_Model):
     state: ReleaseResponse2State
 
 class ReleaseResponse2DiffItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[ReleaseResponse2DiffItemRowsItem]
     more: int
 
@@ -15218,6 +20652,57 @@ class ScanHelpRetrieveResponse(_Model):
     usedScanId: str | None
     version: int
 
+class ScanHostsCreateParams(_Model):
+    displayName: str
+    email: str
+    notify: bool | None = None
+
+class ScanHostsCreateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsListItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsListResponse(_Model):
+    items: _List[ScanHostsListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanHostsListResponseItemsItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
+class ScanHostsUpdateParams(_Model):
+    displayName: str | None = None
+    email: str | None = None
+    notify: bool | None = None
+    active: bool | None = None
+
+class ScanHostsUpdateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    displayName: str
+    email: str
+    notify: bool
+    active: bool
+    createdAt: int
+
 class ScanLookupRow(_Model):
     passId: str
     title: str
@@ -15260,6 +20745,7 @@ class ScanOutcome(_Model):
     access: _Dict[str, _Any] | None = None
     admit: _Dict[str, _Any] | None = None
     tag: _Dict[str, _Any] | None = None
+    choose: _Dict[str, _Any] | None = None
     occupancy: _Dict[str, _Any] | None = None
     display: _Dict[str, _Any] | None
 
@@ -15286,6 +20772,8 @@ class ScanRecentItemsItem(_Model):
     undoable: bool
 
 class ScanRecord(_Model):
+    decidedLevel: _Literal["basic", "secure", None] | str = None
+    sunCheck: _Literal["verified", "replayed", "bad", "missing", None] | str = None
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
@@ -15331,6 +20819,9 @@ class ScanRoster(_Model):
     asOf: int
     validUntil: int
     sig: str | None = None
+    keys: _List[ScanRosterKeysItem] | None = None
+    subjects: _List[ScanRosterSubjectsItem] | None = None
+    subjectsEnded: _List[str] | None = None
 
 class ScanRosterEntriesItem(_Model):
     h: str
@@ -15338,6 +20829,22 @@ class ScanRosterEntriesItem(_Model):
     state: _Literal["in", "out", None] | str
     day: bool | None = None
     g: str | None = None
+
+class ScanRosterKeysItem(_Model):
+    kid: int
+    use: _Literal["sign", "seal"] | str
+    alg: int
+    x: str
+
+class ScanRosterSubjectsItem(_Model):
+    k: str
+    r: str
+    until: int
+    p: _List[ScanRosterSubjectsItemPItem]
+
+class ScanRosterSubjectsItemPItem(_Model):
+    h: str
+    t: int
 
 class ScanSession(_Model):
     workspace: ScanWorkspace | None = None
@@ -15360,20 +20867,15 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
-    notices: _List[ScanSessionNoticesItem] | None = None
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
 
-class ScanSessionNoticesItem(_Model):
-    id: str
-    title: str
-    body: str
-    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
-    impact: _Literal["notice", "degraded", "outage"] | str
-    updatedAt: int
+class ScanSessionOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
 
 class ScanSessionStaffListItem(_Model):
     id: str
@@ -15543,7 +21045,7 @@ class ScanSetupAnswer2SessionsItem(_Model):
 class ScanSetupAnswer2SessionsItemDevicesItem(_Model):
     ref: str
     name: str
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     overrides: ScanSetupAnswer2SessionsItemDevicesItemOverrides
     role: _Literal["scan", "customer", "monitor"] | str
 
@@ -15555,7 +21057,11 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay | None = None
     follows: _List[str] | None = None
+
+class ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay(_Model):
+    arrangement: str | None = None
 
 class ScanSetupAnswer2SessionsItemSettings(_Model):
     checkIn: ScanSetupAnswer2SessionsItemSettingsCheckIn | None = None
@@ -15602,6 +21108,8 @@ class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupAnswer2SessionsItemZonesItem1(_Model):
     ref: str
@@ -15670,6 +21178,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    display: ScanSetupsCreateParamsSettingsDisplay | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15680,12 +21189,17 @@ class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
+class ScanSetupsCreateParamsSettingsDisplay(_Model):
+    arrangement: str | None = None
+
 class ScanSetupsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupsCreateResponse(_Model):
     id: str
@@ -15870,6 +21384,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    display: ScanSetupsUpdateParamsSettingsDisplay | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -15880,12 +21395,17 @@ class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
+class ScanSetupsUpdateParamsSettingsDisplay(_Model):
+    arrangement: str | None = None
+
 class ScanSetupsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanSetupsUpdateResponse(_Model):
     id: str
@@ -15937,6 +21457,107 @@ class ScanStaff(_Model):
     lastScan: _Dict[str, _Any] | None
     badges: int | None = None
     badgePinSet: bool | None = None
+    badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+
+class ScanStaffBadgesListResponse(_Model):
+    items: _List[ScanStaffBadgesListResponseItemsItem]
+
+class ScanStaffBadgesListResponseItemsItem(_Model):
+    id: str
+    staffId: str
+    passId: str
+    templateName: str | None
+    mode: _Literal["live", "test"] | str
+    createdByUserId: str | None
+    createdAt: int
+    endedAt: int | None
+    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
+    onboarding: ScanStaffBadgesListResponseItemsItemOnboarding | None = None
+
+class ScanStaffBadgesListResponseItemsItemOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesListResponseItemsItemOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesListResponseItemsItemOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
+
+class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesListResponseItemsItemTagsItemBoundBy
+
+class ScanStaffBadgesListResponseItemsItemTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesPreviewResponse(_Model):
+    passId: str
+    tags: _List[ScanStaffBadgesPreviewResponseTagsItem]
+    holderEmailMasked: str | None = None
+    holderMismatch: bool | None = None
+
+class ScanStaffBadgesPreviewResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesPreviewResponseTagsItemBoundBy
+
+class ScanStaffBadgesPreviewResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesRetrieveResponse(_Model):
+    id: str
+    staffId: str
+    passId: str
+    templateName: str | None
+    mode: _Literal["live", "test"] | str
+    createdByUserId: str | None
+    createdAt: int
+    endedAt: int | None
+    endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
+    onboarding: ScanStaffBadgesRetrieveResponseOnboarding | None = None
+
+class ScanStaffBadgesRetrieveResponseOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesRetrieveResponseOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesRetrieveResponseOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
+
+class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesRetrieveResponseTagsItemBoundBy
+
+class ScanStaffBadgesRetrieveResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesSendInviteResponse(_Model):
+    invitedAt: int
 
 class ScanStaffCreateParams(_Model):
     orgId: str
@@ -16027,6 +21648,10 @@ class ScanSummaryOverridesLatestItem(_Model):
     staffName: str | None
     approvedBy: str | None
     reason: str | None
+
+class ScanWorkspaceOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
 
 class ScanZonesArchiveResponse(_Model):
     occupancy: _Literal["off", "track", "enforce"] | str
@@ -16333,6 +21958,7 @@ class ScannerSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    display: ScannerSettingsDisplay | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -16343,12 +21969,17 @@ class ScannerSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
+class ScannerSettingsDisplay(_Model):
+    arrangement: str | None = None
+
 class ScannerSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScannerStatusChangedEvent(_Model):
     id: str
@@ -16380,6 +22011,41 @@ class ScannerStatusChangedEventHelpRequest(_Model):
     id: str
 
 class ScannerStatusChangedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class ScannerTypeChangedEvent(_Model):
+    id: str
+    type: _Literal["scanner.type_changed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ScannerTypeChangedEventLinksItem] | None = None
+    connection: ScannerTypeChangedEventConnection | None = None
+    helpRequest: ScannerTypeChangedEventHelpRequest | None = None
+    data: ScannerTypeChangedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ScannerTypeChangedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ScannerTypeChangedEventData(_Model):
+    scannerId: str
+    sessionId: str
+    from_: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str = _Field(alias="from")
+    to: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+
+class ScannerTypeChangedEventHelpRequest(_Model):
+    id: str
+
+class ScannerTypeChangedEventLinksItem(_Model):
     connectionId: str
     objectType: str
     externalId: str
@@ -16420,6 +22086,7 @@ class ScannersCreateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    display: ScannersCreateParamsSettingsDisplay | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -16430,12 +22097,17 @@ class ScannersCreateParamsSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
+class ScannersCreateParamsSettingsDisplay(_Model):
+    arrangement: str | None = None
+
 class ScannersCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScannersCreateSamplePassResponse(_Model):
     passId: str
@@ -16502,6 +22174,7 @@ class ScannersUpdateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    display: ScannersUpdateParamsSettingsDisplay | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -16512,12 +22185,17 @@ class ScannersUpdateParamsSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
+class ScannersUpdateParamsSettingsDisplay(_Model):
+    arrangement: str | None = None
+
 class ScannersUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningDevice(_Model):
     id: str
@@ -16527,6 +22205,10 @@ class ScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    view: ScanningDeviceView | None = None
+    allowedTypes: _List[ScanningDeviceAllowedTypesItem] | None = None
+    typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -16534,7 +22216,8 @@ class ScanningDevice(_Model):
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
     overrides: ScanningDeviceOverrides
-    settings: ScannerSettings
+    settings: ScanningDeviceSettings
+    kiosk: _Dict[str, _Any] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -16548,6 +22231,15 @@ class ScanningDevice(_Model):
     signIn: _Literal["paired", "admin"] | str
     adminName: str | None
 
+class ScanningDeviceAllowedTypesItem(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    allowed: bool
+    fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
+    addonId: str | None = None
+
 class ScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
@@ -16556,7 +22248,59 @@ class ScanningDeviceOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: ScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+
+class ScanningDeviceOverridesDisplay(_Model):
+    arrangement: str | None = None
+
+class ScanningDeviceSettings(_Model):
+    checkIn: ScanningDeviceSettingsCheckIn | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    showPhoto: bool | None = None
+    acceptAllTemplates: bool | None = None
+    flow: _Literal["auto", "choose"] | str
+    defaultActionId: str | None
+    roleWithoutSignIn: _Literal["door", "desk"] | str
+    staffSignIn: bool
+    letInAgain: _Literal["anyone", "manager", "never"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str
+    lookup: bool
+    offline: bool
+    whenOffline: _Literal["stop", "decide", "list"] | str | None = None
+    dailyAmount: int | None
+    hardLimit: bool | None = None
+    approvals: _Literal["managers", "desk"] | str | None = None
+    tags: ScanningDeviceSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
+
+class ScanningDeviceSettingsCheckIn(_Model):
+    mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
+    eventId: str | None = None
+    validFrom: int | None = None
+    validUntil: int | None = None
+    durationMinutes: int | None = None
+    durationFrom: _Literal["first_scan", "issued"] | str | None = None
+    days: int | None = None
+
+class ScanningDeviceSettingsTags(_Model):
+    assign: _Literal["desk", "manager", "never"] | str | None = None
+    assignAll: _Literal["desk", "manager", "never"] | str | None = None
+    level: _Literal["off", "basic", "secure"] | str | None = None
+    types: _List[str | _Literal["standard"] | str] | None = None
+    confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+
+class ScanningDeviceView(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    suspended: ScanningDeviceViewSuspended | None = None
+
+class ScanningDeviceViewSuspended(_Model):
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
 
 class ScanningSession(_Model):
     id: str
@@ -16685,6 +22429,8 @@ class ScanningSessionDetailSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionDetailWindow(_Model):
     open: bool
@@ -16737,6 +22483,8 @@ class ScanningSessionSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionWindow(_Model):
     open: bool
@@ -16808,11 +22556,18 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+
+class ScanningSessionsDevicesClearPinLockResponse(_Model):
+    scannerId: str
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
 
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
-    deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -16820,6 +22575,40 @@ class ScanningSessionsDevicesCreateParams(_Model):
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
     overrides: ScanningSessionsDevicesCreateParamsOverrides | None = None
+    kiosk: ScanningSessionsDevicesCreateParamsKiosk | None = None
+
+class ScanningSessionsDevicesCreateParamsKiosk(_Model):
+    entries: ScanningSessionsDevicesCreateParamsKioskEntries
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
+    direction: _Literal["in", "out", "both"] | str
+    hours: _Dict[str, _Any] | None
+    staffedHours: _Dict[str, _Any] | None
+    idle: ScanningSessionsDevicesCreateParamsKioskIdle
+    help: ScanningSessionsDevicesCreateParamsKioskHelp
+    walkIn: _Dict[str, _Any] | None
+    kioskExitRole: _Literal["door", "desk", "manager"] | str
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str
+    network: ScanningSessionsDevicesCreateParamsKioskNetwork
+    signatureRetentionDays: int | None
+    presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
+    nfcReader: NfcReaderSettings | None = None
+
+class ScanningSessionsDevicesCreateParamsKioskEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsDevicesCreateParamsKioskHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsDevicesCreateParamsKioskIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsDevicesCreateParamsKioskNetwork(_Model):
+    cidrs: _List[str]
 
 class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
@@ -16829,11 +22618,215 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: ScanningSessionsDevicesCreateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplay(_Model):
+    arrangement: str | None = None
+
+class ScanningSessionsDevicesKioskStatusResponse(_Model):
+    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
+    at: int | None
+    battery: _Dict[str, _Any] | None
+    camera: _Literal["unknown", "available", "unavailable", None] | str
+    nfcReader: NfcReaderStatus
+    today: ScanningSessionsDevicesKioskStatusResponseToday
+    help: ScanningSessionsDevicesKioskStatusResponseHelp
+    misses: ScanningSessionsDevicesKioskStatusResponseMisses
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
+
+class ScanningSessionsDevicesKioskStatusResponseHelp(_Model):
+    opened: int
+    medianAnswerS: int | None
+
+class ScanningSessionsDevicesKioskStatusResponseMisses(_Model):
+    today: int
+    locked: bool
+
+class ScanningSessionsDevicesKioskStatusResponseToday(_Model):
+    pass_: int = _Field(alias="pass")
+    findMe: int
+    code: int
+    walkIn: int
+    group: int
+    leaving: int
+
+class ScanningSessionsDevicesPauseResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesReloadResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesResumeResponse(_Model):
+    scannerId: str
+    paused: bool
+    at: int
+
+class ScanningSessionsDevicesSetTypeParams(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    arrangement: str | None = None
+    kiosk: ScanningSessionsDevicesSetTypeParamsKiosk | None = None
+    revision: int
+    dryRun: bool | None = None
+
+class ScanningSessionsDevicesSetTypeParamsKiosk(_Model):
+    entries: ScanningSessionsDevicesSetTypeParamsKioskEntries
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
+    direction: _Literal["in", "out", "both"] | str
+    hours: _Dict[str, _Any] | None
+    staffedHours: _Dict[str, _Any] | None
+    idle: ScanningSessionsDevicesSetTypeParamsKioskIdle
+    help: ScanningSessionsDevicesSetTypeParamsKioskHelp
+    walkIn: _Dict[str, _Any] | None
+    kioskExitRole: _Literal["door", "desk", "manager"] | str
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str
+    network: ScanningSessionsDevicesSetTypeParamsKioskNetwork
+    signatureRetentionDays: int | None
+    presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
+    nfcReader: NfcReaderSettings | None = None
+
+class ScanningSessionsDevicesSetTypeParamsKioskEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsDevicesSetTypeParamsKioskHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsDevicesSetTypeParamsKioskIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsDevicesSetTypeParamsKioskNetwork(_Model):
+    cidrs: _List[str]
+
+class ScanningSessionsDevicesSetTypeResponse(_Model):
+    id: str
+    sessionId: str
+    name: str
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    surface: _Literal["auto", "phone", "operator", None] | str
+    effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    view: ScanningSessionsDevicesSetTypeResponseView | None = None
+    allowedTypes: _List[ScanningSessionsDevicesSetTypeResponseAllowedTypesItem] | None = None
+    typeStatus: _Dict[str, _Any] | None
+    input: _Literal["auto", "touch", "keys", None] | str = None
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
+    signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
+    alerts: _Literal["ring", "badge", "off"] | str | None = None
+    coverage: _List[str] | None = None
+    overrides: ScanningSessionsDevicesSetTypeResponseOverrides
+    settings: ScanningSessionsDevicesSetTypeResponseSettings
+    kiosk: _Dict[str, _Any] | None = None
+    capabilities: ScanDeviceCapabilities
+    nfcReader: NfcReaderSettings | None = None
+    nfcReaderStatus: NfcReaderStatus | None = None
+    reportedAt: int | None
+    paired: bool
+    online: bool
+    revoked: bool
+    lastSeenAt: int | None
+    updatedAt: int
+    configRevision: int
+    signIn: _Literal["paired", "admin"] | str
+    adminName: str | None
+    resolved: ScanningSessionsDevicesSetTypeResponseResolved
+    warnings: _List[ScanningSessionsDevicesSetTypeResponseWarningsItem]
+    refusal: _Dict[str, _Any] | None
+
+class ScanningSessionsDevicesSetTypeResponseAllowedTypesItem(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    allowed: bool
+    fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
+    addonId: str | None = None
+
+class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
+    flow: _Literal["auto", "choose"] | str | None = None
+    reader: _Literal["none", "barcode", "nfc"] | str | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    lookup: bool | None = None
+    showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: ScanningSessionsDevicesSetTypeResponseOverridesDisplay | None = None
+    follows: _List[str] | None = None
+
+class ScanningSessionsDevicesSetTypeResponseOverridesDisplay(_Model):
+    arrangement: str | None = None
+
+class ScanningSessionsDevicesSetTypeResponseResolved(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    shows: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown", None] | str
+
+class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
+    checkIn: ScanningSessionsDevicesSetTypeResponseSettingsCheckIn | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    showPhoto: bool | None = None
+    acceptAllTemplates: bool | None = None
+    flow: _Literal["auto", "choose"] | str
+    defaultActionId: str | None
+    roleWithoutSignIn: _Literal["door", "desk"] | str
+    staffSignIn: bool
+    letInAgain: _Literal["anyone", "manager", "never"] | str
+    reader: _Literal["none", "barcode", "nfc"] | str
+    lookup: bool
+    offline: bool
+    whenOffline: _Literal["stop", "decide", "list"] | str | None = None
+    dailyAmount: int | None
+    hardLimit: bool | None = None
+    approvals: _Literal["managers", "desk"] | str | None = None
+    tags: ScanningSessionsDevicesSetTypeResponseSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    sound: bool | None = None
+
+class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
+    mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
+    eventId: str | None = None
+    validFrom: int | None = None
+    validUntil: int | None = None
+    durationMinutes: int | None = None
+    durationFrom: _Literal["first_scan", "issued"] | str | None = None
+    days: int | None = None
+
+class ScanningSessionsDevicesSetTypeResponseSettingsTags(_Model):
+    assign: _Literal["desk", "manager", "never"] | str | None = None
+    assignAll: _Literal["desk", "manager", "never"] | str | None = None
+    level: _Literal["off", "basic", "secure"] | str | None = None
+    types: _List[str | _Literal["standard"] | str] | None = None
+    confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+
+class ScanningSessionsDevicesSetTypeResponseView(_Model):
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    suspended: ScanningSessionsDevicesSetTypeResponseViewSuspended | None = None
+
+class ScanningSessionsDevicesSetTypeResponseViewSuspended(_Model):
+    key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
+
+class ScanningSessionsDevicesSetTypeResponseWarningsItem(_Model):
+    code: _Literal["kiosk-settings-required", "kiosk-reference-missing", "no-camera", "network-outside", "operator-too-small", "lock-unavailable", "capability-unknown", "anyone-can-scan"] | str
+    detail: str | None = None
 
 class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -16842,6 +22835,40 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     coverage: _List[str] | None = None
     overrides: ScanningSessionsDevicesUpdateParamsOverrides | None = None
     revision: int | None = None
+    kiosk: ScanningSessionsDevicesUpdateParamsKiosk | None = None
+
+class ScanningSessionsDevicesUpdateParamsKiosk(_Model):
+    entries: ScanningSessionsDevicesUpdateParamsKioskEntries | None = None
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str] | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    hours: _Dict[str, _Any] | None = None
+    staffedHours: _Dict[str, _Any] | None = None
+    idle: ScanningSessionsDevicesUpdateParamsKioskIdle | None = None
+    help: ScanningSessionsDevicesUpdateParamsKioskHelp | None = None
+    walkIn: _Dict[str, _Any] | None = None
+    kioskExitRole: _Literal["door", "desk", "manager"] | str | None = None
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str | None = None
+    network: ScanningSessionsDevicesUpdateParamsKioskNetwork | None = None
+    signatureRetentionDays: int | None = None
+    presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str = None
+    nfcReader: NfcReaderSettings | None = None
+
+class ScanningSessionsDevicesUpdateParamsKioskEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsDevicesUpdateParamsKioskHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsDevicesUpdateParamsKioskIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsDevicesUpdateParamsKioskNetwork(_Model):
+    cidrs: _List[str]
 
 class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
@@ -16851,7 +22878,51 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
+    display: ScanningSessionsDevicesUpdateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplay(_Model):
+    arrangement: str | None = None
+
+class ScanningSessionsKioskPresetsResponse(_Model):
+    items: _List[ScanningSessionsKioskPresetsResponseItemsItem]
+
+class ScanningSessionsKioskPresetsResponseItemsItem(_Model):
+    id: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office"] | str
+    label: str
+    settings: ScanningSessionsKioskPresetsResponseItemsItemSettings
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettings(_Model):
+    entries: ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries
+    findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
+    direction: _Literal["in", "out", "both"] | str
+    hours: _Dict[str, _Any] | None
+    staffedHours: _Dict[str, _Any] | None
+    idle: ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle
+    help: ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp
+    kioskExitRole: _Literal["door", "desk", "manager"] | str
+    kioskOverrideRole: _Literal["door", "desk", "manager"] | str
+    network: ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork
+    signatureRetentionDays: int | None
+    nfcReader: NfcReaderSettings | None = None
+    walkIn: _Dict[str, _Any] | None
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries(_Model):
+    pass_: bool = _Field(alias="pass")
+    findMe: bool
+    code: bool
+    walkIn: bool
+    leaving: bool
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp(_Model):
+    unstaffedText: str
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle(_Model):
+    warnS: int
+    resetS: int
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork(_Model):
+    cidrs: _List[str]
 
 class ScanningSessionsListResponse(_Model):
     items: _List[ScanningSession]
@@ -16897,7 +22968,7 @@ class ScanningSessionsSetupParamsDoorsItemAdmits2(_Model):
 
 class ScanningSessionsSetupParamsDoorsItemDevicesItem(_Model):
     name: str | None = None
-    layout: _Literal["auto", "phone", "operator", "customer"] | str | None = None
+    layout: _Literal["phone", "operator", "customer"] | str | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     reader: _Literal["camera", "barcode"] | str | None = None
 
@@ -16957,6 +23028,8 @@ class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScanningSessionsSetupParamsDoorsItemScanners1(_Model):
     by: _Literal["anyone"] | str
@@ -17066,6 +23139,8 @@ class ScanningSessionsUpdateParamsSettingsTags(_Model):
     level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
+    chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
+    offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
 class ScansListResponse1(_Model):
     items: _List[ScanRecord]
@@ -17097,6 +23172,17 @@ class SessionActivityItemsItem(_Model):
     undoable: bool | None = None
     groupSize: int | None = None
 
+class SettingsBadgePolicyRetrieveResponse(_Model):
+    enabled: bool
+    levels: SettingsBadgePolicyRetrieveResponseLevels
+    overrideFactor: _Literal["any", "dynamic"] | str
+    overrideBudgetPerHour: int
+
+class SettingsBadgePolicyRetrieveResponseLevels(_Model):
+    signIn: _Literal["low", "medium", "high", "top"] | str
+    approve: _Literal["low", "medium", "high", "top"] | str
+    access: _Literal["low", "medium"] | str
+
 class SettingsReplyToConfirmParams(_Model):
     orgId: str
     token: str
@@ -17121,6 +23207,7 @@ class SettingsRetrieveResponse(_Model):
     configRevision: int | None = None
     oidc: SettingsRetrieveResponseOidc | None = None
     released: SettingsRetrieveResponseReleased | None = None
+    warnings: _List[SettingsRetrieveResponseWarningsItem] | None = None
 
 class SettingsRetrieveResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -17148,6 +23235,11 @@ class SettingsRetrieveResponseReleased(_Model):
     google: bool
     samsung: bool
 
+class SettingsRetrieveResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
+
 class SettingsUpdateParams(_Model):
     scope: _Literal["platform"] | str | str | None = None
     values: _Dict[str, _Any]
@@ -17158,6 +23250,7 @@ class SettingsUpdateResponse(_Model):
     configRevision: int | None = None
     oidc: SettingsUpdateResponseOidc | None = None
     released: SettingsUpdateResponseReleased | None = None
+    warnings: _List[SettingsUpdateResponseWarningsItem] | None = None
 
 class SettingsUpdateResponseItemsItem(_Model):
     scope: _Literal["platform"] | str | str
@@ -17185,6 +23278,11 @@ class SettingsUpdateResponseReleased(_Model):
     google: bool
     samsung: bool
 
+class SettingsUpdateResponseWarningsItem(_Model):
+    key: str
+    code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
+    message: str
+
 class StagedBrandAsset(_Model):
     slot: _Literal["logo", "icon", "webLogo"] | str
     sha: str
@@ -17208,7 +23306,10 @@ class TemplateDetail(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateDetailFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
+    brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
     openReview: bool | None = None
     passCount: int
@@ -17223,6 +23324,10 @@ class TemplateDetail(_Model):
     passesBlocked: int | None = None
     restorable: bool | None = None
     release: TemplateDetailRelease | None = None
+
+class TemplateDetailFamily(_Model):
+    id: str
+    label: str
 
 class TemplateDetailRelease(_Model):
     live: _Dict[str, _Any] | None
@@ -17348,7 +23453,7 @@ class TemplateRollout(_Model):
     tell: _Dict[str, _Any] | None
 
 class TemplateRolloutChangesItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[TemplateRolloutChangesItemRowsItem]
     more: int
 
@@ -17416,12 +23521,19 @@ class TemplateSummary(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateSummaryFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
+    brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
     openReview: bool | None = None
     passCount: int
     createdAt: int
     updatedAt: int
+
+class TemplateSummaryFamily(_Model):
+    id: str
+    label: str
 
 class TemplatesApplyOpsParams(_Model):
     baseVersion: str
@@ -17464,6 +23576,17 @@ class TemplatesApplyOpsResponseReportIssuesItem(_Model):
 class TemplatesApplyOpsResponseReportIssuesItemFix(_Model):
     action: _Literal["upload_logo", "upload_icon"] | str
 
+class TemplatesBrandPreviewResponse(_Model):
+    livePassesStay: int
+    stayBrandId: str | None
+    livePasses: int
+
+class TemplatesBrandSetParams(_Model):
+    brandId: str | None
+
+class TemplatesBrandSetResponse(_Model):
+    template: TemplateDetail
+
 class TemplatesCandidatesApproveParams(_Model):
     orgId: str
     mode: _Literal["live", "test"] | str
@@ -17502,6 +23625,7 @@ class TemplatesCandidatesCreateResponse(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -17538,6 +23662,7 @@ class TemplatesCandidatesListItem(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -17616,6 +23741,7 @@ class TemplatesCandidatesListResponseItemsItem(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -17658,6 +23784,7 @@ class TemplatesCandidatesPromoteResponse(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -17738,42 +23865,42 @@ class TemplatesChannelsRetrieveResponseEffective(_Model):
 class TemplatesChannelsRetrieveResponseEffectiveApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsRetrieveResponseEffectiveGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsRetrieveResponseEffectiveMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsRetrieveResponseEffectiveNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsRetrieveResponseEffectivePaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsRetrieveResponseEffectiveSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -17786,39 +23913,39 @@ class TemplatesChannelsRetrieveResponseLevels(_Model):
     nfc: _List[TemplatesChannelsRetrieveResponseLevelsNfcItem] | None = None
 
 class TemplatesChannelsRetrieveResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseOverrides(_Model):
@@ -17879,42 +24006,42 @@ class TemplatesChannelsUpdateResponseEffective(_Model):
 class TemplatesChannelsUpdateResponseEffectiveApple(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsUpdateResponseEffectiveGoogle(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsUpdateResponseEffectiveMobile(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsUpdateResponseEffectiveNfc(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsUpdateResponseEffectivePaper(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
 class TemplatesChannelsUpdateResponseEffectiveSamsung(_Model):
     on: bool
     source: _Literal["pass", "template", "org", "platform"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     retiredAt: int | None = None
     retiredCause: _Literal["pass", "template"] | str | None = None
 
@@ -17933,39 +24060,39 @@ class TemplatesChannelsUpdateResponseLevels(_Model):
     nfc: _List[TemplatesChannelsUpdateResponseLevelsNfcItem] | None = None
 
 class TemplatesChannelsUpdateResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
-    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
+    reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "off", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseOverrides(_Model):
@@ -18091,6 +24218,7 @@ class TemplatesReleasesCreateResponse(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -18116,6 +24244,7 @@ class TemplatesReleasesListItem(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -18147,6 +24276,7 @@ class TemplatesReleasesListResponseItemsItem(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -18226,6 +24356,17 @@ class TemplatesReleasesRetrieveImpactResponsePasses(_Model):
     count: int
     capped: bool
 
+class TemplatesReleasesRevokeParams(_Model):
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    provider: _Literal["apple", "google", "samsung"] | str
+    releaseId: str
+    reason: str
+
+class TemplatesReleasesRevokeResponse(_Model):
+    releaseId: str
+    revokedAt: int
+
 class TemplatesReleasesRollbackParams(_Model):
     orgId: str
     mode: _Literal["live", "test"] | str
@@ -18252,6 +24393,7 @@ class TemplatesReleasesRollbackResponse(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -18469,7 +24611,7 @@ class TerminalActParams(_Model):
     confirmed: bool | None = None
     expectedVersion: int | None = None
     group: _Literal["bundle"] | str | None = None
-    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | None = None
+    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | TerminalActParamsApproval4 | None = None
 
 class TerminalActParamsApproval1(_Model):
     staffId: str | None = None
@@ -18480,6 +24622,9 @@ class TerminalActParamsApproval2(_Model):
     requestId: str
 
 class TerminalActParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalActParamsApproval4(_Model):
     approveAs: str
 
 class TerminalActParamsInput1(_Model):
@@ -18494,6 +24639,8 @@ class TerminalActParamsInput3(_Model):
     tag: TerminalActParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
 
 class TerminalActParamsInput3Tag(_Model):
     uid: str | None = None
@@ -18505,6 +24652,8 @@ class TerminalActParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalActParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
@@ -18537,6 +24686,8 @@ class TerminalResolveParamsInput3(_Model):
     tag: TerminalResolveParamsInput3Tag
     method: _Literal["nfc"] | str
     passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
 
 class TerminalResolveParamsInput3Tag(_Model):
     uid: str | None = None
@@ -18548,6 +24699,8 @@ class TerminalResolveParamsInput3Tag(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalResolveParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
@@ -18564,7 +24717,7 @@ class TerminalResolveParamsScope(_Model):
 class TerminalScansUndoParams(_Model):
     idempotencyKey: str
     scope: TerminalScansUndoParamsScope | None = None
-    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | None = None
+    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | TerminalScansUndoParamsApproval4 | None = None
 
 class TerminalScansUndoParamsApproval1(_Model):
     staffId: str | None = None
@@ -18574,6 +24727,9 @@ class TerminalScansUndoParamsApproval2(_Model):
     requestId: str
 
 class TerminalScansUndoParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalScansUndoParamsApproval4(_Model):
     approveAs: str
 
 class TerminalScansUndoParamsScope(_Model):
@@ -18599,6 +24755,8 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     capacity: int | None = None
     locked: bool | None = None
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
     source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):
@@ -18637,8 +24795,14 @@ class UsageRetrieveResponseMetersItem(_Model):
     kind: _Literal["total", "peak"] | str
     value: int
 
+class WalletAccountsGoogleIssuersRetireResponse(_Model):
+    credentialId: str
+    brandId: str | None
+    retiredAt: int
+
 class WalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
+    brandId: str | None = None
 
 class WalletAccountsGoogleManagedCreateResponse(_Model):
     runId: str
@@ -18832,7 +24996,6 @@ class WalletEnrollmentsDisableResponseIssuance2(_Model):
 
 class WalletEnrollmentsDisableResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsEnableParams(_Model):
     expectedRevision: int
@@ -18858,7 +25021,6 @@ class WalletEnrollmentsEnableResponseIssuance2(_Model):
 
 class WalletEnrollmentsEnableResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsListResponse(_Model):
     items: _List[WalletEnrollmentsListResponseItemsItem]
@@ -18885,7 +25047,6 @@ class WalletEnrollmentsListResponseItemsItemIssuance2(_Model):
 
 class WalletEnrollmentsListResponseItemsItemPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsRevokeParams(_Model):
     expectedRevision: int
@@ -18911,7 +25072,6 @@ class WalletEnrollmentsRevokeResponseIssuance2(_Model):
 
 class WalletEnrollmentsRevokeResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsUpdateParams(_Model):
     source: _Literal["platform", "org"] | str
@@ -18938,7 +25098,6 @@ class WalletEnrollmentsUpdateResponseIssuance2(_Model):
 
 class WalletEnrollmentsUpdateResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletHealthListResponse(_Model):
     items: _List[WalletHealthListResponseItemsItem]
@@ -18952,6 +25111,7 @@ class WalletHealthListResponseItemsItem(_Model):
     failed24h: int
     uncertain: int
     uncertainWaiting: int
+    unconfirmedClosed: int
     callbackAt: int | None
 
 class WalletHealthRetryResponse(_Model):
@@ -18966,6 +25126,8 @@ class WalletIdentitiesListResponseItemsItem(_Model):
     id: str
     provider: _Literal["apple"] | str
     orgId: str | None
+    brandId: str | None = None
+    brandName: str | None = None
     label: str
     identifier: str
     kind: _Literal["platform", "managed", "own"] | str
@@ -19088,7 +25250,7 @@ class WebhookCapture(_Model):
     id: str
     endpointId: str
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     trigger: _Literal["event", "replay", "test"] | str
     status: int
     durationMs: int
@@ -19102,7 +25264,7 @@ class WebhookCapturePage(_Model):
 
 class WebhookDeliveryDetail(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -19130,7 +25292,7 @@ class WebhookDeliveryPage(_Model):
 
 class WebhookDeliveryPageItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -19149,7 +25311,7 @@ class WebhookEndpoint(_Model):
     url: str | None
     urlMasked: str
     description: str
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str]
     templateIds: _List[str] | None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     status: _Literal["active", "paused", "disabled"] | str
@@ -19161,6 +25323,8 @@ class WebhookEndpoint(_Model):
     lastStatus: int | None
     secretCreatedAt: int | None
     previousSecretExpiresAt: int | None
+    ownerConnectionId: str | None
+    disabledReason: _Literal["revoked", "plan", "failures", None] | str
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -19175,7 +25339,7 @@ class WebhookEndpointsCreateParams(_Model):
     orgId: str | None = None
     url: str
     description: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str]
     templateIds: _List[str] | None = None
 
 class WebhookEndpointsDeleteResponse(_Model):
@@ -19193,7 +25357,7 @@ class WebhookEndpointsDeliveriesBulkReplayResponse(_Model):
 
 class WebhookEndpointsDeliveriesListItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -19210,7 +25374,7 @@ class WebhookEndpointsDeliveriesReplayResponse(_Model):
 
 class WebhookEndpointsEnsureCaptureParams(_Model):
     orgId: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str] | None = None
 
 class WebhookEndpointsRotateSecretParams(_Model):
     overlapHours: _Literal[0] | _Literal[1] | _Literal[24] | _Literal[72] | _Literal[168] | None = None
@@ -19219,11 +25383,11 @@ class WebhookEndpointsRotateSecretResponse(_Model):
     secret: str
 
 class WebhookEndpointsSendTestParams(_Model):
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str | None = None
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str | None = None
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: WebhookEndpointsSetupRetrieveResponseProvider
@@ -19306,7 +25470,7 @@ class WebhookEndpointsSetupRetrieveResponseTest(_Model):
 class WebhookEndpointsUpdateParams(_Model):
     url: str | None = None
     description: _Literal[""] | str | str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str] | None = None
     templateIds: _List[str] | None = None
     status: _Literal["active", "paused"] | str | None = None
     apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str | None = None
@@ -19321,7 +25485,7 @@ class WebhookTestAttemptPage(_Model):
 
 class WebhookTestAttemptPageItemsItem(_Model):
     id: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | str
     ok: bool
     status: int | None
     errorCode: str | None
@@ -19366,6 +25530,22 @@ class WebhookTestResult(_Model):
     durationMs: int
     errorCode: str | None
     captureId: str | None
+
+class ZapierHooksCreateParams(_Model):
+    hookUrl: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str
+    templateIds: _List[str] | None = None
+
+class ZapierHooksCreateResponse(_Model):
+    id: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"] | str
+    createdAt: int
+
+class ZapierRetrieveCurrentResponse(_Model):
+    orgId: str
+    orgName: str
+    connectionId: str
+    mode: _Literal["live", "test"] | str
 
 class UnknownWebhookEvent(_Model):
     """An event this SDK has no type for; the fields it does not name are kept as attributes."""
@@ -19430,7 +25610,47 @@ AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
 
+BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
+
+BillingCloseResult = BillingCloseResponse
+
+BillingCreateEventPassBody = BillingCreateEventPassParams
+
+BillingCreateEventPassResult = BillingCreateEventPassResponse
+
+BillingCreatePurchaseBody = BillingCreatePurchaseParams
+
+BillingCreatePurchaseResult = BillingCreatePurchaseResponse
+
+BillingListAddonsResult = BillingListAddonsResponse
+
+BillingListPurchasesResult = BillingListPurchasesResponse
+
+BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
+BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
+BillingPreviewPurchaseBody = BillingPreviewPurchaseParams
+
+BillingPreviewPurchaseResult = BillingPreviewPurchaseResponse
+
+BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
+BillingRemovePurchaseResult = BillingRemovePurchaseResponse
+
+BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
+
 BillingRetrieveResult = BillingRetrieveResponse
+
+BillingSetPlanBody = BillingSetPlanParams
+
+BillingSetPlanResult = BillingSetPlanResponse
+
+BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 BlueprintsUseBody = BlueprintsUseParams
 
@@ -19447,6 +25667,26 @@ BrandWebLogoDeleteResult = Org
 BrandWebLogoUploadBody = BrandWebLogoUploadParams
 
 BrandWebLogoUploadResult = Org
+
+BrandsArchiveResult = BrandsArchiveResponse
+
+BrandsCreateBody = BrandsCreateParams
+
+BrandsCreateResult = BrandsCreateResponse
+
+BrandsImagesDeleteResult = BrandsImagesDeleteResponse
+
+BrandsImagesUploadBody = BrandsImagesUploadParams
+
+BrandsImagesUploadResult = BrandsImagesUploadResponse
+
+BrandsListResult = BrandsListResponse
+
+BrandsRetrieveResult = BrandsRetrieveResponse
+
+BrandsUpdateBody = BrandsUpdateParams
+
+BrandsUpdateResult = BrandsUpdateResponse
 
 BroadcastsCancelResult = Broadcast
 
@@ -19504,9 +25744,21 @@ BundlesSendEmailBody = BundlesSendEmailParams
 
 BundlesSendEmailResult = BundlesSendEmailResponse
 
+ConnectionsBackfillBody = ConnectionsBackfillParams
+
+ConnectionsBackfillResult = ConnectionsBackfillResponse
+
+ConnectionsConflictsListResult = ConnectionsConflictsListResponse
+
+ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
+
+ConnectionsConflictsResolveResult = ConnectionsConflictsResolveResponse
+
 ConnectionsCreateBody = ConnectionsCreateParams
 
 ConnectionsCreateResult = ConnectionsCreateResponse
+
+ConnectionsCreateZapierKeyResult = ApiKeyMinted
 
 ConnectionsDeleteResult = ConnectionsDeleteResponse
 
@@ -19538,6 +25790,8 @@ ConnectionsOpsListResult = ConnectionsOpsListResponse
 
 ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
 
+ConnectionsOutboundRetrieveResult = ConnectionsOutboundRetrieveResponse
+
 ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
 
 ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
@@ -19562,6 +25816,8 @@ ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
+
 ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
 
 ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookSecretResponse
@@ -19569,6 +25825,8 @@ ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookS
 ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
 
 ConnectionsRunsListResult = ConnectionsRunsListResponse
+
+ConnectionsSetHooksResult = ConnectionsSetHooksResponse
 
 ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
 
@@ -19608,9 +25866,35 @@ ConnectionsWebhookFailuresResolveResult = ConnectionsWebhookFailuresResolveRespo
 
 ConnectorsListResult = ConnectorsListResponse
 
+ConnectorsObjectsListResult = ConnectorsObjectsListResponse
+
 ConnectorsRecipeSetupRetrieveResult = ConnectorsRecipeSetupRetrieveResponse
 
 ConnectorsRetrieveResult = ConnectorsRetrieveResponse
+
+DataRequestsApproveBody = DataRequestsApproveParams
+
+DataRequestsApproveResult = DataRequestsApproveResponse
+
+DataRequestsCreateBody = DataRequestsCreateParams
+
+DataRequestsCreateResult = DataRequestsCreateResponse
+
+DataRequestsDeclineBody = DataRequestsDeclineParams
+
+DataRequestsDeclineResult = DataRequestsDeclineResponse
+
+DataRequestsExtendBody = DataRequestsExtendParams
+
+DataRequestsExtendResult = DataRequestsExtendResponse
+
+DataRequestsListResult = DataRequestsListResponse
+
+DataRequestsRetrieveReceiptResult = DataRequestsRetrieveReceiptResponse
+
+DataRequestsRetrieveResult = DataRequestsRetrieveResponse
+
+DataRequestsWithdrawResult = DataRequestsWithdrawResponse
 
 DeliveriesListResult = DeliveriesListResponse
 
@@ -19630,7 +25914,7 @@ EventsListDeliveriesResult = EventsListDeliveriesResponse
 
 EventsListResult = EventPage
 
-WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
+WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | ScannerTypeChangedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
 
 EventsRetrieveResult = WebhookEvent
 
@@ -19676,7 +25960,9 @@ IdentitiesPushKeyUploadBody = IdentitiesPushKeyUploadParams
 
 IdentitiesPushKeyUploadResult = IdentitiesPushKeyUploadResponse
 
-IdentitiesRenewResult = IdentitiesRenewResponse
+IdentitiesRetireBody = IdentitiesRetireParams
+
+IdentitiesRetireResult = IdentitiesRetireResponse
 
 IdentitiesRetrieveResult = IdentitiesRetrieveResponse
 
@@ -19687,6 +25973,10 @@ IdentitiesRotateResult = IdentitiesRotateResponse
 IdentitiesUpdateBody = IdentitiesUpdateParams
 
 IdentitiesUpdateResult = IdentitiesUpdateResponse
+
+IdentityRunsStartManagedBody = IdentityRunsStartManagedParams
+
+IdentityRunsStartManagedResult = IdentityRunsStartManagedResponse
 
 InvitationsCreateBody = InvitationsCreateParams
 
@@ -19764,6 +26054,34 @@ NfcKeysetsRotateResult = NfcKeysetsRotateResponse
 
 NfcReaderStatus = _Dict[str, _Any] | None
 
+NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
+
+NfcTagProgramsCancelResult = NfcTagProgramsCancelResponse
+
+NfcTagProgramsCompleteBody = NfcTagProgramsCompleteParams
+
+NfcTagProgramsCompleteResult = NfcTagProgramsCompleteResponse
+
+NfcTagProgramsConfirmBody = NfcTagProgramsConfirmParams
+
+NfcTagProgramsConfirmResult = NfcTagProgramsConfirmResponse
+
+NfcTagProgramsProbeBody = NfcTagProgramsProbeParams
+
+NfcTagProgramsProbeResponse = NfcTagProgramsProbeResponse1 | NfcTagProgramsProbeResponse2 | NfcTagProgramsProbeResponse3
+
+NfcTagProgramsProbeResult = NfcTagProgramsProbeResponse
+
+NfcTagProgramsStartBody = NfcTagProgramsStartParams
+
+NfcTagProgramsStartResult = NfcTagProgramsStartResponse
+
+NfcTagProgramsVerifyBody = NfcTagProgramsVerifyParams
+
+NfcTagProgramsVerifyResponse = NfcTagProgramsVerifyResponse1 | NfcTagProgramsVerifyResponse2 | NfcTagProgramsVerifyResponse3
+
+NfcTagProgramsVerifyResult = NfcTagProgramsVerifyResponse
+
 NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 
 NfcTagTypesArchiveResult = NfcTagTypesArchiveResponse
@@ -19805,8 +26123,6 @@ OperationsRetrieveResult = OperationsRetrieveResponse
 OperationsRetryResult = OperationsRetryResponse
 
 OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
-
-OrgsNoticesListResult = OrgsNoticesListResponse
 
 OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
 
@@ -19863,6 +26179,8 @@ PassViewsReplaceBody = PassViewsReplaceParams
 PassViewsReplaceResult = PassViews
 
 PassesActivityListResult = PassesActivityListResponse
+
+PassesAgreementsListResult = PassesAgreementsListResponse
 
 PassesAssetsDeleteResult = PassesAssetsDeleteResponse
 
@@ -19954,6 +26272,8 @@ PassesRetrieveResult = PassDetail
 
 PassesRotateCodeResult = PassesRotateCodeResponse
 
+PassesRotateGuestCodeResult = PassesRotateGuestCodeResponse
+
 PassesRotateLinkResult = PassesRotateLinkResponse
 
 PassesSendEmailBody = PassesSendEmailParams
@@ -19992,6 +26312,42 @@ PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewRespo
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
 
+PlatformBillingLinkageListResult = PlatformBillingLinkageListResponse
+
+PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
+
+PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
+
+PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
+PlatformBillingQuotesAcceptBody = PlatformBillingQuotesAcceptParams
+
+PlatformBillingQuotesAcceptResult = PlatformBillingQuotesAcceptResponse
+
+PlatformBillingQuotesEndBody = PlatformBillingQuotesEndParams
+
+PlatformBillingQuotesEndResult = PlatformBillingQuotesEndResponse
+
+PlatformBillingQuotesListResult = PlatformBillingQuotesListResponse
+
+PlatformBillingQuotesPreviewBody = PlatformBillingQuotesPreviewParams
+
+PlatformBillingQuotesPreviewResult = PlatformBillingQuotesPreviewResponse
+
+PlatformBillingQuotesRetrieveResult = PlatformBillingQuotesRetrieveResponse
+
+PlatformBillingQuotesSaveBody = PlatformBillingQuotesSaveParams
+
+PlatformBillingQuotesSaveResult = PlatformBillingQuotesSaveResponse
+
+PlatformBillingQuotesSendBody = PlatformBillingQuotesSendParams
+
+PlatformBillingQuotesSendResult = PlatformBillingQuotesSendResponse
+
+PlatformBillingQuotesUpdateBody = PlatformBillingQuotesUpdateParams
+
+PlatformBillingQuotesUpdateResult = PlatformBillingQuotesUpdateResponse
+
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 
 PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
@@ -19999,6 +26355,14 @@ PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
 PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
 
 PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
+
+PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
+
+PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
+
+PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+
+PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
 
 PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
 
@@ -20066,13 +26430,27 @@ PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperRespons
 
 PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 
+PlatformOrgsBillingAcceptOverlayBody = PlatformOrgsBillingAcceptOverlayParams
+
+PlatformOrgsBillingAcceptOverlayResult = PlatformOrgsBillingAcceptOverlayResponse
+
+PlatformOrgsBillingRetrieveOverlayResult = PlatformOrgsBillingRetrieveOverlayResponse
+
 PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
 
 PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
 
+PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
+
 PlatformOrgsCreateBody = PlatformOrgsCreateParams
 
 PlatformOrgsCreateResult = Org
+
+PlatformOrgsCreditsCreateBody = PlatformOrgsCreditsCreateParams
+
+PlatformOrgsCreditsCreateResult = PlatformOrgsCreditsCreateResponse
+
+PlatformOrgsCreditsListResult = PlatformOrgsCreditsListResponse
 
 PlatformOrgsEntitlementsRetrieveResult = PlatformOrgsEntitlementsRetrieveResponse
 
@@ -20118,10 +26496,6 @@ PlatformSettingsUpdateBody = PlatformSettingsUpdateParams
 
 PlatformSettingsUpdateResult = PlatformSettingsUpdateResponse
 
-PlatformStatusAddIncidentUpdateBody = PlatformStatusAddIncidentUpdateParams
-
-PlatformStatusAddIncidentUpdateResult = PlatformStatusAddIncidentUpdateResponse
-
 PlatformStatusListIncidentsResult = PlatformStatusListIncidentsResponse
 
 PlatformStatusListWorkflowRunsResult = PlatformStatusListWorkflowRunsResponse
@@ -20130,21 +26504,9 @@ PlatformStatusOpenIncidentBody = PlatformStatusOpenIncidentParams
 
 PlatformStatusOpenIncidentResult = PlatformStatusOpenIncidentResponse
 
-PlatformStatusResolveIncidentBody = PlatformStatusResolveIncidentParams
-
 PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
 
 PlatformStatusRetrieveResult = PlatformStatusRetrieveResponse
-
-PlatformStatusUpdateIncidentBody = PlatformStatusUpdateIncidentParams
-
-PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
-
-PlatformStatusUpdateIncidentUpdateBody = PlatformStatusUpdateIncidentUpdateParams
-
-PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
-
-PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 PlatformUsersAccessRetrieveResult = PlatformUsersAccessRetrieveResponse
 
@@ -20213,6 +26575,10 @@ PlatformWalletReleaseEnableReadyBody = PlatformWalletReleaseEnableReadyParams
 PlatformWalletReleaseEnableReadyResult = PlatformWalletReleaseEnableReadyResponse
 
 PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+PrintDesignsCheckFitBody = PrintDesignsCheckFitParams
+
+PrintDesignsCheckFitResult = PrintDesignsCheckFitResponse
 
 PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
 
@@ -20294,13 +26660,27 @@ ScanHelpListResult = ScanHelpListResponse
 
 ScanHelpRetrieveResult = ScanHelpRetrieveResponse
 
+ScanHostsCreateBody = ScanHostsCreateParams
+
+ScanHostsCreateResult = ScanHostsCreateResponse
+
+ScanHostsListResult = ScanHostsListResponse
+
+ScanHostsUpdateBody = ScanHostsUpdateParams
+
+ScanHostsUpdateResult = ScanHostsUpdateResponse
+
 ScanPrevious = _Dict[str, _Any] | None
+
+ScanSessionOrKiosk = ScanSession | ScanSessionOrKiosk2
 
 ScanSetupAnswer = ScanSetupAnswer1 | ScanSetupAnswer2
 
 ScanSetupsListResult = ScanSetupsListResponse
 
 ScanSetupsRetrieveResult = ScanSetupsRetrieveResponse
+
+ScanStaffBadgesSendInviteResult = ScanStaffBadgesSendInviteResponse
 
 ScanStaffCreateBody = ScanStaffCreateParams
 
@@ -20317,6 +26697,8 @@ ScanStaffUpdateResult = ScanStaff
 ScanTemplateRef = _Dict[str, _Any] | None
 
 ScanWorkspace = _Dict[str, _Any] | None
+
+ScanWorkspaceOrKiosk = ScanWorkspace | ScanWorkspaceOrKiosk2 | None
 
 ScanZonesArchiveResult = ScanZonesArchiveResponse
 
@@ -20354,13 +26736,29 @@ ScannersUpdateBody = ScannersUpdateParams
 
 ScannersUpdateResult = Scanner
 
+ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
+
 ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
 ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
+ScanningSessionsDevicesKioskStatusResult = ScanningSessionsDevicesKioskStatusResponse
+
+ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
+
+ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
+
+ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
+
+ScanningSessionsDevicesSetTypeResult = ScanningSessionsDevicesSetTypeResponse
+
 ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 
 ScanningSessionsDevicesUpdateResult = ScanningDevice
+
+ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 ScanningSessionsListResult = ScanningSessionsListResponse
 
@@ -20389,6 +26787,16 @@ TemplateImportsListResult = TemplateImportsListResponse
 TemplateImportsRetrieveResult = TemplateImportsRetrieveResponse
 
 TemplateInputSchema = _Dict[str, _Any]
+
+TemplatesApplyOpsBody = TemplatesApplyOpsParams
+
+TemplatesApplyOpsResult = TemplatesApplyOpsResponse
+
+TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
+
+TemplatesBrandSetBody = TemplatesBrandSetParams
+
+TemplatesBrandSetResult = TemplatesBrandSetResponse
 
 TemplatesCandidatesApproveBody = TemplatesCandidatesApproveParams
 
@@ -20478,6 +26886,12 @@ UsageRetrieveDailyResult = UsageRetrieveDailyResponse
 
 UsageRetrieveResult = UsageRetrieveResponse
 
+WalletAccountsGoogleIssuersRetireResult = WalletAccountsGoogleIssuersRetireResponse
+
+WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
+
+WalletAccountsGoogleManagedCreateResult = WalletAccountsGoogleManagedCreateResponse
+
 WalletCredentialsUpsertParams = WalletCredentialsUpsertParams1 | WalletCredentialsUpsertParams2
 
 WalletHealthListResult = WalletHealthListResponse
@@ -20533,3 +26947,13 @@ WebhookEndpointsTestsListResult = WebhookTestAttemptPage
 WebhookEndpointsUpdateBody = WebhookEndpointsUpdateParams
 
 WebhookEndpointsUpdateResult = WebhookEndpoint
+
+ZapierHooksCreateBody = ZapierHooksCreateParams
+
+ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+ZapierSamplesRetrieveResponse = _List[WebhookEvent]
+
+ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

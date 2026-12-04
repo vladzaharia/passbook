@@ -111,6 +111,38 @@ const SETUP_VIEW = {
 };
 
 export const HEADLINE: Record<string, unknown> = {
+  'passes.getPassesByIdAgreements response': {
+    items: [
+      {
+        id: '0193a1b2-7c00-7000-8000-b528d3211bad',
+        agreementId: '0193a1b2-7c00-7000-8000-96de6adb966f',
+        versionId: '0193a1b2-7c00-7000-8000-db0da45f3a42',
+        version: 3,
+        kind: 'waiver',
+        title: 'Liability waiver',
+        acceptedAt: 1795570500000,
+        signerRole: 'guardian',
+        typedName: 'Maya Okafor',
+        minorName: 'Noa Okafor',
+        hasSignature: true,
+        current: false,
+      },
+    ],
+  },
+  'billing.getOrgsByIdBillingProjection response': {
+    planId: 'admit-one',
+    periodStart: 1_764_575_400_000,
+    periodEnd: 1_767_253_800_000,
+    lines: [
+      { kind: 'plan', amountMinor: 3900 },
+      { kind: 'extra', amountMinor: 14000, meter: 'emails', quantity: 70000 },
+    ],
+    totalMinor: 17900,
+    extrasMinor: 14000,
+    capMinor: 14900,
+    percent: 93,
+    paused: false,
+  },
   'cli.postSessions request': {
     client: { name: 'passbook-cli', version: '0.2.0', os: 'macOS' },
     accountHint: IDS.user,

@@ -30,8 +30,8 @@ describe('no acting monitor (SD12)', () => {
     const { run } = await import('../../platform/db.ts');
     await run(
       kit.env.DB,
-      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ? WHERE id = ?',
-      [staff.id, kit.clock.now(), kit.clock.now(), monitor.id],
+      'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ? WHERE id = ?',
+      [staff.id, kit.clock.now(), staff.id, kit.clock.now(), monitor.id],
     );
     for (const [path, body] of [
       ['/mark-out', { idempotencyKey: key(), passId: p.id, place }],

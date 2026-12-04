@@ -5,7 +5,8 @@ import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
 import { deleteConfirm } from '../../lib/confirms.ts';
-import { connectorIcon, ENTITY } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
+import { ENTITY } from '../../lib/entities.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgOptions } from '../../lib/search.ts';
@@ -38,13 +39,18 @@ import { HealthPill } from './health.tsx';
 import { HealthPanel } from './health-panel.tsx';
 import { sourceLine } from './labels.ts';
 import { MappingTab } from './mapping-tab.tsx';
+import { OAuthStatus } from './oauth-connect.tsx';
 import type { ConnectionDetailSearch } from './search.ts';
 import { useConnectionSetup } from './setup-api.ts';
 import { heldSecret } from './setup-handoff.ts';
+import { syncTabs } from './sync-capabilities.ts';
 import { runSync, SyncOperation } from './sync-operation.tsx';
+import { SyncTabPanels, syncTabTriggers } from './sync-tab-panels.tsx';
 import { type TestOutcome, TestResult } from './test-result.tsx';
+import { useDetailTab } from './use-detail-tab.ts';
 import { WebhookPanel } from './webhook.tsx';
 import { WebhookFailures } from './webhook-failures.tsx';
+import { ZapsTabPanel } from './zaps-tab.tsx';
 
 export function ConnectionDetail({
   c,
@@ -68,29 +74,19 @@ export function ConnectionDetail({
   const connector = useConnector(c.connectorType, c.orgId);
   const connectorName = useConnectorNames(c.orgId);
   const crumbs = [{ label: 'Connections', to: '/admin/connections' }, { label: c.name }];
-
   const caps = connector.data?.capabilities;
   // Until the connector loads, fall back to the mode.
   const showWebhook = caps ? caps.webhook : c.mode === 'webhook' || c.mode === 'hybrid';
   const showFile = caps?.upload === true;
+  const syncTab = syncTabs(caps);
   const sender = connector.data?.recipes.find((r) => r.id === c.config.recipe);
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const home = showFile ? 'file' : 'health';
-  const tab =
-    (search.tab === 'webhook' && !showWebhook) || (search.tab === 'file' && !showFile)
-      ? home
-      : (search.tab ?? home);
-  const setTab = (next: string) =>
-    void navigate({
-      to: '.',
-      search: { tab: next as NonNullable<ConnectionDetailSearch['tab']> },
-      replace: true,
-    });
+  const shown = { webhook: showWebhook, file: showFile, zaps: c.connectorType === 'zapier' };
+  const [tab, setTab] = useDetailTab(search, { ...shown, ...syncTab });
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
-
   async function runTest() {
     if (!canManage) return;
     try {
@@ -167,6 +163,7 @@ export function ConnectionDetail({
         }
       />
       <SyncOperation orgId={c.orgId} startedId={syncing} onClear={() => setSyncing(null)} />
+      <OAuthStatus connection={c} canManage={canManage} result={search.oauth} />
       {created.shown && canManage ? (
         <div className="mb-6">
           <CreatedCallout
@@ -236,11 +233,13 @@ export function ConnectionDetail({
         <Tabs value={tab} onValueChange={setTab} className="min-w-0">
           <TabsList aria-label="Connection sections">
             {showFile ? <TabsTrigger value="file">File</TabsTrigger> : null}
+            {shown.zaps ? <TabsTrigger value="zaps">Zaps</TabsTrigger> : null}
             <TabsTrigger value="health">Health</TabsTrigger>
             <TabsTrigger value="mapping">Mapping</TabsTrigger>
             <TabsTrigger value="config">Configuration</TabsTrigger>
             <TabsTrigger value="settings">Lifecycle</TabsTrigger>
             {showWebhook ? <TabsTrigger value="webhook">Webhook</TabsTrigger> : null}
+            {syncTabTriggers(syncTab)}
           </TabsList>
           {showFile ? (
             <TabsContent value="file">
@@ -253,6 +252,7 @@ export function ConnectionDetail({
               />
             </TabsContent>
           ) : null}
+          {shown.zaps ? <ZapsTabPanel c={c} canManage={canManage} /> : null}
           <TabsContent value="health">
             {showWebhook && live && c.health === 'awaiting' ? <AwaitingCard c={c} /> : null}
             <HealthPanel
@@ -309,6 +309,7 @@ export function ConnectionDetail({
               />
             </TabsContent>
           ) : null}
+          {live ? <SyncTabPanels tabs={syncTab} c={c} canManage={canManage} /> : null}
         </Tabs>
       </TwoPane>
       {canManage ? (

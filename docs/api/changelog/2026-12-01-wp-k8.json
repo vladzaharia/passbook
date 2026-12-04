@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "GET /api/v1/kiosk-presets new operation",
+      "class": "additive",
+      "operationId": "scanners.getKioskPresets",
+      "op": "GET /api/v1/kiosk-presets",
+      "change": "new operation",
+      "note": "Lists the nine starting kiosk settings the wizard offers."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status new operation",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+      "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+      "change": "new operation",
+      "note": "Shows a kiosk's live screen, battery, reader and today's counts by path."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.kiosk: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.kiosk: optional input field added",
+      "note": "A kiosk's settings can be changed with `kiosk`."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.kiosk: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.deviceRole: enum value \"kiosk\" added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.deviceRole: enum value \"kiosk\" added",
+      "note": "A session device can have the role `kiosk`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.kiosk: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.kiosk: optional input field added",
+      "note": "`kiosk` carries the kiosk settings when the role is kiosk."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause",
+      "change": "new operation",
+      "note": "Pauses a kiosk until it is resumed."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload",
+      "change": "new operation",
+      "note": "Tells a kiosk to reload its page."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume",
+      "change": "new operation",
+      "note": "Resumes a paused kiosk."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].kiosk: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].kiosk: field added",
+      "note": "A kiosk device now includes its `kiosk` settings, and its `configRevision` changes when they do."
+    }
+  ]
+}

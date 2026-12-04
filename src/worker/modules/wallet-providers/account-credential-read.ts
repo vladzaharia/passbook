@@ -45,6 +45,8 @@ export async function readConfiguredWalletProviderCredentials(
     | { accountRevision: number; authorityEpoch?: never }
     | { authorityEpoch: number; accountRevision?: never }
   ),
+  /** A rollback verifies an approved release against a wallet that may be off or held; nothing is sent. */
+  options: { enrolmentClosedOk?: boolean } = {},
 ): Promise<WalletProviderCredentialSnapshot | null> {
   ctx = snapshotWalletCredentialContext(ctx);
   const parsed = WalletProviderScopeSchema.safeParse(scope);
@@ -58,9 +60,9 @@ export async function readConfiguredWalletProviderCredentials(
   )
     throw new ValidationError();
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, parsed.data);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, parsed.data, pinned.accountId);
   if (!row) {
-    const existing = await findAccount(ctx.env.DB, parsed.data);
+    const existing = await findAccount(ctx.env.DB, parsed.data, pinned.accountId);
     if (existing) throw corrupt();
     return null;
   }
@@ -74,8 +76,16 @@ export async function readConfiguredWalletProviderCredentials(
   ) {
     return null;
   }
-  // The one enrolment gate (provider-policy.ts): a new-model row issues only while On and not held.
-  if (!walletEnrolmentIssues(row)) {
+  // The one enrolment gate (provider-policy.ts): a new-model row issues only while On and not held. A brand
+  // enrolment also needs the org's, so a disabled org enrolment is never masked by an enabled brand one.
+  if (
+    !options.enrolmentClosedOk &&
+    (!walletEnrolmentIssues(row) ||
+      (row.brand_id &&
+        !walletEnrolmentIssues(
+          await findEnrolmentGateRow(ctx.env.DB, row.provider, row.org_id, row.mode, null),
+        )))
+  ) {
     return null;
   }
   // A probe is a provider call: an org whose plan lacks the wallet gets none.
@@ -110,10 +120,10 @@ export async function readGoogleCallbackVerification(
   )
     throw new ValidationError();
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope, pinned.accountId);
   if (!row) {
     // An account whose retained identities do not match this keyset is unavailable, not unknown.
-    const existing = await findAccount(ctx.env.DB, scope);
+    const existing = await findAccount(ctx.env.DB, scope, pinned.accountId);
     if (existing) throw corrupt();
     return null;
   }
@@ -205,17 +215,19 @@ export async function readSamsungPromotedRefreshCredentials(
   if (
     row &&
     (!walletEnrolmentIssues(
-      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode),
+      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode, null),
     ) ||
       !(await walletEntitled(ctx.env.DB, 'samsung', pinned.orgId)))
   ) {
     return null;
   }
+  // Only a revoke or retirement may use a revoked pinned version; a refresh sends under the
+  // current active source, and fails while that source is revoked: the target ends failed and the
+  // operation rejected, with no automatic reschedule.
   const stored = row
     ? await applyEnrolmentSource(ctx, enrolmentOf(row), await openAccount(ctx, row), {
-        versionId: await findOperationPin(ctx.env.DB, pinned.instanceId, {
-          version: pinned.operationVersion,
-        }),
+        current: true,
+        activeOnly: true,
       })
     : null;
   return row && stored ? credentialSnapshot(row, stored) : null;

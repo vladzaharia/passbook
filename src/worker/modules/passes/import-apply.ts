@@ -3,6 +3,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { StarterSchema } from '../delivery/issuance-context.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
+import { isHolderSuppressed } from '../holders/repo-suppressions.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { createPassRow } from './create.ts';
 import { parsePlan, splitInput } from './import-plan.ts';
@@ -237,8 +238,21 @@ export async function applyChunk(
   let revoked = false;
   let limited = false;
   for (const row of rows) {
-    // The plan's pass limit stopped the creates: they were marked skipped; updates still apply.
+    // The plan's pass limit or the issue pause stopped the creates: they were marked skipped; updates still apply.
     if (limited && row.action === 'create') continue;
+    if (
+      row.action === 'create' &&
+      (await isHolderSuppressed(ctx.env, imp.org_id, row.holder_email))
+    ) {
+      await writeRowResult(ctx, s, {
+        row: row.row_no,
+        state: 'skipped',
+        result: null,
+        code: 'HOLDER_ERASED',
+        blank: true,
+      });
+      continue;
+    }
     try {
       const done =
         row.action === 'create'
@@ -247,7 +261,11 @@ export async function applyChunk(
       await writeRowResult(ctx, s, { row: row.row_no, state: 'done', code: null, ...done });
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
-      if (error.code === 'FEATURE_LIMIT_REACHED' || error.code === 'SANDBOX_QUOTA') {
+      if (
+        error.code === 'FEATURE_LIMIT_REACHED' ||
+        error.code === 'SANDBOX_QUOTA' ||
+        error.code === 'OVERAGE_CAP_REACHED'
+      ) {
         limited = true;
         ctx.log.info('pass_import.limit_reached', { importId: imp.id, code: error.code });
         await skipCreateRows(ctx, s, error.code);

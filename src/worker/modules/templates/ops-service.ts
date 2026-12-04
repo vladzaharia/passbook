@@ -1,6 +1,8 @@
 import type { z } from 'zod';
+import { paperBindScope } from '../../../passkit/print/blocks/bind.ts';
 import type { ApplyOpsResponse, ApplyOpsSchema, Json } from '../../../shared/contracts/index.ts';
-import { applyOp } from '../../../shared/designer-ops/apply.ts';
+import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
+import { BlockOpError } from '../../../shared/designer-ops/apply-paper-blocks.ts';
 import { type DesignDoc, type DraftAsset, styleOf } from '../../../shared/designer-ops/doc.ts';
 import { assetName, toBase64 } from '../../../shared/designer-ops/images.ts';
 import { OpSchema } from '../../../shared/designer-ops/schema.ts';
@@ -16,7 +18,9 @@ import {
   ValidationError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getDesign } from '../print-designs/catalogue.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { switchContext } from './ops-paper-blocks.ts';
 import { pruneForDesign } from './ops-paper-prune.ts';
 import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
@@ -153,6 +157,42 @@ export function parseOps(
   return ops;
 }
 
+type OpCtx = NonNullable<Parameters<typeof applyOpWith>[2]>;
+
+/**
+ * The print design the paper names, for the block ops: the baseline blocks and the face of each
+ * region and what each takes (kinds, cap), as `GET /print-designs/{id}` gives the designer. A block op on a paper with no resolvable
+ * design fails; it never saves a region without its baseline.
+ */
+function designContext(doc: DesignDoc): OpCtx {
+  const paper = doc.manifest.paper as
+    | { design?: unknown; size?: unknown; faces?: unknown }
+    | undefined;
+  if (typeof paper?.design !== 'string' || typeof paper.size !== 'string')
+    throw new ValidationError(
+      'Block ops need a print design.',
+      [
+        {
+          path: 'paper.design',
+          message: 'Pick a print design first.',
+          code: 'PRINT_DESIGN_REQUIRED',
+        },
+      ],
+      'PRINT_DESIGN_REQUIRED',
+    );
+  // Throws NotFoundError (PRINT_DESIGN_NOT_FOUND) for an unknown design.
+  const bind = paperBindScope(doc.manifest.paper, doc.passJson);
+  const faces = paper.faces === 'front' || paper.faces === 'both' ? paper.faces : undefined;
+  const d = getDesign(
+    paper.design,
+    paper.size as Parameters<typeof getDesign>[1],
+    undefined,
+    bind,
+    faces,
+  );
+  return { baselines: d.baseline, faces: d.regionFaces, rules: d.regionRules };
+}
+
 export function applyAll(
   doc: DesignDoc,
   ops: readonly Op[],
@@ -160,11 +200,27 @@ export function applyAll(
 ): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
+    const before = next;
+    const context =
+      op.op.startsWith('paper-block-') || op.op === 'paper-region-reset'
+        ? designContext(next)
+        : undefined;
     try {
-      const before = next;
-      next = applyOp(next, op);
+      next = applyOpWith(
+        next,
+        op,
+        op.op === 'paper' ? switchContext(before, applyOpWith(before, op)) : context,
+      );
       if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch (error) {
+      if (error instanceof BlockOpError) {
+        log?.warn('templates.ops_failed', { code: error.code, op: op.op, index });
+        throw new ValidationError(
+          error.message,
+          [{ path: `ops.${index}`, message: error.message, code: error.code }],
+          error.code,
+        );
+      }
       log?.warn('templates.ops_failed', { code: 'OPS_FAILED', op: op.op, index, error });
       throw new ValidationError(
         `Op ${index} could not be applied.`,

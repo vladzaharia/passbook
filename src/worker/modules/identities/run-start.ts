@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { PLATFORM_SLOTS, type PlatformSlot, platformTarget } from './provision-platform.ts';
 import { getManagedState, identityCertByPassType } from './repo-provision.ts';
 import { findOpenRun, finishRun, insertRun, type RunKind, type RunRow } from './repo-runs.ts';
@@ -26,8 +27,11 @@ async function startRun(
     targetType: RunRow['target_type'];
     targetId: string;
     orgId: string | null;
+    brandId?: string | null;
     createdBy: string | null;
     ref?: Record<string, unknown>;
+    /** Audit entry written in the run-insert batch, only when this call creates the run. */
+    audit?: (runId: string) => AuditEntry;
   },
 ): Promise<StartedRun> {
   const db = ctx.env.DB;
@@ -35,12 +39,14 @@ async function startRun(
   const inserted = await insertRun(db, {
     id,
     orgId: input.orgId,
+    brandId: input.brandId ?? null,
     kind: input.kind,
     targetType: input.targetType,
     targetId: input.targetId,
     createdBy: input.createdBy,
     ref: input.ref ?? {},
     now: ctx.clock.now(),
+    audit: input.audit ? { ctx, entry: input.audit(id) } : undefined,
   });
   if (!inserted) {
     const open = await findOpenRun(db, input.targetType, input.targetId, input.kind);
@@ -60,16 +66,21 @@ async function startRun(
   return { runId: id, created: true };
 }
 
-/** Managed Apple identity for an org: pass type, certificate and org default. */
+/**
+ * Managed Apple identity for an org brand (`brandId` null: the org itself): pass type and certificate; the org
+ * default too for the org brand. One run per brand may be open.
+ */
 export function startProvision(
   ctx: ServiceContext,
-  input: { orgId: string; handle?: string; createdBy: string | null },
+  input: { orgId: string; brandId?: string | null; handle?: string; createdBy: string | null },
 ): Promise<StartedRun> {
+  const brandId = input.brandId ?? null;
   return startRun(ctx, {
     kind: 'provision',
-    targetType: 'org',
-    targetId: input.orgId,
+    targetType: brandId ? 'brand' : 'org',
+    targetId: brandId ?? input.orgId,
     orgId: input.orgId,
+    brandId,
     createdBy: input.createdBy,
     ref: input.handle ? { requestedHandle: input.handle } : {},
   });
@@ -127,7 +138,13 @@ export async function startRotation(
 /** Revokes one superseded certificate through the workflow, so Apple sees a run id and the ledger names it. */
 export function startRevocation(
   ctx: ServiceContext,
-  input: { identityId: string; orgId: string | null; certId: string; createdBy: string | null },
+  input: {
+    identityId: string;
+    orgId: string | null;
+    certId: string;
+    createdBy: string | null;
+    audit?: (runId: string) => AuditEntry;
+  },
 ): Promise<StartedRun> {
   return startRun(ctx, {
     kind: 'revoke',
@@ -136,5 +153,6 @@ export function startRevocation(
     orgId: input.orgId,
     createdBy: input.createdBy,
     ref: { certId: input.certId },
+    audit: input.audit,
   });
 }

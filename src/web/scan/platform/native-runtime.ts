@@ -1,3 +1,4 @@
+import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
 import {
@@ -13,6 +14,8 @@ import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
+import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
+import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
 
 interface Deps {
   session: () => ScanSession;
@@ -20,11 +23,19 @@ interface Deps {
   dispatch(read: RawRead): ScanInput;
   now(): number;
   held(): boolean;
+  /** A sheet that holds the input takes the read (true); the door never sees it. */
+  claim?(read: RawRead): boolean;
   idle(): boolean;
   notice(text: string, polite?: boolean): void;
   snapshot(): { state: ScanState };
   nfcReader(): boolean;
   syncCameraMode(): void;
+  /** Close or open the camera as the console comes on or off screen with a fold. */
+  turnCamera(): void;
+  /** Restart a running camera so it picks from the cameras the device has now. */
+  refreshCamera(): void;
+  /** `POST /scan/device/diagnostics`. */
+  diagnostics(body: ScanAppDiagnostics): Promise<unknown>;
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
   fail(key: string): void;
 }
@@ -35,10 +46,15 @@ export function createNativeRuntime(d: Deps) {
   let vasFallbackNoticeShown = false;
   let native: ReturnType<typeof connectNativeReader> = null;
   let mine: ((pattern: number[]) => void) | null = null;
+  let layoutKey: string | undefined;
+  const forward = createDiagnosticsForwarder(d.diagnostics, (ids) =>
+    native?.shell.crashReportsAck(ids),
+  );
   setHapticSender(null);
   /** Every native read gets an answer: tracked by input id, or ended now with why. */
   const emitNative = (read: RawRead): ReadResult => {
     if (d.held()) return { error: true };
+    if (d.claim?.(read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
@@ -76,8 +92,14 @@ export function createNativeRuntime(d: Deps) {
       mine = on ? haptic : null;
       setHapticSender(mine);
     },
+    shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
-      void setNativeCapabilities(value).then(() => {
+      void setNativeCapabilities(value).then((snapshot) => {
+        // A fold or a display change can add or drop cameras: look again, not on the first snapshot.
+        const nextLayout = JSON.stringify(snapshot?.layout ?? null);
+        d.turnCamera();
+        if (layoutKey !== undefined && layoutKey !== nextLayout) d.refreshCamera();
+        layoutKey = nextLayout;
         // Android reads tags continuously: ask for them with every start from now on.
         const nfc = getNativeCapabilities()?.nfc;
         const wants = nfc?.continuous === true && nfc.formats.includes('tag-uid');
@@ -96,6 +118,7 @@ export function createNativeRuntime(d: Deps) {
       });
     },
   });
+  if (native) registerStepUpBridge(native.shell);
   native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
@@ -121,6 +144,7 @@ export function createNativeRuntime(d: Deps) {
     },
     dispose() {
       if (mine) clearHapticSender(mine);
+      clearStepUpBridge();
       native?.dispose();
     },
   };

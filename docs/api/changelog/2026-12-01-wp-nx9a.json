@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/tag-programs new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagPrograms",
+      "op": "POST /api/v1/nfc/tag-programs",
+      "change": "new operation",
+      "note": "Start setting up a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/abort new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdAbort",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/abort",
+      "change": "new operation",
+      "note": "End a Secure tag setup that cannot finish with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/auth new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdAuth",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/auth",
+      "change": "new operation",
+      "note": "Answer auth part 2 of a Secure tag setup with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/probe new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdProbe",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/probe",
+      "change": "new operation",
+      "note": "Report the key versions of a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/reauth new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdReauth",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/reauth",
+      "change": "new operation",
+      "note": "Answer the second authentication of a Secure tag setup with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result new operation",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "new operation",
+      "note": "Finish setting up a Secure tag with an nfc:keys key; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "new operation",
+      "note": "Start setting up a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/abort new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdAbort",
+      "op": "POST /api/v1/scan/tag-programs/{id}/abort",
+      "change": "new operation",
+      "note": "End a Secure tag setup that cannot finish from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/auth new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdAuth",
+      "op": "POST /api/v1/scan/tag-programs/{id}/auth",
+      "change": "new operation",
+      "note": "Answer auth part 2 of a Secure tag setup from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/probe new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdProbe",
+      "op": "POST /api/v1/scan/tag-programs/{id}/probe",
+      "change": "new operation",
+      "note": "Report the key versions of a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/reauth new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdReauth",
+      "op": "POST /api/v1/scan/tag-programs/{id}/reauth",
+      "change": "new operation",
+      "note": "Answer the second authentication of a Secure tag setup from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "new operation",
+      "note": "Finish setting up a Secure tag from the phone app; 403 TAG_PROGRAM_RELAY off the relay rule."
+    }
+  ]
+}

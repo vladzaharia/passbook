@@ -1,17 +1,26 @@
+import { handleCatalogPublishMove } from '../modules/billing/jobs-catalog-publish.ts';
+import { handleBillingInbound } from '../modules/billing/jobs-inbound.ts';
+import { handleBillingLinkage } from '../modules/billing/jobs-linkage.ts';
+import { handleBillingOutbox } from '../modules/billing/jobs-outbox.ts';
 import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
 import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts';
 import { handleConnectionWebhook, handlePassRefresh } from '../modules/connections/jobs.ts';
+import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
+import { handleKioskHostNotice } from '../modules/kiosk/host-notice.ts';
+import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
 import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
 import { handleLentWindow } from '../modules/nfc/lent-window.ts';
 import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
+import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
+import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
 import { handleCredentialCheck } from '../modules/wallet-providers/account-check-job.ts';
 import { handleCredentialMigrate } from '../modules/wallet-providers/credential-migrate-job.ts';
@@ -26,6 +35,7 @@ import { handleUncertainRecheck } from '../modules/wallet-providers/health-job.t
 import { handleProjectionSystem } from '../modules/wallet-providers/projection-system-job.ts';
 import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue.ts';
 import { handleWebhookDeliver } from '../modules/webhooks/jobs.ts';
+import { handleZapierPlan } from '../modules/zapier/jobs.ts';
 import type { ServiceContext } from '../platform/service-context.ts';
 import type { Job, JobKind, JobOf } from './types.ts';
 
@@ -33,13 +43,22 @@ export type JobHandler<K extends JobKind> = (job: JobOf<K>, ctx: ServiceContext)
 
 /** kind -> handler. The owning module implements the handler; this table is the only router. */
 export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
+  'catalog.publish_move': handleCatalogPublishMove,
+  'billing.linkage': handleBillingLinkage,
+  'billing.outbox': handleBillingOutbox,
+  'billing.inbound': handleBillingInbound,
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
+  'kiosk.lookup_backfill': handleKioskLookupBackfill,
+  'kiosk.host_notice': handleKioskHostNotice,
+  'passes.rolling_reseed': handleRollingReseed,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
+  'badge.notice_test': handleBadgeNoticeTest,
   'retention.notice': handleRetentionNotice,
+  'data_request.erase': handleDataRequestErase,
   'pass.refresh': handlePassRefresh,
   'connection.webhook': handleConnectionWebhook,
   'webhook.deliver': handleWebhookDeliver,
@@ -58,6 +77,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.apple_bump': handleAppleBump,
   'channel.capability': handleCapabilityChange,
   'channel.entitlement': handleEntitlementApply,
+  'zapier.plan': handleZapierPlan,
   'channel.replace_code': handleReplaceCode,
   'prints.bulk': handlePrintsBulk,
   'prints.claimed_rotate': handleClaimedRotate,
@@ -75,11 +95,21 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'passes.rolling_reseed':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.lookup_backfill':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.host_notice':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'message_rule.check':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.holder_mail':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'badge.notice_test':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'retention.notice':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'data_request.erase':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.refresh':
       return JOB_HANDLERS[job.kind](job, ctx);
@@ -117,9 +147,19 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'channel.entitlement':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'zapier.plan':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'channel.replace_code':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.bulk':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'catalog.publish_move':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.linkage':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.outbox':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.inbound':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.claimed_rotate':
       return JOB_HANDLERS[job.kind](job, ctx);

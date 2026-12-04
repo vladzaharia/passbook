@@ -2,6 +2,7 @@ import type { Hono } from 'hono';
 import { appLinkRoutes } from './modules/app-links/routes.ts';
 import { appleRoutes } from './modules/apple/routes.ts';
 import { bundlePublicRoutes } from './modules/bundles/public-routes.ts';
+import { unsubscribeRoutes } from './modules/delivery/routes-unsubscribe.ts';
 import { developerPortalRoutes } from './modules/developer/portal.ts';
 import { joinPublicRoutes } from './modules/join/routes-public.ts';
 import { marketingRoutes } from './modules/marketing/routes.ts';
@@ -9,6 +10,7 @@ import { marketingPageRoutes } from './modules/marketing/routes-pages.ts';
 import { tagPageRoutes } from './modules/nfc/tag-page.ts';
 import { brandAssetRoutes } from './modules/orgs/brand-assets.ts';
 import { printClaimPageRoutes, printClaimRoutes } from './modules/prints/routes-claims.ts';
+import { handoffRoutes } from './modules/public/handoff-routes.ts';
 import { publicRoutes } from './modules/public/routes.ts';
 import { previewRoutes } from './modules/public/routes-preview.ts';
 import { scanShellSwRoutes } from './modules/scan/routes-shell-sw.ts';
@@ -41,6 +43,8 @@ export const publicMounts: readonly (readonly Mount[])[] = [
     ['/preview', previewRoutes],
     ['/b', bundlePublicRoutes],
     ['/j', joinPublicRoutes],
+    ['/u', unsubscribeRoutes],
+    ['/h', handoffRoutes],
     ['/a', printClaimPageRoutes],
     ['/api/v1/public/print-claims', printClaimRoutes],
   ],

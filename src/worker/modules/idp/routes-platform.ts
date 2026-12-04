@@ -12,7 +12,8 @@ import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { idpIdempotent } from './idempotent.ts';
-import { freezeIdp, idpCalls, idpDrift, idpStatus } from './service-platform.ts';
+import { freezeIdp, idpCalls, idpDrift } from './service-platform.ts';
+import { idpStatus } from './service-platform-status.ts';
 
 const TAG = 'polaris platform';
 

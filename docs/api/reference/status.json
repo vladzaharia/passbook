@@ -417,5 +417,10 @@
     "request": {
       "updateId": "0193a1b2-7c00-7000-8000-891908f78e0e"
     }
+  },
+  "status.postPlatformAlertsTest": {
+    "response": {
+      "ok": true
+    }
   }
 }

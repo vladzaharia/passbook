@@ -64,7 +64,7 @@ export const PaperManifestSchema = z.strictObject({
   fold: z.boolean().optional(),
   /** Extra "Bring" lines: text with `{{input}}`, one line per item. */
   bring: expr.optional(),
-  /** The PassBook buddy as a small cameo beside "Issued with PassBook". Default off. */
+  /** The PassBook buddy as a small cameo beside the PassBook credit. Default off. */
   buddy: z.boolean().optional(),
   // The additive keys: typed `unknown` here and parsed one by one in paper-extras.ts.
   design: z.unknown().optional(),
@@ -76,6 +76,7 @@ export const PaperManifestSchema = z.strictObject({
   add: z.unknown().optional(),
   custom: z.unknown().optional(),
   back: z.unknown().optional(),
+  blocks: z.unknown().optional(),
 });
 export type PaperManifest = z.infer<typeof PaperManifestSchema>;
 

@@ -5,6 +5,7 @@ import {
   UseBlueprintCheckSchema,
   UseBlueprintSchema,
 } from '../../../shared/contracts/index.ts';
+import { currentBlueprintId } from '../../../shared/retired-blueprints.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -36,7 +37,7 @@ export function registerBlueprints(router: Router): void {
         await useBlueprint(
           serviceContext(c),
           c.var.auth,
-          c.req.valid('param').id,
+          currentBlueprintId(c.req.valid('param').id),
           c.req.valid('json'),
         ),
         201,
@@ -58,7 +59,7 @@ export function registerBlueprints(router: Router): void {
         await checkBlueprintDraft(
           serviceContext(c),
           c.var.auth,
-          c.req.valid('param').id,
+          currentBlueprintId(c.req.valid('param').id),
           c.req.valid('json'),
         ),
       ),

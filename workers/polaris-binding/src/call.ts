@@ -22,7 +22,7 @@ export function createCall(env: BindingEnv, deps: Deps) {
   async function ledgered<T>(
     buckets: Bucket | Bucket[],
     m: Meta,
-    fn: (req: Req) => Promise<T>,
+    fn: (req: Req, callId: string) => Promise<T>,
   ): Promise<T> {
     const callId = crypto.randomUUID();
     const started = deps.now();
@@ -32,20 +32,23 @@ export function createCall(env: BindingEnv, deps: Deps) {
       status: null,
       requestId: null,
     };
-    const req: Req = async (method, path, payload, timeoutMs) => {
+    const req: Req = async (method, path, payload, timeoutMs, handled) => {
       // A freeze that lands mid-call stops the next write, not only the next call.
       if (method !== 'GET' && (await isFrozen(db))) {
         await logRefusal(db, m, deps.now(), 'IDP_FROZEN');
         throw new IdpError('IDP_FROZEN', 'Polaris ID changes are paused.');
       }
       const res = await pocketRequest(env, deps, method, path, payload, timeoutMs);
-      last = { status: String(res.status), requestId: res.requestId };
+      last = {
+        status: handled?.includes(res.status) ? '200' : String(res.status),
+        requestId: res.requestId,
+      };
       return res;
     };
     let result: { value: T } | undefined;
     let failed: unknown;
     try {
-      result = { value: await fn(req) };
+      result = { value: await fn(req, callId) };
     } catch (error) {
       failed = error;
       if (error instanceof IdpError) {

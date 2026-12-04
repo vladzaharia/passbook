@@ -65,6 +65,10 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails platform admins about the platform identities, never an org or a holder: a developer org has no such mail to send',
   },
+  'src/worker/modules/me/email-notice.ts': {
+    reason:
+      "mails the other addresses of the signed-in person's own account when one is added or removed: account-level, no org, pass or holder, and a developer org's member must still be told of a change to their sign-in",
+  },
   'src/worker/modules/scan/pin-digest.ts': {
     reason:
       'mails an org its own admins about scanner PIN events: a developer org holds no scanner, terminal or staff PIN, so no event exists to report',
@@ -72,6 +76,10 @@ const EXEMPT: Record<string, Exempt> = {
   'src/worker/modules/scan/pin-only-notice.ts': {
     reason:
       'mails an org its own admins after wrong PINs on a paired scanner: a developer org has no paired scanner to enter one',
+  },
+  'src/worker/modules/orgs/security-notice.ts': {
+    reason:
+      "mails an org's own admins a notice a platform admin wrote (platform route, step-up): the org cannot send it, and a developer org that is affected must still be told",
   },
   'src/worker/modules/idp/invitations/platform-service.ts': {
     reason:

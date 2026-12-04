@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { useMediaQuery } from '../lib/media.ts';
 import { needsSessionRefetch } from './boot/use-scan-session.ts';
 import { assignOf } from './machine/assign-view.ts';
 import { escapeEvent } from './machine/escape-key.ts';
 import type { ScanState } from './machine/types.ts';
 import { useOperatorAutostart } from './operator/use-operator-autostart.ts';
+import { duoPosture } from './platform/duo-division.ts';
+import { CONSOLE_WIDE, consoleSurface } from './platform/local-surface.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
+import { useSegmentLayout } from './platform/viewport-segments.ts';
 
 /** Which layout this device runs: operator workspace, duo panel or handheld, and its reader. */
 export function useLoopFlags(
@@ -16,14 +20,21 @@ export function useLoopFlags(
   phone: boolean,
 ) {
   const nativeCapabilities = useNativeCapabilities();
-  const duoLayout =
-    nativeCapabilities?.layout?.posture === 'unfolded' ||
-    nativeCapabilities?.layout?.posture === 'half-folded';
-  const operator = session.workspace?.device.effectiveSurface === 'operator';
+  // A PWA on a dual-screen device has no shell: its viewport segments stand in for the hinge.
+  const segments = useSegmentLayout(!nativeCapabilities?.layout);
+  const layout = nativeCapabilities?.layout ?? segments;
+  const duoLayout = duoPosture(layout);
+  const wide = useMediaQuery(CONSOLE_WIDE);
+  const operator = consoleSurface(session, wide);
   const operatorPane = operator || duoLayout;
-  // Phones keep the handheld layout and its operator panel.
-  const handheld = phone && !operatorPane;
+  // Everything that is not an operator pane is the handheld: 640-899 px and short landscape windows too.
+  const handheld = !operatorPane;
   const auto = operator && !duoLayout;
+  // The camera follows a resize that flips the surface; a turn with no change does nothing.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: operatorPane is the trigger, not an input
+  useEffect(() => {
+    runtime.turnCamera();
+  }, [runtime, operatorPane]);
   const workspace = useOperatorAutostart(runtime, auto, s.started) && !phone;
   const nativeBarcode =
     session.workspace?.device.capabilities?.nativeBarcode ??
@@ -33,6 +44,7 @@ export function useLoopFlags(
     (s.reader.kind === 'nfc' && nativeCapabilities?.vas.available === true);
   return {
     nativeCapabilities,
+    layout,
     duoLayout,
     operator,
     operatorPane,

@@ -230,8 +230,8 @@ async function changeAtBoundary(db: D1Database, f: Fixture, change: Change) {
       ]);
     case 'staff rebind':
       return mutate(
-        `UPDATE scanners SET staff_id=?,staff_since=?,staff_seen_at=?,updated_at=updated_at+1 WHERE id=?`,
-        [f.replacement.id, kit.clock.now(), kit.clock.now(), id],
+        `UPDATE scanners SET staff_id=?,staff_since=?,staff_auth_epoch=(SELECT auth_epoch FROM scan_staff WHERE id=?),staff_seen_at=?,updated_at=updated_at+1 WHERE id=?`,
+        [f.replacement.id, kit.clock.now(), f.replacement.id, kit.clock.now(), id],
       );
   }
 }

@@ -21,7 +21,7 @@ async function matrix(token: string, orgId: string) {
     name: 'CI',
     kind: 'service',
     scopes: ['passes:read'],
-    expiresAt: now + 7 * day,
+    expiresAt: now + day,
   });
   const made = create.status === 201 ? ((await create.clone().json()) as { id: string }) : null;
   const rotate = made
@@ -38,7 +38,7 @@ async function matrix(token: string, orgId: string) {
 /**
  * The Keys tool's access matrix (design T4). `canManage` and the list's visibility in the web tool follow
  * these answers: a sandbox token holds no key scopes at all; a member's token follows the member's
- * `integrations:*` capabilities, inside S1's cap (Test, Test-data scopes, 30 days).
+ * `integrations:*` capabilities, inside S1's cap (Test, Test-data scopes, 24 hours).
  */
 describe('Keys access by Workbench token', () => {
   it('a sandbox token lists, makes a capped key and rotates it', async () => {

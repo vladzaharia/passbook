@@ -2,12 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { type PaperSize, resolvePaper } from '../../passkit/template/paper.ts';
 import { blueprintPass, SCAN_CODE } from '../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { drawPaperCode } from './drawing.ts';
 import { PaperTicket } from './ticket.tsx';
 
-const CODE = 'PABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CODE = DEMO_PRINT_CODE;
 
 async function html(
   slug: string,

@@ -1,4 +1,5 @@
 import { all } from '../../platform/db.ts';
+import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 
 /**
  * One NDJSON file of the archive. `select` binds the org as `?1`, the last rowid as `?2` and the page size as
@@ -62,6 +63,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'webhook_endpoints',
     'id, mode, url, description, event_types, template_ids, status, created_at, updated_at',
   ),
+  inOrg('brands', 'id, name, branding, status, revision, created_at, updated_at, archived_at'),
   inOrg('bundles', 'id, mode, name, holder_email, created_at'),
   {
     name: 'bundle_passes',
@@ -93,6 +95,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   inOrg('scanners', 'id, mode, kind, name, event_id, paired_at, created_at, revoked_at'),
   inOrg('scan_staff', 'id, name, role, created_at, disabled_at'),
+  inOrg('scan_hosts', 'id, mode, display_name, email, notify, active, created_at'),
   inOrg(
     'scans',
     'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id',
@@ -141,13 +144,27 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   inOrg('org_entitlements', 'preset, trial_ends_at, revision, updated_at, updated_by'),
   inOrg('billing_accounts', 'payer_org_id, billable, revision, created_at, updated_at'),
   inOrg(
+    'billing_credits',
+    'id, currency, amount_minor, remaining_minor, reason, expires_at, created_at, revoked_at',
+  ),
+  inOrg('billing_overage', 'cap_minor, alerts, updated_at'),
+  inOrg(
     'billing_subscriptions',
     'id, catalog_version, plan_id, interval, status, starts_at, ends_at, hold_until, term_ends_at, change_kind, previous_id, created_by',
   ),
   inOrg(
-    'billing_purchases',
-    'id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, statement_line_id, created_by, idempotency_key',
+    'catalog_overlays',
+    'id, catalog_version, base_plan, interval, price_minor, term_months, net_days, meters, included_addons, entitlement_values, contract, note, subscription_id, accepted_at, accepted_by',
   ),
+  inOrg(
+    'billing_purchases',
+    'id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, statement_line_id, created_by, idempotency_key, accepted_total_minor, required_by',
+  ),
+  inOrg(
+    'event_passes',
+    'id, catalog_version, size, status, on_sale_from, starts_at, ends_at, fee_minor, accepted_total_minor, created_by, created_at, idempotency_key',
+  ),
+  inOrg('event_pass_bindings', 'event_pass_id, kind, ref'),
   inOrg('org_entitlement_overrides', 'key, value, note, expires_at, updated_at, updated_by'),
   inOrg(
     'broadcasts',
@@ -234,7 +251,13 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'pass_notes',
     'id, mode, pass_id, body, author_name, author_staff_id, scanner_id, created_at',
   ),
-  inOrg('pass_events', 'id, mode, pass_id, kind, device, actor_type, actor_id, data, at'),
+  // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
+  inOrg(
+    'pass_events',
+    'id, mode, pass_id, kind, device, actor_type, actor_id, data, at',
+    'pass_events',
+    ` AND kind NOT IN (${INTERNAL_EVENT_KINDS.map((k) => `'${k}'`).join(', ')})`,
+  ),
   inOrg(
     'audit_log',
     'id, at, actor_type, actor_id, action, target_type, target_id, request_id, detail',

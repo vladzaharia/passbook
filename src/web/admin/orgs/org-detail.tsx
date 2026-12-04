@@ -34,9 +34,9 @@ import {
 import { CreatedCallout, useCreated } from '../../ui/created-callout.tsx';
 import { HoldsCard } from '../retention/holds-card.tsx';
 import { ReceiptsCard } from '../retention/receipts-card.tsx';
-import { FeaturesTab } from './features/features-tab.tsx';
 import { BootstrapOrgAdmin, ProvisioningCounts, showBootstrap } from './org-provisioning.tsx';
 import { OrgStatus } from './orgs-page.tsx';
+import { PlanTab } from './plan/plan-tab.tsx';
 import { useDeleteOrg, useOrg, useSetOrgStatus } from './queries.ts';
 
 /** Suspend is undone from its toast; Reactivate just runs. Neither asks first. */
@@ -62,7 +62,7 @@ function useStatusToggle(orgId: string) {
 }
 
 /** Platform provisioning is independent of tenant membership and never loads a workspace. */
-export type OrgDetailTab = 'overview' | 'features';
+export type OrgDetailTab = 'overview' | 'plan';
 
 export function OrgDetailPage({
   orgId,
@@ -175,7 +175,7 @@ export function OrgDetailPage({
       <Tabs value={tab} onValueChange={(t) => onTab?.(t as OrgDetailTab)} className="min-w-0">
         <TabsList aria-label="Organization sections">
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="features">Features</TabsTrigger>
+          <TabsTrigger value="plan">Plan</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
           <TwoPane
@@ -239,8 +239,8 @@ export function OrgDetailPage({
             <ReceiptsCard scope="platform" orgId={org.id} />
           </TwoPane>
         </TabsContent>
-        <TabsContent value="features">
-          <FeaturesTab orgId={org.id} orgName={org.name} />
+        <TabsContent value="plan">
+          <PlanTab orgId={org.id} orgName={org.name} />
         </TabsContent>
       </Tabs>
       <TypedConfirmDialog

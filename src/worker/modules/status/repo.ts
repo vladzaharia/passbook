@@ -98,18 +98,35 @@ export function unhealthyConnections(
   );
 }
 
-/** Staff PINs whose hash was made under MAC root `version` (a NULL column is `oldest`, the evidence root). */
+/**
+ * Staff and personal badge PINs whose hash was made under MAC root `version` (a NULL column is `oldest`, the
+ * evidence root), and, when `now` is given, the unexpired badge setup codes made under it.
+ */
 export async function staffPinsOnRoot(
   db: D1Database,
   version: number,
   oldest: number,
+  now?: number,
 ): Promise<number> {
+  const codes =
+    now === undefined
+      ? 0
+      : ((
+          await first<{ n: number }>(
+            db,
+            `SELECT count(*) AS n FROM scan_staff_badges
+             WHERE setup_code_hash IS NOT NULL AND setup_expires_at > ? AND setup_mac_version = ?`,
+            [now, version],
+          )
+        )?.n ?? 0);
   const row = await first<{ n: number }>(
     db,
-    'SELECT count(*) AS n FROM scan_staff WHERE COALESCE(pin_mac_version, ?) = ?',
+    `SELECT coalesce(sum((COALESCE(pin_mac_version, ?1) = ?2)
+       + (badge_pin_hash IS NOT NULL AND COALESCE(badge_pin_mac_version, ?1) = ?2)), 0) AS n
+     FROM scan_staff`,
     [oldest, version],
   );
-  return row?.n ?? 0;
+  return (row?.n ?? 0) + codes;
 }
 
 /** Whether the credential-reference keyset is initialized (a fresh install has none to check). */

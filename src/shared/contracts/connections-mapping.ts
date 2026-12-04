@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import { JsonSchema } from './common.ts';
 
+export const MappingDirectionSchema = z.enum(['in', 'out', 'both']);
+export const MappingMasterSchema = z.enum(['platform', 'external']);
+
+/**
+ * Mapping v2. A v1 entry has neither new key and reads as `in`, so v1 migrates in place: it stays
+ * valid and nothing is rewritten. `both` needs a master, the side that wins when both changed the
+ * field (checked in `mappingIssues`).
+ */
 export const MappingEntrySchema = z.object({
   from: z.string().max(500),
   transform: z
@@ -9,6 +17,8 @@ export const MappingEntrySchema = z.object({
       options: z.record(z.string(), JsonSchema).optional(),
     })
     .optional(),
+  direction: MappingDirectionSchema.optional(),
+  master: MappingMasterSchema.optional(),
 });
 export const MappingSchema = z.record(z.string(), MappingEntrySchema);
 
@@ -24,6 +34,19 @@ export const RecipeIdSchema = z.enum([
   'tickettailor-tickets',
 ]);
 export type RecipeId = z.infer<typeof RecipeIdSchema>;
+
+/** The named connector each recipe became. `webhook-push/<recipe>` stays an alias type for one release. */
+export const RECIPE_CONNECTOR: Readonly<Record<Exclude<RecipeId, 'custom'>, string>> = {
+  'shopify-orders': 'shopify',
+  'shopify-customers': 'shopify',
+  'stripe-subscriptions': 'stripe',
+  'stripe-payments': 'stripe',
+  'calcom-bookings': 'calcom',
+  'woocommerce-orders': 'woocommerce',
+  'tickettailor-tickets': 'tickettailor',
+};
+const NAMED_CONNECTORS: ReadonlySet<string> = new Set(Object.values(RECIPE_CONNECTOR));
+export const isNamedConnector = (type: string): boolean => NAMED_CONNECTORS.has(type);
 
 /** Voids the bound pass when the upstream record matches. `in` is strict equality, no case folding. */
 export const VoidRuleSchema = z

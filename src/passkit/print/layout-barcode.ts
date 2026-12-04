@@ -1,6 +1,7 @@
 /** The `barcode` slot (01 2.6.2, 4.3): a secondary code, drawn as a `code` item with `role: second`. */
 
 import { hasCapability } from '../../shared/capability-patterns.ts';
+import { PRINT_CODE_PATTERN } from '../../shared/print-code.ts';
 import { centred, type Rect } from './box.ts';
 import { DOT_MM, QR_QUIET } from './check-types.ts';
 import { guard } from './guard.ts';
@@ -28,13 +29,14 @@ export function orgSiteLink(raw: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
-  const clean = u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash;
+  const clean =
+    u.protocol === 'https:' && !u.username && !u.password && !u.port && !u.search && !u.hash;
   return clean && !hasCapability(u.href) && !hasCapability(raw) ? u.href : undefined;
 }
 
 /** This print's claim link: `<origin>/a#<print code>`; the code rides in the fragment and nowhere else. */
 export function claimLink(base: string | undefined, code: string): string | undefined {
-  if (!base || !/^p[a-z2-7]{6,}$/i.test(code)) return undefined;
+  if (!base || !PRINT_CODE_PATTERN.test(code)) return undefined;
   try {
     const u = new URL(base);
     return u.protocol === 'https:' && !u.username && !u.password

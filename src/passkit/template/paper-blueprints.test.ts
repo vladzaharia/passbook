@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type PaperKind, paperManifestIssues, resolvePaper } from './paper.ts';
+import { type PaperKind, resolvePaper } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-event-ticket', 'admission', 'letter'],
@@ -20,7 +21,6 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-staff-badge', 'badge', 'cr80p'],
   ['starter-credential', 'credential', 'cr80'],
   ['starter-generic', 'membership', 'cr80'],
-  ['starter-poster-generic', 'membership', 'cr80'],
   ['starter-pack', 'coupon', 'half'],
   ['starter-booking', 'booking', 'half-letter'],
   ['starter-boarding-pass', 'journey', 'atb'],
@@ -87,9 +87,9 @@ describe('blueprint specifics', () => {
     expect(content.ink).toBe('mono');
   });
 
-  it('a coupon draws Code 128 for a till scanner', async () => {
+  it('a coupon draws QR, Code 128 not fitting the half sheet', async () => {
     const { manifest } = await blueprintPass('starter-coupon');
-    expect(resolvePaper(manifest.paper).barcode).toBe('code128');
+    expect(resolvePaper(manifest.paper).barcode).toBe('qr');
   });
 
   it('a day pass asks for ID only when it says so', async () => {

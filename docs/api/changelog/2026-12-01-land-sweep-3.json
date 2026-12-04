@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve body.stepUp|1.read|1.tag.incomplete: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "body.stepUp|1.read|1.tag.incomplete: optional input field added",
+      "note": "A tag read may now flag a partial read (incomplete)."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve body.stepUp|1.read|1.tag.record: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "body.stepUp|1.read|1.tag.record: optional input field added",
+      "note": "A tag read may now carry the on-tag record body (record) for quick verify."
+    }
+  ]
+}

@@ -26,7 +26,6 @@ import {
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
-import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import {
   RollCallCurrentSchema,
   type RollCallMarksRequestSchema,
@@ -62,10 +61,13 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
-import { canReload, ScanApiError } from './errors.ts';
+import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { badgeCalls } from './scan-api-badge.ts';
+import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
+import { askStepUp } from './scan-api-step-up.ts';
 import {
   type AdminScope,
   activityPath,
@@ -92,10 +94,12 @@ export function createScanApi(deps: ScanApiDeps) {
     body: unknown,
     call: Call,
   ): Promise<{ res: Response; data: unknown }> {
+    // A read or PIN never carries the admin scope.
+    const adminScope = call.sensitive ? undefined : deps.scope?.();
     const headers: Record<string, string> = {
       accept: 'application/json',
-      ...(deps.scope?.() ? modeHeaders() : {}),
-      ...(deps.scope?.()?.setupId ? { 'x-passbook-scan-admin': '1' } : {}),
+      ...(adminScope ? modeHeaders() : {}),
+      ...(adminScope?.setupId ? { 'x-passbook-scan-admin': '1' } : {}),
     };
     if (method !== 'GET') {
       const token = deps.csrf();
@@ -109,6 +113,7 @@ export function createScanApi(deps: ScanApiDeps) {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: 'same-origin',
+        ...(call.sensitive ? { cache: 'no-store' as const } : {}),
         signal: call.signal,
       });
     } catch (cause) {
@@ -125,13 +130,13 @@ export function createScanApi(deps: ScanApiDeps) {
     return { res, data };
   }
 
-  /** The original error is what the person must see; a failed cleanup is retried by the next session read. */
+  /** The original error is what the person sees; a failed cleanup is retried by the next session read. */
   async function dropStaffSignIn(): Promise<void> {
     try {
       await once('DELETE', '/staff', undefined, {});
       await deps.refreshConfig?.();
     } catch {
-      // Nothing to add: the staff-changed error is thrown to the caller either way.
+      // The staff-changed error is thrown to the caller either way.
     }
   }
 
@@ -142,12 +147,14 @@ export function createScanApi(deps: ScanApiDeps) {
     body?: unknown,
     call: Call = {},
   ): Promise<z.infer<S>> {
+    refuseSetupUrl(path, body);
     const scope = deps.scope?.();
     // A bind body's own `scope` is the tag's, not the admin's.
     if (
       scope &&
       body &&
       typeof body === 'object' &&
+      !call.sensitive &&
       !path.startsWith('/pair') &&
       !path.startsWith('/tags')
     )
@@ -157,42 +164,32 @@ export function createScanApi(deps: ScanApiDeps) {
     let attempt = await once(method, path, body, call);
     if (attempt.res.status === 409) {
       const code = problemOf(attempt.data)?.code;
-      // A scan still being applied by another request: wait as told, once, with the same key.
-      if (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT') {
+      // A read, PIN or guess is never sent twice. A moved config reloads and resends the same key.
+      const replay = !call.sensitive && call.retry !== false;
+      if (replay && (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')) {
         await sleep(retryAfterMs(attempt.res) ?? 1000);
         attempt = await once(method, path, body, call);
-      }
-      // The door's configuration moved under this request: reload it and send the same key once more.
-      // Never an unpair: only a 401 means the credential is gone.
-      else if (code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
+      } else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
         await deps.refreshConfig?.();
-        attempt = await once(method, path, body, call);
+        if (replay) attempt = await once(method, path, body, call);
       }
-      // The signed-in staff member changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
+      // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
-      // The hours closed the session under this request: reload it, so the Closed screen shows.
       else if (code === 'SCANNING_SESSION_CLOSED') void deps.refreshConfig?.();
     }
     const { res, data } = attempt;
     if (!res.ok) {
+      if (call.sensitive) call.errorBody?.(data);
       const problem = problemOf(data);
       const wait = retryAfterMs(res);
-      if (problem)
-        throw new ScanApiError(
-          {
-            status: res.status,
-            code: problem.code,
-            ...(problem.title ? { title: problem.title } : {}),
-            ...(problem.detail ? { detail: problem.detail } : {}),
-            ...(problem.requestId ? { requestId: problem.requestId } : {}),
-            ...(problem.fields ? { fields: problem.fields } : {}),
-          },
-          wait,
+      if (problem?.code === 'STEP_UP_REQUIRED')
+        askStepUp(
+          problem.signInUrl,
+          call,
+          () => request(method, path, schema, body, call),
+          deps.refreshConfig,
         );
-      throw new ScanApiError(
-        { status: res.status, code: res.status >= 500 ? 'server_error' : 'request_failed' },
-        wait,
-      );
+      throw problemError(res.status, problem, wait);
     }
     if (schema === null) return undefined as z.infer<S>;
     const parsed = schema.safeParse(data);
@@ -200,7 +197,7 @@ export function createScanApi(deps: ScanApiDeps) {
       throw new ScanApiError({
         status: 502,
         code: 'invalid_response',
-        detail: `Unexpected response from ${path.split('?')[0]}.`,
+        detail: `Unexpected response${call.sensitive ? '' : ` from ${path.split('?')[0]}`}.`,
       });
     return parsed.data;
   }
@@ -253,7 +250,6 @@ export function createScanApi(deps: ScanApiDeps) {
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
       request('POST', '/staff', ScanSessionSchema, body),
     staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
-    setRole: (body: ScanRoleChange) => request('POST', '/role', ScanSessionSchema, body),
     staffSearch: (q: string, call?: Call) =>
       request('GET', `/staff?q=${encodeURIComponent(q)}`, ScanStaffSearchSchema, undefined, call),
     roster: (cursor?: string, since?: number, call?: Call) =>
@@ -309,9 +305,13 @@ export function createScanApi(deps: ScanApiDeps) {
         { png, includeInPass: false },
         call,
       ),
+    /** The one request function, for device-role clients that add their own endpoints (the kiosk's). */
+    request,
     ...personCalls(request),
     ...helpCalls(request),
+    ...badgeCalls(request),
     ...pushCalls(request),
+    ...diagnosticsCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),
   };

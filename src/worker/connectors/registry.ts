@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { connectorDefinitions } from '../../generated/connectors.ts';
+import { RECIPE_CONNECTOR } from '../../shared/contracts/connections-mapping.ts';
 import { type AnyConnector as ConnectorDefinition, legacyFlags } from './types.ts';
 
 export interface ConnectorRegistry {
@@ -118,7 +120,25 @@ export function defineRegistry(definitions: readonly ConnectorDefinition[]): Con
     }
     byType.set(definition.type, definition);
   }
-  return { get: (type) => byType.get(type), list: () => [...byType.values()] };
+  // `webhook-push/<recipe>`: the named connector with the recipe filled in when a stored config lacks it.
+  const aliases = new Map<string, ConnectorDefinition>();
+  for (const definition of byType.values()) {
+    for (const r of definition.recipes ?? []) {
+      if (RECIPE_CONNECTOR[r.id as keyof typeof RECIPE_CONNECTOR] !== definition.type) continue;
+      aliases.set(`webhook-push/${r.id}`, {
+        ...definition,
+        type: `webhook-push/${r.id}`,
+        configSchema: z.preprocess(
+          (v) => ({ recipe: r.id, ...(v as object) }),
+          definition.configSchema,
+        ) as typeof definition.configSchema,
+      } as ConnectorDefinition);
+    }
+  }
+  return {
+    get: (type) => byType.get(type) ?? aliases.get(type),
+    list: () => [...byType.values()],
+  };
 }
 
 /** Generated from src/worker/connectors/<type>/index.ts by `npm run gen`. */

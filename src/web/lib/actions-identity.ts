@@ -10,6 +10,13 @@ const key = ACTION_ICON.pushKey;
 /** Identity expiry, managed identity runs and Google issuer and key events. */
 export const IDENTITY_RUN_ACTIONS = {
   ...PASS_RUN_ACTIONS,
+  'brand.created': a('Brand created', rotate, 'success'),
+  'brand.updated': a('Brand updated', rotate, 'info'),
+  'brand.renamed': a('Brand renamed', rotate, 'info'),
+  'brand.archived': a('Brand archived', rotate, 'warning'),
+  'identity.dormant': a('Identity idle', Clock, 'warning'),
+  'identity.retired': a('Identity retired', rotate, 'warning'),
+  'template.brand': a('Template brand changed', rotate, 'info'),
   'identity.expired': a('Identity expired', Clock, 'danger'),
   'identity.expiring': a('Identity expiring', Clock, 'warning'),
   'identity.platform_default_changed': a('Default identity changed', rotate, 'info'),
@@ -33,6 +40,7 @@ export const IDENTITY_RUN_ACTIONS = {
   'wallet.google_issuer_created': a('Google issuer created', key, 'success'),
   'wallet.google_key_rotated': a('Google key rotated', key, 'success'),
   'wallet.uncertain_recheck': a('Uncertain updates rechecked', rotate, 'info'),
+  'wallet.google_issuer_retired': a('Google issuer retired', key, 'warning'),
   'wallet.key_unknown': a('Unknown Google key', key, 'danger'),
   'keys.reseal_started': a('Key reseal started', key, 'warning'),
   'keys.reseal_completed': a('Key reseal finished', key, 'success'),

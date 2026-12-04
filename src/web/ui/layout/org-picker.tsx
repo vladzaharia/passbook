@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Command } from 'cmdk';
 import { Check } from 'lucide-react';
-import { Fragment, type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useId, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { PICKER_SEARCH_MIN, PICKER_TRIGGER, PickerFace } from './org-picker-face.tsx';
 
@@ -96,6 +96,7 @@ export interface OrgPickerProps {
  */
 export function OrgPicker({ icon, name, meta, hint, label, groups, defaultOpen }: OrgPickerProps) {
   const [open, setOpen] = useState(defaultOpen ?? false);
+  const listId = useId();
   const close = () => setOpen(false);
   const count = groups.reduce((n, g) => n + ('options' in g ? g.options.length : 0), 0);
   const search = count >= PICKER_SEARCH_MIN;
@@ -105,6 +106,7 @@ export function OrgPicker({ icon, name, meta, hint, label, groups, defaultOpen }
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-controls={listId}
         aria-label={`${label}: ${name ?? 'Choose an organization'}`}
         className={PICKER_TRIGGER}
       >
@@ -128,12 +130,16 @@ export function OrgPicker({ icon, name, meta, hint, label, groups, defaultOpen }
                   : 'sr-only'
               }
             />
-            <Command.List className="max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_2.5rem))] overflow-auto overscroll-contain p-1">
+            <Command.List
+              id={listId}
+              className="max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_2.5rem))] overflow-auto overscroll-contain p-1"
+            >
               <Command.Empty className="px-3 py-2 text-sm text-fg-muted">No results</Command.Empty>
               {groups.map((g, i) => (
                 <Fragment key={g.key}>
                   {i > 0 ? (
-                    <Command.Separator alwaysRender className="mx-1 my-1 h-px bg-border" />
+                    // A listbox may not hold a separator role; the rule is decoration.
+                    <div aria-hidden data-picker-rule className="mx-1 my-1 h-px bg-border" />
                   ) : null}
                   <Command.Group {...(g.heading ? { heading: g.heading } : {})} className={GROUP}>
                     {'options' in g

@@ -300,7 +300,7 @@ describe('wallet operation claim SQL and atomicity', () => {
       throw new Error('Claim UPDATE was not captured');
     expect(
       [settlement, finalization, notIssued, revoke].map(({ params }) => params.length),
-    ).toEqual([18, 30, 32, 13]);
+    ).toEqual([18, 31, 33, 13]);
     for (const { sql } of [settlement, finalization, notIssued]) {
       expect(sql.match(/FROM current_operation proven/g)).toHaveLength(1);
     }

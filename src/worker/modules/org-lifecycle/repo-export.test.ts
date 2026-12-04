@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { all } from '../../platform/db.ts';
+import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 import { EXPORT_ENTITIES, exportPage } from './repo-export.ts';
 import { EXPORT_EXCLUDED } from './repo-export-excluded.ts';
 import { PURGE_NOT_TENANT } from './repo-plan.ts';
@@ -43,6 +44,33 @@ describe('the export against the migrated schema', () => {
     expect(Object.entries(EXPORT_EXCLUDED).filter(([, why]) => /^gap\b/i.test(why))).toEqual([]);
   });
 
+  it('exports the brands of the org and no other', async () => {
+    const ent = EXPORT_ENTITIES.find((e) => e.name === 'brands');
+    expect(ent).toBeDefined();
+    const orgs = ['exp-brand-a', 'exp-brand-b'];
+    for (const o of orgs) {
+      await env.DB.prepare(
+        "INSERT INTO orgs (id, slug, name, status, created_at, updated_at) VALUES (?, ?, ?, 'active', 1, 1)",
+      )
+        .bind(o, o, o)
+        .run();
+      await env.DB.prepare(
+        "INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES (?, ?, 'B', 1, 1)",
+      )
+        .bind(`br-${o}`, o)
+        .run();
+    }
+    const page = await exportPage(
+      env.DB,
+      ent as (typeof EXPORT_ENTITIES)[number],
+      'exp-brand-a',
+      0,
+      10,
+    );
+    expect(JSON.stringify(page)).toContain('br-exp-brand-a');
+    expect(JSON.stringify(page)).not.toContain('br-exp-brand-b');
+  });
+
   it('every entity is valid SQL against the schema', async () => {
     const broken: string[] = [];
     for (const entity of EXPORT_ENTITIES)
@@ -59,5 +87,11 @@ describe('the export against the migrated schema', () => {
       secret.test(e.select.slice(0, e.select.indexOf(' FROM '))),
     ).map((e) => e.name);
     expect(leaks).toEqual([]);
+  });
+});
+
+describe('internal event kinds in the export filter', () => {
+  it('are plain words, safe to inline in SQL', () => {
+    for (const k of INTERNAL_EVENT_KINDS) expect(k).toMatch(/^[a-z_]+$/);
   });
 });

@@ -1,5 +1,6 @@
 // The scene the print engine lays out and the pens draw (PDF and SVG). Pure data: no DOM, no pdf-lib.
 // Lengths are millimetres from the page's top-left corner; font sizes are millimetres too.
+import type { FitEvent } from './blocks/types.ts';
 
 /** A PDF font file name: a Rubik weight, JetBrains Mono, or the Noto Sans fallback. */
 export type SceneFace =
@@ -88,6 +89,8 @@ export interface SceneCode<D = unknown> extends SceneBox {
   module: number;
   /** The door code or the second code. */
   role: 'door' | 'second';
+  /** The light modules are the ground under the code: the pens draw no white box behind the symbol. */
+  clear?: true;
 }
 
 export interface SceneLine {
@@ -144,6 +147,10 @@ export interface Scene<D = unknown> {
   blanked?: string[];
   /** Slot types the design uses that have no drawer yet: the scene is missing them. */
   undrawn?: string[];
+  /** Blocks fitting changed or could not fit (03 3.6). */
+  fit?: FitEvent[];
+  /** Codes whose `well` or `none` ground was refused at draw and drawn on the plate (`print.ground.fallback`). */
+  groundFallback?: { slot: string; reasons: string[] }[];
 }
 
 /** A Code 128 drawing strokes its bars; a QR or Data Matrix fills square modules. */

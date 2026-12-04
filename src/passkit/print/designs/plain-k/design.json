@@ -1,0 +1,588 @@
+{
+  "id": "plain-k",
+  "name": "Plain K",
+  "fits": {
+    "kinds": ["badge", "credential", "membership", "permit", "coupon"]
+  },
+  "rank": 42,
+  "punch": true,
+  "mono": "native",
+  "formats": {
+    "card-landscape": {
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "cell-1",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 3.0,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "cell-2",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 11.047,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "cell-3",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 19.094,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "cell-4",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 27.141,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "cell-5",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 35.188,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "cell-6",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 77.6,
+              "t": 43.235,
+              "w": 5,
+              "h": 7.74
+            }
+          },
+          {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 14,
+              "t": 4,
+              "w": 16,
+              "h": 8
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 4,
+              "t": 18,
+              "w": 38,
+              "h": 9.4
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 44.2,
+              "t": 13,
+              "w": 31.0,
+              "h": 31.0
+            },
+            "dots": 11
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 41.5,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 28,
+                "w": 18.4,
+                "h": 5.4
+              },
+              {
+                "l": 23.6,
+                "t": 28,
+                "w": 18.4,
+                "h": 5.4
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 34.4,
+                "w": 38,
+                "h": 6
+              }
+            ],
+            "base": 7,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 45.5,
+                "w": 34,
+                "h": 5.5
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-commerce",
+          "drop": [
+            "holder",
+            "stub-offer",
+            "stub-valid",
+            "reward",
+            "items",
+            "extras",
+            "fields",
+            "help",
+            "contact"
+          ]
+        },
+        "baseline": {
+          "details": [
+            {
+              "id": "contact",
+              "kind": "note",
+              "title": "If found",
+              "text": "{{fields.contact}}"
+            }
+          ]
+        }
+      }
+    },
+    "card-portrait": {
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "cell-1",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 3.0,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-2",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 11.878,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-3",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 20.756,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-4",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 29.634,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-5",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 38.512,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-6",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 47.39,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-7",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 56.268,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-8",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 65.146,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "cell-9",
+            "type": "rule",
+            "role": "ink",
+            "weight": 5,
+            "dir": "v",
+            "box": {
+              "l": 46.0,
+              "t": 74.024,
+              "w": 5,
+              "h": 8.578
+            }
+          },
+          {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 13,
+              "w": 40,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 4,
+              "t": 16.4,
+              "w": 40,
+              "h": 9.2
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 26,
+                "w": 19.4,
+                "h": 5
+              },
+              {
+                "l": 24.6,
+                "t": 26,
+                "w": 19.4,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 32.4,
+                "w": 40,
+                "h": 5
+              }
+            ],
+            "base": 7,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 10,
+              "t": 39.4,
+              "w": 28,
+              "h": 28
+            },
+            "dots": 10
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 67.4,
+              "w": 40,
+              "h": 9.4
+            }
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 77.6,
+                "w": 40,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2,
+            "overflow": "drop"
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-commerce",
+          "drop": [
+            "holder",
+            "stub-offer",
+            "stub-valid",
+            "reward",
+            "items",
+            "extras",
+            "fields",
+            "help",
+            "contact"
+          ]
+        },
+        "baseline": {
+          "details": [
+            {
+              "id": "contact",
+              "kind": "note",
+              "title": "If found",
+              "text": "{{fields.contact}}"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

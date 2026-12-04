@@ -10,6 +10,9 @@ export type PinStaffSnapshot = Readonly<{
   updatedAt: number;
   /** From the row the PIN was verified against (the approver's epoch). */
   authEpoch: number;
+  /** What marks a PIN set or reset, and a badge/forced bump, as read with the verified hash. */
+  pinSetAt?: number;
+  authBump?: number;
   pinHash: string;
 }>;
 export type VerifiedPinSnapshot = PinStaffSnapshot;
@@ -39,6 +42,8 @@ export function pinStaffListFromResult(result: D1Result | undefined): PinStaffSn
           disabledAt: staff.disabledAt,
           updatedAt: staff.updatedAt,
           authEpoch: (raw as StaffRaw).auth_epoch,
+          pinSetAt: staff.pinSetAt,
+          authBump: staff.authBump ?? 0,
         },
         staff.pinHash,
       ),
@@ -58,6 +63,8 @@ export function pinStaffFromResult(result: D1Result | undefined): PinStaffSnapsh
       disabledAt: staff.disabledAt,
       updatedAt: staff.updatedAt,
       authEpoch: raw.auth_epoch,
+      pinSetAt: staff.pinSetAt,
+      authBump: staff.authBump ?? 0,
     },
     staff.pinHash,
   );

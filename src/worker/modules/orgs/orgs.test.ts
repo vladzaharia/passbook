@@ -199,6 +199,7 @@ describe('orgs api', () => {
       'org.create',
       'org.update',
       'org.suspend',
+      'org.billing_close',
       'org.close',
     ]);
     expect(JSON.parse(actions[1]?.detail ?? '{}').changes.name).toEqual({
@@ -219,6 +220,31 @@ describe('orgs api', () => {
       defaultIdentityId: 'nope',
     });
     expect(await noIdentity.json()).toMatchObject({ code: 'IDENTITY_NOT_FOUND' });
+  });
+
+  it('refuses a brand identity as the org default', async () => {
+    const f = fixtures(appEnv);
+    const org = await makeOrg(f);
+    await join(org.id);
+    const now = f.clock.now();
+    await run(
+      env.DB,
+      `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES ('dflt-brand', ?, 'Kids', '{}', 'active', 1, ?, ?)`,
+      [org.id, now, now],
+    );
+    await run(
+      env.DB,
+      `INSERT INTO signing_identities
+         (id, org_id, label, pass_type_identifier, team_identifier, source, env_prefix, is_default, created_at, brand_id)
+       VALUES ('dflt-brand-id', ?, 'Kids', 'pass.test.dflt', 'TEAM', 'env', 'DFLT', 0, ?, 'dflt-brand')`,
+      [org.id, now],
+    );
+    await expectProblem(
+      await call('PATCH', `/${org.id}`, { defaultIdentityId: 'dflt-brand-id' }, orgAdmin.headers),
+      422,
+      'IDENTITY_BRAND_OWNED',
+    );
   });
 
   it('masks unknown orgs and does not touch other orgs on update', async () => {

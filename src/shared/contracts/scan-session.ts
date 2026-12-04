@@ -18,9 +18,11 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanNoticeSchema } from './status.ts';
+import { ScanBatchTagSchema, ScanRosterTagShape, TAG_BATCH_CODE_RE } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
 
@@ -69,6 +71,7 @@ export const ScanSessionSchema = z.object({
       orgName: z.string(),
       timeZone: z.string(),
       settings: ScannerSettingsSchema,
+      ...DeviceTypeStateSchema.shape,
     })
     .nullable(),
   admin: z
@@ -272,6 +275,7 @@ export const ScanRosterSchema = z.object({
   validUntil: TimestampSchema,
   /** Keyed MAC of the window, session and scope. The device echoes it on `batch`. */
   sig: z.string().max(64).optional(),
+  ...ScanRosterTagShape,
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */
 export const ScanRosterStampSchema = z.object({
@@ -282,17 +286,25 @@ export const ScanRosterStampSchema = z.object({
 export const ScanBatchRequestSchema = z.object({
   items: z
     .array(
-      z.object({
-        idempotencyKey: UuidV7Schema,
-        code: z.string().min(1).max(1024),
-        method: ScanMethodSchema,
-        clientTs: TimestampSchema,
-        direction: ScanDirectionSchema.optional(),
-        /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
-        override: z.boolean().optional(),
-        /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
-        door: z.enum(['listed', 'unverified', 'refused']).optional(),
-      }),
+      z
+        .object({
+          idempotencyKey: UuidV7Schema,
+          /** For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. */
+          code: z.string().min(1).max(1024),
+          method: ScanMethodSchema,
+          clientTs: TimestampSchema,
+          direction: ScanDirectionSchema.optional(),
+          /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
+          override: z.boolean().optional(),
+          /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
+          door: z.enum(['listed', 'unverified', 'refused']).optional(),
+          /** An offline tag read: sealed evidence and the chosen pass entry. */
+          tag: ScanBatchTagSchema.optional(),
+        })
+        .refine((i) => i.tag === undefined || TAG_BATCH_CODE_RE.test(i.code), {
+          path: ['code'],
+          message: "A tag item's code is t:<recordId> or t:-.",
+        }),
     )
     .min(1)
     .max(50),

@@ -18,12 +18,12 @@ test.describe('admin', () => {
     await expect(menu.getByRole('menuitem')).toHaveText([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Developers',
       'Sign out',
     ]);
-    await expect(menu.getByRole('menuitem', { name: 'Admin' })).toHaveAttribute(
+    await expect(menu.getByRole('menuitem', { name: 'Console' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -41,7 +41,7 @@ test.describe('admin', () => {
     await expect(menu.getByRole('menuitem')).toHaveText([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Developers',
       'Sign out',
@@ -52,7 +52,7 @@ test.describe('admin', () => {
     );
     await expect(menu.getByRole('menuitemradio', { name: 'Dark' })).toBeChecked();
 
-    await menu.getByRole('menuitem', { name: 'Admin' }).click();
+    await menu.getByRole('menuitem', { name: 'Console' }).click();
     await page.waitForURL((u) => u.pathname.startsWith('/admin'));
     await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -64,7 +64,7 @@ test.describe('admin', () => {
     await expect(bar.getByRole('link', { name: /^PassBook/ })).toBeVisible();
     await expect(bar.getByRole('button', { name: 'Account menu' })).toBeVisible();
     // No space links in the bar: the account menu switches spaces.
-    await expect(bar.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
+    await expect(bar.getByRole('link', { name: 'Console', exact: true })).toHaveCount(0);
   });
 
   test('the developers header fits at every width and the menu sheet carries sections and spaces', async ({
@@ -102,7 +102,7 @@ test.describe('admin', () => {
       'aria-current',
       'page',
     );
-    await expect(spaces.getByRole('link', { name: 'Admin' })).toBeVisible();
+    await expect(spaces.getByRole('link', { name: 'Console' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
   });
@@ -147,7 +147,7 @@ test.describe('organization member', () => {
     await expect(menu.getByRole('menuitem')).toHaveText([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Sign out',
     ]);
@@ -161,7 +161,7 @@ test.describe('organization member', () => {
     await expect(menu.getByRole('menuitem')).toHaveText([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Sign out',
     ]);

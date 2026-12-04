@@ -1,4 +1,5 @@
 import { EMAIL_BADGE } from '../../../shared/email-art.ts';
+import { PLATFORM_NAME } from '../../../shared/email-from-name.ts';
 import { NATIVE_WALLET_BADGES } from '../../../shared/wallet-choice.ts';
 import { emailBrandOf } from '../../email/brand.ts';
 import { emailAssetUrl } from '../../email/buddy.ts';
@@ -21,16 +22,18 @@ import { ATTEMPT_CANCEL_CODE, beginProviderAttempt } from '../delivery/repo-prov
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { passImages, supportContacts } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { bundleImages } from './assets.ts';
+import { bundleBrandId } from './brand.ts';
 import { BundleEmailIntentSchema, bundleEmailSnapshot, matchesBundle } from './email-binding.ts';
 import { passDetails } from './email-detail.ts';
 import { bundleChecks } from './repo-delivery-fence.ts';
-import { bundleWalletHref, bundleWalletProviders } from './wallet-links.ts';
+import { bundleWalletHref, bundleWalletProvidersMany } from './wallet-links.ts';
 
 /**
  * Sends a claimed outbox row whose payload names a bundle (`deliverEmail` hands it over once the
@@ -101,18 +104,25 @@ export async function deliverBundleEmail(
     await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_STALE');
     return;
   }
+  const brandId = bundleBrandId(snapshot.passes);
   const page = `${base}/b/${bundleToken}`;
   const [org, platform, settings, support, images] = await Promise.all([
     getOrg(db, bundle.org_id),
     getPlatformSettings(ctx),
     getOrgSettings(ctx, bundle.org_id),
-    supportContacts(ctx, bundle.org_id),
+    supportContacts(ctx, bundle.org_id, brandId),
     passImages(ctx, first).catch((error: unknown) => {
       ctx.log.warn('email.images_failed', { outboxId: row.id, code: 'EMAIL_IMAGES', error });
       return [];
     }),
   ]);
-  const replyTo = await replyToFor(ctx, bundle.org_id, settings['support.email']);
+  const brand = await orgBrandOf(ctx, bundle.org_id, brandId);
+  // A brand's replies go to its own address only when that is the org's confirmed reply-to; otherwise none.
+  const replyTo = await replyToFor(
+    ctx,
+    bundle.org_id,
+    brandId ? brand.supportEmail : settings['support.email'],
+  );
   const { iconUrl } = passEmailImages(
     bundleImages(images, firstToken, bundleToken, first.id),
     base,
@@ -121,9 +131,9 @@ export async function deliverBundleEmail(
   const addable = (pass: (typeof passes)[number]) =>
     pass.status === 'active' && pass.removedAt === null;
   const details = await passDetails(ctx, passes);
-  const wallets = await Promise.all(passes.map((pass) => bundleWalletProviders(ctx, pass)));
+  const wallets = await bundleWalletProvidersMany(ctx, passes);
   const email = renderBundleEmail({
-    orgName: org?.name ?? 'PassBook',
+    orgName: await holderOrgName(db, bundle.org_id, org?.name ?? 'PassBook', brandId),
     bundleName: bundle.name,
     supportEmail: support.email,
     supportUrl: support.url,
@@ -153,10 +163,12 @@ export async function deliverBundleEmail(
     })),
     iconUrl,
     senderName: platform['email.senderName'],
-    fromName: orgFromName(ctx, settings['email.fromName'], platform['email.senderName']),
+    fromName: brandId
+      ? (orgFromName(ctx, brand.name, platform['email.senderName']) ?? PLATFORM_NAME)
+      : orgFromName(ctx, settings['email.fromName'], platform['email.senderName']),
     mode: bundle.mode,
     buddyBase: settings['email.buddy'] ? base : null,
-    brand: emailBrandOf(ctx.env, await orgBrandOf(ctx, bundle.org_id)),
+    brand: emailBrandOf(ctx.env, brand),
   });
   if (bundle.mode === 'test') {
     if (!(await stillCurrent())) return;
@@ -210,17 +222,23 @@ export async function deliverBundleEmail(
     return;
   }
   let messageId: string;
+  let suppressed: true | undefined;
   try {
-    ({ messageId } = await depsOf(ctx.env).mailer.send({
+    ({ messageId, suppressed } = await depsOf(ctx.env).mailer.send({
       to,
       subject: email.subject,
       html: email.html,
       text: email.text,
       fromName: email.fromName ?? platform['email.senderName'],
+      orgId: bundle.org_id,
       ...(replyTo ? { replyTo } : {}),
     }));
   } catch {
     await uncertainEmail(ctx, claimed, target);
+    return;
+  }
+  if (suppressed) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'RECIPIENT_SUPPRESSED');
     return;
   }
   await finishSent(ctx, row, lease, messageId);

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { packedEnvelopeColumns } from './packed-scan-test-fixtures.ts';
 import { moveRows, selectEnvelopes } from './repo-rewrap.ts';
-import { CAPTURE_TABLE, ENVELOPE_TABLES, PLACES } from './rewrap-tables.ts';
+import { CAPTURE_TABLE, ENVELOPE_TABLES, PLACES, R2_BACKED } from './rewrap-tables.ts';
 
 const db = (env as unknown as { DB: D1Database }).DB;
 const FOUR = ['kek_version', 'iv', 'wrapped_dek', 'ciphertext'];
@@ -18,7 +18,9 @@ describe('the envelope registry', () => {
     for (const { name } of tables) {
       const columns = await all<{ name: string }>(db, `PRAGMA table_info("${name}")`);
       const names = new Set(columns.map((c) => c.name));
-      const four = FOUR.map((c) => (name === 'wallet_provider_accounts' ? `hmac_${c}` : c));
+      const four = FOUR.filter(
+        (c) => c !== 'ciphertext' || !(R2_BACKED as readonly string[]).includes(name),
+      ).map((c) => (name === 'wallet_provider_accounts' ? `hmac_${c}` : c));
       if (four.every((c) => names.has(c))) found.push(name);
     }
     // A new table with an envelope fails here until it has an entry (and an AAD) in rewrap-tables.ts.
@@ -95,8 +97,20 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['pass_personalizations'],
   },
+  'modules/apple/push-token-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['devices', 'registrations'],
+  },
+  'modules/workbench/device-pass-push-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['device_pass_devices'],
+  },
   'modules/bundles/repo-writes.ts': { calls: { sealPart: 2 }, tables: ['bundle_token_seals'] },
   'modules/bundles/service.ts': { calls: { issueToken: 2 }, tables: ['bundle_token_seals'] },
+  'modules/connections/file-crypto.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['connection_file_keys'],
+  },
   'modules/connections/legacy-duplicate.ts': {
     calls: { encryptSecret: 1 },
     tables: ['connection_webhook_retention'],
@@ -114,16 +128,23 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['credentials', 'connection_oauth_history'],
   },
+  // R2 objects kept 7 days and purged with the connection; each holds its own KEK version, no row to rewrap.
+  'modules/connections/sync-page-store.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/connections/secrets.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
   'modules/connections/webhook-stage-helpers.ts': {
     calls: { encryptSecret: 1 },
     tables: ['connection_webhook_retention'],
   },
   // keys.reseal seals every place again (D19b-03).
+  'modules/keys/reseal-signatures.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_agreement_acceptances'],
+  },
   'modules/keys/reseal-plan.ts': { calls: { encryptSecret: 1 }, tables: [...ENVELOPE_TABLES] },
   'modules/join/links.ts': { calls: { issueToken: 2 }, tables: ['join_link_seals'] },
   'modules/join/repo-links.ts': { calls: { sealPart: 2 }, tables: ['join_link_seals'] },
   'modules/identities/pending-key.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
+  'modules/auth/native-service.ts': { calls: { encryptSecret: 1 }, tables: ['auth_native_flows'] },
   'modules/identities/push-key-service.ts': { calls: { encryptSecret: 1 }, tables: ['apns_keys'] },
   'modules/identities/service.ts': { calls: { encryptSecret: 2 }, tables: ['credentials'] },
   'modules/nfc/keyset-seal.ts': {
@@ -135,6 +156,7 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 3 },
     tables: ['nfc_tag_programs', 'nfc_tag_admin_keys'],
   },
+  'modules/passes/rolling-keys.ts': { calls: { encryptSecret: 1 }, tables: ['pass_rolling'] },
   'modules/passes/identity-move-state.ts': {
     calls: { encryptSecret: 1 },
     tables: ['pass_personalizations'],
@@ -156,6 +178,11 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
   'modules/sandbox/capture.ts': { calls: { sealBody: 2 }, tables: ['captured_emails'] },
   'modules/sandbox/captured-body.ts': { calls: { encryptSecret: 1 }, tables: ['captured_emails'] },
   'modules/scan/console-cursor.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
+  // R2 objects; the acceptance row holds the KEK version and wrapped DEK, so keys.rewrap moves it.
+  'modules/kiosk/signature-store.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_agreement_acceptances'],
+  },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
   'modules/scan/live-attachment.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/status/checks-health.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
@@ -168,6 +195,11 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     tables: ['wallet_credential_versions'],
   },
   'modules/wallet-providers/credential-system-save.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['wallet_credential_versions'],
+  },
+  // Reseals a signer-referenced version in place as its issuer id alone, under the same id and AAD.
+  'modules/wallet-providers/signer-copy-scrub.ts': {
     calls: { encryptSecret: 1 },
     tables: ['wallet_credential_versions'],
   },

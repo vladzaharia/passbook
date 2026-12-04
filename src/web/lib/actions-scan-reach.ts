@@ -7,6 +7,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 export const SCAN_REACH_ACTIONS = {
   'scan.undo.remote': a('Scan undone from another device', Undo2, 'warning'),
   'scan.device.sign_out': a('Device signed out', LogOut, 'warning'),
+  'scan.staff_binding.ended': a('Staff sign-in ended', LogOut, 'warning'),
   'scan.help.approved': a('Help request approved', Check, 'success'),
   'scan.help.denied': a('Help request denied', X, 'warning'),
   'scan.help.handled': a('Help request handled', Check, 'success'),

@@ -1,12 +1,11 @@
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import { emailPlatformAdmins } from './alerts.ts';
 import { probeApns } from './apns-probe.ts';
 import { abandonPendingCertificate } from './cert-history.ts';
 import { beginStep, loadRun } from './provision-run.ts';
 import { countAscIssued, getCertificateRow } from './repo-certificates.ts';
-import { finishRun } from './repo-runs.ts';
+import { failRunAudited } from './repo-runs.ts';
 
 const FAIL_ACTION = {
   provision: 'identity.provision_failed',
@@ -42,9 +41,8 @@ export async function failRun(ctx: ServiceContext, runId: string, cause: unknown
     if (pending?.state === 'pending' && !pending.asc_certificate_id)
       await abandonPendingCertificate(ctx, pending.id);
   }
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now());
   const identityId = ref.identityId ?? (run.target_type === 'identity' ? run.target_id : null);
-  await recordAudit(ctx, {
+  await failRunAudited(ctx.env.DB, ctx, runId, code, {
     actorType: 'system',
     orgId: run.org_id,
     action: FAIL_ACTION[run.kind],

@@ -115,10 +115,10 @@ final class BridgeRouterTests: XCTestCase {
         XCTAssertEqual(router.features, ["a", "b", "c"])
     }
 
-    func testAppFeaturesAreExactlyScanAckAndScanSettle() {
+    func testAppFeaturesAreScanAckScanSettleAndNativeSignIn() {
         let emitter = RecordingEmitter()
         let kit = BridgeFactory.make(hardware: ScannerHardware(), state: BridgeState(), context: BridgeContext(emitter: emitter))
-        XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle"])
+        XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle", "nativeSignIn", "displays"])
         XCTAssertEqual(kit.router.handlers.count, 15)
     }
 
@@ -163,7 +163,7 @@ final class BridgeRouterTests: XCTestCase {
     func testPlaceholdersClaimNoOpAndAdvertiseNothing() {
         let (router, emitter) = make()
         router.registerPlaceholders()
-        XCTAssertEqual(router.handlers.count, 9)
+        XCTAssertEqual(router.handlers.count, 4)
         XCTAssertTrue(router.handlers.allSatisfy { $0.ops.isEmpty && $0.features.isEmpty })
         hello(router)
         router.dispatch(["version": 2, "op": "signIn", "id": "x"])
@@ -198,5 +198,84 @@ final class EmitterSeamTests: XCTestCase {
         router.dispatch(["version": 1, "op": "hello"])
         router.dispatch(["version": 1, "op": "stop"])
         XCTAssertEqual(emitter.events.map { $0["event"] as? String }, ["cancelled"])
+    }
+}
+
+@MainActor
+final class PageTrustWiringTests: XCTestCase {
+    private func router(page: String) -> (BridgeRouter, RecordingHandler) {
+        let router = BridgeRouter(state: BridgeState(), emitter: RecordingEmitter())
+        let handler = RecordingHandler(ops: ["signIn", "openSettings", "openWindow", "start", "tagRead", "customerStatus"])
+        router.register(handler)
+        let url = URL(string: page)
+        router.trustsPage = { NavigationPolicy.trustsPage(url, name: $0, debugOrigin: nil) }
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2]])
+        return (router, handler)
+    }
+
+    private func send(_ router: BridgeRouter, _ ops: [String]) {
+        ops.forEach { router.dispatch(["version": 2, "op": $0]) }
+    }
+
+    func testAdminPageReachesShellOpsOnly() {
+        let (router, handler) = router(page: "https://passbook.mobile/admin/scanning")
+        send(router, ["signIn", "openSettings", "openWindow", "start", "tagRead", "customerStatus"])
+        XCTAssertEqual(handler.handled.map(\.op), ["signIn", "openSettings", "openWindow"])
+    }
+
+    func testScanPageReachesEveryOp() {
+        let (router, handler) = router(page: "https://passbook.mobile/scan")
+        send(router, ["signIn", "start", "tagRead", "customerStatus"])
+        XCTAssertEqual(handler.handled.map(\.op), ["signIn", "start", "tagRead", "customerStatus"])
+    }
+
+    func testUntrustedOriginReachesNothing() {
+        let (router, handler) = router(page: "https://wallet.plrs.im/scan")
+        send(router, ["signIn", "start"])
+        XCTAssertTrue(handler.handled.isEmpty)
+    }
+
+    func testEmitterDeliversByPage() {
+        let emitter = WebViewEmitter(state: BridgeState())
+        emitter.pageURL = { URL(string: "https://passbook.mobile/admin") }
+        XCTAssertTrue(emitter.shouldDeliver(["event": "signInEnded"]))
+        XCTAssertTrue(emitter.shouldDeliver(["event": "shellResult"]))
+        XCTAssertFalse(emitter.shouldDeliver(["event": "scan"]))
+        XCTAssertTrue(emitter.shouldDeliver(["event": "ready"]))
+        XCTAssertFalse(emitter.shouldDeliver(["event": "capabilities"]))
+        emitter.pageURL = { URL(string: "https://passbook.mobile/scan") }
+        XCTAssertTrue(emitter.shouldDeliver(["event": "scan"]))
+        emitter.pageURL = { nil }
+        XCTAssertFalse(emitter.shouldDeliver(["event": "signInEnded"]))
+    }
+}
+
+@MainActor
+final class ReadySplitTests: XCTestCase {
+    private func run(scanner: Bool) -> [[String: Any]] {
+        let state = BridgeState()
+        let emitter = RecordingEmitter()
+        let router = BridgeRouter(state: state, emitter: emitter)
+        router.register(RecordingHandler(features: ["scanAck"]))
+        let handler = CapabilitiesHandler(hardware: ScannerHardware(), state: state, emitter: emitter)
+        handler.router = router
+        handler.pageIsTrusted = { true }
+        handler.pageIsScanner = { scanner }
+        router.register(handler)
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2]])
+        return emitter.events
+    }
+
+    func testAdminHelloGetsFeaturesOnly() {
+        let ready = run(scanner: false).first
+        XCTAssertEqual(ready?["event"] as? String, "ready")
+        XCTAssertEqual(ready?["features"] as? [String], ["scanAck"])
+        XCTAssertNil(ready?["capabilities"])
+    }
+
+    func testScanHelloGetsCapabilitiesToo() {
+        let ready = run(scanner: true).first
+        XCTAssertEqual(ready?["event"] as? String, "ready")
+        XCTAssertNotNil(ready?["capabilities"])
     }
 }

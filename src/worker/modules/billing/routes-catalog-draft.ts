@@ -50,7 +50,8 @@ register(
     method: 'patch',
     auth,
     path: '/versions/{id}',
-    summary: 'Edit a draft; send its etag in If-Match',
+    summary:
+      'Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one',
     params: CatalogVersionParamSchema,
     body: CatalogPatchSchema,
     response: CatalogDraftSchema,
@@ -59,6 +60,7 @@ register(
       'CATALOG_NOT_DRAFT',
       'CATALOG_VERSION_CONFLICT',
       'CATALOG_PATCH_UNKNOWN',
+      'CATALOG_PATCH_INVALID',
       'IF_MATCH_REQUIRED',
     ],
   },

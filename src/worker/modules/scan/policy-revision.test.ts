@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
+import { specStats } from './act-spec-reads.ts';
 import { mintAssetGrant } from './asset-grant-test-fixtures.ts';
 import {
   actionPassFence,
@@ -388,23 +389,14 @@ describe('scanner evaluated policy revisions', () => {
   // Suspending and restoring the org moves its access revision. A scanner's principal checks the org
   // is active at the final fence, not that it never lapsed: a read that raced the ABA answers, and
   // an action is retried (its claim is a write). An org still suspended at the fence refuses.
-  for (const route of ['resolve', 'lookup', 'actions'] as const) {
-    it(`${route === 'actions' ? 'retries an action' : 'answers a read'} after an organization ABA in ${route}`, async () => {
+  for (const route of ['resolve', 'lookup'] as const) {
+    it(`answers a read after an organization ABA in ${route}`, async () => {
       const s = await scenario();
-      const idempotencyKey = key();
       const response = await afterCandidateRead(
         s.pass.id,
         (db) => changeAwayAndBack(db, 'organization', s.templateId),
-        () => post(s, route, idempotencyKey),
+        () => post(s, route, key()),
       );
-      if (route === 'actions') {
-        await expectRaced(s, response);
-        const retry = await post(s, route, idempotencyKey);
-        expect(retry.status).toBe(200);
-        expect(await retry.json()).toMatchObject({ kind: 'ok' });
-        expect(await ledgerOf(s.pass.id)).toEqual({ gates: 1, events: 1 });
-        return;
-      }
       expect(response.status).toBe(200);
       const body = (await response.json()) as { items?: unknown[]; kind?: string };
       if (route === 'lookup') expect(body.items).toMatchObject([{ passId: s.pass.id }]);
@@ -412,6 +404,50 @@ describe('scanner evaluated policy revisions', () => {
       expect(await ledgerOf(s.pass.id)).toEqual({ gates: 0, events: 0 });
     });
   }
+
+  it('retries an action after an organization ABA in actions (a speculative miss)', async () => {
+    // A scan that crosses local midnight between the claim and the preflight cannot be speculated.
+    const s = await scenario();
+    const start = kit.clock.now();
+    const midnight = Math.ceil(start / 86_400_000) * 86_400_000;
+    kit.clock.set(midnight - 1);
+    try {
+      const idempotencyKey = key();
+      const before = { ...specStats };
+      const response = await afterCandidateRead(
+        s.pass.id,
+        async (db) => {
+          kit.clock.advance(2);
+          await changeAwayAndBack(db, 'organization', s.templateId);
+        },
+        () => post(s, 'actions', idempotencyKey),
+      );
+      expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual([0, 1]);
+      await expectRaced(s, response);
+      const retry = await post(s, 'actions', idempotencyKey);
+      expect(retry.status).toBe(200);
+      expect(await retry.json()).toMatchObject({ kind: 'ok' });
+      expect(await ledgerOf(s.pass.id)).toEqual({ gates: 1, events: 1 });
+    } finally {
+      kit.clock.set(start);
+    }
+  });
+
+  // a2/review.md Re-check 2: on a hit the fence rides the claim batch, so an ABA after it lands in
+  // main's commit window, where the org is checked by status and the outcome is the same: 200.
+  it('commits through an organization ABA after the claim batch in actions (a speculative hit)', async () => {
+    const s = await scenario();
+    const before = { ...specStats };
+    const response = await afterCandidateRead(
+      s.pass.id,
+      (db) => changeAwayAndBack(db, 'organization', s.templateId),
+      () => post(s, 'actions', key()),
+    );
+    expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual([1, 0]);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ kind: 'ok' });
+    expect(await ledgerOf(s.pass.id)).toEqual({ gates: 1, events: 1 });
+  });
 
   for (const route of ['resolve', 'lookup'] as const) {
     it(`withholds a candidate while the organization is still suspended at the fence in ${route}`, async () => {

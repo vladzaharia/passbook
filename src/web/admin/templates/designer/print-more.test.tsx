@@ -21,17 +21,33 @@ describe('print basics', () => {
     expect(onEdit).toHaveBeenLastCalledWith({ sheet: 'a4' });
   });
 
+  it('hides the barcode control when a saved Code 128 meets a size that refuses it, and offers it on Letter', () => {
+    const refusing = { ...saved({ size: 'half' }), barcode: 'code128' } as never;
+    const { unmount } = render(<PrintBasics saved={refusing} kind="coupon" onEdit={vi.fn()} />);
+    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'QR' })).toBeNull();
+    unmount();
+    render(
+      <PrintBasics
+        saved={saved({ size: 'letter', barcode: 'code128' })}
+        kind="admission"
+        onEdit={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Code 128' })).toBeEnabled();
+  });
+
   it('edits barcode, holder, buddy and fold marks', async () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
     render(<PrintBasics saved={saved({})} kind="admission" onEdit={onEdit} />);
     await user.click(screen.getByRole('radio', { name: 'Code 128' }));
     expect(onEdit).toHaveBeenLastCalledWith({ barcode: 'code128' });
-    await user.click(screen.getByRole('checkbox', { name: 'Holders can print' }));
+    await user.click(screen.getByRole('switch', { name: 'Holders can print' }));
     expect(onEdit).toHaveBeenLastCalledWith({ holder: false, effectiveKind: 'admission' });
     await user.click(screen.getByRole('switch', { name: 'PassBook buddy' }));
     expect(onEdit).toHaveBeenLastCalledWith({ buddy: true });
-    await user.click(screen.getByRole('checkbox', { name: 'Fold marks' }));
+    await user.click(screen.getByRole('switch', { name: 'Fold marks' }));
     expect(onEdit).toHaveBeenLastCalledWith({ fold: false });
   });
 
@@ -39,7 +55,7 @@ describe('print basics', () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
     render(<PrintBasics saved={saved({ kind: 'badge' })} kind="badge" onEdit={onEdit} />);
-    const box = screen.getByRole('checkbox', { name: 'Holders can print' });
+    const box = screen.getByRole('switch', { name: 'Holders can print' });
     expect(box).not.toBeChecked();
     await user.click(box);
     expect(onEdit).toHaveBeenLastCalledWith({ holder: true, effectiveKind: 'badge' });

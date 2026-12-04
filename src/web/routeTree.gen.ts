@@ -25,6 +25,7 @@ import { Route as WorkbenchToolRouteImport } from './routes/workbench/$tool'
 import { Route as WorkbenchCliRouteImport } from './routes/workbench/cli'
 import { Route as WorkbenchDesignRouteImport } from './routes/workbench/design'
 import { Route as WorkbenchQuickstartRouteImport } from './routes/workbench/quickstart'
+import { Route as AccountApprovalsOverrideIdRouteImport } from './routes/account_.approvals.$overrideId'
 import { Route as AdminAllIndexRouteImport } from './routes/admin/all/index'
 import { Route as AdminApiKeysIndexRouteImport } from './routes/admin/api-keys/index'
 import { Route as AdminAuditIndexRouteImport } from './routes/admin/audit/index'
@@ -75,6 +76,7 @@ import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/pla
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
 import { Route as AdminPlatformOrgsOrgIdRouteImport } from './routes/admin/platform/orgs/$orgId'
+import { Route as AdminPlatformPolarisIdIndexRouteImport } from './routes/admin/platform/polaris-id/index'
 import { Route as AdminPlatformRetentionIndexRouteImport } from './routes/admin/platform/retention/index'
 import { Route as AdminPlatformSettingsIndexRouteImport } from './routes/admin/platform/settings/index'
 import { Route as AdminPlatformStatusIndexRouteImport } from './routes/admin/platform/status/index'
@@ -82,6 +84,7 @@ import { Route as AdminPlatformUsersIndexRouteImport } from './routes/admin/plat
 import { Route as AdminPlatformUsersUserIdRouteImport } from './routes/admin/platform/users/$userId'
 import { Route as AdminPlatformWalletAccountsIndexRouteImport } from './routes/admin/platform/wallet-accounts/index'
 import { Route as AdminPlatformWalletAccountsIdentityIdRouteImport } from './routes/admin/platform/wallet-accounts/$identityId'
+import { Route as AdminScanningAgreementsAgreementIdRouteImport } from './routes/admin/scanning/agreements.$agreementId'
 import { Route as AdminScanningEventsEventIdRouteImport } from './routes/admin/scanning/events.$eventId'
 import { Route as AdminScanningScannersScannerIdRouteImport } from './routes/admin/scanning/scanners.$scannerId'
 import { Route as AdminScanningSessionsSessionIdRouteImport } from './routes/admin/scanning/sessions.$sessionId'
@@ -115,6 +118,8 @@ import { Route as AdminOOrgIdPassesPassIdRouteImport } from './routes/admin/o/$o
 import { Route as AdminOOrgIdPassesNewRouteImport } from './routes/admin/o/$orgId/passes/new'
 import { Route as AdminOOrgIdPassesPhotosRouteImport } from './routes/admin/o/$orgId/passes/photos'
 import { Route as AdminOOrgIdPlanIndexRouteImport } from './routes/admin/o/$orgId/plan/index'
+import { Route as AdminOOrgIdPrivacyIndexRouteImport } from './routes/admin/o/$orgId/privacy/index'
+import { Route as AdminOOrgIdPrivacyRequestIdRouteImport } from './routes/admin/o/$orgId/privacy/$requestId'
 import { Route as AdminOOrgIdRetentionIndexRouteImport } from './routes/admin/o/$orgId/retention/index'
 import { Route as AdminOOrgIdScanningIndexRouteImport } from './routes/admin/o/$orgId/scanning/index'
 import { Route as AdminOOrgIdScanningSetupRouteImport } from './routes/admin/o/$orgId/scanning/setup'
@@ -130,6 +135,7 @@ import { Route as AdminOOrgIdWalletAccountsIndexRouteImport } from './routes/adm
 import { Route as WorkbenchOOrgIdDesignIndexRouteImport } from './routes/workbench/o/$orgId/design.index'
 import { Route as WorkbenchOOrgIdDesignTemplateIdRouteImport } from './routes/workbench/o/$orgId/design.$templateId'
 import { Route as AdminOOrgIdBlueprintsBlueprintIdUseRouteImport } from './routes/admin/o/$orgId/blueprints/$blueprintId_.use'
+import { Route as AdminOOrgIdBrandBrandsBrandIdRouteImport } from './routes/admin/o/$orgId/brand/brands/$brandId'
 import { Route as AdminOOrgIdConnectionsConnectionIdSetupRouteImport } from './routes/admin/o/$orgId/connections/$connectionId_.setup'
 import { Route as AdminOOrgIdConnectionsWebhooksEndpointIdRouteImport } from './routes/admin/o/$orgId/connections/webhooks.$endpointId'
 import { Route as AdminOOrgIdConnectionsWebhooksNewRouteImport } from './routes/admin/o/$orgId/connections/webhooks.new'
@@ -137,12 +143,14 @@ import { Route as AdminOOrgIdPassesChangeIndexRouteImport } from './routes/admin
 import { Route as AdminOOrgIdPassesChangeRunIdRouteImport } from './routes/admin/o/$orgId/passes/change/$runId'
 import { Route as AdminOOrgIdPassesImportIndexRouteImport } from './routes/admin/o/$orgId/passes/import/index'
 import { Route as AdminOOrgIdPassesImportImportIdRouteImport } from './routes/admin/o/$orgId/passes/import/$importId'
+import { Route as AdminOOrgIdScanningAgreementsAgreementIdRouteImport } from './routes/admin/o/$orgId/scanning/agreements.$agreementId'
 import { Route as AdminOOrgIdScanningEventsEventIdRouteImport } from './routes/admin/o/$orgId/scanning/events.$eventId'
 import { Route as AdminOOrgIdScanningScannersScannerIdRouteImport } from './routes/admin/o/$orgId/scanning/scanners.$scannerId'
 import { Route as AdminOOrgIdScanningSessionsSessionIdRouteImport } from './routes/admin/o/$orgId/scanning/sessions.$sessionId'
 import { Route as AdminOOrgIdTemplatesTemplateIdDesignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.design'
 import { Route as AdminOOrgIdTemplatesTemplateIdJoinSignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.join-sign'
 import { Route as AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport } from './routes/admin/o/$orgId/connections/webhooks.$endpointId_.setup'
+import { Route as AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport } from './routes/admin/o/$orgId/scanning/sessions.$sessionId_.devices.$deviceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -224,6 +232,12 @@ const WorkbenchQuickstartRoute = WorkbenchQuickstartRouteImport.update({
   path: '/quickstart',
   getParentRoute: () => WorkbenchRouteRoute,
 } as any)
+const AccountApprovalsOverrideIdRoute =
+  AccountApprovalsOverrideIdRouteImport.update({
+    id: '/account_/approvals/$overrideId',
+    path: '/account/approvals/$overrideId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminAllIndexRoute = AdminAllIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -489,6 +503,12 @@ const AdminPlatformOrgsOrgIdRoute = AdminPlatformOrgsOrgIdRouteImport.update({
   path: '/orgs/$orgId',
   getParentRoute: () => AdminPlatformRouteRoute,
 } as any)
+const AdminPlatformPolarisIdIndexRoute =
+  AdminPlatformPolarisIdIndexRouteImport.update({
+    id: '/polaris-id/',
+    path: '/polaris-id/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformRetentionIndexRoute =
   AdminPlatformRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -529,6 +549,12 @@ const AdminPlatformWalletAccountsIdentityIdRoute =
     id: '/wallet-accounts/$identityId',
     path: '/wallet-accounts/$identityId',
     getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminScanningAgreementsAgreementIdRoute =
+  AdminScanningAgreementsAgreementIdRouteImport.update({
+    id: '/scanning/agreements/$agreementId',
+    path: '/scanning/agreements/$agreementId',
+    getParentRoute: () => AdminRouteRoute,
   } as any)
 const AdminScanningEventsEventIdRoute =
   AdminScanningEventsEventIdRouteImport.update({
@@ -708,6 +734,17 @@ const AdminOOrgIdPlanIndexRoute = AdminOOrgIdPlanIndexRouteImport.update({
   path: '/plan/',
   getParentRoute: () => AdminOOrgIdRouteRoute,
 } as any)
+const AdminOOrgIdPrivacyIndexRoute = AdminOOrgIdPrivacyIndexRouteImport.update({
+  id: '/privacy/',
+  path: '/privacy/',
+  getParentRoute: () => AdminOOrgIdRouteRoute,
+} as any)
+const AdminOOrgIdPrivacyRequestIdRoute =
+  AdminOOrgIdPrivacyRequestIdRouteImport.update({
+    id: '/privacy/$requestId',
+    path: '/privacy/$requestId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdRetentionIndexRoute =
   AdminOOrgIdRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -797,6 +834,12 @@ const AdminOOrgIdBlueprintsBlueprintIdUseRoute =
     path: '/blueprints/$blueprintId/use',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdBrandBrandsBrandIdRoute =
+  AdminOOrgIdBrandBrandsBrandIdRouteImport.update({
+    id: '/brand/brands/$brandId',
+    path: '/brand/brands/$brandId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdConnectionsConnectionIdSetupRoute =
   AdminOOrgIdConnectionsConnectionIdSetupRouteImport.update({
     id: '/connections/$connectionId_/setup',
@@ -839,6 +882,12 @@ const AdminOOrgIdPassesImportImportIdRoute =
     path: '/passes/import/$importId',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdScanningAgreementsAgreementIdRoute =
+  AdminOOrgIdScanningAgreementsAgreementIdRouteImport.update({
+    id: '/scanning/agreements/$agreementId',
+    path: '/scanning/agreements/$agreementId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdScanningEventsEventIdRoute =
   AdminOOrgIdScanningEventsEventIdRouteImport.update({
     id: '/scanning/events/$eventId',
@@ -875,6 +924,12 @@ const AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute =
     path: '/connections/webhooks/$endpointId/setup',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute =
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport.update({
+    id: '/scanning/sessions/$sessionId_/devices/$deviceId',
+    path: '/scanning/sessions/$sessionId/devices/$deviceId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -895,6 +950,7 @@ export interface FileRoutesByFullPath {
   '/workbench/': typeof WorkbenchIndexRoute
   '/admin/o/$orgId': typeof AdminOOrgIdRouteRouteWithChildren
   '/workbench/o/$orgId': typeof WorkbenchOOrgIdRouteRouteWithChildren
+  '/account/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -935,6 +991,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
+  '/admin/scanning/agreements/$agreementId': typeof AdminScanningAgreementsAgreementIdRoute
   '/admin/scanning/events/$eventId': typeof AdminScanningEventsEventIdRoute
   '/admin/scanning/scanners/$scannerId': typeof AdminScanningScannersScannerIdRoute
   '/admin/scanning/sessions/$sessionId': typeof AdminScanningSessionsSessionIdRoute
@@ -958,6 +1015,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -974,6 +1032,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -989,6 +1048,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/messages/': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -998,11 +1058,13 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/wallet-accounts/': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design/': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
   '/admin/o/$orgId/passes/change/$runId': typeof AdminOOrgIdPassesChangeRunIdRoute
   '/admin/o/$orgId/passes/import/$importId': typeof AdminOOrgIdPassesImportImportIdRoute
+  '/admin/o/$orgId/scanning/agreements/$agreementId': typeof AdminOOrgIdScanningAgreementsAgreementIdRoute
   '/admin/o/$orgId/scanning/events/$eventId': typeof AdminOOrgIdScanningEventsEventIdRoute
   '/admin/o/$orgId/scanning/scanners/$scannerId': typeof AdminOOrgIdScanningScannersScannerIdRoute
   '/admin/o/$orgId/scanning/sessions/$sessionId': typeof AdminOOrgIdScanningSessionsSessionIdRoute
@@ -1011,6 +1073,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1025,6 +1088,7 @@ export interface FileRoutesByTo {
   '/workbench/quickstart': typeof WorkbenchQuickstartRoute
   '/admin': typeof AdminIndexRoute
   '/workbench': typeof WorkbenchIndexRoute
+  '/account/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -1065,6 +1129,7 @@ export interface FileRoutesByTo {
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
+  '/admin/scanning/agreements/$agreementId': typeof AdminScanningAgreementsAgreementIdRoute
   '/admin/scanning/events/$eventId': typeof AdminScanningEventsEventIdRoute
   '/admin/scanning/scanners/$scannerId': typeof AdminScanningScannersScannerIdRoute
   '/admin/scanning/sessions/$sessionId': typeof AdminScanningSessionsSessionIdRoute
@@ -1088,6 +1153,7 @@ export interface FileRoutesByTo {
   '/admin/platform/catalog': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status': typeof AdminPlatformStatusIndexRoute
@@ -1104,6 +1170,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -1119,6 +1186,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/messages': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings': typeof AdminOOrgIdSettingsIndexRoute
@@ -1128,11 +1196,13 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/wallet-accounts': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
   '/admin/o/$orgId/passes/change/$runId': typeof AdminOOrgIdPassesChangeRunIdRoute
   '/admin/o/$orgId/passes/import/$importId': typeof AdminOOrgIdPassesImportImportIdRoute
+  '/admin/o/$orgId/scanning/agreements/$agreementId': typeof AdminOOrgIdScanningAgreementsAgreementIdRoute
   '/admin/o/$orgId/scanning/events/$eventId': typeof AdminOOrgIdScanningEventsEventIdRoute
   '/admin/o/$orgId/scanning/scanners/$scannerId': typeof AdminOOrgIdScanningScannersScannerIdRoute
   '/admin/o/$orgId/scanning/sessions/$sessionId': typeof AdminOOrgIdScanningSessionsSessionIdRoute
@@ -1141,6 +1211,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/change': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1162,6 +1233,7 @@ export interface FileRoutesById {
   '/workbench/': typeof WorkbenchIndexRoute
   '/admin/o/$orgId': typeof AdminOOrgIdRouteRouteWithChildren
   '/workbench/o/$orgId': typeof WorkbenchOOrgIdRouteRouteWithChildren
+  '/account_/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -1202,6 +1274,7 @@ export interface FileRoutesById {
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
+  '/admin/scanning/agreements/$agreementId': typeof AdminScanningAgreementsAgreementIdRoute
   '/admin/scanning/events/$eventId': typeof AdminScanningEventsEventIdRoute
   '/admin/scanning/scanners/$scannerId': typeof AdminScanningScannersScannerIdRoute
   '/admin/scanning/sessions/$sessionId': typeof AdminScanningSessionsSessionIdRoute
@@ -1225,6 +1298,7 @@ export interface FileRoutesById {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1241,6 +1315,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -1256,6 +1331,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/messages/': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -1265,11 +1341,13 @@ export interface FileRoutesById {
   '/admin/o/$orgId/wallet-accounts/': typeof AdminOOrgIdWalletAccountsIndexRoute
   '/workbench/o/$orgId/design/': typeof WorkbenchOOrgIdDesignIndexRoute
   '/admin/o/$orgId/blueprints/$blueprintId_/use': typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  '/admin/o/$orgId/brand/brands/$brandId': typeof AdminOOrgIdBrandBrandsBrandIdRoute
   '/admin/o/$orgId/connections/$connectionId_/setup': typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId': typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   '/admin/o/$orgId/connections/webhooks/new': typeof AdminOOrgIdConnectionsWebhooksNewRoute
   '/admin/o/$orgId/passes/change/$runId': typeof AdminOOrgIdPassesChangeRunIdRoute
   '/admin/o/$orgId/passes/import/$importId': typeof AdminOOrgIdPassesImportImportIdRoute
+  '/admin/o/$orgId/scanning/agreements/$agreementId': typeof AdminOOrgIdScanningAgreementsAgreementIdRoute
   '/admin/o/$orgId/scanning/events/$eventId': typeof AdminOOrgIdScanningEventsEventIdRoute
   '/admin/o/$orgId/scanning/scanners/$scannerId': typeof AdminOOrgIdScanningScannersScannerIdRoute
   '/admin/o/$orgId/scanning/sessions/$sessionId': typeof AdminOOrgIdScanningSessionsSessionIdRoute
@@ -1278,6 +1356,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId_/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1300,6 +1379,7 @@ export interface FileRouteTypes {
     | '/workbench/'
     | '/admin/o/$orgId'
     | '/workbench/o/$orgId'
+    | '/account/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1340,6 +1420,7 @@ export interface FileRouteTypes {
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
+    | '/admin/scanning/agreements/$agreementId'
     | '/admin/scanning/events/$eventId'
     | '/admin/scanning/scanners/$scannerId'
     | '/admin/scanning/sessions/$sessionId'
@@ -1363,6 +1444,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1379,6 +1461,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1394,6 +1477,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages/'
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
+    | '/admin/o/$orgId/privacy/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -1403,11 +1487,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts/'
     | '/workbench/o/$orgId/design/'
     | '/admin/o/$orgId/blueprints/$blueprintId/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
     | '/admin/o/$orgId/passes/change/$runId'
     | '/admin/o/$orgId/passes/import/$importId'
+    | '/admin/o/$orgId/scanning/agreements/$agreementId'
     | '/admin/o/$orgId/scanning/events/$eventId'
     | '/admin/o/$orgId/scanning/scanners/$scannerId'
     | '/admin/o/$orgId/scanning/sessions/$sessionId'
@@ -1416,6 +1502,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1430,6 +1517,7 @@ export interface FileRouteTypes {
     | '/workbench/quickstart'
     | '/admin'
     | '/workbench'
+    | '/account/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1470,6 +1558,7 @@ export interface FileRouteTypes {
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
+    | '/admin/scanning/agreements/$agreementId'
     | '/admin/scanning/events/$eventId'
     | '/admin/scanning/scanners/$scannerId'
     | '/admin/scanning/sessions/$sessionId'
@@ -1493,6 +1582,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
+    | '/admin/platform/polaris-id'
     | '/admin/platform/retention'
     | '/admin/platform/settings'
     | '/admin/platform/status'
@@ -1509,6 +1599,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1524,6 +1615,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages'
     | '/admin/o/$orgId/passes'
     | '/admin/o/$orgId/plan'
+    | '/admin/o/$orgId/privacy'
     | '/admin/o/$orgId/retention'
     | '/admin/o/$orgId/scanning'
     | '/admin/o/$orgId/settings'
@@ -1533,11 +1625,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts'
     | '/workbench/o/$orgId/design'
     | '/admin/o/$orgId/blueprints/$blueprintId/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
     | '/admin/o/$orgId/passes/change/$runId'
     | '/admin/o/$orgId/passes/import/$importId'
+    | '/admin/o/$orgId/scanning/agreements/$agreementId'
     | '/admin/o/$orgId/scanning/events/$eventId'
     | '/admin/o/$orgId/scanning/scanners/$scannerId'
     | '/admin/o/$orgId/scanning/sessions/$sessionId'
@@ -1546,6 +1640,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change'
     | '/admin/o/$orgId/passes/import'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   id:
     | '__root__'
     | '/'
@@ -1566,6 +1661,7 @@ export interface FileRouteTypes {
     | '/workbench/'
     | '/admin/o/$orgId'
     | '/workbench/o/$orgId'
+    | '/account_/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1606,6 +1702,7 @@ export interface FileRouteTypes {
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
+    | '/admin/scanning/agreements/$agreementId'
     | '/admin/scanning/events/$eventId'
     | '/admin/scanning/scanners/$scannerId'
     | '/admin/scanning/sessions/$sessionId'
@@ -1629,6 +1726,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1645,6 +1743,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1660,6 +1759,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages/'
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
+    | '/admin/o/$orgId/privacy/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -1669,11 +1769,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/wallet-accounts/'
     | '/workbench/o/$orgId/design/'
     | '/admin/o/$orgId/blueprints/$blueprintId_/use'
+    | '/admin/o/$orgId/brand/brands/$brandId'
     | '/admin/o/$orgId/connections/$connectionId_/setup'
     | '/admin/o/$orgId/connections/webhooks/$endpointId'
     | '/admin/o/$orgId/connections/webhooks/new'
     | '/admin/o/$orgId/passes/change/$runId'
     | '/admin/o/$orgId/passes/import/$importId'
+    | '/admin/o/$orgId/scanning/agreements/$agreementId'
     | '/admin/o/$orgId/scanning/events/$eventId'
     | '/admin/o/$orgId/scanning/scanners/$scannerId'
     | '/admin/o/$orgId/scanning/sessions/$sessionId'
@@ -1682,6 +1784,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId_/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1692,6 +1795,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   LoginRoute: typeof LoginRoute
   PassesPassIdRoute: typeof PassesPassIdRoute
+  AccountApprovalsOverrideIdRoute: typeof AccountApprovalsOverrideIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1807,6 +1911,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workbench/quickstart'
       preLoaderRoute: typeof WorkbenchQuickstartRouteImport
       parentRoute: typeof WorkbenchRouteRoute
+    }
+    '/account_/approvals/$overrideId': {
+      id: '/account_/approvals/$overrideId'
+      path: '/account/approvals/$overrideId'
+      fullPath: '/account/approvals/$overrideId'
+      preLoaderRoute: typeof AccountApprovalsOverrideIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/all/': {
       id: '/admin/all/'
@@ -2158,6 +2269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlatformOrgsOrgIdRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
+    '/admin/platform/polaris-id/': {
+      id: '/admin/platform/polaris-id/'
+      path: '/polaris-id'
+      fullPath: '/admin/platform/polaris-id/'
+      preLoaderRoute: typeof AdminPlatformPolarisIdIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
     '/admin/platform/retention/': {
       id: '/admin/platform/retention/'
       path: '/retention'
@@ -2206,6 +2324,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/platform/wallet-accounts/$identityId'
       preLoaderRoute: typeof AdminPlatformWalletAccountsIdentityIdRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/scanning/agreements/$agreementId': {
+      id: '/admin/scanning/agreements/$agreementId'
+      path: '/scanning/agreements/$agreementId'
+      fullPath: '/admin/scanning/agreements/$agreementId'
+      preLoaderRoute: typeof AdminScanningAgreementsAgreementIdRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/scanning/events/$eventId': {
       id: '/admin/scanning/events/$eventId'
@@ -2438,6 +2563,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdPlanIndexRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/privacy/': {
+      id: '/admin/o/$orgId/privacy/'
+      path: '/privacy'
+      fullPath: '/admin/o/$orgId/privacy/'
+      preLoaderRoute: typeof AdminOOrgIdPrivacyIndexRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
+    '/admin/o/$orgId/privacy/$requestId': {
+      id: '/admin/o/$orgId/privacy/$requestId'
+      path: '/privacy/$requestId'
+      fullPath: '/admin/o/$orgId/privacy/$requestId'
+      preLoaderRoute: typeof AdminOOrgIdPrivacyRequestIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/retention/': {
       id: '/admin/o/$orgId/retention/'
       path: '/retention'
@@ -2543,6 +2682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdBlueprintsBlueprintIdUseRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/brand/brands/$brandId': {
+      id: '/admin/o/$orgId/brand/brands/$brandId'
+      path: '/brand/brands/$brandId'
+      fullPath: '/admin/o/$orgId/brand/brands/$brandId'
+      preLoaderRoute: typeof AdminOOrgIdBrandBrandsBrandIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/connections/$connectionId_/setup': {
       id: '/admin/o/$orgId/connections/$connectionId_/setup'
       path: '/connections/$connectionId/setup'
@@ -2592,6 +2738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdPassesImportImportIdRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/scanning/agreements/$agreementId': {
+      id: '/admin/o/$orgId/scanning/agreements/$agreementId'
+      path: '/scanning/agreements/$agreementId'
+      fullPath: '/admin/o/$orgId/scanning/agreements/$agreementId'
+      preLoaderRoute: typeof AdminOOrgIdScanningAgreementsAgreementIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/scanning/events/$eventId': {
       id: '/admin/o/$orgId/scanning/events/$eventId'
       path: '/scanning/events/$eventId'
@@ -2634,6 +2787,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': {
+      id: '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
+      path: '/scanning/sessions/$sessionId/devices/$deviceId'
+      fullPath: '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
+      preLoaderRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
   }
 }
 
@@ -2665,6 +2825,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformCatalogIndexRoute: typeof AdminPlatformCatalogIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
+  AdminPlatformPolarisIdIndexRoute: typeof AdminPlatformPolarisIdIndexRoute
   AdminPlatformRetentionIndexRoute: typeof AdminPlatformRetentionIndexRoute
   AdminPlatformSettingsIndexRoute: typeof AdminPlatformSettingsIndexRoute
   AdminPlatformStatusIndexRoute: typeof AdminPlatformStatusIndexRoute
@@ -2687,6 +2848,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformCatalogIndexRoute: AdminPlatformCatalogIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
+  AdminPlatformPolarisIdIndexRoute: AdminPlatformPolarisIdIndexRoute,
   AdminPlatformRetentionIndexRoute: AdminPlatformRetentionIndexRoute,
   AdminPlatformSettingsIndexRoute: AdminPlatformSettingsIndexRoute,
   AdminPlatformStatusIndexRoute: AdminPlatformStatusIndexRoute,
@@ -2708,6 +2870,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesPassIdRoute: typeof AdminOOrgIdPassesPassIdRoute
   AdminOOrgIdPassesNewRoute: typeof AdminOOrgIdPassesNewRoute
   AdminOOrgIdPassesPhotosRoute: typeof AdminOOrgIdPassesPhotosRoute
+  AdminOOrgIdPrivacyRequestIdRoute: typeof AdminOOrgIdPrivacyRequestIdRoute
   AdminOOrgIdScanningSetupRoute: typeof AdminOOrgIdScanningSetupRoute
   AdminOOrgIdTemplatesTemplateIdRoute: typeof AdminOOrgIdTemplatesTemplateIdRoute
   AdminOOrgIdTemplatesDescribeRoute: typeof AdminOOrgIdTemplatesDescribeRoute
@@ -2722,6 +2885,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdMessagesIndexRoute: typeof AdminOOrgIdMessagesIndexRoute
   AdminOOrgIdPassesIndexRoute: typeof AdminOOrgIdPassesIndexRoute
   AdminOOrgIdPlanIndexRoute: typeof AdminOOrgIdPlanIndexRoute
+  AdminOOrgIdPrivacyIndexRoute: typeof AdminOOrgIdPrivacyIndexRoute
   AdminOOrgIdRetentionIndexRoute: typeof AdminOOrgIdRetentionIndexRoute
   AdminOOrgIdScanningIndexRoute: typeof AdminOOrgIdScanningIndexRoute
   AdminOOrgIdSettingsIndexRoute: typeof AdminOOrgIdSettingsIndexRoute
@@ -2730,11 +2894,13 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdVisitorsIndexRoute: typeof AdminOOrgIdVisitorsIndexRoute
   AdminOOrgIdWalletAccountsIndexRoute: typeof AdminOOrgIdWalletAccountsIndexRoute
   AdminOOrgIdBlueprintsBlueprintIdUseRoute: typeof AdminOOrgIdBlueprintsBlueprintIdUseRoute
+  AdminOOrgIdBrandBrandsBrandIdRoute: typeof AdminOOrgIdBrandBrandsBrandIdRoute
   AdminOOrgIdConnectionsConnectionIdSetupRoute: typeof AdminOOrgIdConnectionsConnectionIdSetupRoute
   AdminOOrgIdConnectionsWebhooksEndpointIdRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdRoute
   AdminOOrgIdConnectionsWebhooksNewRoute: typeof AdminOOrgIdConnectionsWebhooksNewRoute
   AdminOOrgIdPassesChangeRunIdRoute: typeof AdminOOrgIdPassesChangeRunIdRoute
   AdminOOrgIdPassesImportImportIdRoute: typeof AdminOOrgIdPassesImportImportIdRoute
+  AdminOOrgIdScanningAgreementsAgreementIdRoute: typeof AdminOOrgIdScanningAgreementsAgreementIdRoute
   AdminOOrgIdScanningEventsEventIdRoute: typeof AdminOOrgIdScanningEventsEventIdRoute
   AdminOOrgIdScanningScannersScannerIdRoute: typeof AdminOOrgIdScanningScannersScannerIdRoute
   AdminOOrgIdScanningSessionsSessionIdRoute: typeof AdminOOrgIdScanningSessionsSessionIdRoute
@@ -2743,6 +2909,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesChangeIndexRoute: typeof AdminOOrgIdPassesChangeIndexRoute
   AdminOOrgIdPassesImportIndexRoute: typeof AdminOOrgIdPassesImportIndexRoute
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 
 const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
@@ -2757,6 +2924,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesPassIdRoute: AdminOOrgIdPassesPassIdRoute,
   AdminOOrgIdPassesNewRoute: AdminOOrgIdPassesNewRoute,
   AdminOOrgIdPassesPhotosRoute: AdminOOrgIdPassesPhotosRoute,
+  AdminOOrgIdPrivacyRequestIdRoute: AdminOOrgIdPrivacyRequestIdRoute,
   AdminOOrgIdScanningSetupRoute: AdminOOrgIdScanningSetupRoute,
   AdminOOrgIdTemplatesTemplateIdRoute: AdminOOrgIdTemplatesTemplateIdRoute,
   AdminOOrgIdTemplatesDescribeRoute: AdminOOrgIdTemplatesDescribeRoute,
@@ -2771,6 +2939,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdMessagesIndexRoute: AdminOOrgIdMessagesIndexRoute,
   AdminOOrgIdPassesIndexRoute: AdminOOrgIdPassesIndexRoute,
   AdminOOrgIdPlanIndexRoute: AdminOOrgIdPlanIndexRoute,
+  AdminOOrgIdPrivacyIndexRoute: AdminOOrgIdPrivacyIndexRoute,
   AdminOOrgIdRetentionIndexRoute: AdminOOrgIdRetentionIndexRoute,
   AdminOOrgIdScanningIndexRoute: AdminOOrgIdScanningIndexRoute,
   AdminOOrgIdSettingsIndexRoute: AdminOOrgIdSettingsIndexRoute,
@@ -2780,6 +2949,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdWalletAccountsIndexRoute: AdminOOrgIdWalletAccountsIndexRoute,
   AdminOOrgIdBlueprintsBlueprintIdUseRoute:
     AdminOOrgIdBlueprintsBlueprintIdUseRoute,
+  AdminOOrgIdBrandBrandsBrandIdRoute: AdminOOrgIdBrandBrandsBrandIdRoute,
   AdminOOrgIdConnectionsConnectionIdSetupRoute:
     AdminOOrgIdConnectionsConnectionIdSetupRoute,
   AdminOOrgIdConnectionsWebhooksEndpointIdRoute:
@@ -2788,6 +2958,8 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
     AdminOOrgIdConnectionsWebhooksNewRoute,
   AdminOOrgIdPassesChangeRunIdRoute: AdminOOrgIdPassesChangeRunIdRoute,
   AdminOOrgIdPassesImportImportIdRoute: AdminOOrgIdPassesImportImportIdRoute,
+  AdminOOrgIdScanningAgreementsAgreementIdRoute:
+    AdminOOrgIdScanningAgreementsAgreementIdRoute,
   AdminOOrgIdScanningEventsEventIdRoute: AdminOOrgIdScanningEventsEventIdRoute,
   AdminOOrgIdScanningScannersScannerIdRoute:
     AdminOOrgIdScanningScannersScannerIdRoute,
@@ -2801,6 +2973,8 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesImportIndexRoute: AdminOOrgIdPassesImportIndexRoute,
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute:
     AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute,
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute:
+    AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute,
 }
 
 const AdminOOrgIdRouteRouteWithChildren =
@@ -2844,6 +3018,7 @@ interface AdminRouteRouteChildren {
   AdminConnectionsWebhooksEndpointIdRoute: typeof AdminConnectionsWebhooksEndpointIdRoute
   AdminConnectionsWebhooksNewRoute: typeof AdminConnectionsWebhooksNewRoute
   AdminPassesImportImportIdRoute: typeof AdminPassesImportImportIdRoute
+  AdminScanningAgreementsAgreementIdRoute: typeof AdminScanningAgreementsAgreementIdRoute
   AdminScanningEventsEventIdRoute: typeof AdminScanningEventsEventIdRoute
   AdminScanningScannersScannerIdRoute: typeof AdminScanningScannersScannerIdRoute
   AdminScanningSessionsSessionIdRoute: typeof AdminScanningSessionsSessionIdRoute
@@ -2894,6 +3069,8 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
     AdminConnectionsWebhooksEndpointIdRoute,
   AdminConnectionsWebhooksNewRoute: AdminConnectionsWebhooksNewRoute,
   AdminPassesImportImportIdRoute: AdminPassesImportImportIdRoute,
+  AdminScanningAgreementsAgreementIdRoute:
+    AdminScanningAgreementsAgreementIdRoute,
   AdminScanningEventsEventIdRoute: AdminScanningEventsEventIdRoute,
   AdminScanningScannersScannerIdRoute: AdminScanningScannersScannerIdRoute,
   AdminScanningSessionsSessionIdRoute: AdminScanningSessionsSessionIdRoute,
@@ -2970,6 +3147,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   LoginRoute: LoginRoute,
   PassesPassIdRoute: PassesPassIdRoute,
+  AccountApprovalsOverrideIdRoute: AccountApprovalsOverrideIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

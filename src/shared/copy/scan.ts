@@ -1,10 +1,12 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
+import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
+export { scanLine } from './scan-line.ts';
 /** Reasons that only the client makes: they never reach the wire. */
 export type ClientScanReason =
   | 'network'
@@ -102,13 +104,6 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   not_listed: { headline: 'Not found', sub: 'Not on the offline list from {time}.' },
   add_link: { headline: 'Add-to-Wallet link', sub: 'Ask them to open the pass in Wallet.' },
 };
-
-/** Fills `{name}` markers. A missing value stays as its marker so a gap is visible in tests. */
-export function scanLine(text: string, values: Record<string, string | number> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (marker, key: string) =>
-    key in values ? String(values[key]) : marker,
-  );
-}
 
 /** The display's system captions (DM 3.5). */
 export const SCAN_DISPLAY_COPY = {
@@ -219,7 +214,7 @@ export const SCAN_COPY = {
     undo: 'Undo',
     redeemReward: 'Redeem reward',
     lookUp: 'Look up',
-    tryAgain: 'Try again',
+    tryAgain: TRY_AGAIN_COPY,
     startScanning: 'Start scanning',
     pair: 'Pair',
     join: 'Join',
@@ -231,7 +226,7 @@ export const SCAN_COPY = {
   },
   boot: {
     pairTitle: 'Pair this device',
-    pairLine: 'Enter the code from Admin > Scanning, or scan its QR with your camera.',
+    pairLine: 'Enter the code from Console > Scanning, or scan its QR with your camera.',
     pairLabel: 'Pairing code',
     pairFooter: 'No code? Ask an admin.',
     adminAs: 'Signed in as {who}',
@@ -281,13 +276,7 @@ export const SCAN_COPY = {
     saved: '{n} waiting to sync',
   },
   sessionPaused: { line: 'Paused by a manager. Ask them to resume.', check: 'Try again' },
-  sessionEnded: { title: 'Session ended', line: 'Ask a manager to open a new session.' },
-  changeMode: {
-    menu: 'Change mode',
-    title: 'Change mode',
-    customerSub: 'Scanning stops until staff switch back.',
-    adminNote: 'Desk and Operator are set by an admin in Scanning.',
-  },
+  sessionEnded: SESSION_ENDED_COPY,
   /** Why a desk let someone in. */
   overrideNotes: {
     forgot_out: 'Forgot to tap out',

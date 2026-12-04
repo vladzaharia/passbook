@@ -1,4 +1,5 @@
 import { all, first } from '../../platform/db.ts';
+import { notBadgeLinked } from '../passes/repo-linked.ts';
 import { NO_PENDING_TRANSFER } from './repo.ts';
 
 type Db = D1Database;
@@ -47,7 +48,7 @@ const notExpired = (a: string) => `COALESCE(NOT (
  */
 const eligible = (a: string) => `${a}.owner_user_id = ? AND ${a}.status = 'active'
   AND ${a}.deleted_at IS NULL AND ${a}.removed_at IS NULL AND ${a}.test_data_quarantined = 0
-  AND ${transferFree(a)} AND ${notInWallet(a)}
+  AND ${transferFree(a)} AND ${notInWallet(a)} AND ${notBadgeLinked(a)}
   AND COALESCE(json_extract(${passJson(a)}, '$.voided'), 0) = 0
   AND ${notExpired(a)}
   AND EXISTS (SELECT 1 FROM orgs AS og WHERE og.id = ${a}.org_id AND og.status = 'active')`;
