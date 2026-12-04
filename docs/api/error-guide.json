@@ -599,6 +599,12 @@
     "fix": "Edit or publish the open draft, shown in the message.",
     "retryable": false
   },
+  "CATALOG_PUBLISH_HELD": {
+    "title": "Publish on hold",
+    "when": "The version is held for 24 hours because its publish turns a gate on or up; it cannot be edited while held.",
+    "fix": "Wait for the hold to run, or cancel it in the Console, then edit the draft.",
+    "retryable": false
+  },
   "CATALOG_NOT_DRAFT": {
     "title": "Version is published",
     "when": "Published catalog versions are immutable.",

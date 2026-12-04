@@ -14260,85 +14260,11 @@
   }
  },
  {
-  "id": "catalog.postPlatformCatalogVersionsByIdPublish",
-  "call": "platform.catalog.publish_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/publish",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "body": {
-   "movePrices": "none",
-   "noticeDays": 0
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
   "id": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
   "call": "platform.catalog.publish_status",
   "published": false,
   "http": "GET",
   "path": "/api/v1/platform/catalog/versions/{id}/publish-status",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
-  "id": "catalog.postPlatformCatalogVersionsByIdRetire",
-  "call": "platform.catalog.retire_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/retire",
   "pathParams": [
    {
     "name": "id",
