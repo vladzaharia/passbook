@@ -94,6 +94,7 @@ describe('a paused kiosk, on every registered allow-listed route', () => {
     }
     // The registered guest routes that look up, issue or raise help are walked and refused.
     for (const key of [
+      'POST /scan',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',

@@ -19,6 +19,7 @@ import {
   untenantedChecks,
 } from './authority-scope.ts';
 import { scanBans } from './authority-scope-bans.ts';
+import { PINS } from './authority-scope-pins.ts';
 
 const doc = readFileSync(new URL('../docs/design/authority-epochs.md', import.meta.url), 'utf8');
 const owners = parseAppendixA(doc);
@@ -398,9 +399,10 @@ describe('authority-scope', () => {
 
   it('every pin equals the raw guarded statements in the tree', () => {
     const text = new Map(treeFiles());
-    for (const [rel, entry] of Object.entries(RAW_WRITE_ALLOWLIST))
+    expect(Object.keys(PINS.writes).sort()).toEqual(Object.keys(RAW_WRITE_ALLOWLIST).sort());
+    for (const rel of Object.keys(RAW_WRITE_ALLOWLIST))
       expect(rawWriteStatements(text.get(rel) ?? '', { rel, files: text }), rel).toEqual(
-        [...entry.writes].sort(),
+        [...(PINS.writes[rel] ?? [])].sort(),
       );
   });
 
@@ -485,6 +487,18 @@ describe('authority-scope', () => {
     expect(scanFile(`${MOD}/x/routes.ts`, "summary: 'Set or replace the key',", owners)).toEqual(
       [],
     );
+  });
+
+  it('ignores a pin key for a file with no hand-written entry', () => {
+    const rel = `${MOD}/users/other.ts`;
+    const write = 'run(db, "UPDATE users SET status = ? WHERE id = ?")';
+    const id = rawWriteStatements(write)[0] ?? '';
+    PINS.writes[rel] = [id];
+    try {
+      expect(scanFile(rel, write, owners).map((f) => f.rule)).toContain('raw-guarded-write');
+    } finally {
+      delete PINS.writes[rel];
+    }
   });
 
   it('flags a module that constructs a GrantedStatement', () => {

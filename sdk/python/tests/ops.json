@@ -3729,6 +3729,359 @@
   }
  },
  {
+  "id": "data-requests.getDataRequests",
+  "call": "data_requests.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "kind": "export",
+     "state": "open",
+     "createdAt": 0,
+     "dueAt": 0,
+     "overdue": false,
+     "extended": false,
+     "passCount": 0,
+     "contactEmail": "x",
+     "note": "x",
+     "response": "x",
+     "declineReason": "legal_obligation",
+     "closedAt": 0,
+     "rowVersion": 0,
+     "verifiedBy": "in_person",
+     "phase": "passes",
+     "erasedCounts": {
+      "passes": 0,
+      "objects": 0,
+      "scrubbedRows": 0
+     },
+     "receiptId": "x",
+     "startsAt": 0
+    }
+   ],
+   "nextCursor": "x"
+  }
+ },
+ {
+  "id": "data-requests.postDataRequests",
+  "call": "data_requests.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "kind": "export",
+   "verifiedBy": "in_person"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.getDataRequestsById",
+  "call": "data_requests.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdApprove",
+  "call": "data_requests.approve",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/approve",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "rowVersion": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdDecline",
+  "call": "data_requests.decline",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/decline",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "reason": "legal_obligation",
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdExtend",
+  "call": "data_requests.extend",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/extend",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.getDataRequestsByIdReceipt",
+  "call": "data_requests.retrieve_receipt",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests/{id}/receipt",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "receipt": {
+    "id": "x",
+    "cls": "x",
+    "kind": "sweep",
+    "ranAt": 0,
+    "cutoffAt": 0,
+    "policyDays": 0,
+    "deleted": 0,
+    "anonymised": 0,
+    "verified": false,
+    "orgId": "x",
+    "seq": 0,
+    "prevMac": "x",
+    "mac": "x",
+    "refsDigest": "x",
+    "requestId": "x"
+   }
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdWithdraw",
+  "call": "data_requests.withdraw",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/withdraw",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
   "id": "delivery.getDelivery",
   "call": "deliveries.list",
   "published": true,
@@ -4314,40 +4667,6 @@
    "nfcEnabled": false,
    "isDefault": false,
    "createdAt": 0
-  }
- },
- {
-  "id": "identities.postIdentitiesByIdRenew",
-  "call": "identities.renew",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/identities/{id}/renew",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "orgId": "x",
-   "kind": "provision",
-   "targetType": "identity",
-   "targetId": "x",
-   "state": "queued",
-   "step": "x",
-   "attempt": 0,
-   "waitingFor": "x",
-   "errorCode": "x",
-   "createdAt": 0,
-   "updatedAt": 0,
-   "finishedAt": 0
   }
  },
  {
@@ -8991,6 +9310,7 @@
      "failed24h": 0,
      "uncertain": 0,
      "uncertainWaiting": 0,
+     "unconfirmedClosed": 0,
      "callbackAt": 0
     }
    ]
@@ -10533,6 +10853,30 @@
     }
    ]
   }
+ },
+ {
+  "id": "passes.getPassesByIdAgreementsByAidSignature",
+  "call": "passes.agreements.download_signature",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/agreements/{aid}/signature",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "aid",
+    "py": "aid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
  },
  {
   "id": "passes.getPassesByIdAssets",
@@ -17435,6 +17779,33 @@
   }
  },
  {
+  "id": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+  "call": "scan_staff.badges.send_invite",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-staff/{id}/badges/{badgeId}/invite",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "badgeId",
+    "py": "badge_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "invitedAt": 0
+  }
+ },
+ {
   "id": "scan-staff.postScanStaffByIdResetPin",
   "call": "scan_staff.reset_pin",
   "published": true,
@@ -19439,6 +19810,94 @@
    "scannerId": "x",
    "paused": false,
    "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+  "call": "scanning_sessions.devices.set_type",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "scanner",
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "sessionId": "x",
+   "name": "x",
+   "deviceRole": "scan",
+   "surface": "auto",
+   "effectiveSurface": "phone",
+   "typeStatus": {
+    "state": "pending",
+    "requestedAt": 0,
+    "appliedAt": 0,
+    "reason": "unknown-type"
+   },
+   "overrides": {},
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "capabilities": {
+    "width": 0,
+    "height": 0,
+    "touch": false,
+    "camera": "unknown",
+    "keyboard": false,
+    "nativeBarcode": false,
+    "surfaces": [
+     "phone"
+    ],
+    "preferred": "phone"
+   },
+   "reportedAt": 0,
+   "paired": false,
+   "online": false,
+   "revoked": false,
+   "lastSeenAt": 0,
+   "updatedAt": 0,
+   "configRevision": 0,
+   "signIn": "paired",
+   "adminName": "x",
+   "resolved": {
+    "type": "scanner",
+    "shows": "scanner",
+    "reason": "plan"
+   },
+   "warnings": [
+    {
+     "code": "kiosk-settings-required"
+    }
+   ],
+   "refusal": {
+    "code": "DEVICE_TYPE_UNSUPPORTED"
+   }
   }
  },
  {

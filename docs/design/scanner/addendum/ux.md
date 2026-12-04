@@ -188,6 +188,8 @@ Never **Already checked in** for access. Let in anyway appears on the five overr
 
 ## 8. Build notes
 
+> Superseded: device type is set by an admin; `/scan/role` and device self-switching are removed.
+
 | Piece | Where (SA layout) | Reuses |
 | --- | --- | --- |
 | Customer face | `src/web/scan/customer/` (`customer-face.tsx`, `customer-card.tsx`, `customer.css`) | the result card, band, glyphs, chips, stamps, money rows, `WalletArt`, the rise/tuck runtime |

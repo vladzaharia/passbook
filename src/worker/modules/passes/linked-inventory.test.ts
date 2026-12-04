@@ -36,6 +36,9 @@ const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: strin
   'public/service.ts': {
     'reveal of a pass token': [1, 'image URLs of the token page a holder already holds'],
   },
+  'public/handoff-routes.ts': {
+    'reveal of a pass token': [1, 'redirects to /p/<token>; the pass page spends the link use'],
+  },
   'delivery/email.ts': {
     'resend audience': [1, 'only when the mail intent is the stepped-up admin resend'],
     'wallet offer list': [1, 'offers are dropped when the token is withheld'],

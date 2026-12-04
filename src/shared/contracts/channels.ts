@@ -24,6 +24,7 @@ export const CHANNEL_REASONS = [
   'printing_off',
   'not_included',
   'blocked',
+  'off',
   'never',
   'template_off',
   'pass_off',

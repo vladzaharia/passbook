@@ -17,6 +17,13 @@ export const DECOR_SLOTS: ReadonlySet<string> = new Set<SlotType | string>([
   'back',
 ]);
 
+/** The slot types that may carry `ink`: decor only, never text, the code zone or a region. */
+export const INK_SLOTS: ReadonlySet<string> = new Set(['fill', 'art', 'motif', 'rule']);
+
+/** Whether a slot draws in `ink`: one with no `ink` draws in both. */
+export const drawsIn = (slot: { ink?: 'colour' | 'mono' }, ink: 'colour' | 'mono'): boolean =>
+  slot.ink === undefined || slot.ink === ink;
+
 /** What `paper-slot` may touch: a content slot that is not locked. */
 export const isEditableSlot = (type: string): boolean =>
   !LOCKED_SLOTS.has(type) && !DECOR_SLOTS.has(type);

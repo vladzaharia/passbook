@@ -203,7 +203,7 @@ export async function diffAgainstCurrent(
   const current = await latestPublishedVersion(ctx.env.DB);
   if (!current) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const [a, b] = await Promise.all([
-    versionDetail(ctx.env.DB, current),
+    versionDetail(ctx.env.DB, current, false),
     versionDetail(ctx.env.DB, row),
   ]);
   const strip = ({ version: _v, status: _s, createdAt: _c, publishedAt: _p, ...rest }: typeof a) =>

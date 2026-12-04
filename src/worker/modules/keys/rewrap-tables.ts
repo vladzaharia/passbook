@@ -3,6 +3,7 @@ import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
+import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
   | 'credentials'
@@ -21,6 +22,7 @@ export type PlaceTable =
   | 'pass_credential_transfer_payloads'
   | 'pass_token_seals'
   | 'pass_auth_seals'
+  | 'pass_rolling'
   | 'bundle_token_seals'
   | 'join_link_seals'
   | 'webhook_endpoint_secrets'
@@ -33,7 +35,9 @@ export type PlaceTable =
   | 'nfc_tag_admin_keys'
   | 'devices'
   | 'registrations'
-  | 'connection_file_keys';
+  | 'connection_file_keys'
+  | 'scan_agreement_acceptances'
+  | 'device_pass_devices';
 
 /** What a select returns: the key, the envelope's KEK and wrapped DEK, and up to four AAD inputs. */
 export interface Raw {
@@ -59,6 +63,13 @@ export interface Place {
 }
 
 const text = (v: string | number | null): string | null => (v === null ? null : String(v));
+
+/**
+ * Places whose ciphertext is an R2 object: the row holds the KEK version, wrapped DEK and iv, and keys.rewrap
+ * moves the DEK as for any place. keys.reseal skips them, since it rewrites the ciphertext and a rewrap already
+ * leaves nothing on an old KEK.
+ */
+export const R2_BACKED: readonly PlaceTable[] = ['scan_agreement_acceptances'];
 
 export const PLACES: readonly Place[] = [
   {
@@ -123,6 +134,7 @@ export const PLACES: readonly Place[] = [
   },
   { table: 'pass_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-link') },
   { table: 'pass_auth_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'apple-auth') },
+  { table: 'pass_rolling', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-rolling-seed.v1') },
   { table: 'bundle_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'bundle-link') },
   { table: 'join_link_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'join-link') },
   {
@@ -179,6 +191,16 @@ export const PLACES: readonly Place[] = [
     table: 'connection_file_keys',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'connection-file-key'),
   },
+  // x1 the acceptance's org: the signature's object is `orgs/{org}/agreements/{id}.sig` (kiosk/signature-store.ts).
+  {
+    table: 'scan_agreement_acceptances',
+    aad: (r) => credentialAad(r.pk, text(r.x1), 'agreement-signature'),
+  },
+  {
+    // Workbench phone push tokens (workbench/device-pass-push-seal.ts): x1 device pass, x2 device; the key is the rowid as text.
+    table: 'device_pass_devices',
+    aad: (r) => devicePassPushAad(String(r.x1), String(r.x2)),
+  },
 ];
 
 /** The AAD kind of an enrolment's HMAC envelope; the writer and the opener use it too. */
@@ -202,3 +224,6 @@ export function stampOf(versions: readonly number[]): string {
   const current = sorted.at(-1);
   return `${sorted.slice(0, -1).join(',')}>${current ?? ''}`;
 }
+
+/** The places keys.reseal rewrites: every place that keeps its ciphertext in the row. */
+export const RESEALED_PLACES: readonly Place[] = PLACES.filter((p) => !R2_BACKED.includes(p.table));

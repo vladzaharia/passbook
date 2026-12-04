@@ -60,10 +60,10 @@ export const KEYSET_COPY = {
     help: 'One tag per line: its ID and its key. Up to 500 tags.',
     ready: '{ok} of {rows} ready',
     go: 'Import {tags}',
+    stepUp: { label: 'Importing tags', retry: 'Import' },
+    couldNot: 'Could not import',
     added: '{tags} imported',
-    replace: 'Replace keys for tags already on this keyset',
     replaceReady: '{ok} of {rows} will re-key a tag',
-    replaceGo: 'Re-key {tags}',
     replaced: '{tags} re-keyed',
   },
 } as const;

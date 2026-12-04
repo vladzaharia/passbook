@@ -337,7 +337,7 @@ describe('send test event', () => {
           pass:
             type.startsWith('connection.') ||
             type.startsWith('help_request.') ||
-            type === 'scanner.status_changed'
+            type.startsWith('scanner.')
               ? null
               : { externalId: 'sample_order_1042' },
         });

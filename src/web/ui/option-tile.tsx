@@ -47,7 +47,7 @@ export function OptionTile({
       htmlFor={id}
       onDoubleClick={() => !disabled && onCommit?.(value)}
       className={cn(
-        'group block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+        'group relative block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       )}
     >
@@ -66,7 +66,8 @@ export function OptionTile({
             onCommit?.(value);
           }
         }}
-        className="sr-only"
+        // Inside the card, so a click at the radio's own point lands on the tile.
+        className="sr-only top-1/2 left-1/2"
       />
       <TileFace
         label={label}

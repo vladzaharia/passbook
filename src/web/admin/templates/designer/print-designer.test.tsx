@@ -1,24 +1,21 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { PRINT_DESIGN_INDEX } from '@/generated/print-designs.ts';
+import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import type { PrintDesign } from '@/passkit/print/schema.ts';
 import { json } from '@/web/lib/test-utils.tsx';
 import { renderTags } from '../../tags/test-fixtures.tsx';
-
-const registry = vi.hoisted(() => [] as PrintDesign[]);
-vi.mock('@/generated/print-designs.ts', async (original) => ({
-  ...(await original<typeof import('@/generated/print-designs.ts')>()),
-  PRINT_DESIGNS: registry,
-}));
-
-import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
-import { addSwitchShows, designById } from './print-add-rule.ts';
+import { addSwitchShows } from './print-add-rule.ts';
 import { PrintColours } from './print-colours.tsx';
+import { remember, useDesign } from './print-design-load.ts';
 import { PrintDesignPicker } from './print-designs.tsx';
 import { nextEdit } from './print-fixed-row.tsx';
 import { printLook } from './print-look.ts';
 
-registry.push(SIGNATURE, ALTERNATE);
+// The fixtures are not in the index, so they cannot be loaded; the picker draws them from here.
+remember(SIGNATURE);
+remember(ALTERNATE);
 
 const summary = (d: PrintDesign, signature: boolean) => ({
   id: d.id,
@@ -104,10 +101,18 @@ describe('colours', () => {
 
 describe('add to phone rule', () => {
   it('shows for a holder kind and a design with a claim code only', async () => {
-    const design = designById(SIGNATURE.id);
-    await waitFor(() => expect(design).toBeDefined());
-    expect(addSwitchShows({ kind: 'badge', holder: true, design })).toBe(false);
+    const id = PRINT_DESIGN_INDEX[0]?.id;
+    const { result } = renderHook(() => useDesign(id));
+    await waitFor(() => expect(result.current.design?.id).toBe(id));
+    const { design } = result.current;
     expect(addSwitchShows({ kind: 'admission', holder: false, design })).toBe(false);
     expect(addSwitchShows({ kind: 'admission', holder: true, design: undefined })).toBe(false);
+  });
+
+  it('holds its place while the design loads, for a holder kind only', () => {
+    const loading = { design: undefined, loading: true };
+    expect(addSwitchShows({ kind: 'admission', holder: true, ...loading })).toBe(true);
+    expect(addSwitchShows({ kind: 'admission', holder: false, ...loading })).toBe(false);
+    expect(addSwitchShows({ kind: 'badge', holder: true, ...loading })).toBe(false);
   });
 });

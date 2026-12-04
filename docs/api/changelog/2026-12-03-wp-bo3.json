@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges 201.setupCode: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadges",
+      "op": "POST /api/v1/scan-staff/{id}/badges",
+      "change": "201.setupCode: field added",
+      "note": "The one-time setup code, shown once at link and null on a replay."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges 201.setupExpiresAt: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadges",
+      "op": "POST /api/v1/scan-staff/{id}/badges",
+      "change": "201.setupExpiresAt: field added",
+      "note": "When the setup code expires."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/setup-code new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
+      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/setup-code",
+      "change": "new operation",
+      "note": "Issues a new setup code for a linked badge; the old code stops working."
+    }
+  ]
+}

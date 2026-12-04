@@ -21,7 +21,7 @@ export function PrintLeftOut({
 }) {
   const out = new Map<string, FitEvent>();
   for (const e of events) {
-    if (e.event === 'dropped' && e.block) out.set(e.block, e);
+    if ((e.event === 'dropped' || e.event === 'omitted') && e.block) out.set(e.block, e);
     if (e.event === 'unmapped' && e.region)
       for (const b of blocks?.[e.region as keyof BlockLists] ?? [])
         out.set(b.id, { ...e, block: b.id });
@@ -46,6 +46,9 @@ export function PrintLeftOut({
               >
                 <Badge tone={selected === e.block ? 'danger' : 'warning'}>
                   <span className="max-w-48 truncate">{name}</span>
+                  {e.event === 'omitted' ? (
+                    <span className="ml-1 opacity-70">{COPY.fitBadge.omitted}</span>
+                  ) : null}
                   <span className="ml-1 opacity-70">
                     {e.face === 'back' ? COPY.face.back : COPY.face.front}
                   </span>

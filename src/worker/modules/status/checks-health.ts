@@ -33,7 +33,10 @@ export async function checkKek(ctx: ServiceContext): Promise<Draft> {
     const data = { currentVersion: ring.current, versions: ring.keys.size };
     // During a rotation, staff PINs hashed under the previous root must be reset before it is unset.
     const previous = macPreviousVersion(ctx.env);
-    const pins = previous === null ? 0 : await staffPinsOnRoot(ctx.env.DB, previous, EVIDENCE_ROOT);
+    const pins =
+      previous === null
+        ? 0
+        : await staffPinsOnRoot(ctx.env.DB, previous, EVIDENCE_ROOT, ctx.clock.now());
     if (pins > 0)
       return {
         ...base,

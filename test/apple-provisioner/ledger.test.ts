@@ -48,6 +48,26 @@ describe('apple-provisioner budget', () => {
     );
     await expect(api.listCertificates('PT1')).rejects.toThrow(/^ASC_BUDGET/);
   });
+
+  it('caps the day across all methods at 400', async () => {
+    await seedPassType('pass.mobile.passbook.henrys', 'PT1');
+    const { api, clock, seen } = stubApple(() => ({ body: { data: [] } }));
+    const fill = async (count: number) => {
+      const insert = env.DB.prepare(
+        "INSERT INTO asc_calls (call_id, phase, method, at) VALUES (?, 'start', ?, ?)",
+      );
+      await env.DB.batch(
+        Array.from({ length: count }, (_, i) =>
+          insert.bind(`t${i}`, `other${i % 4}`, clock.now - 120_000 - i),
+        ),
+      );
+    };
+    await fill(399);
+    await api.listCertificates('PT1');
+    expect(seen).toHaveLength(1);
+    await expect(api.listCertificates('PT1')).rejects.toThrow(/^ASC_BUDGET/);
+    expect(seen).toHaveLength(1);
+  });
 });
 
 describe('apple-provisioner ledger', () => {

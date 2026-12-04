@@ -54,6 +54,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   credentials: SEALED,
   data_request_passes: 'privacy request case file, handled in the app',
   data_requests: 'privacy request case file, handled in the app',
+  holder_suppressions: 'keyed digests of erased mailboxes, never an address',
   developer_sandboxes: 'a sandbox record: ids and funnel times, no content',
   developer_invitations: 'pending invitations carry a token hash and an address: invite again',
   developer_invite_setups: 'Polaris ID signup token ids of an invitation',
@@ -112,6 +113,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,
+  pass_rolling: SEALED,
+  pass_rolling_marks: BOOKKEEPING,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,
@@ -137,6 +140,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
+  scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:
@@ -152,6 +156,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
@@ -190,6 +195,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   template_forks: DERIVED,
   template_imports: BOOKKEEPING,
   template_release_reissues: BOOKKEEPING,
+  template_release_revocations: DERIVED,
   template_releases: DERIVED,
   template_version_bases: DERIVED,
   template_version_extra_sets: DERIVED,
@@ -233,6 +239,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   wallet_samsung_tombstones: WALLET,
   webhook_attempts: 'delivery log',
   webhook_capture_hours: BOOKKEEPING,
+  user_tours: 'per-person console tour progress, not org data',
   webhook_captures: 'Test mode webhook tester captures, not org data',
   webhook_deliveries: 'delivery log',
   webhook_endpoint_secrets: SEALED,

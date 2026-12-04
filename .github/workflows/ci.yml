@@ -1,7 +1,8 @@
 name: ci
 on:
   push:
-    branches: [main, platform, release]
+    # land/** gives a sweep a push run: its checkout and ci.yml are the head sha's own, so main can reuse it by tree.
+    branches: [main, platform, release, 'land/**']
   # A pull request runs CI only while it carries the `ci` label, so the runners stay free for main and its deploy.
   # Ask the integrator before adding it (AGENTS.md, Handing over a PR).
   pull_request:
@@ -18,11 +19,68 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  lane:
+    # Decides whether a push to main can reuse the full verdict of the sweep run on the same tree. Never fails on a lookup problem: no reuse means the full suite runs.
+    # A land/* pull request is skipped whole (lane, secrets, gate and so everything after lane): its push run is the sweep's verdict.
+    if: ${{ (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # lists runs and jobs of this repository
+    outputs:
+      reuse: ${{ steps.reuse.outputs.reuse }}
+      run_id: ${{ steps.reuse.outputs.run_id }} # the full ci run this one reused
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # install scripts run in this job
+          fetch-depth: 0 # HEAD and its parents for their trees, and the previous main tip for the base-ref checks
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - id: reuse
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The script prints each key once; a crash means no reuse. Written in one go so no key is duplicated.
+          out=$(node tools/ci-reuse-verdict.ts) || out="reuse=false"
+          printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
+      - name: Say which run was reused
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        env:
+          RUN_ID: ${{ steps.reuse.outputs.run_id }}
+        run: |
+          echo "Reused full ci run $RUN_ID: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+      # `check` is skipped on a reuse, and a new advisory can land without a new commit, so audit on every main push.
+      - name: Audit production dependencies
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        run: npm audit --omit=dev --audit-level=high
+      # Nothing else compares a sweep with main (its PR run is skipped, its push run saw only its own tip), so on a reuse
+      # run the base-ref checks of `check:rules` here, against the previous main tip.
+      - name: Base-ref checks against the previous main tip
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          timeout 180 npm ci || timeout 420 npm ci
+          OPENAPI_BASE=$(node tools/ci-reuse-verdict.ts base)
+          export OPENAPI_BASE
+          echo "Base: $OPENAPI_BASE"
+          node tools/check-migrations.ts
+          node tools/check-destructive-migrations.ts
+          node tools/check-openapi.ts
+          node tools/check-print-ids.ts
+          node tools/check-developers.ts
+
   secrets:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    if: ${{ (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install gitleaks 8.30.1
@@ -40,12 +98,11 @@ jobs:
 
   check:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      # The base-ref checks (migrations, openapi, print ids) need history; a PR compares with its base, a push with the previous tip.
-      OPENAPI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +111,17 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      # The base-ref checks (migrations, openapi, print ids, changelog) need history. A PR compares with its base, a main or
+      # release push with the previous tip, a land/** push with where it left main (its PR run is skipped).
+      - name: Base for the base-ref checks
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          base=$(node tools/ci-reuse-verdict.ts base)
+          echo "OPENAPI_BASE=$base" >> "$GITHUB_ENV"
       # Every install is bounded and tried twice: a stalled registry fetch (10 min, 2026-12-03) cost a main run a shard.
       - run: timeout 180 npm ci || timeout 420 npm ci
       - name: Audit production dependencies
@@ -65,13 +133,15 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - name: Generated files are committed
-        run: git diff --exit-code -- src/generated docs/design/wallet-providers/capabilities.md test/setup/schema-snapshot.generated.json worker-configuration.d.ts src/web/routeTree.gen.ts
+        run: git diff --exit-code -- src/generated docs/design/wallet-providers/capabilities.md test/setup/schema-snapshot.generated.json worker-configuration.d.ts src/web/routeTree.gen.ts tools/authority-scope-pins.generated.json
 
   sdk:
     # The Python and Go SDKs run their own tests; `npm run check` only proves their generated files are current.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -79,7 +149,7 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: sdk/python/pyproject.toml
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: sdk/go/go.mod
           cache-dependency-path: sdk/go/go.mod
@@ -106,7 +176,9 @@ jobs:
 
   e2e:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
     # 45 until the four balanced shards land: shard 3 ran 29.1 of 30 minutes on 2026-12-03 and was killed with no failed test.
@@ -145,9 +217,11 @@ jobs:
 
   camera:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -179,9 +253,11 @@ jobs:
   wallets:
     # Google and Samsung against the mock wallets, on a server built with the e2e release
     # (docs/design/wallet-providers/e2e-release.md). Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -213,9 +289,11 @@ jobs:
   # the merge job applies the thresholds, as for the worker suite.
   combined:
     # The cross-cutting tests (inventories, snapshots, budgets) on one runner, first verdict on a combined head. Does not gate the shards.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       # Pushes (main, release) probe every migration; PRs probe only what differs from the base (test/setup/migration-prefix-from.ts).
       CI_FULL: ${{ github.event_name == 'push' && '1' || '' }}
@@ -238,9 +316,11 @@ jobs:
 
   coverage-node:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -266,7 +346,7 @@ jobs:
 
   coverage-node-merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: coverage-node
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -286,9 +366,11 @@ jobs:
   # The worker suite runs once, here, under istanbul; the merge job applies the thresholds.
   coverage-worker:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
-    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -318,7 +400,7 @@ jobs:
 
   coverage-worker-merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: coverage-worker
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -334,6 +416,25 @@ jobs:
           merge-multiple: true
       - name: Coverage thresholds (worker)
         run: npm run coverage:worker -- --merge-reports --silent
+
+  # The one verdict deploy.yml reads. On a reuse the heavy jobs are skipped and lane vouches for them; otherwise every job must have succeeded.
+  gate:
+    if: ${{ always() && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
+    needs: [lane, secrets, check, sdk, e2e, camera, wallets, combined, coverage-node-merge, coverage-worker-merge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          REUSE: ${{ needs.lane.outputs.reuse }}
+        run: node tools/ci-reuse-verdict.ts gate
 
   predeploy:
     if: github.ref == 'refs/heads/release'

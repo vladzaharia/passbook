@@ -167,6 +167,7 @@ export const PRINT_DESIGNER_COPY = {
     cut: 'Trimmed',
     moved: 'Moved',
     demoted: 'Not kept',
+    omitted: 'Not on this size',
   },
   addKind: {
     heading: 'Heading',
@@ -214,5 +215,6 @@ export const PRINT_DESIGNER_COPY = {
     cut: 'Trimmed to fit.',
     moved: 'Moved to fit.',
     demoted: 'Shown smaller to fit.',
+    omitted: 'Not on this size.',
   },
 } as const;

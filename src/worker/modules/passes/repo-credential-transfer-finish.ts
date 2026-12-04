@@ -23,6 +23,8 @@ import type {
   TransferRow,
 } from './repo-credential-transfer-read.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
+import { rotateRollingSeed } from './repo-rolling.ts';
+import { rollingRotationPlan } from './rolling-plan.ts';
 
 export interface FinishTransferInput {
   transfer: TransferRow;
@@ -146,6 +148,9 @@ export async function finishTransferBatch(
   const g = await transferGrant(ctx, i.authority, 'finish', p, finishChecks(i, target));
   if (!g) return false;
   const auth = await issueToken(ctx.env, 'apple-auth', p.id, p.orgId, i.authToken);
+  // The new credential gets a new seed with its new scan code, if the pass rolls.
+  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id);
+  if (rolling) rotateRollingSeed(g, rolling, { expectedVersion: p.version, now });
   g.update('passes', {
     set: {
       serial: i.serial,

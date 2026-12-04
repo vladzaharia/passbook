@@ -19,22 +19,12 @@ import { dropToken, keysChanged } from '../host/token.ts';
 import { useToolHost } from '../host/tool-host.tsx';
 import { useSandboxBusy } from './busy.ts';
 import { KeyReveal } from './key-reveal.tsx';
-import { type Act, RESUME_KEY } from './lifecycle.ts';
+import type { Act } from './lifecycle.ts';
 
 const Danger = lazy(() => import('./danger.tsx'));
 
 const C = WB_SANDBOX_COPY;
 const QUOTA_ORDER = ['passes', 'templates', 'endpoints', 'keys'] as const;
-
-const resumed = (): Act | null => {
-  try {
-    const v = sessionStorage.getItem(RESUME_KEY);
-    sessionStorage.removeItem(RESUME_KEY);
-    return v === 'reset' || v === 'start-over' || v === 'delete' ? v : null;
-  } catch {
-    return null;
-  }
-};
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -109,7 +99,7 @@ function Running({ id, csrf, onClose }: { id: string; csrf: string; onClose: () 
 /** The Sandbox page: name, limits, and the three actions that change it. */
 export function SandboxPanel({ csrf, sandbox }: { csrf: string; sandbox: Sandbox }) {
   const host = useToolHost();
-  const [act, setAct] = useState<Act | null>(() => resumed());
+  const [act, setAct] = useState<Act | null>(null);
   const [started, setStarted] = useState<string | null>(null);
   const queries = useQueryClient();
   const client = useMemo(() => createFetchClient({ csrf: async () => csrf }), [csrf]);

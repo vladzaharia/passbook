@@ -226,7 +226,7 @@ export const SCAN_COPY = {
   },
   boot: {
     pairTitle: 'Pair this device',
-    pairLine: 'Enter the code from Admin > Scanning, or scan its QR with your camera.',
+    pairLine: 'Enter the code from Console > Scanning, or scan its QR with your camera.',
     pairLabel: 'Pairing code',
     pairFooter: 'No code? Ask an admin.',
     adminAs: 'Signed in as {who}',
@@ -277,12 +277,6 @@ export const SCAN_COPY = {
   },
   sessionPaused: { line: 'Paused by a manager. Ask them to resume.', check: 'Try again' },
   sessionEnded: SESSION_ENDED_COPY,
-  changeMode: {
-    menu: 'Change mode',
-    title: 'Change mode',
-    customerSub: 'Scanning stops until staff switch back.',
-    adminNote: 'Desk and Operator are set by an admin in Scanning.',
-  },
   /** Why a desk let someone in. */
   overrideNotes: {
     forgot_out: 'Forgot to tap out',

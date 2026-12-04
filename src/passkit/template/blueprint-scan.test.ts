@@ -9,7 +9,6 @@ const SLUGS = [
   'starter-event-ticket',
   'starter-boarding-pass',
   'starter-generic',
-  'starter-poster-generic',
   'starter-stamp-card',
   'starter-access-card',
   'starter-pack',

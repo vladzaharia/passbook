@@ -36,10 +36,10 @@ function StepUpBuddy({ phase }: { phase: Shown }) {
 /**
  * "Confirm it's you": mounted once at the root; any API call answered STEP_UP_REQUIRED opens it.
  * One frame for every state (fixed line height, Cancel and the primary in the same slots), a bottom
- * sheet under 640 px, above any dialog it was opened from. The caller's retry runs only on the
+ * sheet under 640 px (`size="sheet"`: always, for the scanner's narrow screens), above any dialog it was opened from. The caller's retry runs only on the
  * Confirmed primary: one click, never automatic.
  */
-export function StepUpDialog() {
+export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
   const state = useSyncExternalStore(subscribeStepUp, stepUpState);
   const { phase } = state;
   const primary = useRef<HTMLButtonElement>(null);
@@ -85,7 +85,13 @@ export function StepUpDialog() {
             primary.current?.focus();
           }}
           onInteractOutside={(e) => e.preventDefault()}
-          className={cn(DIALOG_PANEL, 'z-[70] outline-none sm:max-w-sm')}
+          className={cn(
+            DIALOG_PANEL,
+            'z-[70] outline-none sm:max-w-sm',
+            // A sheet at every width: undo the centring DIALOG_PANEL applies from 640 up.
+            size === 'sheet' &&
+              'sm:inset-x-0 sm:top-auto sm:bottom-0 sm:left-0 sm:mx-auto sm:max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)] sm:w-full sm:translate-x-0 sm:translate-y-0 sm:rounded-b-none sm:rounded-t-xl sm:border-b-0 sm:pb-[env(safe-area-inset-bottom)]',
+          )}
         >
           <HostedCard
             size="dialog"

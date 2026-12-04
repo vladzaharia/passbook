@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
-import type { CreateOrgSchema } from '@/shared/contracts/orgs.ts';
+import { type CreateOrgSchema, ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import {
@@ -66,7 +66,9 @@ export function CreateOrgDialog({
   const [preset, setPreset] = useState(DEFAULT_PLAN);
   const coarse = useMediaQuery('(pointer: coarse)');
   const presets = usePresets();
-  const plans = (presets.data?.presets ?? []).filter((p) => p.preset !== 'developer');
+  const plans = (presets.data?.presets ?? []).filter(
+    (p) => !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
+  );
   const plan = plans.find((p) => p.preset === preset);
 
   const w = useWizard<StepId>({

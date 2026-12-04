@@ -1,7 +1,14 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
-import { makeEnv, TEST_NOW } from '../../../../test/helpers/index.ts';
+import {
+  fixtures,
+  makeEnv,
+  makeOrg,
+  makePass,
+  makeTemplate,
+  TEST_NOW,
+} from '../../../../test/helpers/index.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
@@ -123,6 +130,30 @@ describe('Status keys', () => {
     expect(await keys({ KEK_V2: kek(2) })).toMatchObject({ data: { retirable: '' } });
     // Version 2 is the current KEK and never retirable.
     expect(await keys({ KEK_V2: kek(2) })).toMatchObject({ state: 'verified' });
+  });
+
+  it('does not list a version while rolling pass seeds still derive from it', async () => {
+    const ring = { KEK_V2: kek(2), MAC_ROOT_V1: await extractMacRoot(kek(1)) };
+    await done({
+      stamp: '1>2',
+      unreadable: 0,
+      at: TEST_NOW,
+      startedAt: TEST_NOW - 25 * HOUR,
+      remaining: {},
+    });
+    const f = fixtures(base);
+    const org = await makeOrg(f);
+    const { resolved: template, registry } = makeTemplate();
+    const pass = await makePass(f, { orgId: org.id, template, registry });
+    await run(
+      env.DB,
+      `INSERT INTO pass_rolling (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext, key_version, handle_ref, interval_s, created_at)
+       SELECT id, org_id, mode, 1, 'iv', 'dek', 'ct', 1, 'h1:status-keys-ref', 600, 1 FROM passes WHERE id = ?`,
+      [pass.id],
+    );
+    expect(await keys(ring)).toMatchObject({ data: { retirable: '' } });
+    await run(env.DB, 'UPDATE pass_rolling SET key_version = 2 WHERE pass_id = ?', [pass.id]);
+    expect(await keys(ring)).toMatchObject({ data: { retirable: '1' } });
   });
 
   it('is degraded while the finished rewrap left rows it could not open', async () => {

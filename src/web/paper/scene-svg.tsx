@@ -103,13 +103,15 @@ function Item({ item, ctx }: { item: SceneItem; ctx: Ctx }) {
           aria-hidden="true"
           data-code-role={item.role}
         >
-          <rect
-            x={d.viewBox.split(' ')[0]}
-            y={d.viewBox.split(' ')[1]}
-            width={d.viewBox.split(' ')[2]}
-            height={d.viewBox.split(' ')[3]}
-            fill="#fff"
-          />
+          {item.clear ? null : (
+            <rect
+              x={d.viewBox.split(' ')[0]}
+              y={d.viewBox.split(' ')[1]}
+              width={d.viewBox.split(' ')[2]}
+              height={d.viewBox.split(' ')[3]}
+              fill="#fff"
+            />
+          )}
           {d.paths.map((p) => (
             <path
               key={p.d}
