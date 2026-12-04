@@ -5273,6 +5273,24 @@
     "fix": "Unlink it from the other staff member first.",
     "retryable": false
   },
+  "BADGE_HOLDER_MISMATCH": {
+    "title": "Pass holder does not match",
+    "when": "The pass holder is not the person the badge link was confirmed for.",
+    "fix": "Check the holder shown in the preview and link again.",
+    "retryable": false
+  },
+  "BADGE_PASS_NO_HOLDER": {
+    "title": "Pass has no holder",
+    "when": "The pass has no holder, so it cannot become a staff badge.",
+    "fix": "Add a holder to the pass, then link it.",
+    "retryable": false
+  },
+  "BADGE_PIN_ALREADY_SET": {
+    "title": "Badge PIN already set",
+    "when": "The person already has a badge PIN, so no setup code can be issued.",
+    "fix": "Reset the badge PIN to issue a new setup code.",
+    "retryable": false
+  },
   "BADGE_TAGS_CHANGED": {
     "title": "Badge tags changed",
     "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",

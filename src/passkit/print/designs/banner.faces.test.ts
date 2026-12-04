@@ -76,8 +76,7 @@ describe('banner faces: every size and face, sample and worst case', () => {
           ...inputFor(LEDGER, size as never, { faces, ink }),
           content: sample(),
         });
-        // Known gap: the narrow stub cannot hold the whole journey baseline; it drops lines on the sample.
-        for (const fit of size === 'stub' ? [] : seen)
+        for (const fit of seen)
           expect(
             fit.events.filter((e) => e.event === 'dropped' || e.event === 'overflow'),
             `${size} ${faces} ${ink}: dropped`,
@@ -89,10 +88,7 @@ describe('banner faces: every size and face, sample and worst case', () => {
           const everything = text.map(drawn).join('|');
           for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more|…|\.\.\./i);
           if (STOCK[size] !== 'card')
-            // Known gap: the stub drops the date on the sample.
-            for (const need of (SEAT_TABLE(size) ? [...PAPER_TEXT, 'Seat 12'] : PAPER_TEXT).filter(
-              (n) => !(size === 'stub' && n === 'Mar 14, 2026'),
-            ))
+            for (const need of SEAT_TABLE(size) ? [...PAPER_TEXT, 'Seat 12'] : PAPER_TEXT)
               expect(everything, `${where}: ${need}`).toContain(need);
           const struck = clearances(all).filter((c) => c.gap < 0);
           expect(struck, `${where}: rule through text`).toEqual([]);

@@ -2912,12 +2912,16 @@ __all__ = [
     "ScanStaff",
     "ScanStaffBadgesListResponse",
     "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesListResponseItemsItemOnboarding",
+    "ScanStaffBadgesListResponseItemsItemOnboardingWallet",
     "ScanStaffBadgesListResponseItemsItemTagsItem",
     "ScanStaffBadgesListResponseItemsItemTagsItemBoundBy",
     "ScanStaffBadgesPreviewResponse",
     "ScanStaffBadgesPreviewResponseTagsItem",
     "ScanStaffBadgesPreviewResponseTagsItemBoundBy",
     "ScanStaffBadgesRetrieveResponse",
+    "ScanStaffBadgesRetrieveResponseOnboarding",
+    "ScanStaffBadgesRetrieveResponseOnboardingWallet",
     "ScanStaffBadgesRetrieveResponseTagsItem",
     "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
     "ScanStaffCreateBody",
@@ -19468,6 +19472,7 @@ class PrintJobsRetrieveResponsePartsItemFit(_Model):
     ellipsized: int
     overflow: int
     moved: int
+    omitted: int | None = None
     passes: _List[str]
 
 class Problem(_Model):
@@ -21200,6 +21205,7 @@ class ScanStaff(_Model):
     lastScan: _Dict[str, _Any] | None
     badges: int | None = None
     badgePinSet: bool | None = None
+    badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -21215,6 +21221,23 @@ class ScanStaffBadgesListResponseItemsItem(_Model):
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
     tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
+    onboarding: ScanStaffBadgesListResponseItemsItemOnboarding | None = None
+
+class ScanStaffBadgesListResponseItemsItemOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesListResponseItemsItemOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesListResponseItemsItemOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
 
 class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
     id: str
@@ -21229,6 +21252,8 @@ class ScanStaffBadgesListResponseItemsItemTagsItemBoundBy(_Model):
 class ScanStaffBadgesPreviewResponse(_Model):
     passId: str
     tags: _List[ScanStaffBadgesPreviewResponseTagsItem]
+    holderEmailMasked: str | None = None
+    holderMismatch: bool | None = None
 
 class ScanStaffBadgesPreviewResponseTagsItem(_Model):
     id: str
@@ -21251,6 +21276,23 @@ class ScanStaffBadgesRetrieveResponse(_Model):
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
     tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
+    onboarding: ScanStaffBadgesRetrieveResponseOnboarding | None = None
+
+class ScanStaffBadgesRetrieveResponseOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesRetrieveResponseOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesRetrieveResponseOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
 
 class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
     id: str

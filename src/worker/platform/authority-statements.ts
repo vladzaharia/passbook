@@ -70,9 +70,10 @@ export function scopePredicate(
   row?: string,
   pin?: string,
   keyed = false,
+  staffUpdate = false,
 ): string {
   const t = tableScope(table);
-  holderTable(t, table, pin);
+  holderTable(t, table, pin, staffUpdate);
   if (t.org === null) {
     if (!t.platform)
       throw new AuthorityError(
@@ -210,7 +211,7 @@ export function buildUpdate(
   const limit = keyedSet(grantId, table, o, keyed);
   params.push(...limit.params);
   const guard = limit.sql ? `${limit.sql} AND ` : '';
-  const sql = `UPDATE ${table} SET ${set} WHERE ${where}${guard}${scopePredicate(grantId, scope, table, table, params, o.when, table, pin, keyed)}${returningSql(o.returning)}`;
+  const sql = `UPDATE ${table} SET ${set} WHERE ${where}${guard}${scopePredicate(grantId, scope, table, table, params, o.when, table, pin, keyed, true)}${returningSql(o.returning)}`;
   return {
     sql,
     params,
