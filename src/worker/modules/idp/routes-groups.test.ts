@@ -389,6 +389,12 @@ describe('groups', () => {
     const { headers } = await person();
     const org = await makeOrg(f());
     const key = `w${crew}`.slice(0, 40);
+    // D1 outlives a test: close every other live rule so the sweep's count is this test's alone.
+    await run(
+      h.env.DB,
+      'UPDATE idp_group_rules SET ended_at = ?, ended_by = created_by WHERE ended_at IS NULL',
+      [h.clock.now()],
+    );
     await run(
       h.env.DB,
       "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
@@ -407,8 +413,7 @@ describe('groups', () => {
     const g = idp.groupStore.get(key);
     if (g) g.delegable = false;
     const ctx = createServiceContext(h.env);
-    // D1 outlives a test: an earlier test's unlisted adopted group is swept too.
-    expect(await endUndelegatedRules(ctx)).toBeGreaterThanOrEqual(1);
+    expect(await endUndelegatedRules(ctx)).toBe(1);
     expect(await endUndelegatedRules(ctx)).toBe(0);
     expect(
       await all(
