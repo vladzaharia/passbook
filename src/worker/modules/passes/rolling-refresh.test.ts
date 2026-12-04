@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type Kit, setupKit } from './pass-test-fixtures.ts';
 import { refreshRollingApple } from './rolling-refresh.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
@@ -20,6 +21,10 @@ async function state(passId: string) {
   );
 }
 
+async function setOrgStatus(orgId: string, status: 'active' | 'suspended') {
+  await run(kit.env.DB, 'UPDATE orgs SET status = ? WHERE id = ?', [status, orgId]);
+}
+
 async function rollingPass(...tokens: string[]) {
   const pass = await kit.pass();
   for (const [i, t] of tokens.entries()) await kit.device(pass, `dev-${i}-${pass.id}`, t);
@@ -31,17 +36,17 @@ describe('passes.rolling_refresh', () => {
   it('pushes each device once per step and schedules the next step', async () => {
     const pass = await rollingPass(tok('1'), tok('2'));
     kit.apns.sent.length = 0;
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     const mine = kit.apns.sent.filter((s) => s.target.collapseId === pass.id);
     expect(mine.map((s) => s.token).sort()).toEqual([tok('1'), tok('2')]);
     const now = kit.ctx.clock.now();
     const step = Math.floor(now / STEP);
     expect(await state(pass.id)).toEqual({ next_push_at: (step + 1) * STEP, last_step: step });
     kit.apns.sent.length = 0;
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toEqual([]);
     kit.clock.advance(STEP);
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toHaveLength(2);
   });
 
@@ -62,7 +67,7 @@ describe('passes.rolling_refresh', () => {
       return send(target, tokens, now);
     };
     try {
-      await refreshRollingApple(kit.ctx);
+      await refreshRollingApple(jobCtxOf(kit));
     } finally {
       kit.apns.send = send;
     }
@@ -82,7 +87,7 @@ describe('passes.rolling_refresh', () => {
         )
       )?.n;
     const before = await count();
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     expect(await count()).toBe(before);
   });
 
@@ -92,7 +97,7 @@ describe('passes.rolling_refresh', () => {
     for (let i = 0; i < 6; i += 1) {
       kit.clock.advance(STEP);
       kit.apns.sent.length = 0;
-      await refreshRollingApple(kit.ctx);
+      await refreshRollingApple(jobCtxOf(kit));
       expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toHaveLength(
         i < 5 ? 1 : 0,
       );
@@ -102,7 +107,7 @@ describe('passes.rolling_refresh', () => {
     ]);
     kit.clock.advance(STEP);
     kit.apns.sent.length = 0;
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toHaveLength(1);
     kit.apns.results.delete(tok('4'));
   });
@@ -110,7 +115,7 @@ describe('passes.rolling_refresh', () => {
   it('drops a registration APNs reports gone', async () => {
     const pass = await rollingPass(tok('5'));
     kit.apns.results.set(tok('5'), { status: 410, reason: 'Unregistered' });
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     const left = await first<{ n: number }>(
       kit.env.DB,
       'SELECT COUNT(*) AS n FROM registrations WHERE pass_id = ?',
@@ -124,7 +129,44 @@ describe('passes.rolling_refresh', () => {
     const pass = await rollingPass(tok('6'));
     await run(kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [pass.id]);
     kit.apns.sent.length = 0;
-    await refreshRollingApple(kit.ctx);
+    await refreshRollingApple(jobCtxOf(kit));
     expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toEqual([]);
+  });
+
+  it('pauses while the org is suspended and resumes on reactivation', async () => {
+    const pass = await rollingPass(tok('7'));
+    const before = await state(pass.id);
+    await setOrgStatus(pass.orgId, 'suspended');
+    try {
+      kit.apns.sent.length = 0;
+      await refreshRollingApple(jobCtxOf(kit));
+      expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toEqual([]);
+      expect(await state(pass.id)).toEqual(before);
+    } finally {
+      await setOrgStatus(pass.orgId, 'active');
+    }
+    await refreshRollingApple(jobCtxOf(kit));
+    expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toHaveLength(1);
+    expect((await state(pass.id))?.next_push_at).toBeGreaterThan(kit.ctx.clock.now());
+  });
+
+  it('leaves the schedule alone when the org is suspended during the push', async () => {
+    const pass = await rollingPass(tok('8'));
+    const before = await state(pass.id);
+    const send = kit.apns.send;
+    kit.apns.send = async (target, tokens, now) => {
+      await setOrgStatus(pass.orgId, 'suspended');
+      return send(target, tokens, now);
+    };
+    const ctx = jobCtxOf(kit);
+    const errors = vi.spyOn(ctx.log, 'error');
+    try {
+      await refreshRollingApple(ctx);
+    } finally {
+      kit.apns.send = send;
+      await setOrgStatus(pass.orgId, 'active');
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(await state(pass.id)).toEqual(before);
   });
 });
