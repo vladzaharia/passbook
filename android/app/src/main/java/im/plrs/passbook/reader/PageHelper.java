@@ -4,9 +4,11 @@ import android.util.Log;
 import android.webkit.WebView;
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
+import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebViewFeature;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -30,6 +32,7 @@ final class PageHelper {
     private final Consumer<JSONObject> blob;
     private WebView installed;
     private String installedOrigin;
+    private ScriptHandler script;
 
     PageHelper(ReaderContext ctx, Runnable print, Consumer<JSONObject> blob) { this.ctx = ctx; this.print = print; this.blob = blob; }
 
@@ -53,9 +56,17 @@ final class PageHelper {
             } catch (JSONException exception) { Log.w("PassBook", "shell.message_ignored"); }
         });
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, Set.of(origin));
+            script = replaceScript(script, ScriptHandler::remove, ctx.page::reset,
+                () -> WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, Set.of(origin)));
         }
         installed = view; installedOrigin = origin;
+    }
+
+    /** On an origin change: drop the old document-start script, clear the page gate, then add the new script. */
+    static <T> T replaceScript(T old, Consumer<T> remove, Runnable resetGate, Supplier<T> add) {
+        if (old != null) remove.accept(old);
+        resetGate.run();
+        return add.get();
     }
 
     /** The script that reads a blob: URL in the page and posts it in chunks. All values are quoted JSON strings. */
