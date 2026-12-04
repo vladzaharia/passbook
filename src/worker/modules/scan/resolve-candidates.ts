@@ -4,7 +4,7 @@ import { type SqlValue, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { printCodeRef } from '../prints/codes.ts';
+import { printCodeRefs } from '../prints/codes.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -100,13 +100,13 @@ export async function planCandidateReads(
       refs,
     );
     if (clean) {
-      const printRef = await printCodeRef(ctx.env, actor.orgId, actor.mode, clean);
+      const printRefs = await printCodeRefs(ctx.env, actor.orgId, actor.mode, clean);
       capacityInput = {
         scanCode,
         barcodeHash,
         lookupHash,
         serial: input.method === 'manual' ? clean : null,
-        printRef,
+        printRefs,
       };
       if (scanCode) {
         stmts.push(byScanCodeStmt(db, actor.orgId, scanCode, actor.mode));
@@ -119,14 +119,14 @@ export async function planCandidateReads(
         stmts.push(bySerialStmt(db, actor.orgId, clean, actor.mode));
         matchKinds.push('serial');
       }
-      if (printRef) {
-        stmts.push(byPrintHashStmt(db, actor.orgId, printRef, actor.mode));
+      if (printRefs.length > 0) {
+        stmts.push(byPrintHashStmt(db, actor.orgId, printRefs, actor.mode));
         matchKinds.push('print');
         // A print of the other mode answers test_pass or live_pass, as a wallet code does.
         const otherMode = actor.mode === 'live' ? 'test' : 'live';
-        const otherRef = await printCodeRef(ctx.env, actor.orgId, otherMode, clean);
-        if (otherRef) {
-          stmts.push(byPrintHashStmt(db, actor.orgId, otherRef, otherMode));
+        const otherRefs = await printCodeRefs(ctx.env, actor.orgId, otherMode, clean);
+        if (otherRefs.length > 0) {
+          stmts.push(byPrintHashStmt(db, actor.orgId, otherRefs, otherMode));
           matchKinds.push('print');
         }
       }

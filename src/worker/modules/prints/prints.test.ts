@@ -250,6 +250,7 @@ describe('prints: holder', () => {
       id: `print-race-${n}`,
       codeHash: String(n).repeat(64),
       globalRef: String(n).repeat(64),
+      keyVersion: 1,
       rosterHash: String(n).repeat(32),
       generation: n,
       passVersion: 1,

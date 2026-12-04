@@ -3,7 +3,7 @@ import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
 import { classifyRollingRead, type RollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { printCodeRef } from '../prints/codes.ts';
+import { printCodeRefs } from '../prints/codes.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
 import { passActive } from './badge-pass-active.ts';
 import {
@@ -88,9 +88,9 @@ async function codeTarget(
       ? { factor: 'static', passId: facts.id, facts, sun: null }
       : notAccepted('not_found');
   }
-  const ref = await printCodeRef(ctx.env, scope.orgId, scope.mode, clean);
-  if (!ref) return notAccepted('not_badge');
-  const facts = await badgePassByPrintRef(ctx.env.DB, scope.orgId, scope.mode, ref);
+  const refs = await printCodeRefs(ctx.env, scope.orgId, scope.mode, clean);
+  if (refs.length === 0) return notAccepted('not_badge');
+  const facts = await badgePassByPrintRef(ctx.env.DB, scope.orgId, scope.mode, refs);
   return facts
     ? { factor: 'printed', passId: facts.id, facts, sun: null }
     : notAccepted('not_found');

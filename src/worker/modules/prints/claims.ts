@@ -15,7 +15,7 @@ import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.t
 import { claimEligible } from './claim-eligible.ts';
 import { queueClaimedRotate } from './claim-rotate.ts';
 import { claimsEnabled } from './claims-switch.ts';
-import { printCodeGlobalRef } from './codes.ts';
+import { printCodeGlobalRefs } from './codes.ts';
 import { specDesignOf } from './pdf-spec.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';
@@ -82,8 +82,7 @@ export async function refusing<T>(ctx: ServiceContext, step: () => Promise<T>): 
  */
 export async function claimPrint(ctx: ServiceContext, code: string): Promise<PrintClaim> {
   if (!(await claimsEnabled(ctx))) throw claimRefused();
-  const ref = await printCodeGlobalRef(ctx.env, code);
-  const print = ref ? await claims.claimablePrint(ctx.env.DB, ref) : null;
+  const print = await claims.claimablePrint(ctx.env.DB, await printCodeGlobalRefs(ctx.env, code));
   const pass = print ? (await offerable(ctx, print.passId))?.pass : undefined;
   if (!print || !pass || !(await mayClaim(ctx, pass))) throw claimRefused();
   const { effective } = await holderChannels(ctx, pass);

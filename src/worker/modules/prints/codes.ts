@@ -1,11 +1,30 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { encodePrintCode, normalisePrintCode } from '../../../shared/print-code.ts';
-import { derivedHmacKey } from '../../platform/crypto.ts';
+import { derivedHmacKey, macKeyVersion } from '../../platform/crypto.ts';
 import { toHex } from '../../platform/ids.ts';
+import { macRootVersions } from '../../platform/mac-roots.ts';
 
 const encoder = new TextEncoder();
-const mac = async (env: object, label: string, parts: string[]): Promise<Uint8Array> => {
-  const key = await derivedHmacKey(env, label);
+/**
+ * Key root of a print's code (`pass_prints.code_key_version`). Print labels are not rotatable labels, so before
+ * versioning every code was made under root 1; the migration stamps that on existing rows. A new print takes the
+ * current MAC root (`MAC_KEY_VERSION`); a print keeps its own version until it is reprinted.
+ */
+export const currentPrintKeyVersion = (env: object): number => macKeyVersion(env);
+
+/** The root versions still in env, ascending. A code under a version not listed here no longer verifies. */
+export const livePrintKeyVersions = (env: object): number[] => macRootVersions(env);
+
+export const printKeyVersionLive = (env: object, version: number): boolean =>
+  livePrintKeyVersions(env).includes(version);
+
+const mac = async (
+  env: object,
+  label: string,
+  parts: string[],
+  version: number,
+): Promise<Uint8Array> => {
+  const key = await derivedHmacKey(env, label, version);
   return new Uint8Array(
     await crypto.subtle.sign('HMAC', key, encoder.encode(JSON.stringify(parts)) as BufferSource),
   );
@@ -17,14 +36,14 @@ const mac = async (env: object, label: string, parts: string[]): Promise<Uint8Ar
  */
 export async function printCodeOf(
   env: object,
-  print: { id: string; passId: string; orgId: string; mode: Mode },
+  print: { id: string; passId: string; orgId: string; mode: Mode; keyVersion?: number },
 ): Promise<string> {
-  const bytes = await mac(env, 'pass-print-code-v2', [
-    print.orgId,
-    print.mode,
-    print.passId,
-    print.id,
-  ]);
+  const bytes = await mac(
+    env,
+    'pass-print-code-v2',
+    [print.orgId, print.mode, print.passId, print.id],
+    print.keyVersion ?? currentPrintKeyVersion(env),
+  );
   return encodePrintCode(bytes);
 }
 
@@ -40,15 +59,43 @@ export async function printCodeRef(
   orgId: string,
   mode: Mode,
   clean: string,
+  version: number = currentPrintKeyVersion(env),
 ): Promise<string | null> {
   const code = printCodeKeyOf(clean);
-  return code === null ? null : toHex(await mac(env, 'pass-print-ref-v2', [orgId, mode, code]));
+  return code === null
+    ? null
+    : toHex(await mac(env, 'pass-print-ref-v2', [orgId, mode, code], version));
+}
+
+/** The door refs of a code under every live version, for an IN lookup; empty for a non-print string. */
+export async function printCodeRefs(
+  env: object,
+  orgId: string,
+  mode: Mode,
+  clean: string,
+): Promise<string[]> {
+  const refs = await Promise.all(
+    livePrintKeyVersions(env).map((v) => printCodeRef(env, orgId, mode, clean, v)),
+  );
+  return refs.filter((r): r is string => r !== null);
 }
 
 /** The global reference a claim looks a print up by: an HMAC of the code alone, since the code names no org. */
-export async function printCodeGlobalRef(env: object, clean: string): Promise<string | null> {
+export async function printCodeGlobalRef(
+  env: object,
+  clean: string,
+  version: number = currentPrintKeyVersion(env),
+): Promise<string | null> {
   const code = printCodeKeyOf(clean);
-  return code === null ? null : toHex(await mac(env, 'pass-print-global-v2', [code]));
+  return code === null ? null : toHex(await mac(env, 'pass-print-global-v2', [code], version));
+}
+
+/** The global refs of a code under every live version, for an IN lookup; empty for a non-print string. */
+export async function printCodeGlobalRefs(env: object, clean: string): Promise<string[]> {
+  const refs = await Promise.all(
+    livePrintKeyVersions(env).map((v) => printCodeGlobalRef(env, clean, v)),
+  );
+  return refs.filter((r): r is string => r !== null);
 }
 
 /** First 128 bits of SHA-256 of the code: the offline roster's hash of a scan code (`rosterHash`). */

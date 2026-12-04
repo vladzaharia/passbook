@@ -88,6 +88,8 @@ export interface NewPrint {
   codeHash: string;
   /** The code's global reference, which the add-to-phone claim finds the print by. */
   globalRef: string;
+  /** The key root version the code and both refs were derived under. */
+  keyVersion: number;
   rosterHash: string;
   generation: number;
   /** The pass version the print is made from. */
@@ -130,6 +132,7 @@ export async function writeMint(
       'pass_id',
       'print_code_hash',
       'print_code_global',
+      'code_key_version',
       'roster_hash',
       'generation',
       'pass_version',
@@ -143,6 +146,7 @@ export async function writeMint(
       passId,
       print.codeHash,
       print.globalRef,
+      print.keyVersion,
       print.rosterHash,
       print.generation,
       print.passVersion,
