@@ -27,6 +27,10 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   via?: ScanVia | undefined;
   /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
   hostId?: string | undefined;
+  /** Set by the offline batch only: nothing could check the read when it was made. Not part of the request hash. */
+  unverified?: boolean | undefined;
+  /** Set by the override path only: a personal PIN was used. */
+  pinKind?: 'staff' | 'personal' | undefined;
 };
 /** As sent: a tag read becomes an `ActRequest` once it has chosen its pass. */
 export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | ScanCodeInput };
