@@ -525,14 +525,7 @@ describe('native projection approval', () => {
     const staleSource = await setup();
     const sourceCandidate = await nativeCandidate(staleSource);
     const sourceApproval = await nativeApproval(staleSource, sourceCandidate);
-    expect(
-      await ensureSamsungCard(
-        staleSource.ctx,
-        sourceCandidate,
-        sourceCandidate.id,
-        sourceCandidate.candidateHash,
-      ),
-    ).toBe(true);
+    expect(await ensureSamsungCard(staleSource.ctx, sourceCandidate)).toBe(true);
     const next = await createCandidate(
       staleSource.ctx,
       staleSource.author,
@@ -563,14 +556,7 @@ describe('native projection approval', () => {
     const staleAccount = await setup();
     const accountCandidate = await nativeCandidate(staleAccount);
     const accountApproval = await nativeApproval(staleAccount, accountCandidate);
-    expect(
-      await ensureSamsungCard(
-        staleAccount.ctx,
-        accountCandidate,
-        accountCandidate.id,
-        accountCandidate.candidateHash,
-      ),
-    ).toBe(true);
+    expect(await ensureSamsungCard(staleAccount.ctx, accountCandidate)).toBe(true);
     // A rotation under the same identity keeps the candidate (projection-epochs.test.ts); a revoke
     // and a new configure moves the account epoch and voids it.
     await revokeOff(staleAccount.ctx, staleAccount.author, {
@@ -588,14 +574,7 @@ describe('native projection approval', () => {
 
     const revokedCandidate = await nativeCandidate(staleAccount);
     const revokedApproval = await nativeApproval(staleAccount, revokedCandidate);
-    expect(
-      await ensureSamsungCard(
-        staleAccount.ctx,
-        revokedCandidate,
-        revokedCandidate.id,
-        revokedCandidate.candidateHash,
-      ),
-    ).toBe(true);
+    expect(await ensureSamsungCard(staleAccount.ctx, revokedCandidate)).toBe(true);
     await revokeOff(staleAccount.ctx, staleAccount.author, {
       ...staleAccount.scope,
       expectedRevision: 3,
@@ -977,9 +956,7 @@ describe('native projection approval', () => {
       test.scope.orgId,
       'templates:publish',
     );
-    expect(
-      await ensureSamsungCard(test.ctx, candidate, candidate.id, candidate.candidateHash),
-    ).toBe(true);
+    expect(await ensureSamsungCard(test.ctx, candidate)).toBe(true);
     const statement = () =>
       writeProjectionRelease(test.ctx, {
         id: test.ctx.ids.id(),
@@ -1035,9 +1012,7 @@ describe('native projection approval', () => {
     const unreviewed = await nativeCandidate(test);
     const waiting = await nativeCandidate(test);
     const waitingApproval = await nativeApproval(test, waiting);
-    expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(
-      true,
-    );
+    expect(await ensureSamsungCard(test.ctx, waiting)).toBe(true);
     for (const [table, column, id] of [
       ['template_candidates', 'id', published.id],
       ['template_approvals', 'id', publishedApproval.id],
@@ -1095,9 +1070,7 @@ describe('native projection approval', () => {
         await expect(nativePublish(test, waiting, waitingApproval, 1)).rejects.toMatchObject({
           code: 'WALLET_PROJECTION_NOT_FOUND',
         });
-        expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(
-          false,
-        );
+        expect(await ensureSamsungCard(test.ctx, waiting)).toBe(false);
         expect(await getApprovedProjection(test.ctx, lookup(test))).toBeNull();
         expect(await getProjectionRetirementMetadata(env.DB, lookup(test), release.id)).toBeNull();
       }

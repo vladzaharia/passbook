@@ -1,6 +1,6 @@
 import type { GoogleType } from '../../../passkit/wallets/google/types.ts';
-import type { Mode } from '../../../shared/contracts/common.ts';
 import { first } from '../../platform/db.ts';
+import type { TenantScope } from './repo-projection-store.ts';
 
 export interface GoogleClassWrite {
   releaseId: string;
@@ -10,7 +10,7 @@ export interface GoogleClassWrite {
 /** What an instance's binding recorded about its class, for a revoke and for refusing a changed class key. */
 export async function getGoogleBindingClass(
   db: D1Database,
-  scope: { orgId: string; mode: Mode },
+  scope: TenantScope,
   instanceId: string,
 ): Promise<
   ({ classIdHash: string } & { classType: GoogleType | null; classKey: string | null }) | null

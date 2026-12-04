@@ -18,14 +18,11 @@ import { queueWalletOperation } from './queue-test-fixtures.ts';
 import { releaseCardType } from './repo-card-type.ts';
 import { systemProjectionCandidate } from './repo-projection-store.ts';
 import { putSamsungCardState, samsungCardStateFresh } from './repo-samsung-card-state.ts';
+import { refreshExpiringSamsungCards } from './samsung-card-refresh-job.ts';
 import { decryptCard } from './samsung-card-test-fixtures.ts';
 import { samsungCardId, samsungTypeHasCard } from './samsung-cards.ts';
 import { SAMSUNG_TOKEN_WINDOW_MS } from './samsung-limits.ts';
-import {
-  recheckSamsungCard,
-  refreshExpiringSamsungCards,
-  refreshSamsungCardState,
-} from './samsung-verification.ts';
+import { recheckSamsungCard, refreshSamsungCardState } from './samsung-verification.ts';
 import { walletJobCtx } from './wallet-job-ctx-test-fixtures.ts';
 
 beforeAll(() => {

@@ -20,7 +20,12 @@ import {
 import { managedDeps } from './google-managed-deps.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
 import { liveKeysOf, recordKey, setKeyState } from './repo-google-managed.ts';
-import { leasedStepper, renewRunLease, systemClaimRun, systemReleaseRun } from './repo-google-run-lease.ts';
+import {
+  leasedStepper,
+  renewRunLease,
+  systemClaimRun,
+  systemReleaseRun,
+} from './repo-google-run-lease.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { completeRollback, fanOut, retireOld, verifyNewKey } from './sa-key-stages.ts';
 

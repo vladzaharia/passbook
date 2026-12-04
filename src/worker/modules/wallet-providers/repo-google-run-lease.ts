@@ -2,8 +2,9 @@ import { first, run } from '../../platform/db.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 
 /**
- * System helper (platform runs have no org; never reach from a route). Claims a run for one job. `busy`: another job holds an unexpired lease (the caller retries later, so a
- * crashed holder's run is picked up once its lease ends). `closed`: the run is finished or parked.
+ * System helper (platform runs have no org; never reach from a route). Claims a run for one job.
+ * `busy`: another job holds an unexpired lease (the caller retries later, so a crashed holder's run
+ * is picked up once its lease ends). `closed`: the run is finished or parked.
  */
 export async function systemClaimRun(
   db: D1Database,
@@ -28,7 +29,7 @@ export async function systemClaimRun(
   return open ? 'busy' : 'closed';
 }
 
-/** Clears the lease of the claim `attempt` returned; a later holder's lease is left alone. */
+/** System helper (platform runs have no org; never reach from a route). Clears the lease of the claim `attempt` returned; a later holder's lease is left alone. */
 export async function systemReleaseRun(db: D1Database, id: string, attempt: number): Promise<void> {
   await run(
     db,

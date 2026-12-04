@@ -1,5 +1,5 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, chunk, first, placeholders, run } from '../../platform/db.ts';
+import type { TenantScope } from './repo-projection-store.ts';
 
 /** A pending rewrite older than this is taken to have died with its isolate, and may be claimed again. */
 const PENDING_MS = 300_000;
@@ -168,7 +168,7 @@ export async function setGoogleClassReview(
 /** True when a Google class one of the pass's instances was issued under is rejected: it offers nothing. */
 export async function googlePassClassRejected(
   db: D1Database,
-  pass: { id: string; orgId: string; mode: Mode },
+  pass: TenantScope & { id: string },
 ): Promise<boolean> {
   return (
     (await first(
