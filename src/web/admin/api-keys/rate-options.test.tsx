@@ -21,8 +21,10 @@ async function rateOptions(rateTier: 't60' | 't3000' | null) {
   await user.type(within(dialog).getByLabelText(/Name/), 'Mine');
   await next(user, dialog);
   await next(user, dialog);
-  await user.click(await within(dialog).findByRole('combobox', { name: /Rate/ }));
-  return screen.getAllByRole('option').map((o) => o.textContent);
+  const group = await within(dialog).findByRole('radiogroup', { name: 'Rate' });
+  return within(group)
+    .getAllByRole('radio')
+    .map((o) => o.textContent ?? '');
 }
 
 describe('the rate choices follow the plan', () => {

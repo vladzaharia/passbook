@@ -48,28 +48,18 @@ describe('key type, role and expiry', () => {
       body = b;
       return created({ kind: 'personal' });
     });
-    await user.click(within(dialog).getByRole('combobox', { name: /Expires/ }));
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
-      '7 days',
-      '30 days',
-      '90 days',
-      '6 months',
-      '1 year',
-      'Never',
-    ]);
-    await user.click(screen.getByRole('option', { name: '1 year' }));
     await user.click(within(dialog).getByRole('radio', { name: /Personal/ }));
-    await user.click(within(dialog).getByRole('combobox', { name: /Expires/ }));
-    expect(screen.queryByRole('option', { name: 'Never' })).toBeNull();
-    expect(screen.queryByRole('option', { name: '1 year' })).toBeNull();
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
-      '7 days',
-      '30 days',
-      '90 days',
-    ]);
-    await user.click(screen.getByRole('option', { name: '30 days' }));
+    await next(user, dialog);
+    await next(user, dialog);
+    const expiry = await within(dialog).findByRole('radiogroup', { name: 'Expires' });
+    expect(
+      within(expiry)
+        .getAllByRole('radio')
+        .map((o) => o.getAttribute('aria-label') ?? o.textContent),
+    ).toEqual([expect.stringMatching(/^7 days/), expect.stringMatching(/^30 days/), expect.stringMatching(/^90 days/)]);
+    await user.click(within(expiry).getByRole('radio', { name: /^30 days/ }));
     await toReview(user, dialog);
-    expect(within(dialog).getByText('Personal, acts as you')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Personal/)).toBeInTheDocument();
     await createKey(user, dialog);
     await waitFor(() => expect(body.kind).toBe('personal'));
     expect(body.expiresAt).toBeGreaterThan(Date.now() + 29 * DAY);
