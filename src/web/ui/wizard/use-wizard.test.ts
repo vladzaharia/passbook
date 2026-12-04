@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../lib/errors.ts';
 import '../../lib/test-utils.tsx';
@@ -408,5 +409,30 @@ describe('useWizard locked steps', () => {
     expect(result.current.id).toBe('a');
     act(() => result.current.jump('review'));
     expect(result.current.id).toBe('review');
+  });
+
+  it('commits a pick made in the same event once it has rendered, where Next reads the old errors', async () => {
+    const picker = () =>
+      renderHook(() => {
+        const [picked, setPicked] = useState(false);
+        const w = useWizard<Id>({
+          steps: STEPS,
+          errors: { a: picked ? undefined : { pick: 'Pick one.' } },
+          onFinish: () => undefined,
+        });
+        return { w, pick: () => setPicked(true) };
+      });
+    const early = picker().result;
+    act(() => {
+      early.current.pick();
+      early.current.w.next();
+    });
+    expect(early.current.w.id).toBe('a');
+    const { result } = picker();
+    await act(async () => {
+      result.current.pick();
+      result.current.w.commit();
+    });
+    expect(result.current.w.id).toBe('b');
   });
 });
