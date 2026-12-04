@@ -3,6 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeUser, setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { RACE_SESSION_PATCH } from './race-tags.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { sweepSessionHours } from './session-hours-job.ts';
 
@@ -57,6 +58,10 @@ describe('every write on an archived session is fenced', () => {
         `${base}/devices/${d.id}/type`,
         { type: 'operator', revision: 1 },
       ],
+      'POST /api/v1/scanning-sessions/:id/devices/type': [
+        `${base}/devices/type`,
+        { deviceIds: [d.id], type: 'operator' },
+      ],
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/pause': [
         `${base}/devices/${d.id}/pause`,
       ],
@@ -104,7 +109,7 @@ describe('every write on an archived session is fenced', () => {
 });
 
 describe('a write that read the session before it was archived', () => {
-  /** An env whose first batch holding a scanning_sessions UPDATE archives the session first, as a concurrent archive would. */
+  /** An env whose first batch holding the tagged scanning_sessions UPDATE archives the session first, as a concurrent archive would. */
   function racing(id: string) {
     const real = fixture.kit.env.DB;
     const sqls = new WeakMap<object, string>();
@@ -125,10 +130,7 @@ describe('a write that read the session before it was archived', () => {
           };
         if (prop === 'batch')
           return async (stmts: D1PreparedStatement[]) => {
-            if (
-              !fired &&
-              stmts.some((x) => /UPDATE\s+scanning_sessions/i.test(sqls.get(x) ?? ''))
-            ) {
+            if (!fired && stmts.some((x) => (sqls.get(x) ?? '').includes(RACE_SESSION_PATCH))) {
               fired = true;
               await target
                 .prepare('UPDATE scanning_sessions SET archived_at = ? WHERE id = ?')
