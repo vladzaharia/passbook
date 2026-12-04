@@ -72,7 +72,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     /** The first URL to load: a locked shell starts on /scan whatever it was asked for (review-i8 L6). */
     static String lockedStart(boolean scanOnly, String first, String origin) {
         if (!scanOnly) return first;
-        String path = first == null ? null : android.net.Uri.parse(first).getPath();
+        String path = null;
+        try { path = first == null ? null : new java.net.URI(first).getPath(); }
+        catch (java.net.URISyntaxException bad) { path = null; }
         boolean onScan = first != null && ReaderConfig.originOf(first).equals(origin) && PageGate.isScanPath(path);
         return onScan ? first : origin + "/scan";
     }

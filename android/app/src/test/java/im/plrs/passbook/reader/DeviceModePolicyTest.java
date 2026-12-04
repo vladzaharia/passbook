@@ -17,7 +17,7 @@ public class DeviceModePolicyTest {
     private static String contract(String name) throws Exception {
         File file = new File("../../src/shared/" + name);
         if (!file.exists()) throw new AssertionError("Contract not found: " + file.getAbsolutePath());
-        return Files.readString(file.toPath());
+        return new String(Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private static List<String> list(String source, String name) {
