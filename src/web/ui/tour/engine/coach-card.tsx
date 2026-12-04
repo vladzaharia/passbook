@@ -11,6 +11,12 @@ import { nameWrapper } from '../../popper-region.ts';
 
 /** Past this many steps the dots give way to the `n of m` text alone. */
 export const MAX_DOTS = 7;
+/** A target ending left of this is the sidebar; the card sits to its right. */
+const SIDEBAR_MAX = 320;
+/** A target wider than this gets the card centred under it. */
+const WIDE = 480;
+/** The seated buddy's height, cleared when the card sits below a target. */
+const BUDDY_H = 44;
 
 export interface CoachCardProps {
   step: TourStep;
@@ -57,6 +63,9 @@ export function CoachCard(props: CoachCardProps) {
     const ly = Math.max(-1, Math.min(1, (look.y - (r.top + r.height / 2)) / 160));
     el.style.setProperty('--wl-look', `${(lx * 2.4).toFixed(2)}px ${(ly * 1.6).toFixed(2)}px`);
   });
+  // Beside a sidebar target, otherwise below with the seated buddy's height cleared; a wide target centres it.
+  const at = anchor.current.getBoundingClientRect();
+  const beside = at.right < SIDEBAR_MAX && at.left < 40;
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight' && !doing) props.onNext();
     else if (e.key === 'ArrowLeft' && canBack) props.onBack();
@@ -77,9 +86,9 @@ export function CoachCard(props: CoachCardProps) {
           }}
           data-tour-own
           aria-labelledby={titleId}
-          side="bottom"
-          align="start"
-          sideOffset={12}
+          side={beside ? 'right' : 'bottom'}
+          align={!beside && at.width > WIDE ? 'center' : 'start'}
+          sideOffset={beside ? 8 : 8 + BUDDY_H}
           collisionPadding={12}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}

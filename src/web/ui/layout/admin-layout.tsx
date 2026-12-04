@@ -66,8 +66,10 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
       >
         <Wordmark to={home} />
       </div>
-      <div className="shrink-0 px-4 py-3" data-tour="scope-switcher">
-        <ScopeSwitcher />
+      <div className="shrink-0 px-4 py-3">
+        <div data-tour="scope-switcher" className="rounded-lg">
+          <ScopeSwitcher />
+        </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <SidebarNav />
