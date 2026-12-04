@@ -279,8 +279,8 @@
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
     "src/worker/modules/scan/repo-act-claim.ts": "042772fcfa47",
-    "src/worker/modules/scan/repo-counts.ts": "b8d9f0020249",
-    "src/worker/modules/scan/repo-scans.ts": "73f61c681eb8",
+    "src/worker/modules/scan/repo-counts.ts": "9a2785de27c2",
+    "src/worker/modules/scan/repo-scans.ts": "df71345dae75",
     "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
   }
 }
