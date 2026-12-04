@@ -610,6 +610,32 @@ __all__ = [
     "CreatedScanningDeviceView",
     "CreatedScanningDeviceViewSuspended",
     "CurrentBulkRun",
+    "DataRequestsApproveBody",
+    "DataRequestsApproveParams",
+    "DataRequestsApproveResponse",
+    "DataRequestsApproveResult",
+    "DataRequestsCreateBody",
+    "DataRequestsCreateParams",
+    "DataRequestsCreateResponse",
+    "DataRequestsCreateResult",
+    "DataRequestsDeclineBody",
+    "DataRequestsDeclineParams",
+    "DataRequestsDeclineResponse",
+    "DataRequestsDeclineResult",
+    "DataRequestsExtendBody",
+    "DataRequestsExtendParams",
+    "DataRequestsExtendResponse",
+    "DataRequestsExtendResult",
+    "DataRequestsListResponse",
+    "DataRequestsListResponseItemsItem",
+    "DataRequestsListResult",
+    "DataRequestsRetrieveReceiptResponse",
+    "DataRequestsRetrieveReceiptResponseReceipt",
+    "DataRequestsRetrieveReceiptResult",
+    "DataRequestsRetrieveResponse",
+    "DataRequestsRetrieveResult",
+    "DataRequestsWithdrawResponse",
+    "DataRequestsWithdrawResult",
     "DeliveriesListResponse",
     "DeliveriesListResponseItemsItem",
     "DeliveriesListResult",
@@ -3641,7 +3667,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -3656,7 +3682,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3685,7 +3711,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3718,7 +3744,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3744,7 +3770,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3769,7 +3795,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3792,7 +3818,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "zapier:hooks", "connections:credentials", "webhooks:read", "brand:manage", "identities:write", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "zapier:hooks", "connections:credentials", "webhooks:read", "brand:manage", "identities:write", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -3808,7 +3834,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3838,7 +3864,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "connections:credentials", "webhooks:read", "webhooks:manage", "zapier:hooks", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "data-requests:read", "data-requests:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage", "identities:write"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -7162,6 +7188,196 @@ class CreatedScanningDeviceViewSuspended(_Model):
 
 class CurrentBulkRun(_Model):
     run: BulkRun | None = None
+
+class DataRequestsApproveParams(_Model):
+    rowVersion: int
+
+class DataRequestsApproveResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsCreateParams(_Model):
+    kind: _Literal["export", "erasure"] | str
+    contactEmail: str | None = None
+    passIds: _List[str] | None = None
+    externalIds: _List[str] | None = None
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other"] | str
+    note: str | None = None
+
+class DataRequestsCreateResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsDeclineParams(_Model):
+    reason: _Literal["legal_obligation", "contract", "not_identified", "other"] | str
+    message: str
+
+class DataRequestsDeclineResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsExtendParams(_Model):
+    message: str
+    days: int | None = None
+
+class DataRequestsExtendResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsListResponse(_Model):
+    items: _List[DataRequestsListResponseItemsItem]
+    nextCursor: str | None
+
+class DataRequestsListResponseItemsItem(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsRetrieveReceiptResponse(_Model):
+    receipt: DataRequestsRetrieveReceiptResponseReceipt
+
+class DataRequestsRetrieveReceiptResponseReceipt(_Model):
+    id: str
+    cls: str
+    kind: _Literal["sweep", "visitor", "erasure"] | str
+    ranAt: int
+    cutoffAt: int | None
+    policyDays: int | None
+    deleted: int
+    anonymised: int
+    verified: bool
+    orgId: str | None
+    seq: int
+    prevMac: str | None
+    mac: str
+    refsDigest: str | None
+    requestId: str | None
+
+class DataRequestsRetrieveResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
+
+class DataRequestsWithdrawResponse(_Model):
+    id: str
+    kind: _Literal["export", "erasure"] | str
+    state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | str
+    createdAt: int
+    dueAt: int
+    overdue: bool
+    extended: bool
+    passCount: int
+    contactEmail: str | None
+    note: str | None
+    response: str | None
+    declineReason: _Literal["legal_obligation", "contract", "not_identified", "other", None] | str
+    closedAt: int | None
+    rowVersion: int
+    verifiedBy: _Literal["in_person", "email_link", "contract", "other", None] | str
+    phase: _Literal["passes", "scrub", "receipt", None] | str
+    erasedCounts: _Dict[str, _Any] | None
+    receiptId: str | None
+    startsAt: int | None
 
 class DeliveriesListResponse(_Model):
     items: _List[DeliveriesListResponseItemsItem]
@@ -25648,6 +25864,30 @@ ConnectorsObjectsListResult = ConnectorsObjectsListResponse
 ConnectorsRecipeSetupRetrieveResult = ConnectorsRecipeSetupRetrieveResponse
 
 ConnectorsRetrieveResult = ConnectorsRetrieveResponse
+
+DataRequestsApproveBody = DataRequestsApproveParams
+
+DataRequestsApproveResult = DataRequestsApproveResponse
+
+DataRequestsCreateBody = DataRequestsCreateParams
+
+DataRequestsCreateResult = DataRequestsCreateResponse
+
+DataRequestsDeclineBody = DataRequestsDeclineParams
+
+DataRequestsDeclineResult = DataRequestsDeclineResponse
+
+DataRequestsExtendBody = DataRequestsExtendParams
+
+DataRequestsExtendResult = DataRequestsExtendResponse
+
+DataRequestsListResult = DataRequestsListResponse
+
+DataRequestsRetrieveReceiptResult = DataRequestsRetrieveReceiptResponse
+
+DataRequestsRetrieveResult = DataRequestsRetrieveResponse
+
+DataRequestsWithdrawResult = DataRequestsWithdrawResponse
 
 DeliveriesListResult = DeliveriesListResponse
 

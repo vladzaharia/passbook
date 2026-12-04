@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/invitations body.personal: default false added",
+      "class": "notable",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.personal: default false added",
+      "note": ""
+    }
+  ]
+}
