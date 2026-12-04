@@ -4,8 +4,9 @@ import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { FormField, Select, SwitchRow } from '../../../ui/index.ts';
-import { addSwitchShows, designById } from './print-add-rule.ts';
+import { addSwitchShows } from './print-add-rule.ts';
 import { Choice } from './print-choice.tsx';
+import { useDesign } from './print-design-load.ts';
 
 type Dict = Record<string, unknown>;
 
@@ -25,8 +26,10 @@ export function PrintOptions({
   onEdit: (patch: PaperPatch) => void;
 }) {
   const chosen = (paper.custom as Dict | undefined)?.options as Record<string, string> | undefined;
-  const design = designById(typeof paper.design === 'string' ? paper.design : undefined);
-  const add = addSwitchShows({ kind, holder: paper.holder !== false, design });
+  const { design, loading } = useDesign(
+    typeof paper.design === 'string' ? paper.design : undefined,
+  );
+  const add = addSwitchShows({ kind, holder: paper.holder !== false, design, loading });
   return (
     <div className="flex flex-col gap-3">
       {detail?.options.map((o) => (
@@ -71,6 +74,7 @@ export function PrintOptions({
         <SwitchRow
           label={COPY.addToPhone}
           checked={paper.add === true}
+          disabled={loading}
           onCheckedChange={(on) => onEdit({ add: on ? true : null })}
         />
       ) : null}
