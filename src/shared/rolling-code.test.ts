@@ -13,6 +13,8 @@ import {
   parseRollingCode,
   periodFor,
   type RollingChannel,
+  rollingLeewaySteps,
+  rollingWorksUpToS,
   rosterHash,
   stepFor,
   totp,
@@ -94,13 +96,53 @@ describe('windows', () => {
     const cur = stepFor(base, 1800);
     expect(acceptedSteps('A', 300, base)).toEqual([cur, cur - 1, cur - 2]);
   });
-  it('accepts native steps by step time with 90 s skew', () => {
-    const cur = stepFor(base, 300);
-    expect(acceptedSteps('G', 300, base)).toEqual([cur - 1, cur]);
-    expect(acceptedSteps('G', 300, base + 90_000)).toEqual([cur - 1, cur]);
-    expect(acceptedSteps('G', 300, base + 90_001)).toEqual([cur]);
-    expect(acceptedSteps('G', 300, base + 209_999)).toEqual([cur]);
-    expect(acceptedSteps('G', 300, base + 210_000)).toEqual([cur, cur + 1]);
+  it('derives leeway in whole steps', () => {
+    expect(rollingLeewaySteps(60)).toBe(2);
+    expect(rollingLeewaySteps(300)).toBe(1);
+    expect(rollingLeewaySteps(600)).toBe(1);
+    expect(rollingLeewaySteps(1800)).toBe(1);
+  });
+  describe.each(
+    ([60, 300, 600, 1800] as const).flatMap((i) => [
+      ['G', i, undefined],
+      ['W', i, undefined],
+      ['S', i, { samsungNative: true }],
+    ]) as [RollingChannel, number, { samsungNative: boolean } | undefined][],
+  )('native window on %s at %i s', (channel, interval, opts) => {
+    const leeway = rollingLeewaySteps(interval);
+    const cur = stepFor(base, interval);
+    const key = new Uint8Array(20).fill(7);
+    const verify = async (delta: number) =>
+      verifyRollingValue(key, channel, interval, base, await totp(key, cur + delta), opts);
+    it('lists steps from -leeway to +leeway', () => {
+      const steps = acceptedSteps(channel, interval, base, opts);
+      expect(steps[0]).toBe(cur - leeway);
+      expect(steps.at(-1)).toBe(cur + leeway);
+      expect(steps).toHaveLength(2 * leeway + 1);
+    });
+    it('accepts -leeway and refuses -leeway-1', async () => {
+      expect(await verify(-leeway)).toBe(cur - leeway);
+      expect(await verify(-leeway - 1)).toBeNull();
+    });
+    it('accepts +leeway and refuses +leeway+1', async () => {
+      expect(await verify(leeway)).toBe(cur + leeway);
+      expect(await verify(leeway + 1)).toBeNull();
+    });
+    it('moves with the step, not the second', () => {
+      expect(acceptedSteps(channel, interval, base + interval * 1000 - 1, opts)).toEqual(
+        acceptedSteps(channel, interval, base, opts),
+      );
+      expect(acceptedSteps(channel, interval, base + interval * 1000, opts)[0]).toBe(
+        cur - leeway + 1,
+      );
+    });
+  });
+  it('keeps non-native S on the last 3 periods of 1800 s', () => {
+    const cur = stepFor(base, 1800);
+    expect(acceptedSteps('S', 60, base)).toEqual([cur, cur - 1, cur - 2]);
+  });
+  it('states how long a code works', () => {
+    expect([60, 300, 600, 1800].map(rollingWorksUpToS)).toEqual([180, 600, 1200, 3600]);
   });
   it('verifies Apple steps 0 to -2 and refuses -3, -4 and the future', async () => {
     const cur = stepFor(base, 1800);
@@ -109,14 +151,6 @@ describe('windows', () => {
     for (const d of [-3, -4])
       expect(await verifyRollingValue(key('A'), 'A', 300, base, at('A', d))).toBeNull();
     expect(await verifyRollingValue(key('A'), 'A', 300, base, at('A', 2))).toBeNull();
-  });
-  it('verifies native Google edges', async () => {
-    const cur = stepFor(base, 300);
-    expect(await verifyRollingValue(key('G'), 'G', 300, base, at('G', -1))).toBe(cur - 1);
-    expect(await verifyRollingValue(key('G'), 'G', 300, base, at('G', -2))).toBeNull();
-    expect(await verifyRollingValue(key('G'), 'G', 300, base, at('G', 1))).toBeNull();
-    expect(await verifyRollingValue(key('G'), 'G', 300, base + 90_001, at('G', -1))).toBeNull();
-    expect(await verifyRollingValue(key('G'), 'G', 300, base + 210_000, at('G', 1))).toBe(cur + 1);
   });
 });
 

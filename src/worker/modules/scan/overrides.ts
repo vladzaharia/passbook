@@ -8,7 +8,8 @@ import type {
 } from '../../../shared/contracts/scan-occupancy.ts';
 import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { act } from './act.ts';
 import type { ActRequest } from './act-claim.ts';
 import { policyActor } from './dto.ts';
@@ -18,7 +19,7 @@ import { isOverridable } from './outcome.ts';
 import { setOverrideNote } from './override-note.ts';
 import { OVERRIDE_WINDOW_MS, resolvedTarget } from './override-scope.ts';
 import { overrideEvidenceForTargetStmt } from './repo-act-override.ts';
-import { assertUnderOverrideCap, countOverride } from './repo-override-cap.ts';
+import { refundOverride, reserveOverride } from './repo-override-cap.ts';
 import { overrideTakenStmt } from './repo-override-note.ts';
 import { toScan } from './repo-scan-map.ts';
 import { overridePolicyKind, scanPolicy } from './rules.ts';
@@ -30,6 +31,21 @@ export type OverrideNoteRequest = z.infer<typeof ScanOverrideNoteRequestSchema>;
 const invalid = () =>
   new ValidationError('That scan cannot be let through.', [], 'SCAN_OVERRIDE_INVALID');
 const taken = () => new ConflictError('Someone else already let them in.', 'SCAN_OVERRIDE_TAKEN');
+
+const overrideAudit = (
+  actor: ScanActor,
+  scanId: string,
+  via: string,
+  req: OverrideRequest,
+): AuditEntry => ({
+  orgId: actor.orgId,
+  actorType: actor.actor.type,
+  actorId: actor.actor.id,
+  action: 'scan.override',
+  targetType: 'scan',
+  targetId: scanId,
+  detail: { via, of: req.overrideOf, ...(req.note ? { note: req.note } : {}) },
+});
 
 export async function overrideScan(
   ctx: ServiceContext,
@@ -77,7 +93,8 @@ export async function overrideScan(
         : 'This door does not let people in again.',
       'SCAN_OVERRIDE_FORBIDDEN',
     );
-  await assertUnderOverrideCap(ctx, actor);
+  const slot = await reserveOverride(ctx, actor);
+  const via = actor.principal === 'admin' ? 'console' : 'scanner';
   const request: ActRequest = {
     idempotencyKey: req.idempotencyKey,
     input: { passId: target.passId, method: 'manual' },
@@ -86,48 +103,39 @@ export async function overrideScan(
     overrideOf: req.overrideOf,
     ...(req.approval ? { approval: req.approval } : {}),
     ...(req.scope ? { scope: req.scope } : {}),
+    // The audit commits with the check-in, and only if this scan won.
+    onWin: (g, scanId, won) => {
+      grantedAudit(g, ctx, overrideAudit(actor, scanId, via, req), won);
+    },
   };
-  const result = await act(ctx, actor, request);
+  let result: Awaited<ReturnType<typeof act>>;
+  try {
+    result = await act(ctx, actor, request);
+  } catch (error) {
+    await refundOverride(ctx, slot);
+    throw error;
+  }
   const { outcome } = result;
-  if (outcome.kind !== 'ok') {
+  if (outcome.kind !== 'ok' || outcome.replay || !outcome.scanId) {
+    await refundOverride(ctx, slot);
     // Lost the gate to another override: say who beat it, not that the scan is invalid.
-    if (outcome.scanId === null && (await overrideTakenStmt(db, req.overrideOf).first()))
+    if (
+      outcome.kind !== 'ok' &&
+      outcome.scanId === null &&
+      (await overrideTakenStmt(db, req.overrideOf).first())
+    )
       throw taken();
     return result;
   }
-  if (outcome.replay || !outcome.scanId) return result;
-  await countOverride(ctx, actor);
-  let note: string | null = null;
   if (req.note)
     try {
       await setOverrideNote(ctx, actor, outcome.scanId, req.note);
-      note = req.note;
     } catch {
       ctx.log.error('scan.override.note_failed', {
         orgId: actor.orgId,
         code: 'SCAN_OVERRIDE_NOTE_FAILED',
       });
     }
-  const via = actor.principal === 'admin' ? 'console' : 'scanner';
-  // The override committed inside `act`; its audit is awaited, and tried twice, so it is not lost with the request.
-  const audit = () =>
-    auditStmt(db, ctx, {
-      orgId: actor.orgId,
-      actorType: actor.actor.type,
-      actorId: actor.actor.id,
-      action: 'scan.override',
-      targetType: 'scan',
-      targetId: outcome.scanId,
-      detail: { via, of: req.overrideOf, ...(note ? { note } : {}) },
-    }).run();
-  await audit()
-    .catch(audit)
-    .catch(() => {
-      ctx.log.error('scan.override.audit_failed', {
-        orgId: actor.orgId,
-        code: 'SCAN_OVERRIDE_AUDIT_FAILED',
-      });
-    });
   // The override's row reaches monitors (the original row reads Resolved) and replaces the customer's slate.
   publishScan(
     ctx,

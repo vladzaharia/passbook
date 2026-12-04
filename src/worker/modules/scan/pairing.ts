@@ -11,6 +11,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
 import {
   addRestoreAudit,
+  assertRestorable,
   type Issued,
   notPairable,
   restoring,
@@ -94,6 +95,7 @@ export async function createPairing(
   )
     throw notPairable();
   const restored = restoring(scanner, restore);
+  await assertRestorable(ctx, scanner, restored);
   const now = ctx.clock.now();
   const code = newPairCode();
   const expiresAt = now + PAIR_TTL_MS;

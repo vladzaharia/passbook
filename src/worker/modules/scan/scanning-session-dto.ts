@@ -32,6 +32,7 @@ import {
   scanReadAuthority,
 } from './repo-read-authority.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
+import { sessionLastActivityAt } from './repo-scanning-session-archive.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
 import type { EventScope, ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
@@ -253,8 +254,9 @@ export async function sessionDto(
 ) {
   const settings = effectiveSessionSettings(row);
   const now = ctx.clock.now();
-  const [scope, stats] = await Promise.all([
+  const [scope, lastActivityAt, stats] = await Promise.all([
     resolveSessionScope(ctx, row),
+    sessionLastActivityAt(ctx.env.DB, row),
     scanningSessionStats(
       ctx.env.DB,
       row,
@@ -292,6 +294,8 @@ export async function sessionDto(
     deviceCount: stats.devices,
     onlineCount: stats.online,
     today: stats.today,
+    archivedAt: row.archived_at,
+    lastActivityAt,
   });
 }
 

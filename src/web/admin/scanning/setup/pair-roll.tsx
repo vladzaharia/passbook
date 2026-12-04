@@ -6,6 +6,7 @@ import { Buddy, Button, CopyButton, toast, useNow } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
 import { PAIRING_POLL_MS, useNewPairing, usePairingState } from '../scanner-api.ts';
 import { formatCode, formatCountdown, pairingUrl } from '../scanners/labels.ts';
+import '../pairing.css';
 import './setup.css';
 
 export interface PairDevice {

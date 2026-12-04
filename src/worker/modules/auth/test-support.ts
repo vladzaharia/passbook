@@ -107,6 +107,7 @@ export async function harness(
     OIDC_ADMIN_GROUP: 'wallet_org_admins',
     OIDC_DEVELOPER_GROUP: 'passbook_developers',
     OIDC_PERSONAL_GROUP: 'passbook_personal',
+    OIDC_BETA_GROUP: 'passbook_beta',
     OIDC_USER_GROUP: 'wallet_users',
     EMAIL: {
       send: async (m: { to: string; subject: string; html: string; text: string }) => {

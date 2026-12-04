@@ -34,7 +34,7 @@ describe('the admin key presets', () => {
     expect(ids('read_only')).toEqual(['read', 'audit']);
     expect(ids('integration_admin')).toEqual(['webhooks', 'integrations']);
     expect(ids('template_author')).toEqual(['templates']);
-    expect(ids('template_publisher')).toEqual([]);
+    expect(ids('template_reviewer')).toEqual([]);
     expect(ids('pass_operator')).toContain('issue');
     expect(ids('pass_operator')).not.toContain('webhooks');
     expect(ids('org_admin')).toContain('full');

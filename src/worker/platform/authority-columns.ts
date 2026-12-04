@@ -244,7 +244,14 @@ export const EPOCH_TABLES: EpochTable[] = [
         'remote_approvals',
       ],
     },
-    volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],
+    volatile: [
+      'name',
+      'updated_at',
+      'hours_next_at',
+      'setup_template_id',
+      'archived_at',
+      'deleted_at',
+    ],
     fixed: ['id', 'created_at', 'created_by'],
   },
   {

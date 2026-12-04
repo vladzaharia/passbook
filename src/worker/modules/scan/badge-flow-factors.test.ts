@@ -62,6 +62,14 @@ describe('sign-in factors', () => {
     expect(res.status).toBe(200);
     expect(await f.bound(d)).toMatchObject({ staff_id: staffId, staff_level: 'medium' });
     expect(await sunCounter(f.kit, tagId)).toBe(6);
+    // The read named the fixed ID, so the tag is a fixed-ID tag now: a read without one is a relay, refused and used up.
+    const { uid: _dropped, ...noUid } = await sunTap(ks, uid, 8);
+    await refusedWith(
+      await f.badge(await f.device(), { tag: noUid, method: 'nfc' }),
+      403,
+      'BADGE_NOT_ACCEPTED',
+    );
+    expect(await sunCounter(f.kit, tagId)).toBe(8);
   });
 
   it('refuses a Basic tag and a scan code when the sign-in minimum is Medium', async () => {
