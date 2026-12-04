@@ -137,7 +137,7 @@ describe('staff list badge states', () => {
 
   it("searches one org's badge audit rows through audit_org_target_action", async () => {
     const { seen } = await read({ q: 'pagebound', limit: 1 });
-    const audit = seen.find((s) => s.sql.includes('FROM audit_log'));
+    const audit = seen.find((s) => s.sql.includes('FROM audit_log')); // sql-shape
     if (!audit) throw new Error('No audit read.');
     const plan = await b.db
       .prepare(`EXPLAIN QUERY PLAN ${audit.sql}`)
