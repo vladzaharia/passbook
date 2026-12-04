@@ -2217,6 +2217,7 @@ ALL /api/v1/scan/passes/:passId/photo
 ALL /api/v1/scan/session
 ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
+ALL /api/v1/scan/device/type
 ALL /api/v1/scan/session/open-now
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
@@ -2455,6 +2456,7 @@ ALL /api/v1/scan/device/diagnostics
 POST /api/v1/scan/device/diagnostics
 POST /api/v1/scan/device/diagnostics
 POST /api/v1/scan/device/diagnostics
+GET /api/v1/scan/device/type
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out

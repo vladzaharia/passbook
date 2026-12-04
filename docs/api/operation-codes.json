@@ -8896,6 +8896,10 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /device/type": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /devices": [
     "ACTOR_CHANGED",
     "INVALID_API_KEY",

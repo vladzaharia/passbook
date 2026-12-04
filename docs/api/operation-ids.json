@@ -588,6 +588,7 @@
   "scan.getScanActivity",
   "scan.getScanApprovers",
   "scan.getScanBrandingLogo",
+  "scan.getScanDeviceType",
   "scan.getScanDevices",
   "scan.getScanHelp",
   "scan.getScanHelpById",
