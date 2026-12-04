@@ -198,6 +198,22 @@ const cases: {
     value: `${'MFRK CWH7 '}${'P3T4 X9VJ 2R6K MC5F HPW8 T3XV'}`,
     reported: true,
   },
+  // The check-and-normalise input accepts dashes and lower case: so does the rule.
+  {
+    name: 'print-code-other-dashed',
+    value: `${'MFRK-CWH7-'}${'P3T4-X9VJ-2R6K-MC5F-HPW8-T3XV'}`,
+    reported: true,
+  },
+  {
+    name: 'print-code-other-dashed-lower',
+    value: `${'mfrk-cwh7-'}${'p3t4-x9vj-2r6k-mc5f-hpw8-t3xv'}`,
+    reported: true,
+  },
+  {
+    name: 'print-code-other-lower',
+    value: `${'mfrkcwh7p3'}${'t4x9vj2r6kmc5fhpw8t3xv'}`,
+    reported: true,
+  },
   // A 33-character run is not a 32-character code: the boundary keeps the rule off it (the key rules cover real tokens).
   {
     name: 'print-code-demo-longer',

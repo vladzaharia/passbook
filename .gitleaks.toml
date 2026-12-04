@@ -45,8 +45,8 @@ keywords = ["pbtry_"]
 
 [[rules]]
 id = "passbook-print-code"
-description = "A PassBook print pass code: 32 characters, flat or as eight groups of four"
-regex = '''(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMPRTVWX]{4} ){7}[2-9CFHJKMPRTVWX]{4})(?:[^A-Za-z0-9_-]|$)'''
+description = "A PassBook print pass code: 32 characters, flat or as eight groups of four split by spaces or by dashes, in any case"
+regex = '''(?i)(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMPRTVWX]{4} ){7}[2-9CFHJKMPRTVWX]{4}|(?:[2-9CFHJKMPRTVWX]{4}-){7}[2-9CFHJKMPRTVWX]{4})(?:[^A-Za-z0-9_-]|$)'''
 secretGroup = 1
 keywords = []
 
