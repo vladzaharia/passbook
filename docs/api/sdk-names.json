@@ -2423,7 +2423,7 @@
   },
   "scan.postScanLiveBeat": {
     "resource": "terminal.live",
-    "method": "beat",
+    "method": "sendBeat",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

@@ -251458,6 +251458,7 @@
           "resource": "scanningSessions.devices",
           "method": "setNetwork"
         },
+        "description": "Sets the networks a customer or monitor screen may connect from. An empty list allows any network. The list stays when the device type changes.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
