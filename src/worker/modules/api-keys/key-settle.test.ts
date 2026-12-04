@@ -16,13 +16,14 @@ const count = async () => (await all(h.env.DB, 'SELECT id FROM api_keys')).lengt
 const stored = async () =>
   JSON.stringify(await all(h.env.DB, 'SELECT body FROM idempotent_requests'));
 
-/** The next batch with this many statements or more commits, then the call fails: a crash after the commit. */
-function failAfterCommit(min: number) {
+/** The batch that adds an api key commits, then the call fails: a crash after the commit. */
+function failAfterCommit() {
   const real = h.env.DB.batch.bind(h.env.DB);
   let armed = true;
   vi.spyOn(h.env.DB, 'batch').mockImplementation(async (statements) => {
+    const before = await count();
     const done = await real(statements);
-    if (armed && statements.length >= min) {
+    if (armed && (await count()) > before) {
       armed = false;
       throw new Error('connection lost after commit');
     }
@@ -50,7 +51,7 @@ describe('a secret answer commits with its work', () => {
         headers: { ...headers, 'idempotency-key': 'c-1' },
         json: { orgId: org.id, name: 'New', scopes: ['passes:read'] },
       });
-    failAfterCommit(2);
+    failAfterCommit();
     expect((await post()).status).toBe(500);
     expect(await count()).toBe(before + 1);
     const retry = await post();
@@ -69,7 +70,7 @@ describe('a secret answer commits with its work', () => {
         headers: { ...headers, 'idempotency-key': 'r-1' },
         json: { orgId: org.id, overlapHours: 2 },
       });
-    failAfterCommit(2);
+    failAfterCommit();
     expect((await post()).status).toBe(500);
     expect(await count()).toBe(2);
     const retry = await post();
@@ -115,7 +116,7 @@ describe('a secret answer commits with its work', () => {
         method: 'POST',
         headers: { ...headers, 'idempotency-key': 'z-1' },
       });
-    failAfterCommit(2);
+    failAfterCommit();
     expect((await post()).status).toBe(500);
     expect(await count()).toBe(before + 1);
     const retry = await post();
