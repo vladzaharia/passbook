@@ -185,6 +185,13 @@ describe('signature reseal', () => {
     ).rejects.toThrow('already holds a signature');
   });
 
+  it('a put under another org never sees or claims another org acceptance row', async () => {
+    const before = await row();
+    const other = await putSignature(ctxOf(), { orgId: 'other-org', acceptanceId: id, png: PNG });
+    expect(other.signatureKey.startsWith('orgs/other-org/')).toBe(true);
+    expect((await row())?.object).toBe(before?.object);
+  });
+
   it('the orphan sweep removes a crashed put leftover, once a day old, never the live object', async () => {
     const live = signatureKey(kit.org.id, id, (await row())?.object as string);
     const stale = signatureKey(kit.org.id, id, 'crashed');
