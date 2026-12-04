@@ -98,9 +98,7 @@ final class SceneSurface: DisplaySurface {
 final class SecondaryDisplayViewController: UIViewController, WKNavigationDelegate {
     private let url: URL
     private var webView: WKWebView!
-    private var loaded = false
-    /// Latest legacy update per property, held until the page has loaded.
-    private var pending: [String: (value: String, message: String)] = [:]
+    private var gate = SecondaryPageGate()
 
     init(url: URL) {
         self.url = url
@@ -132,36 +130,27 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     private func load() { webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)) }
 
     func post(_ json: String) {
-        guard NavigationPolicy.isScannerPage(webView.url),
+        guard gate.admitsPost, NavigationPolicy.isScannerPage(webView.url),
               let data = try? JSONSerialization.data(withJSONObject: [json]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
     }
 
     func relay(property: String, value: String, message: String) {
-        guard ["status", "branding"].contains(property) else { return }
-        guard loaded else {
-            pending[property] = (value, message)
-            return
-        }
-        deliver(property: property, value: value, message: message)
+        if let update = gate.relay(.init(property: property, value: value, message: message)) { deliver(update) }
     }
 
-    private func deliver(property: String, value: String, message: String) {
+    private func deliver(_ update: SecondaryPageGate.Update) {
         guard NavigationPolicy.isScannerPage(webView.url),
-              let data = try? JSONSerialization.data(withJSONObject: [value, message, property]),
+              let data = try? JSONSerialization.data(withJSONObject: [update.value, update.message, update.property]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("(a=>{const d=window.PassBookCustomerDisplay;if(!d)return;d[a[2]]=JSON.parse(a[0]);d.onmessage?.({data:a[1]})})(\(argument))")
     }
 
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { loaded = false }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { gate.started() }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        loaded = true
-        for property in ["status", "branding"] {
-            if let update = pending[property] { deliver(property: property, value: update.value, message: update.message) }
-        }
-        pending = [:]
+        gate.finished().forEach(deliver)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
@@ -173,7 +162,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        loaded = false
+        gate.started()
         load()
     }
 }
