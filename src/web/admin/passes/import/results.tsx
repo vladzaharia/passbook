@@ -154,7 +154,7 @@ export function ImportResults({
         title: undo
           ? C.undo.undone
           : imp.state === 'failed'
-            ? C.done.stoppedTitle(total)
+            ? C.results.stoppedTitle(total)
             : C.done.title(total),
         line: undo
           ? undefined
