@@ -37,10 +37,14 @@ const MAX_FLAGS = 4;
 const MAX_WINDOW_MINUTES = 1440;
 const MAX_DISPLAY_BYTES = 16 * 1024;
 
-/** Whether the input can only hold 1 to 3 characters (a text maxLength, a whole number below 1000). */
+/**
+ * Whether the input can hold 1 to 3 characters: a text with a maxLength of 3 or less, or a whole
+ * number not bounded below at 1000. A text with no bound is left alone: most are longer.
+ */
 const shortLookup = (schema: Record<string, unknown>): boolean =>
-  (typeof schema.maxLength === 'number' && schema.maxLength <= 3) ||
-  (typeof schema.maximum === 'number' && schema.maximum < 1000);
+  schema.type === 'integer'
+    ? !(typeof schema.minimum === 'number' && schema.minimum >= 1000)
+    : typeof schema.maxLength === 'number' && schema.maxLength <= 3;
 
 /** Static checks for `manifest.scan` (SA 4.1). The display's own rules live in `scanDisplayIssues`. */
 export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {

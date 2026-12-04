@@ -91,7 +91,18 @@ describe('guard', () => {
 
   it('sees an all-digit credential through comma and apostrophe grouping', () => {
     const digits = { lookup: '40012345' };
-    for (const v of ['Member 40,012,345', "Member 40'012'345", 'Member 40\u2019012\u2019345'])
+    for (const v of [
+      'Member 40,012,345',
+      "Member 40'012'345",
+      'Member 40\u2019012\u2019345',
+      'Member 40\uFF0C012\uFF0C345',
+      'Member 40\uFE50012\uFE50345',
+      'Member 40\uFF07012\uFF07345',
+      'Member 40\u2018012\u2018345',
+      'Member 40\u02BC012\u02BC345',
+      'Member 40\u2032012\u2032345',
+      'Member 40\u066C012\u066C345',
+    ])
       expect(guard(v, digits)).toBeUndefined();
     expect(guard('Room 1,240,012,345', digits)).toBe('Room 1,240,012,345');
   });
