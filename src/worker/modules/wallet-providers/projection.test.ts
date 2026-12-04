@@ -73,7 +73,7 @@ import {
   projectionReleaseBindingValid,
 } from './repo-projection.ts';
 import { writeProjectionRelease } from './repo-projection-release-write.ts';
-import { getProjectionCandidate, projectionCandidateEnvelope } from './repo-projection-store.ts';
+import { projectionCandidateEnvelope, systemProjectionCandidate } from './repo-projection-store.ts';
 import { writeProjectionCandidate } from './repo-projection-write.ts';
 import { ensureSamsungCard } from './samsung-verification.ts';
 
@@ -715,7 +715,7 @@ describe('native projection approval', () => {
         candidate.id,
       ]),
     ).rejects.toThrow(/template candidates are immutable/);
-    const stored = await getProjectionCandidate(env.DB, candidate.id);
+    const stored = await systemProjectionCandidate(env.DB, candidate.id);
     if (!stored) throw new Error('Candidate missing.');
     expect(await candidateHash(projectionCandidateEnvelope(stored))).toBe(candidate.candidateHash);
     for (const modified of [
@@ -961,7 +961,7 @@ describe('native projection approval', () => {
     const test = await setup();
     const candidate = await nativeCandidate(test);
     const approval = await nativeApproval(test, candidate);
-    const stored = await getProjectionCandidate(env.DB, candidate.id);
+    const stored = await systemProjectionCandidate(env.DB, candidate.id);
     const storedApproval = await getApproval(env.DB, approval.id);
     if (!stored || !storedApproval) throw new Error('Candidate or approval missing.');
     const authority = await authorizeTemplateWrite(
@@ -1086,7 +1086,7 @@ describe('native projection approval', () => {
         });
         expect(await ensureSamsungCard(test.ctx, waiting.id, waiting.candidateHash)).toBe(false);
         expect(await getApprovedProjection(test.ctx, lookup(test))).toBeNull();
-        expect(await getProjectionRetirementMetadata(env.DB, release.id)).toBeNull();
+        expect(await getProjectionRetirementMetadata(env.DB, lookup(test), release.id)).toBeNull();
       }
       expect(
         (await listProjectionCandidates(test.ctx, test.author, test.templateId, test.scope)).items,
@@ -1138,7 +1138,9 @@ describe('native projection approval', () => {
         ]);
         for (let retry = 0; retry < 2; retry++) {
           expect(await getApprovedProjection(test.ctx, lookup(test))).toBeNull();
-          expect(await getProjectionRetirementMetadata(env.DB, release.id)).toBeNull();
+          expect(
+            await getProjectionRetirementMetadata(env.DB, lookup(test), release.id),
+          ).toBeNull();
           expect(
             (await listProjectionReleases(test.ctx, test.author, test.templateId, test.scope))
               .items,
@@ -1239,7 +1241,7 @@ describe('native projection approval', () => {
     try {
       const firstCandidate = await nativeCandidate({ ...test, ctx: mutable });
       expect(
-        (await getProjectionCandidate(env.DB, firstCandidate.id))?.credentialKeysetCommitment,
+        (await systemProjectionCandidate(env.DB, firstCandidate.id))?.credentialKeysetCommitment,
       ).toBe(test.proof.credentialKeysetCommitment);
       expect(count).toBe(2);
     } finally {

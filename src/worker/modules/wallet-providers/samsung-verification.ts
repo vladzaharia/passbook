@@ -26,6 +26,8 @@ import {
   getProjectionCandidate,
   type ProjectionCandidate,
   projectionCandidateEnvelope,
+  systemProjectionCandidate,
+  type TenantScope,
 } from './repo-projection-store.ts';
 import {
   CARD_STATE_AHEAD_MS,
@@ -61,11 +63,12 @@ const unverified = (): SamsungVerificationResult => ({
 
 async function candidateForProbe(
   ctx: ServiceContext,
+  scope: TenantScope,
   candidateId: string,
   expectedHash: string,
 ): Promise<ProjectionCandidate | null> {
   if (!IdSchema.safeParse(candidateId).success || !/^[0-9a-f]{64}$/.test(expectedHash)) return null;
-  const candidate = await getProjectionCandidate(ctx.env.DB, candidateId);
+  const candidate = await getProjectionCandidate(ctx.env.DB, scope, candidateId);
   if (
     candidate?.provider !== 'samsung' ||
     candidate.projection.provider !== 'samsung' ||
@@ -92,10 +95,11 @@ export async function recheckSamsungCard(
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   const candidate = await candidateForProbe(
     ctx,
+    parsed.data,
     parsed.data.candidateId,
     parsed.data.candidateHash,
   );
-  if (!candidate || candidate.orgId !== parsed.data.orgId || candidate.mode !== parsed.data.mode)
+  if (!candidate)
     throw new NotFoundError(
       'Wallet projection candidate not found.',
       'WALLET_PROJECTION_NOT_FOUND',
@@ -201,7 +205,7 @@ export async function refreshSamsungCardState(
     });
     if (!ineligible) return null;
   }
-  await clearSamsungCardState(ctx.env.DB, candidate.id);
+  await clearSamsungCardState(ctx.env.DB, candidate, candidate.id);
   return null;
 }
 
@@ -241,7 +245,7 @@ export async function refreshSamsungCardStates(
 ): Promise<number> {
   let refreshed = 0;
   for (const item of candidates) {
-    const candidate = await getProjectionCandidate(ctx.env.DB, item.id);
+    const candidate = await systemProjectionCandidate(ctx.env.DB, item.id);
     if (candidate?.candidateHash === item.hash && (await refreshSamsungCardState(ctx, candidate)))
       refreshed++;
   }

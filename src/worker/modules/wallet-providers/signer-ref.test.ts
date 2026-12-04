@@ -102,7 +102,7 @@ async function shared(name: string, issuerId: string) {
 const OWN_EMAIL = 'own-key@own-project.iam.gserviceaccount.com';
 
 const platformPem = async () =>
-  (await readGoogleSecret(m.ctx, m.platform.id)).credentials.privateKeyPem;
+  (await readGoogleSecret(m.ctx, m.platform)).credentials.privateKeyPem;
 
 describe('platform Google signer by reference', () => {
   it('provisioning writes no copy of the platform key into an org, brand or shared row', async () => {
@@ -138,7 +138,8 @@ describe('platform Google signer by reference', () => {
       [shared.id, null],
     ] as const) {
       const row = await activeOrgGoogle(m.k.env.DB, id, 'live', brandId);
-      const opened = await readGoogleSecret(m.ctx, row?.id ?? '');
+      if (!row) throw new Error('No org credential.');
+      const opened = await readGoogleSecret(m.ctx, row);
       expect(opened).toMatchObject({ storedKey: false });
       expect(opened.credentials.privateKeyPem).toBe(pem);
     }
@@ -156,7 +157,7 @@ describe('platform Google signer by reference', () => {
 
     const platform = await activePlatformGoogle(m.k.env.DB, 'live');
     if (!platform) throw new Error('platform');
-    const secret = (await readGoogleSecret(m.ctx, platform.id)).credentials;
+    const secret = (await readGoogleSecret(m.ctx, platform)).credentials;
     await saveSystemCredential(
       m.ctx,
       {
@@ -167,7 +168,7 @@ describe('platform Google signer by reference', () => {
       },
       'sa_key',
     );
-    const opened = await readGoogleSecret(m.ctx, row.id);
+    const opened = await readGoogleSecret(m.ctx, row);
     expect(opened.credentials).toMatchObject({ privateKeyPem: 'rotated-test-key' });
     expect((await findCredential(m.k.env.DB, row.id, org.id))?.current_version_id).toBe(before);
     // Later tests share the platform credential and need a key that signs.
@@ -183,7 +184,7 @@ describe('platform Google signer by reference', () => {
     const org = await m.org('Ref Legacy');
     const platform = await activePlatformGoogle(m.k.env.DB, 'live');
     if (!platform) throw new Error('platform');
-    const secret = (await readGoogleSecret(m.ctx, platform.id)).credentials;
+    const secret = (await readGoogleSecret(m.ctx, platform)).credentials;
     // A pre-0346 row: a full copy of an older key, then the reference.
     // Copies the size of a real PEM key: the scrub skips a version short enough to be resealed already.
     const copy = (name: string) => name.padEnd(1700, '-');
@@ -213,7 +214,7 @@ describe('platform Google signer by reference', () => {
       [platform.id, legacy.id],
     );
     await backfill(legacy.id, platform.id);
-    const held = await readGoogleSecret(m.ctx, legacy.id);
+    const held = await readGoogleSecret(m.ctx, legacy);
     expect(held).toMatchObject({ storedKey: true });
     expect(held.credentials.privateKeyPem).toBe(secret.privateKeyPem);
     expect(held.credentials.issuerId).toBe('8202');
@@ -225,7 +226,7 @@ describe('platform Google signer by reference', () => {
     const envelopes = await orgEnvelopes(legacy.id);
     expect(envelopes).toHaveLength(2);
     for (const text of envelopes) expect(text).not.toContain('privateKeyPem');
-    const cleared = await readGoogleSecret(m.ctx, legacy.id);
+    const cleared = await readGoogleSecret(m.ctx, legacy);
     expect(cleared).toMatchObject({ storedKey: false });
     expect(cleared.credentials).toMatchObject({
       issuerId: '8202',
@@ -237,32 +238,32 @@ describe('platform Google signer by reference', () => {
   it('an older version reads through its own signer after the org brings its own key', async () => {
     const { org, member, row } = await shared('Ref Own Key', '8303');
     const before = row.current_version_id;
-    const secret = (await readGoogleSecret(m.ctx, m.platform.id)).credentials;
+    const secret = (await readGoogleSecret(m.ctx, m.platform)).credentials;
     await saveOrgCredential(m.ctx, member.auth, org.id, {
       provider: 'google',
       expectedRevision: row.revision,
       credentials: { ...secret, issuerId: '8303', serviceAccountEmail: OWN_EMAIL },
     });
     expect((await findCredential(m.k.env.DB, row.id, org.id))?.signer_ref).toBeNull();
-    const old = await readGoogleSecret(m.ctx, row.id, before);
+    const old = await readGoogleSecret(m.ctx, row, before);
     expect(old.credentials).toMatchObject({
       issuerId: '8303',
       serviceAccountEmail: secret.serviceAccountEmail,
     });
-    const own = await readGoogleSecret(m.ctx, row.id);
+    const own = await readGoogleSecret(m.ctx, row);
     expect(own.credentials.serviceAccountEmail).toBe(OWN_EMAIL);
   });
 
   it('a version whose signer is not a platform credential fails closed and never uses its copy', async () => {
     const org = await m.org('Ref Bad Signer');
-    const secret = (await readGoogleSecret(m.ctx, m.platform.id)).credentials;
+    const secret = (await readGoogleSecret(m.ctx, m.platform)).credentials;
     const row = await saveSystemCredential(
       m.ctx,
       { orgId: org.id, mode: 'live', current: null, secret: { ...secret, issuerId: '8404' } },
       'issuer_provision',
     );
     await backfill(row.id, row.id);
-    await expect(readGoogleSecret(m.ctx, row.id)).rejects.toMatchObject({
+    await expect(readGoogleSecret(m.ctx, row)).rejects.toMatchObject({
       code: 'WALLET_CREDENTIALS_UNAVAILABLE',
     });
   });

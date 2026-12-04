@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, run } from '../../platform/db.ts';
 
 /**
@@ -33,11 +34,16 @@ export function listStaleGoogleClassInstances(
   );
 }
 
-export async function markInstanceDirty(db: D1Database, instanceId: string): Promise<void> {
+export async function markInstanceDirty(
+  db: D1Database,
+  scope: { orgId: string; mode: Mode },
+  instanceId: string,
+): Promise<void> {
   await run(
     db,
-    `INSERT INTO wallet_provider_instance_dirty(instance_id, generation) VALUES (?, 1)
+    `INSERT INTO wallet_provider_instance_dirty(instance_id, generation)
+    SELECT id, 1 FROM wallet_provider_instances WHERE id = ? AND org_id = ? AND mode = ?
     ON CONFLICT(instance_id) DO UPDATE SET generation = generation + 1, next_attempt_at = 0`,
-    [instanceId],
+    [instanceId, scope.orgId, scope.mode],
   );
 }

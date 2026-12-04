@@ -16,7 +16,7 @@ import { getApprovedProjection } from './projection-service.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { queueWalletOperation } from './queue-test-fixtures.ts';
 import { releaseCardType } from './repo-card-type.ts';
-import { getProjectionCandidate } from './repo-projection-store.ts';
+import { systemProjectionCandidate } from './repo-projection-store.ts';
 import { putSamsungCardState, samsungCardStateFresh } from './repo-samsung-card-state.ts';
 import { decryptCard } from './samsung-card-test-fixtures.ts';
 import { samsungCardId, samsungTypeHasCard } from './samsung-cards.ts';
@@ -222,7 +222,7 @@ describe('the card state is a row, read live only by the paths that decide', () 
   afterEach(() => restoreGate());
 
   async function candidateOf(t: Offer) {
-    const candidate = await getProjectionCandidate(
+    const candidate = await systemProjectionCandidate(
       t.kit.env.DB,
       t.samsungRelease?.candidateId ?? '',
     );
@@ -391,7 +391,7 @@ describe('a Test-mode card at the candidate level', () => {
   async function rowFor(read: { state: string; testingModeOff: 'Y' | 'N' }) {
     const t = await setupWalletOfferKit({ google: 'absent' });
     const db = t.kit.env.DB;
-    const candidate = await getProjectionCandidate(db, t.samsungRelease?.candidateId ?? '');
+    const candidate = await systemProjectionCandidate(db, t.samsungRelease?.candidateId ?? '');
     if (candidate?.projection.schema !== 2) throw new Error('Missing candidate fixture');
     const now = t.kit.clock.now();
     const cardType = candidate.projection.type;

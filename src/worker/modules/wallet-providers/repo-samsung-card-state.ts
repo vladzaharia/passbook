@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { hasCredentialSql } from './account-presence.ts';
 import { walletEnrolmentIssuesSql } from './repo-enrolment-gate.ts';
@@ -49,8 +50,17 @@ export async function putSamsungCardState(db: D1Database, s: SamsungCardState): 
 }
 
 /** A card that failed its read is not usable: its row goes, so no request path keeps offering it. */
-export async function clearSamsungCardState(db: D1Database, candidateId: string): Promise<void> {
-  await run(db, 'DELETE FROM wallet_samsung_card_state WHERE candidate_id = ?', [candidateId]);
+export async function clearSamsungCardState(
+  db: D1Database,
+  scope: { orgId: string; mode: Mode },
+  candidateId: string,
+): Promise<void> {
+  await run(
+    db,
+    `DELETE FROM wallet_samsung_card_state WHERE candidate_id = ?
+      AND EXISTS (SELECT 1 FROM template_candidates c WHERE c.id = wallet_samsung_card_state.candidate_id AND c.org_id = ? AND c.mode = ?)`,
+    [candidateId, scope.orgId, scope.mode],
+  );
 }
 
 /** The row alone, never Samsung: a request path (an offer, a page, an email) asks only this. */

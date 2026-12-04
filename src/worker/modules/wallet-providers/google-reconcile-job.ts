@@ -19,7 +19,7 @@ export async function handleGoogleReconcile(
   ctx: ServiceContext,
 ): Promise<void> {
   const stale = await listStaleGoogleClassInstances(ctx.env.DB, job, RECONCILE_BATCH);
-  for (const { instanceId } of stale) await markInstanceDirty(ctx.env.DB, instanceId);
+  for (const { instanceId } of stale) await markInstanceDirty(ctx.env.DB, job, instanceId);
   const last = stale.at(-1);
   if (stale.length < RECONCILE_BATCH || !last) return;
   const runs = (job.runs ?? 0) + 1;

@@ -2,10 +2,10 @@ import { first, run } from '../../platform/db.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 
 /**
- * Claims a run for one job. `busy`: another job holds an unexpired lease (the caller retries later, so a
+ * System helper (platform runs have no org; never reach from a route). Claims a run for one job. `busy`: another job holds an unexpired lease (the caller retries later, so a
  * crashed holder's run is picked up once its lease ends). `closed`: the run is finished or parked.
  */
-export async function claimRun(
+export async function systemClaimRun(
   db: D1Database,
   id: string,
   now: number,
@@ -29,7 +29,7 @@ export async function claimRun(
 }
 
 /** Clears the lease of the claim `attempt` returned; a later holder's lease is left alone. */
-export async function releaseRun(db: D1Database, id: string, attempt: number): Promise<void> {
+export async function systemReleaseRun(db: D1Database, id: string, attempt: number): Promise<void> {
   await run(
     db,
     "UPDATE identity_runs SET lease_until = NULL WHERE id = ? AND provider = 'google' AND attempt = ?",

@@ -1,4 +1,5 @@
 import type { GoogleType } from '../../../passkit/wallets/google/types.ts';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { first } from '../../platform/db.ts';
 
 export interface GoogleClassWrite {
@@ -9,15 +10,18 @@ export interface GoogleClassWrite {
 /** What an instance's binding recorded about its class, for a revoke and for refusing a changed class key. */
 export async function getGoogleBindingClass(
   db: D1Database,
+  scope: { orgId: string; mode: Mode },
   instanceId: string,
 ): Promise<
   ({ classIdHash: string } & { classType: GoogleType | null; classKey: string | null }) | null
 > {
   return first(
     db,
-    `SELECT class_id_hash AS classIdHash, class_type AS classType, class_key AS classKey
-    FROM wallet_google_callback_bindings WHERE instance_id = ?`,
-    [instanceId],
+    `SELECT b.class_id_hash AS classIdHash, b.class_type AS classType, b.class_key AS classKey
+    FROM wallet_google_callback_bindings b
+    JOIN wallet_provider_instances i ON i.id = b.instance_id AND i.org_id = ? AND i.mode = ?
+    WHERE b.instance_id = ?`,
+    [scope.orgId, scope.mode, instanceId],
   );
 }
 
