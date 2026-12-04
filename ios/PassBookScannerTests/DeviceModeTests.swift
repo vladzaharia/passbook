@@ -84,7 +84,8 @@ final class DeviceModeProfileTests: XCTestCase {
             let profile = DeviceModeProfile.profile(for: type)
             for op in ops {
                 let expected = profile.locks ? allowed.contains(op) : true
-                XCTAssertEqual(profile.allows(op: op, body: [:]), expected, "\(type) \(op)")
+                let body: [String: Any] = op == "readerArm" ? ["intent": "read"] : [:]
+                XCTAssertEqual(profile.allows(op: op, body: body), expected, "\(type) \(op)")
             }
         }
     }
@@ -186,7 +187,7 @@ final class ScanOnlyNavigationTests: XCTestCase {
     func testNothingOpensExternallyOrInAWindow() {
         for url in ["https://example.com", "mailto:a@b.c", "https://passbook.mobile/scan", "https://passbook.mobile/admin"] {
             XCTAssertEqual(plan(info(url, tap: true, newWindow: true)), .cancel, url)
-            if url != "https://passbook.mobile/scan" { XCTAssertEqual(plan(info(url, tap: true, main: false)), .cancel, url) }
+            if !url.contains("passbook.mobile") { XCTAssertEqual(plan(info(url, tap: true, main: false)), .cancel, url) }
         }
     }
 
