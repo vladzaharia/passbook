@@ -25,12 +25,19 @@ it('sends the action, the ticked channels and no holder email by default', async
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   // Off ends on a review with the count and what happens to copies, not a nested confirm.
   const review = await screen.findByRole('region', { name: 'Channels' });
-  expect(review).toHaveTextContent('2 passes');
+  expect(await screen.findByRole('region', { name: 'Passes' })).toHaveTextContent('2 passes');
   expect(review).toHaveTextContent('Apple Wallet');
   expect(screen.getByText('Copies keep working until New code.')).toBeInTheDocument();
+  expect(screen.getByText('2 passes update on devices.')).toBeInTheDocument();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(applies(fetchMock)).toHaveLength(0);
   await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
+  // The result stays until Done: what happens next, and nothing sent to holders.
+  expect(await screen.findByText('2 passes updated')).toBeInTheDocument();
+  expect(screen.getByText('Wallets update within minutes.')).toBeInTheDocument();
+  expect(screen.getByText('Nothing is sent.')).toBeInTheDocument();
+  expect(onDone).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Done' }));
   await waitFor(() => expect(onDone).toHaveBeenCalled());
   const [, init] = applies(fetchMock)[0] ?? [];
   expect(JSON.parse(String(init?.body))).toEqual({
@@ -48,13 +55,13 @@ it('offers the holder email only for Off', async () => {
   );
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-  expect(await screen.findByRole('checkbox', { name: /Email holders/ })).toBeInTheDocument();
+  expect(await screen.findByRole('radio', { name: /^Email/ })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Back' }));
   await userEvent.click(screen.getByRole('radio', { name: 'On' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   // On has no holders step: the next step is the review.
   expect(await screen.findByRole('region', { name: 'Channels' })).toBeInTheDocument();
-  expect(screen.queryByRole('checkbox', { name: /Email holders/ })).toBeNull();
+  expect(screen.queryByRole('radio', { name: /^Email/ })).toBeNull();
 });
 
 it('Use template applies at once, without a confirm', async () => {
@@ -67,6 +74,7 @@ it('Use template applies at once, without a confirm', async () => {
   await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   await userEvent.click(screen.getByRole('button', { name: 'Use template' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
   await waitFor(() => expect(onDone).toHaveBeenCalled());
   expect(screen.queryByRole('alertdialog')).toBeNull();
   const [, init] = applies(fetchMock)[0] ?? [];
@@ -90,7 +98,7 @@ it('adds replaceCodes only when asked, for a digital channel turned off', async 
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   const review = await screen.findByRole('region', { name: 'Channels' });
-  expect(review).toHaveTextContent('1 pass');
+  expect(screen.getByRole('region', { name: 'Passes' })).toHaveTextContent('1 pass');
   expect(review).toHaveTextContent('New codesYes');
   expect(screen.queryByText('Copies keep working until New code.')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
@@ -165,4 +173,42 @@ it('asks once for a burst of choices, 300 ms after the last', async () => {
     replaceCodes: true,
     dryRun: true,
   });
+});
+
+it('shows the rail summaries, the bands and what happens for an email to holders', async () => {
+  const { fetchMock } = renderTags(
+    <BulkChannelsDialog open onOpenChange={() => {}} orgId="o1" ids={['a', 'b']} onDone={() => {}} />,
+    { '/api/v1/passes/bulk/channels': () => json({ done: 2, skipped: [{ id: 'x' }] }) },
+  );
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(await screen.findByRole('radio', { name: /^Email/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  // Done steps say what was chosen; the review heading says what the finish does.
+  const rail = screen.getByRole('navigation', { name: 'Steps' });
+  expect(rail).toHaveTextContent('Apple Wallet, Paper and card · Off');
+  expect(rail).toHaveTextContent('Email');
+  const holders = await screen.findByRole('region', { name: 'Holders' });
+  expect(holders).toHaveTextContent('Email');
+  expect(screen.getByRole('region', { name: 'Channels' })).toHaveTextContent('Paper and card');
+  expect(screen.getByText('Holders get an email when a copy stops working.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
+  expect(await screen.findByText('2 passes updated')).toBeInTheDocument();
+  expect(screen.getByText('1 skipped.')).toBeInTheDocument();
+  expect(screen.getByText('An email goes out to each holder.')).toBeInTheDocument();
+  expect(applies(fetchMock)).toHaveLength(1);
+});
+
+it('turning on skips the holders step', async () => {
+  renderTags(
+    <BulkChannelsDialog open onOpenChange={() => {}} orgId="o1" ids={['a']} onDone={() => {}} />,
+  );
+  await userEvent.click(await screen.findByRole('radio', { name: 'On' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Apple Wallet' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(await screen.findByRole('region', { name: 'Channels' })).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Holders' })).toBeNull();
+  expect(screen.getByText('1 pass update on devices.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Turn on' })).toBeInTheDocument();
 });
