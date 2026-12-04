@@ -221,11 +221,12 @@ export async function readSamsungPromotedRefreshCredentials(
   ) {
     return null;
   }
+  // Only a revoke or retirement may use a revoked pinned version; a refresh sends under the
+  // current active source, and fails (so it is rescheduled) while that source is revoked.
   const stored = row
     ? await applyEnrolmentSource(ctx, enrolmentOf(row), await openAccount(ctx, row), {
-        versionId: await findOperationPin(ctx.env.DB, pinned.instanceId, {
-          version: pinned.operationVersion,
-        }),
+        current: true,
+        activeOnly: true,
       })
     : null;
   return row && stored ? credentialSnapshot(row, stored) : null;

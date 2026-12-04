@@ -4,7 +4,6 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { getBrand } from '../brands/repo.ts';
 import {
-  enterStep,
   findOpenRun,
   finishRun,
   getRun,
@@ -28,6 +27,7 @@ import {
   activePlatformGoogle,
   claimedIssuersOf,
   claimRun,
+  enterLeasedStep,
   releaseRun,
 } from './repo-google-managed.ts';
 import { googleIssuerRetired } from './repo-google-retire.ts';
@@ -167,24 +167,38 @@ export async function runManagedIssuer(ctx: ServiceContext, runId: string): Prom
   if (claim === 'closed') return;
   if (claim === 'busy')
     throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
+  const lease = { attempt: claim.attempt };
   try {
-    await work(ctx, runId);
+    await work(ctx, runId, lease);
   } catch (error) {
-    await releaseRun(db, runId);
+    await releaseRun(db, runId, lease.attempt);
     if (error instanceof GoogleWalletError && PERMANENT.has(error.code))
       return void (await fail(ctx, runId, `GOOGLE_${error.code.toUpperCase()}`, error));
     throw error;
   }
-  await releaseRun(db, runId);
+  await releaseRun(db, runId, lease.attempt);
 }
 
-async function work(ctx: ServiceContext, runId: string): Promise<void> {
+async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
   const db = ctx.env.DB;
+  // Each step renews the lease, so a slow run is not claimed by a second job while it still works.
+  const step = async (name: string) => {
+    const next = await enterLeasedStep(
+      db,
+      runId,
+      lease.attempt,
+      name,
+      ctx.clock.now(),
+      ctx.clock.now() + LEASE_MS,
+    );
+    if (next === null) throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
+    lease.attempt = next;
+  };
   const run = await getRun(db, runId, GOOGLE);
   const orgId = run?.org_id;
   if (!run || !orgId) return;
   const now = () => ctx.clock.now();
-  await enterStep(db, runId, 'load', now());
+  await step('load');
   const org = await getOrgRow(db, orgId);
   if (org?.status !== 'active') return void (await fail(ctx, runId, 'ORG_NOT_ACTIVE'));
   const access = await platformAccess(ctx, MODE);
@@ -195,13 +209,13 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
   const name = ref.name ?? issuerName(org.name, brand?.name);
 
   if (!ref.issuerId) {
-    await enterStep(db, runId, 'find', now());
+    await step('find');
     const listed = new Set((await listGoogleIssuers(call)).map((i) => i.issuerId));
     const mine = (await claimedIssuersOf(db, orgId, brandId)).find((c) => listed.has(c.issuer_id));
     if (mine) ref = { ...ref, issuerId: mine.issuer_id, how: 'adopted' };
   }
   if (!ref.issuerId) {
-    await enterStep(db, runId, 'insert', now());
+    await step('insert');
     try {
       const made = await insertGoogleIssuer(call, name);
       await claimIssuer(ctx, {
@@ -227,7 +241,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
   if (!issuerId) return void (await fail(ctx, runId, 'WALLET_ISSUER_MISSING'));
   await patchRunRef(db, runId, { name, issuerId, how: ref.how }, now());
 
-  await enterStep(db, runId, 'record', now());
+  await step('record');
   const existing = await activeOrgGoogle(db, orgId, MODE, brandId);
   if (existing && existing.identity_hash !== (await issuerHash(issuerId)))
     return void (await fail(ctx, runId, 'WALLET_ISSUER_EXISTS'));
@@ -248,7 +262,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
       await enqueueVersionCheck(ctx, created.id, created.current_version_id);
     if (brandId) await createBrandEnrolment(ctx, { orgId, brandId, credential: created });
   }
-  await enterStep(db, runId, 'finish', now());
+  await step('finish');
   await finishRun(db, runId, 'succeeded', null, now());
   await recordAudit(ctx, {
     actorType: 'system',

@@ -237,6 +237,42 @@ export async function finishSamsungSyncTarget(
   return row !== null;
 }
 
+/**
+ * After some targets succeeded and others failed, puts the failed ones back to retry at `retryAt`, so a
+ * later claim of the same operation sends only to them. Bound to the exact claim holder.
+ */
+export async function requeueFailedSamsungTargets(
+  ctx: ServiceContext,
+  claim: WalletClaimRef,
+  retryAt: number,
+): Promise<void> {
+  const hash = await walletClaimHash(claim.claimHandle);
+  await run(
+    ctx.env.DB,
+    `UPDATE wallet_provider_sync_targets AS t
+    SET state = 'retry', next_attempt_at = ?, updated_at = ?
+    WHERE t.state = 'failed'
+      AND t.operation_id = (SELECT op.id FROM wallet_provider_instance_operations op WHERE op.instance_id = ? AND op.version = ?)
+      AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations o
+        JOIN wallet_provider_instances i ON i.id = o.instance_id
+        WHERE o.id = t.operation_id AND i.id = ? AND i.org_id = ? AND i.mode = ?
+          AND i.provider = 'samsung' AND ? = 'samsung' AND o.version = ?
+          AND o.state = 'claimed' AND o.claim_hash = ?)`,
+    [
+      retryAt,
+      ctx.clock.now(),
+      claim.instanceId,
+      claim.version,
+      claim.instanceId,
+      claim.orgId,
+      claim.mode,
+      claim.provider,
+      claim.version,
+      hash,
+    ],
+  );
+}
+
 /** The state this operation's targets were made to send; null for an operation from before it was recorded. */
 export async function samsungSentState(
   db: D1Database,

@@ -2,7 +2,6 @@ import { ConflictError, NotFoundError, UnavailableError } from '../../platform/e
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import {
-  enterStep,
   findOpenRun,
   finishRun,
   getRun,
@@ -20,7 +19,14 @@ import {
 } from './google-iam.ts';
 import { managedDeps } from './google-managed-deps.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
-import { claimRun, liveKeysOf, recordKey, releaseRun, setKeyState } from './repo-google-managed.ts';
+import {
+  claimRun,
+  enterLeasedStep,
+  liveKeysOf,
+  recordKey,
+  releaseRun,
+  setKeyState,
+} from './repo-google-managed.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { completeRollback, fanOut, retireOld, verifyNewKey } from './sa-key-stages.ts';
 
@@ -108,10 +114,11 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
   if (claim === 'closed') return;
   if (claim === 'busy')
     throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
+  const lease = { attempt: claim.attempt };
   try {
-    await work(ctx, runId);
+    await work(ctx, runId, lease);
   } catch (error) {
-    await releaseRun(db, runId);
+    await releaseRun(db, runId, lease.attempt);
     if (
       error instanceof GoogleWalletError &&
       !['network', 'timeout', 'rate_limited', 'server_error'].includes(error.code)
@@ -119,11 +126,24 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
       return void (await fail(ctx, runId, `GOOGLE_${error.code.toUpperCase()}`, error));
     throw error;
   }
-  await releaseRun(db, runId);
+  await releaseRun(db, runId, lease.attempt);
 }
 
-async function work(ctx: ServiceContext, runId: string): Promise<void> {
+async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
   const db = ctx.env.DB;
+  // Each step renews the lease, so a slow run is not claimed by a second job while it still works.
+  const step = async (name: string) => {
+    const next = await enterLeasedStep(
+      db,
+      runId,
+      lease.attempt,
+      name,
+      ctx.clock.now(),
+      ctx.clock.now() + LEASE_MS,
+    );
+    if (next === null) throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
+    lease.attempt = next;
+  };
   const run = await getRun(db, runId, GOOGLE);
   if (!run) return;
   const now = () => ctx.clock.now();
@@ -141,13 +161,13 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
     return void (await fail(ctx, runId, 'WALLET_KEY_VERIFY_FAILED'));
   }
   if (!ref.stage) {
-    await enterStep(db, runId, 'switch', now());
+    await step('switch');
     const switched = await switchKey(ctx, cred, ref, patch);
     if (!switched) return void (await fail(ctx, runId, 'WALLET_KEY_UNKNOWN'));
     cred = switched;
   }
   if (ref.stage === 'switched') {
-    await enterStep(db, runId, 'verify', now());
+    await step('verify');
     const verdict = await verifyNewKey(ctx, cred, ref);
     if (verdict === 'changed') return void (await fail(ctx, runId, 'WALLET_KEY_CHANGED'));
     if (verdict === 'bad') {
@@ -158,7 +178,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
     await patch({ stage: 'verified' });
   }
   if (ref.stage === 'verified') {
-    await enterStep(db, runId, 'fan_out', now());
+    await step('fan_out');
     await fanOut(ctx, cred, ref, patch);
     await patch({ stage: 'fanned', deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
   }
@@ -166,7 +186,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
     await parkRun(db, runId, 'old_key_cooldown', now());
     return;
   }
-  await enterStep(db, runId, 'retire', now());
+  await step('retire');
   const outcome = await retireOld(ctx, cred, ref);
   if (outcome === 'held') {
     await patch({ deleteAfter: now() + OLD_KEY_COOLDOWN_MS });

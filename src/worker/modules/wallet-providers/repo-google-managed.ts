@@ -192,15 +192,16 @@ export async function claimRun(
   id: string,
   now: number,
   leaseMs: number,
-): Promise<'claimed' | 'busy' | 'closed'> {
-  const { changes } = await run(
+): Promise<{ attempt: number } | 'busy' | 'closed'> {
+  const claimed = await first<{ attempt: number }>(
     db,
     `UPDATE identity_runs SET state = 'running', lease_until = ?, attempt = attempt + 1, updated_at = ?
      WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')
-       AND (lease_until IS NULL OR lease_until < ?)`,
+       AND (lease_until IS NULL OR lease_until < ?)
+     RETURNING attempt`,
     [now + leaseMs, now, id, now],
   );
-  if (changes === 1) return 'claimed';
+  if (claimed) return claimed;
   const open = await first<{ id: string }>(
     db,
     "SELECT id FROM identity_runs WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')",
@@ -223,8 +224,36 @@ export function expiredLeaseRuns(
   );
 }
 
-export async function releaseRun(db: D1Database, id: string): Promise<void> {
-  await run(db, 'UPDATE identity_runs SET lease_until = NULL WHERE id = ?', [id]);
+/** Clears the lease of the claim `attempt` returned; a later holder's lease is left alone. */
+export async function releaseRun(db: D1Database, id: string, attempt: number): Promise<void> {
+  await run(
+    db,
+    "UPDATE identity_runs SET lease_until = NULL WHERE id = ? AND provider = 'google' AND attempt = ?",
+    [id, attempt],
+  );
+}
+
+/**
+ * Records a step and extends the lease of the claim `attempt` returned, as `enterStep` does but only
+ * for that claim. Returns the run's new attempt, or null when another job has claimed the run since.
+ */
+export async function enterLeasedStep(
+  db: D1Database,
+  id: string,
+  attempt: number,
+  step: string,
+  now: number,
+  leaseUntil: number,
+): Promise<number | null> {
+  const row = await first<{ attempt: number }>(
+    db,
+    `UPDATE identity_runs SET step = ?, state = 'running', waiting_for = NULL, attempt = attempt + 1,
+       lease_until = ?, updated_at = ?
+     WHERE id = ? AND provider = 'google' AND attempt = ? AND state IN ('queued', 'running')
+     RETURNING attempt`,
+    [step, leaseUntil, now, id, attempt],
+  );
+  return row?.attempt ?? null;
 }
 
 /** Provision runs another job is working on right now. */

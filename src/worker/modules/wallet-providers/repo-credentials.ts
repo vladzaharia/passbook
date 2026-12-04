@@ -5,6 +5,7 @@ import type { Principal } from '../../platform/authority-principal.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { warnUnretiredCredentialPins } from './repo-credential-pins.ts';
 import { mapWalletWriteError } from './wallet-write-errors.ts';
 
 export interface CredentialRow {
@@ -294,6 +295,7 @@ export async function revokeCredential(
   w: CredentialWriter,
   input: { credentialId: string; expectedRevision: number; eventId: string },
 ): Promise<void> {
+  await warnUnretiredCredentialPins(ctx, input.credentialId);
   const g = grant(ctx, {
     purpose: w.purpose,
     principal: w.principal,
