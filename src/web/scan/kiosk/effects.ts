@@ -10,6 +10,8 @@ export interface EffectEnv {
   /** Aborted when the screen is wiped (epoch moves) or the kiosk stops: a guest request in flight is cancelled. */
   signal(): AbortSignal;
   newId(): string;
+  /** Resolves after `ms` on the kiosk's clock. */
+  wait(ms: number): Promise<void>;
   /** The id a pass scan was sent under, for raising its refusal to staff. */
   scanSent(id: string): void;
   /** Decides a pass scan from the list, with no connection. Answers through `dispatch`. */
@@ -17,6 +19,8 @@ export interface EffectEnv {
   /** A call that failed and has no screen to tell: classified by `code`, never silent. */
   report(code: string, error: unknown): void;
 }
+
+const SIGN_OUT_RETRY_MS = 3000;
 
 type Failure = { kind: 'network' | 'rate' | 'server'; retryAfterMs?: number };
 
@@ -133,10 +137,17 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         (error: unknown) => env.report('kiosk.handoff_revoke_failed', error),
       );
     case 'staffSignOut':
-      return api.staffSignOut().then(
-        () => undefined,
-        (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
-      );
+      // One retry; after that the server's own idle limit ends the session.
+      return api
+        .staffSignOut()
+        .catch(async () => {
+          await env.wait(SIGN_OUT_RETRY_MS);
+          return api.staffSignOut();
+        })
+        .then(
+          () => undefined,
+          (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
+        );
     case 'staffSignIn':
       try {
         const session = await api.staffSignIn({ pin: fx.pin });
@@ -149,6 +160,9 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         });
       } catch (error) {
         const code = error instanceof ScanApiError ? error.code : 'server_error';
+        // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
+        const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;
+        if (!refused) await api.staffSignOut().catch(() => undefined);
         dispatch({ type: 'staffFail', epoch: fx.epoch, error: code });
       }
       return;

@@ -20,6 +20,7 @@ import {
 import type { Pass } from './repo-map.ts';
 import type { PublishReads } from './repo-read-publish-bundle.ts';
 import type { PublishRemovalSnapshot } from './repo-write-publish-snapshot.ts';
+import { rollingRotationPlan } from './rolling-plan.ts';
 import { newScanCode, primaryBarcodeMessage } from './scan-code.ts';
 import { sameAsRender } from './timed-variant.ts';
 
@@ -119,6 +120,8 @@ export async function preparePublishAttempt(
             current.mode,
             await sha256Hex(current.scanCode),
           ),
+          // A rolling pass gets a new seed with its new scan code, in the same batch.
+          rolling: await rollingRotationPlan(ctx, current.orgId, current.id),
         }
       : undefined;
   const removalAt = removalSnapshot.at;

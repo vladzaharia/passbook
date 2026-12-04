@@ -73,7 +73,7 @@ export async function pair(code: string) {
 
 export async function sessionWithDevice(
   accepts: { eventId: string } | { templateIds: string[] },
-  surface: 'phone' | 'auto' = 'phone',
+  surface: 'phone' | 'operator' = 'phone',
 ) {
   const session = await created('/scanning-sessions', {
     orgId: kit.org.id,

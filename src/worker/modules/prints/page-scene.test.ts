@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';

@@ -18,7 +18,7 @@ import {
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
-import { BadgeStateSchema } from './scan-badge-onboarding.ts';
+import { BadgeStateSchema } from './scan-badge-state.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);

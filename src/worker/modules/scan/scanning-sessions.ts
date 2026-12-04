@@ -274,6 +274,7 @@ export async function applyScanningSessionUpdate(
         : { accepts: accepted ?? { eventId: null, templateIds: [] } }),
     },
     now,
+    ctx.log,
   );
   g.add(
     audited(g, ctx, {

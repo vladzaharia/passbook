@@ -1,4 +1,5 @@
-import { all } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
+import type { SignatureEnvelope } from '../kiosk/signature-store.ts';
 import type { Mode } from './repo.ts';
 
 export interface AcceptanceRow {
@@ -68,4 +69,42 @@ export async function acceptancesOfPass(
     hasSignature: r.has_signature === 1,
     current: r.is_current === 1,
   }));
+}
+
+const bytes = (v: unknown): Uint8Array =>
+  v instanceof Uint8Array
+    ? v
+    : v instanceof ArrayBuffer
+      ? new Uint8Array(v)
+      : Uint8Array.from(v as number[]);
+
+/** The envelope of the held signature of one acceptance of this pass; null when none is held, it was deleted, or it has no envelope. */
+export async function liveSignatureEnvelope(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  passId: string,
+  acceptanceId: string,
+): Promise<SignatureEnvelope | null> {
+  const row = await first<{
+    signature_object: string | null;
+    kek_version: number;
+    wrapped_dek: unknown;
+    iv: unknown;
+  }>(
+    db,
+    `SELECT signature_object, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
+      WHERE id = ? AND pass_id = ? AND org_id = ? AND mode = ?
+        AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
+        AND signature_object IS NOT NULL AND kek_version IS NOT NULL AND wrapped_dek IS NOT NULL AND iv IS NOT NULL`,
+    [acceptanceId, passId, orgId, mode],
+  );
+  return row
+    ? {
+        object: row.signature_object as string,
+        kekVersion: row.kek_version,
+        wrappedDek: bytes(row.wrapped_dek),
+        iv: bytes(row.iv),
+      }
+    : null;
 }
