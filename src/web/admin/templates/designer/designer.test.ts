@@ -289,13 +289,7 @@ describe('list inputs', () => {
 });
 
 describe('starters stay valid after edits', () => {
-  for (const slug of [
-    'generic',
-    'coupon',
-    'event-ticket',
-    'store-card',
-    'boarding-pass',
-  ]) {
+  for (const slug of ['generic', 'coupon', 'event-ticket', 'store-card', 'boarding-pass']) {
     it(`starter-${slug}`, () => {
       const dir = join(process.cwd(), 'templates', `starter-${slug}`);
       const doc: DesignDoc = {

@@ -5,7 +5,12 @@ import { newTemplateSearchSchema } from '../../../../../admin/templates/search.t
 
 function NewTemplateRoute() {
   const { blueprint, name } = Route.useSearch();
-  return <NewTemplatePage blueprintId={blueprint === undefined ? undefined : currentBlueprintId(blueprint)} name={name} />;
+  return (
+    <NewTemplatePage
+      blueprintId={blueprint === undefined ? undefined : currentBlueprintId(blueprint)}
+      name={name}
+    />
+  );
 }
 
 export const Route = createFileRoute('/admin/o/$orgId/templates/new')({
