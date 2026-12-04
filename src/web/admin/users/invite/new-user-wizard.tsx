@@ -26,11 +26,13 @@ export function NewUserWizard({
   open,
   onOpenChange,
   org,
+  title,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The organization to preselect (its Members page). */
+  /** The organization the wizard is fixed to (its Members page). */
   org?: { id: string; name: string };
+  title?: string;
 }) {
   const { draft: d, patch, setRole, patchRow, reset, setNewName } = useProvisionDraft(org);
   const client = useQueryClient();
@@ -152,7 +154,7 @@ export function NewUserWizard({
     <WizardDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={COPY.title}
+      title={title ?? COPY.title}
       wizard={w}
       dirty={dirty}
       finishLabel="Send invitation"
@@ -203,6 +205,7 @@ export function NewUserWizard({
           seats={seats}
           plans={plans}
           plansPending={presets.isPending || offered.isPending}
+          locked={Boolean(org)}
         />
       ) : null}
       {w.id === 'review' ? (

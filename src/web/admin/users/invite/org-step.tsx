@@ -24,6 +24,8 @@ export interface OrgRowProps {
   seats: OrgSeats;
   plans: readonly PresetOptionDto[];
   plansPending: boolean;
+  /** The organization is fixed (the wizard opened from its Members page). */
+  locked?: boolean;
 }
 
 function SeatLine({ orgId, seats }: { orgId: string; seats: OrgSeats }) {
@@ -44,28 +46,43 @@ function SeatLine({ orgId, seats }: { orgId: string; seats: OrgSeats }) {
   );
 }
 
-function ExistingOrg({ row, errors, clear, patch, seats }: OrgRowProps) {
+function FixedOrg({ name }: { name?: string | undefined }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{COPY.orgLabel}</span>
+      <div className="flex min-h-9 items-center rounded-md border border-border px-3 text-sm">
+        {name}
+      </div>
+    </div>
+  );
+}
+
+function ExistingOrg({ row, errors, clear, patch, seats, locked }: OrgRowProps) {
   return (
     <>
-      <FormField label={COPY.orgLabel} required error={errors.orgId}>
-        {(p) => (
-          <EntityPicker
-            kind="org"
-            allOrgs
-            excludePersonal
-            id={p.id}
-            aria-invalid={p['aria-invalid']}
-            aria-describedby={p['aria-describedby']}
-            value={row.orgId}
-            {...(row.orgLabel ? { valueLabel: row.orgLabel } : {})}
-            placeholder="Choose an organization"
-            onValueChange={(orgId) => {
-              patch({ orgId, orgLabel: undefined });
-              clear('orgId');
-            }}
-          />
-        )}
-      </FormField>
+      {locked ? (
+        <FixedOrg name={row.orgLabel} />
+      ) : (
+        <FormField label={COPY.orgLabel} required error={errors.orgId}>
+          {(p) => (
+            <EntityPicker
+              kind="org"
+              allOrgs
+              excludePersonal
+              id={p.id}
+              aria-invalid={p['aria-invalid']}
+              aria-describedby={p['aria-describedby']}
+              value={row.orgId}
+              {...(row.orgLabel ? { valueLabel: row.orgLabel } : {})}
+              placeholder="Choose an organization"
+              onValueChange={(orgId) => {
+                patch({ orgId, orgLabel: undefined });
+                clear('orgId');
+              }}
+            />
+          )}
+        </FormField>
+      )}
       {row.orgId ? <SeatLine orgId={row.orgId} seats={seats} /> : null}
       <RolePicker
         roles={row.roles}
@@ -156,20 +173,22 @@ export function OrgRowView(props: OrgRowProps) {
   const { row, patch, clear } = props;
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl<Mode>
-        label={COPY.orgLabel}
-        block
-        value={row.mode}
-        onValueChange={(mode) => {
-          patch({ mode });
-          clear('orgId');
-        }}
-        options={(['existing', 'new'] as const).map((value) => ({
-          value,
-          label: COPY.org[value],
-        }))}
-      />
-      {row.mode === 'existing' ? <ExistingOrg {...props} /> : <NewOrg {...props} />}
+      {props.locked ? null : (
+        <SegmentedControl<Mode>
+          label={COPY.orgLabel}
+          block
+          value={row.mode}
+          onValueChange={(mode) => {
+            patch({ mode });
+            clear('orgId');
+          }}
+          options={(['existing', 'new'] as const).map((value) => ({
+            value,
+            label: COPY.org[value],
+          }))}
+        />
+      )}
+      {row.mode === 'existing' || props.locked ? <ExistingOrg {...props} /> : <NewOrg {...props} />}
     </div>
   );
 }
