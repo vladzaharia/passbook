@@ -98,6 +98,7 @@ async function doorOf(
   ctx: ServiceContext,
   actor: ScanActor,
   item: Item,
+  code: string | null,
   roster: Request['roster'],
 ): Promise<{ door: Door; expired: boolean }> {
   if (item.door === 'refused') return { door: 'refused', expired: false };
@@ -234,13 +235,13 @@ export async function syncBatch(
       if (results.length === 0) throw new RateLimitedError();
       break;
     }
-    const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
     const code =
-      item.sealed && door !== 'refused'
+      item.sealed && item.door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
-    const unreadable = door !== 'refused' && item.sealed !== undefined && code === null;
+    const { door, expired } = await doorOf(ctx, actor, item, code, request.roster);
+    const unreadable = door !== 'refused' && code === null;
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
     // read is taken at server time.
@@ -257,7 +258,7 @@ export async function syncBatch(
       sessionAcceptsAt(actor, clientTs, changes) ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null ||
       (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
-    if (door === 'refused' || unreadable) outcome = bare(unknownOutcome().outcome);
+    if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
       !expired &&
