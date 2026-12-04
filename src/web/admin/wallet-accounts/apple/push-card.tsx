@@ -27,7 +27,7 @@ function mtlsSteps(identity: Identity): InstructionStep[] {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
   const name = slug || 'identity';
-  const binding = `APNS_${name.toUpperCase().replace(/-/g, '_')}`;
+  const binding = identity.apnsBinding;
   return [
     {
       id: 'upload',
@@ -50,7 +50,20 @@ function mtlsSteps(identity: Identity): InstructionStep[] {
         {
           t: 'command',
           label: 'Binding',
-          code: `"mtls_certificates": [{ "binding": "${binding}", "certificate_id": "<id from upload>" }]`,
+          code: `"mtls_certificates": [{ "binding": "${binding ?? '<binding name>'}", "certificate_id": "<id from upload>" }]`,
+        },
+      ],
+    },
+    {
+      id: 'link',
+      title: 'Point the identity at it',
+      where: 'In PassBook',
+      parts: [
+        {
+          t: 'text',
+          text: binding
+            ? `APNs binding is ${binding}.`
+            : 'Set APNs binding on this identity to the binding name.',
         },
       ],
     },
