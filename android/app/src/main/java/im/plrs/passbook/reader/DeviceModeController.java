@@ -30,6 +30,8 @@ final class DeviceModeController {
         void endLock();
         /** The OS says a lock is held now. */
         boolean lockHeld();
+        /** A wipe failed: show the native error with Reload and keep the page on about:blank. Never loads /scan. */
+        void wipeFailed();
         /** Loads /scan of the app origin: the pairing screen when there is no credential. */
         void loadScan();
         /** A {@code deviceMode} event; the host adds {@code lock} and {@code lockSupport} from the OS. */
@@ -60,6 +62,8 @@ final class DeviceModeController {
     private Profile active = DeviceModePolicy.of("scanner");
     private boolean credentialLost;
     private boolean busy;
+    /** The release step that waits for a verified wipe; set while a wipe is owed. */
+    private Runnable owed;
     private int failures;
     private long nextWipeAt;
     static final long BACKOFF_MS = 5_000, BACKOFF_MAX_MS = 300_000;
@@ -99,6 +103,7 @@ final class DeviceModeController {
     void pageLoading() { host.teardown(); }
 
     void onRead(DeviceModeRead read, String hint) {
+        if (owed != null) { retryOwed(hint, false); return; }
         Identity locked = store.identity();
         // A read from another origin never releases or adopts a lock; a bound lock with no origin cannot be checked.
         if (locked != null && (locked.origin() == null || !locked.origin().equals(read.origin))) read = DeviceModeRead.FAILED;
@@ -186,12 +191,30 @@ final class DeviceModeController {
         });
     }
 
+    /** The Reload button of the error view: retries an owed wipe now. False when none is owed. */
+    boolean retryWipe() {
+        if (owed == null) return false;
+        retryOwed(null, true);
+        return true;
+    }
+
+    private void retryOwed(String hint, boolean user) {
+        if (busy || (!user && host.now() < nextWipeAt)) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
+        attempt(hint, owed);
+    }
+
     /**
-     * Blank, wipe, verify; {@code ok} runs only when the wipe held. A failed wipe loads /scan (never leaves the device
-     * blank), says READ_FAILED and backs off: the next read inside the window does not try again.
+     * Blank, wipe, verify; {@code ok} runs only when the wipe held, and {@code /scan} loads only then. A failed wipe
+     * leaves the page on about:blank behind the native error view, says READ_FAILED and backs off: the next read inside
+     * the window does not try again, Reload does.
      */
     private void wipeThen(String hint, Runnable ok) {
-        if (host.now() < nextWipeAt) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
+        if (host.now() < nextWipeAt) { owed = ok; host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
+        attempt(hint, ok);
+    }
+
+    private void attempt(String hint, Runnable ok) {
+        owed = ok;
         host.teardown();
         busy = true;
         host.blank(() -> host.wipe(done -> {
@@ -199,11 +222,11 @@ final class DeviceModeController {
             if (!done) {
                 failures++;
                 nextWipeAt = host.now() + Math.min(BACKOFF_MAX_MS, BACKOFF_MS << Math.min(failures - 1, 10));
-                host.loadScan();
+                host.wipeFailed();
                 host.emit(hint, null, null, null, false, "READ_FAILED");
                 return;
             }
-            failures = 0; nextWipeAt = 0;
+            failures = 0; nextWipeAt = 0; owed = null;
             ok.run();
         }));
     }

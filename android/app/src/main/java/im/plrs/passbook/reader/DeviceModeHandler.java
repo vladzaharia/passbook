@@ -218,6 +218,14 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     @Override public boolean lockHeld() { return !"none".equals(lockState()); }
 
+    @Override public void wipeFailed() {
+        quiet = true;
+        ctx.wipeFailed.run();
+    }
+
+    /** Reload on the error view: an owed wipe is retried instead of loading a page. */
+    boolean retryWipe() { return controller.retryWipe(); }
+
     @Override public void loadScan() {
         quiet = false;
         ctx.web.load(ctx.config, ctx.config.origin() + "/scan");

@@ -30,6 +30,7 @@ public class DeviceModeControllerTest {
         @Override public boolean startLock() { log.add("startLock"); held = lockOk; return lockOk; }
         @Override public void endLock() { log.add("endLock"); held = false; }
         @Override public boolean lockHeld() { return held; }
+        @Override public void wipeFailed() { log.add("wipeFailed"); }
         @Override public void loadScan() { log.add("loadScan"); }
         @Override public void emit(String id, String type, Long epoch, Boolean suspended, boolean ok, String code) {
             log.add("emit:" + (ok ? type + "@" + epoch : code));
@@ -136,7 +137,8 @@ public class DeviceModeControllerTest {
         assertTrue(fake.held);
         assertFalse(fake.log.contains("clear"));
         assertFalse(fake.log.contains("endLock"));
-        assertTrue(fake.log.contains("loadScan"));
+        assertFalse("fail closed: no page after a failed wipe", fake.log.contains("loadScan"));
+        assertTrue(fake.log.contains("wipeFailed"));
         assertTrue(fake.log.contains("emit:READ_FAILED"));
     }
 
@@ -287,6 +289,38 @@ public class DeviceModeControllerTest {
         assertTrue(own.log.contains("emit:UNKNOWN_TYPE"));
     }
 
+    @Test public void reloadRetriesAnOwedWipeAndLoadsScanOnlyAfterItHolds() {
+        Fake fake = locked();
+        fake.wipeOk = false;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        assertFalse("nothing owed", controller.retryWipe());
+        controller.onRead(revoked("unpaired", "d1"), null);
+        assertEquals(0, count(fake, "loadScan"));
+        assertTrue(controller.retryWipe());
+        assertEquals("reload ignores the backoff", 2, count(fake, "wipe"));
+        assertEquals(0, count(fake, "loadScan"));
+        fake.wipeOk = true;
+        assertTrue(controller.retryWipe());
+        assertEquals(1, count(fake, "loadScan"));
+        assertNull(fake.identity);
+        assertFalse("settled", controller.retryWipe());
+    }
+
+    @Test public void theNextReadRetriesTheOwedWipeAfterTheBackoffWhateverItSays() {
+        Fake fake = locked();
+        fake.wipeOk = false;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.onRead(revoked("unpaired", "d1"), null);
+        controller.onRead(DeviceModeRead.FAILED, null);
+        assertEquals("inside the window", 1, count(fake, "wipe"));
+        fake.now += DeviceModeController.BACKOFF_MS + 1;
+        fake.wipeOk = true;
+        controller.onRead(DeviceModeRead.FAILED, null);
+        assertEquals(2, count(fake, "wipe"));
+        assertEquals(1, count(fake, "loadScan"));
+        assertNull(fake.identity);
+    }
+
     @Test public void aSameDeviceRemovedKeepsTheLockAndTheCredential() {
         Fake fake = locked();
         new DeviceModeController(fake, fake).onRead(revoked("removed", "d1"), null);
@@ -301,11 +335,11 @@ public class DeviceModeControllerTest {
         DeviceModeController controller = new DeviceModeController(fake, fake);
         controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
         assertEquals(1, count(fake, "wipe"));
-        assertEquals(1, count(fake, "loadScan"));
+        assertEquals(0, count(fake, "loadScan"));
         assertTrue(fake.log.contains("emit:READ_FAILED"));
         controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
         assertEquals("inside the window", 1, count(fake, "wipe"));
-        assertEquals(1, count(fake, "loadScan"));
+        assertEquals(0, count(fake, "loadScan"));
         fake.now += DeviceModeController.BACKOFF_MS + 1;
         fake.wipeOk = true;
         controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);

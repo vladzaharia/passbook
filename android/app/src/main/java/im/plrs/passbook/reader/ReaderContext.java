@@ -68,6 +68,8 @@ final class ReaderContext implements BridgeEmitter {
     Consumer<Boolean> keepAwake = on -> { };
     /** Ends the page session (router reset); set by the activity. */
     Runnable teardown = () -> { };
+    /** Shows the native error view with Reload while a failed wipe keeps the page blank; set by the activity. */
+    Runnable wipeFailed = () -> { };
     /** How long the screen stays awake for the active device profile. */
     DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
     /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */

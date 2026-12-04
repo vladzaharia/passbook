@@ -42,6 +42,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
             op -> notice("Verifier requested an unsupported reader operation."));
         ctx.features = router::features;
         ctx.teardown = router::reset;
+        ctx.wipeFailed = () -> loadFailed("Could not clear this device. Press Reload.");
         router.gate(handlers.deviceMode::allows);
         ctx.bindActivity(this);
         router.create(this);
@@ -94,7 +95,9 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private final Runnable launchTimeout = () -> { if (views != null && views.launchShown()) loadFailed("Verifier unavailable. Check the connection and reload."); };
     private void showLaunch() { views.showLaunch(); ctx.handler.removeCallbacks(launchTimeout); ctx.handler.postDelayed(launchTimeout, LAUNCH_TIMEOUT_MS); }
 
-    private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin())); }
+    private void reload() {
+        if (handlers.deviceMode.retryWipe()) return;
+        rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin())); }
 
     private void openSettings() {
         if (handlers.deviceMode.settingsRefused()) { Log.w("PassBook", "settings.refused_locked"); return; }
