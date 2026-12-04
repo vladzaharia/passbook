@@ -146,6 +146,7 @@ export const BUCKETS = [
   'scim_sync',
   'config_write',
   'admin_change',
+  'admin_remove',
   'users_change',
   'users_change_system',
 ] as const;
