@@ -45,7 +45,7 @@ export async function badgeFacts(
     `SELECT b.id, b.staff_id,
        (p.owner_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
           WHERE t.pass_id = p.id AND t.state = 'pending')) AS claimed,
-       s.badge_pin_set_at AS pin_set_at, b.setup_code_hash, b.setup_expires_at,
+       CASE WHEN b.mode = 'live' THEN s.badge_pin_set_at END AS pin_set_at, b.setup_code_hash, b.setup_expires_at,
        (SELECT count(*) FROM registrations r
           WHERE r.pass_id = p.id AND r.credential_generation = p.credential_generation) AS devices,
        (SELECT count(*) FROM pass_credential_transfers t
@@ -55,7 +55,8 @@ export async function badgeFacts(
           AND e.at > COALESCE((SELECT max(x.at) FROM pass_events x WHERE x.pass_id = p.id
             AND x.kind = 'wallet.removed' AND json_extract(x.data, '$.provider') = 'google'), -1)) AS google,
        (SELECT min(e.at) FROM pass_events e WHERE e.pass_id = p.id AND e.org_id = b.org_id
-          AND e.mode = b.mode AND e.kind = 'badge_sign_in') AS first_sign_in
+          AND e.mode = b.mode AND e.kind = 'badge_sign_in'
+            AND json_extract(e.data, '$.badgeId') = b.id) AS first_sign_in
      FROM scan_staff_badges b
      JOIN passes p ON p.id = b.pass_id AND p.org_id = b.org_id AND p.mode = b.mode
      JOIN scan_staff s ON s.id = b.staff_id AND s.org_id = b.org_id
