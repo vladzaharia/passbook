@@ -96,7 +96,8 @@ export const BADGE_SETUP_COPY = {
   firstSignIn: 'First sign-in',
   otherPhone: 'Other phone',
   readySubject: 'Badge ready',
-  readyLine: '{name} set a badge PIN. Their badge is ready.',
+  readyLine:
+    '{name} set a badge PIN. Their badge is ready. Check Activity if this was not expected.',
   pinResetLine: 'An admin at {org} reset your badge PIN. Set a new one to sign in at High.',
   notMeBadge: 'Badge: {pass}.',
   notMeSubject: 'Staff badge PIN reported as not theirs at {org}',

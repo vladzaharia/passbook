@@ -669,7 +669,7 @@ exports[`staff badge mail > renders the ready admin mail 1`] = `
 <!--[if mso]><tr><td height="2" bgcolor="#0f766e" style="height:2px;background:#0f766e;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr><![endif]--><tr><td class="e-seam" align="right" valign="top" style="height:9px;padding:0 8px 0 0;background-color:#ffffff;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-legs-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-legs-2x.png" srcset="https://passbook.example/email/buddy-curious-light-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-legs-3x.png 4x" alt="" role="presentation" width="96" height="9" border="0" style="display:block;width:96px;height:9px;border:0;outline:none;text-decoration:none"></picture></td></tr>
 <tr><td class="e-text" style="padding:15px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
 <h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Badge ready</h1>
-<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">Sam Door set a badge PIN. Their badge is ready.</p>
+<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">Sam Door set a badge PIN. Their badge is ready. Check Activity if this was not expected.</p>
 <!--[if !mso]><!--><p style="margin:0 0 24px"><a class="e-btn" href="https://passbook.example/admin/o/org-1/scanning?tab=staff&amp;staffId=staff-1" style="display:block;background:#0f766e;color:#ffffff;border:1px solid #0f766e;text-align:center;text-decoration:none;font-size:14px;font-size:0.875rem;line-height:1.43;font-weight:500;padding:11px 24px;border-radius:6px">Review badge</a></p><!--<![endif]--><!--[if mso]><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:separate"><tr><td class="e-btn" align="center" height="42" bgcolor="#0f766e" style="height:42px;padding:0;background:#0f766e;color:#ffffff;border:1px solid #0f766e"><a class="e-btn" href="https://passbook.example/admin/o/org-1/scanning?tab=staff&amp;staffId=staff-1" style="display:block;color:#ffffff;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size:14px;line-height:42px;mso-line-height-rule:exactly;font-weight:500;text-align:center;text-decoration:none">Review badge</a></td></tr><tr><td height="24" style="height:24px;font-size:0;line-height:0">&nbsp;</td></tr></table><![endif]-->
 </td></tr>
 </table>
@@ -684,7 +684,7 @@ exports[`staff badge mail > renders the ready admin mail 1`] = `
   "subject": "Badge ready in Acme",
   "text": "Badge ready
 
-Sam Door set a badge PIN. Their badge is ready.
+Sam Door set a badge PIN. Their badge is ready. Check Activity if this was not expected.
 
 Review badge: https://passbook.example/admin/o/org-1/scanning?tab=staff&staffId=staff-1",
 }
