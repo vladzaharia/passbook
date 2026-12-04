@@ -8,6 +8,7 @@ import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolme
 import { seedLegacyAccount } from './legacy-on-test-fixtures.ts';
 import {
   setWalletProvidersEnabledForTest,
+  walletEnrolmentIsOff,
   walletEnrolmentIssuesSql,
   walletProviderDisabledReason,
 } from './provider-policy.ts';
@@ -115,13 +116,15 @@ describe('the org layer', () => {
       expect((await sqlOpen(e.org.id, 'test'))?.ok).toBe(0);
     });
 
-    it('keeps Live behind the Test round trip', async () => {
+    // Fails until the trigger migration drops wallet_enrolments_enable_round_trip.
+    it('turns Live on with a checked source and no Test round trip', async () => {
       const e = await source('live');
-      await addCheck(e.credentialId, e.versionId);
       await expect(
         enableEnrolment(k.ctx, e.m.auth, e.org.id, 'google', { expectedRevision: 1 }),
       ).rejects.toMatchObject({ code: 'WALLET_ENROLMENT_PREREQUISITE' });
-      expect(await reason(e.org.id, 'live')).toBe('not_enrolled');
+      await addCheck(e.credentialId, e.versionId);
+      await enableEnrolment(k.ctx, e.m.auth, e.org.id, 'google', { expectedRevision: 1 });
+      expect(await reason(e.org.id, 'live')).toBeNull();
     });
 
     it('reads the release per mode before the enrolment', async () => {
@@ -130,6 +133,13 @@ describe('the org layer', () => {
       expect(await reason(org.id, 'live')).toBe('not_released');
       expect(await reason(org.id, 'test')).toBe('not_enrolled');
       undo();
+    });
+
+    it('tells an Off enrolment with a source from no enrolment at all', async () => {
+      const none = await k.org();
+      expect(await walletEnrolmentIsOff(env.DB, 'google', none.id, 'test')).toBe(false);
+      const e = await source('test');
+      expect(await walletEnrolmentIsOff(env.DB, 'google', e.org.id, 'test')).toBe(true);
     });
 
     // 0229: the legacy branch is gone. An envelope with no enrolment On never issues.

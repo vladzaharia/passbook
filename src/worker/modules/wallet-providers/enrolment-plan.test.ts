@@ -38,7 +38,7 @@ function platformSource(mode: Mode) {
   return hit;
 }
 
-/** An org with a platform source chosen and a fresh check: only the plan (and Live's round trip) can stop the enable. */
+/** An org with a platform source chosen and a fresh check: only the plan  can stop the enable. */
 async function ready(mode: Mode, preset: string) {
   const cred = await platformSource(mode);
   const org = await k.org();
@@ -75,7 +75,7 @@ describe('enabling a wallet enrolment under the plan', () => {
     expect(await enabledAt(org.id, 'test')).toBeNull();
   });
 
-  it('refuses in Live with the plan, not the round_trip prerequisite', async () => {
+  it('refuses in Live with the plan, not a prerequisite', async () => {
     const { org, m } = await ready('live', 'trial');
     await expect(
       enableEnrolment(k.ctx, m.auth, org.id, 'google', { expectedRevision: 1 }),

@@ -28,7 +28,6 @@ import {
   grantFor,
   hold,
   insertEnrolmentEvent,
-  receiptSeeder,
   release,
   revokeEnrolment,
   setSource,
@@ -599,70 +598,6 @@ describe('enable', () => {
     await insertEnrolmentEvent(a, { kind: 'enable', credentialId: c.id, checkId, createdAt: at });
     await revokeCredential(c.id);
     await refused(updateEnrolment(a, { enabled_at: at }), /needs an active source/);
-  });
-
-  it('a Live enable needs a Test round trip received after the Test source event', async () => {
-    const { f, org } = await seedOrg();
-    const seed = receiptSeeder(f, org.id);
-    const live = await enrolment(org.id, 'live');
-    const test = await enrolment(org.id, 'test');
-    const liveCred = await credential({ scope: 'platform' });
-    const testCred = await credential({ scope: 'platform', mode: 'test' });
-    await setSource(live, liveCred);
-    await refused(enable(live, liveCred), /needs a Test round trip/);
-    // The Test enrolment has no source yet, so its receipt predates one.
-    const early = await seed.google(test, Date.now() - 10);
-    await setSource(test, testCred);
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'google_save', id: early } }),
-      /needs a Test round trip/,
-    );
-    const deleted = await seed.google(test, Date.now() + 10, 'del');
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'google_save', id: deleted } }),
-      /needs a Test round trip/,
-    );
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'google_save', id: uid() } }),
-      /needs a Test round trip/,
-    );
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'samsung_added', id: deleted } }),
-      /needs a Test round trip/,
-    );
-    const saved = await seed.google(test, Date.now() + 20);
-    await enable(live, liveCred, { roundTrip: { kind: 'google_save', id: saved } });
-  });
-
-  it("a Samsung Live enable needs an ADDED receipt on the org's own Test enrolment", async () => {
-    const mine = await seedOrg();
-    const theirs = await seedOrg();
-    const live = await enrolment(mine.org.id, 'live', 'samsung');
-    const test = await enrolment(mine.org.id, 'test', 'samsung');
-    const foreign = await enrolment(theirs.org.id, 'test', 'samsung');
-    const liveCred = await credential({ scope: 'platform', provider: 'samsung' });
-    await setSource(live, liveCred);
-    await setSource(
-      test,
-      await credential({ scope: 'platform', provider: 'samsung', mode: 'test' }),
-    );
-    await setSource(
-      foreign,
-      await credential({ orgId: theirs.org.id, provider: 'samsung', mode: 'test' }),
-    );
-    const ours = receiptSeeder(mine.f, mine.org.id);
-    const stolen = await receiptSeeder(theirs.f, theirs.org.id).samsung(foreign, Date.now() + 10);
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'samsung_added', id: stolen } }),
-      /needs a Test round trip/,
-    );
-    const removed = await ours.samsung(test, Date.now() + 10, 'DELETED');
-    await refused(
-      enable(live, liveCred, { roundTrip: { kind: 'samsung_added', id: removed } }),
-      /needs a Test round trip/,
-    );
-    const added = await ours.samsung(test, Date.now() + 20, 'ADDED');
-    await enable(live, liveCred, { roundTrip: { kind: 'samsung_added', id: added } });
   });
 });
 
