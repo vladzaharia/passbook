@@ -1,6 +1,8 @@
 /** Checks of the additive `paper` keys against the print design registry (see paper-extras.ts). */
 
+import { checkDesign } from '../print/check.ts';
 import { facesOf, frameFor, hasFrame } from '../print/frames.ts';
+import { derivePalette, type PaletteSource } from '../print/palette.ts';
 import { defaultDesign, printContext, resolveId } from '../print/registry.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import { roleKind } from '../print/roles.ts';
@@ -33,6 +35,8 @@ export interface DesignCheck {
   has?: readonly PrintNeed[];
   /** Image slots the template ships; absent skips the art check. */
   images?: readonly string[];
+  /** The org's resolved print colours; absent skips the colour half of the ground check. */
+  colours?: PaletteSource;
   /** The org's site: undefined when no org is known (skips the check), null when it has none. */
   orgSite?: string | null;
   error: Report;
@@ -47,6 +51,19 @@ export interface DesignCheck {
   printedFields?: number;
 }
 
+/** What lies under a code's own ground (02 1.4): an org edit never hides it. */
+const GROUND_PARTS = new Set(['fill', 'motif']);
+
+/** Whether a code of the design has a ground of its own (`well`, `none`). */
+const hasGround = (design: PrintDesign): boolean => {
+  const { parts } = printContext();
+  return facesOf(design).some(({ frame }) =>
+    [
+      ...(frame.slots ?? []),
+      ...(frame.parts ?? []).flatMap((u) => parts.get(u.part)?.slots ?? []),
+    ].some((s) => s.type === 'code' && s.ground !== undefined && s.ground !== 'plate'),
+  );
+};
 const MIN_CONTRAST = 4.5;
 
 /** Every slot of a design by id, parts expanded. An id a face draws as decor and another as content is content: the editor lists it, so the save accepts it. */
@@ -106,12 +123,24 @@ export function designIssues(c: DesignCheck): void {
     error('PAPER_PUNCH', 'The design has no hole punch layout for this size.', 'paper.punch');
 
   const slots = design ? slotsOf(design) : undefined;
+  const grounded = design !== undefined && hasGround(design);
+  const resolved = design && c.colours ? derivePalette(design, c.colours) : undefined;
+  if (design && grounded)
+    for (const i of checkDesign(design, {
+      ...printContext(),
+      registered: true,
+      ...(resolved ? { palette: resolved } : {}),
+    }))
+      if (i.code === 'PRINT_CODE_GROUND')
+        error('PAPER_GROUND', 'The design cannot draw its code ground.', 'paper.design', {
+          name: i.detail,
+        });
   for (const [id, edit] of extras.custom?.slots ?? []) {
     const path = `paper.custom.slots.${id}`;
     const type = slots?.get(id);
     if (!slots)
       error('PAPER_SLOT', 'There is no print design to edit this slot of.', path, { name: id });
-    else if (type === undefined)
+    else if (type === undefined || (grounded && GROUND_PARTS.has(type)))
       error('PAPER_SLOT', 'This slot is not editable.', path, { name: id });
     else {
       const refusal = slotEditRefusal(type, edit);

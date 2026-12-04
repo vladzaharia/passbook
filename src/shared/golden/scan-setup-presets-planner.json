@@ -43,7 +43,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -119,7 +119,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -177,7 +177,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -253,7 +253,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -315,7 +315,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -399,7 +399,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -460,7 +460,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -537,7 +537,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -596,7 +596,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -672,7 +672,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1157,7 +1157,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ]
         }
@@ -1231,7 +1231,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1299,7 +1299,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ]
         }
@@ -1374,7 +1374,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1438,7 +1438,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ]
         }
@@ -1511,7 +1511,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1569,7 +1569,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -1653,7 +1653,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1711,7 +1711,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -1795,7 +1795,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -1869,7 +1869,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -1949,7 +1949,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2023,7 +2023,7 @@
               "layout": "operator"
             },
             {
-              "layout": "auto"
+              "layout": "phone"
             }
           ],
           "more": {
@@ -2107,7 +2107,7 @@
               {
                 "ref": "door-1-2",
                 "name": "Door 2",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2236,7 +2236,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2354,7 +2354,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2484,7 +2484,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2604,7 +2604,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -2721,7 +2721,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3259,7 +3259,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3387,7 +3387,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3507,7 +3507,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3631,7 +3631,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3755,7 +3755,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -3879,7 +3879,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4019,7 +4019,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4141,7 +4141,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4252,7 +4252,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4375,7 +4375,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4492,7 +4492,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -4606,7 +4606,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5120,7 +5120,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5242,7 +5242,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5358,7 +5358,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5477,7 +5477,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5596,7 +5596,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5713,7 +5713,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5848,7 +5848,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -5968,7 +5968,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -6077,7 +6077,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -6198,7 +6198,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -6313,7 +6313,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -6425,7 +6425,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -6931,7 +6931,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7051,7 +7051,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7165,7 +7165,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7282,7 +7282,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7399,7 +7399,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7514,7 +7514,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }
@@ -7647,7 +7647,7 @@
               {
                 "ref": "door-1-1",
                 "name": "Door 1",
-                "surface": "auto",
+                "surface": "phone",
                 "overrides": {},
                 "role": "scan"
               }

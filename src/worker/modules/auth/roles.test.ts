@@ -167,8 +167,9 @@ describe('rolesFromGroups', () => {
   });
 
   describe('personal group', () => {
-    it('alone gives no roles', () => {
-      expect(rolesFromGroups(env, ['passbook_personal'])).toEqual([]);
+    it('alone signs in as user and personal', () => {
+      expect(rolesFromGroups(env, ['passbook_personal'])).toEqual(['user', 'personal']);
+      expect(rolesFromGroups(env, [])).toEqual([]);
     });
 
     it('adds personal beside developer, console or user', () => {

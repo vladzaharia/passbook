@@ -132,11 +132,11 @@ const NO_REFERRER_PREFIXES = ['/p/', '/b/', '/d/', '/auth/', '/scan'];
  * URL path out of every Referer, our own server's included, and lets the POST carry its origin.
  */
 export const REFERRER_ORIGIN_ONLY = 'strict-origin';
-const ORIGIN_ONLY_PREFIXES = ['/j/'];
+const ORIGIN_ONLY_PREFIXES = ['/j/', '/h/'];
 const TURNSTILE_PREFIXES = ['/j/'];
 /** Pass and bundle pages: the barcode page registers a worker to save the pass for offline. */
 const OFFLINE_PREFIXES = ['/p/', '/b/'];
-const NO_STORE_PREFIXES = ['/api/', '/auth/'];
+const NO_STORE_PREFIXES = ['/api/', '/auth/', '/h/'];
 
 const passedThrough = new WeakSet<Response>();
 

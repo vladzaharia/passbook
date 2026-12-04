@@ -16,7 +16,7 @@ const report = (over: Record<string, unknown> = {}) => ({
 });
 const PATH = '/scan/device/diagnostics';
 
-async function pairedHeaders(name: string, surface = 'auto') {
+async function pairedHeaders(name: string, surface = 'phone') {
   const { parent, device, pair } = fixture;
   const made = await device((await parent(name)).id, `${name} device`, surface);
   return pair(made.pairing?.code ?? '');

@@ -12,6 +12,7 @@ import {
   recordWalletOperationOutcome,
 } from '../wallet-providers/instance.ts';
 import { personalizeThroughRoute } from './personalize-test-fixtures.ts';
+import { seedRolling } from './repo-rotation-rolling-test-fixtures.ts';
 import {
   seedAccountHmac,
   seedWalletCredentialVersion,
@@ -35,6 +36,7 @@ export interface Seeded {
   googleReceiptId: string;
   captureId: string;
   staff: { id: string; pin: string };
+  signatureId?: string;
   /** `id -> plaintext` for rows with no production reader: opened with decryptSecret and the writer's AAD. */
   plain: { table: string; id: string; org: string | null; kind: string; text: string }[];
 }
@@ -104,7 +106,6 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
      VALUES (?, ?, 'Rotation', ?, 'TEAMROT', 'db', ?, 'pem', ?, ?)`,
     [id(), org, `pass.rotation.${signerCredentialId}`, signerCredentialId, signerCertSha, now],
   );
-
   const team = `TEAM${id().slice(-6)}`;
   const apnsId = id();
   const pair = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
@@ -130,7 +131,7 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
     kind: 'personalization',
     text: personalized.text,
   });
-
+  plain.push(await seedRolling(db, ring, personalized.id, org, now));
   const retentionId = id();
   const retention = await seal(retentionId, org, 'connection.webhook', '{"refs":[],"items":[]}');
   await run(
@@ -234,7 +235,6 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
     kind: googleKind,
     text: 'google-body',
   });
-
   plain.push(await seedWalletCredentialVersion(db, { orgId: org, now, id, seal }));
 
   const account = {
