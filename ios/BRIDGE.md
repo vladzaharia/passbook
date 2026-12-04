@@ -100,3 +100,12 @@ The shell decides the mode; the page only hints. Op `deviceMode` carries `id` an
 - Customer screen, Monitor and Kiosk lock (Autonomous Single App Mode where supervised, else Guided Access only when it is really on, else `lock: 'none'`, `lockSupport: 'manual'`), keep the screen awake, hide the bars, turn the external display off and navigate `/scan` only.
 - Locked profiles allow only the contract's `lockedAllowedOps`. Anything else answers `shellResult { ok: false, code: 'NOT_PERMITTED' }` (dropped when there is no id). Negotiation never relaxes the profile.
 - Release only when the read names this device and org with a `leave` type, or answers 401 `unpaired` for them. Release wipes cookies, website data and the push token. A page message, `removed`, another device or org, a failed read or a lapsed plan keep the lock. Teardown never wipes.
+
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames` and `responses` are never logged.

@@ -34,6 +34,7 @@ enum BridgeFactory {
             })
         router.register(TagSessionHandler(machine: tagMachine, clock: clock, isAvailable: { CoreNFCTagSession.available },
                                           isBusy: { [weak scan, weak hardware] in (scan?.isBusy ?? false) || (hardware?.tagReading ?? false) }))
+        router.register(TagWriteHandler(machine: tagMachine, isAvailable: { CoreNFCTagSession.available }))
         router.register(HapticHandler())
         router.register(customerDisplay)
         let signIn = SignInHandler(auth: SystemAuthSession(window: { [weak context] in context?.window }))
