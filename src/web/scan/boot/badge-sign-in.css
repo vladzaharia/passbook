@@ -1,0 +1,177 @@
+/* Badge sign-in (BL17): sheet choices, the listening pulse, notes and the challenge bar. */
+.scan-picks {
+  display: grid;
+  gap: 8px;
+}
+.scan-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sd-inset);
+  color: var(--sd-strong);
+  font: 600 18px / 22px var(--pk-font-sans);
+  text-align: start;
+  cursor: pointer;
+}
+.scan-pick-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--scan-card);
+  color: var(--sd-accent);
+}
+.scan-pick-label {
+  flex: 1;
+  min-width: 0;
+}
+.scan-pick-go {
+  flex: none;
+  color: var(--sd-muted);
+}
+@media (hover: hover) {
+  .scan-pick:hover {
+    background: color-mix(in oklab, var(--sd-accent) 8%, var(--sd-inset));
+  }
+}
+.scan-pick:active {
+  scale: 0.985;
+}
+
+.scan-listen {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-block: 8px 4px;
+}
+.scan-listen-rings {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+.scan-listen-rings > i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--sd-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+.scan-listen-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--sd-accent);
+  color: var(--scan-accent-on, #fff);
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--sd-accent) 40%, transparent);
+}
+.scan-listen-src {
+  display: flex;
+  gap: 10px;
+  color: var(--sd-muted);
+}
+.scan-listen-title {
+  margin: 0;
+  color: var(--sd-strong);
+  font: 650 24px / 28px var(--pk-font-sans);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-listen-rings > i {
+    animation: scan-listen-ring 2.1s var(--wl-ease-out) infinite;
+  }
+  .scan-listen-rings > i:nth-child(2) {
+    animation-delay: 0.7s;
+  }
+  .scan-listen-rings > i:nth-child(3) {
+    animation-delay: 1.4s;
+  }
+  .scan-listen[data-checking] .scan-listen-tile {
+    animation: scan-listen-check 0.9s var(--wl-ease-out) infinite alternate;
+  }
+}
+.scan-listen[data-checking] .scan-listen-rings > i {
+  animation-play-state: paused;
+}
+@keyframes scan-listen-ring {
+  from {
+    opacity: 0.9;
+    scale: 0.45;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes scan-listen-check {
+  to {
+    scale: 0.92;
+  }
+}
+
+.scan-badge-note {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sd-chip-gold-bg);
+  color: var(--sd-chip-gold-fg);
+  font: 500 16px / 22px var(--pk-font-sans);
+}
+.scan-badge-note svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+.scan-badge-note[data-tone="bad"] {
+  background: color-mix(in oklab, var(--scan-pin-error) 12%, var(--scan-card));
+  color: var(--scan-pin-error);
+}
+
+.scan-challenge {
+  flex: none;
+  height: 4px;
+  margin-inline: -16px;
+  overflow: hidden;
+  background: var(--sd-fill-gray);
+}
+.scan-challenge > span {
+  display: block;
+  height: 100%;
+  background: var(--sd-accent);
+  transform-origin: left;
+  animation-name: scan-challenge-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes scan-challenge-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.scan-badge-signed {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.scan-badge-signed .wl-creds {
+  justify-content: center;
+}

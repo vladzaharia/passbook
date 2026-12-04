@@ -41,8 +41,8 @@ const StaffPinReset = lazy(() =>
   import('./boot/staff-pin-reset.tsx').then((m) => ({ default: m.StaffPinReset })),
 );
 
-const StaffStart = lazy(() =>
-  import('./boot/staff-start.tsx').then((m) => ({ default: m.StaffStart })),
+const StaffSignIn = lazy(() =>
+  import('./boot/staff-sign-in.tsx').then((m) => ({ default: m.StaffSignIn })),
 );
 
 function ScanBoot() {
@@ -165,11 +165,9 @@ function ScanBoot() {
       return <LiveScreen session={session.session} refetch={session.refetch} />;
     if (session.session.state === 'staff_required')
       return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={<StaffStart session={session.session} api={api} refetch={session.refetch} />}
-        />
+        <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
+          <StaffSignIn session={session.session} api={api} refetch={session.refetch} />
+        </Suspense>
       );
     if (needsPinReset(session.session))
       return (

@@ -308,3 +308,6 @@ body:has([role="dialog"][data-state="open"])
   color: var(--sd-strong);
   font: 600 17px / 22px var(--pk-font-sans);
 }
+.scan-strip-cred {
+  flex: none;
+}
