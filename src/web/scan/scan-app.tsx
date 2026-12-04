@@ -15,6 +15,7 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
+import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { pausedLine, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
@@ -49,6 +50,9 @@ function ScanBoot() {
   const platform = usePlatformSession();
   const canManage = useScanManageAccess(platform?.user.id);
   const csrf = useMemo(createCsrfHolder, []);
+  // One claims for sign-in and the door after it: a badge still held stays out of the door.
+  const claims = useRef<ClaimsSlot>({ claims: null }).current;
+  useEffect(() => () => claims.claims?.dispose(), [claims]);
   const params = new URLSearchParams(location.search);
   const orgId = params.get('orgId');
   const eventId = params.get('eventId');
@@ -166,7 +170,12 @@ function ScanBoot() {
     if (session.session.state === 'staff_required')
       return (
         <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
-          <StaffSignIn session={session.session} api={api} refetch={session.refetch} />
+          <StaffSignIn
+            session={session.session}
+            api={api}
+            refetch={session.refetch}
+            claims={claims}
+          />
         </Suspense>
       );
     if (needsPinReset(session.session))
@@ -223,6 +232,7 @@ function ScanBoot() {
         session={session.session}
         api={api}
         refetch={session.refetch}
+        claims={claims}
         onMachine={setMachine}
       />
     );

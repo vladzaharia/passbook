@@ -27,8 +27,8 @@ export interface BadgeOverrideState {
   view: OverrideView;
   step: BadgeStep;
   summary: OverrideSummary | null;
-  /** When the current timer began and how long it runs: the override's 2 min, then the PIN's. */
-  at: number;
+  /** When the current timer ends and how long it runs in all: the override's 2 min, then the PIN's. */
+  until: number;
   ms: number;
   line: BadgeLine | null;
   shake: number;
@@ -49,7 +49,7 @@ const IDLE: BadgeOverrideState = {
   view: 'idle',
   step: 'starting',
   summary: null,
-  at: 0,
+  until: 0,
   ms: 0,
   line: null,
   shake: 0,
@@ -115,10 +115,11 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
       { api: deps.current.api, claims: deps.current.claims, clock: badgeClock },
       { kind: 'override', start },
       {
-        step: (step, summary) => {
+        step: (step, summary, until) => {
           const now = badgeClock.now();
-          if (summary) return patch({ step, summary, at: now, ms: 120_000 });
-          if (step === 'pin') return patch({ step, view: 'pin', at: now, ms: 60_000 });
+          if (summary) return patch({ step, summary, until: now + 120_000, ms: 120_000 });
+          if (step === 'pin')
+            return patch({ step, view: 'pin', until: until ?? now + 60_000, ms: 60_000 });
           patch({ step });
         },
         notice: (why) => {

@@ -1,12 +1,14 @@
-import { type RefObject, useEffect, useMemo } from 'react';
+import { type RefObject, useEffect, useMemo, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { createCamera } from '../camera/controller.ts';
-import { createInputClaims, type InputClaims } from '../input/claim.ts';
+import type { InputClaims } from '../input/claim.ts';
 import type { CodeFormat, RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import type { CameraStatus } from '../machine/types.ts';
 import { cameraDisabledFor } from '../platform/camera-disabled.ts';
+import { type ClaimsSlot, claimsOf } from '../platform/claims-slot.ts';
+import { type BadgeNative, useBadgeNative } from './use-badge-native.ts';
 
 export const badgeClock = {
   now: () => Date.now(),
@@ -15,22 +17,22 @@ export const badgeClock = {
 };
 
 let seq = 0;
-const ids = { id: () => `badge-${Date.now().toString(36)}-${(seq++).toString(36)}` };
+const badgeId = () => `badge-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
-/** The sign-in sheet's own claims: no runtime runs before someone signs in. Disposed on unmount. */
-export function useSignInClaims(): InputClaims {
-  const claims = useMemo(
-    () => createInputClaims({ origins: [location.origin], clock: badgeClock, ids }),
-    [],
-  );
-  useEffect(() => () => claims.dispose(), [claims]);
-  return claims;
+/**
+ * The sign-in's claims. With the boot's slot they are the runtime's too, so a badge still held after
+ * sign-in stays in the quiet window and never becomes a door scan. Without one, its own, disposed.
+ */
+export function useSignInClaims(slot?: ClaimsSlot): InputClaims {
+  const own = useMemo(() => claimsOf(slot, badgeClock, badgeId), [slot]);
+  useEffect(() => () => own.end(), [own]);
+  return own.claims;
 }
 
 /**
- * While `active`, the back camera, a keyboard wedge and Web NFC feed `claims.route`. The wedge skips
- * `[data-secret-input]`, so a PIN keyed on a hardware keyboard is never a read. Native and external
- * readers are not wired before sign-in.
+ * While `active`, the back camera, a keyboard wedge, Web NFC and the app's readers (attached barcode
+ * reader, NFC) feed `claims.route`. The wedge skips `[data-secret-input]`, so a PIN keyed on a
+ * hardware keyboard is never a read. `nfc` is true only while some NFC source is live.
  */
 export function useBadgeInput(
   claims: InputClaims,
@@ -38,9 +40,11 @@ export function useBadgeInput(
   video: RefObject<HTMLVideoElement | null>,
   active: boolean,
   onCamera: (status: CameraStatus) => void,
-) {
+): BadgeNative {
   const noCamera = cameraDisabledFor(session, session.scanner);
   const formats = session.formats;
+  const native = useBadgeNative(claims, active);
+  const [webNfc, setWebNfc] = useState(false);
   useEffect(() => {
     if (!active) return;
     const feed = (raw: RawRead) => void claims.route(raw);
@@ -53,8 +57,14 @@ export function useBadgeInput(
     }).start(feed);
     const nfc = createWebNfcSource();
     const stopNfc = nfc.start(feed);
+    let live = true;
     // Web NFC needs a user gesture: the tap that opened the tray usually still counts; a tap re-arms.
-    const arm = () => void nfc.arm();
+    const arm = () => {
+      if (!nfc.supported) return;
+      void nfc.arm().then((status) => {
+        if (live) setWebNfc(status === 'on');
+      });
+    };
     arm();
     window.addEventListener('pointerdown', arm);
     const show = () => {
@@ -64,6 +74,8 @@ export function useBadgeInput(
     camera?.start();
     document.addEventListener('visibilitychange', show);
     return () => {
+      live = false;
+      setWebNfc(false);
       document.removeEventListener('visibilitychange', show);
       window.removeEventListener('pointerdown', arm);
       stopWedge();
@@ -71,4 +83,5 @@ export function useBadgeInput(
       camera?.stop();
     };
   }, [claims, video, active, noCamera, formats, onCamera]);
+  return { nfc: webNfc || native.nfc, tapToRead: native.tapToRead };
 }

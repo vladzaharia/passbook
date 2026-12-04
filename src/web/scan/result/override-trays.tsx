@@ -50,7 +50,7 @@ export function SummaryBlock({ summary }: { summary: OverrideSummary }) {
 export function OverrideListenTray({ o }: { o: BadgeOverride }) {
   return (
     <Tray label={COPY.showBadge} onClose={o.close} testId="scan-override-listen">
-      {o.summary ? <ChallengeBar at={o.at} ms={o.ms} /> : null}
+      {o.summary ? <ChallengeBar until={o.until} ms={o.ms} /> : null}
       <div className="scan-tray-body">
         {o.summary ? <SummaryBlock summary={o.summary} /> : null}
         <ListenPulse checking={o.step !== 'listening'} />
@@ -70,7 +70,7 @@ export function OverridePinTray({ o }: { o: BadgeOverride }) {
   const pin = usePinDraft({ length: LENGTH, idleMs: IDLE_MS, disabled: busy, onFull: o.submitPin });
   return (
     <Tray label={COPY.enterPin} onClose={o.close} height={640} testId="scan-override-pin">
-      <ChallengeBar at={o.at} ms={o.ms} />
+      <ChallengeBar until={o.until} ms={o.ms} />
       <fieldset className="scan-tray-body scan-pin" aria-label={COPY.enterPin} data-secret-input>
         {o.summary ? (
           <p className="scan-ovr-title">

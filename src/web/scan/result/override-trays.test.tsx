@@ -18,7 +18,7 @@ function o(view: BadgeOverride['view'], extra: Partial<BadgeOverride> = {}): Bad
     view,
     step: view === 'pin' ? 'pin' : 'listening',
     summary: SUMMARY,
-    at: Date.now(),
+    until: Date.now() + 120_000,
     ms: 120_000,
     line: null,
     shake: 0,

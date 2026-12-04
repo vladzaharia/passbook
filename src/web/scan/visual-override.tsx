@@ -60,7 +60,7 @@ function fakeBadge(view: OverrideView, at: number): BadgeOverride {
     view,
     step: view === 'pin' ? 'pin' : 'listening',
     summary: view === 'idle' ? null : SUMMARY,
-    at,
+    until: at + (view === 'pin' ? 60_000 : 120_000),
     ms: view === 'pin' ? 60_000 : 120_000,
     line: view === 'refused' ? overrideRefusal('LEVEL_TOO_LOW') : null,
     shake: 0,

@@ -1,10 +1,13 @@
-import { ChevronRight, Nfc, ScanLine, TriangleAlert } from 'lucide-react';
+import { ChevronRight, Nfc, ScanLine } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
+import { Button } from '../../ui/button.tsx';
+import { Callout } from '../../ui/callout.tsx';
+import { badgeClock } from './use-badge-input.ts';
 import type { BadgeLine } from './use-badge-sign-in.ts';
 import './badge-sign-in.css';
 
-/** One sheet choice: an icon tile, a label and a chevron. */
+/** One sheet choice on the kit button: an icon tile, a label and a chevron, at the scanner's size. */
 export function PickRow({
   icon,
   label,
@@ -17,18 +20,18 @@ export function PickRow({
   testId?: string;
 }) {
   return (
-    <button type="button" className="scan-pick" onClick={onClick} data-testid={testId}>
+    <Button variant="ghost" className="scan-pick" onClick={onClick} data-testid={testId}>
       <span className="scan-pick-icon" aria-hidden>
         {icon}
       </span>
       <span className="scan-pick-label">{label}</span>
       <ChevronRight aria-hidden size={20} className="scan-pick-go" />
-    </button>
+    </Button>
   );
 }
 
-/** Listening for a badge: three rings over the accent tile, the camera and NFC beneath. */
-export function ListenPulse({ checking = false }: { checking?: boolean }) {
+/** Listening for a badge: three rings over the accent tile; the NFC glyph only while NFC is live. */
+export function ListenPulse({ checking = false, nfc }: { checking?: boolean; nfc: boolean }) {
   return (
     <div className="scan-listen" data-checking={checking ? '' : undefined} aria-hidden>
       <div className="scan-listen-rings">
@@ -41,30 +44,37 @@ export function ListenPulse({ checking = false }: { checking?: boolean }) {
       </div>
       <span className="scan-listen-src">
         <ScanLine size={18} />
-        <Nfc size={18} />
+        {nfc ? <Nfc size={18} data-testid="scan-badge-nfc" /> : null}
       </span>
     </div>
   );
 }
 
-/** A one-line note: gold for a code to wait out, red for a refusal. */
+/** A one-line note on the kit Callout: warning for a code to wait out, danger for a refusal. */
 export function BadgeNote({ line }: { line: BadgeLine | null }) {
   return (
-    <p className="scan-badge-note" role="alert" data-tone={line?.tone} hidden={!line}>
-      {line ? <TriangleAlert aria-hidden size={18} /> : null}
-      {line?.text ?? ''}
-    </p>
+    <div className="scan-badge-note" aria-live="polite">
+      {line ? (
+        <Callout tone={line.tone === 'bad' ? 'danger' : 'warning'}>{line.text}</Callout>
+      ) : null}
+    </div>
   );
 }
 
-/** The challenge's time on the tray edge (60 s unless `ms`). It drains by CSS from `at`; the server keeps the time. */
-export function ChallengeBar({ at, ms = BADGE_LIMITS.challengeMs }: { at: number; ms?: number }) {
-  const [shown] = useState(() => Date.now());
-  const left = Math.max(0, ms - Math.max(0, shown - at));
+/** A PIN challenge or override timer on the tray edge: it drains by CSS to `until` (`ms` long, 60 s unless set); the server keeps time. */
+export function ChallengeBar({
+  until,
+  ms = BADGE_LIMITS.challengeMs,
+}: {
+  until: number;
+  ms?: number;
+}) {
+  const [shown] = useState(() => badgeClock.now());
+  const left = Math.min(ms, Math.max(0, until - shown));
   return (
     <div className="scan-challenge" aria-hidden>
       <span
-        key={at}
+        key={until}
         style={{
           animationDuration: `${ms}ms`,
           animationDelay: `${left - ms}ms`,

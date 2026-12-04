@@ -1,0 +1,15 @@
+{
+  "vendor": "newland",
+  "verified": false,
+  "sender": "com.nlscan.android.scan",
+  "action": "nlscan.action.SCANNER_RESULT",
+  "extras": {
+    "SCAN_BARCODE1": "]Q1PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "SCAN_STATE": "ok"
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": null
+  },
+  "note": "leading AIM identifier is stripped"
+}

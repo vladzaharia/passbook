@@ -139,6 +139,23 @@ describe('input claims: reset and quiet window', () => {
     expect(claims.route(sources[1] as RawRead)).toBe(false);
   });
 
+  it('a held badge that keeps re-reading restarts the window; another read does not', () => {
+    const clock = fake();
+    const claims = createInputClaims({ origins, clock, ids });
+    const release = claims.acquire('badge', { read: vi.fn() });
+    claims.route(sources[1] as RawRead);
+    release?.();
+    const first = clock.timers.findIndex((t) => t.live);
+    expect(claims.route({ method: 'wedge', code: 'PBR1G-other' })).toBe(false);
+    expect(clock.timers.filter((t) => t.live)).toHaveLength(1);
+    expect(claims.route(sources[1] as RawRead)).toBe(true);
+    expect(clock.timers[first]?.live).toBe(false);
+    clock.timers[first]?.fn();
+    expect(claims.route(sources[1] as RawRead)).toBe(true);
+    clock.timers.find((t) => t.live)?.fn();
+    expect(claims.route(sources[1] as RawRead)).toBe(false);
+  });
+
   it('a release without a read, or a reset, leaves no window', () => {
     const clock = fake();
     const claims = createInputClaims({ origins, clock, ids });
