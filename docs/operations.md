@@ -751,7 +751,7 @@ Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFligh
 ## Native sign-in and app links
 
 - `vars.APP_LINK_IOS_APP_IDS` (comma list of `TEAMID.bundle.id`) feeds `/.well-known/apple-app-site-association`; empty or malformed answers 404.
-- `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; it ships empty, so the file 404s. The owner supplies the fingerprints (Play app signing key and the release key). `deploy:check` rejects malformed entries.
+- `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; empty answers 404. It holds the release key's certificate fingerprint (the `certificate SHA-256 digest` in each `android-v*` release's `signature.txt`), which signs the GitHub release, Obtainium and F-Droid builds (the F-Droid feed copies the release APKs unchanged). If Play distribution starts, Play App Signing re-signs with Google's key: add its fingerprint from Play Console, Test and release, App integrity. `deploy:check` rejects malformed entries.
 - `vars.OIDC_NATIVE_REQUIRE_AMR` (ships `phr`) is the `amr` a native sign-in must carry, falling back to `OIDC_REQUIRE_AMR`; `/auth/native/start` answers 503 only when both are empty. A token with no `amr` fails app sign-in with `PASSKEY_REQUIRED`.
 
 ## Runtime decisions
