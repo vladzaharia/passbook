@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
-import { clearNamedDayStatement, namedDayKey } from './repo-pin-tag.ts';
+import { namedDayKey } from './repo-pin-tag.ts';
 import { PIN_MISSES_PER_STAFF_HOUR, PIN_PERSON_WINDOW_MS } from './staff-pin.ts';
 import { PIN_MISSES_PER_STAFF_DAY } from './staff-pin-day.ts';
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
@@ -41,13 +41,18 @@ describe('wrong PINs for one person across devices', () => {
 
 describe('the named PIN day is per mode', () => {
   it('a Test device spending the day leaves Live sign-in open, and unlock clears the Test row', async () => {
-    const { kit, session, problem, signIn } = fixture;
+    const { kit, session, problem, signIn, call, fake } = fixture;
     const person = await makeScanStaff(kit.fx, { orgId: kit.org.id, pin: '731906' });
     const key = namedDayKey(person.id, 'test');
     await spend(key, PIN_MISSES_PER_STAFF_DAY, 24 * 3_600_000);
     await problem(await signIn((await device('test')).headers, person), 429, 'RATE_LIMITED');
     await session(await signIn((await device('live')).headers, person));
-    await clearNamedDayStatement(kit.env.DB, person.id).run();
+    const unlocked = await call(
+      'POST',
+      `/scan-staff/${person.id}/unlock-pin?orgId=${encodeURIComponent(kit.org.id)}`,
+      fake.admin(),
+    );
+    expect(unlocked.status).toBe(200);
     expect(await first(kit.env.DB, 'SELECT 1 AS n FROM counters WHERE key = ?', [key])).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { all, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
-import { RACE_DEVICE_DAY_CLEAR } from './race-tags.ts';
+import { RACE_DEVICE_DAY_CLEAR, RACE_PIN_UNLOCK } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { STAFF_CODES } from './staff-statements.ts';
 
@@ -164,19 +164,13 @@ export const namedDayCountsStatement = (
     deviceDayKey(scannerId),
   ]);
 
-/** An admin's PIN reset or Unlock: the person's wrong PINs of the day no longer count. */
-export const clearNamedDayStatement = (db: Db, staffId: string) =>
-  stmt(db, 'DELETE FROM counters WHERE key IN (?, ?)', [
-    namedDayKey(staffId, 'live'),
-    namedDayKey(staffId, 'test'),
-  ]);
-
-/** The same clear as a part of an admin PIN reset's grant: it commits with the reset and never without it. */
+/** An admin's PIN reset or Unlock: the person's wrong PINs of the day, in both modes, end only with the admin's grant, in its batch. */
 export const clearNamedDayPart = (staffId: string): GrantPart =>
-  writePart('DELETE FROM counters WHERE key IN (?, ?) AND {grant}', [
-    namedDayKey(staffId, 'live'),
-    namedDayKey(staffId, 'test'),
-  ]);
+  writePart(
+    'DELETE FROM counters WHERE key IN (?, ?) AND {grant}',
+    [namedDayKey(staffId, 'live'), namedDayKey(staffId, 'test')],
+    RACE_PIN_UNLOCK,
+  );
 
 /**
  * Pairing again keeps the scanner id, so it ends the device's wrong-PIN day lock. A part of the pairing
