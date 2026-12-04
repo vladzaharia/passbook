@@ -273,12 +273,12 @@
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "f794a8c86ec3",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",
-    "src/worker/modules/passes/repo-ops-retention.ts": "4e929c3f332e",
+    "src/worker/modules/passes/repo-ops-retention.ts": "9bfe9009f262",
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
     "src/worker/modules/scan/repo-act-claim.ts": "042772fcfa47",
-    "src/worker/modules/scan/repo-counts.ts": "b8d9f0020249",
+    "src/worker/modules/scan/repo-counts.ts": "b930c582b2eb",
     "src/worker/modules/scan/repo-scans.ts": "73f61c681eb8",
     "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
   }
