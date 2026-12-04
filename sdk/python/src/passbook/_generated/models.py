@@ -16756,7 +16756,9 @@ class PlatformOrgsRevokeCredentialsResponse(_Model):
     keys: int
     scanners: int
     invitations: int
+    developerInvitations: int
     memberships: int
+    staff: int
     sessions: int
     endpoints: int
     connections: _List[PlatformOrgsRevokeCredentialsResponseConnectionsItem]

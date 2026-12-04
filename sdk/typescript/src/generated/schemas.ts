@@ -13331,7 +13331,9 @@ export type PlatformOrgsRevokeCredentialsResponse = {
   keys: number;
   scanners: number;
   invitations: number;
+  developerInvitations: number;
   memberships: number;
+  staff: number;
   sessions: number;
   endpoints: number;
   connections: Array<{

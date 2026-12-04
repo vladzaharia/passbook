@@ -334,7 +334,9 @@
       "keys": 39,
       "scanners": 27,
       "invitations": 38,
+      "developerInvitations": 36,
       "memberships": 2,
+      "staff": 34,
       "sessions": 34,
       "endpoints": 13,
       "connections": [

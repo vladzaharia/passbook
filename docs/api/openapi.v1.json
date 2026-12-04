@@ -45400,7 +45400,13 @@
           "invitations": {
             "type": "integer"
           },
+          "developerInvitations": {
+            "type": "integer"
+          },
           "memberships": {
+            "type": "integer"
+          },
+          "staff": {
             "type": "integer"
           },
           "sessions": {
@@ -45434,7 +45440,9 @@
           "keys",
           "scanners",
           "invitations",
+          "developerInvitations",
           "memberships",
+          "staff",
           "sessions",
           "endpoints",
           "connections"
@@ -158131,7 +158139,9 @@
                   "keys": 39,
                   "scanners": 27,
                   "invitations": 38,
+                  "developerInvitations": 36,
                   "memberships": 2,
+                  "staff": 34,
                   "sessions": 34,
                   "endpoints": 13,
                   "connections": [

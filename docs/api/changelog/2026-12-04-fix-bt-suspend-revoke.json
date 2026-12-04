@@ -7,7 +7,7 @@
       "operationId": "orgs.postOrgsByIdCredentialsRevoke",
       "op": "POST /api/v1/orgs/{id}/credentials/revoke",
       "change": "new operation",
-      "note": "Revoke the keys, scanners, invitations, memberships, sessions and webhooks a suspended organization gained since a time."
+      "note": "Revoke the keys, scanners, invitations, developer invitations, memberships, staff, sessions and webhooks a suspended organization gained since a time."
     }
   ]
 }
