@@ -116,6 +116,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_status',
   'pass_guest_codes',
   'scan_hosts',
+  // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
+  'kiosk_walk_in_checks',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -170,6 +172,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_status',
   'pass_guest_codes',
   'scan_hosts',
+  'kiosk_walk_in_checks',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
@@ -214,4 +217,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_handles',
   // Guest codes follow their pass by id with no foreign key.
   'pass_guest_codes',
+  // A walk-in check names the pass it issued; the pass going clears the link.
+  'kiosk_walk_in_checks',
 ]);
