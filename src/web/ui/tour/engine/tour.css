@@ -1,0 +1,71 @@
+/* The tour's spotlight and coach card (engine/spotlight.tsx, engine/coach-card.tsx). */
+.wl-tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+.wl-tour-layer[data-hidden] {
+  visibility: hidden;
+}
+.wl-tour-scrim {
+  position: absolute;
+  inset: 0;
+}
+.wl-tour-shade {
+  fill: color-mix(in oklab, var(--pk-surface-page) 55%, transparent);
+}
+/* The hole crossfades: the new one opens as the old one closes, in one mask. */
+.wl-tour-cut-in {
+  animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+.wl-tour-cut-out {
+  animation: wl-fade-out var(--wl-dur-exit) var(--wl-ease-in) forwards;
+}
+.wl-tour-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 2px solid var(--pk-focus);
+  transition-property: transform, width, height, border-radius;
+  transition-duration: var(--wl-dur-indicator);
+  transition-timing-function: var(--wl-ease-move);
+}
+.wl-tour-dot {
+  transition-property: width, background-color;
+  transition-duration: var(--wl-dur-enter);
+  transition-timing-function: var(--wl-ease-out);
+}
+.wl-tour-card {
+  max-width: calc(100vw - 24px);
+}
+
+/* Phones: the card is a bottom sheet over the page; the scrim already dims it. */
+@media (max-width: 639.98px) {
+  [data-radix-popper-content-wrapper]:has(> .wl-tour-card) {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    min-width: 0 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .wl-tour-card {
+    width: auto;
+    max-width: none;
+    border-radius: var(--pk-radius-lg, 12px) var(--pk-radius-lg, 12px) 0 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-tour-layer,
+  .wl-tour-cut-in,
+  .wl-tour-cut-out {
+    animation: none;
+  }
+  .wl-tour-ring,
+  .wl-tour-dot {
+    transition: none;
+  }
+}
