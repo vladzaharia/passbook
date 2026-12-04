@@ -2,11 +2,25 @@ import { type CSSProperties, useId } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { formatCount } from '@/web/lib/format.ts';
 import { Badge } from '@/web/ui/index.ts';
-import { type PlanView, viewOfValues } from '../../plan/limits.ts';
+import { ChoiceMark } from '@/web/ui/tile-face.tsx';
+import { type LimitRow, type PlanView, viewOfValues } from '../../plan/limits.ts';
 import { FeatureChecklist, FooterRow, LimitList } from '../../plan/plan-parts.tsx';
 import { planIcon } from './plan-icons.ts';
 import './plans.css';
+
+/** The phone's one line: "3 users · 500 passes · 2 scanners". Rows with no cap or a zero cap are left out. */
+export function planBrief(rows: readonly LimitRow[]): string {
+  return rows
+    .filter((r) => ['passes.live', 'scanning.devices', 'members'].includes(r.key) && r.limit !== 0)
+    .map((r) =>
+      r.limit === null
+        ? `Unlimited ${r.label.toLowerCase()}`
+        : `${formatCount(r.limit)} ${r.label.toLowerCase()}`,
+    )
+    .join(' · ');
+}
 
 export interface PlanTileProps {
   plan: PresetOptionDto;
@@ -88,6 +102,7 @@ export function PlanTile({
           >
             {plan.label}
           </label>
+          <ChoiceMark checked={checked} kind="radio" />
           {isCurrent ? (
             <Badge
               id={currentId}
@@ -102,10 +117,15 @@ export function PlanTile({
           ) : null}
         </div>
         <div id={factsId} className="flex flex-1 flex-col gap-4">
-          <LimitList rows={view.limits} />
-          <FeatureChecklist items={view.features} />
+          <p className="plan-brief text-sm text-fg-muted">{planBrief(view.limits)}</p>
+          <div className="plan-facts flex flex-col gap-4">
+            <LimitList rows={view.limits} />
+            <FeatureChecklist items={view.features} />
+          </div>
         </div>
-        <FooterRow level={view.footer} />
+        <div className="plan-facts">
+          <FooterRow level={view.footer} />
+        </div>
       </div>
     </div>
   );

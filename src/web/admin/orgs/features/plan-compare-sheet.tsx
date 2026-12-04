@@ -111,7 +111,10 @@ export function PlanCompareSheet({
 }) {
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent title={PLAN_COPY.compareTitle} className="sm:w-[min(52rem,calc(100%-2rem))]">
+      <SheetContent
+        title={PLAN_COPY.compareTitle}
+        className="plan-sheet sm:w-[min(52rem,calc(100%-2rem))]"
+      >
         <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region, a keyboard scrolls it sideways
           tabIndex={0}
@@ -131,12 +134,24 @@ export function PlanCompareSheet({
                       key={p.preset}
                       scope="col"
                       className={cn(
-                        'p-3 text-left align-bottom font-semibold text-fg-strong',
-                        p.preset === picked && 'bg-accent-subtle',
+                        'border-t-2 p-3 text-left align-bottom font-semibold text-fg-strong wl-colors',
+                        p.preset === picked
+                          ? 'border-accent bg-accent-subtle'
+                          : 'border-transparent',
                       )}
                     >
-                      <span className="flex flex-col items-start gap-1">
-                        <Icon aria-hidden className="size-5 text-fg-muted" />
+                      <span className="flex flex-col items-start gap-2">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface-sunken',
+                            p.preset === picked || p.preset === current
+                              ? 'text-accent-fg'
+                              : 'text-fg-muted',
+                          )}
+                        >
+                          <Icon className="size-5" />
+                        </span>
                         {p.label}
                         {p.preset === current ? (
                           <Badge tone="accent">{PLAN_COPY.current}</Badge>

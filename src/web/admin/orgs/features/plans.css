@@ -16,6 +16,24 @@
   opacity: 1;
 }
 
+/* In a frame narrower than 22rem the facts fold into one line. */
+.plan-brief {
+  display: none;
+}
+@container (max-width: 22rem) {
+  .plan-brief {
+    display: block;
+  }
+  .plan-facts {
+    display: none;
+  }
+}
+
+/* The compare sheet slides in over 280 ms. */
+.wl-sheet-right.plan-sheet[data-state="open"] {
+  animation-duration: 280ms;
+}
+
 /* A wrapping grid: as many equal tiles per row as fit, never fewer than 13rem wide. */
 .plan-row {
   display: grid;
@@ -39,29 +57,15 @@
   }
 }
 
-@keyframes plan-turn {
-  from {
-    transform: rotate(-180deg);
+@keyframes plan-wobble {
+  25% {
+    transform: rotate(-12deg) scale(1.08);
   }
-}
-@keyframes plan-grow {
-  from {
-    transform: scale(0.7);
+  55% {
+    transform: rotate(9deg) scale(1.04);
   }
-}
-@keyframes plan-stamp {
-  from {
-    transform: scale(1.25);
-  }
-}
-@keyframes plan-tilt {
-  from {
-    transform: rotate(-12deg) scale(0.85);
-  }
-}
-@keyframes plan-stretch {
-  from {
-    transform: scaleX(0.6);
+  80% {
+    transform: rotate(-4deg);
   }
 }
 @keyframes plan-fade-in {
@@ -76,21 +80,9 @@
   }
 }
 
-.plan-icon[data-play][data-plan="trial"] {
-  animation: plan-turn 400ms var(--wl-ease-spring) backwards;
-}
-.plan-icon[data-play][data-plan="starter"] {
-  transform-origin: 50% 100%;
-  animation: plan-grow 320ms var(--wl-ease-spring) backwards;
-}
-.plan-icon[data-play][data-plan="standard"] {
-  animation: plan-stamp 320ms var(--wl-ease-bounce) backwards;
-}
-.plan-icon[data-play][data-plan="premium"] {
-  animation: plan-tilt 320ms var(--wl-ease-spring) backwards;
-}
-.plan-icon[data-play][data-plan="legacy"] {
-  animation: plan-stretch 320ms var(--wl-ease-spring) backwards;
+/* One wobble for every plan, played once when its tile is picked. */
+.plan-icon[data-play] {
+  animation: plan-wobble 420ms var(--wl-ease-spring);
 }
 .plan-fade {
   animation: plan-fade-in 300ms var(--wl-ease-out) backwards;
@@ -100,7 +92,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plan-icon[data-play][data-plan],
+  .plan-icon[data-play],
   .plan-pop {
     animation: none;
   }
