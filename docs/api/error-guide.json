@@ -5075,6 +5075,12 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_CHANGED": {
+    "title": "Device type changed",
+    "when": "The x-scan-type header names a type other than the one stored for this device, because an admin switched it.",
+    "fix": "Call GET /scan/device/type, reload the device as that type, then send new requests. Do not replay this one.",
+    "retryable": false
+  },
   "DEVICE_TYPE_UNSUPPORTED": {
     "title": "Type not supported by this device",
     "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
@@ -5327,6 +5333,12 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5356,6 +5368,12 @@
     "when": "The manager has used the organization's hourly override budget.",
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
   },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",

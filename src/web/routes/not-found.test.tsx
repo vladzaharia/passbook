@@ -1,9 +1,27 @@
+import { isRedirect, redirect } from '@tanstack/react-router';
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { renderApp } from '../lib/test-utils.tsx';
 
 afterEach(() => vi.unstubAllGlobals());
+
+// The real guard asks for a full document load (guards.test.ts pins that); jsdom cannot navigate, so here the
+// same redirect is followed in the router and these tests read where it leads.
+vi.mock('../lib/guards.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/guards.ts')>();
+  return {
+    ...actual,
+    requireSession: async (...args: Parameters<typeof actual.requireSession>) => {
+      try {
+        return await actual.requireSession(...args);
+      } catch (error) {
+        if (isRedirect(error)) throw redirect({ ...error.options, reloadDocument: false });
+        throw error;
+      }
+    },
+  };
+});
 
 describe('unknown URLs', () => {
   it('show the not-found page with Sign in to a signed-out visitor', async () => {

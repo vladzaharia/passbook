@@ -473,7 +473,9 @@ describe('emails', () => {
     for (let i = 0; i < 10; i++) expect((await add(i)).status).toBe(202);
     const over = await add(10);
     expect(over.status).toBe(429);
-    expect(h.mail).toHaveLength(10);
+    expect(
+      h.mail.filter((m) => m.subject !== 'Your PassBook email addresses changed'),
+    ).toHaveLength(10);
   });
 
   it('cannot remove an address belonging to someone else', async () => {

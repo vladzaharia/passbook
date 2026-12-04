@@ -311,9 +311,9 @@ export async function releaseCurrentPush(
   const result = await run(
     db,
     `UPDATE outbox SET state = 'enqueued', lease = NULL,
-    enqueued_at = ?, error_code = ?
+    enqueued_at = ?, available_at = ?, error_code = ?
     WHERE id = ? AND lease = ? AND EXISTS (${pushFenceSql})`,
-    [retryAt, errorCode, fence.outboxId, fence.lease, ...pushFenceParams(fence)],
+    [retryAt, retryAt, errorCode, fence.outboxId, fence.lease, ...pushFenceParams(fence)],
   );
   return result.changes === 1;
 }

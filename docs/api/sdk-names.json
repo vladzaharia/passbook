@@ -3938,5 +3938,21 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "resource": "scanStaff.badges",
+    "method": "sendInvite"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "resource": "scanStaff.badges",
+    "method": "closeReview",
+    "sdk": false,
+    "reason": "Closing a Not me review is a person's call, never a key."
+  },
+  "me.postMeBadgesByStaffIdNotMe": {
+    "resource": "me.badges",
+    "method": "reportNotMe",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   }
 }

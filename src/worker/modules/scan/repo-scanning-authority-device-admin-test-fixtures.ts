@@ -114,5 +114,11 @@ export function registerScanningAuthorityDeviceAdmin() {
         joined.setupId,
       ]);
     }
+    // The roles are re-read at the commit: a claimed capability they do not grant is refused.
+    if (!refreshed.tenantAuthority) throw new Error('Expected a captured authority.');
+    refreshed.tenantAuthority = { ...refreshed.tenantAuthority, capability: 'members:manage' };
+    await expect(reportScanDevice(kit.ctx, refreshed, capabilities)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 }

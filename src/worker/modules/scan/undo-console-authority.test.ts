@@ -88,4 +88,35 @@ describe('console undo authority', () => {
     ).rejects.toMatchObject({ status: 403, code: 'ORG_ACCESS_CHANGED' });
     await expectNoUndo(suspended.s, undoKey);
   });
+
+  it('refuses an admin undo whose roles do not grant the capability it claims', async () => {
+    const user = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, user.id, ['pass_operator']);
+    const fixture = await makeSession(kit.fx, { userId: user.id, roles: ['user'] });
+    const session = await resolveSession(kit.env, kit.clock, fixture.cookieValue);
+    if (!session) throw new Error('Missing session');
+    const authority = await tenantAuthorityOf(kit.ctx, session, kit.org.id, 'passes:operate');
+    if (authority.kind !== 'session') throw new Error('Expected session authority');
+    const actor: ScanActor = {
+      ...adminActor(session, 'live', {
+        orgId: kit.org.id,
+        event: null,
+        templateIds: [],
+        timeZone: 'UTC',
+      }),
+      role: tenantScanRole(authority),
+      platformSessionId: session.sessionId,
+      tenantAuthority: await captureScanTenantAuthority(kit.ctx, session, authority),
+    };
+    await captureScanEpochs(kit.env.DB, actor);
+    const s = await scenario();
+    // The roles are re-read at the commit: an authority that claims a capability they do not grant is refused.
+    if (!actor.tenantAuthority) throw new Error('Expected a captured authority');
+    actor.tenantAuthority = { ...actor.tenantAuthority, capability: 'members:manage' };
+    const undoKey = key();
+    await expect(
+      undo(kit.ctx, actor, s.targetId, { idempotencyKey: undoKey }),
+    ).rejects.toMatchObject({ status: 403 });
+    await expectNoUndo(s, undoKey);
+  });
 });

@@ -9,6 +9,7 @@ import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { Actor } from '../../platform/actor.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { rawCheck } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { baseUrl } from '../../platform/env.ts';
 import {
@@ -63,11 +64,8 @@ export async function assertNotPersonal(ctx: ServiceContext, orgId: string): Pro
 /** Platform-admin bypass, re-verified against the live admin session inside each statement; a key has none. */
 export const adminFenceOf = (ctx: ServiceContext, auth: AuthContext): repo.AdminFence =>
   auth.kind === 'session' && auth.roles.includes('admin')
-    ? {
-        sql: `1 AND ${platformAdminSessionSql}`,
-        params: platformAdminSessionParams(auth, ctx.clock.now()),
-      }
-    : { sql: '0', params: [] };
+    ? rawCheck('actor', platformAdminSessionSql, platformAdminSessionParams(auth, ctx.clock.now()))
+    : null;
 /** Whether the caller manages the org; anything but a refusal still throws. */
 export async function isOrgManager(
   ctx: ServiceContext,

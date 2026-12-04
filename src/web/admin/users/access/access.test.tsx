@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
 import { json, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
 
 const NOW = 1_700_000_000_000;
@@ -308,6 +308,8 @@ describe('Groups and Claims', () => {
       if (state === 'stale') {
         await userEvent.setup().click(screen.getByRole('button', { name: IDP_COPY.claimsSignIn }));
         expect(await screen.findByText(STEP_UP_COPY.title)).toBeInTheDocument();
+        expect(stepUpState().label).toBe(IDP_COPY.claimsStepUp.label);
+        expect(stepUpState().retry?.label).toBe(IDP_COPY.claimsStepUp.retry);
         dismissStepUp();
       }
     });
