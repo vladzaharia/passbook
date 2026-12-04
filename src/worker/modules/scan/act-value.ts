@@ -98,6 +98,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     helpRequestId: i.approver?.redeem?.requestId ?? null,
     approvedFor: i.approver?.approvedFor ?? null,
     eventId: event?.id ?? null,
+    onWin: req.onWin,
   };
   // Set by the publish's attempt that commits; closures cannot narrow a plain `let`.
   const st: {
@@ -109,7 +110,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
   const limit = actor.settings.dailyAmount;
   const dailyLimit = () => {
     const applied = st.effect ? appliedAmount(st.effect) : 0;
-    return limit != null && applied > 0 && st.effect && movesAmount(action.kind, st.effect.after)
+    return limit != null && applied > 0 && st.effect && movesAmount(action, st.effect.after)
       ? [
           dailyAmountCheck(
             actor.actorKey,
@@ -147,7 +148,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     effect: ValueEffect,
   ): Promise<Planned> => {
     const statements = await addValueStatements(g, scan, passWon, pass, {
-      amount: movesAmount(action.kind, effect.after) ? appliedAmount(effect) : null,
+      amount: movesAmount(action, effect.after) ? appliedAmount(effect) : null,
       before: json(effect.before),
       after: json(effect.after),
     });

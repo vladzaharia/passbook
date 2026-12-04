@@ -224,13 +224,13 @@ export async function consoleMarkOut(
   );
   extra?.(g, scanId, won);
   // A roll call Out is not a desk override: an evacuation must not meet the hourly cap.
-  if (!extra) await reserveOverride(ctx, capActor);
+  const slot = extra ? undefined : await reserveOverride(ctx, capActor);
   const committed = await g.commit().catch(async (error: unknown) => {
-    if (!extra) await refundOverride(ctx, capActor);
+    await refundOverride(ctx, slot);
     throw error;
   });
   if (!(committed[g.indexOf(inserted)]?.results ?? []).length) {
-    if (!extra) await refundOverride(ctx, capActor);
+    await refundOverride(ctx, slot);
     throw new ConflictError('They are already out.', 'NOT_INSIDE');
   }
   return scanId;

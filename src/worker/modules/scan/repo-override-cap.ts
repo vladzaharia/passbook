@@ -7,6 +7,13 @@ import { auditStmt } from '../audit/repo.ts';
 export const OVERRIDE_CAP = 120;
 const HOUR = 3_600_000;
 
+/** The counter and hour a reservation took, so the refund hits the same one across an hour boundary. */
+export interface OverrideSlot {
+  orgId: string;
+  key: string;
+  window: number;
+}
+
 export interface CapActor {
   orgId: string;
   actorKey: string;
@@ -28,10 +35,11 @@ const under = (key: string, window: number) => ({
  * concurrent override. Refuses with 429 when the cap is spent, and audits the first refusal of the hour once.
  * Give the slot back with `refundOverride` when the action did not commit.
  */
-export async function reserveOverride(ctx: ServiceContext, a: CapActor): Promise<void> {
+export async function reserveOverride(ctx: ServiceContext, a: CapActor): Promise<OverrideSlot> {
   const { now, window } = windowOf(ctx);
   const key = `scan:ovr:${a.actorKey}`;
-  if (await bumpIfStmt(ctx.env.DB, key, window, under(key, window)).first()) return;
+  if (await bumpIfStmt(ctx.env.DB, key, window, under(key, window)).first())
+    return { orgId: a.orgId, key, window };
   if (await claim(ctx.env.DB, `scan:ovr:capped:${a.actorKey}`, window))
     await auditStmt(ctx.env.DB, ctx, {
       orgId: a.orgId,
@@ -45,18 +53,30 @@ export async function reserveOverride(ctx: ServiceContext, a: CapActor): Promise
   });
 }
 
-/** Returns a slot `reserveOverride` took, for an action that did not commit (a held answer, a replay, a failure). */
-export async function refundOverride(ctx: ServiceContext, a: CapActor): Promise<void> {
-  const { window } = windowOf(ctx);
-  const key = `scan:ovr:${a.actorKey}`;
-  await bumpIfStmt(
-    ctx.env.DB,
-    key,
-    window,
-    {
-      sql: 'EXISTS (SELECT 1 FROM counters WHERE key=? AND window_start=? AND count>0)',
-      params: [key, window],
-    },
-    -1,
-  ).run();
+/**
+ * Returns a slot `reserveOverride` took, for an action that did not commit (a held answer, a replay, a failure).
+ * Never throws: a failed refund is logged, so it cannot replace the error the caller is about to raise.
+ */
+export async function refundOverride(
+  ctx: ServiceContext,
+  slot: OverrideSlot | undefined,
+): Promise<void> {
+  if (!slot) return;
+  try {
+    await bumpIfStmt(
+      ctx.env.DB,
+      slot.key,
+      slot.window,
+      {
+        sql: 'EXISTS (SELECT 1 FROM counters WHERE key=? AND window_start=? AND count>0)',
+        params: [slot.key, slot.window],
+      },
+      -1,
+    ).run();
+  } catch {
+    ctx.log.error('scan.override.refund_failed', {
+      orgId: slot.orgId,
+      code: 'SCAN_OVERRIDE_REFUND_FAILED',
+    });
+  }
 }

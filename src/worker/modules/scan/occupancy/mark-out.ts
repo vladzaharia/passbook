@@ -196,20 +196,20 @@ export async function markOut(
   );
   extra?.(g, scanId, won);
   // A roll call Out is not a desk override: an evacuation must not meet the hourly cap.
-  if (!extra) await reserveOverride(ctx, actor);
+  const slot = extra ? undefined : await reserveOverride(ctx, actor);
   try {
     const committed = await g.commit();
     if (!(committed[g.indexOf(inserted)]?.results ?? []).length) {
       // The same key racing itself: the winner's answer is this one's.
       const twin = await scanByKey(db, actor.actorKey, req.idempotencyKey);
       if (twin?.state === 'done' && twin.outcome === 'ok' && twin.requestHash === requestHash) {
-        if (!extra) await refundOverride(ctx, actor);
+        await refundOverride(ctx, slot);
         return done(true, await countNow(), null, twin.id, twin.at);
       }
       throw new ConflictError('They are already out.', 'NOT_INSIDE');
     }
   } catch (error) {
-    if (!extra) await refundOverride(ctx, actor);
+    await refundOverride(ctx, slot);
     if (error instanceof ConflictError) throw error;
     throw await scannerRefusal(ctx, actor, error);
   }

@@ -23,14 +23,14 @@ import type { StopAuthority } from './scan-stop-authority.ts';
 
 /**
  * The maximum of a release waiting to reissue the pass, when it is lower than the pass's own: an
- * add never takes the count above what the next version accepts.
+ * add or a set never takes the count above what the next version accepts.
  */
 export async function pendingCap(
   ctx: ServiceContext,
   found: Found,
   action: ResolvedScanAction,
 ): Promise<number | undefined> {
-  if (action.kind !== 'add' || !action.input) return undefined;
+  if ((action.kind !== 'add' && action.kind !== 'set') || !action.input) return undefined;
   const { pass } = found;
   // The release the evaluation found current is already known: only a different one needs a read.
   if (found.activeVersion === pass.templateVersion) return undefined;
@@ -79,7 +79,7 @@ export async function valueRefusal(
       await pendingCap(ctx, found, action),
     );
     // A set on a number moves an amount too: it spends the daily amount like an add or a take.
-    if (limit != null && action.kind === 'set' && movesAmount(action.kind, effect.after)) {
+    if (limit != null && action.kind === 'set' && movesAmount(action, effect.after)) {
       const used = await amountUsedSince(
         ctx.env.DB,
         actor,
