@@ -100,3 +100,7 @@ Hooks for kiosk mode (I8), no policy of their own: `DownloadHandler.admit(action
 ## Crash reports
 
 Feature `crashReports`, op `crashReportsAck`. MetricKit crash, hang, CPU and disk-write diagnostics, plus web content terminations, are reduced to `{id, kind, at, appVersion, os, detail}`. Detail keeps only the termination namespace and code; no paths, names or PII. Ids are stable (`mx-<hex>`). The queue is a JSON file in Application Support: at most 20 reports, 100 remembered acked ids. The reports go out as `crashReports` events after `ready` when the page lists the feature, and again on each hello until `crashReportsAck` removes them.
+
+## Downloads and dialogs
+
+Download names with an installable or runnable extension (apk, exe, sh, jar and the rest of Android's list) are renamed to `.bin`. JavaScript alert, confirm and prompt dialogs are not shown: the shell has no `WKUIDelegate` handlers for them.

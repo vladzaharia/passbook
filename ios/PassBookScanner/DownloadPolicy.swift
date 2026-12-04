@@ -6,6 +6,8 @@ enum DownloadPolicy {
     static let maxBytes: Int64 = 50 * 1024 * 1024
     static let maxNameLength = 100
     static let fallbackName = "download"
+    /// The installable or runnable types Android renames to `.bin`.
+    static let riskyExtensions: Set<String> = ["apk", "xapk", "apks", "exe", "bat", "cmd", "sh", "jar", "dex", "scr", "msi", "com"]
 
     enum Verdict: Equatable { case download, refuse, notADownload }
 
@@ -67,6 +69,8 @@ enum DownloadPolicy {
         name = name.trimmingCharacters(in: .whitespaces)
         while name.hasPrefix(".") { name.removeFirst() }
         guard !name.isEmpty else { return fallbackName }
+        let risky = (name as NSString).pathExtension
+        if riskyExtensions.contains(risky.lowercased()) { name = String(name.dropLast(risky.count)) + "bin" }
         guard name.count > maxNameLength else { return name }
         let ext = (name as NSString).pathExtension
         guard !ext.isEmpty, ext.count <= 10 else { return String(name.prefix(maxNameLength)) }

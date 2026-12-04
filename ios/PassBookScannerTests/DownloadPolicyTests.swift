@@ -21,7 +21,9 @@ final class DownloadPolicyTests: XCTestCase {
     func testSanitizedNameDropsSeparatorsControlsAndDirectionMarks() {
         XCTAssertEqual(DownloadPolicy.sanitizedName("../../etc/passwd"), "etcpasswd")
         XCTAssertEqual(DownloadPolicy.sanitizedName("a\\b:c*d?.csv"), "abcd.csv")
-        XCTAssertEqual(DownloadPolicy.sanitizedName("inv\u{202E}cod.exe\n"), "invcod.exe")
+        XCTAssertEqual(DownloadPolicy.sanitizedName("inv\u{202E}cod.exe\n"), "invcod.bin")
+        XCTAssertEqual(DownloadPolicy.sanitizedName("setup.APK"), "setup.bin")
+        XCTAssertEqual(DownloadPolicy.sanitizedName("report.pdf"), "report.pdf")
         XCTAssertEqual(DownloadPolicy.sanitizedName(".hidden"), "hidden")
         XCTAssertEqual(DownloadPolicy.sanitizedName("   "), "download")
         XCTAssertEqual(DownloadPolicy.sanitizedName(nil), "download")
@@ -106,6 +108,7 @@ final class DownloadPolicyTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
+    @MainActor
     func testPrintIsRateLimited() {
         let print = PrintController()
         var clock = Date(timeIntervalSince1970: 1000)
