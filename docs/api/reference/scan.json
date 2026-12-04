@@ -3627,6 +3627,7 @@
           "status": "active",
           "state": "in",
           "day": false,
+          "gone": false,
           "g": "1"
         }
       ],

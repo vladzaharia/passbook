@@ -23376,6 +23376,9 @@
                 "day": {
                   "type": "boolean"
                 },
+                "gone": {
+                  "type": "boolean"
+                },
                 "g": {
                   "type": "string",
                   "pattern": "^[0-9]{1,6}$"
@@ -29098,6 +29101,13 @@
           "late": {
             "type": "boolean",
             "default": false
+          },
+          "claimedStaffName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
           },
           "actor": {
             "type": "object",
@@ -232394,6 +232404,7 @@
                       "status": "active",
                       "state": "in",
                       "day": false,
+                      "gone": false,
                       "g": "1"
                     }
                   ],
@@ -263727,6 +263738,7 @@
                       "passState": "voided",
                       "unverified": false,
                       "late": false,
+                      "claimedStaffName": "Sam Rivera",
                       "actor": {
                         "type": "scanner",
                         "id": "0193a1b2-7c00-7000-8000-000000000011"
@@ -264074,6 +264086,7 @@
                   "passState": "voided",
                   "unverified": false,
                   "late": false,
+                  "claimedStaffName": "Sam Rivera",
                   "actor": {
                     "type": "scanner",
                     "id": "0193a1b2-7c00-7000-8000-000000000011"

@@ -20804,6 +20804,7 @@ class ScanRecord(_Model):
     passState: _Literal["voided", "expired", "suspended", None] | str = None
     unverified: bool | None = None
     late: bool | None = None
+    claimedStaffName: str | None = None
     actor: ScanRecordActor
     undoneAt: int | None
     undoneBy: str | None
@@ -20828,6 +20829,7 @@ class ScanRosterEntriesItem(_Model):
     status: _Literal["active", "voided", "removed"] | str
     state: _Literal["in", "out", None] | str
     day: bool | None = None
+    gone: bool | None = None
     g: str | None = None
 
 class ScanRosterKeysItem(_Model):
