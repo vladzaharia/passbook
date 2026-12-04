@@ -120,7 +120,7 @@ final class TagWriteHandler implements BridgeHandler {
             AndroidNdefPort port = new AndroidNdefPort(held);
             TagWriter.WriteResult result;
             // A Secure-tier tag (NTAG 424 DNA) keeps a SUN template in its NDEF file: a Basic write must never replace it.
-            if (held.link != null && TagWriter.isSecureTier(held.link)) {
+            if (TagWriter.refusesBasicWrite(held.link, held.info.tech(), type)) {
                 ctx.handler.post(() -> { busy = false; sendFailed(id, session, "UNSUPPORTED"); });
                 return;
             }

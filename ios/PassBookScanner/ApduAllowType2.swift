@@ -143,7 +143,7 @@ enum Type4 {
     static func probe(_ g: Type4Gate, resp: String) -> Type4Gate {
         var next = g
         let r = ApduAllowList.bytes(resp)
-        next.secure = r.map { $0.count < 2 || ($0.count >= 3 && $0[0] == 0x04) } ?? true
+        next.secure = r.map { $0.count < 2 || ($0.count >= 3 && $0[0] == 0x04) || ($0.count == 2 && $0[0] == 0x91) } ?? true
         return next
     }
 

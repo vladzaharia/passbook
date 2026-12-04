@@ -3616,6 +3616,39 @@
       ]
     },
     {
+      "name": "DESFire native status 91CA: refused",
+      "steps": [
+        { "probe": "91CA" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "DESFire native status 91AE: refused",
+      "steps": [
+        { "probe": "91AE" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "status 9000 only: cleared",
+      "steps": [
+        { "probe": "9000" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": true }
+      ]
+    },
+    {
       "name": "probe lost or timed out: refused",
       "steps": [
         { "probe": "" },

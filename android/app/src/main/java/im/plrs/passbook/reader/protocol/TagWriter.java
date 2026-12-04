@@ -38,8 +38,14 @@ public final class TagWriter {
         }
     }
 
+    /** An ISO 7816 tag whose probe link never opened (connect threw) cannot be shown Basic, so it is refused. */
+    public static boolean refusesBasicWrite(TagSession.Link link, String tech, String type) {
+        if (link != null) return isSecureTier(link);
+        return "isodep".equals(tech) || "type4".equals(type);
+    }
+
     static boolean isSecureVersion(byte[] answer) {
-        return answer != null && answer.length >= 3 && answer[0] == 0x04;
+        return ApduAllowList.probe(ApduAllowList.Gate.fresh(), answer == null ? "" : ApduAllowList.hex(answer)).secure();
     }
 
     /**
