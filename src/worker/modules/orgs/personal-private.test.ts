@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0474_personal_plan.sql?raw';
+import migration from '../../../../migrations/0498_personal_plan.sql?raw';
 import {
   type Fixtures,
   fixtures,

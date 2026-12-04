@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0474_idp_platform_admin.sql?raw';
+import migration from '../../../../migrations/0497_idp_platform_admin.sql?raw';
 import { all, run } from '../../platform/db.ts';
 import { person, world } from './access-test-fixtures.ts';
 
