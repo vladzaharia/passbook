@@ -182,6 +182,8 @@ export function useBadgeActions(t: BadgeActionsTarget) {
     link: () => setOpen({ type: 'link' }),
     newCode,
     invite,
+    /** Reset the personal PIN; the reset issues a new code and needs a step-up. */
+    resetPin: (badge: StaffBadge) => setOpen({ type: 'reset', badge }),
     dismiss: (badge: StaffBadge) => setOpen({ type: 'dismiss', badge }),
     unlink: (badge: StaffBadge) => setOpen({ type: 'unlink', badge }),
   };

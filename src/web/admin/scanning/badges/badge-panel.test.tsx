@@ -56,7 +56,7 @@ describe('Staff badge panel', () => {
   it('opens from ?staffId with the steps and the actions', async () => {
     await open([staffBadge()]);
     const sheet = await screen.findByRole('dialog', { name: 'Sam K.' });
-    expect(await within(sheet).findByText('Crew badge')).toBeInTheDocument();
+    expect(await within(sheet).findByRole('heading', { name: 'Crew badge' })).toBeInTheDocument();
     expect(within(sheet).getAllByText('Not yet').length).toBeGreaterThan(0);
     for (const name of ['New code', 'Resend invite', 'Unlink'])
       expect(within(sheet).getByRole('button', { name })).toBeInTheDocument();

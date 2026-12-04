@@ -18,6 +18,7 @@ import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
+import { useBadgePolicy, withLevelColumn } from './badges/badge-level-column.tsx';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import { staffColumns } from './staff-columns.tsx';
@@ -155,7 +156,10 @@ function OrganizationStaff({
     },
     [canManage, openBadge],
   );
-  const columns = staffColumns({ now, actionCell, onBadge: canRead ? openBadge : undefined });
+  const columns = withLevelColumn(
+    staffColumns({ now, actionCell, onBadge: canRead ? openBadge : undefined }),
+    useBadgePolicy(orgId),
+  );
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];

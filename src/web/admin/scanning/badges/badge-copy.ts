@@ -36,6 +36,10 @@ export const BADGE_ADMIN_COPY = {
   cardSteps: ['Scan the code.', 'Sign in with your email.', 'Choose a PIN.'],
   cardTitle: 'Staff badge',
   done: 'Done',
+  resetPin: 'Reset badge PIN',
+  badgePin: 'Badge PIN',
+  noPin: 'No PIN',
+  level: 'Level',
 } as const;
 
 /** A badge time in the org zone, with the zone named: "Dec 9, 5:00 PM PST". */
