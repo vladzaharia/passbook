@@ -1,4 +1,7 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 export type RunKind = 'provision' | 'rotate' | 'revoke';
 export type RunState = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
@@ -80,11 +83,13 @@ export interface NewRun {
   createdBy: string | null;
   ref: Record<string, unknown>;
   now: number;
+  /** Audit row committed in the same batch, only when the insert created the run. */
+  audit?: { ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>; entry: AuditEntry };
 }
 
 /** False when an open run for the same target and kind already holds the unique index. */
 export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
-  const { changes } = await run(
+  const insert = stmt(
     db,
     `INSERT OR IGNORE INTO identity_runs
        (id, org_id, brand_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
@@ -103,7 +108,21 @@ export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
       r.now,
     ],
   );
-  return changes === 1;
+  const results = await batch(db, [
+    insert,
+    ...(r.audit
+      ? [
+          auditStmtWhere(
+            db,
+            r.audit.ctx,
+            r.audit.entry,
+            'EXISTS (SELECT 1 FROM identity_runs WHERE id = ?)',
+            [r.id],
+          ),
+        ]
+      : []),
+  ]);
+  return (results[0]?.meta.changes ?? 0) === 1;
 }
 
 /** Enters a step. False when the run is no longer open (cancelled or finished elsewhere). */
@@ -157,6 +176,27 @@ export async function finishRun(
      WHERE id = ? AND state IN ${OPEN_STATES}`,
     [state, errorCode, now, now, id],
   );
+}
+
+/** Closes a run `failed` and writes `entry` in the same batch, only when this call closed it. */
+export async function failRunAudited(
+  db: D1Database,
+  ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>,
+  id: string,
+  errorCode: string,
+  entry: AuditEntry,
+): Promise<void> {
+  const now = ctx.clock.now();
+  await batch(db, [
+    stmt(
+      db,
+      `UPDATE identity_runs SET state = 'failed', error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
+       WHERE id = ? AND state IN ${OPEN_STATES}`,
+      [errorCode, now, now, id],
+    ),
+    // Immediately follows the UPDATE whose changes() it observes.
+    auditStmtWhere(db, ctx, entry, 'changes() = 1', []),
+  ]);
 }
 
 /** Which (org, brand) holds a handle: undefined when free, `orgId` null for a platform-reserved one. */

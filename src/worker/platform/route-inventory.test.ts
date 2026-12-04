@@ -500,7 +500,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'PATCH /api/v1/users/:id/claims',
   'POST /api/v1/identities',
   'POST /api/v1/identities/:id/apns-check',
-  'POST /api/v1/identities/:id/renew',
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
@@ -587,6 +586,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'DELETE /api/v1/users/:id/emails/:email',
   // P2: restores a role the Polaris ID owner paused.
   'DELETE /api/v1/users/:id/holds/:role',
+  // E6-04: a new certificate is a signing decision; a person with a recent sign-in asks for it.
+  'POST /api/v1/identities/:id/renew',
   // P3: irreversible, every pass the certificate signed stops updating.
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).

@@ -5525,8 +5525,6 @@ type IdentitiesRenewResponse struct {
 	FinishedAt *int64  `json:"finishedAt"`
 }
 
-type IdentitiesRenewResult = IdentitiesRenewResponse
-
 type IdentitiesRetireBody = IdentitiesRetireParams
 
 type IdentitiesRetireParams struct {

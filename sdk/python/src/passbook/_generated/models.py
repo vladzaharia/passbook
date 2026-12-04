@@ -745,7 +745,6 @@ __all__ = [
     "IdentitiesPushKeyUploadResponseNfcKeysItem",
     "IdentitiesPushKeyUploadResult",
     "IdentitiesRenewResponse",
-    "IdentitiesRenewResult",
     "IdentitiesRetireBody",
     "IdentitiesRetireParams",
     "IdentitiesRetireResponse",
@@ -25952,8 +25951,6 @@ IdentitiesPushKeyDeleteResult = IdentitiesPushKeyDeleteResponse
 IdentitiesPushKeyUploadBody = IdentitiesPushKeyUploadParams
 
 IdentitiesPushKeyUploadResult = IdentitiesPushKeyUploadResponse
-
-IdentitiesRenewResult = IdentitiesRenewResponse
 
 IdentitiesRetireBody = IdentitiesRetireParams
 

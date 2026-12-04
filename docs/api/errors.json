@@ -5132,6 +5132,7 @@
       ],
       "modules": [
         "api-keys",
+        "brands",
         "broadcasts",
         "connections",
         "orgs",
