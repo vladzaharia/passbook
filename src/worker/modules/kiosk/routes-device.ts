@@ -16,7 +16,7 @@ import { kioskHeartbeat } from './heartbeat.ts';
 /** These answer a kiosk only. K2's guard allow-list makes the same refusal before the route runs. */
 export function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
   const actor = scanActorOf(c);
-  if (!isKioskRole(actor.scanner?.deviceRole))
+  if (actor.principal !== 'scanner' || !isKioskRole(actor.scanner?.deviceRole))
     throw new ForbiddenError('This is for a kiosk.', 'KIOSK_ONLY');
   return actor;
 }

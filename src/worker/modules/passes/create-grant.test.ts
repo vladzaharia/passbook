@@ -118,7 +118,7 @@ describe('reserved Idempotency-Key prefixes', () => {
 
   it('POST /passes, which stores its key unprefixed, refuses the keys the server writes itself', async () => {
     const actor = await operator();
-    for (const prefix of ['broadcast-create:', 'bulk-send:', 'rollout-tell:']) {
+    for (const prefix of ['broadcast-create:', 'bulk-send:', 'rollout-tell:', 'kiosk:']) {
       const res = await issue(actor.session.headers, body(), `${prefix}live:anything`);
       expect(res.status).toBe(422);
       expect(await code(res)).toBe('IDEMPOTENCY_KEY_RESERVED');

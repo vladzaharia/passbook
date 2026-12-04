@@ -1830,6 +1830,8 @@ corrections of SD §14 win over the sheets).
 SA §18 is the spec; ST §4-§7 the detail; RT §6-§7 the prototype sketch. Wrangler and the Worker export are integration's
 files: ST asks, IN applies (IN.6).
 
+> Superseded: device type is set by an admin; `/scan/role` and device self-switching are removed.
+
 **ST.1 Stations, roles and contracts** (M3A; needs P0.8, M2 merged)
 - **Files:** `migrations/0019_scan_stations.sql` (SA §18.7 verbatim), `test/migrations.test.ts`
   (`describe('0019_scan_stations')`), `test/query-plans.test.ts`; `contracts/scan-live.ts` (C20); `modules/scan/

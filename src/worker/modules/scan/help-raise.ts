@@ -22,7 +22,7 @@ import {
   remoteApprovalsOn,
 } from './repo-help.ts';
 
-const HELP_TOPICS = new Set(['kiosk_help', 'kiosk_admit', 'scanner_help']);
+const HELP_TOPICS = new Set(['kiosk_help', 'scanner_help']);
 const KIOSK_TOPICS = new Set(['kiosk_help', 'kiosk_admit']);
 export const RAISES_PER_WINDOW = 20;
 export const OPEN_PER_DEVICE = 3;

@@ -53,6 +53,9 @@ describe('session device authorization and live configuration', () => {
     const { kit, parent, device, pair, call } = fixture;
     const session = await parent('Capabilities');
     const made = await device(session.id, 'Wide scanner');
+    await kit.env.DB.prepare("UPDATE scanning_devices SET surface = 'auto' WHERE scanner_id = ?")
+      .bind(made.id)
+      .run();
     const headers = await pair(made.pairing?.code ?? '');
     const report = (width: number) =>
       call(

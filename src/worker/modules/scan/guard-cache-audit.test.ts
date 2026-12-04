@@ -49,7 +49,7 @@ beforeAll(async () => {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
   });
   const event = await kit.event({ templateIds: [tpl] });
-  await sessionWithDevice({ eventId: event.id }, 'auto');
+  await sessionWithDevice({ eventId: event.id }, 'phone');
   const device = await first<{ scanner_id: string }>(
     kit.env.DB,
     'SELECT scanner_id FROM scanning_devices LIMIT 1',

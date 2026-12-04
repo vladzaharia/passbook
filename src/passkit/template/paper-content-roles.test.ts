@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePaper } from './paper.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
 
 const bound = (text: string, scanCode = 'SECRET-SCAN-CODE') => {

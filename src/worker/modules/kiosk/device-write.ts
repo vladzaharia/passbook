@@ -65,7 +65,7 @@ export async function createKioskDevice(
   const base = CreateScanningDeviceSchema.parse({
     ...(input.name ? { name: input.name } : {}),
     deviceRole: 'scan',
-    surface: 'auto',
+    surface: 'phone',
   });
   const { plan, scope } = await planScanningDevice(ctx, parent, base, capture, undefined, pairNow);
   validateKioskSettings(input.kiosk, scope);

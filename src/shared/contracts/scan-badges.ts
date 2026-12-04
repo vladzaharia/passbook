@@ -6,13 +6,20 @@ import {
   OverrideFactorSchema,
 } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
-import { TagReadSchema } from './nfc-tags.ts';
 import {
   ScanActRequestSchema,
   ScanPinSchema,
   ScanRoleSchema,
   ScanUndoRequestSchema,
 } from './scan.ts';
+import {
+  BADGE_ONBOARDING_ERROR_CODES,
+  BadgeOnboardingSchema,
+  MyBadgeOnboardingSchema,
+  SetupCodeInputSchema,
+  SetupCodeIssueSchema,
+} from './scan-badge-onboarding.ts';
+import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
 import { ScanOverrideApprovalSchema } from './scan-base.ts';
 
 export {
@@ -21,17 +28,8 @@ export {
   type ScanCredential,
   ScanCredentialSchema,
 } from './assurance.ts';
-
-/** Rolling codes are `PBR1` + channel + handle + value; channel `W` is the portal's live code. */
-export const ROLLING_CODE_PREFIX = 'PBR1';
-export const PORTAL_CHANNEL = 'W';
-/**
- * The portal code lives on the same phone as the mailbox: never a badge factor (review H5). The
- * refusal is the server's rule: `rolling-code.ts` refuses `W` after normalising case, whitespace
- * and AIM prefixes, on a code and on NDEF text or URI records. This check is only a UI hint.
- */
-export const isPortalCode = (code: string): boolean =>
-  code.startsWith(ROLLING_CODE_PREFIX + PORTAL_CHANNEL);
+export * from './scan-badge-onboarding.ts';
+export * from './scan-badge-step-up.ts';
 
 export const BADGE_LIMITS = {
   /** `BADGE_PIN_REQUIRED` challenge: single use. */
@@ -53,40 +51,6 @@ export const BADGE_LIMITS = {
   /** Active links per staff member. */
   linksPerStaff: 3,
 } as const;
-
-/** What a device presents at a sign-in, step-up or override sheet. The server classifies it. */
-export const BadgeReadSchema = z.union([
-  z.strictObject({
-    code: z
-      .string()
-      .min(1)
-      .max(1024)
-      .refine((c) => !isPortalCode(c), 'A live portal code is not a badge.'),
-    method: z.enum(['camera', 'wedge', 'nfc']),
-  }),
-  z.strictObject({ tag: TagReadSchema, method: z.literal('nfc') }),
-]);
-export type BadgeRead = z.infer<typeof BadgeReadSchema>;
-
-/** A read that never says what it is: no `kind`, `factor`, `level` or "PIN ok". */
-export const BadgeSignInSchema = z.strictObject({ read: BadgeReadSchema });
-export const BadgePinSchema = z.strictObject({ challenge: IdSchema, pin: ScanPinSchema });
-/** 401 `BADGE_PIN_REQUIRED`. No name: the pad says only "Enter your PIN" (review L4). */
-export const BadgePinRequiredSchema = z.strictObject({
-  code: z.literal('BADGE_PIN_REQUIRED'),
-  challenge: IdSchema,
-  expiresAt: TimestampSchema,
-});
-
-/**
- * `POST /scan/staff/step-up`: the personal PIN alone, a badge read, or the `BADGE_PIN_REQUIRED`
- * challenge with the PIN. The read is sent once; the PIN step never resends it.
- */
-export const StaffStepUpSchema = z.union([
-  z.strictObject({ pin: ScanPinSchema }),
-  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
-  BadgePinSchema,
-]);
 
 /** What the Manager is asked to approve, rendered by the server from facts it re-derived. */
 export const OverrideSummarySchema = z.strictObject({
@@ -151,6 +115,7 @@ export const BADGE_ERROR_CODES = [
   'PIN_LOCKED',
   'PIN_WEAK',
   'STAFF_NOT_BOUND',
+  ...BADGE_ONBOARDING_ERROR_CODES,
 ] as const;
 export const BadgeErrorCodeSchema = z.enum(BADGE_ERROR_CODES);
 /** The rolling step was already read (a door scan, or an earlier use): wait for the next code. */
@@ -196,7 +161,10 @@ export const StaffBadgeSchema = z.strictObject({
   endedAt: TimestampSchema.nullable(),
   endCause: z.enum(BADGE_END_CAUSES).nullable(),
   tags: z.array(StaffBadgeTagSchema).max(50).optional(),
+  onboarding: BadgeOnboardingSchema.optional(),
 });
+/** The link response: the setup code is returned here once and in no read. */
+export const LinkStaffBadgeResponseSchema = StaffBadgeSchema.extend(SetupCodeIssueSchema.shape);
 export const StaffBadgeListSchema = z.strictObject({ items: z.array(StaffBadgeSchema).max(50) });
 /** The tag binding ids the admin was shown; the link needs them to equal the active set exactly. */
 const AcceptedTagsSchema = z.array(IdSchema).max(50).optional();
@@ -219,8 +187,20 @@ export const StaffBadgePreviewQuerySchema = z.object({
 export const StaffBadgePreviewSchema = z.strictObject({
   passId: IdSchema,
   tags: z.array(StaffBadgeTagSchema).max(50),
+  /** `j•••@g•••.com` from `maskEmail`, or null when the pass has no holder email. A full address cannot match. */
+  holderEmailMasked: z
+    .string()
+    .max(80)
+    .regex(/^[^@•]?•••@[^@•]?•••(\.[A-Za-z0-9-]+)?$/)
+    .nullable()
+    .optional(),
+  holderMismatch: z.boolean().optional(),
 });
-export const ResetBadgePinResponseSchema = z.strictObject({ badgePinSet: z.literal(false) });
+/** With `{badgeId}` the reset also issues a fresh code for that link, once. */
+export const ResetBadgePinResponseSchema = z.strictObject({
+  badgePinSet: z.literal(false),
+  setup: SetupCodeIssueSchema.optional(),
+});
 
 /** One digit repeated, or a straight run up or down. The server also refuses the staff PIN. */
 export const isWeakBadgePin = (pin: string): boolean => {
@@ -228,19 +208,30 @@ export const isWeakBadgePin = (pin: string): boolean => {
   const step = (d[1] ?? 0) - (d[0] ?? 0);
   return Math.abs(step) <= 1 && d.every((n, i) => i === 0 || n - (d[i - 1] ?? 0) === step);
 };
-/** `PUT /me/badges/{staffId}/pin`. `current` is the personal PIN, or the staff PIN when none is set. */
-export const SetBadgePinSchema = z.strictObject({
-  current: ScanPinSchema,
-  pin: ScanPinSchema.refine((p) => !isWeakBadgePin(p), 'Pick a PIN that is not a run or a repeat.'),
-});
+const NewBadgePinSchema = ScanPinSchema.refine(
+  (p) => !isWeakBadgePin(p),
+  'Pick a PIN that is not a run or a repeat.',
+);
+/**
+ * `PUT /me/badges/{staffId}/pin`. First set: the setup code. Change: the current personal PIN.
+ * The staff PIN is no proof for either, and the client states no level, factor or mode.
+ */
+export const SetBadgePinSchema = z.union([
+  z.strictObject({ badgeId: IdSchema, setupCode: SetupCodeInputSchema, pin: NewBadgePinSchema }),
+  z.strictObject({ current: ScanPinSchema, pin: NewBadgePinSchema }),
+]);
 /** `GET /me/badges`. */
 export const MyBadgeSchema = z.strictObject({
+  /** The link's id: the setup route's `?badge=` and the first-set arm. */
+  badgeId: IdSchema,
   staffId: IdSchema,
   orgName: z.string(),
   role: ScanRoleSchema,
   passId: IdSchema,
   pinSet: z.boolean(),
   active: z.boolean(),
+  mode: ModeSchema.optional(),
+  onboarding: MyBadgeOnboardingSchema.optional(),
 });
 export const MyBadgesSchema = z.strictObject({ items: z.array(MyBadgeSchema).max(50) });
 /** `GET /me/approvals`: what Managers' own badges approved. "Not me" opens a review. */

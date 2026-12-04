@@ -196,8 +196,17 @@ export function unclaimedHelp(
   );
 }
 
-/** The scan a request names: org and mode fenced. */
-export function helpScan(db: D1Database, orgId: string, mode: Mode, scanId: string) {
+/**
+ * The scan a request names: org and mode fenced. With `ownKey`, `scanId` is the idempotency key the
+ * device sent (a kiosk's own scan id) and only that device's own scan matches (K-D18).
+ */
+export function helpScan(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  scanId: string,
+  ownKey?: { actorKey: string },
+) {
   return first<{
     id: string;
     pass_id: string | null;
@@ -214,8 +223,8 @@ export function helpScan(db: D1Database, orgId: string, mode: Mode, scanId: stri
     db,
     `SELECT id, pass_id, template_id, scanner_id, actor_key, staff_id, api_key_id, reason, outcome, at,
        approved_for
-     FROM scans WHERE id=? AND org_id=? AND mode=?`,
-    [scanId, orgId, mode],
+     FROM scans WHERE ${ownKey ? 'actor_key=? AND idempotency_key=?' : 'id=?'} AND org_id=? AND mode=?`,
+    [...(ownKey ? [ownKey.actorKey, scanId] : [scanId]), orgId, mode],
   );
 }
 
