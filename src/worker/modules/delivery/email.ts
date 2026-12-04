@@ -9,10 +9,7 @@ import { passSummary } from '../../email/pass-summary.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import {
-  EMAIL_PERSONALIZE_WINDOW_MS,
-  openPersonalizationWindow,
-} from '../apple/repo-personalize-window.ts';
+import { openEmailPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { deliverBundleEmail } from '../bundles/deliver.ts';
 import { holderChannels, recordCopy } from '../channels/gate.ts';
 import { assertSignedObject, isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
@@ -327,7 +324,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   await finishSent(ctx, row, lease, messageId);
   if (attachApple) {
     await recordCopy(ctx, pass, 'apple');
-    await openPersonalizationWindow(ctx, pass, EMAIL_PERSONALIZE_WINDOW_MS);
+    await openEmailPersonalizationWindow(ctx, pass);
   }
   await recordEmailOutcome(ctx, row, target, 'ok');
 }

@@ -10,7 +10,7 @@ import { type AppleCredential, devicePrincipal } from './repo-credential.ts';
 export const PERSONALIZE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 /** An emailed attachment may be opened days later; a re-download or the admin reset reopens the window. */
-export const EMAIL_PERSONALIZE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const EMAIL_PERSONALIZE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** A delivery of the file to the holder (download, email, claim) opens the window for this credential generation. */
 export async function openPersonalizationWindow(
@@ -61,6 +61,9 @@ export async function openPersonalizationWindow(
     });
   }
 }
+
+export const openEmailPersonalizationWindow = (ctx: ServiceContext, pass: AppleCredential) =>
+  openPersonalizationWindow(ctx, pass, EMAIL_PERSONALIZE_WINDOW_MS);
 
 export async function personalizationWindowOpen(
   db: D1Database,
