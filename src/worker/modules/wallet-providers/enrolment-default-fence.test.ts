@@ -7,6 +7,7 @@ import { systemClock } from '../../platform/clock.ts';
 import { first, type SqlValue, run as sql } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { saveOrgCredential, savePlatformCredential } from './credential-service.ts';
+import { sweepDefaultEnrolments } from './enrolment-default.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
@@ -342,19 +343,10 @@ describe('the default purpose', () => {
     ).rejects.toThrow();
   });
 
-  it('Live: the row is created Off and its enable still needs a Test round trip', async () => {
+  it('Live: the row is created Off and a sweep never enables it', async () => {
     await platform('live');
     const r = await defaultRow('live');
-    await expect(
-      move({
-        orgId: r.org.id,
-        mode: 'live',
-        accountId: r.accountId,
-        kind: 'enable',
-        from: 1,
-        credentialId: r.credentialId,
-      }),
-    ).rejects.toThrow();
+    await sweepDefaultEnrolments(job());
     expect(await enabledAt(r.accountId)).toBeNull();
   });
 });

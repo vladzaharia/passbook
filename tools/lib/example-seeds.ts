@@ -1177,6 +1177,8 @@ export const SEEDS: Record<string, unknown> = {
     revision: T.now,
   },
   'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
+  'scanners.postScanningSessionsByIdDevicesType request': { type: 'operator' },
+  'scanners.postScanningSessionsByIdDevicesType response': { dryRun: false, devices: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },

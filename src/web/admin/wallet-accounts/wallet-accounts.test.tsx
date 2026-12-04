@@ -44,7 +44,7 @@ describe('organization wallet accounts', () => {
         enrolment({
           state: 'off',
           source: 'org',
-          prerequisites: { check: true, roundTrip: null },
+          prerequisites: { check: true },
         }),
         enrolment({ provider: 'samsung' }),
       ]),
@@ -70,7 +70,7 @@ describe('organization wallet accounts', () => {
     expect(within(google).queryByRole('button', { name: /release|hold/i })).toBeNull();
   });
 
-  it('asks for a Test round trip before Live', async () => {
+  it('asks for nothing but the check before Live, with PassBook as the source', async () => {
     setMode('live');
     await renderOrgAccounts({
       memberships: [member(MANAGE)],
@@ -78,22 +78,23 @@ describe('organization wallet accounts', () => {
         enrolment({
           mode: 'live',
           state: 'off',
-          source: 'org',
-          prerequisites: { check: true, roundTrip: false },
+          source: 'platform',
+          platformAvailable: true,
+          prerequisites: { check: true },
         }),
         enrolment({ provider: 'samsung', mode: 'live' }),
       ]),
     });
     const google = await screen.findByRole('region', { name: 'Google Wallet' });
-    expect(within(google).getByText('Test round trip: Needed')).toBeInTheDocument();
-    expect(within(google).getByText('Save a pass from Test mode first.')).toBeInTheDocument();
+    expect(within(google).getByText('Enrolment check: Passed')).toBeInTheDocument();
+    expect(within(google).queryByText(/round trip|Test mode/i)).toBeNull();
   });
 
   it('is read-only without integrations:manage', async () => {
     await renderOrgAccounts({
       memberships: [member(READ)],
       handlers: orgHandlers([
-        enrolment({ state: 'off', source: 'org', prerequisites: { check: true, roundTrip: null } }),
+        enrolment({ state: 'off', source: 'org', prerequisites: { check: true } }),
         enrolment({ provider: 'samsung' }),
       ]),
     });
@@ -121,13 +122,13 @@ describe('organization wallet accounts', () => {
           enrolment({
             state: 'revoked',
             source: 'org',
-            prerequisites: { check: true, roundTrip: null },
+            prerequisites: { check: true },
           }),
           enrolment({
             provider: 'samsung',
             state: 'on',
             source: 'org',
-            prerequisites: { check: false, roundTrip: null },
+            prerequisites: { check: false },
           }),
         ],
         [credential({ provider: 'google' })],
@@ -148,7 +149,7 @@ describe('organization wallet accounts', () => {
           enrolment({
             state: 'off',
             source: 'org',
-            prerequisites: { check: false, roundTrip: null },
+            prerequisites: { check: false },
           }),
           enrolment({ provider: 'samsung' }),
         ],
@@ -169,7 +170,7 @@ describe('organization wallet accounts', () => {
           enrolment({
             state: 'off',
             source: 'org',
-            prerequisites: { check: true, roundTrip: null },
+            prerequisites: { check: true },
           }),
           enrolment({ provider: 'samsung' }),
         ],

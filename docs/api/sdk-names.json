@@ -1117,6 +1117,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeTours": {
+    "resource": "me.tours",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "me.getScannerApps": {
     "resource": "me.scannerApps",
     "method": "list",
@@ -1188,6 +1194,12 @@
     "method": "reportLost",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.putMeToursByTourId": {
+    "resource": "me.tours",
+    "method": "set",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
   },
   "message-rules.deleteMessageRulesById": {
     "resource": "messageRules",
@@ -3157,6 +3169,10 @@
     "resource": "templates.releases",
     "method": "rollback"
   },
+  "templates.postTemplatesByIdReleasesRevoke": {
+    "resource": "templates.releases",
+    "method": "revoke"
+  },
   "templates.postTemplatesByIdRestore": {
     "resource": "templates",
     "method": "restore"
@@ -3942,6 +3958,10 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "resource": "scanningSessions.devices",
+    "method": "bulkSetType"
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
     "resource": "scanStaff.badges",

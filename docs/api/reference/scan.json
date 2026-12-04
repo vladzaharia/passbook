@@ -935,6 +935,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1301,6 +1309,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1688,6 +1704,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -2054,6 +2078,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -2422,6 +2454,14 @@
             "deviceRole": "scan",
             "surface": "auto",
             "effectiveSurface": "phone",
+            "type": "scanner",
+            "view": {
+              "type": "scanner",
+              "suspended": {
+                "key": "scanning.desk",
+                "includedFrom": "standard"
+              }
+            },
             "overrides": {},
             "settings": {
               "checkIn": {
@@ -4190,6 +4230,14 @@
         "deviceRole": "scan",
         "surface": "auto",
         "effectiveSurface": "phone",
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
+          }
+        },
         "overrides": {},
         "settings": {
           "checkIn": {
@@ -5084,6 +5132,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6011,6 +6067,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6381,6 +6445,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6750,6 +6822,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {

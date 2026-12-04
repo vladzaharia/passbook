@@ -642,6 +642,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -853,6 +861,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1068,6 +1084,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1218,6 +1242,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "overrides": {},
       "settings": {
         "checkIn": {
@@ -1367,6 +1399,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "overrides": {},
       "settings": {
         "checkIn": {
@@ -1881,6 +1921,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -3060,6 +3108,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "typeStatus": {
         "state": "applied",
         "requestedAt": 1795570500000,
@@ -3638,6 +3694,17 @@
           "adminName": "Sam Rivera"
         }
       ]
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "description": "Switches up to 50 devices of a session to one type in place, all or nothing. A refused batch names each refused device. Add dryRun to see each device's warnings and refusal without changing any.",
+    "request": {
+      "deviceIds": ["0193a1b2-7c00-7000-8000-000000000012"],
+      "type": "operator"
+    },
+    "response": {
+      "dryRun": false,
+      "devices": []
     }
   }
 }

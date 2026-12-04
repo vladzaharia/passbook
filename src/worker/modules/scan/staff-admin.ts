@@ -192,7 +192,8 @@ export async function resetStaffPin(
   session: SessionAuth,
   authority: StaffAuthority,
   staff: ScanStaffRow,
+  holdsOrgManage = false,
 ) {
   assertAuthority(authority, session, staff.orgId, authority.mode, 'scanning:manage');
-  return { pin: await commitPinReset(ctx, authority.userId, authority, staff) };
+  return { pin: await commitPinReset(ctx, authority.userId, authority, staff, holdsOrgManage) };
 }

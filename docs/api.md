@@ -933,7 +933,7 @@ A PIN, pairing code or till token appears once, in the answer of the call that m
 | `GET /scan-staff` | `scanning:admin` | The org's staff, plain accounts (no activity or locks); another org is an empty page, a platform key 404 |
 | `POST /scan-staff` | `scanning:admin` | Adds a person; the PIN comes back once. A taken name is 409 `STAFF_NAME_TAKEN` |
 | `PATCH /scan-staff/{id}` | `scanning:admin` | Renames, changes the role or disables a person; a disable signs them out everywhere |
-| `POST /scan-staff/{id}/reset-pin` | `scanning:admin` | A new PIN, once; the old one stops and the person is signed out of every device. A person linked to a badge needs `org:manage` (403 `FORBIDDEN` otherwise) |
+| `POST /scan-staff/{id}/reset-pin` | `scanning:admin` | A new PIN, once; the old one stops and the person is signed out of every device. A person who has or had a badge needs `org:manage` (403 `FORBIDDEN` otherwise) |
 | `POST /scan-staff/{id}/badges` | none: person only | Links a pass (`passId`, or `templateId` and `memberId`) as a staff badge. Needs `org:manage` and a recent sign-in; a key gets 401. `acceptedTags` must equal the tags `GET /scan-staff/{id}/badges/preview` showed, or 409 `BADGE_TAGS_CHANGED`. 409 `BADGE_PASS_LINKED`, `BADGE_PASS_AMBIGUOUS`, `BADGE_LIMIT` |
 | `DELETE /scan-staff/{id}/badges/{badgeId}` | none: person only | Unlinks a badge and signs the person out of every device. Needs `scanning:manage`, no step-up |
 | `POST /scan-staff/{id}/badge-pin/reset` | none: person only | Clears the personal badge PIN; same rule as the link. `GET /scan-staff/{id}/badges`, `/badges/{badgeId}` and `/badges/preview` are session only |

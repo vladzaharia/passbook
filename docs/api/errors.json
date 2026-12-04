@@ -5160,6 +5160,7 @@
       ],
       "modules": [
         "api-keys",
+        "brands",
         "broadcasts",
         "connections",
         "orgs",
@@ -6393,6 +6394,15 @@
       "code": "PRINT_CLAIM_REFUSED",
       "statuses": [
         404
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
+      "code": "PRINT_CLAIM_USED",
+      "statuses": [
+        409
       ],
       "modules": [
         "prints"
@@ -9483,6 +9493,15 @@
       ]
     },
     {
+      "code": "TOUR_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "TURNSTILE_FAILED",
       "statuses": [
         403
@@ -9490,7 +9509,8 @@
       "modules": [
         "auth",
         "developer",
-        "idp"
+        "idp",
+        "marketing"
       ]
     },
     {

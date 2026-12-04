@@ -3,16 +3,7 @@ import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { OperationRunner, OperationRunners } from '../operations/registry.ts';
 import { releaseLease } from '../operations/repo.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import { readStoredBulk, writeBulkStatus } from './bulk-status.ts';
-
-type Caller = Parameters<NonNullable<OperationRunner['authorizeRetry']>>[2];
-
-/** As the routes: a job belongs to the user that started it, or to the org of the key that did. */
-const callerIdOf = (caller: Caller): string => {
-  if (caller.kind === 'session') return caller.userId;
-  if (caller.kind === 'api_key') return caller.orgId ?? caller.keyId;
-  throw new ForbiddenError();
-};
+import { bulkPrincipalOf, readStoredBulk, writeBulkStatus } from './bulk-status.ts';
 
 const jobOf = (op: { orgId: string | null; target: { type: string; id: string } | null }) => {
   if (!op.orgId || op.target?.type !== 'print-job')
@@ -20,13 +11,18 @@ const jobOf = (op: { orgId: string | null; target: { type: string; id: string } 
   return { orgId: op.orgId, jobId: op.target.id };
 };
 
-/** A retry is the starter's own: passes:operate in the org, and the job is the caller's. */
+/** A retry is the starter's own: passes:operate in the org, and the job is the caller's (or the caller manages the org). */
 const authorizeRetry: NonNullable<OperationRunner['authorizeRetry']> = async (ctx, op, caller) => {
   const { orgId, jobId } = jobOf(op);
   await tenantAuthorityOf(ctx, caller, orgId, 'passes:operate');
   const stored = await readStoredBulk(ctx.env.BUCKET, orgId, jobId);
   if (!stored) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
-  if (stored.userId !== callerIdOf(caller) || stored.mode !== modeOf(caller))
+  // As the routes: org admins act on every job of the org, anyone else on their own.
+  const seeAll = await tenantAuthorityOf(ctx, caller, orgId, 'org:manage').then(
+    () => true,
+    () => false,
+  );
+  if ((stored.userId !== bulkPrincipalOf(caller) && !seeAll) || stored.mode !== modeOf(caller))
     throw new ForbiddenError();
 };
 

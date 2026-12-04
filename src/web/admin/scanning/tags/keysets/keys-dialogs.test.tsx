@@ -57,10 +57,12 @@ describe('New keyset', () => {
     expect(within(keys).getByRole('status', { name: 'Meta key' })).toHaveTextContent(
       META.slice(0, 12),
     );
-    const done = within(keys).getByRole('button', { name: 'Done' });
-    expect(done).toBeDisabled();
-    await user.click(within(keys).getByRole('checkbox', { name: 'I saved the keys' }));
-    await user.click(done);
+    expect(within(keys).getByRole('link', { name: 'Download keys' })).toHaveAttribute(
+      'download',
+      'Staff badges-keys.txt',
+    );
+    expect(within(keys).getByText('Write a test tag')).toBeInTheDocument();
+    await user.click(within(keys).getByRole('button', { name: 'I saved it' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Keys of Staff badges' })).toBeNull(),
     );

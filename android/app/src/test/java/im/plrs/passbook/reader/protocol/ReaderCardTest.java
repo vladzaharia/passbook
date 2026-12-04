@@ -129,9 +129,9 @@ public final class ReaderCardTest {
         // NTAG213: page 0x2A is its CFG1 (userLast 0x27 + 3); an ACCESS byte with PROT set and no lock flag is refused.
         rig.send("a2", "FFD6002A04800000FF");
         assertTrue(rig.out.lastRefused);
-        // Page 0x2C (userLast + 5) is PACK: allowed on a known chip.
+        // Page 0x2C (userLast + 5) is PACK: a password write needs the lock grant, which a write arm never has.
         rig.send("a3", "FFD6002C04AABB0000");
-        assertFalse(rig.out.lastRefused);
+        assertTrue(rig.out.lastRefused);
     }
 
     @Test public void thePassThroughProbeIsSkippedWhenFirmwareLacksIt() {

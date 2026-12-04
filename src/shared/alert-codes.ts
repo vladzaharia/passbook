@@ -21,6 +21,7 @@ export const ALERT_CODES: readonly AlertRule[] = [
   { code: 'AUTH_DENIED_CAP', worker: 'wallet' },
   { code: 'DENIED_AUDIT', worker: 'wallet', threshold: 5 },
   { code: 'IDP_SCIM_BREAKER', worker: 'wallet' },
+  { code: 'IDP_RULES_SWEEP_FAILED', worker: 'wallet', threshold: 5, windowMinutes: 30 },
   { code: 'CRON_HOOK_FAILED', worker: 'wallet', fields: ['hook'] },
   { code: 'KEK_REWRAP_FAILED', worker: 'wallet' },
   { code: 'KEK_REWRAP_STATE_LOST', worker: 'wallet' },

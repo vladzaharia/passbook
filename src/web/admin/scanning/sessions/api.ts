@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
+import { DeviceTypeSwitchResultSchema } from '@/shared/contracts/scan-device-type-switch.ts';
 import { ScannerSchema } from '@/shared/contracts/scanners.ts';
 import {
   CreatedScanningDeviceSchema,
@@ -92,6 +93,21 @@ export function useUpdateSessionDevice(sessionId: string, id: string) {
     mutationFn: (body: z.input<typeof UpdateScanningDeviceSchema>) =>
       api.patch(`/api/v1/scanning-sessions/${sessionId}/devices/${id}`, ScanningDeviceSchema, body),
     // Not returned: the sheet closes when the save lands, not after the lists refetch (slow under load).
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
+/** Scanner <-> Operator: the type route; the PATCH never changes a device's type. */
+export function useSwitchDeviceType(sessionId: string, id: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: (body: { type: 'scanner' | 'operator'; revision: number }) =>
+      api.post(
+        `/api/v1/scanning-sessions/${sessionId}/devices/${id}/type`,
+        DeviceTypeSwitchResultSchema,
+        body,
+      ),
     onSuccess: () => {
       void refresh();
     },

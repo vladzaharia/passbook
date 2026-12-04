@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { tenantScanRole } from './actor.ts';
 import { admitsJson } from './admits.ts';
+import { sessionDeviceViews } from './device-view.ts';
 import { kickScreen } from './live.ts';
 import { savedOfflineSettings } from './offline-policy.ts';
 import {
@@ -41,7 +42,6 @@ import {
   effectiveSessionSettings,
   resolveSessionScope,
   type SessionReadAuthority,
-  sessionDeviceViews,
   sessionDto,
   storedCustomer,
 } from './scanning-session-dto.ts';
