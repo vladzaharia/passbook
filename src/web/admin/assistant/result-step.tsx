@@ -2,14 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { FlaskConical, Rocket, Smartphone, Sparkles } from 'lucide-react';
 import type { AssistantRun } from '@/shared/contracts/assistant.ts';
 import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
-import {
-  Badge,
-  Buddy,
-  Button,
-  Skeleton,
-  WizardReview,
-  type WizardReviewSection,
-} from '../../ui/index.ts';
+import { Buddy, Button, Skeleton, WizardReview, type WizardReviewSection } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from '../templates/api.ts';
 
@@ -92,29 +85,22 @@ export function ResultStep({
           { icon: Sparkles, text: AI_UI.creditsUsed(run.credits.charged, left, limit) },
         ]}
       />
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
-        <Badge tone="warning">
-          <FlaskConical aria-hidden />
-          Test
-        </Badge>
-        <span className="me-auto" />
-        {templateId ? (
-          <>
-            {testPassId ? (
-              <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
-                <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
-                  {AI_UI.openTestPass}
-                </Link>
-              </Button>
-            ) : null}
-            <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
-              <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
-                {AI_UI.release}
+      {templateId ? (
+        <div className="flex flex-wrap items-center gap-3">
+          {testPassId ? (
+            <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
+              <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
+                {AI_UI.openTestPass}
               </Link>
             </Button>
-          </>
-        ) : null}
-      </div>
+          ) : null}
+          <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
+            <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
+              {AI_UI.release}
+            </Link>
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

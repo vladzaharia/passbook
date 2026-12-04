@@ -143,7 +143,7 @@ describe('result', () => {
   it('d1: shows the pass, what it cost, and the Test links without empty rows', async () => {
     const { queryClient } = await start({ run: runFixture() });
     push(queryClient, done());
-    expect(await screen.findByText('Check and create')).toBeInTheDocument();
+    expect(await screen.findByText('Check and use')).toBeInTheDocument();
     expect(screen.getByText('14 credits used, 260 left of 300.')).toBeInTheDocument();
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
@@ -171,7 +171,7 @@ describe('result', () => {
       },
     );
     push(queryClient, done());
-    await screen.findByText('Check and create');
+    await screen.findByText('Check and use');
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     let dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Start over?')).toBeInTheDocument();

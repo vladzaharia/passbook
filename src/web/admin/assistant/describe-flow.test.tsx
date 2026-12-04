@@ -56,11 +56,26 @@ describe('Describe step', () => {
   it('fills the box from an example', async () => {
     const user = userEvent.setup();
     await open(statusFixture());
-    await user.click(screen.getByRole('radio', { name: '10-visit punch card' }));
+    await user.click(screen.getByRole('button', { name: '10-visit punch card' }));
     expect(screen.getByRole('textbox', { name: 'Describe the pass' })).toHaveValue(
       '10-visit punch card',
     );
     expect(create()).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('undoes an example that replaced typed text, and arrow keys change nothing', async () => {
+    const user = userEvent.setup();
+    await open(statusFixture());
+    const box = screen.getByRole('textbox', { name: 'Describe the pass' });
+    await user.type(box, 'My own words');
+    await user.click(screen.getByRole('button', { name: 'Monthly gym membership' }));
+    expect(box).toHaveValue('Monthly gym membership');
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    expect(box).toHaveValue('Monthly gym membership');
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(box).toHaveValue('My own words');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
   it('b3: out of credits says so, offers Upgrade and blueprints, and blocks Create', async () => {

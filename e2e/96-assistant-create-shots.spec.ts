@@ -216,7 +216,7 @@ test('d1 result, d3 start over', async ({ page }) => {
   });
   await begin(page, org.id);
   await expect(page.getByRole('button', { name: 'Use this' })).toBeVisible();
-  await expect(page.getByText('Check and create').first()).toBeVisible();
+  await expect(page.getByText('Check and use').first()).toBeVisible();
   await page.waitForTimeout(500);
   await shoot(page, 'd1-result');
   await page.getByRole('button', { name: 'Start over' }).click();
