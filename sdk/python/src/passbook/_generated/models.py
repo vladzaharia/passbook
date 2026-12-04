@@ -17071,7 +17071,7 @@ class PlatformUsersAccessRetrieveResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersAccessRetrieveResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support", "personal"] | str
+    role: _Literal["console", "developer", "support", "personal", "staff", "beta"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -17366,9 +17366,9 @@ class PlatformUsersOffboardResponsePlan(_Model):
     platformKeys: _List[str]
     sessions: int
     sandboxOrgId: str | None
-    removes: _List[_Literal["console", "developer", "support", "personal"] | str]
+    removes: _List[_Literal["console", "developer", "support", "personal", "staff", "beta"] | str]
     usersGroup: bool | None = None
-    external: _List[_Literal["console", "developer", "support", "personal"] | str]
+    external: _List[_Literal["console", "developer", "support", "personal", "staff", "beta"] | str]
     blockers: _List[PlatformUsersOffboardResponsePlanBlockersItem]
 
 class PlatformUsersOffboardResponsePlanBlockersItem(_Model):
@@ -17500,7 +17500,7 @@ class PlatformUsersRolesRemoveExternalResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesRemoveExternalResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support", "personal"] | str
+    role: _Literal["console", "developer", "support", "personal", "staff", "beta"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str
@@ -17542,7 +17542,7 @@ class PlatformUsersRolesSetResponseAccount(_Model):
     disabledInIdp: bool | None
 
 class PlatformUsersRolesSetResponseRolesItem(_Model):
-    role: _Literal["console", "developer", "support", "personal"] | str
+    role: _Literal["console", "developer", "support", "personal", "staff", "beta"] | str
     wanted: bool
     present: bool | None
     presence: _Literal["none", "passbook", "external"] | str

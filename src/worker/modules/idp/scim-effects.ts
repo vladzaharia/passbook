@@ -53,6 +53,8 @@ const REGISTRY = new Set([
   'developer',
   'support',
   'personal',
+  'staff',
+  'beta',
   'platform_admin',
   'users',
 ]);

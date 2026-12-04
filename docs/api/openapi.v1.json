@@ -108627,7 +108627,9 @@
                     "console",
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "staff",
+                    "beta"
                   ]
                 },
                 "wanted": {
@@ -108823,7 +108825,9 @@
                     "console",
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "staff",
+                    "beta"
                   ]
                 },
                 "wanted": {
@@ -108998,7 +109002,9 @@
                     "console",
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "staff",
+                    "beta"
                   ]
                 },
                 "wanted": {
@@ -109269,7 +109275,9 @@
                     "console",
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "staff",
+                    "beta"
                   ]
                 }
               },
@@ -109284,7 +109292,9 @@
                     "console",
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "staff",
+                    "beta"
                   ]
                 }
               },
@@ -215144,7 +215154,9 @@
                 "console",
                 "developer",
                 "support",
-                "personal"
+                "personal",
+                "staff",
+                "beta"
               ]
             },
             "required": true,
@@ -215547,7 +215559,9 @@
                 "console",
                 "developer",
                 "support",
-                "personal"
+                "personal",
+                "staff",
+                "beta"
               ]
             },
             "required": true,
