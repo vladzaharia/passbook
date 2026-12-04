@@ -155,4 +155,19 @@ final class DiagnosticsHandlerTests: XCTestCase {
         XCTAssertEqual(queue.reports.first?.kind, "webContent")
         XCTAssertEqual(queue.reports.first?.detail, "wkterminated")
     }
+
+    func testRepeatedTerminationsWithinAMinuteQueueOneReport() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("crashq-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let queue = CrashQueue(url: url)
+        var clock = Date(timeIntervalSince1970: 1000)
+        let handler = DiagnosticsHandler(queue: queue, appVersion: "1.0", os: "iOS 17.4", now: { clock })
+        handler.webContentTerminated()
+        clock = clock.addingTimeInterval(DiagnosticsHandler.terminationWindow - 1)
+        handler.webContentTerminated()
+        XCTAssertEqual(queue.reports.count, 1)
+        clock = clock.addingTimeInterval(1)
+        handler.webContentTerminated()
+        XCTAssertEqual(queue.reports.count, 2)
+    }
 }

@@ -15,6 +15,9 @@ final class DiagnosticsHandler: BridgeHandler {
     private let fallbackOS: String
     private var emitter: BridgeEmitter?
     private var pageListed = false
+    private var lastTerminationReport: Date?
+    private let now: () -> Date
+    static let terminationWindow: TimeInterval = 60
     private static let hub = DiagnosticsHub()
 
     convenience init() {
@@ -23,7 +26,9 @@ final class DiagnosticsHandler: BridgeHandler {
 
     init(queue: CrashQueue, subscribe: Bool = false,
          appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1",
-         os: String = "iOS " + UIDevice.current.systemVersion) {
+         os: String = "iOS " + UIDevice.current.systemVersion,
+         now: @escaping () -> Date = Date.init) {
+        self.now = now
         self.queue = queue
         fallbackVersion = appVersion
         fallbackOS = os
@@ -53,11 +58,14 @@ final class DiagnosticsHandler: BridgeHandler {
         queue.release(ObjectIdentifier(self))
     }
 
-    /// The web content process ended: a report with no page data.
+    /// The web content process ended: a report with no page data, at most one per `terminationWindow`.
     func webContentTerminated() {
         pageListed = false
         queue.release(ObjectIdentifier(self))
-        record([RawDiagnostic(kind: .webContent, at: Date(), label: "wkterminated")])
+        let at = now()
+        if let last = lastTerminationReport, at.timeIntervalSince(last) < Self.terminationWindow { return }
+        lastTerminationReport = at
+        record([RawDiagnostic(kind: .webContent, at: at, label: "wkterminated")])
     }
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
