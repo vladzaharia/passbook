@@ -208,8 +208,13 @@ export async function updateScanningDevice(
     DEVICE_CODES,
     id,
   );
-  if (input.surface !== undefined || input.overrides !== undefined || input.input !== undefined)
-    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input);
+  if (
+    input.surface !== undefined ||
+    input.overrides !== undefined ||
+    input.input !== undefined ||
+    input.nfcReader !== undefined
+  )
+    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input, input.nfcReader);
   addScannerPatch(
     g,
     id,
@@ -231,6 +236,7 @@ export async function updateScanningDevice(
       detail: {
         surface,
         input: input.input,
+        nfcReader: input.nfcReader,
         ownership: input.ownership,
         personalStaffId: input.personalStaffId,
         signInCeiling: input.signInCeiling,

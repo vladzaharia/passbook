@@ -95,7 +95,7 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
 
 /**
  * `scanning_devices` columns that move the scanner's `config_epoch` (trigger 0297; `input_mode` joins
- * them with G2a's migration 0444, W2).
+ * them with G2a's migration 0444, W2; `nfc_reader` and `reader_epoch` with NR8's 0525).
  */
 export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'scanner_id',
@@ -106,6 +106,8 @@ export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'effective_surface',
   'overrides',
   'input_mode',
+  'nfc_reader',
+  'reader_epoch',
   'device_key',
   'admin_user_id',
 ];

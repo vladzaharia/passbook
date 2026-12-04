@@ -229,6 +229,8 @@ export const ScanningDeviceSchema = z.object({
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),
   nfcReaderStatus: NfcReaderStatusSchema.nullable().optional(),
+  /** Moves when an admin forgets the paired reader; the device drops its pin on a change. */
+  readerEpoch: z.number().int().min(0).optional(),
   reportedAt: TimestampSchema.nullable(),
   paired: z.boolean(),
   online: z.boolean(),
@@ -270,7 +272,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
+const STAFF_KEYS = ['surface', 'input', 'nfcReader', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
@@ -285,6 +287,8 @@ export const CreateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: the role default (use on). A kiosk sets its reader under `kiosk`. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
@@ -297,6 +301,8 @@ export const UpdateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: unchanged. A kiosk sets its reader under `kiosk`. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),

@@ -2,6 +2,7 @@ import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
   CreateSessionDeviceSchema,
   isKioskCreate,
+  KioskDeviceParamsSchema,
 } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import {
   CreatedScanningDeviceSchema,
@@ -15,14 +16,31 @@ import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { createKioskDevice } from '../kiosk/device-write.ts';
-import { authOf, tenantAuthorityOf } from '../passes/http.ts';
+import { authOf, type C, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
+import { forgetNfcReader } from './nfc-reader-forget.ts';
 import { createScanningDevice } from './scanning-devices.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
 type Router = ReturnType<typeof createRouter>;
+
+/** The session and the caller's authority: a console session by membership, or an org-bound key. */
+async function caller(c: C, id: string) {
+  const ctx = serviceContext(c);
+  const auth = authOf(c);
+  if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
+  const row = await loadScanningSession(ctx, id, modeOf(auth));
+  if (auth.kind === 'api_key' && auth.orgId !== row.org_id)
+    throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
+  const authority =
+    auth.kind === 'api_key'
+      ? await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage')
+      : await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
+  const actorId = auth.kind === 'api_key' ? auth.keyId : currentUserId(c);
+  return { ctx, auth, row, authority, actorId };
+}
 
 /**
  * Add a device to a session: a console session, a `scanning:write` key (no code), or a live
@@ -48,17 +66,7 @@ export function registerSessionDevices(router: Router): void {
       status: 201,
     },
     async (c) => {
-      const ctx = serviceContext(c);
-      const auth = authOf(c);
-      if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
-      const row = await loadScanningSession(ctx, c.req.valid('param').id, modeOf(auth));
-      if (auth.kind === 'api_key' && auth.orgId !== row.org_id)
-        throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
-      const authority =
-        auth.kind === 'api_key'
-          ? await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage')
-          : await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
-      const actorId = auth.kind === 'api_key' ? auth.keyId : currentUserId(c);
+      const { ctx, auth, row, authority, actorId } = await caller(c, c.req.valid('param').id);
       const input = c.req.valid('json');
       const origin = new URL(c.req.url).origin;
       const code = authority.kind === 'api_key' && authority.scope === 'scanning:admin';
@@ -94,6 +102,24 @@ export function registerSessionDevices(router: Router): void {
           ),
         redact: (v) => withoutSecrets(CreatedScanningDeviceSchema, v, ['pairing']),
       });
+    },
+  );
+  register(
+    router,
+    'scanners',
+    {
+      method: 'post',
+      path: '/{id}/devices/{deviceId}/nfc-reader/forget',
+      summary: 'Make a device forget its NFC reader',
+      auth: { scope: 'scanning:write', capability: 'scanning:manage', feature: 'scanning.devices' },
+      params: KioskDeviceParamsSchema,
+      status: 204,
+    },
+    async (c) => {
+      const { id, deviceId } = c.req.valid('param');
+      const { ctx, row, authority, actorId } = await caller(c, id);
+      await forgetNfcReader(ctx, actorId, row.id, deviceId, authority);
+      return c.body(null, 204);
     },
   );
 }

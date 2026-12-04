@@ -102,6 +102,7 @@ export async function planScanningDevice(
       surface,
       overrides,
       ...(input.input ? { input: input.input } : {}),
+      ...(input.nfcReader ? { nfcReader: input.nfcReader } : {}),
       deviceKey: admin?.deviceKey,
     },
     parent,

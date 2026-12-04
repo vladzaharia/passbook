@@ -21,6 +21,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
+import { readerFieldsOf } from './device-reader.ts';
 import { staffFieldsOf } from './device-staff-fields.ts';
 import { parseSettings } from './dto-console.ts';
 import { captureConsoleFeed } from './feed-console-page.ts';
@@ -228,6 +229,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     settings: settings ?? parseSettings(row.settings),
     ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
     capabilities: readStoredCapabilities(row.capabilities),
+    ...readerFieldsOf(row),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,
     online:

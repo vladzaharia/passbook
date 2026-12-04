@@ -18,6 +18,11 @@ export interface ScanningDeviceRow {
   effective_surface: StoredEffectiveSurface;
   overrides: string;
   input_mode: 'auto' | 'touch' | 'keys';
+  /** A Staff device's `NfcReaderSettings` JSON; null: the role default. */
+  nfc_reader: string | null;
+  reader_epoch: number;
+  /** A kiosk's last reported reader (`scan_kiosk_status.nfc_reader`); null for any other device. */
+  kiosk_reader: string | null;
   capabilities: string | null;
   reported_at: number | null;
   admin_user_id: string | null;
@@ -38,11 +43,12 @@ export interface ScanningDeviceRow {
   scanner_epoch: number;
 }
 export const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
-  s.ownership,s.personal_staff_id,s.sign_in_ceiling,s.alerts,s.coverage,s.config_epoch AS scanner_epoch,
+  s.ownership,s.personal_staff_id,s.sign_in_ceiling,s.alerts,s.coverage,s.config_epoch AS scanner_epoch,k.nfc_reader AS kiosk_reader,
   COALESCE(u.name,'Administrator') AS admin_name FROM scanning_devices d
   JOIN scanning_sessions p ON p.id=d.session_id AND p.org_id=d.org_id AND p.mode=d.mode
   JOIN scanners s ON s.id=d.scanner_id AND s.org_id=d.org_id AND s.mode=d.mode
-  LEFT JOIN users u ON u.id=d.admin_user_id`;
+  LEFT JOIN users u ON u.id=d.admin_user_id
+  LEFT JOIN scan_kiosk_status k ON k.scanner_id=d.scanner_id AND s.device_role='kiosk'`;
 export const scanningDeviceRows = (db: D1Database, orgId: string, sessionId: string) =>
   all<ScanningDeviceRow>(
     db,
@@ -63,6 +69,15 @@ export const adminScanningDevice = (
     `${SELECT} WHERE d.org_id=? AND d.session_id=? AND d.admin_user_id=? AND d.device_key=? AND s.revoked_at IS NULL`,
     [orgId, sessionId, userId, deviceKey],
   );
+/** The device's reader epoch; 0 when it has no row. */
+export const readerEpochOf = async (db: D1Database, orgId: string, scannerId: string) =>
+  (
+    await first<{ reader_epoch: number }>(
+      db,
+      'SELECT reader_epoch FROM scanning_devices WHERE org_id=? AND scanner_id=?',
+      [orgId, scannerId],
+    )
+  )?.reader_epoch ?? 0;
 /** org_id and mode come from the grant row. */
 export const addScanningDeviceInsert = (
   g: Grant,
@@ -73,6 +88,7 @@ export const addScanningDeviceInsert = (
     effectiveSurface: string;
     overrides: unknown;
     inputMode?: string | undefined;
+    nfcReader?: unknown;
     adminUserId?: string | undefined;
     deviceKey?: string | undefined;
   },
@@ -86,6 +102,7 @@ export const addScanningDeviceInsert = (
       'effective_surface',
       'overrides',
       'input_mode',
+      'nfc_reader',
       'admin_user_id',
       'device_key',
     ],
@@ -96,6 +113,7 @@ export const addScanningDeviceInsert = (
       input.effectiveSurface,
       JSON.stringify(input.overrides),
       input.inputMode ?? 'auto',
+      input.nfcReader === undefined ? null : JSON.stringify(input.nfcReader),
       input.adminUserId ?? null,
       input.deviceKey ?? null,
     ],
@@ -107,6 +125,7 @@ export const addScanningDeviceUpdate = (
   effective: string,
   overrides: unknown,
   inputMode?: string,
+  nfcReader?: unknown,
 ): GrantedStatement =>
   g.update('scanning_devices', {
     set: {
@@ -114,6 +133,7 @@ export const addScanningDeviceUpdate = (
       effective_surface: effective,
       overrides: JSON.stringify(overrides),
       ...(inputMode === undefined ? {} : { input_mode: inputMode }),
+      ...(nfcReader === undefined ? {} : { nfc_reader: JSON.stringify(nfcReader) }),
     },
     where: { scanner_id: scannerId },
     require: 'one',

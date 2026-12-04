@@ -1,5 +1,6 @@
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
+import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -7,6 +8,7 @@ import { ConflictError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScanActor, withRole } from './actor.ts';
 import { captureScanEpochs, scanActorChecks, scanPrincipal } from './authority-checks.ts';
+import { audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import {
   addLinkedDeviceRole,
@@ -73,6 +75,22 @@ export async function commitReportedDevice(
     codes: REPORT_CODES,
   });
   reportedCapabilitiesStmt(g, device.scanner_id, storedReport(ctx.env, capabilities), now);
+  const reader = capabilities.nfcReader;
+  if (
+    reader?.label &&
+    reader.label !== readStoredCapabilities(device.capabilities)?.nfcReader?.label
+  )
+    g.add(
+      audited(g, ctx, {
+        orgId: device.org_id,
+        actorType: 'scanner',
+        actorId: device.scanner_id,
+        action: 'scanner.reader_paired',
+        targetType: 'scanner',
+        targetId: device.scanner_id,
+        detail: { model: reader.model, transport: reader.transport },
+      }),
+    );
   if (surfaceChanged) {
     addScanningDeviceUpdate(
       g,
