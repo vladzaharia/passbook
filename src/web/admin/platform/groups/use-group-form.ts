@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GroupFriendlyNameSchema, GroupNewKeySchema } from '@/shared/contracts/idp-access.ts';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { keyFromName } from '@/shared/copy/idp-platform.ts';
@@ -32,7 +32,7 @@ export function useGroupForm() {
   const [name, setName] = useState('');
   const [typedKey, setTypedKey] = useState<string | null>(null);
   const [rules, setRules] = useState<DraftRule[]>([]);
-  const [nextId, setNextId] = useState(1);
+  const nextId = useRef(1);
   const key = typedKey ?? keyFromName(name);
   const nameOk = GroupFriendlyNameSchema.safeParse(name);
   const keyOk = GroupNewKeySchema.safeParse(key);
@@ -44,9 +44,9 @@ export function useGroupForm() {
     rules,
     /** Appends a blank rule and returns its id. */
     addRule: (): number => {
-      setRules((all) => [...all, { id: nextId, orgId: '', orgRoles: [] }]);
-      setNextId(nextId + 1);
-      return nextId;
+      const id = nextId.current++;
+      setRules((all) => [...all, { id, orgId: '', orgRoles: [] }]);
+      return id;
     },
     setRule: (id: number, patch: Partial<Omit<DraftRule, 'id'>>) =>
       setRules((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r))),

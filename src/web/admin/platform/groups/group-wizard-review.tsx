@@ -57,7 +57,7 @@ export function GroupReview({
               title: orgName(r.orgId),
               meta: rolesText(r.orgRoles),
             }))
-          : [{ icon: Org, title: 'No org rules' }],
+          : [{ icon: Org, title: 'None' }],
     },
   ];
   return (
