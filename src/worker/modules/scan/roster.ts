@@ -93,7 +93,8 @@ function gateScopes(actor: ScanActor, now: number): string[] {
 /**
  * `GET /roster`: one page of the session's offline list. A cursor continues a download; `since`
  * asks for what changed after an earlier `asOf`. The scope is the actor's own: its admitted templates,
- * narrowed by its events' pass filters, so a device never learns of a pass its door would not admit.
+ * narrowed by its events' pass filters. A delta also names passes that left that scope (`gone`), so the
+ * device deletes what it holds; the hashes are of passes it may have held, never of a pass it was not sent.
  */
 export async function rosterFor(
   ctx: ServiceContext,
@@ -146,12 +147,22 @@ export async function rosterFor(
     })),
   );
   let ordinal = 0;
-  // A pass that left the event filter is taken off a door that still holds it.
-  if (since !== null)
-    for (const row of rows.filter((r) => !inScope.includes(r))) {
-      const hashes = [row.scan_code ? short(await sha256Hex(row.scan_code)) : null, row.print_hash];
-      for (const h of hashes) if (h) entries.push({ h, status: 'voided', state: null });
+  // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
+  // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
+  // a pass ended in the same window go too.
+  if (since !== null) {
+    const inScopeRows = new Set(inScope);
+    for (const row of rows) {
+      if (inScopeRows.has(row)) continue;
+      const hashes = [
+        row.scan_code ? short(await sha256Hex(row.scan_code)) : null,
+        row.print_hash,
+        ...(ended.get(row.id) ?? []),
+      ];
+      for (const h of new Set(hashes))
+        if (h) entries.push({ h, status: 'voided', state: null, gone: true });
     }
+  }
   for (const row of inScope) {
     const inputs = loaded.get(row.id)?.inputs;
     const paper = inputs ? effectiveChannels({ ...inputs, entitlement: {} }).paper.on : false;
