@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { sceneOf } from '@/passkit/print/layout.ts';
@@ -10,6 +10,10 @@ import { useDesign } from './print-design-load.ts';
 import { layoutPrint } from './print-layout.ts';
 import type { PrintLook } from './print-look.ts';
 import { BlockBoxes, type BoxHandlers } from './print-scene-boxes.tsx';
+
+const DesignPending = lazy(() =>
+  import('./print-design-pending.tsx').then((m) => ({ default: m.DesignPending })),
+);
 
 /** One design drawn from the layout engine with sample content, in the pass's colours. */
 export function PrintScene({
@@ -41,7 +45,7 @@ export function PrintScene({
   /** A design not in the catalogue (the visual harness's fixture). */
   design?: PrintDesign;
 }) {
-  const loaded = useDesign(given ? undefined : designId);
+  const { design: loaded, loading, failed, retry } = useDesign(given ? undefined : designId);
   const scene = useMemo(
     () => layoutPrint({ designId, size, look, blocks, design: given ?? loaded }, worst),
     [designId, size, look, blocks, given, loaded, worst],
@@ -54,7 +58,12 @@ export function PrintScene({
         {STOCK.sceneFailed}
       </p>
     );
-  if (!scene) return null;
+  if (!scene)
+    return (
+      <Suspense fallback={null}>
+        <DesignPending size={size} failed={failed} loading={loading} retry={retry} />
+      </Suspense>
+    );
   const page = Math.min(face, scene.faces.length - 1);
   const drawing = sceneOf(scene);
   const p = drawing.pages[page];

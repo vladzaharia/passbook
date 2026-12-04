@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { resolvePaper } from '@/passkit/template/paper.ts';
 import { bestImage, imageSlots } from '@/passkit/template/paper-assets.ts';
 import { paperContent } from '@/passkit/template/paper-content.ts';
@@ -6,7 +6,7 @@ import { withRegionSize } from '@/passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { useNeededDesigns } from '@/web/admin/templates/designer/print-design-load.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
-import { specDesignOf, specScene } from '../../../worker/modules/prints/pdf-spec-scene.ts';
+import { specDesignIn, specScene } from '../../../worker/modules/prints/pdf-spec-scene.ts';
 import type { PreviewSource } from '../../channel-previews/types.ts';
 import { localZone } from '../../lib/timezones.ts';
 import { PAPER_CSS } from '../../paper/css.ts';
@@ -19,6 +19,12 @@ import { usePrintFonts } from '../../paper/use-print-fonts.ts';
 import { assetUrlMap } from '../../pass-card/assets.ts';
 import { loadBarcodeEngine } from '../../pass-card/barcode-engine.ts';
 import { Skel } from './skel.tsx';
+
+const DesignFailed = lazy(() =>
+  import('@/web/admin/templates/designer/print-design-pending.tsx').then((m) => ({
+    default: m.DesignFailed,
+  })),
+);
 
 const SAMPLE_CODE = DEMO_PRINT_CODE;
 const NO_SECRETS = {
@@ -60,7 +66,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
   }, [design.barcode]);
   const needed = useNeededDesigns(design);
   const content = useMemo(() => {
-    if (!needed.settled) return null;
+    if (!needed.settled || needed.failed) return undefined;
     try {
       return paperContent({
         designs: needed.designs,
@@ -78,7 +84,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
   }, [source, manifest, design, zone, needed]);
   const fonts = usePrintFonts();
   const spec = useMemo(() => {
-    const named = specDesignOf(design);
+    const named = specDesignIn(design, needed.designs);
     if (!named || !content) return null;
     try {
       const made = specScene(
@@ -102,7 +108,14 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
       // The engine cannot draw this one: the preview falls back to the ticket, as the PDF does.
       return null;
     }
-  }, [design, content, source.assets, zone]);
+  }, [design, content, source.assets, zone, needed.designs]);
+  if (needed.failed)
+    return (
+      <Suspense fallback={null}>
+        <DesignFailed retry={needed.retry} />
+      </Suspense>
+    );
+  if (content === undefined) return <Skel ratio="210/297" />;
   if (!content)
     return (
       <p role="alert" className="pg-bad">

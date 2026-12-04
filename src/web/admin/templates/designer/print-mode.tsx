@@ -153,7 +153,7 @@ export function PrintMode({
     [look, solo],
   );
   // Badges always describe the longest data; the stage and its left-out list follow the toggle.
-  const loaded = useDesign(designId);
+  const { design: loaded } = useDesign(designId);
   const issueDesigns = useIssueDesigns(doc.manifest as Dict);
   const worstFit = useMemo<readonly FitEvent[]>(() => {
     if (!designId) return [];

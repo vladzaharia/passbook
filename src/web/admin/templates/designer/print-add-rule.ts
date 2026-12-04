@@ -10,11 +10,15 @@ export function addSwitchShows({
   kind,
   holder,
   design,
+  loading = false,
 }: {
   kind: PaperKind;
   /** `paper.holder`; false makes the print staff-only. */
   holder: boolean;
   design: PrintDesign | undefined;
+  /** The design is still loading: the switch holds its place, disabled. */
+  loading?: boolean;
 }): boolean {
-  return !STAFF_ONLY_KINDS.has(kind) && holder && design !== undefined && hasClaimCode(design);
+  if (STAFF_ONLY_KINDS.has(kind) || !holder) return false;
+  return loading || (design !== undefined && hasClaimCode(design));
 }

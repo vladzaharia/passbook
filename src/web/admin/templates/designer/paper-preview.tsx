@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   holderClassOf,
   PAPER_SIZES,
@@ -46,6 +46,10 @@ import { useNeededDesigns } from './print-design-load.ts';
 import { PrintSection } from './print-section.tsx';
 
 /** A code of the print code's shape, so the preview draws a real QR; never a real ticket's. */
+const DesignFailed = lazy(() =>
+  import('./print-design-pending.tsx').then((m) => ({ default: m.DesignFailed })),
+);
+
 const SAMPLE_CODE = DEMO_PRINT_CODE;
 
 const SIZE_OPTIONS = PAPER_SIZES.map((size) => ({ value: size, label: paperSizeLabel(size) }));
@@ -160,7 +164,7 @@ export function PaperPreview({
   const blocked = paper && !paper.on && paper.reason !== 'template_off' ? paper.reason : undefined;
   const needed = useNeededDesigns(saved);
   const content = useMemo(() => {
-    if (!passJson || !needed.settled) return null;
+    if (!passJson || !needed.settled || needed.failed) return undefined;
     try {
       return paperContent({
         designs: needed.designs,
@@ -248,6 +252,10 @@ export function PaperPreview({
               ) : (
                 ticket(content, drawing)
               )
+            ) : needed.failed ? (
+              <Suspense fallback={null}>
+                <DesignFailed retry={needed.retry} />
+              </Suspense>
             ) : passJson && content === null ? (
               <p role="alert" className="text-sm text-danger">
                 This ticket cannot be previewed. See the issues.

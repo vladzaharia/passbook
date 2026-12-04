@@ -26,8 +26,10 @@ export function PrintOptions({
   onEdit: (patch: PaperPatch) => void;
 }) {
   const chosen = (paper.custom as Dict | undefined)?.options as Record<string, string> | undefined;
-  const design = useDesign(typeof paper.design === 'string' ? paper.design : undefined);
-  const add = addSwitchShows({ kind, holder: paper.holder !== false, design });
+  const { design, loading } = useDesign(
+    typeof paper.design === 'string' ? paper.design : undefined,
+  );
+  const add = addSwitchShows({ kind, holder: paper.holder !== false, design, loading });
   return (
     <div className="flex flex-col gap-3">
       {detail?.options.map((o) => (
@@ -72,6 +74,7 @@ export function PrintOptions({
         <SwitchRow
           label={COPY.addToPhone}
           checked={paper.add === true}
+          disabled={loading}
           onCheckedChange={(on) => onEdit({ add: on ? true : null })}
         />
       ) : null}

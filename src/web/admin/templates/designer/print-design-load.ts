@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PRINT_DESIGN_INDEX } from '@/generated/print-designs.ts';
 import { loadDesign } from '@/passkit/print/registry.ts';
 import type { PrintDesign } from '@/passkit/print/schema.ts';
@@ -16,39 +16,46 @@ export function remember(d: PrintDesign): void {
 export const peekDesign = (id: string | undefined): PrintDesign | undefined =>
   id === undefined ? undefined : loaded.get(id);
 
-const failed = new Set<string>();
+export interface LoadedDesigns {
+  designs: PrintDesign[];
+  /** Every id is loaded, failed, or not in the index (nothing to load). */
+  settled: boolean;
+  /** A design in the index did not load. */
+  failed: boolean;
+  retry: () => void;
+}
 
-/** Loads the designs with their own modules, once each. `settled` is false until every one is in or has failed. */
-export function useDesigns(ids: readonly string[]): { designs: PrintDesign[]; settled: boolean } {
-  const [, bump] = useReducer((n: number) => n + 1, 0);
+const inIndex = (id: string) =>
+  PRINT_DESIGN_INDEX.some((e) => e.id === id || e.aliases.includes(id));
+
+/** Loads the designs with their own modules. A failure is kept per hook until `retry`; nothing rejected is cached. */
+export function useDesigns(ids: readonly string[]): LoadedDesigns {
   const key = ids.join('|');
+  const [state, set] = useState({ round: 0, failed: [] as string[], done: 0 });
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` is `ids` as a value
   useEffect(() => {
     let live = true;
+    set((s) => (s.failed.length ? { ...s, failed: [] } : s));
     for (const id of ids)
-      if (!peekDesign(id) && !failed.has(id))
-        loadDesign(id).then(
-          (d) => {
-            remember(d);
-            if (live) bump();
-          },
-          () => {
-            failed.add(id);
-            if (live) bump();
-          },
-        );
+      if (inIndex(id) && !peekDesign(id))
+        loadDesign(id)
+          .then(remember, () => live && set((s) => ({ ...s, failed: [...s.failed, id] })))
+          .then(() => live && set((s) => ({ ...s, done: s.done + 1 })));
     return () => {
       live = false;
     };
-  }, [key]);
-  const found = ids.flatMap((id) => peekDesign(id) ?? []);
-  const last = useRef<PrintDesign[]>([]);
-  if (found.length !== last.current.length || found.some((d, i) => d !== last.current[i]))
-    last.current = found;
-  return {
-    designs: last.current,
-    settled: ids.every((id) => peekDesign(id) || failed.has(id)),
-  };
+  }, [key, state.round]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `state.done` says a load ended; `key` is `ids` as a value
+  return useMemo(() => {
+    const known = ids.filter(inIndex);
+    const open = (id: string) => !peekDesign(id);
+    return {
+      designs: ids.flatMap((id) => peekDesign(id) ?? []),
+      settled: known.every((id) => !open(id) || state.failed.includes(id)),
+      failed: known.some((id) => open(id) && state.failed.includes(id)),
+      retry: () => set((s) => ({ ...s, round: s.round + 1 })),
+    };
+  }, [key, state]);
 }
 
 /** The designs a print block's checks and content need: the one it names, else those that are a default at its size. */
@@ -63,8 +70,13 @@ export function useNeededDesigns(paper: Pick<PaperDesign, 'design' | 'size'> | u
   return useDesigns(ids);
 }
 
-/** One design for the stage; undefined while it loads or when the id is unknown. */
-export function useDesign(id: string | undefined): PrintDesign | undefined {
-  const { designs } = useDesigns(id ? [id] : []);
-  return designs[0] ?? peekDesign(id);
+/** One design for the stage; `design` is undefined while it loads, after a failure, and for an unknown id. */
+export function useDesign(id: string | undefined): {
+  design: PrintDesign | undefined;
+  loading: boolean;
+  failed: boolean;
+  retry: () => void;
+} {
+  const { designs, settled, failed, retry } = useDesigns(id ? [id] : []);
+  return { design: designs[0], loading: !settled, failed, retry };
 }
