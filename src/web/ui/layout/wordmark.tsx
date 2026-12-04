@@ -50,6 +50,7 @@ export function Wordmark({
   size = 'md',
   reload = false,
   sub,
+  textClassName,
 }: {
   to?: string;
   hello?: boolean;
@@ -58,6 +59,8 @@ export function Wordmark({
   reload?: boolean;
   /** Names a space that is not the console, after a hairline. Hidden on phones. */
   sub?: string;
+  /** On the name alone: the bar drops it to the mark on a crowded phone (the name stays the link's text for screen readers). */
+  textClassName?: string;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -73,7 +76,7 @@ export function Wordmark({
   const body = (
     <>
       <BrandMark hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
-      PassBook
+      <span className={textClassName}>PassBook</span>
       {sub ? (
         <span className="border-l border-border pl-2 font-medium text-fg-muted max-sm:hidden">
           {sub}

@@ -25,6 +25,9 @@ import { SidebarFoot } from './sidebar-foot.tsx';
 import { UserMenu } from './user-menu.tsx';
 import { Wordmark } from './wordmark.tsx';
 
+/** The name collapses to the mark below 26 rem once the bar carries a back link or the activity button: 360 px with 44 px touch targets has no room for both. */
+const CROWDED_NAME = 'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:sr-only';
+
 export function AdminLayout({ children }: { children?: ReactNode }) {
   const scope = useAdminScope();
   // The wordmark opens the scope's overview; Live and Test apply in an organization and across organizations.
@@ -78,7 +81,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     brand: (
       <div className="flex items-center gap-2 lg:hidden">
         <IconButton label="Menu" icon={<Menu aria-hidden />} onClick={() => setNavOpen(true)} />
-        <Wordmark to={home} />
+        <Wordmark to={home} textClassName={CROWDED_NAME} />
       </div>
     ),
     nav: (

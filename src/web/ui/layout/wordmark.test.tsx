@@ -33,6 +33,16 @@ describe('every wordmark wears the face', () => {
     expect(mark).not.toHaveAttribute('data-hello');
   });
 
+  it('in the admin bar, the name collapses to the mark on a crowded phone but stays the link name', async () => {
+    await renderApp('/admin', { session: 'admin' });
+    const links = await screen.findAllByRole('link', { name: 'PassBook' });
+    const bar = links.find((l) => l.closest('[data-menubar]')) as HTMLElement;
+    expect(bar.querySelector('span')).toHaveClass(
+      'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:sr-only',
+    );
+    expect(bar.closest('.group\\/bar')).not.toBeNull();
+  });
+
   it('in the portal header with its word on every page, pass views included', async () => {
     for (const path of ['/', '/account']) {
       const { container, unmount } = await renderApp(path, { session: 'user' });

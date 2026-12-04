@@ -50,14 +50,14 @@ export function Menubar({
       >
         <div
           className={cn(
-            'mx-auto flex h-[calc(3.5rem-1px)] w-full items-center gap-2 px-safe',
+            'group/bar mx-auto flex h-[calc(3.5rem-1px)] w-full items-center gap-1 px-safe sm:gap-2',
             WIDTH[width],
           )}
         >
           {start}
           {brand}
           {nav}
-          <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
             {search}
             {controls}
             {account}
