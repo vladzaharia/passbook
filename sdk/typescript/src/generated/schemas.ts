@@ -8433,7 +8433,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8472,7 +8471,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8511,7 +8509,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8550,7 +8547,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8589,7 +8585,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8628,7 +8623,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -14211,7 +14205,7 @@ export type PlatformWalletReleaseRetrieveResponse = {
       orgId: string;
       orgName: string;
       status: "issuing" | "ready" | "blocked";
-      blocks: Array<"plan" | "source" | "verified" | "check" | "round_trip" | "hold" | "revoked" | "legacy" | "channel_off" | "org" | "org_off" | "hold_released">;
+      blocks: Array<"plan" | "source" | "verified" | "check" | "hold" | "revoked" | "legacy" | "channel_off" | "org" | "org_off" | "hold_released">;
     }>;
     templates: {
       ready: number;
@@ -21878,7 +21872,6 @@ export type WalletEnrollmentsDisableResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21906,7 +21899,6 @@ export type WalletEnrollmentsEnableResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21931,7 +21923,6 @@ export type WalletEnrollmentsListResponse = {
     enrolmentRevision: number;
     prerequisites: {
       check: boolean;
-      roundTrip: boolean | null;
     };
     hold: {
       at: number;
@@ -21961,7 +21952,6 @@ export type WalletEnrollmentsRevokeResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21990,7 +21980,6 @@ export type WalletEnrollmentsUpdateResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;

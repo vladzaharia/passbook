@@ -11634,7 +11634,6 @@ class PassSetupChannelsAppleAccountIssuance2(_Model):
 
 class PassSetupChannelsAppleAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsAppleLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -11676,7 +11675,6 @@ class PassSetupChannelsGoogleAccountIssuance2(_Model):
 
 class PassSetupChannelsGoogleAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsGoogleLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -11718,7 +11716,6 @@ class PassSetupChannelsMobileAccountIssuance2(_Model):
 
 class PassSetupChannelsMobileAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsMobileLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -11760,7 +11757,6 @@ class PassSetupChannelsNfcAccountIssuance2(_Model):
 
 class PassSetupChannelsNfcAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsNfcLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -11802,7 +11798,6 @@ class PassSetupChannelsPaperAccountIssuance2(_Model):
 
 class PassSetupChannelsPaperAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsPaperLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -11844,7 +11839,6 @@ class PassSetupChannelsSamsungAccountIssuance2(_Model):
 
 class PassSetupChannelsSamsungAccountPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class PassSetupChannelsSamsungLevelsItem(_Model):
     level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
@@ -17719,7 +17713,7 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemEnrolmentsItem(_Model):
     orgId: str
     orgName: str
     status: _Literal["issuing", "ready", "blocked"] | str
-    blocks: _List[_Literal["plan", "source", "verified", "check", "round_trip", "hold", "revoked", "legacy", "channel_off", "org", "org_off", "hold_released"] | str]
+    blocks: _List[_Literal["plan", "source", "verified", "check", "hold", "revoked", "legacy", "channel_off", "org", "org_off", "hold_released"] | str]
 
 class PlatformWalletReleaseRetrieveResponseReleasesItemInstances(_Model):
     open: int
@@ -24768,7 +24762,6 @@ class WalletEnrollmentsDisableResponseIssuance2(_Model):
 
 class WalletEnrollmentsDisableResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsEnableParams(_Model):
     expectedRevision: int
@@ -24794,7 +24787,6 @@ class WalletEnrollmentsEnableResponseIssuance2(_Model):
 
 class WalletEnrollmentsEnableResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsListResponse(_Model):
     items: _List[WalletEnrollmentsListResponseItemsItem]
@@ -24821,7 +24813,6 @@ class WalletEnrollmentsListResponseItemsItemIssuance2(_Model):
 
 class WalletEnrollmentsListResponseItemsItemPrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsRevokeParams(_Model):
     expectedRevision: int
@@ -24847,7 +24838,6 @@ class WalletEnrollmentsRevokeResponseIssuance2(_Model):
 
 class WalletEnrollmentsRevokeResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletEnrollmentsUpdateParams(_Model):
     source: _Literal["platform", "org"] | str
@@ -24874,7 +24864,6 @@ class WalletEnrollmentsUpdateResponseIssuance2(_Model):
 
 class WalletEnrollmentsUpdateResponsePrerequisites(_Model):
     check: bool
-    roundTrip: bool | None
 
 class WalletHealthListResponse(_Model):
     items: _List[WalletHealthListResponseItemsItem]

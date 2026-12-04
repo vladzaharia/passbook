@@ -5561,17 +5561,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -5811,17 +5804,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6061,17 +6047,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6311,17 +6290,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6561,17 +6533,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6811,17 +6776,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -46625,17 +46583,10 @@
                   "properties": {
                     "check": {
                       "type": "boolean"
-                    },
-                    "roundTrip": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ]
                     }
                   },
                   "required": [
-                    "check",
-                    "roundTrip"
+                    "check"
                   ],
                   "additionalProperties": false
                 },
@@ -46807,17 +46758,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -46968,17 +46912,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47129,17 +47066,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47290,17 +47220,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -64896,7 +64819,6 @@
                             "source",
                             "verified",
                             "check",
-                            "round_trip",
                             "hold",
                             "revoked",
                             "legacy",
@@ -151807,8 +151729,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -151842,8 +151763,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -151877,8 +151797,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -151912,8 +151831,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -151947,8 +151865,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -151982,8 +151899,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -152333,8 +152249,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -152368,8 +152283,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -152403,8 +152317,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -152438,8 +152351,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -152473,8 +152385,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -152508,8 +152419,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -157979,8 +157889,7 @@
                       "state": "off",
                       "enrolmentRevision": 2,
                       "prerequisites": {
-                        "check": true,
-                        "roundTrip": false
+                        "check": true
                       },
                       "hold": null,
                       "issuance": {
@@ -158097,8 +158006,7 @@
                   "state": "off",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -158209,8 +158117,7 @@
                   "state": "on",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -158358,8 +158265,7 @@
                   "state": "off",
                   "enrolmentRevision": 4,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -158513,8 +158419,7 @@
                   "state": "revoked",
                   "enrolmentRevision": 5,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
