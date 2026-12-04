@@ -2140,6 +2140,17 @@
       ]
     },
     {
+      "name": "short non-04 answer ending 91CA: refused",
+      "steps": [
+        { "probe": "0091CA" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
       "name": "other vendor with a version answer: allowed",
       "steps": [
         { "probe": "0201010000000591AF" },

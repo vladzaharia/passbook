@@ -67,7 +67,10 @@ final class ApduAllowListTests: XCTestCase {
         XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x04, 0x01, 0x01, 0x33]), sw1: 0x91, sw2: 0xAF))
         XCTAssertTrue(TagProbe.isSecure(error: true, response: Data(), sw1: 0, sw2: 0))
         XCTAssertFalse(TagProbe.isSecure(error: false, response: Data(), sw1: 0x6D, sw2: 0x00))
-        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00]), sw1: 0x91, sw2: 0xAF))
+        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x05]), sw1: 0x91, sw2: 0xAF))
+        // SW1 91 on anything but a full 7-byte version frame plus 91AF stays secure.
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00]), sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x00]), sw1: 0x91, sw2: 0xCA))
     }
 
     func testIdVectorsKeepTheCanonicalOrder() throws {

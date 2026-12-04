@@ -38,12 +38,12 @@ public final class ApduAllowList {
 
     /**
      * The gate after the card start {@code GetVersion} ({@code 90 60 00 00 00}); {@code resp} is the answer with its status
-     * word, or empty when the exchange failed or timed out. Vendor 04 (any NXP DESFire family type), a status-only 91xx answer or no usable answer is
+     * word, or empty when the exchange failed or timed out. Vendor 04 (any NXP DESFire family type), any answer whose SW1 is 91 except a 9-byte version frame ending AF, or no usable answer is
      * secure; any other answer clears it.
      */
     public static Gate probe(Gate g, String resp) {
         int[] r = toBytes(resp);
-        boolean secure = r == null || r.length < 2 || (r.length >= 3 && r[0] == 0x04) || (r.length == 2 && r[0] == 0x91);
+        boolean secure = r == null || r.length < 2 || (r.length >= 3 && r[0] == 0x04) || (r[r.length - 2] == 0x91 && !(r.length == 9 && r[8] == 0xaf));
         return new Gate(g.aid(), g.selected(), g.cc(), secure);
     }
 
