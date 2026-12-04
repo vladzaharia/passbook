@@ -10,7 +10,8 @@ export function tourRows(progress: ToursApi['progress']) {
   return TOUR_INDEX.filter((t) => t.scope === 'org').map((t) => {
     const row = progress[t.id];
     const done = row?.status === 'done' && row.version >= t.version;
-    const started = row?.status === 'started' ? row.step : null;
+    // An early end (Esc, close) is saved as dismissed with its step; it still resumes.
+    const started = row && row.status !== 'done' && row.step > 0 ? row.step : null;
     const icon = ORG_NAV.flat().find((s) => s.section === t.where)?.icon ?? Compass;
     return { ...t, done, started, icon };
   });

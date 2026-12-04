@@ -17,7 +17,7 @@ function useInProgress(): boolean {
   const tours = useTours();
   if (!tours) return false;
   return Object.values(tours.progress).some(
-    (r) => r.status === 'started' && r.tourId !== tours.active,
+    (r) => r.status !== 'done' && r.step > 0 && r.tourId !== tours.active,
   );
 }
 
