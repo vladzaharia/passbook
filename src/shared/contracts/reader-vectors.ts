@@ -1,4 +1,5 @@
 import { canonicalTagUid } from './nfc-tag-read.ts';
+import type { TagLock } from './nfc-tag-writes.ts';
 import { type Type4Gate, type4GateNew, type4Observe } from './reader-allow-type4.ts';
 import { type Type2Chip, type2ChipFromVersion } from './reader-allow-write.ts';
 import { isApduAllowed, isType2FrameAllowed, type ReaderIntent } from './reader-bridge.ts';
@@ -13,9 +14,9 @@ export interface ReaderVectors {
     passThrough?: boolean;
     chip?: Type2Chip;
     ccSize?: number;
-    lock?: boolean;
+    lock?: TagLock;
   }[];
-  frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: boolean }[];
+  frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: TagLock }[];
   chips: [string, Type2Chip][];
   uids: [string, 'msb' | 'lsb', string, string][];
   type4: { name: string; steps: { apdu: string; resp: string; allowed: boolean }[] }[];
@@ -35,7 +36,7 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
   }
   for (const c of v.frames) {
     const got = isType2FrameAllowed(c.frame, { chip: c.chip }, c.lock);
-    if (got !== c.allowed) bad.push(`frame ${c.frame} ${c.chip} lock=${c.lock ?? false}`);
+    if (got !== c.allowed) bad.push(`frame ${c.frame} ${c.chip} lock=${c.lock ?? 'none'}`);
   }
   for (const [version, chip] of v.chips)
     if (type2ChipFromVersion(version) !== chip) bad.push(`chip ${version}`);
