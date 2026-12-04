@@ -3961,12 +3961,6 @@
     "sdk": false,
     "reason": "Closing a Not me review is a person's call, never a key."
   },
-  "scan.postScanRole": {
-    "resource": "terminal",
-    "method": "setRole",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
   "me.postMeBadgesByStaffIdNotMe": {
     "resource": "me.badges",
     "method": "reportNotMe",

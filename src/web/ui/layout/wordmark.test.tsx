@@ -25,7 +25,7 @@ describe('every wordmark wears the face', () => {
   it('names its surface after a hidden rule, and the link says both', async () => {
     await renderApp('/admin', { session: 'admin' });
     const [link] = await screen.findAllByRole('link', { name: 'PassBook Console' });
-    const spans = Array.from(link.querySelectorAll(':scope > span[aria-hidden]'));
+    const spans = Array.from((link as HTMLElement).querySelectorAll(':scope > span[aria-hidden]'));
     expect(spans).toHaveLength(2);
     expect(spans[0]).toHaveClass('w-px', 'bg-border');
     expect(spans[1]).toHaveTextContent('Console');

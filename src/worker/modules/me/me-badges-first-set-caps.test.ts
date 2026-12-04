@@ -14,7 +14,7 @@ import {
   staffRow,
   userCount,
   WRONG,
-} from './first-set-fixtures.ts';
+} from './first-set-test-fixtures.ts';
 
 let h: TestHarness;
 beforeEach(async () => {

@@ -9,7 +9,7 @@ import {
   NEW_PIN,
   putPin,
   setupFirstSet,
-} from './first-set-fixtures.ts';
+} from './first-set-test-fixtures.ts';
 
 let h: TestHarness;
 let mail: ReturnType<typeof captureMail>;
