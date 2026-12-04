@@ -41,7 +41,9 @@ export async function reportBadgePinNotMe(
     mode: badge.mode,
     kind: 'pin_not_me',
     staffName: badge.staffName,
+    staffId,
     passIds: [],
+    aboutPassId: badge.passId,
   });
   return { ok: true };
 }

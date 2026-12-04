@@ -235,13 +235,21 @@ export async function linkBadge(
   // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
   if (!row)
     throw new ConflictError('The badge changed while it was saved. Reload it.', 'BADGE_LINK_LOST');
-  await mailBadgeNotice(ctx, {
-    orgId,
-    mode: authority.mode,
-    kind: 'linked',
-    staffName: staff.name,
-    passIds: [passId],
-  });
+  // A person with a code to type gets the invite; one who already has a PIN needs no setup, so the
+  // holder hears of the link as before. Admins always read "linked".
+  const base = { orgId, mode: authority.mode, staffName: staff.name, staffId };
+  if (setup) {
+    await mailBadgeNotice(ctx, {
+      ...base,
+      kind: 'invite',
+      passIds: [passId],
+      badgeIds: { [passId]: id },
+      admins: false,
+    });
+    await mailBadgeNotice(ctx, { ...base, kind: 'linked', passIds: [], aboutPassId: passId });
+  } else {
+    await mailBadgeNotice(ctx, { ...base, kind: 'linked', passIds: [passId] });
+  }
   // No code: the expiry reads as now, so a client sees it as already past.
   return {
     ...badgeDto(row),

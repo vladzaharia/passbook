@@ -162,6 +162,7 @@ export async function setFirstBadgePin(
     staffName: badge.staffName,
     passIds: [badge.passId],
     admins: true,
+    ready: true,
   });
   return { ok: true };
 }

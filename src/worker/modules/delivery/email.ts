@@ -29,6 +29,7 @@ import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { loadManifests, manifestCacheKey } from '../scan/repo-template-manifests.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
+import { BadgeNoticePayloadSchema, deliverBadgeNotice } from './badge-notice.ts';
 import { matchesPass, PassEmailIntentSchema } from './binding.ts';
 import { finishSent } from './email-finish.ts';
 import { orgFromName, passEmailOrgName } from './email-from.ts';
@@ -106,6 +107,12 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     }
     return true;
   };
+  if (row.payload.badgeNotice !== undefined) {
+    const notice = BadgeNoticePayloadSchema.safeParse(row.payload.badgeNotice);
+    if (!notice.success) await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_UNBOUND');
+    else await deliverBadgeNotice(ctx, { row, lease, pass, to, notice: notice.data, stillCurrent });
+    return;
+  }
   const org = await getOrg(db, pass.orgId);
   const base = baseUrl(ctx.env);
   const channels = await holderChannels(ctx, pass);

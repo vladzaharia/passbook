@@ -246,13 +246,14 @@ export async function resetBadgePin(
   );
   await g.commit();
   // The PIN is staff-wide: holders of Live links hear of it from either console mode, Test ones never.
-  const badges = await listStaffBadges(ctx.env.DB, orgId, staffId);
+  const live = (await listStaffBadges(ctx.env.DB, orgId, staffId)).filter((b) => b.mode === 'live');
   await mailBadgeNotice(ctx, {
     orgId,
     mode: 'live',
     kind: 'pin_reset',
     staffName: staff.name,
-    passIds: badges.filter((b) => b.mode === 'live').map((b) => b.passId),
+    passIds: live.map((b) => b.passId),
+    badgeIds: Object.fromEntries(live.map((b) => [b.passId, b.id])),
   });
   return { badgePinSet: false };
 }

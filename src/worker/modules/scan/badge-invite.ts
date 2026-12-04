@@ -87,6 +87,7 @@ export async function inviteBadge(
     kind: 'invite',
     staffName: input.staffName,
     passIds: [row.passId],
+    badgeIds: { [row.passId]: badgeId },
     admins: false,
   });
   return { invitedAt: now };
