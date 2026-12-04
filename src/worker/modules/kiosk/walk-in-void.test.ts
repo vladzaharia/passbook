@@ -4,6 +4,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { SYSTEM } from '../passes/identity-move-revoke.ts';
 import { setPassStatus } from '../passes/service-status.ts';
+import { claimVoid, insertCheck } from './repo-walk-in-checks.ts';
 import { setupWalkIn } from './walk-in-test-fixtures.ts';
 import { MAX_VOID_ATTEMPTS, sweepUnacceptedWalkIns, WALK_IN_GRACE_MS } from './walk-in-void.ts';
 
@@ -11,15 +12,16 @@ let fx: Awaited<ReturnType<typeof setupWalkIn>>;
 let kiosk: Record<string, string>;
 let passId = '';
 let key = '';
+let sent: ReturnType<typeof fx.body>;
 const db = () => fx.kit.env.DB;
 const sweep = () => sweepUnacceptedWalkIns(jobCtxOf(fx.kit));
 const late = () => fx.kit.clock.advance(WALK_IN_GRACE_MS + 1000);
 const statusOf = async (id = passId) =>
   (await first<{ status: string }>(db(), 'SELECT status FROM passes WHERE id = ?', [id]))?.status;
 const walkIn = async () => {
-  const body = fx.body();
-  key = body.idempotencyKey;
-  await fx.kit.post(kiosk, '/kiosk/walk-in', body);
+  sent = fx.body();
+  key = sent.idempotencyKey;
+  await fx.kit.post(kiosk, '/kiosk/walk-in', sent);
   passId =
     (await first<{ id: string }>(db(), 'SELECT id FROM passes ORDER BY rowid DESC LIMIT 1'))?.id ??
     '';
@@ -42,6 +44,26 @@ const lose = () =>
     db(),
     "CREATE TRIGGER fail_acc BEFORE INSERT ON scan_agreement_acceptances BEGIN SELECT RAISE(ABORT, 'boom'); END",
   );
+let seeded = 0;
+/** A check with no pass behind it, written straight to the table. */
+const seed = (id = `seed-${++seeded}`) =>
+  insertCheck(db(), {
+    id,
+    orgId: fx.kit.org.id,
+    mode: 'live',
+    scannerId: fx.scannerId(),
+    idempotencyKey: id,
+    required: 1,
+    createdAt: fx.kit.clock.now(),
+  });
+const reasonOf = async (id: string) =>
+  (
+    await first<{ closed_reason: string | null }>(
+      db(),
+      'SELECT closed_reason FROM kiosk_walk_in_checks WHERE id = ?',
+      [id],
+    )
+  )?.closed_reason;
 const keep = () => run(db(), 'DROP TRIGGER fail_acc');
 
 beforeEach(async () => {
@@ -160,17 +182,18 @@ describe('sweepUnacceptedWalkIns', () => {
     expect((await checkOf())?.closed_reason).toBe('inactive');
   });
 
-  it('gives up on a void that keeps failing and still voids the rows behind it', async () => {
+  it('gives up on a void that keeps failing and still settles the rows behind it', async () => {
     await lose();
     const poisoned = await walkIn();
     await run(
       db(),
       `CREATE TRIGGER poison BEFORE UPDATE OF status ON passes WHEN NEW.id = '${poisoned}' BEGIN SELECT RAISE(ABORT, 'boom'); END`,
     );
-    const next = await walkIn();
+    fx.kit.clock.advance(1000);
+    await seed('behind');
     late();
     for (let i = 0; i < MAX_VOID_ATTEMPTS; i++) await sweep();
-    expect(await statusOf(next)).toBe('voided');
+    expect(await reasonOf('behind')).toBe('no_pass');
     expect(await statusOf(poisoned)).toBe('active');
     const row = await first<{ closed_reason: string; attempts: number }>(
       db(),
@@ -180,16 +203,115 @@ describe('sweepUnacceptedWalkIns', () => {
     expect(row).toEqual({ closed_reason: 'failed', attempts: MAX_VOID_ATTEMPTS });
   });
 
-  it('settles at most five passes of one org per run', async () => {
-    await lose();
-    const ids: string[] = [];
-    for (let i = 0; i < 7; i++) ids.push(await walkIn());
+  it('settles at most five checks of one org per run', async () => {
+    for (let i = 1; i <= 7; i++) await seed(`cap-${i}`);
     late();
     await sweep();
-    const voided = (await Promise.all(ids.map((id) => statusOf(id)))).filter((s) => s === 'voided');
-    expect(voided).toHaveLength(5);
+    const closed = (
+      await Promise.all([1, 2, 3, 4, 5, 6, 7].map((i) => reasonOf(`cap-${i}`)))
+    ).filter((r) => r === 'no_pass');
+    expect(closed).toHaveLength(5);
     await sweep();
-    expect(await statusOf(ids[6])).toBe('voided');
+    expect(await reasonOf('cap-7')).toBe('no_pass');
+  });
+
+  it('refuses a replay that arrives after the sweep claimed the check, then voids', async () => {
+    await lose();
+    await walkIn();
+    late();
+    const id = (
+      await first<{ id: string }>(
+        db(),
+        'SELECT id FROM kiosk_walk_in_checks WHERE idempotency_key = ? AND scanner_id = ?',
+        [key, fx.scannerId()],
+      )
+    )?.id as string;
+    // Step 1: the sweep claims. Step 2: the crashed request's replay runs. Step 3: the sweep resumes.
+    expect(
+      await claimVoid(db(), {
+        id,
+        orgId: fx.kit.org.id,
+        passId,
+        required: 1,
+        at: fx.kit.clock.now(),
+      }),
+    ).toBe(true);
+    await keep();
+    await run(db(), 'DELETE FROM idempotent_requests');
+    await fx.kit.post(kiosk, '/kiosk/walk-in', sent);
+    expect(await fx.count('scan_agreement_acceptances')).toBe(0);
+    expect(await reasonOf(id)).toBe('voiding');
+    expect(await fx.count('scans')).toBe(0);
+    await sweep();
+    expect(await statusOf()).toBe('voided');
+    expect((await checkOf())?.closed_reason).toBe('voided');
+  });
+
+  it('does not claim a check whose replay stored the acceptances first', async () => {
+    await lose();
+    await walkIn();
+    late();
+    await keep();
+    await run(db(), 'DELETE FROM idempotent_requests');
+    await fx.kit.post(kiosk, '/kiosk/walk-in', sent);
+    expect((await checkOf())?.closed_reason).toBe('complete');
+    await sweep();
+    expect(await statusOf()).toBe('active');
+  });
+
+  it('keeps a claim whose void failed and finishes it on a later run', async () => {
+    await lose();
+    await walkIn();
+    await run(
+      db(),
+      `CREATE TRIGGER poison BEFORE UPDATE OF status ON passes WHEN NEW.id = '${passId}' BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    late();
+    await sweep();
+    expect((await checkOf())?.closed_reason).toBe('voiding');
+    await run(db(), 'DROP TRIGGER poison');
+    await sweep();
+    expect(await statusOf()).toBe('voided');
+    expect((await checkOf())?.closed_reason).toBe('voided');
+  });
+
+  it('reopens a check closed with no pass when the same key then creates the pass', async () => {
+    await seed('retry');
+    late();
+    await sweep();
+    expect(await reasonOf('retry')).toBe('no_pass');
+    await lose();
+    key = 'retry';
+    await fx.kit.post(kiosk, '/kiosk/walk-in', fx.body({ idempotencyKey: 'retry' }));
+    passId =
+      (await first<{ id: string }>(db(), 'SELECT id FROM passes ORDER BY rowid DESC LIMIT 1'))
+        ?.id ?? '';
+    expect(await reasonOf('retry')).toBeNull();
+    late();
+    await sweep();
+    expect(await statusOf()).toBe('voided');
+  });
+
+  it('voids a check the sweep reaches a day late', async () => {
+    await lose();
+    await walkIn();
+    fx.kit.clock.advance(25 * 3_600_000);
+    await sweep();
+    expect(await statusOf()).toBe('voided');
+  });
+
+  it('voids a pass whose only admission was undone', async () => {
+    await lose();
+    await walkIn();
+    await run(
+      db(),
+      `INSERT INTO scans (id, org_id, mode, pass_id, actor_type, actor_id, actor_key, idempotency_key, request_hash, method, state, outcome, at, undone_by)
+       VALUES ('s2', ?, 'live', ?, 'user', 'u', 'u:1', 'k2', 'h', 'manual', 'done', 'ok', 1, 'u2')`,
+      [fx.kit.org.id, passId],
+    );
+    late();
+    await sweep();
+    expect(await statusOf()).toBe('voided');
   });
 
   it('leaves a walk-in of a kiosk that is in another org', async () => {

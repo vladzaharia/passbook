@@ -203,18 +203,25 @@ async function walkIn(
             mode: actor.mode,
             passId: pass.id,
             scannerId,
+            key: body.idempotencyKey,
             acceptedAt: ctx.clock.now(),
             retentionDays: days,
           },
           rows,
         ),
         closeCompleteStmt(ctx.env.DB, {
+          orgId: actor.orgId,
           scannerId,
           key: body.idempotencyKey,
           passId: pass.id,
           at: ctx.clock.now(),
         }),
       ]);
+    // The sweep claimed the check first and refused the rows: no check-in for a pass about to be voided.
+    if (rows.length > 0 && !(await hasAcceptances(ctx.env.DB, actor.orgId, pass.id))) {
+      await dropSignatures(ctx, actor.orgId, scannerId, keys);
+      return SEE_DESK;
+    }
     keys.length = 0;
     if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in')) || thrown) return SEE_DESK;
   } catch (error) {

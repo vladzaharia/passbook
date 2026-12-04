@@ -6,6 +6,7 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { setPassStatus } from '../passes/service-status.ts';
 import {
   acceptanceCount,
+  claimVoid,
   closeCheck,
   dueChecks,
   hasOkScan,
@@ -16,8 +17,8 @@ import {
 
 /** Time the walk-in request has to store its acceptances before the sweep treats them as lost. */
 export const WALK_IN_GRACE_MS = 10 * 60_000;
-/** A check this old is the desk's; it is closed unread. */
-const EXPIRES_MS = 24 * 3_600_000;
+/** A check this old is still voided, with its own log code: the sweep was down. */
+const LATE_MS = 24 * 3_600_000;
 const MAX_ORGS = 25;
 const ORG_BATCH = 5;
 export const MAX_VOID_ATTEMPTS = 3;
@@ -58,8 +59,7 @@ async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
   const db = ctx.env.DB;
   const { orgId } = check;
   const close = (reason: Parameters<typeof closeCheck>[1]['reason'], passId?: string) =>
-    closeCheck(db, { id: check.id, reason, at: ctx.clock.now(), passId });
-  if (ctx.clock.now() - check.createdAt > EXPIRES_MS) return close('expired');
+    closeCheck(db, { id: check.id, orgId, reason, at: ctx.clock.now(), passId });
   const claim = await getIdempotencyKey(
     db,
     orgId,
@@ -67,22 +67,38 @@ async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
   );
   const pass = claim?.resourceId ? await getPass(db, claim.resourceId, orgId) : null;
   if (!pass) return close('no_pass');
-  if ((await acceptanceCount(db, orgId, pass.id)) >= check.required)
+  // A check already claimed ('voiding') by an earlier run that failed to void goes straight to the void.
+  const claimed = check.claimed;
+  if (!claimed && (await acceptanceCount(db, orgId, pass.id)) >= check.required)
     return close('complete', pass.id);
   if (pass.status !== 'active' || pass.removedAt !== null || pass.deletedAt !== null)
     return close('inactive', pass.id);
-  if (await hasOkScan(db, orgId, pass.id)) {
+  if (!claimed && (await hasOkScan(db, orgId, pass.id))) {
     ctx.log.warn('kiosk.walk_in_void.admitted', {
       orgId,
       code: 'KIOSK_WALK_IN_UNACCEPTED_ADMITTED',
     });
     return close('desk_admitted', pass.id);
   }
+  // The claim fences the void: the walk-in's acceptances are refused once the check is closed as 'voiding'.
+  if (
+    !claimed &&
+    !(await claimVoid(db, {
+      id: check.id,
+      orgId,
+      passId: pass.id,
+      required: check.required,
+      at: ctx.clock.now(),
+    }))
+  )
+    return;
+  if (ctx.clock.now() - check.createdAt > LATE_MS)
+    ctx.log.warn('kiosk.walk_in_void.late', { orgId, code: 'KIOSK_WALK_IN_VOID_LATE' });
   try {
     await setPassStatus(ctx, SYSTEM, pass.id, 'voided', orgId);
   } catch (error) {
     const code = error instanceof Error && 'code' in error ? String(error.code) : 'UNKNOWN';
-    const attempts = await recordAttempt(db, { id: check.id, code });
+    const attempts = await recordAttempt(db, { id: check.id, orgId, code });
     ctx.log.error('kiosk.walk_in_void.failed', {
       orgId,
       code: 'KIOSK_WALK_IN_VOID_FAILED',

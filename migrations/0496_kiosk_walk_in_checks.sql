@@ -1,6 +1,7 @@
 -- A kiosk walk-in that must store agreement acceptances leaves one check, written before its pass and closed in the
 -- same batch as the acceptances. `required` is the count at issue, so a later settings change never moves it. The
--- walk-in sweep voids a pass whose check stayed open past the grace with fewer acceptances than required.
+-- walk-in sweep claims a check ('voiding', until the void lands) and voids a pass whose check stayed open past the
+-- grace with fewer acceptances than required; a claimed check refuses the walk-in's late acceptances.
 CREATE TABLE kiosk_walk_in_checks (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
@@ -12,13 +13,13 @@ CREATE TABLE kiosk_walk_in_checks (
   created_at INTEGER NOT NULL,
   closed_at INTEGER,
   closed_reason TEXT CHECK (closed_reason IS NULL OR closed_reason IN
-    ('complete', 'voided', 'no_pass', 'inactive', 'desk_admitted', 'failed', 'expired')),
+    ('complete', 'voided', 'no_pass', 'inactive', 'desk_admitted', 'failed', 'voiding')),
   attempts INTEGER NOT NULL DEFAULT 0,
   last_error_code TEXT,
   UNIQUE (scanner_id, idempotency_key),
   CHECK ((closed_at IS NULL) = (closed_reason IS NULL))
 );
-CREATE INDEX kiosk_walk_in_checks_open ON kiosk_walk_in_checks (created_at) WHERE closed_at IS NULL;
+CREATE INDEX kiosk_walk_in_checks_open ON kiosk_walk_in_checks (created_at) WHERE closed_reason IS NULL OR closed_reason = 'voiding';
 CREATE INDEX kiosk_walk_in_checks_org ON kiosk_walk_in_checks (org_id);
 CREATE INDEX kiosk_walk_in_checks_pass ON kiosk_walk_in_checks (pass_id);
 
