@@ -4,7 +4,7 @@ import { planPass } from '../build.ts';
 import { bakedBehaviors, loadBaked } from '../template/baked-fixtures.ts';
 import { DERIVED_PAPER } from '../template/paper.ts';
 import { blueprintPass, SCAN_CODE } from '../template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../template/paper-content.ts';
+import { paperContent } from '../template/paper-content-static.ts';
 import { FIXTURE_IDENTITY } from '../testing/fixture-identity.ts';
 import type { SigningMaterial, TemplateManifest } from '../types.ts';
 import { googleCompiler } from './google/compilers.ts';

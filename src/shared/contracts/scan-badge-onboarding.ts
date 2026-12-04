@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { normaliseSetupCode } from '../print-code.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { BADGE_STATES, BadgeStateSchema } from './scan-badge-state.ts';
 
 /**
  * Badge onboarding (BO1). Split from `scan-badges.ts`, which re-exports it. The setup code is the
@@ -26,17 +27,7 @@ export const SetupCodeIssueSchema = z.strictObject({
 /** `POST /scan-staff/{id}/badge-pin/reset`: `badgeId` asks for a fresh code for that link. */
 export const ResetBadgePinRequestSchema = z.strictObject({ badgeId: IdSchema.optional() });
 
-/** What the admin lists show per person and per badge. */
-export const BADGE_STATES = [
-  'none',
-  'invited',
-  'claimed',
-  'pin_set',
-  'ready',
-  'code_expired',
-  'review',
-] as const;
-export const BadgeStateSchema = z.enum(BADGE_STATES);
+export { BADGE_STATES, BadgeStateSchema };
 
 /** Admin read: derived on the server, never client-stated. Times are null until the step happens. */
 export const BadgeOnboardingSchema = z.strictObject({

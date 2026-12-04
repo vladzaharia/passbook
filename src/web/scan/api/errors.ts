@@ -1,13 +1,17 @@
 import { ApiError, type ApiErrorInit } from '../../lib/errors.ts';
 import { holdsSetupUrl } from '../input/setup-url.ts';
+import type { Problem } from './problem.ts';
 
 /** An `ApiError` that also carries the `Retry-After` of a 429 or 409, in ms. */
 export class ScanApiError extends ApiError {
   readonly retryAfterMs: number | undefined;
-  constructor(init: ApiErrorInit, retryAfterMs?: number) {
+  /** Why a 401 SCANNER_REVOKED: `unpaired` or `removed`. */
+  readonly reason: string | undefined;
+  constructor(init: ApiErrorInit & { reason?: string }, retryAfterMs?: number) {
     super(init);
     this.name = 'ScanApiError';
     this.retryAfterMs = retryAfterMs;
+    this.reason = init.reason;
   }
 }
 
@@ -26,4 +30,29 @@ export function canReload(
 /** A setup card URL never leaves the device: refused before the request, as a not found. */
 export function refuseSetupUrl(path: string, body: unknown): void {
   if (holdsSetupUrl([path, body])) throw new ScanApiError({ status: 404, code: 'not_found' });
+}
+
+/** The error for a failed response: the problem's own fields, or just the status when there is none. */
+export function problemError(
+  status: number,
+  problem: Problem | null,
+  retryAfterMs: number | undefined,
+): ScanApiError {
+  if (!problem)
+    return new ScanApiError(
+      { status, code: status >= 500 ? 'server_error' : 'request_failed' },
+      retryAfterMs,
+    );
+  return new ScanApiError(
+    {
+      status,
+      code: problem.code,
+      ...(problem.title ? { title: problem.title } : {}),
+      ...(problem.detail ? { detail: problem.detail } : {}),
+      ...(problem.requestId ? { requestId: problem.requestId } : {}),
+      ...(problem.fields ? { fields: problem.fields } : {}),
+      ...(problem.reason ? { reason: problem.reason } : {}),
+    },
+    retryAfterMs,
+  );
 }

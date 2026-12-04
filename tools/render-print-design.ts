@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import { runnerImport } from 'vite';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
-import { buildPrintDesigns } from './gen-print-designs.ts';
+import { buildPrintDesignFiles, staleFiles } from './gen-print-designs.ts';
 import { decodePng } from './lib/png.ts';
 import {
   combos,
@@ -27,9 +27,10 @@ const require = createRequire(import.meta.url);
 type Engine = typeof import('./lib/render-print-engine.ts');
 
 const args = parseArgs(process.argv.slice(2));
-if (readFileSync(resolve(root, 'src/generated/print-designs.ts'), 'utf8') !== buildPrintDesigns()) {
+const stale = staleFiles(buildPrintDesignFiles());
+if (stale.length > 0) {
   console.error(
-    'src/generated/print-designs.ts is stale against the design JSON. Run `npm run gen` and render again.',
+    `${stale.join(', ')} stale against the design JSON. Run \`npm run gen\` and render again.`,
   );
   process.exit(1);
 }

@@ -6,14 +6,17 @@ import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
 import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts';
 import { handleConnectionWebhook, handlePassRefresh } from '../modules/connections/jobs.ts';
+import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
+import { handleKioskHostNotice } from '../modules/kiosk/host-notice.ts';
 import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
 import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
 import { handleLentWindow } from '../modules/nfc/lent-window.ts';
 import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
+import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
@@ -48,9 +51,12 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
+  'kiosk.host_notice': handleKioskHostNotice,
+  'passes.rolling_reseed': handleRollingReseed,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'retention.notice': handleRetentionNotice,
+  'data_request.erase': handleDataRequestErase,
   'pass.refresh': handlePassRefresh,
   'connection.webhook': handleConnectionWebhook,
   'webhook.deliver': handleWebhookDeliver,
@@ -87,13 +93,19 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'passes.rolling_reseed':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.host_notice':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'message_rule.check':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.holder_mail':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'retention.notice':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'data_request.erase':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.refresh':
       return JOB_HANDLERS[job.kind](job, ctx);

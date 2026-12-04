@@ -4,6 +4,6 @@ const pb = new PassBook({ apiKey: process.env.PASSBOOK_KEY ?? '' });
 
 const result = await pb.scanningSessions.devices.create('0193a1b2-7c00-7000-8000-0000000000e1', {
   name: 'Side door phone',
-  surface: 'auto',
+  surface: 'phone',
 });
 console.log(result);

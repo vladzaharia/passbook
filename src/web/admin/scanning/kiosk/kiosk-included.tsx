@@ -11,7 +11,7 @@ const KEY = 'scanning.selfCheckIn';
 function firstPlan() {
   const def = entitlementDef(KEY);
   for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer') continue;
+    if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     if (entitledValue(KEY, def.presets[id])) return { id, name: PRESET_LABEL[id] };
   }
   return { id: 'trial', name: PRESET_LABEL.trial };

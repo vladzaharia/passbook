@@ -1,5 +1,7 @@
 import type { Grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
+import { rotateRollingSeed } from './repo-rolling.ts';
+import type { RollingSeedPlan } from './rolling-keys.ts';
 
 /** The mark a new scan code writes: the keyed hash of the code rotated out, and who rotated it. */
 export interface ScanCodeRotation {
@@ -7,6 +9,8 @@ export interface ScanCodeRotation {
   rotatedAt: number;
   actorType: string;
   actorId: string | null;
+  /** The new seed of a rolling pass; it rotates in the same batch as the scan code. */
+  rolling?: RollingSeedPlan | undefined;
 }
 
 /**
@@ -26,6 +30,7 @@ export function addRotationMark(
     [passId, r.oldCodeHash, expectedVersion + 1, r.rotatedAt, r.actorType, r.actorId],
     { when: [exists('passes', { id: passId, version: expectedVersion })] },
   );
+  if (r.rolling) rotateRollingSeed(g, r.rolling, { expectedVersion, now: r.rotatedAt });
   // The audit row commits with the mark and only if it landed; it never carries a code.
   g.audit(
     {

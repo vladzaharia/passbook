@@ -109,7 +109,7 @@ describe('kiosk edits against concurrent writes', () => {
     const s = await session();
     const made = await fx.call('POST', `/scanning-sessions/${s}/devices`, {
       deviceRole: 'scan',
-      surface: 'auto',
+      surface: 'phone',
       name: `Staff ${crypto.randomUUID().slice(0, 6)}`,
     });
     expect(made.status, await made.clone().text()).toBe(201);

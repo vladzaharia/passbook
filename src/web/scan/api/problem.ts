@@ -4,6 +4,10 @@ export interface Problem {
   detail?: string;
   requestId?: string;
   fields?: Record<string, string>;
+  /** A 401 SCANNER_REVOKED: `unpaired` when the device left kiosk mode through the staff menu. */
+  reason?: string;
+  /** STEP_UP_REQUIRED: where Polaris ID signs the person in. */
+  signInUrl?: string;
 }
 
 /** Reads a problem+json body leniently: a proxy or an older server may leave fields out. */
@@ -24,5 +28,7 @@ export function problemOf(data: unknown): Problem | null {
     detail: str(o.detail),
     requestId: str(o.requestId),
     fields,
+    reason: str(o.reason),
+    signInUrl: str(o.signInUrl),
   };
 }

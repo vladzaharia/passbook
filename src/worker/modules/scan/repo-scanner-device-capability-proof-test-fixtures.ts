@@ -72,7 +72,7 @@ export async function fixture() {
     user.id,
     'live',
     session.id,
-    CreateScanningDeviceSchema.parse({ name: `Device ${kit.fx.ids.token(5)}`, surface: 'auto' }),
+    CreateScanningDeviceSchema.parse({ name: `Device ${kit.fx.ids.token(5)}`, surface: 'phone' }),
     ORIGIN,
     authority,
   );

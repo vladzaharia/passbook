@@ -46,6 +46,8 @@ const SCOPES = [
   'nfc:write',
   'wallet:read',
   'billing:read',
+  'data-requests:read',
+  'data-requests:write',
 ];
 
 /** A sandbox key holds no key minting, terminal scope or scanning setup (SANDBOX_KEY_SCOPES). */
@@ -167,7 +169,7 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
       ],
     );
   const CREDENTIAL_PATH =
-    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
+    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|passes\/[^/]+\/agreements\/[^/]+\/signature|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
   const app = createApp({
     stores: {
       ...denyAllStores,

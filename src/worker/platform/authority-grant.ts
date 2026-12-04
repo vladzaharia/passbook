@@ -26,7 +26,7 @@ import {
 } from './authority-joined.ts';
 import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.ts';
 import {
-  holderStaffUpdate,
+  holderStaffPin,
   joinLedgerRow,
   joinOnlyInserts,
   pinOf,
@@ -34,8 +34,9 @@ import {
 } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
+import { requesterBind, requesterGuard, requesterPassConds, rowOf } from './authority-requester.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
-import { updateColumnRefusal, upsertColumnRefusal } from './authority-restricted.ts';
+import { assertUpdateColumns, assertUpsertColumns } from './authority-restricted.ts';
 import {
   assertBudget,
   type BuiltStatement,
@@ -51,6 +52,7 @@ import { exactStmt, type SqlValue } from './db.ts';
 import type { DenyReason, LimitHit } from './errors.ts';
 
 type Size = { params: number; bytes: number };
+type Done = { writes: D1Result[]; after: D1Result[] };
 export class Grant {
   readonly id: string;
   readonly scope: GrantScope;
@@ -119,7 +121,7 @@ export class Grant {
     return statement;
   }
 
-  /** A typed write: the join-link rule, the key's template limit, then the statement from `build`. */
+  /** A typed write: the join-link rule, the key's template limit, the table check (outside `tables` is a programming error), then `build`. */
   #write(
     verb: string | null,
     may: boolean,
@@ -130,22 +132,16 @@ export class Grant {
   ): GrantedStatement {
     staffWriteGuard(this.purpose, this.#pin !== undefined, table, staffPin);
     if (verb) joinOnlyInserts(this.principal, verb);
+    requesterGuard(this.principal, verb, table);
     if (verb) personalOrgOnlyInserts(this.purpose, verb);
     if (this.#keyed && !may) this.#limitedRefused = true;
-    // A write outside the grant's `tables` is a programming error.
     const allowed = assertTableAllowed(this.purpose, this.#tables, table, op);
     return this.#push(build(allowed, this.#pin, this.#keyed));
   }
 
-  /** A column only some purposes set (`RESTRICTED_COLUMNS`) is refused under any other. */
-  #refuse(refused: string | null): void {
-    if (refused) throw new AuthorityError('GRANT_SCOPE_OVERRIDE', refused);
-  }
-
   update(table: string, options: WriteOptions): GrantedStatement {
-    this.#refuse(updateColumnRefusal(table, this.purpose, options));
-    const staffPin = this.#pin !== undefined && table === 'scan_staff';
-    if (staffPin) holderStaffUpdate(this.principal, this.purpose, options);
+    assertUpdateColumns(table, this.purpose, options);
+    requesterBind(this.#input, table, options.where, this.#now, options);
     return this.#write(
       'updating',
       keyMayRow(table),
@@ -153,7 +149,7 @@ export class Grant {
       (t, pin, keyed) =>
         tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
       'change',
-      staffPin,
+      holderStaffPin(this.principal, this.purpose, this.#pin, table, options),
     );
   }
 
@@ -170,6 +166,7 @@ export class Grant {
     options?: InsertOptions,
   ): GrantedStatement {
     joinLedgerRow(this.principal, table, columns, values);
+    requesterBind(this.#input, table, rowOf(columns, values), this.#now, options, this);
     personalOrgInsert(this.#input, table, columns, values, options?.from !== undefined);
     return this.#write(
       null,
@@ -191,7 +188,7 @@ export class Grant {
     values: SqlValue[],
     options: UpsertOptions,
   ): GrantedStatement {
-    this.#refuse(upsertColumnRefusal(table, this.purpose, options));
+    assertUpsertColumns(table, this.purpose, options);
     return this.#write('upserting', keyMayRow(table, options.from), table, (t, pin, keyed) =>
       tagged(
         buildUpsert(this.id, this.scope, t, columns, values, options, pin, keyed),
@@ -209,6 +206,7 @@ export class Grant {
 
   /** Insert an org-less child under parents in the tenant; the parent rows supply its foreign keys. */
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
+    requesterPassConds(this.#input, table, options, this);
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
@@ -228,11 +226,10 @@ export class Grant {
   }
 
   /**
-   * Appends one audit row that commits in this grant's batch and only while the grant row exists.
-   * `detail` must already be redacted JSON. A tenant grant writes its own org; a named `entry.orgId`
-   * must equal it or the batch is refused. `when` is read-only SQL (or `GrantCond`s), evaluated at the
-   * statement's position in the batch: add the audit before a write to ask "was it still unrevoked?",
-   * after an insert to ask "does the new row exist?".
+   * Appends one audit row that commits in this grant's batch, only while the grant row exists. `detail`
+   * must be redacted JSON. A tenant grant writes its own org; a named `entry.orgId` must equal it or the
+   * batch is refused. `when` is read-only SQL (or `GrantCond`s) evaluated at the statement's position:
+   * before a write it asks "was it still unrevoked?", after an insert "does the new row exist?".
    */
   audit(entry: AuditRow, when?: AuditWhen, tag?: string): GrantedStatement {
     return this.#push(
@@ -262,6 +259,7 @@ export class Grant {
   /** Validated read and write parts from side builders, appended in call order (see `readPart`, `writePart`). */
   include(...parts: GrantPart[]): GrantedStatement[] {
     personalOrgOnlyInserts(this.purpose, 'raw parts');
+    requesterGuard(this.principal, 'raw parts', '');
     // A part is checked text, not typed by table: it cannot carry a key's template limits.
     this.#limitedRefused ||= this.#keyed;
     return parts.map((p) =>
@@ -278,18 +276,14 @@ export class Grant {
   /** Position of a statement in the results of `commit()`. */
   indexOf(s: GrantedStatement): number {
     const at = this.#statements.indexOf(s);
-    if (at < 0)
-      throw new AuthorityError('GRANT_FOREIGN_STATEMENT', 'The statement is not in this grant.');
+    if (at < 0) throw new AuthorityError('GRANT_FOREIGN_STATEMENT', 'Not in this grant.');
     return at;
   }
 
   /** Bound-parameter and byte counts of the grant insert and each write, for the corpus test. */
   inspect(): { grant: Size; writes: Size[] } {
     const size = (b: BuiltStatement): Size => ({ params: b.params.length, bytes: b.sql.length });
-    return {
-      grant: size(this.#insert()),
-      writes: this.#statements.map((s) => size(builtOf(s))),
-    };
+    return { grant: size(this.#insert()), writes: this.#statements.map((s) => size(builtOf(s))) };
   }
 
   /** Grant insert, writes, grant delete. Reached only through `grantedBatch`. */
@@ -329,9 +323,7 @@ export class Grant {
   }
 
   /** `commit()` plus reads (`afterRead`) after the release, in the same transaction: they see its writes. */
-  async commitWith(
-    after: readonly AfterRead[],
-  ): Promise<{ writes: D1Result[]; after: D1Result[] }> {
+  async commitWith(after: readonly AfterRead[]): Promise<Done> {
     const r = await grantedBatchWith(this.#db, [this], after);
     return { writes: r.grants[0] ?? [], after: r.after };
   }

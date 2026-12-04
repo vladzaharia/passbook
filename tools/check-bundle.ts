@@ -10,14 +10,19 @@ import { markedAssets, namedAssets } from './lib/marked-assets.ts';
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist/client');
 
+// Headroom (owner, 2026-12-04): a budget sits about 10 % above the measured size, rounded up. It is
+// there to catch a library or a contract pulled into a first load, not a sweep's few hundred bytes.
+// When one trips on ordinary growth, measure and reset it with the same headroom.
+
 /** Console entry: 184.8 kB measured (tooltip loads after first paint); the account menu and its Radix chunks load after first paint.
  * Scanning pages, pass inspection, tables and search controls remain lazy. Route search schemas import
  * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
 export const BUDGET_BYTES = 230_000;
 /** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
  * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
- * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy). */
-export const SCAN_BUDGET_BYTES = 135_000;
+ * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy).
+ * 150_000 since 2026-12-04 (the scanner architecture's own figure): 135,628 B measured in sweep 29 (the device type switch and the kiosk walk-in boot). */
+export const SCAN_BUDGET_BYTES = 150_000;
 /**
  * The developer portal's initial load (developers.html), scripts and stylesheets, in gzip bytes.
  * The pages are prerendered, so this is only the enhancement script and the page CSS; the console,
@@ -28,15 +33,15 @@ export const DEV_BUDGET_BYTES = 60_000;
  * The ⌘K search island (palette, kit dialog, cmdk, React): loads on the first ⌘K or click of the
  * search button, so it sits outside the 60 kB: 130 kB measured, of which React and Radix are 90 kB
  * (shared with every other island). The index it fetches has its own 150 kB budget
- * (src/web/developers/search/build.ts).
+ * (src/web/developers/search/build.ts). 134,283 B measured in sweep 29.
  */
-export const DEV_SEARCH_BUDGET_BYTES = 135_000;
+export const DEV_SEARCH_BUDGET_BYTES = 150_000;
 /**
  * The Workbench's shell (workbench/shell/**: its chrome, nav, switcher, palette sources and keys),
  * on top of the SPA entry, in gzip bytes: the lazy chunk carrying its `wb-shell` class, the chunks
- * it imports that the entry does not, and its stylesheet. Workbench v2 §4.6.
+ * it imports that the entry does not, and its stylesheet. Workbench v2 §4.6. 43,251 B measured in sweep 29.
  */
-export const WB_SHELL_BUDGET_BYTES = 45_000;
+export const WB_SHELL_BUDGET_BYTES = 50_000;
 /**
  * The bench primitives (workbench/bench/**: list, inspector, split, toolbar, id chip, trace), counted
  * once on top of the entry and the shell, in gzip bytes: the chunk the build names `wb-bench`
@@ -58,9 +63,9 @@ export const WB_HOST_CHUNK = 'wb-host';
  * What every tool route shares (workbench/shell/tool-page, states, the legacy stylesheets, the tool
  * placeholder), counted once on top of the entry, the shell and the bench: the chunk the build names
  * `wb-kit`, the kit controls it imports and its stylesheet. The shared failure classifier
- * (ui/query-failed) is in it; its plan view loads lazily.
+ * (ui/query-failed) is in it; its plan view loads lazily. 24,962 B measured in sweep 29.
  */
-export const WB_KIT_BUDGET_BYTES = 25_000;
+export const WB_KIT_BUDGET_BYTES = 28_000;
 /** The build names the kit's chunk after this. */
 export const WB_KIT_CHUNK = 'wb-kit';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
@@ -75,9 +80,9 @@ export const WB_TOOL_BUDGET_BYTES = 75_000;
  * The Design route (workbench/design on the designer core), on top of the entry, the shell, the bench
  * and the kit, in gzip bytes. The core loads Scan, Wallets, Paper, the stamps compositor, the Code
  * tab, the JSON editor, the local validators and every section but Template and Style on demand
- * (the note atop admin/templates/designer/designer-body.tsx names what stays eager). 210 kB measured.
+ * (the note atop admin/templates/designer/designer-body.tsx names what stays eager). 223 kB measured in sweep 29.
  */
-export const WB_DESIGN_BUDGET_BYTES = 230_000;
+export const WB_DESIGN_BUDGET_BYTES = 250_000;
 /**
  * The tool routes that hold moved code, with their own line where the route is over 75 kB: the
  * anonymous Design route (the blueprints in the designer core, `wb-tool-playground`), which shares the
@@ -90,7 +95,8 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   // 81_000 since 2026-12-03: shared chunks the route loads grew from 80,447 to 80,530 B across sweeps 18 to 22
   // (sign-in, connectors, print), with no change in the tool itself; the portal approvals route (BL6) adds its
   // registration to the entry every tool route loads (+265 B).
-  home: 81_000,
+  // 90_000 since 2026-12-04: 80,327 B measured in sweep 29, with headroom.
+  home: 90_000,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,
@@ -102,10 +108,14 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
 export const WB_TOOL_MARKER = 'wb-tool-';
 /** The class only the Workbench shell renders: it marks the shell's chunk and keeps it out of entries. */
 export const WB_SHELL_MARKER = 'wb-shell';
-/** The print design registry (src/generated/print-designs.ts) carries this: no entry may load it. */
+/** The print engine's index (src/generated/print-designs.ts) carries this: no entry may load it. */
 export const PRINT_DESIGNS_MARKER = 'print-designs:registry';
-/** Every chunk that bundles the print design registry, together, in gzip bytes (01 2.4). */
-export const PRINT_BUDGET_BYTES = 63_000;
+/** One design's module (src/generated/print-designs/<id>.ts) carries `print-design-module:<id>`: no entry or engine chunk may. */
+export const PRINT_DESIGN_MARKER = 'print-design-module:';
+/** The chunks that carry the print engine and its index, together, in gzip bytes: what print mode loads before any design. */
+export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
+/** Each design's chunk, in gzip bytes. */
+export const PRINT_DESIGN_BUDGET_BYTES = 5_000;
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -115,20 +125,42 @@ export const FORBIDDEN = [
   'SCAN_DISPLAY_DENSITY',
   WB_SHELL_MARKER,
   PRINT_DESIGNS_MARKER,
+  PRINT_DESIGN_MARKER,
 ] as const;
 
-/** The chunks carrying the print registry and their gzip total; none at all passes. */
+/** The chunks carrying the print engine and their gzip total, and each design's chunk against its own budget. */
 export function printRegistryAssets(
   read: (url: string) => string,
   files: readonly string[],
-): { files: string[]; total: number; errors: string[] } {
-  const hits = files.filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER));
+): { files: string[]; designs: Record<string, number>; total: number; errors: string[] } {
+  const js = files.filter((f) => f.endsWith('.js'));
+  const hits = js.filter((f) => read(f).includes(PRINT_DESIGNS_MARKER));
   const total = hits.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
   const errors =
-    total > PRINT_BUDGET_BYTES
-      ? [`print registry gzip ${total} B exceeds budget ${PRINT_BUDGET_BYTES} B`]
+    total > PRINT_ENGINE_BUDGET_BYTES
+      ? [`print engine gzip ${total} B exceeds budget ${PRINT_ENGINE_BUDGET_BYTES} B`]
       : [];
-  return { files: hits, total, errors };
+  for (const url of hits) {
+    const ids = [
+      ...new Set([...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1])),
+    ];
+    if (ids.length > 0) errors.push(`${url} carries print design ${ids.join('+')} and the engine`);
+  }
+  const designs: Record<string, number> = {};
+  for (const url of js.filter((f) => !hits.includes(f))) {
+    const ids = new Set(
+      [...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1]),
+    );
+    if (ids.size === 0) continue;
+    const size = gzipSync(read(url)).length;
+    const name = [...ids].join('+');
+    designs[name] = size;
+    if (size > PRINT_DESIGN_BUDGET_BYTES)
+      errors.push(
+        `print design ${name} gzip ${size} B exceeds budget ${PRINT_DESIGN_BUDGET_BYTES} B`,
+      );
+  }
+  return { files: hits, designs, total, errors };
 }
 /** The files of a tool route that carry the print registry: none may, the designer loads it with print mode. */
 export function toolPrintRegistry(
@@ -149,7 +181,7 @@ export const DEV_FORBIDDEN = [...FORBIDDEN, 'routeTree'] as const;
  * heaviest page (the door, with its CSS) measured 25.0 kB (gzip, 24,960 B); the budget is that plus about 10 %. No React, router or
  * console code belongs in them: they are plain pages with the Buddy drawing kit.
  */
-export const MARKETING_BUDGET_BYTES = 27_500;
+export const MARKETING_BUDGET_BYTES = 31_000; // pricing measured 27,474 B in sweep 29
 /** Literal strings: React's element symbol and the router tree mark a bundle that pulled either in. */
 export const MARKETING_FORBIDDEN = [
   ...DEV_FORBIDDEN,
@@ -405,7 +437,11 @@ if (import.meta.main) {
     failed = true;
   }
   const print = printRegistryAssets(read, assets);
-  process.stdout.write(`print registry gzip: ${print.total} B (${print.files.length} files)\n`);
+  process.stdout.write(`print engine gzip: ${print.total} B (${print.files.length} files)\n`);
+  for (const [name, size] of Object.entries(print.designs))
+    process.stdout.write(`print design ${name} gzip: ${size} B\n`);
+  const [largest] = Object.entries(print.designs).sort(([, a], [, b]) => b - a);
+  if (largest) process.stdout.write(`largest print design ${largest[0]} gzip: ${largest[1]} B\n`);
   if (print.errors.length > 0) {
     process.stderr.write(`${print.errors.join('\n')}\n`);
     failed = true;

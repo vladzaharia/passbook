@@ -30,7 +30,9 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_help_requests'),
   inOrg('scan_kiosk_status'),
   // Acceptances first: they point at versions, passes and scanners.
+  inOrg('scan_kiosk_handoffs'),
   inOrg('scan_kiosk_handles'),
+  inOrg('scanner_type_changes'),
   inOrg('scan_kiosk_lookup_keys'),
   inOrg('pass_guest_codes'),
   inOrg('scan_hosts'),
@@ -147,6 +149,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_credits'),
   inOrg('billing_accounts'),
   inOrg('data_requests'),
+  inOrg('holder_suppressions'),
   inOrg('retention_floors'),
   // After the overrides: removing one writes an epoch.
   inOrg('retention_epochs'),
@@ -288,6 +291,7 @@ export const orgPrefixes = (orgId: string): string[] => [
   `templates/${orgId}/`,
   `uploads/pass-imports/${orgId}/`,
   `uploads/connection-files/${orgId}/`,
+  `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
   `assistant-images/${orgId}/`,

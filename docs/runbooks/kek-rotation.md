@@ -25,7 +25,7 @@ Back the new key up outside Cloudflare before step 1.
 
 ## 1. Set KEK_V2
 
-New envelopes use V2 at once, and the minute cron `keys.rewrap` starts. It moves the 25 envelope places (every table in `src/worker/modules/keys/rewrap-tables.ts`, plus captured test emails) to V2, keeping each DEK, iv and ciphertext, so no signing-identity revision or other epoch moves. About 200 rows a minute: 100,000 passes take about 17 hours. Logs: `KEK_REWRAP_RUN` (`moved`, `raced`, `unreadable`).
+New envelopes use V2 at once, and the minute cron `keys.rewrap` starts. It moves the 27 envelope places (every table in `src/worker/modules/keys/rewrap-tables.ts`, plus captured test emails) to V2, keeping each DEK, iv and ciphertext, so no signing-identity revision or other epoch moves. About 200 rows a minute: 100,000 passes take about 17 hours. Logs: `KEK_REWRAP_RUN` (`moved`, `raced`, `unreadable`).
 
 ```sh name=put-kek-v2 confirm="Set KEK_V2 on the production Worker? New envelopes will use it."
 : "${KEK_V2:?add it to the profile}" && printf %s "$KEK_V2" | npx wrangler secret put KEK_V2
@@ -51,9 +51,23 @@ The KEK goes in on stdin from your profile, never from `.secrets/`.
 
 Wait a minute. While both are set the cron checks that `MAC_ROOT_V1` derives the same keys as `KEK_V1` (`keys.macRoots`). Status, Key rotation, must be verified. A mismatch is failing (`MAC_ROOT_MISMATCH`) and breaks nothing, because KEK_V1 still wins: delete `MAC_ROOT_V1` and redo step 3.
 
-## 5. Dry-run the retirement
+## 5. Reseed rolling pass codes
 
-Judges the deployed Worker, not the checkout; reads production with `--remote`. It refuses and says why unless every condition holds (rewrap done for `1>2` with `unreadable` 0, an exact count of envelope places on V1 is 0, `KEK_V2` and `MAC_ROOT_V1` set, `keys.macRoots` match within 15 minutes, `MAC_KEY_VERSION_PREVIOUS` is not 1, no staff PIN on root 1 unless the root is set, and 24 hours since the first rewrap run). If it counts rows on V1 (a late row), wait for `KEK_REWRAP_LATE` and the next `KEK_REWRAP_DONE`, then run it again; do not delete the key meanwhile.
+Each rolling pass seed derives its codes from the MAC root of the version that sealed it (`pass_rolling.key_version`). The rewrap keeps that version, so V1 stays needed until those seeds move. The cron `passes.rolling_reseed` gives each a fresh seed on V2 and clears its replay marks. Status, Key rotation, does not list V1 as retirable while a seed is left. Each batch logs `passes.rolling_reseed`; the line `passes.rolling_reseed_done` ends the run.
+
+```sh name=put-rolling-reseed confirm="Set ROLLING_RESEED=1 on the production Worker? Every rolling pass code made under KEK 1 is replaced."
+printf %s 1 | npx wrangler secret put ROLLING_RESEED
+```
+
+Remove the secret when the done line has logged:
+
+```sh name=delete-rolling-reseed confirm="Delete ROLLING_RESEED from the production Worker?"
+npx wrangler secret delete ROLLING_RESEED
+```
+
+## 6. Dry-run the retirement
+
+Judges the deployed Worker, not the checkout; reads production with `--remote`. It refuses and says why unless every condition holds (rewrap done for `1>2` with `unreadable` 0, an exact count of envelope places on V1 is 0, no rolling pass seed derives from root 1, `KEK_V2` and `MAC_ROOT_V1` set, `keys.macRoots` match within 15 minutes, `MAC_KEY_VERSION_PREVIOUS` is not 1, no staff PIN on root 1 unless the root is set, and 24 hours since the first rewrap run). If it counts rows on V1 (a late row), wait for `KEK_REWRAP_LATE` and the next `KEK_REWRAP_DONE`, then run it again; do not delete the key meanwhile.
 
 ```sh name=retire-dry-run confirm=no
 npm run keys:retire -- 1

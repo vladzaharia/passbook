@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.workspace.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.workspace.device.overrides.display: field added",
+      "note": "Device overrides now include the display settings."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.workspace.device.overrides.display: field added",
+      "note": "Device overrides now include the display settings."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.overrides.display: field added",
+      "note": "Device overrides now include the display settings."
+    }
+  ]
+}
