@@ -111,7 +111,8 @@ export function isKnownPortalPath(pathname: string): boolean {
     path === '/' ||
     path === '/account' ||
     /^\/passes\/[^/]+$/.test(path) ||
-    /^\/account\/approvals\/[^/]+$/.test(path)
+    /^\/account\/approvals\/[^/]+$/.test(path) ||
+    path === '/account/badges/setup'
   );
 }
 

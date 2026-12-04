@@ -1,0 +1,28 @@
+/** The portal's badge set-up wizard: what BADGE_SETUP_COPY and SCAN_BADGE_COPY do not already say. */
+export const BADGE_WIZARD_COPY = {
+  title: 'Badge setup',
+  headings: {
+    badge: 'Your badge',
+    code: 'Type the code',
+    pin: 'Pick a PIN',
+    wallet: 'Add to Wallet',
+    app: 'Get the app',
+  },
+  next: 'Next',
+  back: 'Back',
+  skip: 'Skip',
+  done: 'Done',
+  role: { door: 'Door', desk: 'Desk', manager: 'Manager' },
+  badgeNotFound: 'Badge not found.',
+  codeShort: '8 characters.',
+  pinShort: '6 digits.',
+  pinMismatch: 'PINs do not match.',
+  pinFailed: 'Could not set PIN. Try again.',
+  badgeChanged: 'This badge changed. Reload the page.',
+  notMeFailed: 'Could not send',
+  notMeAsk: 'Admins are told and the PIN is locked.',
+  sideload: 'Sideload',
+  noApps: 'No app link yet.',
+  badges: 'Staff badges',
+  ready: 'Ready',
+} as const;
