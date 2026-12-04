@@ -1,4 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import type { PracticeProgress, PracticeRound } from '../../../shared/contracts/scan-practice.ts';
+import { logPracticeCode } from './log.ts';
 import { createPracticeStore, type PracticeStore, type PracticeStoreDeps } from './store.ts';
 import type { ProgressSync } from './sync.ts';
 
@@ -21,22 +23,57 @@ import type { ProgressSync } from './sync.ts';
  * and a real approval request end it (`interrupt`), but wait while `busy` (a note or PIN dialog is open).
  * A Live scan never counts. Progress goes to the server as it happens, queued offline in `sync`.
  */
-// Sends queued updates again when the device is back online; ticks the idle timer every 5 s.
-export function usePractice(deps: PracticeStoreDeps & { sync: ProgressSync }) {
+// Sends queued updates again when the device is back online; ticks the idle timer every 5 s; follows the
+// consumer's `mode`, `inKit`, `lastShiftAt`, `modulesOn` and `seen` (a new `seen` is a staff change and is
+// reloaded); loads `progress` for Continue practice; ends the run when the screen unmounts or hides.
+export function usePractice(
+  deps: PracticeStoreDeps & {
+    sync: ProgressSync;
+    progress?: { load: () => Promise<readonly PracticeProgress[]>; round: PracticeRound };
+  },
+) {
   const ref = useRef<PracticeStore | null>(null);
   ref.current ??= createPracticeStore(deps);
   const store = ref.current;
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const { sync } = deps;
+  const { sync, now, mode, inKit, lastShiftAt, modulesOn, seen, progress } = deps;
   useEffect(() => {
-    const online = () => void sync.flush();
+    store.setDeps({ now, mode, inKit, lastShiftAt, modulesOn });
+  }, [store, now, mode, inKit, lastShiftAt, modulesOn]);
+  useEffect(() => {
+    store.setDeps({ seen });
+    store.loadSeen().catch(() => logPracticeCode('scan.practice_seen_load_failed'));
+  }, [store, seen]);
+  useEffect(() => {
+    if (!progress) return;
+    let live = true;
+    progress
+      .load()
+      .then((rows) => live && store.hydrate(rows, progress.round))
+      .catch(() => logPracticeCode('scan.practice_progress_load_failed'));
+    return () => {
+      live = false;
+    };
+  }, [store, progress]);
+  useEffect(() => {
+    const online = () =>
+      void sync.flush().catch(() => logPracticeCode('scan.practice_flush_failed'));
+    const left = () => {
+      if (document.visibilityState === 'hidden')
+        store.dispatch({ type: 'interrupt', reason: 'left_screen' });
+    };
     window.addEventListener('online', online);
-    void sync.flush();
-    return () => window.removeEventListener('online', online);
-  }, [sync]);
+    document.addEventListener('visibilitychange', left);
+    online();
+    return () => {
+      window.removeEventListener('online', online);
+      document.removeEventListener('visibilitychange', left);
+      store.dispatch({ type: 'interrupt', reason: 'left_screen' });
+    };
+  }, [sync, store]);
   useEffect(() => {
-    const id = setInterval(() => store.dispatch({ type: 'tick', now: deps.now() }), 5000);
+    const id = setInterval(() => store.dispatch({ type: 'tick', now: now() }), 5000);
     return () => clearInterval(id);
-  }, [store, deps.now]);
+  }, [store, now]);
   return { snapshot, store };
 }

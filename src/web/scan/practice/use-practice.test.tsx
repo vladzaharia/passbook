@@ -44,4 +44,22 @@ describe('usePractice', () => {
     const { result } = renderHook(() => usePractice(d));
     expect(result.current.snapshot.available).toBe(false);
   });
+
+  it('ends the run on unmount and follows a changed mode', () => {
+    const d = deps();
+    const { result, rerender, unmount } = renderHook(
+      (p: ReturnType<typeof deps>) => usePractice(p),
+      {
+        initialProps: d,
+      },
+    );
+    act(() => result.current.store.startRun({ round: 'scanner', run: 'round' }));
+    expect(result.current.snapshot.run.status).toBe('running');
+    rerender({ ...d, mode: 'live' as never });
+    expect(result.current.snapshot.run.endedBy).toBe('live_session');
+    act(() => result.current.store.startRun({ round: 'scanner', run: 'round' }));
+    const store = result.current.store;
+    unmount();
+    expect(store.getSnapshot().run.status).not.toBe('running');
+  });
 });
