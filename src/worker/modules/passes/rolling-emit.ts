@@ -103,7 +103,7 @@ export function scanCodeBarcodeIndexes(json: Record<string, unknown>, scanCode: 
   const out: number[] = [];
   const list = Array.isArray(json.barcodes) ? (json.barcodes as BarcodeJson[]) : [];
   list.forEach((b, i) => {
-    if (b.message === scanCode) out.push(i);
+    if (b && typeof b === 'object' && b.message === scanCode) out.push(i);
   });
   const single = json.barcode as BarcodeJson | undefined;
   if (single && typeof single === 'object' && single.message === scanCode) out.push(-1);
