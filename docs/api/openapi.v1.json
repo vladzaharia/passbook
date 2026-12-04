@@ -13143,6 +13143,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14364,6 +14365,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14523,6 +14525,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -14778,6 +14781,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -15031,6 +15035,7 @@
                     "scan-setup:write",
                     "scanning:admin",
                     "nfc:keys",
+                    "nfc:program",
                     "nfc:read",
                     "nfc:write",
                     "wallet:read",
@@ -15288,6 +15293,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -109669,6 +109675,7 @@
                       "scan-setup:write",
                       "scanning:admin",
                       "nfc:keys",
+                      "nfc:program",
                       "nfc:read",
                       "nfc:write",
                       "wallet:read",
@@ -109940,6 +109947,7 @@
                 "scan-setup:read",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "api-keys:write",
@@ -139938,6 +139946,7 @@
                           "scan-setup:write",
                           "scanning:admin",
                           "nfc:keys",
+                          "nfc:program",
                           "nfc:read",
                           "nfc:write",
                           "wallet:read",
@@ -143900,6 +143909,7 @@
                                 "scan-setup:write",
                                 "scanning:admin",
                                 "nfc:keys",
+                                "nfc:program",
                                 "nfc:read",
                                 "nfc:write",
                                 "wallet:read",
@@ -180272,6 +180282,11 @@
           },
           {
             "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
+            "apiKey": [
               "nfc:write"
             ]
           },
@@ -180493,6 +180508,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -264972,6 +264992,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -265054,6 +265079,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -265149,6 +265179,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -265241,6 +265276,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -265328,6 +265368,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -265449,6 +265494,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
