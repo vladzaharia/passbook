@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { deviceToken } from '../../../../test/helpers/index.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
+import type { AppEnv } from '../../platform/env.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
 import {
@@ -20,8 +21,8 @@ beforeAll(async () => {
 });
 
 /** A pass linked as an active staff badge. */
-async function badgePass(): Promise<Pass> {
-  const pass = await kit.pass();
+async function badgePass(input?: { holderEmail?: string }): Promise<Pass> {
+  const pass = await kit.pass(input);
   const staff = kit.fx.ids.id();
   await run(
     kit.env.DB,
@@ -108,20 +109,26 @@ describe('badge pass takeover', () => {
   });
 
   it('tells the holder at most once an hour', async () => {
-    const pass = await badgePass();
-    const sent = () =>
-      first<{ n: number }>(
-        kit.env.DB,
-        `SELECT count(*) AS n FROM pass_events WHERE pass_id = ? AND kind = 'device.unregistered'`,
-        [pass.id],
-      );
+    const holder = `badge-${kit.fx.ids.id()}@holder.test`;
+    const pass = await badgePass({ holderEmail: holder });
+    const mail: string[] = [];
+    const send = async (m: { to: string }) => {
+      mail.push(m.to);
+      return { messageId: `m-${mail.length}` };
+    };
+    Object.assign(kit.env, { EMAIL: { send } as unknown as AppEnv['EMAIL'] });
+    const toHolder = () => mail.filter((to) => to === holder).length;
     await register(pass, dev('a'));
     await register(pass, dev('b'));
+    expect(toHolder()).toBe(1);
     const first1 = await latestBadgeMove(kit.env.DB, pass.orgId, pass.id);
     kit.clock.advance(60_000);
     await register(pass, dev('c'));
-    expect((await sent())?.n).toBe(2);
+    expect(toHolder()).toBe(1);
     expect(await latestBadgeMove(kit.env.DB, pass.orgId, pass.id)).toBeGreaterThan(first1 ?? 0);
+    kit.clock.advance(3_600_000);
+    await register(pass, dev('d'));
+    expect(toHolder()).toBe(2);
   });
 
   it('records the holder acknowledging a move', async () => {
