@@ -25,7 +25,7 @@ export TESTFLIGHT_GROUP_NAME="${TESTFLIGHT_GROUP_NAME:-}"
 ## 1. Apple portals (UI)
 
 1. Certificates, Identifiers & Profiles: register the App ID `mobile.passbook.scanner` with **NFC Tag Reading**.
-2. App Store Connect: My Apps, **+**, New App, iOS, bundle ID `mobile.passbook.scanner`. Accept the agreements.
+2. App Store Connect: My Apps, **+**, New App, iOS, bundle ID `mobile.passbook.scanner`. Accept the agreements. Set the privacy policy URL to https://passbook.mobile/privacy and the terms to https://passbook.mobile/terms.
 3. Create an internal TestFlight group on the app record.
 
 ## 2. GitHub environment

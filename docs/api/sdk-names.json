@@ -3951,6 +3951,10 @@
     "resource": "scanningSessions.devices",
     "method": "setType"
   },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "resource": "scanningSessions.devices",
+    "method": "bulkSetType"
+  },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
     "resource": "scanStaff.badges",
     "method": "sendInvite"

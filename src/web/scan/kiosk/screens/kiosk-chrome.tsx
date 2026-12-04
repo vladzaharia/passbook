@@ -85,5 +85,6 @@ export function KioskButton({
 }
 
 export const OK_HOLD = KIOSK_TIMING.OK_HOLD;
+export const HANDOFF_HOLD = KIOSK_TIMING.HANDOFF_HOLD;
 export const REFUSED_HOLD = KIOSK_TIMING.REFUSED_HOLD;
 export type Dispatch = KioskController['dispatch'];

@@ -35,6 +35,7 @@ import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
 import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
+import { sweepUnacceptedWalkIns } from '../modules/kiosk/walk-in-void.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -130,6 +131,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
     { name: 'kiosk.offline', run: sweepKioskOffline },
+    { name: 'kiosk.walk_in_void', run: sweepUnacceptedWalkIns },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
     { name: 'data_requests.erase_sweep', run: sweepErasures },

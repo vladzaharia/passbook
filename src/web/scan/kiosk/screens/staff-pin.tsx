@@ -20,6 +20,7 @@ export function StaffPin({
   shake,
   onPin,
   onCancel,
+  hint = null,
   testId = 'kiosk-staff-pin',
 }: {
   title: string;
@@ -31,6 +32,8 @@ export function StaffPin({
   shake: number;
   onPin: (pin: string) => void;
   onCancel: () => void;
+  /** One line under the dots, when there is something else to try. */
+  hint?: string | null;
   testId?: string;
 }) {
   const pin = usePinDraft({
@@ -49,7 +52,9 @@ export function StaffPin({
           invalid={error !== null && !locked}
           off={locked}
         />
-        <div className="kstaff-note">{error ? <PanelNote>{error}</PanelNote> : null}</div>
+        <div className="kstaff-note">
+          {error ? <PanelNote>{error}</PanelNote> : hint ? <PanelNote>{hint}</PanelNote> : null}
+        </div>
         <fieldset className="kkeys" data-layout="digits" aria-label={title}>
           <Keypad disabled={busy || locked} onDigit={pin.push} onDelete={pin.pop} />
         </fieldset>

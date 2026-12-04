@@ -30,8 +30,8 @@ const encode = encodeURIComponent;
  * `sensitive`: sent once, never replayed, and the body is not named in any error. They send only what
  * the contract defines: no kind, factor or level.
  */
-export function badgeCalls(request: ScanRequest) {
-  async function send<S extends z.ZodType>(
+export function badgeSend(request: ScanRequest) {
+  return async function send<S extends z.ZodType>(
     path: string,
     schema: S,
     body: unknown,
@@ -59,7 +59,11 @@ export function badgeCalls(request: ScanRequest) {
     } finally {
       seen = undefined;
     }
-  }
+  };
+}
+
+export function badgeCalls(request: ScanRequest) {
+  const send = badgeSend(request);
   return {
     badgeSignIn: (body: z.infer<typeof BadgeSignInSchema>, call?: Call) =>
       send('/staff/badge', ScanSessionSchema, body, call),

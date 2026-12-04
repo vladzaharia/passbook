@@ -126,3 +126,25 @@ export function UndoBar({
     </UndoPanel>
   );
 }
+
+/** An undo in flight, its result, or why it stopped. */
+export function UndoOutcome({ undo, undone }: { undo: BroadcastDto; undone: boolean }) {
+  if (undo.state === 'sending')
+    return (
+      <RunProgress
+        done={handledOf(undo)}
+        total={undo.counts.targeted}
+        text={C.run.undoRunning(handledOf(undo), undo.counts.targeted)}
+      />
+    );
+  return (
+    <div
+      role="status"
+      className="rounded-md border border-border bg-surface-sunken p-4 text-sm font-medium text-fg-strong"
+    >
+      {undone
+        ? C.run.undone(undo.counts.updated, undo.counts.unchanged)
+        : C.run.undoFailed(undo.counts.updated)}
+    </div>
+  );
+}
