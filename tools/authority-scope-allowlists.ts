@@ -349,6 +349,9 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'nfc_tag_sun:94c4f30ed42e@use',
       'nfc_tag_sun:94c4f30ed42e@use',
       'nfc_tag_sun:94c4f30ed42e@use',
+      'pass_rolling:4568098fbd07',
+      'pass_rolling:4568098fbd07@use',
+      'pass_rolling:4568098fbd07@use',
       'settings:de6a9a186a21',
       'wallet_credential_versions:2f7078d8e39f',
       'wallet_credential_versions:2f7078d8e39f@use',
@@ -360,6 +363,11 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'webhook_endpoint_secrets:cce4cc3985d6@use',
     ],
   },
+  'src/worker/modules/passes/repo-rolling-reseed.ts': {
+    reason:
+      'job passes.rolling_reseed swaps in a fresh seed under the current master (compare-and-set on org, mode, handle_ref and key_version); platform job with no tenant principal, clears the marks through the handle_ref trigger, and no authority column changes',
+    writes: ['pass_rolling:fdbcb08c77cd'],
+  },
   'src/worker/modules/keys/repo-rewrap.ts': {
     reason:
       'cron keys.rewrap moves an envelope to the newest KEK (kek_version and wrapped_dek only), a compare-and-set on the envelope it read; platform job with no tenant principal, and no authority column changes (docs/design/authority-epochs.md, 7.2)',
@@ -369,6 +377,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'nfc_tag_keys:2c11078e8a24',
       'nfc_tag_programs:b2f73549fcdc',
       'nfc_tag_sun:7326dc55a42b',
+      'pass_rolling:1cff7f5cde84',
       'wallet_credential_versions:7751be830869',
       'webhook_endpoint_secrets:b1f2bc9c7907',
     ],
