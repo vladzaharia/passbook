@@ -232,10 +232,16 @@ health items):
 
 ## Forms
 
-- Label above the control (`text-sm font-medium fg`), required `*` right after the label text in
-  `danger` (hidden when the control is read-only or disabled), help `text-xs fg-muted` below, error
+- Label above the control (`text-sm font-medium fg`), help `text-xs fg-muted` below, error
   `text-xs danger` replaces help and sets the danger border. Errors use `aria-describedby`, not
   `role=alert`.
+- What must be filled in, two conventions. Wizards (every `WizardStep`, through
+  `FieldConventionProvider value="optional"`): no mark on required fields, a muted "Optional" at the
+  end of the label row on the rest (`FormField optional`). Everywhere else, for now: required `*`
+  right after the label text in `danger` (hidden when the control is read-only or disabled). Other
+  forms move to the wizard convention later, form by form, adding `optional` as they go.
+- A term the person may not know gets an `InfoTip label` beside the label (`FormField info`), never
+  inside it: a toggletip that opens on click, tap, Enter or Space and announces its text.
 - Read-only and disabled text fields never look editable: no fill in dark, sunken in light
   (`--wl-field-readonly`), `border` instead of `border-strong`, muted text.
 - Errors appear on submit, not while typing into a fresh form; after that they follow the value,
@@ -606,8 +612,8 @@ Everything is exported from `src/web/ui/index.ts`; registries and hooks live in 
 | Rows | `ListRows` + `ListRow leading title pills meta trailing rowId isNew` (the trailing control drops under the body below a 16rem list); `RowActions label actions` |
 | Account rows | `EmailList`, `SessionList`, `InlineAddField` (presentational; the page owns mutations) |
 | Layout | `TwoPane aside asideFrom='xl'\|'lg' stickyAside`; `FormGrid` + `FormSpan full`; `FieldGroup title onlyFieldLabel` |
-| Forms | `useFormErrors(found)` + `Form id {...check.form} onValid` (errors on submit, then live; blocked submit: focus, scroll, one polite summary); `FormField label required error help`; `NumberField unit`; `DateTimeField clearLabel defaultZone` |
-| Choices | `SegmentedControl label options value onValueChange`; `OptionTile` (Enter or double-click commits); `EntityPicker kind` |
+| Forms | `useFormErrors(found)` + `Form id {...check.form} onValid` (errors on submit, then live; blocked submit: focus, scroll, one polite summary); `FormField label required\|optional info error help` (`FieldConventionProvider`); `NumberField unit`; `DateTimeField clearLabel defaultZone` |
+| Choices | `SegmentedControl label options value onValueChange`; `OptionTile` (Enter or double-click commits); `ChoiceGroup label sections` (option `disabled` takes the reason); `Combobox options` (option `icon meta full`; `multiple`, `create`, `onSearch loading`); `EntityPicker kind` (on `Combobox`); `InfoTip label` |
 | Wizards | Page: `Wizard steps current onStep aside onCancel onBack onNext formId nextLabel busy`; the page owns `useUnsavedChangesGuard`. Dialog: `useWizard({ steps, errors, hints, fieldStep, onFinish, open })` + `WizardDialog wizard title finishLabel result`; `WizardReview sections onEdit note`; `WizardResult title icon`; `StepMarker` / `StepList`; `FormDialog title onSubmit submitLabel check` |
 | Confirms | `ConfirmDialog`; `DiscardDialog` (unsaved changes); `Dialog dirty`; `TypedConfirmDialog word={confirmWord({ title, slug })}`; `SecretReveal fields onDone` |
 | Notes | `Callout tone title items actions` |
