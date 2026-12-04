@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
+import { flushDeviceModeHint } from '../platform/device-mode-hint.ts';
 import {
   createNativeShell,
   type NativeShellHooks,
@@ -154,6 +155,7 @@ export function connectNativeReader(
       if (newSession) shell.clear();
       if (message.event === 'ready' || Array.isArray(message.features))
         shell.setFeatures(version >= 2 ? message.features : []);
+      if (message.event === 'ready' || Array.isArray(message.features)) flushDeviceModeHint();
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
