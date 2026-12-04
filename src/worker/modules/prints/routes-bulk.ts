@@ -20,10 +20,10 @@ import {
 import { bulkPrintPdf, bulkPrintStatus, startBulkPrint } from './bulk-service.ts';
 import { PDF_HEADERS } from './pdf-service.ts';
 
-/** A job belongs to the user that started it, or to the org of the key that did. */
+/** A job belongs to the user or the key that started it. */
 function callerIdOf(auth: ReturnType<typeof authOf>): string {
   if (auth.kind === 'session') return auth.userId;
-  if (auth.kind === 'api_key') return auth.orgId ?? auth.keyId;
+  if (auth.kind === 'api_key') return `key:${auth.keyId}`;
   throw new ForbiddenError();
 }
 
@@ -59,7 +59,12 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
     const orgId = orgIdOf(auth, named);
     // The PDF holds the scan barcodes: reading a job needs the operate right that started it, for keys too.
     await tenantAuthorityOf(svc(c), auth, orgId, 'passes:operate');
-    return { orgId, userId: callerIdOf(auth), mode: passScopeOf(c).mode };
+    // Org admins see every job of the org; anyone else only their own.
+    const seeAll = await tenantAuthorityOf(svc(c), auth, orgId, 'org:manage').then(
+      () => true,
+      () => false,
+    );
+    return { orgId, userId: callerIdOf(auth), mode: passScopeOf(c).mode, seeAll };
   };
 
   register(

@@ -20,23 +20,25 @@ export interface StoredBulkStatus extends Omit<BulkPrintStatus, 'parts'> {
   parts?: StoredPart[];
 }
 
-/** The record for the user who started the job, in its org and mode; null when missing, expired or not theirs. */
+/** The record for the user who started the job (any user's, for `seeAll`), in its org and mode; null when missing, expired or not theirs. */
 export async function readOwnBulk(
   bucket: R2Bucket,
-  who: { orgId: string; userId: string; mode: Mode },
+  who: { orgId: string; userId: string; mode: Mode; seeAll?: boolean },
   jobId: string,
   now: number,
 ): Promise<StoredBulkStatus | null> {
   const object = await bucket.get(bulkKey(who.orgId, jobId));
   if (!object) return null;
   const s = (await object.json()) as StoredBulkStatus;
-  return s.userId !== who.userId || s.mode !== who.mode || now - s.at > BULK_TTL_MS ? null : s;
+  return (s.userId !== who.userId && !who.seeAll) || s.mode !== who.mode || now - s.at > BULK_TTL_MS
+    ? null
+    : s;
 }
 
 /** The caller's view of a job; null when it is missing, expired or not theirs (user, org, mode). */
 export async function readBulkStatus(
   bucket: R2Bucket,
-  who: { orgId: string; userId: string; mode: Mode },
+  who: { orgId: string; userId: string; mode: Mode; seeAll?: boolean },
   jobId: string,
   now: number,
 ): Promise<BulkPrintStatus | null> {
