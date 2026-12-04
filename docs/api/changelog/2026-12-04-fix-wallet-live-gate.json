@@ -1,20 +1,5 @@
 {
   "date": "2026-12-04",
-  "breaking": [
-    {
-      "id": "wallet-round-trip-removed",
-      "title": "Test round trip prerequisite removed",
-      "reach": "everyone",
-      "reason": "pre-ga",
-      "affects": "Clients that read the roundTrip prerequisite or the round_trip release block.",
-      "before": "A wallet enrolment needed a Test round trip before Live turned on; prerequisites.roundTrip and the round_trip block reported it.",
-      "after": "Live turns on without a Test round trip. prerequisites.roundTrip and the round_trip block are gone.",
-      "action": [
-        "Stop reading prerequisites.roundTrip.",
-        "Stop handling the round_trip release block."
-      ]
-    }
-  ],
   "changes": [
     {
       "key": "GET /api/v1/me/passes 200.items[].channels.apple.reason: enum value \"off\" added",
@@ -1185,6 +1170,21 @@
       "op": "PUT /api/v1/templates/{id}/channels",
       "change": "200.levels.samsung[].reason: enum value \"off\" added",
       "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "wallet-round-trip-removed",
+      "title": "Test round trip prerequisite removed",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients that read the roundTrip prerequisite or the round_trip release block.",
+      "before": "A wallet enrolment needed a Test round trip before Live turned on; prerequisites.roundTrip and the round_trip block reported it.",
+      "after": "Live turns on without a Test round trip. prerequisites.roundTrip and the round_trip block are gone.",
+      "action": [
+        "Stop reading prerequisites.roundTrip.",
+        "Stop handling the round_trip release block."
+      ]
     }
   ]
 }
