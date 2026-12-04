@@ -72,4 +72,14 @@ describe('sweepStuckRuns', () => {
     expect(again.row.status).toBe('crashed');
     expect(again.closed).toBe(false);
   });
+
+  it('leaves a run the workflow already closed as crashed', async () => {
+    const orgId = await org();
+    const r = await reserve(orgId);
+    await settleRunClosing(kit.ctx, { orgId, runId: r.runId, outcome: 'crashed', stopReason: 'x' });
+    kit.clock.advance(31 * 60_000);
+    await run(db(), 'UPDATE ai_runs SET updated_at = ? WHERE id = ?', [kit.clock.now(), r.runId]);
+    await sweepStuckRuns(kit.ctx);
+    expect((await stateOf(r.runId))?.status).toBe('crashed');
+  });
 });

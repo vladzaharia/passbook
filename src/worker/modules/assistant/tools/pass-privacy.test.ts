@@ -69,4 +69,37 @@ describe('withoutPrivateInput', () => {
       withoutPrivateInput(input, { inputs: { $ref: '#/$defs/x' }, bindings: [] } as never),
     ).toEqual({});
   });
+
+  it('withholds a list whose items it cannot walk, and keys the schema does not declare', () => {
+    const inputs = {
+      $defs: { guest: { properties: { email: { type: 'string', format: 'email' } } } },
+      properties: {
+        name: { type: 'string' },
+        viaRef: { type: 'array', items: { $ref: '#/$defs/guest' } },
+        tuple: { type: 'array', items: [{ type: 'string', format: 'email' }] },
+        bare: { type: 'array' },
+        dep: {
+          type: 'object',
+          dependentSchemas: { x: { properties: { m: { format: 'email' } } } },
+        },
+      },
+    };
+    const input = {
+      name: 'Ada',
+      viaRef: [{ email: 'a@x.test' }],
+      tuple: ['t@x.test'],
+      bare: ['b@x.test'],
+      dep: { m: 'd@x.test' },
+      extra: 'e@x.test',
+    };
+    expect(withoutPrivateInput(input, { inputs, bindings: [] } as never)).toEqual({ name: 'Ada' });
+  });
+
+  it('drops the scanner secrets: guest code and host email inputs', () => {
+    const inputs = { properties: { name: { type: 'string' }, entry: { type: 'string' } } };
+    const manifest = { inputs, bindings: [], scan: { roles: { guestCode: 'entry' } } };
+    expect(withoutPrivateInput({ name: 'Ada', entry: 'XYZ' }, manifest as never)).toEqual({
+      name: 'Ada',
+    });
+  });
 });
