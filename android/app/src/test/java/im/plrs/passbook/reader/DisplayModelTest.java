@@ -267,4 +267,12 @@ public final class DisplayModelTest {
         assertFalse(DisplayModel.blocked(o, "https://cdn.example", false, image));
         assertFalse(DisplayModel.blocked(o, "https://cdn.example", false, null));
     }
+
+    @Test public void idsAreOneToHundredCharacters() {
+        assertFalse(DisplayModel.validId(""));
+        assertFalse(DisplayModel.validId(null));
+        assertTrue(DisplayModel.validId("a"));
+        assertTrue(DisplayModel.validId("x".repeat(100)));
+        assertFalse(DisplayModel.validId("x".repeat(101)));
+    }
 }

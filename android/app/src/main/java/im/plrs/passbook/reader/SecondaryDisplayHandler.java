@@ -91,6 +91,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         switch (message.optString("op")) {
             case "assignDisplays" -> {
+                if (!DisplayModel.validId(message.optString("id"))) return;
                 DisplayModel.Result result = model.assign(message.opt("assign"));
                 if (result.ok()) apply(model.reconcile());
                 JSONObject json = ctx.message("displaysResult");

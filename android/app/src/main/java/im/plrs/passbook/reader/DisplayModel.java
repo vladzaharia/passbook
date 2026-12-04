@@ -54,6 +54,9 @@ final class DisplayModel {
         return null;
     }
 
+    /** The op id the contract allows: 1 to 100 characters. An op without one gets no reply. */
+    static boolean validId(String id) { return id != null && !id.isEmpty() && id.length() <= 100; }
+
     static Surface surface(int widthPx, int heightPx, float density) {
         return new Surface(LayoutModel.css(widthPx, density), LayoutModel.css(heightPx, density));
     }
