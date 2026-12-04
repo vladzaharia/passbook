@@ -19,7 +19,7 @@ import type { EntitlementPreset } from './presets.ts';
 
 /**
  * Columns: trial (Stub), starter (Admit One), standard (Season Pass), business (Backstage), premium (All Access),
- * enterprise, unlimited (id `legacy`), developer. Unlimited is every flag
+ * enterprise, unlimited (id `legacy`), developer, personal. Unlimited is every flag
  * on and no limits, so nothing changes for an existing org. Each step up only adds (a test holds it).
  */
 export const ENTITLEMENTS = {

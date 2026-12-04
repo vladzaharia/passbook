@@ -35,7 +35,7 @@ export async function requirePersonalStatusMove(
     throw new ForbiddenError(PERSONAL_ORG_COPY.suspendedByPlatform, 'ORG_PERSONAL');
 }
 
-/** Personal orgs are on Unlimited by rule: nobody, the owner included, writes their plan or overrides. */
+/** Personal orgs are on the Personal plan by rule: nobody, the owner included, writes their plan or overrides. */
 export async function requireNotPersonal(db: D1Database, orgId: string): Promise<void> {
   if ((await personalOwnerOf(db, orgId)) !== null)
     throw new ForbiddenError(PERSONAL_ORG_COPY.planFixed, 'ORG_PERSONAL');

@@ -4,6 +4,7 @@ import type { JobOf } from '../../jobs/types.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { grantPlatformAdmin } from '../auth/test-support.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { SettingsAdmin, SettingsAuthority } from '../settings/repo.ts';
@@ -88,6 +89,7 @@ export async function retentionKit(): Promise<RetentionKit> {
     },
     async platform() {
       const user = await makeUser(fx);
+      await grantPlatformAdmin(env.DB, user.id);
       const session = await sessionOf(user.id, ['admin', 'user']);
       return { userId: user.id, sessionId: session.sessionId };
     },

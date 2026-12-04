@@ -7,8 +7,8 @@ import { isTestWaivable } from './test-waivable.ts';
 
 const KEYS = ['scanning.selfCheckIn', 'scanning.kioskWalkIn'] as const;
 const LADDER = {
-  'scanning.selfCheckIn': [0, 0, 1, 1, 1, 1, 1, 0],
-  'scanning.kioskWalkIn': [0, 0, 0, 1, 1, 1, 1, 0],
+  'scanning.selfCheckIn': [0, 0, 1, 1, 1, 1, 1, 0, 0],
+  'scanning.kioskWalkIn': [0, 0, 0, 1, 1, 1, 1, 0, 0],
 };
 
 describe('kiosk scan keys (E15)', () => {
