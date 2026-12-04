@@ -208,6 +208,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   wallet_credential_versions: WALLET,
   wallet_credentials: WALLET,
   wallet_enrolment_events: WALLET,
+  wallet_google_badge_saves: WALLET,
   wallet_google_callback_bindings: WALLET,
   wallet_google_callback_receipts: WALLET,
   wallet_google_callback_replays: WALLET,

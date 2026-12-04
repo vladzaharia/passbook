@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/{id} response rolling",
+      "class": "additive",
+      "operationId": "passes.getPass",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "response field added: rolling",
+      "note": "A rolling pass reports what each wallet does with its code: rotating, refreshing, off, held or not saved."
+    }
+  ]
+}

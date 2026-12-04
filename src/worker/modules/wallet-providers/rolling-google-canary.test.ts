@@ -1,8 +1,9 @@
 // BL15 T1 canary: the shape Google accepts for a rotating barcode, and that key material never reaches a log.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { redact } from '../../../shared/redact.ts';
+import { googleRollingKey } from '../passes/rolling-emit.ts';
 import { kit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
-import { googleRollingKey, googleRollingWrite } from './rolling-google.ts';
+import { googleRollingWrite } from './rolling-google.ts';
 import { seedRolling } from './rolling-google-fixtures.ts';
 
 beforeAll(setupActionFixture);

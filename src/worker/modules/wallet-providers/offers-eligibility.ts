@@ -20,7 +20,7 @@ import { walletProviderEnabled } from './provider-policy.ts';
 import { canRenderProjection } from './render-projection.ts';
 import { accountCheckFailing } from './repo-account-health.ts';
 import { newInstanceRoute } from './repo-brand-route.ts';
-import { googlePassClassRejected } from './repo-google-class-write.ts';
+import { googleOfferBlocked } from './repo-google-badge-saves.ts';
 import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { getProjectionCandidate } from './repo-projection-store.ts';
 import { samsungRollingRefused } from './rolling-google.ts';
@@ -289,8 +289,8 @@ export async function eligibleWalletProvider(
   // Q6: an account whose credential last failed its check shows no badge, until a check passes again.
   if (await accountCheckFailing(ctx.env.DB, approved.release.accountId)) return null;
   if (!canRenderProjection(approved.projection, snapshot.passJson)) return null;
-  // A class Google rejected shows no card: this pass offers nothing until its class is approved.
-  if (provider === 'google' && (await googlePassClassRejected(ctx.env.DB, pass.id))) return null;
+  // A rejected class or a held badge (second save) shows no card.
+  if (provider === 'google' && (await googleOfferBlocked(ctx.env.DB, pass.id))) return null;
   if (approved.projection.schema === 2 && provider === 'samsung') {
     // Compiled cards: the pass must compile to the approved type and the stored card read must be
     // fresh. A request path never calls Samsung; the sync job keeps the row current.
