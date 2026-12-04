@@ -15,6 +15,7 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scan/kiosk/walk-in': { key: 'scanning.kioskWalkIn', testWaived: true },
   'post /api/v1/scanning-sessions/setup': 'scanning.devices',
   'post /api/v1/templates/{id}/scan-setup': 'scanning.devices',
+  'put /api/v1/scanning-sessions/{id}/devices/{deviceId}/network': 'scanning.devices',
   'patch /api/v1/scan-events/{id}': 'scanning.devices',
   'patch /api/v1/scan-zones/{id}': 'scanning.devices',
   'patch /api/v1/scanners/{id}': 'scanning.devices',
