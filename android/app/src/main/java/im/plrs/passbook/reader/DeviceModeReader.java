@@ -31,15 +31,18 @@ final class DeviceModeReader {
         return null;
     }
 
-    /** Only an https origin that is not the bundled local one is read. */
-    static boolean readable(String origin) {
-        return origin != null && origin.startsWith("https://") && !origin.equals(ReaderConfig.LOCAL_ORIGIN);
+    /** Release: a PassBook host only. The dev origin is read in a debug build only (review-a10 H1). */
+    static boolean readable(String origin) { return readable(origin, BuildConfig.DEBUG, BuildConfig.DEV_ORIGIN); }
+
+    static boolean readable(String origin, boolean debug, String devOrigin) {
+        if (origin == null || !origin.startsWith("https://") || origin.equals(ReaderConfig.LOCAL_ORIGIN)) return false;
+        return ReaderConfig.isPassBookHost(origin) || (debug && !devOrigin.isEmpty() && devOrigin.equals(origin));
     }
 
     static DeviceModeRead read(String origin) {
-        if (!readable(origin)) return DeviceModeRead.FAILED;
+        if (!readable(origin)) return DeviceModeRead.FAILED.withOrigin(origin);
         String cookie = deviceCookie(CookieManager.getInstance().getCookie(origin));
-        if (cookie == null) return DeviceModeRead.NO_COOKIE;
+        if (cookie == null) return DeviceModeRead.NO_COOKIE.withOrigin(origin);
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(origin + "/scan/device/type").openConnection();
@@ -53,9 +56,9 @@ final class DeviceModeReader {
             int status = connection.getResponseCode();
             boolean redirected = status >= 300 && status < 400;
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
-            return DeviceModeRead.parse(status, redirected, connection.getContentType(), body(stream));
+            return DeviceModeRead.parse(status, redirected, connection.getContentType(), body(stream)).withOrigin(origin);
         } catch (IOException | RuntimeException failure) {
-            return DeviceModeRead.FAILED;
+            return DeviceModeRead.FAILED.withOrigin(origin);
         } finally {
             if (connection != null) connection.disconnect();
         }

@@ -11,8 +11,10 @@ import org.json.JSONObject;
 final class DeviceModeRead {
     enum Kind { TYPE, UNKNOWN_TYPE, UNAUTHORIZED, NO_COOKIE, FAILED }
 
-    /** The device and org the shell locked, and the type that locked it: persisted at lock time. */
-    record Identity(String deviceId, String orgId, String type, long configEpoch) {}
+    /** The device and org the shell locked, the type that locked it and the origin that set the lock: persisted at lock time. */
+    record Identity(String deviceId, String orgId, String type, long configEpoch, String origin) {
+        Identity withType(String nextType, long nextEpoch) { return new Identity(deviceId, orgId, nextType, nextEpoch, origin); }
+    }
 
     final Kind kind;
     final String deviceId, orgId, type, reason;
@@ -20,24 +22,32 @@ final class DeviceModeRead {
     final boolean suspended;
     /** Seam for NX0d-R: the read may later carry {@code replaces: <deviceId>}. Always null today. */
     final String replaces;
+    /** The origin this read was made against; set by {@link DeviceModeReader}. A lock only answers to its own origin. */
+    final String origin;
 
     private DeviceModeRead(Kind kind, String deviceId, String orgId, String type, long configEpoch, boolean suspended,
-                           String reason) {
+                           String reason, String origin) {
+        this.origin = origin;
         this.kind = kind; this.deviceId = deviceId; this.orgId = orgId; this.type = type; this.configEpoch = configEpoch;
         this.suspended = suspended; this.reason = reason; this.replaces = null;
     }
 
-    static final DeviceModeRead FAILED = new DeviceModeRead(Kind.FAILED, null, null, null, 0, false, null);
+    static final DeviceModeRead FAILED = new DeviceModeRead(Kind.FAILED, null, null, null, 0, false, null, null);
     /** There was no device cookie to send: the credential is gone. */
-    static final DeviceModeRead NO_COOKIE = new DeviceModeRead(Kind.NO_COOKIE, null, null, null, 0, false, null);
+    static final DeviceModeRead NO_COOKIE = new DeviceModeRead(Kind.NO_COOKIE, null, null, null, 0, false, null, null);
 
     static DeviceModeRead type(String deviceId, String orgId, String type, long epoch, boolean suspended) {
         return new DeviceModeRead(DeviceModePolicy.known(type) ? Kind.TYPE : Kind.UNKNOWN_TYPE, deviceId, orgId, type, epoch,
-            suspended, null);
+            suspended, null, null);
+    }
+
+    /** The same read, made against {@code readOrigin}. */
+    DeviceModeRead withOrigin(String readOrigin) {
+        return new DeviceModeRead(kind, deviceId, orgId, type, configEpoch, suspended, reason, readOrigin);
     }
 
     static DeviceModeRead unauthorized(String reason, String deviceId, String orgId) {
-        return new DeviceModeRead(Kind.UNAUTHORIZED, deviceId, orgId, null, 0, false, reason);
+        return new DeviceModeRead(Kind.UNAUTHORIZED, deviceId, orgId, null, 0, false, reason, null);
     }
 
     private static final Set<String> OK_KEYS = Set.of("deviceId", "orgId", "type", "configEpoch", "suspended");
@@ -51,11 +61,18 @@ final class DeviceModeRead {
         try {
             JSONObject json = new JSONObject(body);
             if (status == 200) return parseOk(json);
-            if (status == 401 && contentType != null && contentType.toLowerCase(java.util.Locale.ROOT).contains("json")) {
+            if (status == 401 && isProblemJson(contentType)) {
                 return parseRevoked(json);
             }
         } catch (org.json.JSONException | ClassCastException malformed) { return FAILED; }
         return FAILED;
+    }
+
+    /** The contract names {@code application/problem+json}; a parameter such as a charset is fine. */
+    private static boolean isProblemJson(String contentType) {
+        if (contentType == null) return false;
+        String base = contentType.split(";", 2)[0].trim();
+        return "application/problem+json".equalsIgnoreCase(base);
     }
 
     private static DeviceModeRead parseOk(JSONObject json) throws org.json.JSONException {
@@ -85,6 +102,12 @@ final class DeviceModeRead {
         }
         return kind == Kind.UNAUTHORIZED && "unpaired".equals(reason) && locked.deviceId().equals(deviceId)
             && (orgId == null || orgId.equals(locked.orgId()));
+    }
+
+    /** A read that names another device, or another org, than the locked one (a missing org on a 401 is not foreign). */
+    boolean foreign(Identity locked) {
+        if (locked == null || deviceId == null) return false;
+        return !deviceId.equals(locked.deviceId()) || (orgId != null && !orgId.equals(locked.orgId()));
     }
 
     /** Whether this read names the device and org that are locked. */

@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 final class PageGate implements Consumer<String> {
     private final String devOrigin;
     private volatile boolean scan;
+    private volatile String origin = "";
 
     PageGate(String devOrigin) { this.devOrigin = devOrigin; }
 
@@ -30,13 +31,19 @@ final class PageGate implements Consumer<String> {
     }
 
     /** A main-frame document began loading. */
-    void pageStarted(String url) { scan = scanPage(url); }
+    void pageStarted(String url) {
+        scan = scanPage(url);
+        origin = scan ? ReaderConfig.originOf(url) : "";
+    }
 
     @Override public void accept(String url) { pageStarted(url); }
 
     /** The page is gone: nothing is allowed until the next document starts. */
-    void reset() { scan = false; }
+    void reset() { scan = false; origin = ""; }
 
     /** The current document may use the privileged ops. */
     boolean open() { return scan; }
+
+    /** The current document may use the privileged ops and is of the configured origin: where events may go. */
+    boolean openFor(String configOrigin) { return scan && configOrigin != null && !configOrigin.isEmpty() && configOrigin.equals(origin); }
 }

@@ -46,7 +46,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         ctx.bindActivity(this);
         router.create(this);
         attachWeb();
-        views = new ShellViews(this, web.view, this::reload, this::openSettings);
+        views = new ShellViews(this, web.view, this::reload, this::openSettings, handlers.deviceMode::settingsRefused);
         setContentView(views.root);
         handlers.insets.attach(views.root);
         boolean fresh = state == null;
@@ -97,9 +97,11 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin())); }
 
     private void openSettings() {
+        if (handlers.deviceMode.settingsRefused()) { Log.w("PassBook", "settings.refused_locked"); return; }
         web.send(ctx.message("cancelled"));
         handlers.scan.settingsOpened();
         SettingsDialog.show(this, ctx.config, next -> {
+            if (handlers.deviceMode.settingsRefused()) { Log.w("PassBook", "settings.refused_locked"); return; }
             // A different origin starts clean: its cookies and storage are cleared and the bridge is re-bound to it.
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
@@ -135,7 +137,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent); router.newIntent(intent);
-        ReaderConfig next = startConfig(ctx.config, intent);
+        ReaderConfig next = handlers.deviceMode.settingsRefused() ? ctx.config : startConfig(ctx.config, intent);
         if (!next.equals(ctx.config)) {
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();

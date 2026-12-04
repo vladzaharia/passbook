@@ -45,4 +45,18 @@ public final class PageGateTest {
         gate.reset();
         assertFalse(gate.open());
     }
+
+    @Test public void eventsGoOnlyToTheConfiguredOrigin() {
+        PageGate gate = new PageGate(DEV);
+        gate.pageStarted("https://passbook.mobile/scan");
+        assertTrue(gate.openFor("https://passbook.mobile"));
+        assertFalse(gate.openFor(DEV));
+        assertFalse(gate.openFor(""));
+        assertFalse(gate.openFor(null));
+        gate.pageStarted(DEV + "/scan");
+        assertTrue(gate.openFor(DEV));
+        assertFalse(gate.openFor("https://passbook.mobile"));
+        gate.reset();
+        assertFalse(gate.openFor(DEV));
+    }
 }

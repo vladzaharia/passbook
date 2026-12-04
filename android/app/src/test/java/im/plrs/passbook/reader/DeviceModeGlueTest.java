@@ -38,6 +38,17 @@ public final class DeviceModeGlueTest {
         assertFalse(DeviceModeReader.readable(ReaderConfig.LOCAL_ORIGIN));
     }
 
+    @Test public void releaseReadsPassBookHostsOnly() {
+        assertTrue(DeviceModeReader.readable("https://passbook.mobile", false, ""));
+        assertTrue(DeviceModeReader.readable("https://eu.passbook.mobile", false, ""));
+        assertFalse(DeviceModeReader.readable("https://evil.example", false, ""));
+        assertFalse(DeviceModeReader.readable("https://passbook.mobile.evil.example", false, ""));
+        assertFalse(DeviceModeReader.readable("https://10.0.2.2:8443", false, "https://10.0.2.2:8443"));
+        assertTrue(DeviceModeReader.readable("https://10.0.2.2:8443", true, "https://10.0.2.2:8443"));
+        assertFalse(DeviceModeReader.readable("https://evil.example", true, "https://10.0.2.2:8443"));
+        assertFalse(DeviceModeReader.readable("https://10.0.2.2:8443", true, ""));
+    }
+
     private static final class Capture implements BridgeEmitter {
         final List<JSONObject> sent = new ArrayList<>();
         @Override public boolean send(JSONObject message) { sent.add(message); return true; }

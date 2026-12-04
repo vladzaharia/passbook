@@ -70,6 +70,8 @@ public final class WebSurface implements BridgeEmitter {
         public volatile JsDialogs dialogs;
         /** The main-frame URL of each document as it starts loading. */
         public volatile java.util.function.Consumer<String> pageStarted;
+        /** A main-frame document finished loading (the blank page of a wipe is waited for). */
+        public volatile java.util.function.Consumer<String> pageFinished;
         /** A locked device mode (NX0d): the main frame stays on the app origin's /scan, and nothing leaves the page. */
         public volatile boolean scanOnly;
     }
@@ -131,7 +133,11 @@ public final class WebSurface implements BridgeEmitter {
                 allowAutoplay(url);
                 listener.loadStarted();
             }
-            @Override public void onPageFinished(WebView web, String url) { listener.loadFinished(); }
+            @Override public void onPageFinished(WebView web, String url) {
+                listener.loadFinished();
+                java.util.function.Consumer<String> finished = hooks.pageFinished;
+                if (finished != null) finished.accept(url);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
                 // Only the configured origin and PassBook hosts load here, and only the configured origin gets
                 // the native bridge or camera. A link elsewhere opens in the browser; blocked frames just stop.
