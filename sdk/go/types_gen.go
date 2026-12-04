@@ -6933,16 +6933,18 @@ type NfcKeysetsCreateBody = NfcKeysetsCreateParams
 type NfcKeysetsCreateParams = any
 
 type NfcKeysetsCreateParams1 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	Generate  bool   `json:"generate"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	Generate      bool   `json:"generate"`
 }
 
 type NfcKeysetsCreateParams2 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	MetaKey   string `json:"metaKey"`
-	FileKey   string `json:"fileKey"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	MetaKey       string `json:"metaKey"`
+	FileKey       string `json:"fileKey"`
 }
 
 type NfcKeysetsCreateParams3 struct {
