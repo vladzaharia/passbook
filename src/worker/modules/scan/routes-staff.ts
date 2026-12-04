@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import { ScanStaffSchema } from '../../../shared/contracts/scanners.ts';
-import { currentUserId } from '../../platform/auth.ts';
+import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
@@ -17,7 +17,7 @@ import {
 } from './routes-staff-admin.ts';
 import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
 import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
-import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
+import { committedStaffOf, getStaffMember, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
 /** Console staff: /api/v1/scan-staff. Staff records are shared by an org's modes. */
@@ -45,6 +45,30 @@ scanStaffRoutes.use('*', async (c, next) => {
 });
 registerStaffBadgeReads(scanStaffRoutes);
 
+register(
+  scanStaffRoutes,
+  'scan-staff',
+  {
+    method: 'get',
+    path: '/{id}',
+    summary: 'Get one staff member',
+    params: IdParamSchema,
+    query: OrgQuery,
+    response: ScanStaffSchema,
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const auth = authOf(c);
+    if (auth.kind !== 'session') throw new UnauthenticatedError();
+    const { orgId } = c.req.valid('query');
+    if (!(await membershipFor(ctx, auth, orgId)))
+      throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
+    const authority = await staffAuthority(ctx, auth, orgId, 'scanning:read');
+    return c.json(
+      await getStaffMember(ctx, auth, authority, orgId, modeOf(auth), c.req.valid('param').id),
+    );
+  },
+);
 register(
   scanStaffRoutes,
   'scan-staff',

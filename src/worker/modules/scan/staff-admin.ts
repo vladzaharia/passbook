@@ -12,7 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { orgStaffBadgeStates } from './badge-onboarding.ts';
+import { orgStaffBadgeStates, staffBadgeStates } from './badge-onboarding.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
@@ -146,6 +146,24 @@ export async function listStaff(
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
       }
     : { items: [] };
+}
+
+/** One person, as the list shows them: the same snapshot, activity and badge state. */
+export async function getStaffMember(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  authority: StaffAuthority,
+  orgId: string,
+  mode: Mode,
+  id: string,
+): Promise<StaffDto> {
+  assertAuthority(authority, session, orgId, mode, 'scanning:read');
+  const result = await staffViews(ctx, session, authority, { staffId: id, limit: 1 }, () =>
+    staffBadgeStates(ctx.env.DB, orgId, mode, [id], ctx.clock.now()),
+  );
+  const [staff] = result.authorized ? result.items : [];
+  if (!staff) throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
+  return { ...staff, badgeState: result.beside?.get(id) ?? 'none' };
 }
 
 export async function createStaff(
