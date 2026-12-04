@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ATTENTION_LABEL } from '@/shared/copy/workbench-shell.ts';
 import { WB_TOOLS, type WbTool } from '@/shared/workbench.ts';
 import type { SeenArea, WbSummary } from '../host/summary.ts';
-import { personKey } from './person.ts';
+import { personKey } from '../../lib/person.ts';
 
 /**
  * The nav shows attention, never totals (design §1.6). Each item's meta, what it reads as in its
