@@ -40,15 +40,16 @@ const SIZES = [
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
 /** Eight heavy blocks per region at their limits; three keeps in all (the face limit). */
-const maximal = (region: string): Block[] => [
+const maximal = (region: string, roomy: boolean): Block[] => [
   B({
     id: `${region}-k`,
     kind: 'heading',
     text: 'Door 3',
-    // Details and info share one door fact cell: only the lead and details keep a block.
-    ...(region === 'details' || region === 'lead' ? { keep: true } : {}),
+    // Where the frame has an info region (half sizes) it takes the 12-line keep. On the strips
+    // info shares the one door fact cell, so the lead keeps a block instead.
+    ...(region === 'details' || (region === 'lead' && !roomy) ? { keep: true } : {}),
   }),
-  list(`${region}-l1`, 12),
+  list(`${region}-l1`, 12, region === 'info' && roomy ? { keep: true } : {}),
   list(`${region}-l2`, 12),
   B({
     id: `${region}-c`,
@@ -65,7 +66,8 @@ const maximal = (region: string): Block[] => [
   B({ id: `${region}-h`, kind: 'chips', items: Array.from({ length: 8 }, (_, i) => `Chip ${i}`) }),
   note(`${region}-n2`, longText(300)),
 ];
-const LISTS: BlockLists = Object.fromEntries(REGIONS.map((r) => [r, maximal(r)]));
+const listsFor = (size: string): BlockLists =>
+  Object.fromEntries(REGIONS.map((r) => [r, maximal(r, size.startsWith('half'))]));
 
 type Box = { l: number; t: number; w: number; h: number };
 
@@ -99,8 +101,10 @@ describe('tear-stub', () => {
 
   describe.each(SIZES)('%s: the maximal list on the worst-case content', (size) => {
     it('keeps every kept block', () => {
-      const sample = worstCase(TEAR, size, LISTS, PARTS, SAMPLE_FIELD_KEYS, { faces: 'front' });
-      const kept = keepIds(...Object.values(LISTS));
+      const sample = worstCase(TEAR, size, listsFor(size), PARTS, SAMPLE_FIELD_KEYS, {
+        faces: 'front',
+      });
+      const kept = keepIds(...Object.values(listsFor(size)));
       expect(kept.size).toBe(MAX_KEEP);
       expect(findings(sample, kept).filter((f) => f.code === 'PAPER_BLOCK_KEEP')).toEqual([]);
     });
@@ -108,7 +112,7 @@ describe('tear-stub', () => {
     it.each(['colour', 'mono'] as const)('is clipped nowhere (%s)', (ink) => {
       for (const faces of ['front'] as const) {
         seen.clear();
-        const base = inputFor(TEAR, size, { blocks: LISTS, ink, faces });
+        const base = inputFor(TEAR, size, { blocks: listsFor(size), ink, faces });
         layoutScene({ ...base, content: worstContent(SAMPLE_FIELD_KEYS) });
         const boxes = new Map<string, Box[][]>();
         for (const f of facesOf(TEAR).filter((r) => r.size === size))
