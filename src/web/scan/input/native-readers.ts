@@ -1,5 +1,4 @@
 import { readerMayRead } from '../../../shared/contracts/nfc-reader.ts';
-import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import {
   programArmWindowOk,
   READER_SESSION_MS,
@@ -11,8 +10,8 @@ import {
 import { logNativeCode } from '../platform/native-shell-log.ts';
 import { parseReaderEvent } from './native-readers-events.ts';
 import { type CardSession, toBytes, toHex } from './reader/card-link.ts';
-import { readTag } from './reader/read-tag.ts';
 import { ReaderError } from './reader/reader-error.ts';
+import type { ReaderSlot } from './reader/reader-source.ts';
 
 /** Per-APDU wait: the Android `IsoDep` value (design 3.2). */
 export const READER_APDU_MS = 2_500;
@@ -24,8 +23,8 @@ export interface NativeReadersDeps {
   role(): 'scan' | 'kiosk';
   /** The device's `nfcReader.use` setting. */
   use(): boolean;
-  /** A read from an external reader, in the shape of a built-in one. */
-  read(tag: TagRead, reader: string): void;
+  /** The reader source (`createReaderSource`): each native reader is attached to it as a slot and read there with `readTag`. */
+  attach(slot: ReaderSlot): () => void;
   /** A card that reads can not be given to a write or program flow: it gets the session instead. */
   armedCard?(reader: string, intent: 'write' | 'program', card: CardSession): void;
   onReaders?(readers: ReaderState[]): void;
@@ -64,6 +63,12 @@ export function createNativeReaders(deps: NativeReadersDeps) {
   let epoch = 0;
   let readers: ReaderState[] = [];
   const sessions = new Map<string, Open>();
+  interface SlotEntry {
+    cards: Set<(c: CardSession) => void>;
+    states: Set<(s: ReaderState) => void>;
+    detach: () => void;
+  }
+  const slots = new Map<string, SlotEntry>();
   let armed: Armed | null = null;
   let seq = 0;
 
@@ -106,26 +111,40 @@ export function createNativeReaders(deps: NativeReadersDeps) {
     done: () => endSession(session, o, true),
   });
 
-  const readCard = async (session: string, o: Open, card: CardSession) => {
-    try {
-      const tag = await readTag(card);
-      if (o.epoch === epoch && on) deps.read(tag, o.reader);
-    } catch (e) {
-      const code = e instanceof ReaderError ? e.code : 'CARD_LOST';
-      logNativeCode(`reader.read_failed.${code}`);
-      if (o.epoch === epoch && on && code !== 'CARD_LOST')
-        deps.onError?.({ reader: o.reader, code });
-    } finally {
-      endSession(session, o, true);
-    }
-  };
-
   const disarm = (power = true) => {
     if (!armed) return;
     clearT(armed.timer);
     const reader = armed.reader;
     armed = null;
     if (power && on) deps.send({ op: 'readerArm', reader, intent: 'read' });
+  };
+
+  const addSlot = (id: string) => {
+    const cards = new Set<(c: CardSession) => void>();
+    const states = new Set<(s: ReaderState) => void>();
+    const slot: ReaderSlot = {
+      id,
+      state: () => find(id) ?? GONE(id),
+      onCard: (cb) => {
+        cards.add(cb);
+        return () => cards.delete(cb);
+      },
+      onState: (cb) => {
+        states.add(cb);
+        return () => states.delete(cb);
+      },
+      arm: (intent) => {
+        if (intent === 'read' && armed?.reader === id) disarm();
+      },
+    };
+    slots.set(id, { cards, states, detach: deps.attach(slot) });
+  };
+  const removeSlot = (id: string) => {
+    const e = slots.get(id);
+    if (!e) return;
+    for (const cb of e.states) cb({ ...GONE(id), state: 'disconnected' });
+    e.detach();
+    slots.delete(id);
   };
 
   const dropReader = (id: string) => {
@@ -182,7 +201,12 @@ export function createNativeReaders(deps: NativeReadersDeps) {
       deps.armedCard(e.reader, intent, card);
       return;
     }
-    void readCard(e.session, o, card);
+    const slot = slots.get(e.reader);
+    if (!slot || slot.cards.size === 0) {
+      card.done();
+      return;
+    }
+    for (const cb of slot.cards) cb(card);
   };
 
   return {
@@ -197,6 +221,7 @@ export function createNativeReaders(deps: NativeReadersDeps) {
       for (const [s, o] of sessions) endSession(s, o, false);
       if (armed) clearT(armed.timer);
       armed = null;
+      for (const id of [...slots.keys()]) removeSlot(id);
       readers = [];
     },
     /** Ends every session and puts the armed reader back to `read`: `stop`, pause, a route change. */
@@ -218,8 +243,16 @@ export function createNativeReaders(deps: NativeReadersDeps) {
         case 'readers': {
           const before = readers;
           readers = e.readers;
-          for (const g of before) if (!find(g.id)) dropReader(g.id);
-          for (const r of readers) if (!mayRead(r)) dropReader(r.id);
+          for (const g of before)
+            if (!find(g.id)) {
+              dropReader(g.id);
+              removeSlot(g.id);
+            }
+          for (const r of readers) {
+            if (!mayRead(r)) dropReader(r.id);
+            if (!slots.has(r.id)) addSlot(r.id);
+            for (const cb of slots.get(r.id)?.states ?? []) cb(r);
+          }
           deps.onReaders?.(readers);
           break;
         }
@@ -278,9 +311,23 @@ export function createNativeReaders(deps: NativeReadersDeps) {
     armed: (): { reader: string; intent: ReaderIntent } | null =>
       armed ? { reader: armed.reader, intent: armed.intent } : null,
     readers: () => readers,
+    /** A reader is ready and allowed to read: `tagReaderOf`'s `externalReady`. */
+    externalReady: () => on && readers.some(mayRead),
     epoch: () => epoch,
   };
 }
+
+const GONE = (id: string): ReaderState => ({
+  id,
+  model: 'ccid',
+  transport: 'usb',
+  state: 'disconnected',
+  active: false,
+  mode: 'unknown',
+  pinned: false,
+  pinnedBy: 'device',
+  passThrough: false,
+});
 
 const READER_EVENTS = new Set([
   'readers',

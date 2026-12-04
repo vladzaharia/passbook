@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import type { ReaderState } from '../../../shared/contracts/reader-bridge.ts';
 import { createNativeReaders } from './native-readers.ts';
+import { createReaderSource } from './reader/reader-source.ts';
 
 const ATR_A = '3B8F8001804F0CA0000003060300030000000068'; // part 3 ATR, card name 0003 (Ultralight)
 const reader = (extra: Partial<ReaderState> = {}): ReaderState => ({
@@ -24,12 +25,20 @@ function setup(opts: { role?: 'scan' | 'kiosk'; use?: boolean; now?: number } = 
   const timers: { fn: () => void; ms: number; live: boolean }[] = [];
   const state = { now: opts.now ?? 1_000_000 };
   const armedCards: unknown[] = [];
+  const source = createReaderSource({
+    clock: { now: () => state.now },
+    role: opts.role ?? 'scan',
+    settings: () => ({ use: opts.use ?? true }),
+  });
+  source.start((raw) => {
+    if (raw.tag) reads.push({ tag: raw.tag, reader: '' });
+  });
   const r = createNativeReaders({
     send: (op) => sent.push(op),
     now: () => state.now,
     role: () => opts.role ?? 'scan',
     use: () => opts.use ?? true,
-    read: (tag, rd) => reads.push({ tag, reader: rd }),
+    attach: source.attach,
     armedCard: (rd, intent, card) => armedCards.push({ rd, intent, card }),
     onError: (e) => errors.push(e),
     setTimeout: (fn, ms) => {
@@ -81,6 +90,18 @@ describe('native readers', () => {
 
   it('does not consume other events', () => {
     expect(setup().ev({ event: 'scan' })).toBe(false);
+  });
+
+  it('attaches one slot per reader and reports external readiness', () => {
+    const s = setup();
+    expect(s.r.externalReady()).toBe(false);
+    s.ev({ event: 'readers', readers: [reader()] });
+    expect(s.r.externalReady()).toBe(true);
+    s.ev({ event: 'readers', readers: [reader({ state: 'standby' })] });
+    expect(s.r.externalReady()).toBe(false);
+    const k = setup({ role: 'kiosk' });
+    k.ev({ event: 'readers', readers: [reader()] });
+    expect(k.r.externalReady()).toBe(false);
   });
 
   it('keeps the readers list, drops unknown fields', () => {
