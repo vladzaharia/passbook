@@ -51,14 +51,14 @@ async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnaps
 /** The kill switch on, and a pass whose template draws a claim code (see `claimEligible`) with the paper channel on. */
 async function mayClaim(ctx: ServiceContext, pass: Pass, printId: string): Promise<boolean> {
   if (!(await claimsEnabled(ctx))) return false;
-  // The version the print was drawn under, not the pass's current one: a later template change does not make a printed code claimable or not.
-  const templateVersion =
-    (await claims.printTemplateVersion(ctx.env.DB, printId)) ?? pass.templateVersion;
-  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, templateVersion);
+  // The claim slot is the one the print was drawn under; whether the credential can be rotated is the pass's version now, the one a rotation runs against.
+  const printed =
+    (await claims.printTemplateVersion(ctx.env.DB, pass.orgId, printId)) ?? pass.templateVersion;
+  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, printed);
   const paper = resolvePaper(manifest?.paper);
   const eligible = await claimEligible(
     ctx,
-    { templateId: pass.templateId, templateVersion },
+    { templateId: pass.templateId, templateVersion: pass.templateVersion },
     { add: paper.add, holder: holderMayPrint(manifest) },
     specDesignOf(paper),
   );

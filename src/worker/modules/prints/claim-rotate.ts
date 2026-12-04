@@ -58,9 +58,8 @@ export async function rotateIfDelivered(
       return await rotate(ctx, pass, rotation);
     } catch (error) {
       // The write that ended the print is committed: a failed rotation is retried by the queue, not lost.
-      if (!(error instanceof AppError)) throw error;
       ctx.log.error('prints.claimed_rotate_deferred', {
-        code: error.code,
+        code: error instanceof AppError ? error.code : 'ERROR',
         orgId: pass.orgId,
         passId: pass.id,
       });
@@ -86,11 +85,12 @@ export async function handleClaimedRotate(
   ctx: ServiceContext,
 ): Promise<void> {
   const pass = await getPass(ctx.env.DB, job.passId);
-  if (!pass || pass.removedAt !== null || pass.orgId !== job.orgId) return;
-  if (!(await claims.printDelivered(ctx.env.DB, job.orgId, job.printId, job.passId))) return;
+  // A job queued before `orgId` was part of it carries none: the pass's own org stands in.
+  if (!pass || pass.removedAt !== null || (job.orgId && pass.orgId !== job.orgId)) return;
+  if (!(await claims.printDelivered(ctx.env.DB, pass.orgId, job.printId, job.passId))) return;
   const actorId = `claimed_rotate:${job.printId}`;
   // A redelivered job must not rotate again: that would void whatever print the pass has by now.
-  if (await claims.rotationDone(ctx.env.DB, job.orgId, job.passId, actorId)) return;
+  if (await claims.rotationDone(ctx.env.DB, pass.orgId, job.passId, actorId)) return;
   const result = await rotate(ctx, pass, { actor: { type: 'system', id: actorId } });
   if (!result)
     ctx.log.info('prints.claimed_rotate_skipped', { orgId: pass.orgId, passId: pass.id });

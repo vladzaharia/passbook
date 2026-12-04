@@ -67,7 +67,32 @@ describe('a rotation that fails after the write', () => {
   });
 });
 
+describe('a non-AppError failure after the write', () => {
+  it('queues the job too', async () => {
+    const p = await ck.printed();
+    await delivered(p.print.code);
+    vi.mocked(claimsRepo.claimedActivePrintId).mockResolvedValueOnce(null);
+    const spy = vi
+      .spyOn(transfer, 'startCredentialTransfer')
+      .mockRejectedValueOnce(new Error('d1'));
+    const res = await ck.admin('POST', `/passes/${p.pass.id}/prints/${p.print.id}/void`);
+    spy.mockRestore();
+    expect(res.status).toBe(200);
+    expect(ck.kit.queue.sent).toContainEqual(rotateJob(p));
+  });
+});
+
 describe('the rotation job', () => {
+  it('still runs a job queued without an org', async () => {
+    const p = await ck.printed();
+    await delivered(p.print.code);
+    await endPrint(p.print.id);
+    const before = await serialOf(p.pass.id);
+    const { orgId: _orgId, ...old } = rotateJob(p);
+    await handleClaimedRotate(old, jobCtx());
+    expect(await serialOf(p.pass.id)).not.toBe(before);
+  });
+
   it('rotates once, however often it is delivered', async () => {
     const p = await ck.printed();
     await delivered(p.print.code);
@@ -96,11 +121,24 @@ describe('the purge of delivered grants', () => {
     const p = await ck.printed();
     await delivered(p.print.code);
     await endPrint(p.print.id);
-    const far = Number.MAX_SAFE_INTEGER;
+    const far = ck.kit.clock.now() + 1000;
     await claimsRepo.purgeEndedDelivered(db, far);
     expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(true);
     await handleClaimedRotate(rotateJob(p), jobCtx());
     await claimsRepo.purgeEndedDelivered(db, far);
+    expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(false);
+  });
+
+  it('drops a grant of a print that owes no rotation', async () => {
+    const db = ck.kit.env.DB;
+    const p = await ck.printed();
+    await delivered(p.print.code);
+    await run(
+      db,
+      "UPDATE pass_prints SET status = 'voided', voided_at = 5000, void_cause = 'pass_voided' WHERE id = ?",
+      [p.print.id],
+    );
+    await claimsRepo.purgeEndedDelivered(db, 6000);
     expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(false);
   });
 
@@ -133,6 +171,25 @@ describe('what a claim code is checked against', () => {
     expect(await claimEligible(jobCtx(), pass, paper, spec)).toBe(true);
     manifest.mockRestore();
     spy.mockRestore();
+  });
+
+  it('refuses when the pass moved to a version with a static lookup, though the print is older', async () => {
+    const p = await ck.printed();
+    const db = ck.kit.env.DB;
+    await run(db, "UPDATE pass_prints SET template_version = 'v0' WHERE id = ?", [p.print.id]);
+    const real = printsRepo.manifestOf;
+    const manifest = vi
+      .spyOn(printsRepo, 'manifestOf')
+      .mockImplementation((d, t, v) =>
+        v === 'v0'
+          ? real(d, t, p.pass.templateVersion)
+          : Promise.resolve({ scan: { lookup: { input: 'digits' } } } as never),
+      );
+    const spy = vi.spyOn(replaceable, 'passReplaceable').mockResolvedValue(true);
+    const res = await ck.claim(p.print.code);
+    manifest.mockRestore();
+    spy.mockRestore();
+    expect(res.status).not.toBe(200);
   });
 
   it('uses the template version the print was made under', async () => {

@@ -243,7 +243,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
   /** A claim delivered after its print ended: rotates the pass's credential so the copy stops admitting. */
   z.object({
     kind: z.literal('prints.claimed_rotate'),
-    orgId: z.string().min(1),
+    /** Absent on a job queued before it was added. */
+    orgId: z.string().min(1).optional(),
     passId: z.string().min(1),
     printId: z.string().min(1),
   }),
@@ -253,6 +254,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     orgId: z.string().min(1),
     passId: z.string().min(1),
     printId: z.string().min(1).optional(),
+    /** When the print ended: the retry deletes only what was stored by then. */
+    at: z.number().int().optional(),
   }),
   /** One combined PDF of staff prints (bulk Print). The prints already exist; the job only renders. */
   z.object({

@@ -191,6 +191,9 @@ export async function rotationDone(
   return row !== null;
 }
 
+/** A grant whose rotation never ran (skipped, dead-lettered) is purged after this long anyway. */
+const FALLBACK_AGE_MS = 30 * 86_400_000;
+
 /**
  * Deletes delivered grants whose print ended before `before`. A grant stays while its rotation may still be
  * owed: the print ended by something other than the rotation itself and no rotation was recorded after it.
@@ -202,10 +205,13 @@ export async function purgeEndedDelivered(db: D1Database, before: number): Promi
        AND print_id IN (
          SELECT x.id FROM pass_prints x
          WHERE x.status != 'active' AND x.voided_at < ?
-           AND (x.void_cause = 'transfer' OR EXISTS (
-             SELECT 1 FROM audit_log a WHERE a.org_id = x.org_id AND a.target_id = x.pass_id
-               AND a.action = 'print.claimed_rotate' AND a.at >= x.voided_at)))`,
-    [before],
+           AND (x.void_cause IN ('transfer', 'pass_voided', 'code_format')
+             OR x.voided_at < ? - ${FALLBACK_AGE_MS}
+             OR EXISTS (
+               SELECT 1 FROM audit_log a WHERE a.org_id = x.org_id AND a.target_type = 'pass'
+                 AND a.target_id = x.pass_id AND a.action = 'print.claimed_rotate'
+                 AND a.at >= x.voided_at)))`,
+    [before, before],
   );
   return changes;
 }
@@ -213,12 +219,13 @@ export async function purgeEndedDelivered(db: D1Database, before: number): Promi
 /** The template version a print was made under; null for a print made before it was recorded. */
 export async function printTemplateVersion(
   db: D1Database,
+  orgId: string,
   printId: string,
 ): Promise<string | null> {
   const row = await first<{ template_version: string | null }>(
     db,
-    'SELECT template_version FROM pass_prints WHERE id = ?',
-    [printId],
+    'SELECT template_version FROM pass_prints WHERE org_id = ? AND id = ?',
+    [orgId, printId],
   );
   return row?.template_version ?? null;
 }

@@ -55,12 +55,25 @@ describe('PDF deletion hooks', () => {
       orgId: kit.org.id,
       passId: 'p1',
       printId: 'a',
+      at: expect.any(Number),
     });
     expect(await keys(bucket)).toEqual([key]);
     await handlePdfDrop(
       { kind: 'prints.pdf_drop', orgId: kit.org.id, passId: 'p1', printId: 'a' },
       jobCtxOf(kit),
     );
+    expect(await keys(bucket)).toEqual([]);
+  });
+
+  it('a retry of a whole pass leaves what was stored after the void', async () => {
+    const { kit } = await pdfKit();
+    const bucket = kit.env.BUCKET;
+    const key = pdfKey(kit.org.id, 'p1', 'later');
+    await put(bucket, key);
+    const job = { kind: 'prints.pdf_drop', orgId: kit.org.id, passId: 'p1' } as const;
+    await handlePdfDrop({ ...job, at: Date.now() - 60_000 }, jobCtxOf(kit));
+    expect(await keys(bucket)).toEqual([key]);
+    await handlePdfDrop({ ...job, at: Date.now() + 60_000 }, jobCtxOf(kit));
     expect(await keys(bucket)).toEqual([]);
   });
 
