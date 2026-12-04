@@ -1812,6 +1812,7 @@
     {
       "name": "update after the full sequence",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1822,11 +1823,15 @@
     },
     {
       "name": "update with no select",
-      "steps": [{ "apdu": "00D600000401020304", "resp": "", "allowed": false }]
+      "steps": [
+        { "probe": "6D00" },
+        { "apdu": "00D600000401020304", "resp": "", "allowed": false }
+      ]
     },
     {
       "name": "update with the AID only",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00D600000401020304", "resp": "", "allowed": false }
       ]
@@ -1834,6 +1839,7 @@
     {
       "name": "file selected without reading the CC",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
@@ -1843,6 +1849,7 @@
     {
       "name": "file selected without the AID",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
         { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
@@ -1852,6 +1859,7 @@
     {
       "name": "CC read-only",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000FF9000", "allowed": true },
@@ -1862,6 +1870,7 @@
     {
       "name": "another file after the NDEF file",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1873,6 +1882,7 @@
     {
       "name": "CC selected again",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1884,6 +1894,7 @@
     {
       "name": "a select answered 6A82 clears the state",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1894,6 +1905,7 @@
     {
       "name": "a short-file-id read resets the state",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1905,6 +1917,7 @@
     {
       "name": "a CC read at a non-zero offset is not parsed",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000010F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1915,6 +1928,7 @@
     {
       "name": "AID select failed",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "6A82", "allowed": true },
         { "apdu": "00D600000401020304", "resp": "", "allowed": false }
       ]
@@ -1922,6 +1936,7 @@
     {
       "name": "a second AID select clears the CC",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1934,6 +1949,7 @@
     {
       "name": "a read answered 6982 clears the state",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1945,6 +1961,7 @@
     {
       "name": "a failed update clears the state",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1956,6 +1973,7 @@
     {
       "name": "offset plus length at the file end",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1967,6 +1985,7 @@
     {
       "name": "length over MLc",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1981,6 +2000,7 @@
     {
       "name": "short file id form",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1991,6 +2011,7 @@
     {
       "name": "trailing byte and wrong length",
       "steps": [
+        { "probe": "6D00" },
         { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
         { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
@@ -1999,6 +2020,104 @@
         { "apdu": "00D600000501020304", "resp": "", "allowed": false },
         { "apdu": "00D60000", "resp": "", "allowed": false },
         { "apdu": "00D6000000", "resp": "", "allowed": false }
+      ]
+    },
+    {
+      "name": "never probed: refused",
+      "steps": [
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "NTAG 424 DNA GetVersion: refused",
+      "steps": [
+        { "probe": "0404023000110591AF" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "DESFire EV3 GetVersion: refused",
+      "steps": [
+        { "probe": "0401013300350591AF" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "NXP vendor with any type: refused",
+      "steps": [
+        { "probe": "04FF010203040591AF" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "probe lost or timed out: refused",
+      "steps": [
+        { "probe": "" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "one byte answer: refused",
+      "steps": [
+        { "probe": "04" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": false }
+      ]
+    },
+    {
+      "name": "non-NXP Type 4 answers 6D00: allowed",
+      "steps": [
+        { "probe": "6D00" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": true }
+      ]
+    },
+    {
+      "name": "non-NXP Type 4 answers 6E00: allowed",
+      "steps": [
+        { "probe": "6E00" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": true }
+      ]
+    },
+    {
+      "name": "other vendor with a version answer: allowed",
+      "steps": [
+        { "probe": "0201010000000591AF" },
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "9000", "allowed": true }
       ]
     }
   ]
