@@ -144,8 +144,8 @@
 		78F95E2ED88DB5F54283D5D5 /* LoadErrorOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadErrorOverlay.swift; sourceTree = "<group>"; };
 		7B59A63D4D70014307F766CA /* ApduAllowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApduAllowList.swift; sourceTree = "<group>"; };
 		7D1F3A9C1C48DFF5B6F90FD0 /* CoreNFCTagSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreNFCTagSession.swift; sourceTree = "<group>"; };
-		8024B58E29AC9DBF86BB6943 /* DisplayArrangementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayArrangementTests.swift; sourceTree = "<group>"; };
 		7E4BDE5963528D42706B58F8 /* CoreNFCTagWrite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreNFCTagWrite.swift; sourceTree = "<group>"; };
+		8024B58E29AC9DBF86BB6943 /* DisplayArrangementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayArrangementTests.swift; sourceTree = "<group>"; };
 		8BDF1BB236AB413091D9FA1B /* BridgeContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeContext.swift; sourceTree = "<group>"; };
 		950F99763A9D3D4FCD5791CD /* WeakScriptHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeakScriptHandler.swift; sourceTree = "<group>"; };
 		A0D62E735D9A4228E0EFACA2 /* PassBookScannerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PassBookScannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
