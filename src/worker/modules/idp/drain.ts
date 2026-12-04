@@ -54,7 +54,7 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
   const db = ctx.env.DB;
   let desired = await desiredState(db, subject, ctx.clock.now());
   // Adopted groups fed only by org rules are added after a delegable sweep; while it fails they are held.
-  const guard = await heldRuleTargets(env, subject, desired, dry);
+  const guard = await heldRuleTargets(env, subject, desired);
   desired = guard.desired;
   const held = guard.held;
   const who: Who = { subject, userId: desired.userId };
