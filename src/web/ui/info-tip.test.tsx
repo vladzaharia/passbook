@@ -1,29 +1,77 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import '../lib/test-utils.tsx';
 import { InfoTip } from './info-tip.tsx';
-import { loadTooltips, TooltipProvider } from './tooltip.tsx';
+
+const MEANING = 'Nobody gets in past the limit.';
+
+function setup() {
+  render(
+    <>
+      <InfoTip label="About hard limit">{MEANING}</InfoTip>
+      <p>Elsewhere</p>
+    </>,
+  );
+  return {
+    user: userEvent.setup(),
+    button: screen.getByRole('button', { name: 'About hard limit' }),
+    status: screen.getByRole('status'),
+  };
+}
 
 describe('InfoTip', () => {
-  it('is a button named by its label that shows the meaning on focus', async () => {
-    await act(() => loadTooltips());
-    render(
-      <TooltipProvider>
-        <InfoTip label="About hard limit">Nobody gets in past the limit.</InfoTip>
-      </TooltipProvider>,
-    );
-    const button = screen.getByRole('button', { name: 'About hard limit' });
-    expect(button).toHaveAttribute('type', 'button');
-    await userEvent.setup().tab();
+  it('opens on a tap, keeps focus on the button, announces the meaning, and closes on a second tap', async () => {
+    const { user, button, status } = setup();
+    expect(status).toBeEmptyDOMElement();
+    await user.pointer({ keys: '[TouchA]', target: button });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(button).toHaveFocus();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Nobody gets in past the limit.');
+    expect(status).toHaveTextContent(MEANING);
+    expect(document.querySelector('[data-radix-popper-content-wrapper]')).toHaveTextContent(
+      MEANING,
+    );
+    await user.pointer({ keys: '[TouchA]', target: button });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('opens from the keyboard and closes on Escape', async () => {
+    const { user, button, status } = setup();
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(status).toHaveTextContent(MEANING);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
+    await user.keyboard(' ');
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes on an outside click', async () => {
+    const { user, button } = setup();
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByText('Elsewhere'));
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
+  });
+
+  it('shows on a mouse hover, hides when the pointer leaves, and a click pins it', async () => {
+    const { user, button } = setup();
+    await user.hover(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    await user.unhover(button);
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await user.hover(button);
+    await user.click(button);
+    await user.unhover(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('grows to a 44 px target on touch without moving the label', () => {
-    render(<InfoTip label="About it">Meaning</InfoTip>);
-    const cls = screen.getByRole('button', { name: 'About it' }).className;
-    expect(cls).toContain('pointer-coarse:size-11');
-    expect(cls).toContain('pointer-coarse:-m-3');
+    const { button } = setup();
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button.className).toContain('pointer-coarse:size-11');
+    expect(button.className).toContain('pointer-coarse:-m-3');
   });
 });
