@@ -217525,7 +217525,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -218011,7 +218011,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
