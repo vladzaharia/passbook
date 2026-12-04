@@ -26,9 +26,11 @@ beforeEach(async () => {
     },
     clock: kit.clock,
   });
-  const scopes = ['connections:read', 'connections:write'];
-  testKey = (await makeApiKey(kit, { orgId: kit.org.id, scopes, mode: 'test' })).headers;
-  liveKey = (await makeApiKey(kit, { orgId: kit.org.id, scopes })).headers;
+  const scopes = ['connections:read', 'connections:write', 'connections:credentials'];
+  // A credential scope counts only on a key that expires within 91 days.
+  const expiresAt = kit.clock.now() + 30 * 86_400_000;
+  testKey = (await makeApiKey(kit, { orgId: kit.org.id, scopes, mode: 'test', expiresAt })).headers;
+  liveKey = (await makeApiKey(kit, { orgId: kit.org.id, scopes, expiresAt })).headers;
   const created = await call('POST', '/api/v1/connections', demo('Source'), liveKey);
   expect(created.status).toBe(201);
   id = created.json.id as string;

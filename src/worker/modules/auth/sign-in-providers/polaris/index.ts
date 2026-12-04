@@ -20,7 +20,11 @@ export const polarisProvider: SignInProvider = {
     if (account.status !== 'active' || account.pocketidGroups === null) return [];
     if (!envString(ctx.env, 'OIDC_ISSUER') || !envString(ctx.env, 'OIDC_CLIENT_ID')) return [];
     // No role ends at /auth/no-access; that address gets the email branch instead.
-    if (rolesFromGroups(ctx.env, account.pocketidGroups).length === 0) return [];
+    if (
+      rolesFromGroups(ctx.env, account.pocketidGroups, undefined, undefined, account.platformAdmin)
+        .length === 0
+    )
+      return [];
     return [POLARIS];
   },
 };
