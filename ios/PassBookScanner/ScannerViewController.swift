@@ -11,6 +11,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private let emitter: WebViewEmitter
     private let kit: BridgeKit
     private var router: BridgeRouter { kit.router }
+    private var downloads: DownloadHandler? { router.handlers.lazy.compactMap { $0 as? DownloadHandler }.first }
     private var scan: ScanHandler { kit.scan }
     private var customerDisplay: CustomerDisplayHandler { kit.customerDisplay }
     private var capabilities: CapabilitiesHandler { kit.capabilities }
@@ -56,6 +57,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         content.addUserScript(WKUserScript(source: """
           (() => { const bridge={onmessage:null,postMessage(message){window.webkit.messageHandlers.passbookNative.postMessage(message)}}; Object.defineProperty(window,'PassBookNative',{value:bridge,configurable:false}); })();
           """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        downloads?.install(in: content)
         let config = WKWebViewConfiguration()
         config.userContentController = content
         config.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
@@ -66,12 +68,14 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         webView.navigationDelegate = navigation
         webView.uiDelegate = navigation
         navigation.webView = webView
+        navigation.downloads = downloads
         #if DEBUG
         webView.isInspectable = true
 #endif
         view = webView
         emitter.webView = webView
         router.context.webView = webView
+        downloads?.bind(webView: webView, context: router.context)
         camera.attach(to: webView)
         signInPort = WebViewSignInPort(webView: webView)
         kit.signIn.bind(port: signInPort!)

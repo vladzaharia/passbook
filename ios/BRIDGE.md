@@ -92,3 +92,28 @@ Key `com.apple.configuration.managed`:
 | `pairUrl` | `https://passbook.mobile/scan#pair=<code>`, applied once per distinct value |
 
 Anything else is dropped. Only a hash of an applied `pairUrl` is remembered. Launch order: opening link, new `pairUrl`, `startUrl`, `/scan`.
+
+## Downloads and print
+
+No contract feature names them, so `ready.features` lists neither. Both work without a page handshake.
+
+| Source | Result |
+| --- | --- |
+| https from `passbook.mobile` (or the debug origin) | download |
+| `blob:`, `data:` (≤ 50 MB) from that origin | download |
+| `Content-Disposition: attachment` | download |
+| any other origin | refused |
+
+Files go to `tmp/PassBookDownloads/<id>/`, then the share sheet (iPad popover anchored at the view centre). The folder is deleted when the sheet closes; leftovers are purged once per launch. Names are sanitized (path parts dropped, control and odd characters removed, 100 characters) and the size cap is 50 MB.
+
+`window.print()` is routed by a user script to `PrintController.printPage()`, which opens `UIPrintInteractionController` with the web view's print formatter.
+
+Hooks for kiosk mode (I8), no policy of their own: `DownloadHandler.admit(action:source:shouldPerformDownload:)`, `DownloadHandler.admit(response:canShow:source:)`, `PrintController.printPage()`.
+
+## Crash reports
+
+Feature `crashReports`, op `crashReportsAck`. MetricKit crash, hang, CPU and disk-write diagnostics, plus web content terminations, are reduced to `{id, kind, at, appVersion, os, detail}`. Detail keeps only the termination namespace and code; no paths, names or PII. Ids are stable (`mx-<hex>`). The queue is a JSON file in Application Support: at most 20 reports, 100 remembered acked ids. The reports go out as `crashReports` events after `ready` when the page lists the feature, and again on each hello until `crashReportsAck` removes them.
+
+## Downloads and dialogs
+
+Download names with an installable or runnable extension (apk, exe, sh, jar and the rest of Android's list) are renamed to `.bin`. JavaScript alert, confirm and prompt dialogs are not shown: the shell has no `WKUIDelegate` handlers for them.
