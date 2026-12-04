@@ -57,7 +57,7 @@ export async function claimAccount(
         targetId: row.id,
       },
     );
-  await endUndelegatedRules(ctx);
+  await endUndelegatedRules(ctx, { lenient: true });
   const spec = await signupSpecOf(db, invite);
   await idpClient(ctx.env, ctx.log).apply(
     subject,

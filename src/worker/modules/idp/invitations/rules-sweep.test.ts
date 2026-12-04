@@ -1,0 +1,102 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fixtures } from '../../../../../test/helpers/index.ts';
+import { all, run } from '../../../platform/db.ts';
+import {
+  challenge,
+  memberInvite,
+  person,
+  post,
+  type Rig,
+  rig,
+  teardown,
+} from './invitations-test-fixtures.ts';
+
+let r: Rig;
+const fx = () => fixtures(r.h.env, r.h.clock);
+beforeEach(async () => {
+  r = await rig();
+});
+afterEach(teardown);
+
+/** A live rule on an adopted group the binding lists as not delegable. */
+async function closedRule(): Promise<{ key: string; id: string; userId: string }> {
+  const key = `c${fx().ids.id().replaceAll('-', '')}`.slice(0, 40);
+  const { user } = await person(r, 'owner@agency.test');
+  const id = fx().ids.id();
+  await run(
+    r.h.env.DB,
+    "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
+    [key, r.h.clock.now()],
+  );
+  await run(
+    r.h.env.DB,
+    'INSERT INTO idp_group_rules (id, group_key, org_id, created_by, created_at) VALUES (?, ?, ?, ?, ?)',
+    [id, key, r.orgId, user.id, r.h.clock.now()],
+  );
+  r.idp.groupStore.set(key, {
+    kind: 'adopted',
+    name: 'staff',
+    friendlyName: 'Staff',
+    otherClients: 1,
+    delegable: false,
+  });
+  return { key, id, userId: user.id };
+}
+
+async function expectEnded(c: { key: string; id: string; userId: string }) {
+  const rows = await all<{ ended_at: number | null; ended_by: string | null }>(
+    r.h.env.DB,
+    'SELECT ended_at, ended_by FROM idp_group_rules WHERE id = ?',
+    [c.id],
+  );
+  expect(rows[0]?.ended_at).not.toBeNull();
+  expect(rows[0]?.ended_by).toBe(c.userId);
+  const audit = await all(
+    r.h.env.DB,
+    "SELECT 1 FROM audit_log WHERE action = 'idp.group_rule' AND target_id = ? AND actor_type = 'system'",
+    [c.key],
+  );
+  expect(audit).toHaveLength(1);
+}
+
+describe('invitation paths end rules on a group that is no longer delegable', () => {
+  it('on setup', async () => {
+    const c = await closedRule();
+    const invite = await memberInvite(r, 'agent@agency.test');
+    expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    await expectEnded(c);
+  });
+
+  it('on claim-existing', async () => {
+    const c = await closedRule();
+    r.idp.addAccount('sub-sweep', { email: r.addr('agent@agency.test'), emailVerified: true });
+    const invite = await memberInvite(r, 'agent@agency.test');
+    expect((await post(r, '/claim-existing', challenge(invite.secret))).status).toBe(200);
+    await expectEnded(c);
+  });
+
+  it('still lets the invitation through when the listing cannot be read', async () => {
+    const c = await closedRule();
+    r.idp.failNext('IDP_UPSTREAM', 'groups');
+    const invite = await memberInvite(r, 'agent2@agency.test');
+    expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    const rows = await all<{ ended_at: number | null }>(
+      r.h.env.DB,
+      'SELECT ended_at FROM idp_group_rules WHERE id = ?',
+      [c.id],
+    );
+    expect(rows[0]?.ended_at).toBeNull();
+  });
+
+  it('reads no listing when no rule is live', async () => {
+    await run(
+      r.h.env.DB,
+      'UPDATE idp_group_rules SET ended_at = ?, ended_by = created_by WHERE ended_at IS NULL',
+      [r.h.clock.now()],
+    );
+    const invite = await memberInvite(r, 'agent3@agency.test');
+    r.idp.log.length = 0;
+    expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    expect(r.idp.log).not.toContain('groups');
+  });
+});

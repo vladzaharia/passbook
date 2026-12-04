@@ -2,18 +2,40 @@ import { batch } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { idpClient } from './client.ts';
-import { endRuleStmt, liveRulesOfGroup } from './repo-group-rules.ts';
+import { endRuleStmt, liveRuleGroupKeys, liveRulesOfGroup } from './repo-group-rules.ts';
+import { groupByKey } from './repo-groups.ts';
 
 /**
- * Ends every live org rule on an adopted group the owner no longer lists as delegable, so withdrawing the flag
- * also stops the feed: the rule's members leave at the next drain and new signup tokens stop carrying the group.
- * Each rule is ended as its creator (the column names a user) with a system audit row. A binding error throws.
+ * Ends every live org rule on a group org rules may no longer feed: an adopted group the owner does not list as
+ * delegable, or a group the binding no longer lists that PassBook did not record as custom (removed from
+ * `ADOPT_GROUPS`). Withdrawing the flag so stops the feed: the rule's members leave at the next drain and new signup
+ * tokens stop carrying the group. Each rule is ended as its creator (the column names a user) with a system audit
+ * row. Reads the binding's listing only when a live rule exists. A binding error throws, or with `lenient` is logged
+ * and the sweep is skipped (an invitation must not fail on it).
  */
-export async function endUndelegatedRules(ctx: ServiceContext): Promise<number> {
+export async function endUndelegatedRules(
+  ctx: ServiceContext,
+  opts: { lenient?: boolean } = {},
+): Promise<number> {
   const db = ctx.env.DB;
-  const closed = (await idpClient(ctx.env, ctx.log).groups()).filter(
-    (g) => g.kind === 'adopted' && g.delegable !== true,
-  );
+  const withRules = await liveRuleGroupKeys(db);
+  if (withRules.length === 0) return 0;
+  let listing: Awaited<ReturnType<ReturnType<typeof idpClient>['groups']>>;
+  try {
+    listing = await idpClient(ctx.env, ctx.log).groups();
+  } catch (error) {
+    if (!opts.lenient) throw error;
+    ctx.log.warn('idp.rules_sweep_skipped', { code: 'IDP_RULES_SWEEP_FAILED' });
+    return 0;
+  }
+  const closed: { key: string; name: string | null }[] = [];
+  for (const key of withRules) {
+    const listed = listing.find((g) => g.key === key);
+    if (listed) {
+      if (listed.kind === 'adopted' && listed.delegable !== true)
+        closed.push({ key, name: listed.name });
+    } else if ((await groupByKey(db, key))?.kind !== 'custom') closed.push({ key, name: null });
+  }
   let ended = 0;
   for (const g of closed) {
     for (const rule of await liveRulesOfGroup(db, g.key)) {

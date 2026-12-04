@@ -39,7 +39,7 @@ export async function setupInvitation(
     );
   const rpc = idpClient(ctx.env, ctx.log);
   const write = ledgerOf(invite, INVITE_REASON.setup);
-  await endUndelegatedRules(ctx);
+  await endUndelegatedRules(ctx, { lenient: true });
   const signup = await rpc.createSignup(await signupSpecOf(db, invite), write);
   if ('dryRun' in signup)
     throw new AppError(
