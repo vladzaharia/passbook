@@ -78,7 +78,7 @@ export function marketingContentSecurityPolicy(options: { turnstile?: boolean } 
   ].join('; ');
 }
 
-/** The Turnstile widget (join page only): its script and its challenge frame. */
+/** The Turnstile widget (join, sign-in and the request access page): its script and its challenge frame. */
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 /** The Trusted Types policy the widget loaders create (src/web/lib/turnstile-script.ts, public/join.js). */
 export const TURNSTILE_POLICY = 'passbook-turnstile';

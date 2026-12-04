@@ -421,8 +421,10 @@ describe('POST /access Turnstile', () => {
 
   it('refuses a request with no token before any check or charge', async () => {
     const calls = stub(siteverifyPass(TURNSTILE_ACCESS_ACTION));
-    const all = fakeRateLimiter({ limit: 100 });
-    const { sent, env } = await setup({ RL_ACCESS_ALL: all });
+    const limit = vi.fn(async () => ({ success: true }));
+    const { sent, env } = await setup({
+      RL_ACCESS_ALL: { limit } as unknown as AppEnv['RL_ACCESS_ALL'],
+    });
     const res = await request(
       `${ORIGIN}/access`,
       {
@@ -435,6 +437,7 @@ describe('POST /access Turnstile', () => {
     expect(res.status).toBe(403);
     expect(((await res.json()) as { code: string }).code).toBe('TURNSTILE_FAILED');
     expect(calls).toHaveLength(0);
+    expect(limit).not.toHaveBeenCalled();
     expect(sent).toHaveLength(0);
   });
 

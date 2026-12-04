@@ -50,7 +50,7 @@ function parseJson(text: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-/** A browser form post that failed for a reason a reload cannot fix: the page says so and links back. */
+/** A browser form post that failed for a reason the form cannot fix by itself: the page says so and links back. */
 function failurePage(c: Context<AppBindings>, error: AppError): Response {
   const html = renderErrorPage({
     status: error.status,

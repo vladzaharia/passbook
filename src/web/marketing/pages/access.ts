@@ -22,6 +22,27 @@ startBuddy();
 const widget = byId('acc-turnstile');
 let token = '';
 let widgetId = '';
+let waiters: ((value: string) => void)[] = [];
+const TOKEN_WAIT_MS = 5000;
+function setToken(value: string) {
+  token = value;
+  if (value) for (const wake of waiters.splice(0)) wake(value);
+}
+/** The token, or '' when none arrives in time: a quick submit waits for the widget instead of failing. */
+function awaitToken(): Promise<string> {
+  if (token) return Promise.resolve(token);
+  return new Promise((resolve) => {
+    const wake = (value: string) => {
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => {
+      waiters = waiters.filter((w) => w !== wake);
+      resolve('');
+    }, TOKEN_WAIT_MS);
+    waiters.push(wake);
+  });
+}
 if (!form.hidden)
   void loadTurnstile().then(
     (api) => {
@@ -29,17 +50,17 @@ if (!form.hidden)
         ...TURNSTILE_BASE_OPTIONS,
         sitekey: widget.dataset.sitekey,
         action: widget.dataset.action,
-        callback: (value: string) => {
-          token = value;
-        },
-        'expired-callback': () => {
-          token = '';
+        callback: setToken,
+        'expired-callback': () => setToken(''),
+        'error-callback': () => {
+          setToken('');
+          api.reset(widgetId);
         },
       });
     },
     () => undefined,
   );
-// The page works as a plain form post without script; with script the checks run here.
+// Without script the form still posts, but the Worker refuses it: the failure page gives the address.
 form.noValidate = true;
 
 const rules: Record<string, (v: string) => string> = {
@@ -153,23 +174,25 @@ function post(): Promise<string | null> {
     const v = data.get(k);
     body[k] = typeof v === 'string' ? v.trim() : '';
   }
-  if (!token) return Promise.resolve(ACCESS_COPY.verify);
-  body.turnstileToken = token;
-  token = '';
-  return fetch('/access', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(body),
-  }).then(
-    (res) => {
-      if (res.status !== 204 && widgetId) window.turnstile?.reset(widgetId);
-      return res.status === 204 ? null : refusal(res);
-    },
-    () => {
-      if (widgetId) window.turnstile?.reset(widgetId);
-      return ACCESS_COPY.unavailable;
-    },
-  );
+  return awaitToken().then((value) => {
+    if (!value) return ACCESS_COPY.verify;
+    body.turnstileToken = value;
+    setToken('');
+    return fetch('/access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    }).then(
+      (res) => {
+        if (res.status !== 204 && widgetId) window.turnstile?.reset(widgetId);
+        return res.status === 204 ? null : refusal(res);
+      },
+      () => {
+        if (widgetId) window.turnstile?.reset(widgetId);
+        return ACCESS_COPY.unavailable;
+      },
+    );
+  });
 }
 
 let submitting = false;
