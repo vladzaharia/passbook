@@ -49,7 +49,11 @@
                 <data android:pathPrefix="/scan/" />
                 <data android:path="/auth/native/return" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/reader_filter" />
         </activity>
         <activity
             android:name=".AuxActivity"
