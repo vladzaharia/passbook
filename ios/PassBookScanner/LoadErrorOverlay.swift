@@ -18,7 +18,14 @@ enum LoadErrorOverlay {
         retryButton.accessibilityIdentifier = "scannerLoadRetry"
         retryButton.addAction(UIAction { _ in onRetry() }, for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [label, retryButton])
+        let legal = UIStackView(arrangedSubviews: [
+            legalButton("Terms", url: "https://passbook.mobile/terms", id: "scannerTerms"),
+            legalButton("Privacy", url: "https://passbook.mobile/privacy", id: "scannerPrivacy"),
+        ])
+        legal.axis = .horizontal
+        legal.spacing = 24
+
+        let stack = UIStackView(arrangedSubviews: [label, retryButton, legal])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 16
@@ -42,5 +49,18 @@ enum LoadErrorOverlay {
             stack.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
         ])
         return overlay
+    }
+
+    @MainActor
+    private static func legalButton(_ title: String, url: String, id: String) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.titleLabel?.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .systemFont(ofSize: 13))
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.accessibilityIdentifier = id
+        button.addAction(UIAction { _ in
+            if let target = URL(string: url) { UIApplication.shared.open(target) }
+        }, for: .touchUpInside)
+        return button
     }
 }
