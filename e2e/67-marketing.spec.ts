@@ -3,7 +3,16 @@ import { expect, type Page, test } from '@playwright/test';
 import { snapshotMail } from './helpers/mail.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
 
-const PAGES = ['/', '/door', '/blueprints', '/build', '/access', '/access/sent'];
+const PAGES = [
+  '/',
+  '/door',
+  '/blueprints',
+  '/build',
+  '/access',
+  '/access/sent',
+  '/terms',
+  '/privacy',
+];
 
 /** The text of every message that arrived after `before`. */
 const newMail = (before: Set<string>) =>
