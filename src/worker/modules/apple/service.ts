@@ -21,16 +21,15 @@ import { attachLogLines } from './log-events.ts';
 import { sealRegistrationTokens } from './push-token-seal.ts';
 import {
   addRegistration,
-  currentSerials,
   identityByPassType,
   registrationExists,
   registrationsSince,
   removeRegistration,
-  serialsSince,
 } from './repo.ts';
 import { type AppleCredential, appleCredentialCurrent } from './repo-credential.ts';
 import { bumpLogCounter, GLOBAL_LOG_KEY, insertLogs } from './repo-logs.ts';
 import { updatePushToken } from './repo-push-seal.ts';
+import { currentSerials, serialsSince } from './repo-serials.ts';
 import { takeOverBadgePass } from './takeover.ts';
 
 const MAX_SERIALS = 200;
