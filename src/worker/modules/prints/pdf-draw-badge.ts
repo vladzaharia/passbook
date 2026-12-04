@@ -75,12 +75,20 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
   const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.ink, lh: 1.3 };
   const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
   const help = c.help.slice(0, 2).join(' · ');
-  const sentence = pen.wrap(line, n.w, p, L.portrait ? 4 : 2);
+  const sentence = pen.wrap(line, n.w, p, L.portrait ? 4 : 3);
   const helpLines = help ? pen.wrap(help, n.w, p, L.helpLines) : [];
   // The issue line and the credit share one row; where both do not fit, the credit is the mark alone.
-  const meta = footMeta(c, s.issued);
-  const full = passbookCredit(s.mark);
-  const mark = full && !fitsOneRow(pen, meta, full, n.w) ? 'small' : s.mark;
+  const full = footMeta(c, s.issued);
+  const credit = passbookCredit(s.mark);
+  const whole = !credit || fitsOneRow(pen, full, credit, n.w);
+  const mark = whole ? s.mark : 'small';
+  // Beside the mark alone the line may still be too long: it ends in an ellipsis, never over the mark.
+  const room =
+    n.w -
+    (whole || !credit
+      ? 0
+      : 2 + creditWidth(pen, { ...credit, text: '', label: false }, 1.905, META));
+  const meta = whole ? full : ellipsize(pen, full, room, META);
   const lh = pen.lineHeight(META);
   const footH = 0.2 + 1 + lh;
   const rows = 8 / codePerRowIn({ size: code.size, width: n.w, tracking: code.ls ?? 0 });
@@ -88,8 +96,8 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
   const gap = 1.4;
   const paras = (sentence.length + helpLines.length) * pen.lineHeight(p);
   const stack = typedH + gap + paras + (helpLines.length ? gap : 0) + gap + footH;
-  // Landscape: the whole column is centred on the symbol. Portrait: the footer sits at the bottom.
-  let y = L.portrait ? n.y : n.y + Math.max(0, (n.h - stack) / 2);
+  // The whole column, footer included, is centred in the note box (on the symbol, landscape).
+  let y = n.y + Math.max(0, (n.h - stack) / 2);
   y +=
     typedCode(pen, s, L.portrait ? centre : n.x, y, code, {
       maxWidth: n.w,
@@ -101,7 +109,7 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
       pen.text(l, n.x, y, p);
       y += pen.lineHeight(p);
     }
-  const top = L.portrait ? n.y + n.h - footH : y + (helpLines.length ? gap : 0) + gap;
+  const top = y + (helpLines.length ? gap : 0) + gap;
   pen.line(n.x, top, n.x + n.w, top, COLORS.hair, 0.2);
   pen.text(meta, n.x, top + 1.2, META);
   passbookLine(pen, mark, n.x + n.w, pen.baselineOf(META, top + 1.2), 1.905, COLORS.ink);

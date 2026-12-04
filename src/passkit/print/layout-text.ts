@@ -106,7 +106,7 @@ export function setText(o: SetOptions): SetText | undefined {
 
 /** Label size in pt and gap to its value in mm, per stock (02 1.2). */
 export const LABEL_PT: Record<StockClass, number> = { card: 6, strip: 7, half: 7, page: 8 };
-export const LABEL_GAP: Record<StockClass, number> = { card: 0.6, strip: 0.8, half: 0.8, page: 1 };
+export const LABEL_GAP: Record<StockClass, number> = { card: 0.9, strip: 0.8, half: 0.8, page: 1 };
 
 /** The role a label takes: `fg` over a coloured fill, `accent` on paper (02 1.2). */
 export function labelRole(ctx: FaceCtx, rect: Rect): 'fg' | 'accent' {
