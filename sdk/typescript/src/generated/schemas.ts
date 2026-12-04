@@ -5692,10 +5692,12 @@ export type NfcEnrollmentsRetrieveResponse = {
 export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
+  confirmShared?: true;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
+  confirmShared?: true;
   metaKey: string;
   fileKey: string;
 } | {

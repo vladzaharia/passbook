@@ -133547,6 +133547,12 @@
                 "type": "boolean",
                 "default": true
               },
+              "confirmShared": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -133571,6 +133577,12 @@
               "diversify": {
                 "type": "boolean",
                 "default": true
+              },
+              "confirmShared": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               },
               "metaKey": {
                 "type": "string",

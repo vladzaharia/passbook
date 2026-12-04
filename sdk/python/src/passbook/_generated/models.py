@@ -9253,11 +9253,13 @@ class NfcEnrollmentsRetrieveResponse(_Model):
 class NfcKeysetsCreateParams1(_Model):
     name: str
     diversify: bool | None = None
+    confirmShared: _Literal[True] | None = None
     generate: _Literal[True]
 
 class NfcKeysetsCreateParams2(_Model):
     name: str
     diversify: bool | None = None
+    confirmShared: _Literal[True] | None = None
     metaKey: str
     fileKey: str
 

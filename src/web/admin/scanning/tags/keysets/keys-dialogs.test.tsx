@@ -94,6 +94,31 @@ describe('New keyset', () => {
     expect(document.body.textContent).not.toContain(FILE);
   });
 
+  it('a shared key needs its own acknowledgement before confirmShared is sent', async () => {
+    const { user, dialog, fetchMock } = await openNew({
+      '/api/v1/nfc/keysets': (_u, init) =>
+        init?.method === 'POST' ? json(made(), 201) : json({ items: [], nextCursor: null }),
+    });
+    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Shared');
+    await user.click(within(dialog).getByRole('radio', { name: /Enter supplier keys/ }));
+    await next(user, dialog, 'Enter the keys');
+    await user.type(within(dialog).getByRole('textbox', { name: /Meta key/ }), META);
+    await user.type(within(dialog).getByRole('textbox', { name: /File key/ }), FILE);
+    await user.click(within(dialog).getByRole('checkbox', { name: /Derive a key per tag/ }));
+    expect(within(dialog).getByText(/every tag can be forged/)).toBeVisible();
+    await user.click(within(dialog).getByRole('checkbox', { name: /one shared key/ }));
+    await next(user, dialog, 'Check and create');
+    await create(user, dialog);
+    await waitFor(() => expect(posted(fetchMock, '/api/v1/nfc/keysets')).toHaveLength(1));
+    expect(bodyOf(posted(fetchMock, '/api/v1/nfc/keysets')[0])).toEqual({
+      name: 'Shared',
+      diversify: false,
+      confirmShared: true,
+      metaKey: META,
+      fileKey: FILE,
+    });
+  });
+
   it('asks for the meta key only when each tag has its own key', async () => {
     const { user, dialog, fetchMock } = await openNew({
       '/api/v1/nfc/keysets': (_u, init) =>

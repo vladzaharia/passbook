@@ -47,9 +47,16 @@ export function NewKeysetDialog({
       ? { name: name.trim(), generate: true, diversify: true }
       : draft.mode === 'own'
         ? { name: name.trim(), perTag: true, metaKey: meta }
-        : { name: name.trim(), diversify: draft.diversify, metaKey: meta, fileKey: file };
+        : {
+            name: name.trim(),
+            diversify: draft.diversify,
+            ...(draft.confirmShared && !draft.diversify ? { confirmShared: true as const } : {}),
+            metaKey: meta,
+            fileKey: file,
+          };
   const keysOk = draft.mode === 'generate' || CreateTagKeysetSchema.safeParse(body).success;
   const generate = draft.mode === 'generate';
+  const sharedOk = draft.mode !== 'enter' || draft.diversify || draft.confirmShared;
 
   const w = useWizard({
     open: true,
@@ -65,7 +72,11 @@ export function NewKeysetDialog({
     ],
     errors: {
       keyset: name.trim() ? undefined : { name: 'Enter a name.' },
-      keys: keysOk ? undefined : { keys: 'A key is 32 hex digits.' },
+      keys: !keysOk
+        ? { keys: 'A key is 32 hex digits.' }
+        : sharedOk
+          ? undefined
+          : { keys: KEYSET_COPY.sharedNeeded },
     },
     hints: HINTS,
     fieldStep: FIELD_STEP,
