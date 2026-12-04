@@ -80,11 +80,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
           # Same sha, success, path .github/workflows/ci.yml (the name alone is not enough) and a push event.
           printf '%s' "$run" | node tools/ci-reuse-verdict.ts deploy-run "$SHA" || { echo "::error::ci run $RUN_ID cannot vouch for $SHA"; exit 1; }
-          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv')
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv')
           printf '%s\n' "$jobs"
           printf '%s\n' "$jobs" | grep -qx 'gate'$'\tsuccess' || { echo "::error::ci job gate did not succeed for $SHA"; exit 1; }
 

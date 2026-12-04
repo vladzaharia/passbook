@@ -98,8 +98,8 @@ describe('ci reuse verdict', () => {
 
   it('needs every matrix leg exactly once', () => {
     const jobs = fullJobs();
-    expect(decide(input([run({ jobs: jobs.filter((j) => j.name !== 'e2e (4)') })])).reason).toMatch(
-      /e2e \(4\) did not run/,
+    expect(decide(input([run({ jobs: jobs.filter((j) => j.name !== 'e2e (3)') })])).reason).toMatch(
+      /e2e \(3\) did not run/,
     );
     expect(
       decide(input([run({ jobs: jobs.filter((j) => !j.name.startsWith('coverage-worker (2')) })]))
@@ -109,7 +109,7 @@ describe('ci reuse verdict', () => {
       decide(input([run({ jobs: [...jobs, { name: 'e2e (1)', conclusion: 'success' }] })])).reason,
     ).toMatch(/appears 2 times/);
     expect(
-      decide(input([run({ jobs: [...jobs, { name: 'e2e (5)', conclusion: 'success' }] })])).reason,
+      decide(input([run({ jobs: [...jobs, { name: 'e2e (4)', conclusion: 'success' }] })])).reason,
     ).toMatch(/unexpected/);
     expect(decide(input([run({ jobs: [{ name: 'e2e (1)', conclusion: 'success' }] })])).reuse).toBe(
       false,

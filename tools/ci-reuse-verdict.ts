@@ -15,7 +15,7 @@ export const FULL_JOBS: Record<string, number> = {
   secrets: 1,
   check: 1,
   sdk: 1,
-  e2e: 4,
+  e2e: 3,
   camera: 1,
   wallets: 1,
   combined: 1,
