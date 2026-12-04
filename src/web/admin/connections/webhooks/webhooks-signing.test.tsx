@@ -43,7 +43,7 @@ describe('signing on the endpoint page', () => {
     await open(
       '/admin/connections/webhooks/we1?tab=signing',
       calls,
-      hooks(calls, {
+      hooks(calls, undefined, {
         '/api/v1/webhook-endpoints/we1/verify': () =>
           json({ verified: false, reason: 'BAD_STATUS' }),
       }),

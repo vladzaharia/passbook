@@ -57,7 +57,8 @@ export async function verify(
     await commitEndpoint(g);
   } catch (error) {
     // The URL was changed while the old one was challenged: the new one has not answered.
-    if (!(error instanceof NotFoundError)) throw error;
+    const moved = error instanceof ConflictError && error.code === 'LINEAGE_CHANGED';
+    if (!moved && !(error instanceof NotFoundError)) throw error;
     await requireEndpoint(ctx, access, endpointId);
     return { verified: false, reason: 'URL_CHANGED' };
   }
