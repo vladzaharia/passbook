@@ -1,6 +1,7 @@
-import { type ReactNode, useRef } from 'react';
+import { isValidElement, type ReactNode, useRef } from 'react';
 import { DialogContent } from '../dialog.tsx';
 import { type DoneNext, type DoneSecondary, DoneView } from '../done-view.tsx';
+import { RevealPanel, type RevealValue } from '../reveal-panel.tsx';
 
 /** What a finish hands over: the dialog shows the title and icon in its header and the body under it. */
 export interface ResultSpec {
@@ -16,21 +17,32 @@ export interface ResultSpec {
   next?: readonly DoneNext[];
   /** An outline button before Done ("Invite another"). */
   secondary?: DoneSecondary;
-  /** The Done button's label. */
+  /** A reveal (secret, signing key, pairing code, QR) shows the value with no check and no buddy. */
+  kind?: 'done' | 'reveal';
+  /** The Done button's label: for a reveal of a secret "I saved it", else "Done". */
   doneLabel?: string;
   /** A Done button under the body. Leave it out when the body has its own gate (SecretReveal). */
   onDone?: () => void;
 }
 
+/** The body is a RevealPanel that holds a secret. */
+function holdsSecret(body: ReactNode): boolean {
+  if (!isValidElement<{ values?: readonly RevealValue[] }>(body) || body.type !== RevealPanel)
+    return false;
+  return body.props.values?.some((v) => v.kind === 'secret') ?? false;
+}
+
 /** The ResultSpec's part of a DoneView's props. */
 export function doneProps(r: ResultSpec) {
+  const reveal = r.kind === 'reveal';
   return {
     title: r.title,
     line: r.line,
     next: r.next,
     secondary: r.secondary,
-    doneLabel: r.doneLabel,
+    doneLabel: r.doneLabel ?? (reveal && holdsSecret(r.body) ? 'I saved it' : 'Done'),
     onDone: r.onDone,
+    buddy: !reveal,
   };
 }
 
