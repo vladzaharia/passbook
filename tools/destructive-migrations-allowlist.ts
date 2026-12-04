@@ -112,6 +112,13 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild keeps rows via a _keep_ copy: widens the purpose CHECK for the holder badge PIN.',
   },
   {
+    file: 'workers/polaris-binding/0005_staff_beta.sql',
+    kind: 'table-rebuild',
+    table: 'idp_grants',
+    reason:
+      'Rebuild copies every row and column into idp_grants_new and recreates the one index: widens the target CHECK to staff and beta.',
+  },
+  {
     file: '0514_authority_device_badge_takeover.sql',
     kind: 'table-rebuild',
     table: 'authority_grants',

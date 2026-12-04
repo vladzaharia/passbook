@@ -244,7 +244,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                                     : 'border-border text-fg-muted',
                                 )}
                               >
-                                <Icon className="size-4.5" />
+                                <Icon className="size-5" />
                               </span>
                             ) : null}
                             <span className="flex min-w-0 flex-col">

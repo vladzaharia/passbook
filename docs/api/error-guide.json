@@ -5530,5 +5530,11 @@
     "when": "An API key tried to give a role that holds more than the key's own scopes.",
     "fix": "Give a role the key's scopes cover, or give it in the console.",
     "retryable": false
+  },
+  "ROLE_SET_INVALID": {
+    "title": "Role set not allowed",
+    "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
+    "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
   }
 }

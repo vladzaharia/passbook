@@ -18,8 +18,9 @@ export async function deviceView(
   ctx: ServiceContext,
   row: ScanningDeviceRow,
   settings?: ScannerSettings,
+  typeStatus?: Parameters<typeof deviceTypeFields>[2],
 ) {
-  return deviceDto(row, ctx.clock.now(), settings, await deviceTypeFields(ctx, row));
+  return deviceDto(row, ctx.clock.now(), settings, await deviceTypeFields(ctx, row, typeStatus));
 }
 
 /** The session's devices as the console shows them, each with its scope as it holds now. */

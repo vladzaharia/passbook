@@ -254210,6 +254210,7 @@
           "resource": "scanningSessions",
           "method": "archive"
         },
+        "description": "Ends the session if it is still running, signs its devices out, cancels its open help and makes it read-only. An active session in use within the last day is refused. A repeat changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -254517,6 +254518,7 @@
           "resource": "scanningSessions",
           "method": "restore"
         },
+        "description": "Makes an archived session editable again. It stays ended and its devices stay signed out. A repeat changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

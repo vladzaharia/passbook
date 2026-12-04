@@ -465,6 +465,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/scanners/:id/token",
         "POST /api/v1/scanning-sessions/:id/devices",
         "POST /api/v1/scanning-sessions/:id/devices/:deviceId/type",
+        "POST /api/v1/scanning-sessions/:id/devices/type",
         "POST /api/v1/scanning-sessions/setup",
         "POST /api/v1/users/:id/emails",
         "POST /api/v1/users/:id/emails/:email/primary",
