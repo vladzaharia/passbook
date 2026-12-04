@@ -28,7 +28,7 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
-import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
+import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
@@ -216,7 +216,7 @@ export const ScanningDeviceSchema = z.object({
   effectiveSurface: ScanSurfaceSchema.nullable(),
   /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
-  ...DeviceTypeFieldsSchema.shape,
+  ...DeviceTypeEmittedSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,

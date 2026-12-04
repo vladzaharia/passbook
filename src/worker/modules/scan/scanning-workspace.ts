@@ -1,4 +1,5 @@
 import type { ReportedScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { reportedCapabilities } from '../../../shared/scan-surfaces.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import {
@@ -15,6 +16,7 @@ import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
 import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { deviceView } from './device-view.ts';
 import { scannerHasTemplates } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
@@ -25,7 +27,6 @@ import { readScannerScope, readValidEventScope } from './repo-scope.ts';
 import { scannerCredentialLost } from './scanner-credential-lost.ts';
 import {
   conflictsWithAllScope,
-  deviceDto,
   effectiveSessionSettings,
   resolveSessionScope,
   type SessionReadAuthority,
@@ -224,18 +225,21 @@ export async function scanWorkspace(
   const current =
     JSON.stringify(session.accepts) === observed.accepts &&
     !!session.settings.acceptAllTemplates === !!actor.settings.acceptAllTemplates;
+  const view = withoutFollows(
+    await deviceView(
+      ctx,
+      observed.device,
+      current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+    ),
+  );
+  // Plan keys and switch history are for an admin or a staff device, not a customer screen or monitor.
+  const { allowedTypes: _plans, typeStatus: _status, ...shown } = view;
   return {
     session: current
       ? session
       : { ...session, accepts: null, settings: { ...session.settings, acceptAllTemplates: false } },
     device: {
-      ...withoutFollows(
-        deviceDto(
-          observed.device,
-          ctx.clock.now(),
-          current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
-        ),
-      ),
+      ...(isStaffDeviceRole(observed.device.device_role) ? view : shown),
       allowedSurfaces,
     },
   };

@@ -3383,8 +3383,8 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
@@ -18715,8 +18715,8 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
-    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-    view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view: {
       type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       suspended?: {
         key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
@@ -19331,8 +19331,8 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
@@ -19901,8 +19901,8 @@ export type ScanningSessionsDevicesSetTypeResponse = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";

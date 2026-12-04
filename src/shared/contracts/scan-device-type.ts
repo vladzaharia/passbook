@@ -103,6 +103,11 @@ export const DeviceTypeFieldsSchema = DeviceTypeStateSchema.extend({
   allowedTypes: z.array(DeviceTypeOptionSchema).max(DEVICE_TYPES.length).optional(),
   typeStatus: DeviceTypeStatusSchema.nullable().optional(),
 });
+/** What the server emits on every device: `type` and `view` are always present (only an older server omits them). */
+export const DeviceTypeEmittedSchema = DeviceTypeFieldsSchema.extend({
+  type: DeviceTypeSchema,
+  view: DeviceTypeViewSchema,
+});
 
 /**
  * `GET /scan/device/type`: device cookie only, every type, no CSRF. `type` is the stored type, not

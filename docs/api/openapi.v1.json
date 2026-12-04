@@ -17004,6 +17004,8 @@
               "deviceRole",
               "surface",
               "effectiveSurface",
+              "type",
+              "view",
               "overrides",
               "settings",
               "capabilities",
@@ -27837,6 +27839,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "overrides",
           "settings",
           "capabilities",
@@ -28613,6 +28617,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "overrides",
           "settings",
           "capabilities",
@@ -122153,6 +122159,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "typeStatus",
           "overrides",
           "settings",
@@ -219684,6 +219692,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -220196,6 +220212,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -220797,6 +220821,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -221283,6 +221315,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -221934,6 +221974,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -222548,6 +222596,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -223001,6 +223057,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -223463,6 +223527,14 @@
                         "deviceRole": "scan",
                         "surface": "auto",
                         "effectiveSurface": "phone",
+                        "type": "scanner",
+                        "view": {
+                          "type": "scanner",
+                          "suspended": {
+                            "key": "scanning.desk",
+                            "includedFrom": "standard"
+                          }
+                        },
                         "overrides": {},
                         "settings": {
                           "checkIn": {
@@ -223938,6 +224010,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -244170,6 +244250,14 @@
                     "deviceRole": "scan",
                     "surface": "auto",
                     "effectiveSurface": "phone",
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    },
                     "overrides": {},
                     "settings": {
                       "checkIn": {
@@ -249613,6 +249701,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -249933,6 +250029,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250242,6 +250346,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250576,6 +250688,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250835,6 +250955,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "overrides": {},
                   "settings": {
                     "checkIn": {
@@ -251097,6 +251225,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "typeStatus": {
                     "state": "applied",
                     "requestedAt": 1795570500000,
@@ -251387,6 +251523,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "overrides": {},
                   "settings": {
                     "checkIn": {
