@@ -1,4 +1,4 @@
-import { batch, first, run, stmt } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
 
 export type RunKind = 'create' | 'modify';
 
@@ -217,4 +217,18 @@ export async function passVersionWrittenByRun(
     [orgId, passId, runId],
   );
   return row?.revision ?? null;
+}
+
+/** Open runs started before `before`: the Workflow that owned them is gone. */
+export async function listStuckRuns(
+  db: D1Database,
+  before: number,
+  limit: number,
+): Promise<{ orgId: string; id: string }[]> {
+  const rows = await all<{ org_id: string; id: string }>(
+    db,
+    `SELECT org_id, id FROM ai_runs WHERE status IN ${OPEN} AND started_at < ? ORDER BY started_at LIMIT ?`,
+    [before, limit],
+  );
+  return rows.map((r) => ({ orgId: r.org_id, id: r.id }));
 }

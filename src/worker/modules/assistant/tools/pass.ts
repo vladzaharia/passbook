@@ -67,13 +67,32 @@ const inputFields = (manifest: TemplateManifest): Record<string, unknown> =>
     unknown
   >;
 
+const CONTACT_WIDGETS = new Set(['email', 'phone']);
+
+/** Inputs that hold an email address or phone number are not sent to the model. */
+function withoutContacts(
+  manifest: TemplateManifest,
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  const fields = inputFields(manifest) as Record<
+    string,
+    { format?: unknown; 'x-widget'?: unknown }
+  >;
+  return Object.fromEntries(
+    Object.entries(input).filter(([name]) => {
+      const f = fields[name];
+      return !(f?.format === 'email' || CONTACT_WIDGETS.has(String(f?.['x-widget'])));
+    }),
+  );
+}
+
 /** `get_pass`: the pass's input and the input schema it follows, as data. */
 export async function getPassTool(ctx: ServiceContext, scope: ToolScope): Promise<ToolResult> {
   const { pass, manifest } = await loadRunPass(ctx, scope);
   return toolData('pass_input', {
     passId: pass.id,
     revision: pass.version,
-    input: pass.personalization,
+    input: withoutContacts(manifest, pass.personalization),
     schema: manifest.inputs,
   });
 }
