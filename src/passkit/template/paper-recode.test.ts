@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePaper } from './paper.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
-import { paperManifestIssues } from './paper-issues.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const SCAN = 'ABCD EFGH 1234';
 

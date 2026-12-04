@@ -25,6 +25,15 @@ const VERSION = 'modules/templates/version-features.ts';
 const PROMOTE: Site['callers'] = [['modules/templates/releases-create.ts', 'assertLiveFeatures(']];
 const LIVE = 'modules/scan/live-features.ts';
 
+/**
+ * Keys whose feature has no code path yet, so nothing can refuse on them. Each must stay unmentioned in the
+ * Worker: the first source file that names one fails here until its site is listed in SITES.
+ */
+const UNBUILT: Record<string, string> = {
+  'passes.rolling':
+    'BL11 ships the key tables and rotation only; nothing seeds a first rolling code yet',
+};
+
 /** Where each flag or level is enforced, relative to src/worker (or src/shared). A new key fails until it is named here. */
 const SITES: Record<string, Site> = {
   api: { file: 'platform/auth.ts' },
@@ -53,7 +62,7 @@ const SITES: Record<string, Site> = {
   'roles.advanced': { file: 'modules/orgs/role-gate.ts' },
   'scanning.approvals': { file: 'modules/scan/help-gate.ts' },
   'scanning.desk': { file: 'modules/scan/allowed-surfaces.ts' },
-  'scanning.display': { file: 'modules/scan/role.ts' },
+  'scanning.display': { file: 'modules/scan/live-features.ts' },
   'scanning.displayCustom': { file: 'modules/scan/routes-display.ts' },
   'scanning.kioskWalkIn': { file: 'modules/kiosk/settings.ts' },
   'scanning.rules': {
@@ -79,10 +88,17 @@ describe('every flag and level of the registry is enforced', () => {
   const keys = ENTITLEMENT_KEYS.filter((k) => ['flag', 'level'].includes(entitlementDef(k).kind));
 
   it('names a site for every flag and level, and only those', () => {
-    expect(Object.keys(SITES).sort()).toEqual([...keys].sort());
+    expect([...Object.keys(SITES), ...Object.keys(UNBUILT)].sort()).toEqual([...keys].sort());
   });
 
-  it.each(keys)('%s is enforced at its named site', (key) => {
+  it.each(Object.keys(UNBUILT))('%s is not read anywhere yet', (key) => {
+    const users = Object.entries(sources)
+      .filter(([, text]) => text.includes(`'${key}'`))
+      .map(([path]) => path);
+    expect(users, `name the enforcement site of '${key}' in SITES`).toEqual([]);
+  });
+
+  it.each(keys.filter((k) => !(k in UNBUILT)))('%s is enforced at its named site', (key) => {
     const site = SITES[key];
     expect(site, `name the enforcement site of '${key}'`).toBeDefined();
     if (!site) return;
