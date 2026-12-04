@@ -1,5 +1,8 @@
-import { CheckboxField, FormField, Input, Select, WizardReview } from '@/web/ui/index.ts';
-import { CertificateFields } from './certificate-fields.tsx';
+import { Building2, Clock, FileKey, Globe, PenLine } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ENTITY } from '@/web/lib/entities.ts';
+import { Combobox, FormField, Input, SwitchRow, WizardReview } from '@/web/ui/index.ts';
+import { WARN_DAYS } from './expiry.tsx';
 import type { UploadDraft } from './upload-input.ts';
 
 export const PLATFORM = 'platform';
@@ -29,6 +32,11 @@ export const FIELD_STEP: Record<string, StepId> = {
 
 type Errors = Record<string, string | undefined>;
 
+export interface Owner {
+  value: string;
+  label: string;
+}
+
 export function IdentityStep({
   draft,
   owners,
@@ -40,7 +48,7 @@ export function IdentityStep({
   onNfc,
 }: {
   draft: UploadDraft;
-  owners: { value: string; label: string }[];
+  owners: Owner[];
   org: string;
   nfc: boolean;
   errors: Errors;
@@ -50,7 +58,7 @@ export function IdentityStep({
 }) {
   return (
     <>
-      <FormField label="Label" required error={errors.label}>
+      <FormField label="Label" error={errors.label}>
         {(p) => (
           <Input
             {...p}
@@ -62,25 +70,24 @@ export function IdentityStep({
         )}
       </FormField>
       <FormField label="Owner" error={errors.orgId}>
-        {(p) => <Select {...p} value={org} onValueChange={onOrg} options={owners} />}
+        {(p) => (
+          <Combobox
+            {...p}
+            options={owners.map((o) => ({ ...o, icon: ownerIcon(o.value) }))}
+            value={org}
+            onValueChange={onOrg}
+            searchPlaceholder="Search owners"
+          />
+        )}
       </FormField>
-      <CheckboxField label="NFC enabled" checked={nfc} onCheckedChange={(c) => onNfc(c === true)} />
+      <SwitchRow label="NFC" checked={nfc} onCheckedChange={onNfc} />
     </>
   );
 }
 
-export function CertificateStep({
-  draft,
-  errors,
-  patch,
-}: {
-  draft: UploadDraft;
-  errors: Errors;
-  patch: (p: Partial<UploadDraft>) => void;
-}) {
-  return (
-    <CertificateFields draft={draft} errors={errors as Record<string, string>} patch={patch} />
-  );
+function ownerIcon(value: string): ReactNode {
+  const Icon = value === PLATFORM ? Globe : Building2;
+  return <Icon aria-hidden className="size-4 shrink-0 text-fg-muted" />;
 }
 
 export function UploadReview({
@@ -94,30 +101,39 @@ export function UploadReview({
   nfc: boolean;
   onEdit: (step: StepId) => void;
 }) {
+  const Entity = ENTITY.identity.icon;
+  const p12 = draft.mode === 'p12';
   return (
-    <WizardReview
+    <WizardReview<StepId>
       onEdit={onEdit}
       sections={[
         {
           id: 'identity',
           title: 'Identity',
-          items: [
-            { label: 'Label', value: draft.label.trim() },
-            { label: 'Owner', value: ownerLabel },
-            { label: 'NFC', value: nfc ? 'On' : 'Off' },
+          rows: [
+            {
+              icon: Entity,
+              title: draft.label.trim(),
+              line: ownerLabel,
+              meta: nfc ? 'NFC' : undefined,
+            },
           ],
         },
         {
           id: 'certificate',
           title: 'Certificate',
-          items:
-            draft.mode === 'p12'
-              ? [
-                  { label: 'Format', value: '.p12 file' },
-                  { label: 'File', value: draft.p12?.name ?? '' },
-                ]
-              : [{ label: 'Format', value: 'PEM certificate and key' }],
+          rows: [
+            {
+              icon: FileKey,
+              title: p12 ? (draft.p12?.name ?? '') : 'Certificate and key',
+              line: p12 ? '.p12 file' : 'PEM',
+            },
+          ],
         },
+      ]}
+      consequences={[
+        { icon: PenLine, text: 'Passes for its pass type ID sign with it.' },
+        { icon: Clock, text: `We remind you ${WARN_DAYS} days before it expires.` },
       ]}
     />
   );
