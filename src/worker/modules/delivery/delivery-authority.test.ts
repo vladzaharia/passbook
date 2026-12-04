@@ -123,6 +123,21 @@ describe('issuance email survives its initiator, stops on revocation', () => {
     });
   });
 
+  it('is refused when the roles do not grant the capability the mail was queued under', async () => {
+    const granted = await member();
+    const allowed = await issuedBy(granted.authority, granted.user.id);
+    expect(await send(allowed.outboxId)).toBe(1);
+    const claimed = await member();
+    const refused = await issuedBy(claimed.authority, claimed.user.id);
+    await run(
+      kit.env.DB,
+      "UPDATE outbox SET payload = json_set(payload, '$.intent.actor.capability', 'members:manage') WHERE id = ?",
+      [refused.outboxId],
+    );
+    expect(await send(refused.outboxId)).toBe(0);
+    expect(await getOutbox(kit.env.DB, refused.outboxId)).toMatchObject({ state: 'cancelled' });
+  });
+
   it('is refused after the initiator user is disabled, without a separate cancel', async () => {
     const m = await member();
     const issued = await issuedBy(m.authority, m.user.id);

@@ -21,14 +21,16 @@ const scannerNameSchema = PlainLineSchema(40);
 /**
  * The staff page with each person's last scan, as one snapshot under the viewer's read fence. The
  * scanner's name shows only when its recorded proof, the pass and the viewer's role all allow it;
- * otherwise it reads "Scanner". A time zone that appeared since it was read is a 409.
+ * otherwise it reads "Scanner". A time zone that appeared since it was read is a 409. `beside` runs once the
+ * viewer is authorized, on the zones' trip, and its value comes back with an authorized result.
  */
-export async function staffViews(
+export async function staffViews<T = never>(
   ctx: ServiceContext,
   session: SessionAuth,
   authority: ConsoleAuthority,
   page: StaffPage,
-): Promise<AdminStaffResult> {
+  beside?: () => Promise<T>,
+): Promise<AdminStaffResult & { beside?: T }> {
   let actor: Awaited<ReturnType<typeof captureConsoleFeed>>;
   try {
     actor = await captureConsoleFeed(ctx, session, authority);
@@ -37,10 +39,11 @@ export async function staffViews(
     throw error;
   }
   const now = ctx.clock.now();
-  // One trip: the scanner zones and the org's own.
-  const [zones, orgZone] = await Promise.all([
+  // One trip: the scanner zones, the org's own and `beside`.
+  const [zones, orgZone, extra] = await Promise.all([
     staffTimeZones(ctx.env.DB, consoleReadAuthority(ctx, actor)),
     readOrgTimeZone(ctx.env.DB, actor.orgId),
+    beside?.(),
   ]);
   const raws = await readStaffActivity(
     ctx.env.DB,
@@ -66,6 +69,7 @@ export async function staffViews(
   return {
     authorized: true,
     snapshotCurrent: true,
+    ...(beside ? { beside: extra as T } : {}),
     hasMore: raws.filter((raw) => raw.m_id !== null).length > page.limit,
     items: rows.flatMap((raw) => {
       const name = raw.scanner_name;

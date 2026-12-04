@@ -1,12 +1,10 @@
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { ApiError, isApiError, UserMessageError } from '@/web/lib/errors.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
 
 const status = (e: ApiError) => e.status;
 
 /** One sentence per code; a refusal about a field comes back as that field, so the wizard returns to its step. */
 export function provisionError(cause: unknown): unknown {
-  if (isStepUp(cause)) return new UserMessageError(COPY.stepUp);
   if (!isApiError(cause)) return cause;
   const field = (name: string, message: string) =>
     new ApiError({ status: status(cause), code: cause.code, fields: { [name]: message } });

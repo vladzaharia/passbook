@@ -47,15 +47,18 @@ describe('staff records and credentials', () => {
     expect(Object.values(record)).not.toContain(made.pin);
     const live = await list();
     const test = await list(orgId, 'test');
-    expect(live).toEqual([made.staff]);
-    expect(test).toEqual([made.staff]);
+    // A list item carries the person's badge state; a single record does not.
+    expect(live).toEqual([{ ...made.staff, badgeState: 'none' }]);
+    expect(test).toEqual([{ ...made.staff, badgeState: 'none' }]);
     const updated = await send('PATCH', itemPath(made.staff.id), { role: 'manager' });
     expect(updated.status).toBe(200);
     const staff = WireStaffSchema.parse(await updated.json());
     expect(staff.role).toBe('manager');
     for (const dto of [made.staff, ...live, ...test, staff]) {
+      const listed = dto !== made.staff && dto !== staff;
       expect(Object.keys(dto).sort()).toEqual(
         [
+          ...(listed ? ['badgeState'] : []),
           'id',
           'orgId',
           'name',

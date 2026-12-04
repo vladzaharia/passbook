@@ -24,7 +24,7 @@ const KeysSplit = lazy(() => import('./keys-list.tsx').then((m) => ({ default: m
 
 /**
  * Keys in the Workbench: admin's list, wizard and key page on the Workbench token. Test keys only,
- * and a new key holds Test-data scopes for at most 30 days (the cap the server holds a token to).
+ * and a new key holds Test-data scopes for at most 24 hours (the cap the server holds a token to).
  * A key opens at `#<keyId>` in place of the list.
  */
 export function KeysTool() {

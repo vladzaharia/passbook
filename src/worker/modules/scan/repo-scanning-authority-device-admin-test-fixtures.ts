@@ -114,5 +114,20 @@ export function registerScanningAuthorityDeviceAdmin() {
         joined.setupId,
       ]);
     }
+    // The roles are re-read at the commit: a claimed capability they do not grant is refused.
+    await run(kit.env.DB, 'UPDATE org_memberships SET revoked_at=? WHERE id=?', [
+      kit.clock.now(),
+      membershipId,
+    ]);
+    await grantScanMembership(kit.fx, kit.org.id, user.id, ['read_only']);
+    const reader = await tenantAuthorityOf(kit.ctx, auth, kit.org.id, 'scanning:read');
+    if (reader.kind !== 'session') throw new Error('Expected session authority.');
+    refreshed.tenantAuthority = {
+      ...(await captureScanTenantAuthority(kit.ctx, auth, reader)),
+      capability: 'scanning:manage',
+    };
+    await expect(reportScanDevice(kit.ctx, refreshed, capabilities)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 }
