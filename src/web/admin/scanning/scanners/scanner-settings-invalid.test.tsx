@@ -9,10 +9,10 @@ const none = () => json({ items: [], nextCursor: null });
 
 afterEach(() => resetModeForTests());
 
-async function open(over: Parameters<typeof s>[0]) {
+async function open(over: Parameters<typeof s>[0], capabilities?: string[]) {
   await renderApp('/admin/scanning/scanners/s1', {
     session: 'admin',
-    memberships: [membershipFixture('o1')],
+    memberships: [membershipFixture('o1', capabilities ? ({ capabilities } as never) : {})],
     selectedOrg: 'o1',
     handlers: {
       '/api/v1/scan-events': none,
@@ -27,6 +27,11 @@ async function open(over: Parameters<typeof s>[0]) {
 describe('Scanner page settings notice', () => {
   it('shows the notice when the saved settings could not be read', async () => {
     await open({ settingsInvalid: true });
+    expect(await screen.findByText(SCAN_SETTINGS_INVALID)).toBeInTheDocument();
+  });
+
+  it('shows the notice to a viewer without scanning:manage', async () => {
+    await open({ settingsInvalid: true }, ['scanning:read']);
     expect(await screen.findByText(SCAN_SETTINGS_INVALID)).toBeInTheDocument();
   });
 

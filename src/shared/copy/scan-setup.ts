@@ -53,4 +53,4 @@ export const SCAN_GO_LIVE_CUSTOM_SCREEN =
 
 /** Scanner detail: the saved settings failed to load and defaults are shown. */
 export const SCAN_SETTINGS_INVALID =
-  "This scanner's saved settings could not be read, so defaults are in use. Save the settings again.";
+  "This scanner's saved settings could not be read, so defaults are in use. Change and save any setting to replace them.";
