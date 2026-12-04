@@ -70,7 +70,7 @@ describe('enable rolling', () => {
 
   it('refuses an org without the plan flag', async () => {
     const pass = await kit.pass();
-    await setLimit(kit.env.DB, pass.orgId, 'passes.rolling', '0');
+    await setLimit(kit.env.DB, pass.orgId, 'passes.rolling', 0);
     const res = await enable(pass.id);
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(await count('SELECT COUNT(*) AS n FROM pass_rolling WHERE pass_id = ?', pass.id)).toBe(
