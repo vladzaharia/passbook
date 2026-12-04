@@ -51,7 +51,11 @@ function parseCc(b: number[]): Type4Gate['cc'] {
  */
 export function type4Probe(g: Type4Gate, resp: string): Type4Gate {
   const r = bytes(resp);
-  const secure = r === null || r.length < 2 || (r.length >= 3 && r[0] === 0x04) || (r.length === 2 && r[0] === 0x91);
+  const secure =
+    r === null ||
+    r.length < 2 ||
+    (r.length >= 3 && r[0] === 0x04) ||
+    (r.length === 2 && r[0] === 0x91);
   return { ...g, secure };
 }
 
