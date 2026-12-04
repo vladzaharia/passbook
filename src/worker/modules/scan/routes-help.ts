@@ -57,9 +57,7 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
       if ('kind' in body) {
         const raised = await raiseHelp(ctx, actor, body);
         return c.json(
-          isKioskDevice(actor)
-            ? await kioskHelpView(ctx, actor, raised.request, raised.responders)
-            : raised,
+          isKioskDevice(actor) ? await kioskHelpView(ctx, actor, raised.request) : raised,
         );
       }
       // The kiosk's own form has no kind: the topic says it.
@@ -68,7 +66,7 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
         ...body,
         kind: body.topic === 'kiosk_help' ? 'help' : 'approval',
       });
-      return c.json(await kioskHelpView(ctx, actor, raised.request, raised.responders));
+      return c.json(await kioskHelpView(ctx, actor, raised.request));
     },
   );
 

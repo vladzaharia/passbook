@@ -14,12 +14,11 @@ export type KioskHelpView = z.infer<typeof KioskHelpViewSchema>;
 export const isKioskDevice = (actor: ScanActor): boolean =>
   actor.principal === 'scanner' && isKioskRole(actor.scanner?.deviceRole);
 
-/** Whether help can reach anyone now (K-D20): staffed hours, and a connected Desk or Manager signed in, or a connection set. */
+/** Whether help can reach anyone now (K-D20): staffed hours, and a Desk or Manager device online and signed in, or a connection set. */
 async function onTheWayOf(
   ctx: ServiceContext,
   actor: ScanActor,
   request: ScanHelpRequest,
-  responders: number,
 ): Promise<boolean> {
   if (request.comingName != null) return true;
   const staffedHours = kioskSettingsOf(actor)?.staffedHours;
@@ -30,14 +29,13 @@ async function onTheWayOf(
   )
     return false;
   if (
-    responders > 0 &&
-    (await answererSignedIn(ctx.env.DB, {
+    await answererSignedIn(ctx.env.DB, {
       orgId: actor.orgId,
       mode: actor.mode,
       sessionId: request.sessionId,
       needs: request.needs,
       now: ctx.clock.now(),
-    }))
+    })
   )
     return true;
   return (
@@ -53,13 +51,12 @@ export async function kioskHelpView(
   ctx: ServiceContext,
   actor: ScanActor,
   request: ScanHelpRequest,
-  responders = 0,
 ): Promise<KioskHelpView> {
   const view: KioskHelpView = KioskHelpViewSchema.parse({
     id: request.id,
     state: request.state,
     expiresAt: request.expiresAt,
-    onTheWay: await onTheWayOf(ctx, actor, request, responders),
+    onTheWay: await onTheWayOf(ctx, actor, request),
   });
   const left = (request.grantExpiresAt ?? 0) - ctx.clock.now();
   if (

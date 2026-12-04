@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setLimit } from '../../../../test/helpers/index.ts';
 import {
   call,
   claim,
@@ -33,9 +32,7 @@ describe('what a kiosk may do with help', () => {
     const { id } = (await (
       await kit.post(a.headers, '/help', { topic: 'kiosk_help', idempotencyKey: key() })
     ).json()) as { id: string };
-    expect((await kit.get(b.headers, `/help/${id}`)).status).toBeGreaterThanOrEqual(403);
-    expect((await call(b.headers, id, 'cancel')).status).toBeGreaterThanOrEqual(403);
+    expect((await kit.get(b.headers, `/help/${id}`)).status).toBe(403);
+    expect((await call(b.headers, id, 'cancel')).status).toBe(403);
   });
 });
-
-void setLimit;
