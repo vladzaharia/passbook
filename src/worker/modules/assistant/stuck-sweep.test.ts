@@ -5,6 +5,7 @@ import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { syncOrgUsage } from '../usage/usage-daily.ts';
 import { startRun } from './repo-runs.ts';
 import { reserveRun } from './reserve.ts';
+import { settleRunClosing } from './settle.ts';
 import { sweepStuckRuns } from './stuck-sweep.ts';
 
 let kit: Kit;
@@ -60,5 +61,15 @@ describe('sweepStuckRuns', () => {
     await run(db(), 'UPDATE ai_runs SET updated_at = ? WHERE id = ?', [kit.clock.now(), r.runId]);
     await sweepStuckRuns(kit.ctx);
     expect((await stateOf(r.runId))?.status).toBe('running');
+  });
+
+  it('reports a close only for the call that closed the row', async () => {
+    const orgId = await org();
+    const r = await reserve(orgId);
+    const input = { orgId, runId: r.runId, outcome: 'crashed', stopReason: 'stuck' } as const;
+    expect((await settleRunClosing(kit.ctx, input)).closed).toBe(true);
+    const again = await settleRunClosing(kit.ctx, input);
+    expect(again.row.status).toBe('crashed');
+    expect(again.closed).toBe(false);
   });
 });
