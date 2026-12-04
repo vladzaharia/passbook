@@ -17565,6 +17565,13 @@
               "until": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "console",
+                  "door"
+                ]
               }
             },
             "required": [
@@ -26842,6 +26849,13 @@
               "until": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "console",
+                  "door"
+                ]
               }
             },
             "required": [
@@ -228757,6 +228771,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -229203,6 +229218,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -229651,6 +229667,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -230020,6 +230037,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -230730,6 +230748,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231106,6 +231125,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231317,6 +231337,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
@@ -242323,6 +242344,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -242651,6 +242673,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -250762,6 +250785,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "SESSION_HELD_BY_CONSOLE",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -251854,6 +251878,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -252164,6 +252189,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -252474,6 +252500,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -257032,6 +257059,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -257323,6 +257351,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -260453,6 +260482,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -260744,6 +260774,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
