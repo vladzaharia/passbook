@@ -8,6 +8,7 @@ Rules `npm run check` enforces, and where.
 | Every `log.warn` / `log.error` carries a `code` or an `error` | `tools/check-log-codes.ts` |
 | Source files stay under 330 lines; production code never imports `test-kit`, `test-support`, `test-oidc`, `test-utils`, `test-fixtures` or `testing` modules | `tools/check-sizes.ts` (allowlist entries name an owner and a reason) |
 | No unused files, dependencies or binaries | `knip` (`knip.json`) |
+| A route, column, audit action, error code or log code is listed in every inventory. Hand-off runs `npm run test:inventories` (the list in `tools/inventory-tests.ts`) instead of whole folders; `npm run test:related` runs the tests that import what you changed | `tools/inventory-tests.ts`, `tools/related-tests.ts` |
 | Authority redesign: every fence pattern has one owner in `authority-epochs.md` Appendix A; no `OR REPLACE` outside its allowlist, no raw write to a guarded table outside `platform/authority.ts`, no `updated_at = ?` predicate. Unowned matches fail `tools/authority-scope.test.ts`; the other rules only warn until WP8 turns on `--strict` | `tools/authority-scope.ts` |
 | Initial web load stays under its gzip budget and carries no table, virtual or cmdk code | `tools/check-bundle.ts`, after `vite build` |
 | List and search queries use an index | `test/query-plans.test.ts` |
