@@ -33,10 +33,10 @@ export function bindRights(actor: ScanActor): { assign: boolean; assignAll: bool
 
 /**
  * Who may rekey a keyed Secure tag from a scanner credential: a staff device with a Manager bound on it, or an
- * admin signed in to that device's own managed setup, on a reader transport that `PROGRAM_TRANSPORTS` allows.
- * A rekey authenticates under the tag's stored K0, so the relay sees ciphertext only: no flag and no report
- * are asked. `blank` is never accepted here (`routes-programs.ts`, `refuseScannerBlank`): the factory K0 is
- * public, so a first keying hands every key to whatever carries it. `transport` is null on a continuation:
+ * admin signed in to that device's own managed setup, over any reader transport. A rekey authenticates under the
+ * tag's stored K0, so the relay sees ciphertext only: no flag, report or transport is asked.
+ * `blank` is never accepted here (`routes-programs.ts`, `refuseScannerBlank`): the factory K0 is public, so a
+ * first keying hands every key to whatever carries it. `transport` is null on a continuation:
  * the hold's sealed state carries the one it started with.
  */
 export async function scannerProgramAuthority(
@@ -46,8 +46,6 @@ export async function scannerProgramAuthority(
 ): Promise<ProgramAuthority> {
   const { scanner, orgId } = actor;
   if (actor.terminal || actor.apiKeyId) throw refuseRelay(ctx, orgId, 'principal');
-  if (transport !== null && !transportAllows('program', transport))
-    throw refuseRelay(ctx, orgId, 'transport');
   if (!scanner || !isStaffDeviceRole(scanner.deviceRole)) throw refuseRelay(ctx, orgId, 'device');
   const admin = actor.principal === 'admin';
   // An admin counts only through a managed setup (it carries the scanner); a bare admin session has no device.
