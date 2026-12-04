@@ -6149,6 +6149,15 @@
       ]
     },
     {
+      "code": "PRINT_CLAIM_USED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
       "code": "PRINT_CODE_UNAVAILABLE",
       "statuses": [
         409
