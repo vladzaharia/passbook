@@ -2,7 +2,8 @@ import { CalendarPlus, ChevronDown, ChevronUp, Pencil, Undo2, X } from 'lucide-r
 import { type ReactNode, useState } from 'react';
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { changedOptions, isOptionKey, rawChange } from '@/shared/entitlement-options.ts';
+import { isOptionKey } from '@/shared/entitlement-options.ts';
+import { changedOptions, rawChange } from '@/shared/entitlement-options-display.ts';
 import { labelOf, valueText } from '@/web/billing/inclusions/item.ts';
 import { rowIconFor } from '@/web/billing/inclusions/row-icons.ts';
 import { ValueChange } from '@/web/billing/inclusions/value-change.tsx';

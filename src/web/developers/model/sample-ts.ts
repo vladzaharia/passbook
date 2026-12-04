@@ -72,11 +72,12 @@ export function tsSample(op: SampleOp): string {
   ];
   if (options.length > 0) args.push(`{ ${options.join(', ')} }`);
   const call = `pb.${op.sdkCall.slice(3)}(${args.join(', ')})`;
-  const use = op.paged
-    ? [`for await (const item of ${call}) console.log(item);`]
-    : op.download
-      ? [`await ${call};`]
-      : [`const result = await ${call};`, 'console.log(result);'];
+  const use =
+    op.paged && op.cursorList
+      ? [`for await (const item of ${call}) console.log(item);`]
+      : op.download
+        ? [`await ${call};`]
+        : [`const result = await ${call};`, 'console.log(result);'];
   return [
     ...(op.binary ? ["import { readFile } from 'node:fs/promises';"] : []),
     "import { PassBook } from '@passbook/sdk';",

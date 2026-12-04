@@ -1,20 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { WB_SANDBOX_COPY } from '@/shared/copy/workbench-sandbox.ts';
 import { useSession } from '../../lib/session.ts';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { ConfirmDialog } from '../../ui/alert-dialog.tsx';
 import { createFetchClient, OperationsProvider } from '../../ui/operation/index.ts';
 import { useToolHost } from '../host/tool-host.tsx';
 import { useFollowEnd } from './follow.ts';
-import {
-  ACT_COPY,
-  type Act,
-  RESUME_KEY,
-  type Refusal,
-  RunningError,
-  refusalOf,
-  startAct,
-} from './lifecycle.ts';
+import { ACT_COPY, type Act, RunningError, startAct } from './lifecycle.ts';
 
 /**
  * One sandbox action's confirm (the switcher's Danger group and the Sandbox page share it): the
@@ -36,14 +28,12 @@ function Danger({
   const csrf = useSession().authed?.csrfToken;
   const queries = useQueryClient();
   const [started, setStarted] = useState<string | null>(null);
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [showCheck, setShowCheck] = useState(false);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   useFollowEnd(started ?? followId ?? null, host.context.orgId, csrf);
   if (!act) return null;
   const copy = ACT_COPY[act];
   const run = async () => {
-    setRefusal(null);
     try {
       const op = await startAct(act, slot, setShowCheck);
       setStarted(op.id);
@@ -55,7 +45,16 @@ function Danger({
         onStarted?.(e.operationId);
         return;
       }
-      setRefusal(refusalOf(e));
+      // The shared dialog asks for the sign-in; its Confirmed button runs this again, once.
+      if (isStepUp(e)) {
+        requestStepUp({
+          signInUrl: (e as { signInUrl?: string }).signInUrl,
+          label: copy.title,
+          retry: { label: copy.confirmLabel, run },
+        });
+        // The step-up dialog has taken over: no second error from this one.
+        return;
+      }
       throw e;
     }
   };
@@ -67,21 +66,6 @@ function Danger({
       description={
         <>
           {copy.description}
-          {refusal?.signInUrl ? (
-            <a
-              className="mt-2 block text-accent-fg underline"
-              href={refusal.signInUrl}
-              onClick={() => {
-                try {
-                  sessionStorage.setItem(RESUME_KEY, act);
-                } catch {
-                  // The confirm just will not reopen after the sign-in.
-                }
-              }}
-            >
-              {WB_SANDBOX_COPY.signInAgain}
-            </a>
-          ) : null}
           <div ref={setSlot} className={showCheck ? 'mt-3' : 'h-0 overflow-hidden'} />
         </>
       }

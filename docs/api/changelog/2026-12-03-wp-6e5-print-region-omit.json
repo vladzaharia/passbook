@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts[].fit.omitted: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesBulkPrintByJobId",
+      "op": "GET /api/v1/passes/bulk-print/{jobId}",
+      "change": "200.parts[].fit.omitted: field added",
+      "note": "Blocks of a region the design leaves out at this size, counted apart from drops."
+    }
+  ]
+}

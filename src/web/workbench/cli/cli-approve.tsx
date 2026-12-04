@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CLI_MISMATCH_WARNING, CLI_PAGE, CLI_WARNING, cliAllows } from '@/shared/copy/cli.ts';
 import { ApiError } from '../../lib/errors.ts';
 import { useSession } from '../../lib/session.ts';
-import { isStepUp } from '../../lib/step-up.ts';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { CARD_SURFACE } from '../../ui/card-base.tsx';
@@ -53,18 +53,29 @@ function Review({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const left = useArming(review.id, ARM_MS);
+  // A step-up rotates the session: the retry sends the token current when it is clicked.
+  const csrfNow = useRef(csrf);
+  csrfNow.current = csrf;
   const context = contexts.find((c) => c.orgId === orgId);
   const place = [review.startCity, review.startCountry].filter(Boolean).join(', ');
   const act = async (kind: 'approved' | 'denied') => {
     setBusy(true);
     setError('');
     try {
-      if (kind === 'approved') await cliApi.approve(review.id, orgId, csrf);
-      else await cliApi.deny(review.id, csrf);
+      if (kind === 'approved') await cliApi.approve(review.id, orgId, csrfNow.current);
+      else await cliApi.deny(review.id, csrfNow.current);
       setDone(kind);
     } catch (e) {
       // The step-up sends the person through Polaris ID and back here: the typed code comes with them.
-      if (isStepUp(e)) keepCode(code);
+      if (isStepUp(e)) {
+        keepCode(code);
+        const label = kind === 'approved' ? 'Approving the sign-in' : 'Denying the sign-in';
+        requestStepUp({
+          signInUrl: (e as { signInUrl?: string }).signInUrl,
+          label,
+          retry: { label: kind === 'approved' ? 'Approve' : 'Deny', run: () => act(kind) },
+        });
+      }
       setError(isStepUp(e) ? '' : messageOf(e));
     } finally {
       setBusy(false);

@@ -22,14 +22,12 @@ const T = BENCH_WEBHOOKS_COPY.tabs;
 export function CaptureView({
   capture,
   loadSecret,
-  next,
   onReplay,
   replaying,
   onClose,
 }: {
   capture: WebhookCaptureDto;
   loadSecret: () => Promise<string>;
-  next: string;
   onReplay: () => void;
   replaying: boolean;
   onClose: () => void;
@@ -67,7 +65,7 @@ export function CaptureView({
           <TabsTrigger value="body">{T.body}</TabsTrigger>
         </TabsList>
         <TabsContent value="verify" className="flex flex-col gap-3 pt-3">
-          <VerifyPanel key={capture.id} capture={capture} loadSecret={loadSecret} next={next} />
+          <VerifyPanel key={capture.id} capture={capture} loadSecret={loadSecret} />
           <VerifyGuide />
         </TabsContent>
         <TabsContent value="headers" className="pt-3">

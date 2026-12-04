@@ -26,6 +26,7 @@ describe('catalog v1', () => {
       'Enterprise',
       'Unlimited',
       'Developer sandbox',
+      'Personal',
     ]);
   });
 
@@ -39,6 +40,7 @@ describe('catalog v1', () => {
       null,
       null,
       null,
+      null,
     ]);
     expect(plan('enterprise')).toMatchObject({
       quoted: true,
@@ -47,6 +49,7 @@ describe('catalog v1', () => {
     });
     expect(plan('legacy')).toMatchObject({ billable: false, sellable: false, meters: null });
     expect(plan('developer')).toMatchObject({ billable: false, sellable: false, meters: null });
+    expect(plan('personal')).toMatchObject({ billable: false, sellable: false, meters: null });
   });
 
   it('meters live passes, issued passes and emails per plan', () => {

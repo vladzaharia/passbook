@@ -183,6 +183,75 @@ describe('the minute hook', () => {
     expect(res.status).toBe(422);
     expect(await res.text()).toContain('PLAN_ORG_KIND_MISMATCH');
   });
+
+  it('refuses Personal for a normal org, and any other plan for a personal org', async () => {
+    const fake = fakeAuth();
+    fake.bindSessions(db(), rk.kit.clock);
+    fake.bindApiKeys(rk.kit.env, rk.kit.clock);
+    const { createApp } = await import('../../app.ts');
+    const app = createApp({ stores: fake.stores, clock: rk.kit.clock });
+    const root = await rk.platform();
+    const { orgId } = await rk.org(['org_admin']);
+    const personalId = `porg-${++seq}`;
+    await run(
+      db(),
+      "INSERT INTO orgs (id, slug, name, created_at, updated_at, personal_user_id) VALUES (?, ?, 'P', 1, 1, ?)",
+      [personalId, personalId, root.userId],
+    );
+    await run(
+      db(),
+      "INSERT INTO org_entitlements (org_id, preset, updated_at) VALUES (?, 'personal', 1)",
+      [personalId],
+    );
+    for (const id of [orgId, personalId])
+      await run(
+        db(),
+        'INSERT OR IGNORE INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at) VALUES (?, ?, 0, 0, 0)',
+        [id, id],
+      );
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES (?, ?, 1, 'personal', 'month', 'active', 0, 'admin')`,
+      [`psub-${++seq}`, personalId],
+    );
+    const plan = (id: string, p: string) =>
+      app.request(
+        `/api/v1/platform/orgs/${id}/billing/plan`,
+        {
+          method: 'POST',
+          headers: {
+            ...fake.session({
+              userId: root.userId,
+              roles: ['admin', 'user'],
+              authTime: rk.kit.clock.now(),
+            }),
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ plan: p, interval: 'month' }),
+        },
+        rk.kit.env,
+      );
+    const toPersonal = await plan(orgId, 'personal');
+    expect(toPersonal.status).toBe(422);
+    expect(await toPersonal.text()).toContain('PLAN_ORG_KIND_MISMATCH');
+    const away = await plan(personalId, 'standard');
+    // The route refuses a personal org's plan outright; the service holds the same rule for any other caller.
+    expect(away.status).toBe(403);
+    expect(await away.text()).toContain('ORG_PERSONAL');
+  });
+
+  it('a plan of Personal on a normal org is logged as a mismatch, not retried into the trigger', async () => {
+    const orgId = await orgOn('standard', 'personal');
+    const c = ctx();
+    const error = vi.spyOn(c.log, 'error');
+    await expect(projectOrg(c, orgId)).resolves.toBe(false);
+    expect(await preset(orgId)).toBe('standard');
+    expect(error).toHaveBeenCalledWith(
+      'billing.projection_skipped',
+      expect.objectContaining({ orgId, code: 'PLAN_PRESET_MISMATCH' }),
+    );
+  });
 });
 
 describe('journaling writers share the grant resolver', () => {
