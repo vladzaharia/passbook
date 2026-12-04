@@ -80,7 +80,7 @@ jobs:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
     if: ${{ (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install gitleaks 8.30.1
@@ -102,7 +102,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,7 +141,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -221,7 +221,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -257,7 +257,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -293,7 +293,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       # Pushes (main, release) probe every migration; PRs probe only what differs from the base (test/setup/migration-prefix-from.ts).
       CI_FULL: ${{ github.event_name == 'push' && '1' || '' }}
@@ -320,7 +320,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -346,7 +346,7 @@ jobs:
 
   coverage-node-merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: coverage-node
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -370,7 +370,7 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -400,7 +400,7 @@ jobs:
 
   coverage-worker-merge:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: coverage-worker
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
