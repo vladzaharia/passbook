@@ -73,7 +73,7 @@ function Setup({ badge }: { badge: MyBadge }) {
       setCode('');
       setPin('');
       setAgain('');
-      setPinSet(true);
+      setPinSet(!res.dryRun);
       toast.success(res.dryRun ? BADGE_SETUP_COPY.testBadge : BADGE_SETUP_COPY.pinSetDone);
       await qc.invalidateQueries({ queryKey: myBadgesKey });
       go('wallet');
@@ -150,6 +150,7 @@ function Setup({ badge }: { badge: MyBadge }) {
         bar={
           <SetupBar
             id={step}
+            canNotMe={pinSet && badge.mode !== 'test'}
             canBack={back !== null}
             blocked={step === 'badge' && claimOrOff}
             busy={save.isPending}

@@ -6,6 +6,7 @@ import type { StepId } from './derive.ts';
 /** Back, Not me, Skip and the step's forward button; Next is never hard-disabled. */
 export function SetupBar({
   id,
+  canNotMe,
   canBack,
   blocked,
   busy,
@@ -16,6 +17,7 @@ export function SetupBar({
   formId,
 }: {
   id: StepId;
+  canNotMe: boolean;
   canBack: boolean;
   blocked: boolean;
   busy: boolean;
@@ -25,11 +27,10 @@ export function SetupBar({
   onNotMe: () => void;
   formId: string;
 }) {
-  const notMe = id === 'code' || id === 'pin' || id === 'done';
   const optional = id === 'wallet' || id === 'app';
   return (
     <>
-      {notMe ? (
+      {id === 'done' && canNotMe ? (
         <Button variant="ghost" className="me-auto" onClick={onNotMe}>
           {SCAN_BADGE_COPY.notMe}
         </Button>
