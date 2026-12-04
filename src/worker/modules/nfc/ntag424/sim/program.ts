@@ -57,7 +57,11 @@ let holds = 0;
  * start, auth, probe/reauth, script and result. Every message is parsed with the contract schemas. The
  * same call resumes after a tear, because the server keeps the row.
  */
-export async function programTag(send: Send, server: RelayPort): Promise<string> {
+export async function programTag(
+  send: Send,
+  server: RelayPort,
+  purpose: 'blank' | 'rekey' = 'blank',
+): Promise<string> {
   expectSw(splitResponse(await send(selectNdefApp())), 0x9000);
   const hw = expectSw(splitResponse(await send(native(INS.getVersion))), SW.more).data;
   const sw = expectSw(splitResponse(await send(native(INS.additional))), SW.more).data;
@@ -73,7 +77,7 @@ export async function programTag(send: Send, server: RelayPort): Promise<string>
     version: hex(version),
     sig: hex(sig),
     auth1: hex(auth1),
-    purpose: 'blank',
+    purpose,
     idem: `hold-000${++holds}`,
   });
   const started = await server.start(request);

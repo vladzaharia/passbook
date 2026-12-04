@@ -154,10 +154,15 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
       sim.transceive(apdu);
 
   /** Holds the tag again after each loss until the program finishes; returns how many holds it took. */
-  async function finish(sim: Ntag424Sim, relay: RelayPort, limit = 4) {
+  async function finish(
+    sim: Ntag424Sim,
+    relay: RelayPort,
+    limit = 4,
+    purpose: 'blank' | 'rekey' = 'blank',
+  ) {
     for (let holds = 1; holds <= limit; holds++) {
       try {
-        return { url: await programTag(sendOf(sim), relay), holds };
+        return { url: await programTag(sendOf(sim), relay, purpose), holds };
       } catch (error) {
         if (!(error instanceof TagLostError)) throw error;
         sim.reattach();
