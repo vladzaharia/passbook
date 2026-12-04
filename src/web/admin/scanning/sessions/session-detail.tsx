@@ -38,12 +38,14 @@ export function SessionDetail({
   session: s,
   deviceId,
   addDevice,
+  pair = false,
   canManage,
   onDuplicate,
 }: {
   session: z.infer<typeof ScanningSessionDetailSchema>;
   deviceId: string | undefined;
   addDevice: boolean;
+  pair?: boolean;
   canManage: boolean;
   onDuplicate: (session: ScanningSession) => void;
 }) {
@@ -51,16 +53,22 @@ export function SessionDetail({
   const setupNote = useCreated<string>(`scan-setup:${s.id}`);
   const [dialog, setDialog] = useState<
     'rules' | 'add' | 'pair' | 'end' | 'type' | HoursDialog | undefined
-  >(canManage && addDevice ? 'add' : undefined);
+  >(canManage && pair ? 'pair' : canManage && addDevice ? 'add' : undefined);
   const navigate = useNavigate();
   useEffect(() => {
-    if (addDevice)
+    // ?pair stays while the sheet is open, so a step-up redirect returns to it.
+    const dropPair = pair && dialog !== 'pair';
+    if (addDevice || dropPair)
       void navigate({
         to: '.',
-        search: (prev) => ({ ...prev, addDevice: undefined }),
+        search: (prev) => ({
+          ...prev,
+          addDevice: undefined,
+          ...(dropPair ? { pair: undefined } : {}),
+        }),
         replace: true,
       });
-  }, [addDevice, navigate]);
+  }, [addDevice, pair, dialog, navigate]);
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();
