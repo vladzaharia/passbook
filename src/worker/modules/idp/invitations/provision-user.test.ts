@@ -39,6 +39,7 @@ describe('provision with an existing org', () => {
     const res = await create(who.headers, {
       email: addr('Ada@Agency.test'),
       name: 'Ada',
+      personal: true,
       org: { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'] },
     });
     expect(res.status).toBe(201);
