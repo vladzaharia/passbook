@@ -1931,6 +1931,15 @@
       ]
     },
     {
+      "code": "CONNECTION_CREDENTIAL_SCOPE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_DISABLED",
       "statuses": [
         409
@@ -2139,6 +2148,69 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_DUPLICATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_EXTENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_PASSES",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_RECEIPT",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
       ]
     },
     {
@@ -2351,6 +2423,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "DEVICE_TYPE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -3639,6 +3720,15 @@
     },
     {
       "code": "IDP_GROUP_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_GROUP_NOT_DELEGABLE",
       "statuses": [
         409
       ],

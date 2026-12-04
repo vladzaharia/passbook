@@ -153,6 +153,8 @@ export interface RowResult {
   code: string | null;
   /** An update's earlier inputs and the version it wrote: what an undo restores, and its guard. */
   undo?: { before: string; version: number };
+  /** The row's own copy of the person is dropped: an erased holder's row keeps no address or input. */
+  blank?: boolean;
 }
 
 export async function writeRowResult(ctx: ServiceContext, s: Scope, r: RowResult): Promise<void> {
@@ -163,6 +165,9 @@ export async function writeRowResult(ctx: ServiceContext, s: Scope, r: RowResult
       state: r.state,
       result: r.result,
       code: r.code,
+      ...(r.blank
+        ? { holder_email: null, external_id: null, input: null, before: null, problems: null }
+        : {}),
       ...(r.undo ? { before: r.undo.before, written_version: r.undo.version } : {}),
     },
   });

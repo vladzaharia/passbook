@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { makePng } from '../src/worker/modules/templates/package/fixtures.ts';
-import { apiAs } from './helpers/api.ts';
+import { recentAdminApi } from './helpers/api.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { readSeed } from './helpers/seed.ts';
 
@@ -23,7 +23,7 @@ async function pair(page: Page, code: string, sha: string) {
 test('paired scanner, operator and customer surfaces use authenticated org branding', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const { org } = readSeed();

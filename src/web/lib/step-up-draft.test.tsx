@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { restoreDraft, saveDraft } from './step-up-draft.ts';
 
@@ -22,6 +22,30 @@ function Form() {
       />
       <input type="password" aria-label="Passphrase" />
       <input aria-label="Reference" value={ref} onChange={(e) => setRef(e.target.value)} />
+    </form>
+  );
+}
+
+/** Like the kit's FormField: a generated id, a label, no name. `shifted` changes the generated id. */
+function Spacer() {
+  useId();
+  return null;
+}
+function LabelledForm({ shifted }: { shifted: boolean }) {
+  return (
+    <>
+      {shifted ? <Spacer /> : null}
+      <UrlForm />
+    </>
+  );
+}
+function UrlForm() {
+  const id = useId();
+  const [url, setUrl] = useState('');
+  return (
+    <form>
+      <label htmlFor={id}>URL</label>
+      <input data-draft id={id} value={url} onChange={(e) => setUrl(e.target.value)} />
     </form>
   );
 }
@@ -56,6 +80,26 @@ describe('step-up draft', () => {
     expect((screen.getByLabelText('Webhook secret') as HTMLInputElement).value).toBe('');
     // Once: the draft is gone.
     expect(sessionStorage.getItem('passbook:step-up:/admin/o/o1/settings')).toBeNull();
+  });
+
+  it('matches a field by its label when its generated id differs on the next load', async () => {
+    const first = render(<LabelledForm shifted={false} />);
+    const before = screen.getByLabelText('URL') as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(
+      before,
+      'https://hooks.example.com/a',
+    );
+    before.dispatchEvent(new Event('input', { bubbles: true }));
+    saveDraft('/admin/connections/new');
+    first.unmount();
+
+    render(<LabelledForm shifted />);
+    restoreDraft('/admin/connections/new');
+    await waitFor(() =>
+      expect((screen.getByLabelText('URL') as HTMLInputElement).value).toBe(
+        'https://hooks.example.com/a',
+      ),
+    );
   });
 
   it('keeps nothing for another route', () => {

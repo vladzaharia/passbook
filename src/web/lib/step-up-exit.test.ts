@@ -35,6 +35,11 @@ describe('step-up start allowlist', () => {
   });
 
   it('sends a refused URL to the default start, and keeps next on the page', () => {
+    expect(
+      new URL(stepUpHref('/auth/oidc/start?prompt=login', '/x'), 'http://h').searchParams.get(
+        'max_age',
+      ),
+    ).toBe('0');
     const href = new URL(stepUpHref('//evil.example', '/admin/x?y=1'), 'http://h');
     expect(href.pathname).toBe('/auth/oidc/start');
     expect(href.searchParams.get('max_age')).toBe('0');
