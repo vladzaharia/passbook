@@ -54,6 +54,8 @@ export type PausedByRole = z.infer<typeof PausedByRoleSchema>;
 
 export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
+  /** The device's seal key while offline is on: queued and unsure codes are sealed to it. */
+  offlineSeal: z.object({ kid: z.string(), spki: z.string() }).optional(),
   principal: z.enum(['scanner', 'admin']),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
@@ -280,14 +282,24 @@ export const ScanRosterStampSchema = z.object({
   validUntil: TimestampSchema,
   sig: z.string().max(64),
 });
+/** A code sealed to the device's server-held key (`offlineSeal` on the session); base64 throughout. */
+export const ScanBatchSealSchema = z.object({
+  kid: z.string().min(1).max(64),
+  /** The door's ephemeral P-256 public key, raw uncompressed (65 bytes). */
+  epk: z.string().min(1).max(128),
+  /** AES-GCM iv (12 bytes). */
+  iv: z.string().min(1).max(32),
+  ct: z.string().min(1).max(1500),
+});
 export const ScanBatchRequestSchema = z.object({
   items: z
     .array(
       z
         .object({
           idempotencyKey: UuidV7Schema,
-          /** For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. */
-          code: z.string().min(1).max(1024),
+          /** The raw code. For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. Exactly one of `code` and `sealed`. */
+          code: z.string().min(1).max(1024).optional(),
+          sealed: ScanBatchSealSchema.optional(),
           method: ScanMethodSchema,
           clientTs: TimestampSchema,
           direction: ScanDirectionSchema.optional(),
@@ -300,10 +312,17 @@ export const ScanBatchRequestSchema = z.object({
           /** An offline tag read: sealed evidence and the chosen pass entry. */
           tag: ScanBatchTagSchema.optional(),
         })
-        .refine((i) => i.tag === undefined || TAG_BATCH_CODE_RE.test(i.code), {
-          path: ['code'],
-          message: "A tag item's code is t:<recordId> or t:-.",
-        }),
+        .refine((i) => (i.code === undefined) !== (i.sealed === undefined), {
+          path: ['sealed'],
+          message: 'An item carries exactly one of code and sealed.',
+        })
+        .refine(
+          (i) => i.tag === undefined || (i.code !== undefined && TAG_BATCH_CODE_RE.test(i.code)),
+          {
+            path: ['code'],
+            message: "A tag item's code is t:<recordId> or t:-.",
+          },
+        ),
     )
     .min(1)
     .max(50),
@@ -316,6 +335,8 @@ export const ScanBatchResultSchema = z.object({
       outcome: ScanOutcomeSchema,
       /** The door let this in and the server did not. */
       conflict: z.boolean().optional(),
+      /** A sealed code the server could not open: recorded, nothing admitted. */
+      unreadable: z.boolean().optional(),
     }),
   ),
 });

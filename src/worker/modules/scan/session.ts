@@ -2,6 +2,7 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
@@ -15,6 +16,7 @@ import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
@@ -195,11 +197,19 @@ async function sessionFor(
   if (staffTruncated)
     ctx.log.warn('scan.roster_truncated', { orgId: actor.orgId, code: 'SCAN_ROSTER_TRUNCATED' });
   const event = actor.event;
+  const offlineSeal =
+    actor.scanner?.kind === 'device' &&
+    actor.principal === 'scanner' &&
+    !actor.apiKeyId &&
+    offlineModeOf(actor.settings) !== 'stop'
+      ? await sealKeyFor(ctx, { id: actor.scanner.id, orgId: actor.orgId, mode: actor.mode })
+      : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {
     workspace,
+    ...(offlineSeal ? { offlineSeal } : {}),
     principal: actor.principal,
     branding,
     ...(pausedBy ? { pausedBy } : {}),

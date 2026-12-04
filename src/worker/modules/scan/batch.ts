@@ -16,6 +16,7 @@ import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
+import { openSealed } from './offline-seal.ts';
 import { unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
@@ -199,13 +200,18 @@ export async function syncBatch(
     const late =
       door !== 'refused' && item.clientTs < (door === 'listed' ? floor : now) - ONLINE_SLACK_MS;
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
+    // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
+    const code = item.sealed
+      ? await openSealed(ctx, actor, item.idempotencyKey, item.sealed)
+      : (item.code ?? null);
+    const unreadable = code === null;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
     const taken =
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
-    if (door === 'refused') outcome = bare(unknownOutcome().outcome);
+    if (door === 'refused' || unreadable) outcome = bare(unknownOutcome().outcome);
     else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
@@ -215,7 +221,7 @@ export async function syncBatch(
         deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
-          input: { code: item.code, method: item.method },
+          input: { code, method: item.method },
           clientTs,
           actionId: 'auto',
           ...(item.direction ? { direction: item.direction } : {}),
@@ -261,7 +267,12 @@ export async function syncBatch(
       syncedAt: now,
       claimedStaffId: item.staffId ?? null,
     });
-    results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
+    results[index] = {
+      idempotencyKey: item.idempotencyKey,
+      outcome,
+      conflict,
+      ...(unreadable ? { unreadable: true } : {}),
+    };
   }
   return { items: results };
 }
