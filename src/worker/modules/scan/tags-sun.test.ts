@@ -83,6 +83,7 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
         slug: an.slug,
         keyVersion: 1,
         ctr: 61,
+        uidFixed: true,
         active: true,
       },
     });
@@ -103,7 +104,7 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
       uid: '08aaaaaa',
       uidRandom: true,
     });
-    expect(random).toEqual(res);
+    expect(random).toEqual({ ...res, proof: { ...res.proof, uidFixed: false } });
     await retire(an);
   });
 

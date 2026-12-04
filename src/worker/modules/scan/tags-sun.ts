@@ -47,6 +47,8 @@ export interface SunWho {
   mode: Mode;
   actorKey: string;
   scanner?: { id: string } | null;
+  /** The actor a relayed read's counter is used up as; a read without one is refused but not burned. */
+  burnAs?: ScanActor;
 }
 
 const FAILED_WINDOW_MS = 600_000;
@@ -199,12 +201,13 @@ export const checkFailed = () =>
 
 /**
  * Proves a read for a bind or an enrolment: a UID names a Basic tag; a SUN read is verified and names a Secure
- * one by its decrypted UID. Anything else cannot be assigned. A SUN refusal says only that the check failed.
+ * one by its decrypted UID. Anything else cannot be assigned. A SUN refusal says only that the check failed; a relayed read's counter is used up as `actor`.
  */
 export async function identifyRead(
   ctx: ServiceContext,
   scope: SunWho,
   read: TagRead,
+  actor?: ScanActor,
 ): Promise<ReadIdentity> {
   if (read.incomplete === true)
     throw new ValidationError('The tag read was cut short. Tap it again.', [], 'TAG_UNREADABLE');
@@ -219,6 +222,8 @@ export async function identifyRead(
     if (!verified.ok) {
       ctx.log.info('scan.tag_refused', { orgId: scope.orgId, code: verified.code });
       await noteSunFailure(ctx, scope, verified.code);
+      const burnAs = actor ?? scope.burnAs;
+      if (verified.burn && burnAs) await burnRelayedRead(ctx, burnAs, verified.burn);
       throw checkFailed();
     }
     const { ref, hint } = verified.proof;

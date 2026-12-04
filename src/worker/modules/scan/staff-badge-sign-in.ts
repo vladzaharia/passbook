@@ -190,7 +190,7 @@ export async function signInWithBadge(
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}` },
+    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
     read,
     policyRead,
   );
