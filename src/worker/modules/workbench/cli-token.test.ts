@@ -218,6 +218,19 @@ describe('L26: a CLI token stops', () => {
     await dead(issued.token);
   });
 
+  it('not after a sign-out everywhere from an email-only session', async () => {
+    const m = await t.person();
+    const { issued } = await t.signIn(m.browser, m.orgId);
+    const weak = await makeSession(t.kit.f, { userId: m.user.id, amr: 'magic_link' });
+    const res = await t.app.request(
+      `${ORIGIN}/auth/logout?all=1`,
+      { method: 'POST', headers: { ...weak.headers, origin: ORIGIN, accept: 'application/json' } },
+      t.kit.env,
+    );
+    expect(res.status, await res.clone().text()).toBeLessThan(400);
+    await live(issued.token);
+  });
+
   it('after the membership is revoked or the user is disabled', async () => {
     const m = await t.person();
     const a = (await t.signIn(m.browser, m.orgId)).issued;

@@ -6,14 +6,43 @@ import { IdSchema, pageOf, TimestampSchema } from './common.ts';
 /** Organization roles are separate from the platform session roles. */
 export const OrgRoleSchema = z.enum([
   'org_admin',
+  'manager',
+  'pass_operator',
+  'read_only',
   'integration_admin',
   'template_author',
   'template_reviewer',
-  'template_publisher',
-  'pass_operator',
-  'read_only',
+  'billing',
 ]);
 export type OrgRole = z.infer<typeof OrgRoleSchema>;
+
+/** A member holds at most one level, highest first. Admin takes no add-ons. */
+export const ORG_LEVELS = ['org_admin', 'manager', 'pass_operator', 'read_only'] as const satisfies readonly OrgRole[];
+/** Add-ons stack on a level (or stand alone); they need `roles.advanced`. */
+export const ORG_ADD_ONS = [
+  'template_author',
+  'template_reviewer',
+  'integration_admin',
+  'billing',
+] as const satisfies readonly OrgRole[];
+
+export const isOrgLevel = (role: string): boolean => (ORG_LEVELS as readonly string[]).includes(role);
+
+/** Why a role set breaks the level and add-on rules, or null when it holds. */
+export function roleSetProblem(roles: readonly OrgRole[]): string | null {
+  const levels = roles.filter(isOrgLevel);
+  if (levels.length > 1) return 'Pick one level.';
+  if (levels[0] === 'org_admin' && roles.length > 1) return 'Admin takes no add-ons.';
+  if (roles.length === 0) return 'Pick a level or an add-on.';
+  return null;
+}
+
+/** Reads of rows that predate the rules: keep the highest level, and only Admin when it is held. */
+export function normalizeRoles(roles: readonly OrgRole[]): OrgRole[] {
+  const level = ORG_LEVELS.find((candidate) => roles.includes(candidate));
+  if (level === 'org_admin') return ['org_admin'];
+  return roles.filter((role) => !isOrgLevel(role) || role === level);
+}
 
 /** Capabilities granted by organization roles and enforced by resource APIs. */
 export const OrgCapabilitySchema = z.enum([
@@ -40,11 +69,18 @@ export const OrgCapabilitySchema = z.enum([
 ]);
 export type OrgCapability = z.infer<typeof OrgCapabilitySchema>;
 
+/** Shape only: stored rows that predate the level rules still read. */
 export const OrgRolesSchema = z
   .array(OrgRoleSchema)
   .min(1)
   .max(OrgRoleSchema.options.length)
   .refine((roles) => new Set(roles).size === roles.length, 'Each role may appear only once.');
+
+/** Writes: shape plus one level at most, no add-ons under Admin. */
+export const OrgRolesWriteSchema = OrgRolesSchema.superRefine((roles, ctx) => {
+  const problem = roleSetProblem(roles);
+  if (problem) ctx.addIssue({ code: 'custom', message: problem });
+});
 
 export const OrgMembershipSchema = z.object({
   id: IdSchema,
@@ -98,18 +134,11 @@ export const InvitationEmailSchema = z
 
 export const InviteOrgMemberSchema = z.strictObject({
   email: InvitationEmailSchema,
-  roles: OrgRolesSchema,
+  roles: OrgRolesWriteSchema,
 });
 export type InviteOrgMember = z.infer<typeof InviteOrgMemberSchema>;
 
-/** Organization admin covers every role and Read only conflicts with any other: each stands alone. */
-export const ChangeOrgMemberRolesSchema = z.strictObject({
-  roles: OrgRolesSchema.refine(
-    (roles) =>
-      roles.length === 1 || !roles.some((role) => role === 'org_admin' || role === 'read_only'),
-    'Organization admin and Read only cannot be combined with other roles.',
-  ),
-});
+export const ChangeOrgMemberRolesSchema = z.strictObject({ roles: OrgRolesWriteSchema });
 export type ChangeOrgMemberRoles = z.infer<typeof ChangeOrgMemberRolesSchema>;
 
 export const AcceptOrgInvitationSchema = z.strictObject({

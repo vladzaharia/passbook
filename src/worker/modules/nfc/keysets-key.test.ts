@@ -299,6 +299,9 @@ describe('keysets: who may call', () => {
       await key(t, ['nfc:keys'], { roles: ['org_admin'] }),
     ])
       await expectProblem(await create(t, bad.headers), 403, 'MISSING_SCOPE');
+    // A key that only runs the doors (scanning:manage) makes no tag keys.
+    const doors = await key(t, ['scanning:write', 'scan-setup:write']);
+    await expectProblem(await create(t, doors.headers), 403, 'MISSING_SCOPE');
     const gone = await key(t);
     await run(env().DB, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [
       f.kit.clock.now(),

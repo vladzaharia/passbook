@@ -41,7 +41,7 @@ describe('entitlement registry', () => {
     expect(legacy['templates.stylesBlocked']).toEqual([]);
   });
 
-  it('lists the plans in card order, with the developer sandbox last', () => {
+  it('lists the plans in card order, with the developer sandbox and Personal last', () => {
     expect(ENTITLEMENT_PRESETS).toEqual([
       'trial',
       'starter',
@@ -51,6 +51,7 @@ describe('entitlement registry', () => {
       'enterprise',
       'legacy',
       'developer',
+      'personal',
     ]);
   });
 

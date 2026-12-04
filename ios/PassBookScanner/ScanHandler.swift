@@ -14,8 +14,13 @@ final class ScanHandler: BridgeHandler {
     private(set) var gate = ScanGate()
     /// The scanner is armed: keep the screen awake and let reads through.
     private(set) var armed = false {
-        didSet { UIApplication.shared.isIdleTimerDisabled = armed }
+        didSet { syncIdleTimer() }
     }
+    /// A device-mode profile that holds the screen awake whether or not the scanner is armed.
+    var keepsAwake = false {
+        didSet { syncIdleTimer() }
+    }
+    private func syncIdleTimer() { UIApplication.shared.isIdleTimerDisabled = armed || keepsAwake }
     private var holdTimer: Task<Void, Never>?
     /// Runs after a stop so other handlers can fall back to their idle state.
     var onPause: (() -> Void)?
@@ -111,7 +116,7 @@ final class ScanHandler: BridgeHandler {
     }
 
     private func sendScan(_ value: String, method: String) {
-        guard method == "nfc" || method == "wedge", value.utf8.count <= 2048,
+        guard method == "wedge", value.utf8.count <= 2048,
               !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
             Log.bridge.error("scan.invalid")
             return

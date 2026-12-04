@@ -104,8 +104,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -139,8 +138,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -174,8 +172,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -209,8 +206,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -244,8 +240,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -279,8 +274,7 @@
             "state": "off",
             "enrolmentRevision": 3,
             "prerequisites": {
-              "check": false,
-              "roundTrip": false
+              "check": false
             },
             "hold": null,
             "issuance": {
@@ -503,8 +497,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {
@@ -538,8 +531,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {
@@ -573,8 +565,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {
@@ -608,8 +599,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {
@@ -643,8 +633,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {
@@ -678,8 +667,7 @@
               "state": "off",
               "enrolmentRevision": 3,
               "prerequisites": {
-                "check": false,
-                "roundTrip": false
+                "check": false
               },
               "hold": null,
               "issuance": {

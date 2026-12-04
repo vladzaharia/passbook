@@ -57,10 +57,11 @@ export function developersContentSecurityPolicy(options: { turnstile?: boolean }
  * one stylesheet each, no nonce. Style attributes stay (the kit sets custom properties inline);
  * scripts never. Trusted Types admits the one pass-through policy the pages' own HTML builders use.
  */
-export function marketingContentSecurityPolicy(): string {
+export function marketingContentSecurityPolicy(options: { turnstile?: boolean } = {}): string {
+  const turnstile = options.turnstile ? ` ${TURNSTILE_ORIGIN}` : '';
   return [
     "default-src 'none'",
-    "script-src 'self'",
+    `script-src 'self'${turnstile}`,
     "style-src 'self'",
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data:",
@@ -68,16 +69,16 @@ export function marketingContentSecurityPolicy(): string {
     "connect-src 'self'",
     "form-action 'self'",
     "base-uri 'none'",
-    "frame-src 'none'",
+    options.turnstile ? `frame-src ${TURNSTILE_ORIGIN}` : "frame-src 'none'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "require-trusted-types-for 'script'",
-    `trusted-types ${MARKETING_POLICY}`,
+    `trusted-types ${MARKETING_POLICY}${options.turnstile ? ` ${TURNSTILE_POLICY}` : ''}`,
     'upgrade-insecure-requests',
   ].join('; ');
 }
 
-/** The Turnstile widget (join page only): its script and its challenge frame. */
+/** The Turnstile widget (join, sign-in and the request access page): its script and its challenge frame. */
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 /** The Trusted Types policy the widget loaders create (src/web/lib/turnstile-script.ts, public/join.js). */
 export const TURNSTILE_POLICY = 'passbook-turnstile';

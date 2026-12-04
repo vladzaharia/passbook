@@ -26,6 +26,7 @@ const health = (over: Partial<WalletHealth> = {}): WalletHealth => ({
   failed24h: 0,
   uncertain: 0,
   uncertainWaiting: 0,
+  unconfirmedClosed: 0,
   callbackAt: null,
   ...over,
 });

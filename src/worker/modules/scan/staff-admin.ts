@@ -12,6 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { withBadgeState } from './badge-onboarding.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
@@ -136,7 +137,7 @@ export async function listStaff(
   const last = result.items.at(-1);
   return result.authorized
     ? {
-        items: result.items,
+        items: await withBadgeState(ctx.env.DB, orgId, mode, result.items, ctx.clock.now()),
         ...(off ? { pinOnlyOff: true } : {}),
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
       }
@@ -191,7 +192,8 @@ export async function resetStaffPin(
   session: SessionAuth,
   authority: StaffAuthority,
   staff: ScanStaffRow,
+  holdsOrgManage = false,
 ) {
   assertAuthority(authority, session, staff.orgId, authority.mode, 'scanning:manage');
-  return { pin: await commitPinReset(ctx, authority.userId, authority, staff) };
+  return { pin: await commitPinReset(ctx, authority.userId, authority, staff, holdsOrgManage) };
 }

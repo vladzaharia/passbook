@@ -1,4 +1,5 @@
 import { all, chunk, first, placeholders, run } from '../../platform/db.ts';
+import type { TenantScope } from './repo-projection-store.ts';
 
 /** A pending rewrite older than this is taken to have died with its isolate, and may be claimed again. */
 const PENDING_MS = 300_000;
@@ -165,16 +166,19 @@ export async function setGoogleClassReview(
 }
 
 /** True when a Google class one of the pass's instances was issued under is rejected: it offers nothing. */
-export async function googlePassClassRejected(db: D1Database, passId: string): Promise<boolean> {
+export async function googlePassClassRejected(
+  db: D1Database,
+  pass: TenantScope & { id: string },
+): Promise<boolean> {
   return (
     (await first(
       db,
       `SELECT 1 FROM wallet_provider_instances i
       JOIN wallet_google_callback_bindings b ON b.instance_id = i.id
       JOIN wallet_google_classes c ON c.class_id_hash = b.class_id_hash
-      WHERE i.pass_id = ? AND i.provider = 'google' AND i.retirement_requested_at IS NULL
-        AND c.review_status = 'REJECTED' LIMIT 1`,
-      [passId],
+      WHERE i.pass_id = ? AND i.org_id = ? AND i.mode = ? AND i.provider = 'google'
+        AND i.retirement_requested_at IS NULL AND c.review_status = 'REJECTED' LIMIT 1`,
+      [pass.id, pass.orgId, pass.mode],
     )) !== null
   );
 }

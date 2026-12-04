@@ -23,5 +23,4 @@ export const WB_SANDBOX_COPY = {
     newKey: 'New sandbox key',
     failed: 'Could not make a key. Try again.',
   },
-  signInAgain: 'Continue to Polaris ID',
 } as const;

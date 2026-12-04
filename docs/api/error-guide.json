@@ -2471,6 +2471,12 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
+    "retryable": false
+  },
   "SCANNING_SESSION_CHANGED": {
     "title": "Scanning session changed",
     "when": "Another request changed this session while yours ran.",
@@ -2494,6 +2500,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",
@@ -4529,6 +4541,12 @@
     "fix": "Pick a standard, active org.",
     "retryable": false
   },
+  "IDP_GROUP_NOT_DELEGABLE": {
+    "title": "Group not open to org rules",
+    "when": "The group is adopted from Polaris ID and its owner has not marked it delegable.",
+    "fix": "Ask the Polaris ID owner to mark the group delegable.",
+    "retryable": false
+  },
   "GROUP_NOT_FOUND": {
     "title": "Group not found",
     "when": "No live group has this key.",
@@ -5069,6 +5087,12 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_CHANGED": {
+    "title": "Device type changed",
+    "when": "The x-scan-type header names a type other than the one stored for this device, because an admin switched it.",
+    "fix": "Call GET /scan/device/type, reload the device as that type, then send new requests. Do not replay this one.",
+    "retryable": false
+  },
   "DEVICE_TYPE_UNSUPPORTED": {
     "title": "Type not supported by this device",
     "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
@@ -5321,6 +5345,12 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5350,6 +5380,12 @@
     "when": "The manager has used the organization's hourly override budget.",
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
   },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
@@ -5399,6 +5435,48 @@
     "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
   },
+  "DATA_REQUEST_DUPLICATE": {
+    "title": "Request already open",
+    "when": "An open request of this kind already exists for the same person.",
+    "fix": "Read it with GET /api/v1/data-requests and act on that one, or withdraw it first.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No data request with this id exists in the organization.",
+    "fix": "List requests with GET /api/v1/data-requests and use an id from the list.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_PASSES": {
+    "title": "No passes match",
+    "when": "No pass in the organization matches the email, pass ids or external ids named.",
+    "fix": "Check the identifiers against GET /api/v1/passes, then send the request again.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STALE": {
+    "title": "Request changed",
+    "when": "The request changed after rowVersion was read.",
+    "fix": "Read it again with GET /api/v1/data-requests/{id} and send its current rowVersion.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STATE": {
+    "title": "Request not open",
+    "when": "The request is no longer in a state that allows this action.",
+    "fix": "Read it with GET /api/v1/data-requests/{id}; a closed request takes no further action.",
+    "retryable": false
+  },
+  "DATA_REQUEST_EXTENDED": {
+    "title": "Already extended",
+    "when": "The request already used its one extension.",
+    "fix": "Leave the due date as it is; a request is extended once.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_RECEIPT": {
+    "title": "No receipt yet",
+    "when": "The erasure has not finished, so no receipt exists.",
+    "fix": "Read the request until its state is done, then fetch the receipt again.",
+    "retryable": true
+  },
   "BADGE_LINKED_ADMIN_ONLY": {
     "title": "Admin only",
     "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
@@ -5422,5 +5500,17 @@
     "when": "A sync or backfill is already running on this connection; one runs at a time.",
     "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
+  },
+  "SESSION_HELD_BY_CONSOLE": {
+    "title": "Closed from the console",
+    "when": "The console closed scanning, so the door cannot open it.",
+    "fix": "Open it from the console.",
+    "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
   }
 }

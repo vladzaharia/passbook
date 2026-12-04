@@ -256,6 +256,10 @@ export function useNewPassDraft({
     setEmail,
     send,
     setSend,
+    chooseSend: (value: boolean) => {
+      autoChecked.current = true;
+      setSend(value);
+    },
     validEmail,
     inputErrors,
     reviewed,

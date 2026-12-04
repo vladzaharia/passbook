@@ -8,6 +8,12 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.List;
 
+/*
+ * Portions copyright kormax and contributors, from
+ * https://github.com/kormax/android-universal-reader (Apache License 2.0).
+ * Modified by Polaris Key LLC; see NOTICE.
+ */
+
 /** VAS-only exchange adapted from kormax/android-universal-reader (Apache-2.0). */
 public final class VasReader {
     public interface Channel { byte[] exchange(byte[] command) throws IOException; }

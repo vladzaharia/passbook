@@ -12,6 +12,7 @@ import { holdsCapability, requireCapability, runAuthorityOf } from './authority.
 import type { CheckPassChangeInput } from './inputs.ts';
 import { LINK_UNCONFIRMED } from './link-gate.ts';
 import { passLinks } from './link-gate-pass.ts';
+import { withoutPrivateInput } from './pass-privacy.ts';
 import { clearDraft, memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
 import { toolData, toolError } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
@@ -73,7 +74,7 @@ export async function getPassTool(ctx: ServiceContext, scope: ToolScope): Promis
   return toolData('pass_input', {
     passId: pass.id,
     revision: pass.version,
-    input: pass.personalization,
+    input: withoutPrivateInput(pass.personalization, manifest.inputs),
     schema: manifest.inputs,
   });
 }

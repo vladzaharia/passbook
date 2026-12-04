@@ -102,7 +102,6 @@ describe('scan display preview tenant authorization', () => {
       'integration_admin',
       'template_author',
       'template_reviewer',
-      'template_publisher',
     ] as const) {
       const session = await memberSession([role], org.id, true);
       const response = await preview(own, session.headers);

@@ -124,10 +124,11 @@ describe('check', () => {
           409,
         ),
     });
-    await user.click(await screen.findByRole('button', { name: /^(Import|Create|Update) \d+/ }));
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: /^Issue \d+ / }));
     expect(await screen.findByText('This import was undone.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull();
-    expect(screen.getByRole('button', { name: /^(Import|Create|Update) \d+/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Issue \d+ / })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -158,10 +159,11 @@ describe('check', () => {
         return json(committing());
       },
     });
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
     await user.click(await screen.findByRole('switch', { name: 'Email new holders' }));
-    expect(screen.getByRole('combobox', { name: /Send/ }).textContent).toContain('After 5 min');
-    expect(screen.getByText('Undo before then and no one is emailed.')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Import 160' }));
+    expect(screen.getByRole('radio', { name: /After 5 min/ })).toBeChecked();
+    expect(screen.getByText('Emails go out 5 min after the run ends.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Issue 160 passes' }));
     await waitFor(() =>
       expect(posts).toEqual([{ skipInvalid: true, email: { send: 'held', holdMs: 300_000 } }]),
     );
@@ -178,10 +180,12 @@ describe('check', () => {
         return json(committing());
       },
     });
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    expect(screen.getByText('No emails are sent.')).toBeTruthy();
     await user.click(await screen.findByRole('switch', { name: 'Email new holders' }));
-    await user.click(screen.getByRole('combobox', { name: /Send/ }));
-    await user.click(await screen.findByRole('option', { name: 'Now' }));
-    await user.click(screen.getByRole('button', { name: 'Import 160' }));
+    await user.click(screen.getByRole('radio', { name: /Now/ }));
+    expect(screen.getByText(/^Emails go out as each pass is ready/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Issue 160 passes' }));
     await waitFor(() => expect(posts).toEqual([{ skipInvalid: false, email: { send: 'now' } }]));
   });
 
@@ -189,8 +193,9 @@ describe('check', () => {
     await open(checked({ counts: { ...COUNTS, errors: 0, emailable: 0 } }), {
       '/api/v1/pass-imports/imp1/rows': () => json(ROWS),
     });
-    const sw = await screen.findByRole('switch', { name: 'Email new holders' });
-    expect(sw).toHaveProperty('disabled', true);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('No new holder has an email.')).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: 'Email new holders' })).toBeNull();
   });
 
   it('offers a re-check when the template moved, and blocks commit meanwhile', async () => {
@@ -204,10 +209,7 @@ describe('check', () => {
       },
     });
     expect(await screen.findByText('The template changed. Check again to finish.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^(Import|Create|Update) \d+/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('button', { name: 'Check again' }));
     await waitFor(() => expect(posts).toHaveLength(1));
   });
@@ -222,11 +224,12 @@ describe('check', () => {
         return json(committing());
       },
     });
-    const button = await screen.findByRole('button', { name: 'Import 0' });
+    const button = await screen.findByRole('button', { name: 'Next' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(button.textContent?.length).toBeLessThan(12);
+    expect(screen.getByText('Nothing to issue.')).toBeTruthy();
     await user.click(button);
     expect(posts).toEqual([]);
+    expect(screen.queryByRole('switch', { name: 'Email new holders' })).toBeNull();
   });
 
   it('goes back to the columns', async () => {
@@ -259,9 +262,6 @@ describe('check', () => {
     await screen.findByRole('button', { name: /Needs a fix/ });
     expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Fix / })).toBeNull();
-    expect(screen.getByRole('button', { name: /^(Import|Create|Update) \d+/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
   });
 });

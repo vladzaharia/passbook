@@ -11,7 +11,7 @@ vi.mock('./repo-google-reconcile.ts', () => ({
     CLASSES.filter((c) => c > (p.after ?? ''))
       .slice(0, limit)
       .map((c) => ({ instanceId: `i${c}`, classIdHash: c })),
-  markInstanceDirty: async (_db: unknown, id: string) => {
+  markInstanceDirty: async (_db: unknown, _scope: unknown, id: string) => {
     marked.push(id);
   },
 }));

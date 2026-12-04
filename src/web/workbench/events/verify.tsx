@@ -9,10 +9,9 @@ import {
   verifySteps,
   type WebhookVector,
 } from '../../../shared/webhook-verify.ts';
-import { StepUp } from '../../developers/ui/step-up.tsx';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { Buddy } from '../../ui/art/buddy.tsx';
 import { UnpluggedArt } from '../../ui/art/unplugged.tsx';
-import { stepUpOf } from './api.ts';
 
 const VECTORS = vectorFile.vectors as WebhookVector[];
 const mask = (s: string) => `${'•'.repeat(20)}${s.slice(-4)}`;
@@ -44,12 +43,9 @@ function StepRow({ step, buddy }: { step: VerifyStep; buddy?: boolean }) {
 export function VerifyPanel({
   capture,
   loadSecret,
-  next,
 }: {
   capture: WebhookCaptureDto;
   loadSecret: () => Promise<string>;
-  /** Where a step-up sign-in returns to: this view. */
-  next: string;
 }) {
   const [secret, setSecret] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
@@ -57,24 +53,30 @@ export function VerifyPanel({
   const [body, setBody] = useState('');
   const [steps, setSteps] = useState<VerifyStep[] | null>(null);
   const [error, setError] = useState(false);
-  const [stepUp, setStepUp] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
   const [vectors, setVectors] = useState<{ passed: number; total: number } | null>(null);
 
   useEffect(() => {
+    void tries; // a step-up's retry reads the secret again
     let live = true;
     loadSecret().then(
       (s) => live && setSecret(s),
       (e: unknown) => {
         if (!live) return;
-        const asked = stepUpOf(e);
-        if (asked !== null) setStepUp(asked);
-        else setError(true);
+        if (isStepUp(e)) {
+          const label = 'Revealing the secret';
+          requestStepUp({
+            signInUrl: (e as { signInUrl?: string }).signInUrl,
+            label,
+            retry: { label, run: () => setTries((n) => n + 1) },
+          });
+        } else setError(true);
       },
     );
     return () => {
       live = false;
     };
-  }, [loadSecret]);
+  }, [loadSecret, tries]);
   useEffect(() => {
     void runVectors(VECTORS).then(setVectors);
   }, []);
@@ -110,7 +112,6 @@ export function VerifyPanel({
             </button>
           ) : null}
         </div>
-        {stepUp !== null ? <StepUp signInUrl={stepUp} next={next} /> : null}
         <details className="wh-try">
           <summary className="sm">Check what your receiver saw</summary>
           <div className="stack g2 mt2">

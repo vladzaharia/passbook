@@ -28,7 +28,7 @@ describe('the menu sheet', () => {
     const root = sheet();
     fillMenuSheet(root, { spaces: all });
     const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-menu-spaces] a')];
-    expect(links.map((a) => a.textContent)).toEqual(['My passes', 'Admin', 'Developers']);
+    expect(links.map((a) => a.textContent)).toEqual(['My passes', 'Console', 'Developers']);
     expect(links[2]?.getAttribute('aria-current')).toBe('page');
     expect(root.querySelector<HTMLElement>('[data-menu-signin]')?.hidden).toBe(true);
   });

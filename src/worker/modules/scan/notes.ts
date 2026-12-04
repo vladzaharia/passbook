@@ -8,7 +8,7 @@ import {
   type PassNotes,
 } from '../../../shared/contracts/scan-history.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { condCheck, exists, notExists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
@@ -241,8 +241,16 @@ async function changeGrant(ctx: ServiceContext, actor: ScanActor, passId: string
     now,
     templateId: pass.templateId,
     tables: ['pass_notes'],
-    codes: { lineage: 'SCAN_PASS_CHANGED' },
-    checks: [passIs(passId, pass)],
+    codes: { lineage: 'SCAN_PASS_CHANGED', retention: 'NOTE_HELD' },
+    // A hold placed after the read above still stops the write: the check rides the grant's own batch.
+    checks: [
+      passIs(passId, pass),
+      condCheck(
+        'retention',
+        notExists('retention_holds', { released_at: null, pass_id: null }),
+        notExists('retention_holds', { released_at: null, pass_id: passId }),
+      ),
+    ],
   });
   return { g, pass };
 }

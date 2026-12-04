@@ -3,6 +3,7 @@ import { ScanApiError } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
+import { watch } from '../type-switch/state.ts';
 import type { KioskApi } from './api.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
@@ -196,7 +197,7 @@ export function createKioskController(deps: KioskDeps) {
       setOnline(true);
       pollFails = 0;
       for (const ev of snap.events) {
-        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened' });
+        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened', id: ev.id });
         else if (ev.kind === 'paused') dispatch({ type: 'halt', halt: 'paused' });
         else if (ev.kind === 'resumed') dispatch({ type: 'halt', halt: null });
         else if (ev.kind === 'config_changed') await loadConfig();
@@ -235,6 +236,8 @@ export function createKioskController(deps: KioskDeps) {
       }
       if (stopped) return;
       void offline.start();
+      watch.flush = () => offline.syncNow();
+      watch.pending = async () => (await offline.queueRows()).length;
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
     },
@@ -244,7 +247,7 @@ export function createKioskController(deps: KioskDeps) {
       dispatch({ type: 'open', to: 'admit', scanId: lastScanId });
       return true;
     },
-    hosts: () => api.hosts(),
+    hosts: (q: string) => api.hosts(q),
     staff: {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
       /** The guest sees the answer: welcome, or the desk again. */
@@ -282,6 +285,8 @@ export function createKioskController(deps: KioskDeps) {
       stopped = true;
       abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
+      watch.flush = undefined;
+      watch.pending = undefined;
       offline.dispose();
     },
   };

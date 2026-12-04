@@ -367,7 +367,7 @@ beforeAll(async () => {
   author = await member(org.id, ['template_author']);
   dual = await member(org.id, ['template_author', 'template_reviewer']);
   reviewer = await member(org.id, ['template_reviewer']);
-  publisher = await member(org.id, ['template_publisher']);
+  publisher = await member(org.id, ['template_reviewer']);
   reader = await member(org.id, ['read_only']);
   admin = await member(org.id, ['org_admin']);
   await addMembership(admin.userId, otherOrg.id, ['org_admin']);
@@ -912,7 +912,7 @@ describe('template release API', () => {
     expect(baseline).toMatchObject({ org_id: null, active_version: null, status: 'active' });
     const authorB = await member(otherOrg.id, ['template_author']);
     const reviewerB = await member(otherOrg.id, ['template_reviewer']);
-    const publisherB = await member(otherOrg.id, ['template_publisher']);
+    const publisherB = await member(otherOrg.id, ['template_reviewer']);
     const readerB = await member(otherOrg.id, ['read_only']);
     const orgB = scope('live', otherOrg.id);
     const assignmentAudits = () =>
@@ -2253,6 +2253,56 @@ describe('template release API', () => {
       await env.BUCKET.put(key, bytes);
     }
     expect((await publish(t.id, c, a, 0)).candidateHash).toBe(c.candidateHash);
+  });
+
+  it('refuses a rollback to a revoked release, allows an unrevoked one, and audits the revoke once', async () => {
+    const v1 = await imported('Revoke Card');
+    const v2 = await imported('Revoke Card', author, org.id, 120);
+    const v3 = await imported('Revoke Card', author, org.id, 130);
+    const heads: TemplateRelease[] = [];
+    for (const v of [v1, v2, v3]) {
+      const c = await candidate(v1.id, v.version);
+      heads.push(await publish(v1.id, c, await approval(v1.id, c), heads.length));
+    }
+    const [r1, r2] = heads as [TemplateRelease, TemplateRelease];
+    const revoke = (r: TemplateRelease, actor = reviewer) =>
+      post(
+        `/${v1.id}/releases/revoke`,
+        { ...scope(), releaseId: r.id, reason: 'Withdrawn' },
+        actor,
+      );
+    expectClientError(await revoke(r1, publisher));
+    const revoked = await revoke(r1);
+    expect(revoked.status).toBe(201);
+    expect(await revoked.json()).toMatchObject({ releaseId: r1.id });
+    await expectProblem(await revoke(r1), 409, 'TEMPLATE_RELEASE_CONFLICT');
+    await expectProblem(
+      await post(`/${v1.id}/releases/rollback`, rollbackBody(r1, 3), publisher),
+      409,
+      'TEMPLATE_RELEASE_CONFLICT',
+    );
+    expect((await rollback(v1.id, r2, 3)).version).toBe(v2.version);
+    const rows = await all<{ actor_id: string; org_id: string; detail: string }>(
+      env.DB,
+      `SELECT actor_id, org_id, detail FROM audit_log WHERE target_id = ? AND action = 'template.release_revoke'`,
+      [v1.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actor_id: reviewer.userId, org_id: org.id });
+    expect(JSON.parse(rows[0]?.detail ?? '{}')).toMatchObject({ releaseId: r1.id });
+  });
+
+  it('writes exactly one audit row, with actor and org, when a template is assigned', async () => {
+    const v1 = await imported('Assign Audit Card');
+    expect((await assignOrg(v1.id, null)).status).toBe(200);
+    const rows = await all<{ actor_id: string; org_id: string; detail: string }>(
+      env.DB,
+      `SELECT actor_id, org_id, detail FROM audit_log WHERE target_id = ? AND action = 'template.assign_org'`,
+      [v1.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actor_id: platformAdmin.userId, org_id: org.id });
+    expect(JSON.parse(rows[0]?.detail ?? '{}')).toEqual({ from: org.id, to: null });
   });
 
   it('does not commit a release if its audit event cannot be written', async () => {

@@ -65,6 +65,9 @@ export class PolarisBinding extends WorkerEntrypoint<BindingEnv> implements IdpR
   setDisabled(...a: Parameters<IdpRpc['setDisabled']>) {
     return api(this.env).setDisabled(...a);
   }
+  setProtectedMember(...a: Parameters<IdpRpc['setProtectedMember']>) {
+    return api(this.env).setProtectedMember(...a);
+  }
   snapshot(...a: Parameters<IdpRpc['snapshot']>) {
     return api(this.env).snapshot(...a);
   }

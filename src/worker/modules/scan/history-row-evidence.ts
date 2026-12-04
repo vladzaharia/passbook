@@ -22,9 +22,9 @@ import {
   type ManifestKey,
   manifestCacheKey,
 } from './repo-template-manifests.ts';
-import { type ScanEventProofCache, verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventProofCache } from './scan-event-proof.ts';
 
-/** Request-local: event MACs and immutable template manifests are verified and read once. */
+/** Request-local: event shape checks and immutable template manifests are verified and read once. */
 export interface HistoryEvidenceCache {
   proofs: ScanEventProofCache;
   manifests: ManifestCache;
@@ -52,7 +52,7 @@ export async function withKeyset<T>(
 
 /**
  * The row's provenance: a passless refusal is its own fact; a pass-bearing scan needs the pass and
- * recorded-proof checks of its snapshot and a valid event MAC. Rows come back marked.
+ * recorded-proof checks of its snapshot and a passing event shape check (unkeyed). Rows come back marked.
  */
 export async function checkProvenance(
   ctx: ServiceContext,
@@ -65,7 +65,7 @@ export async function checkProvenance(
         return { ...row, policyAvailable: row.raw.scan_state === 'done' };
       const scan = scanReferenceOf(row.raw);
       if (row.passId === null || !row.ledger || !scan || !policyCandidateOf(row.raw)) return row;
-      const verified = await verifyScanEventProvenance(ctx.env, row.ledger, scan, cache.proofs);
+      const verified = await checkScanEventShape(ctx.env, row.ledger, scan, cache.proofs);
       return verified ? { ...row, policyAvailable: true } : row;
     }),
   );
@@ -188,7 +188,7 @@ export async function historyEvidenceOf(
         typeof raw.current_lifecycle_generation !== 'number' ||
         !Number.isSafeInteger(raw.current_lifecycle_generation) ||
         raw.current_lifecycle_generation < 0 ||
-        !(await verifyScanEventProvenance(ctx.env, row.ledger, scan, cache.proofs))
+        !(await checkScanEventShape(ctx.env, row.ledger, scan, cache.proofs))
       )
         return;
       eligible.push({ row, secrets });

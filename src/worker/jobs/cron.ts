@@ -1,6 +1,7 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
+import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
@@ -14,12 +15,17 @@ import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.t
 import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
+import { sweepErasures } from '../modules/data-requests/jobs.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
 import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
 import { dailyEvents } from '../modules/events/jobs.ts';
 import { resumeVerifiedHolderAttachments } from '../modules/holders/transfer-jobs.ts';
-import { dailyApnsProbe, dailyIdentities } from '../modules/identities/jobs.ts';
+import {
+  dailyApnsProbe,
+  dailyIdentities,
+  dailyProvisionerBeat,
+} from '../modules/identities/jobs.ts';
 import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
@@ -29,6 +35,7 @@ import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
 import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
+import { sweepUnacceptedWalkIns } from '../modules/kiosk/walk-in-void.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -124,8 +131,10 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
     { name: 'kiosk.offline', run: sweepKioskOffline },
+    { name: 'kiosk.walk_in_void', run: sweepUnacceptedWalkIns },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
+    { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
@@ -152,6 +161,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
+    { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
@@ -179,6 +189,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },
     { name: 'identities.expiry', run: dailyIdentities },
+    { name: 'identities.provisioner_beat', run: dailyProvisionerBeat },
     { name: 'identities.apns_probe', run: dailyApnsProbe },
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },

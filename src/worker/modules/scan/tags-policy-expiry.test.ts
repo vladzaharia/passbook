@@ -83,6 +83,16 @@ describe('a lapsed binding holds nobody up', () => {
   });
 });
 
+describe('a lent tag with no guest end and no type ceiling', () => {
+  it('expires in 30 days by default', async () => {
+    const visitor = await addType(f, { use: 'visitor' });
+    const s = await f.desk();
+    const { card } = await f.pass();
+    const bound = await json(await f.bind(s, { card, typeId: visitor }));
+    expect(await expiresOf(bound.bindingId)).toBe(f.kit.clock.now() + 30 * DAY);
+  });
+});
+
 describe('the expiry job', () => {
   it('ends the bindings past their expiry, once, and audits them', async () => {
     await addType(f, { bindingDays: 1 });

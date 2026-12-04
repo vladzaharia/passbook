@@ -149,6 +149,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
   registrations: `UPDATE registrations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
+  device_pass_devices: `UPDATE device_pass_devices SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE rowid = CAST(? AS INTEGER) AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING printf('%020d', rowid) AS pk`,
   connection_file_keys: `UPDATE connection_file_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE file_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING file_id AS pk`,
 };

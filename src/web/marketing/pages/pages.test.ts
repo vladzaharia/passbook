@@ -45,7 +45,7 @@ describe('marketing pages', () => {
   it('lists every starter once on the blueprints page', () => {
     const starters = readdirSync(join(ROOT, 'templates')).filter((n) => n.startsWith('starter-'));
     const items = page('blueprints').match(/class="bp-item"/g) ?? [];
-    expect(items).toHaveLength(23);
+    expect(items).toHaveLength(22);
     expect(items).toHaveLength(starters.length);
   });
 

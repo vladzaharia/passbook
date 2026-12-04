@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CREDENTIAL_SCOPES, MINTABLE_SCOPES } from '../../shared/contracts/api-keys.ts';
 import { OrgRoleSchema } from '../../shared/contracts/org-membership.ts';
-import { effectiveScopes, ROLE_PRESETS, scopeCapability } from './api-scopes.ts';
+import {
+  effectiveScopes,
+  ROLE_PRESETS,
+  rolesCapableOf,
+  scopeCapability,
+  scopeExercises,
+} from './api-scopes.ts';
 import { rolesGranting } from './org-role-grants.ts';
 
 describe('role presets', () => {
@@ -23,6 +29,7 @@ describe('role presets', () => {
         'scan-setup:read',
         'connections:read',
         'connections:write',
+        'webhooks:read',
         'webhooks:manage',
         'wallet:write',
         'api-keys:write',
@@ -37,6 +44,7 @@ describe('role presets', () => {
         'templates:read',
         'connections:read',
         'connections:write',
+        'webhooks:read',
         'webhooks:manage',
         'wallet:write',
         'api-keys:write',
@@ -44,8 +52,23 @@ describe('role presets', () => {
         'logs:read',
       ],
       template_author: ['templates:read', 'templates:write', 'org:read'],
-      template_reviewer: ['templates:read', 'templates:review', 'org:read'],
-      template_publisher: ['templates:read', 'templates:publish', 'org:read'],
+      template_reviewer: ['templates:read', 'templates:review', 'templates:publish', 'org:read'],
+      billing: ['org:read', 'billing:read'],
+      manager: [
+        'passes:read',
+        'passes:write',
+        'holders:write',
+        'templates:read',
+        'messages:write',
+        'scans:read',
+        'scanning:write',
+        'scan-setup:read',
+        'connections:read',
+        'org:read',
+        'members:read',
+        'logs:read',
+        'billing:read',
+      ],
       pass_operator: [
         'passes:read',
         'passes:write',
@@ -62,6 +85,7 @@ describe('role presets', () => {
         'scans:read',
         'scan-setup:read',
         'connections:read',
+        'webhooks:read',
         'org:read',
         'logs:read',
         'billing:read',
@@ -69,9 +93,9 @@ describe('role presets', () => {
     });
   });
 
-  it('has one preset for each of the seven roles', () => {
+  it('has one preset for each of the eight roles', () => {
     expect(Object.keys(ROLE_PRESETS).sort()).toEqual([...OrgRoleSchema.options].sort());
-    expect(OrgRoleSchema.options).toHaveLength(7);
+    expect(OrgRoleSchema.options).toHaveLength(8);
   });
 
   it('never gives a role a scope whose capability the role lacks', () => {
@@ -120,5 +144,20 @@ describe('role presets', () => {
       'org:read',
     ]);
     expect(effectiveScopes(['passes:read'], [])).toEqual(['passes:read']);
+  });
+
+  it('puts door and tag credentials on org:manage, so scanning:manage alone cannot name or use them', () => {
+    for (const scope of ['nfc:keys', 'scanning:admin'] as const) {
+      expect(scopeCapability[scope]).toBe('org:manage');
+      expect(rolesCapableOf(scope)).toEqual(rolesGranting('org:manage'));
+      expect(rolesCapableOf(scope)).toEqual(['org_admin']);
+    }
+    expect(scopeExercises('nfc:keys', 'org:manage')).toBe(true);
+    expect(scopeExercises('nfc:keys', 'scanning:manage')).toBe(false);
+    // A scanning:admin key keeps the door setup it always did.
+    expect(scopeExercises('scanning:admin', 'scanning:manage')).toBe(true);
+    // Door setup without credentials stays with scanning:manage.
+    expect(scopeExercises('scan-setup:write', 'scanning:manage')).toBe(true);
+    expect(scopeExercises('scan-setup:write', 'org:manage')).toBe(false);
   });
 });

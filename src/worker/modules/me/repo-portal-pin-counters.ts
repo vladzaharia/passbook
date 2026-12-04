@@ -85,25 +85,27 @@ export async function reservePortalPinAttempt(
   return { reserved: false, retryAfterMs: waits.length > 0 ? Math.max(...waits) : 60_000 };
 }
 
-/** Gives back an attempt (the PIN was right). Never goes below zero. */
+/** Gives back an attempt (the PIN was right) on the device and staff counters. The per-user count is never released. Never goes below zero. */
 export async function releasePortalPinAttempt(
   db: D1Database,
   s: PortalPinSubject,
   now: number,
 ): Promise<void> {
   await db.batch(
-    caps(s).map((c) => {
-      const w = windowOf(now, c.size);
-      return bumpIfStmt(
-        db,
-        c.key,
-        w,
-        {
-          sql: 'EXISTS (SELECT 1 FROM counters WHERE key = ? AND window_start = ? AND count > 0)',
-          params: [c.key, w],
-        },
-        -1,
-      );
-    }),
+    caps(s)
+      .filter((c) => c.key !== portalUserKey(s.userId))
+      .map((c) => {
+        const w = windowOf(now, c.size);
+        return bumpIfStmt(
+          db,
+          c.key,
+          w,
+          {
+            sql: 'EXISTS (SELECT 1 FROM counters WHERE key = ? AND window_start = ? AND count > 0)',
+            params: [c.key, w],
+          },
+          -1,
+        );
+      }),
   );
 }

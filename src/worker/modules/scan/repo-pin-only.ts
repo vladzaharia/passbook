@@ -128,3 +128,25 @@ export function budgetStatements(
     },
   };
 }
+
+type Slot = { key: string; window: number; cap: number };
+
+/** Takes a slot of a counter only while it is under its cap. */
+export const reserveSlot = (db: D1Database, c: Slot) =>
+  bumpIfStmt(db, c.key, c.window, {
+    sql: 'COALESCE((SELECT count FROM counters WHERE key=? AND window_start=?),0) < ?',
+    params: [c.key, c.window, c.cap],
+  });
+
+/** Gives a slot back, never below zero. */
+export const refundSlot = (db: D1Database, c: Slot) =>
+  bumpIfStmt(
+    db,
+    c.key,
+    c.window,
+    {
+      sql: 'EXISTS (SELECT 1 FROM counters WHERE key=? AND window_start=? AND count>0)',
+      params: [c.key, c.window],
+    },
+    -1,
+  );

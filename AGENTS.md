@@ -58,6 +58,7 @@ Test routes before auth exists: `createApp({ stores: fakeAuth().stores })` and s
 ## Handing over a PR
 
 - Run `npm run check:combined` on a head that contains current main before marking ready. It runs the inventories, snapshots and budgets that a combination breaks. A PR whose own CI is red is not ready.
+- Before handing over, merge the newest `origin/land/sweep-N` into the head and run `npm run test:inventories` (stale lists, route and audit inventories, the secrets scan) and `npm run check:rules`, plus every test that names a rule the PR changes. During work: `npm run test:related`.
 - A PR's CI runs only while the PR is ready and carries the `ci` label; runners are kept for main and its deploy. Ask the integrator whether a main run is coming and add the label only if none is. A sweep's run is the usual verdict.
 - Migrations take any number above main's max; the integrator renumbers at merge with `tools/renumber-migrations.ts` (`--check` lists what moves), then `npm run gen`.
 - Tests never hard-code a migration number other than their own file's, via a named constant.
@@ -117,6 +118,7 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | mk | marketing site | `marketing/**`, `src/web/marketing/**`, `src/worker/modules/marketing/**`, `src/worker/email/access-request*`, `src/shared/{marketing.ts,contracts/access-request.ts,copy/access.ts}`, `marketing/{pricing,legal}*`, `src/web/marketing/pages/pricing.ts` |
 | ks | kiosk: server | `src/worker/modules/kiosk/**`, `src/worker/modules/agreements/**`, `src/worker/email/kiosk*`, `src/shared/contracts/{scan-kiosk,scan-agreements,guest-codes,scan-hosts}.ts` (frozen after K0), `src/shared/copy/scan-kiosk.ts`, `src/shared/scan-roles.ts`, `migrations/{0303_kiosk_device,0304_kiosk_lookup,0305_guest_codes,0306_agreements,0307_kiosk_handoffs}.sql` |
 | kc | kiosk: client | `src/web/scan/kiosk/**`, `src/web/scan/boot/kiosk*` |
+| sk | staff training: contracts and content | `src/shared/staff-training/**`, `src/shared/contracts/scan-practice*.ts`, `src/shared/copy/scan-practice*.ts` |
 | integration | schema, wiring, e2e, email polish | `migrations/**`, `src/worker/{app,index}.ts`, `e2e/**`, `vitest.config.ts`, CI, `workers/uptime-probe/**` |
 | bl | billing and catalog | `src/worker/modules/billing/**`, `src/worker/billing/**`, `src/shared/billing/**`, `src/shared/catalog/**`, `src/shared/contracts/{billing,catalog,quotes}*.ts`, `src/shared/copy/billing*.ts`, `src/worker/email/billing*`, `src/worker/ssr/statement*`, `tools/gen-billing-providers.ts`, `src/shared/contracts/entitlements/area-billing.ts` |
 | us | usage | `src/worker/modules/usage/**`, `src/shared/contracts/usage.ts`, `src/shared/copy/usage.ts` |

@@ -65,7 +65,10 @@ export interface IdpHealth {
   signup: SignupFacts | null;
   /** PassBook's sign-in app as the binding last read it; null when unread. */
   client: ClientFacts | null;
+  features: { protectedMembers: boolean };
 }
+
+export type ProtectedMemberRole = 'platform_admin' | 'users';
 
 export interface SignupFacts {
   allowUserSignups: 'disabled' | 'withToken' | 'open';
@@ -133,6 +136,8 @@ export interface ManagedGroup {
   /** The role name, or the group key. */
   key: string;
   kind: 'role' | 'custom' | 'adopted';
+  /** Adopted groups only: org rules may feed it. Absent (an older binding) means not delegable. */
+  delegable?: boolean;
   name: string;
   friendlyName: string | null;
   members: number | null;
@@ -280,6 +285,12 @@ export interface IdpRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  setProtectedMember(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<{ result: 'added' | 'removed' | 'already'; dryRun: boolean }>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<IdpSnapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;

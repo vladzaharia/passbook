@@ -56,7 +56,6 @@ export async function enrolOn(kit: Kit, auth: SessionAuth, save: Save): Promise<
     source: 'org',
     expectedRevision: 0,
   });
-  // Live's enable also needs a Test round trip from the provider, which no fixture makes: the enable rules are
-  // lifted for the one update, as for a legacy account (legacyOn).
+  // The enable rules are lifted for the one update, as for a legacy account (legacyOn).
   await legacyOn(db, view.accountId);
 }

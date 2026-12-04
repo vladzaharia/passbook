@@ -13,7 +13,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { withinCaps, withinDailyCap, withinIpCap } from '../auth/magic-caps.ts';
 import { issueMagicLink } from '../auth/magic-service.ts';
-import { revokeAllForUser } from '../auth/sessions.ts';
+import { revokeSessionsFor } from '../auth/sessions.ts';
 import { recipientEmailBudget } from '../delivery/repo-email-budget.ts';
 import { rotateOwnPassCredentials } from '../holders/service-rotate.ts';
 import { CredentialTransferReissueRequired } from '../passes/credential-transfer.ts';
@@ -84,7 +84,7 @@ const FRESH_MS = 10 * 60_000;
  * inbox: a session that came from an email link, or a Polaris ID sign-in, in the last 10 minutes. A finder holding a stolen session does not
  * have it; the owner confirms by a link and the action runs from that new session, which is the one kept.
  */
-async function assertFreshEmailSession(ctx: ServiceContext, sessionId: string) {
+async function assertFreshEmailSession(ctx: ServiceContext, sessionId: string): Promise<boolean> {
   const born = await repo.sessionBirth(ctx.env.DB, sessionId);
   const since = ctx.clock.now() - FRESH_MS;
   // An email link just opened, or a strong (Polaris ID) sign-in just proven: either shows the person is here now.
@@ -98,6 +98,7 @@ async function assertFreshEmailSession(ctx: ServiceContext, sessionId: string) {
       409,
       'Confirm by email first. Open the link we send, then try again.',
     );
+  return isStrongAmr(born.amr);
 }
 
 /** Mails the owner a sign-in link that lands back on this pass, to run lost phone from a fresh session. */
@@ -142,7 +143,7 @@ export async function lostMyPhone(
 ) {
   const { row } = await ownedActive(ctx, userId, passId);
   const who = { userId, sessionId };
-  await assertFreshEmailSession(ctx, sessionId);
+  const strong = await assertFreshEmailSession(ctx, sessionId);
   if (
     !(await checkRateLimit(ctx.env, 'RL_REFRESH', `holder-lost:${userId}`)) ||
     !(await checkRateLimit(ctx.env, 'RL_REFRESH', `holder-lost:${passId}`))
@@ -171,7 +172,7 @@ export async function lostMyPhone(
   });
   // The lost phone's other sessions end with the old code, before any bookkeeping can fail: a finder cannot open
   // My passes. This session stays, and the operation is pinned to it, so the holder watches the rest.
-  await revokeAllForUser(ctx, userId, sessionId);
+  await revokeSessionsFor(ctx, userId, strong, sessionId);
   await recordAudit(ctx, {
     actorType: 'user',
     actorId: userId,

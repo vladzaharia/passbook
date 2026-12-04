@@ -48,7 +48,7 @@ const receipts = (orgId: string) =>
   );
 
 describe('Google save callback for a new-model Test enrolment', () => {
-  it('stores the receipt on the enrolment, which Live then accepts as its round trip', async () => {
+  it('stores the receipt on the enrolment, which Live records as its round trip', async () => {
     const f = await setupWalletOfferKit({
       google: 'absent',
       samsung: 'absent',
@@ -118,7 +118,7 @@ describe('Google save callback for a new-model Test enrolment', () => {
     expect(await receipts(other.id)).toEqual([]);
     expect(await testRoundTrip(env.DB, orgId, 'google')).toBeNull();
 
-    // Live cannot be enabled before the round trip.
+    // Live cannot be enabled before its check passes.
     const liveSource = await platformSource(f, 'live', '33880000000100002');
     const live = await enrol(f, orgId, 'live', liveSource, false);
     await expect(
@@ -144,5 +144,14 @@ describe('Google save callback for a new-model Test enrolment', () => {
     await addCheck(liveSource.id, liveSource.versionId);
     await enableEnrolment(kit.ctx, live.auth, orgId, 'google', { expectedRevision: 1 });
     expect(await walletProviderDisabledReason(env.DB, 'google', orgId, 'live')).toBeNull();
+    // The Test round trip that exists is recorded on the enable event.
+    const enabled = await all<{ round_trip_kind: string | null; round_trip_id: string | null }>(
+      env.DB,
+      "SELECT round_trip_kind, round_trip_id FROM wallet_enrolment_events WHERE account_id = ? AND kind = 'enable'",
+      [live.accountId],
+    );
+    expect(enabled).toEqual([
+      { round_trip_kind: 'google_save', round_trip_id: expect.any(String) },
+    ]);
   });
 });
