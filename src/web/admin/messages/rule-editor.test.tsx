@@ -142,6 +142,7 @@ describe('Automatic message editor', () => {
       within(dialog).getByRole('button', { name: new RegExp(`^${name}`) });
     await waitFor(() => expect(rail('Passes')).toHaveTextContent('Copper card'));
     expect(rail('When')).toHaveTextContent('7 days before Expires on at 10:00');
+    await user.click(rail('When'));
     expect(rail('Message')).toHaveTextContent('Your card ends in 7 days.');
   });
 
