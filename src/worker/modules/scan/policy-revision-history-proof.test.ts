@@ -8,7 +8,7 @@ import { candidateById } from './repo-lookup.ts';
 import { policyRevisionHelpers } from './repo-policy-revision-test-fixtures.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { HISTORY_READ } from './repo-scan-history.ts';
-import { verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape } from './scan-event-proof.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
 
 let kit: ScanKit;
@@ -90,7 +90,7 @@ describe('scanner history event and source proofs', () => {
     const action = sources.currentPinned?.manifest.scan?.actions[0];
     if (!action) throw new Error('Missing policy sources');
     const proofCache = new Map<string, Promise<boolean>>();
-    expect(await verifyScanEventProvenance(kit.env, sources.event, sources.scan, proofCache)).toBe(
+    expect(await checkScanEventShape(kit.env, sources.event, sources.scan, proofCache)).toBe(
       true,
     );
     const cacheKey = [...proofCache.keys()][0];

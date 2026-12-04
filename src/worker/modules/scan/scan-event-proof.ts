@@ -59,7 +59,7 @@ export async function sealScanEvent(
   };
 }
 
-/** Check a recorded decision against its scan row using only the event's own plain facts. */
+/** Shape-check a recorded decision against its scan row from the event's own plain facts. Unkeyed: no MAC is checked. */
 async function verifyScanEventUncached(
   env: object,
   row: EventRow,
@@ -110,7 +110,7 @@ async function verifyScanEventUncached(
   );
 }
 
-export function verifyScanEventProvenance(
+export function checkScanEventShape(
   env: object,
   row: EventRow,
   scan: ScanEventReference,
@@ -153,7 +153,7 @@ export async function verifiedScanPersonalizationSource(
   const keys = captureCredentialKeyEnv(env);
   const event = { ...row };
   const snapshot = { ...scan };
-  if (snapshot.passId === null || !(await verifyScanEventProvenance(keys, event, snapshot, cache)))
+  if (snapshot.passId === null || !(await checkScanEventShape(keys, event, snapshot, cache)))
     return null;
   const data: unknown = JSON.parse(event.data);
   if (

@@ -22,7 +22,7 @@ import {
   type ManifestKey,
   manifestCacheKey,
 } from './repo-template-manifests.ts';
-import { type ScanEventProofCache, verifyScanEventProvenance } from './scan-event-proof.ts';
+import { type ScanEventProofCache, checkScanEventShape } from './scan-event-proof.ts';
 
 /** Request-local: event MACs and immutable template manifests are verified and read once. */
 export interface HistoryEvidenceCache {
@@ -65,7 +65,7 @@ export async function checkProvenance(
         return { ...row, policyAvailable: row.raw.scan_state === 'done' };
       const scan = scanReferenceOf(row.raw);
       if (row.passId === null || !row.ledger || !scan || !policyCandidateOf(row.raw)) return row;
-      const verified = await verifyScanEventProvenance(ctx.env, row.ledger, scan, cache.proofs);
+      const verified = await checkScanEventShape(ctx.env, row.ledger, scan, cache.proofs);
       return verified ? { ...row, policyAvailable: true } : row;
     }),
   );
@@ -188,7 +188,7 @@ export async function historyEvidenceOf(
         typeof raw.current_lifecycle_generation !== 'number' ||
         !Number.isSafeInteger(raw.current_lifecycle_generation) ||
         raw.current_lifecycle_generation < 0 ||
-        !(await verifyScanEventProvenance(ctx.env, row.ledger, scan, cache.proofs))
+        !(await checkScanEventShape(ctx.env, row.ledger, scan, cache.proofs))
       )
         return;
       eligible.push({ row, secrets });

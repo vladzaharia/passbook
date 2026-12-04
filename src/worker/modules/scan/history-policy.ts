@@ -11,7 +11,7 @@ import {
   type ScanEventProofCache,
   type ScanEventReference,
   verifiedScanPersonalizationSource,
-  verifyScanEventProvenance,
+  checkScanEventShape,
 } from './scan-event-proof.ts';
 
 export interface HistoryManifest {
@@ -88,7 +88,7 @@ function authority(event: EventRow): ObjectValue | null {
   }
 }
 
-/** Select a signed role entry only after verifying the universal event proof. */
+/** Select a signed role entry only after the unkeyed shape check of the event. */
 export async function verifiedEventRoleProjection(
   env: object,
   event: EventRow,
@@ -102,7 +102,7 @@ export async function verifiedEventRoleProjection(
   if (
     !currentRole ||
     !Object.hasOwn(ROLE_RANK, currentRole) ||
-    !(await verifyScanEventProvenance(keys, capturedEvent, capturedScan, proofCache))
+    !(await checkScanEventShape(keys, capturedEvent, capturedScan, proofCache))
   )
     return null;
   const signed = authority(capturedEvent);
