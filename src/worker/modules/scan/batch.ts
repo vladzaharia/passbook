@@ -21,7 +21,8 @@ import { loadTypeWindow } from './batch-type-window.ts';
 import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
-import { unknownOutcome } from './outcome.ts';
+import { sealOpener } from './offline-seal.ts';
+import { bare, unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
 import {
@@ -31,6 +32,7 @@ import {
   rosterAtOf,
   sessionChanges,
 } from './repo-roster.ts';
+import { scanByKey } from './repo-scans.ts';
 import { getStaff } from './repo-staff.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
@@ -60,21 +62,6 @@ type Result = z.infer<typeof ScanBatchResultSchema>['items'][number];
 type Door = NonNullable<Item['door']>;
 
 /**
- * What a batch may carry out of the server: the verdict and nothing of the holder. A queued read
- * never sees a card, a value or a screen, so a stolen device learns no more by syncing than by scanning.
- */
-const bare = (o: ScanOutcome): ScanOutcome => ({
-  ...o,
-  card: null,
-  display: null,
-  value: null,
-  access: null,
-  admit: null,
-  tag: null,
-  occupancy: null,
-});
-
-/**
  * How the server will treat the door's own word for a read. Nothing here lets a read in: `act`
  * decides every item again from the live pass. This only labels the record and refuses a read made
  * on a list that had already expired.
@@ -86,6 +73,7 @@ async function doorOf(
   ctx: ServiceContext,
   actor: ScanActor,
   item: Item,
+  code: string | null,
   roster: Request['roster'],
 ): Promise<{ door: Door; expired: boolean }> {
   if (item.door === 'refused') return { door: 'refused', expired: false };
@@ -94,7 +82,7 @@ async function doorOf(
     item.door !== 'listed' ||
     offlineModeOf(actor.settings) !== 'list' ||
     !roster ||
-    classifyRollingRead(item.code).kind === 'rolling'
+    classifyRollingRead(code).kind === 'rolling'
   )
     return { door: 'unverified', expired: false };
   const want = await rosterSig(ctx, actor, roster.asOf, roster.validUntil);
@@ -134,6 +122,7 @@ export async function syncBatch(
     .map((item, index) => ({ item, index }))
     .sort((a, b) => a.item.clientTs - b.item.clientTs || a.index - b.index);
   const results: Result[] = [];
+  const openSealed = sealOpener(ctx, actor);
   const sessionId = scopeSessionId(actor);
   const changes = sessionId ? await sessionChanges(ctx.env.DB, sessionId) : [];
   // Both are kept by the server, none by the device: the last list it served, and the last contact (any
@@ -165,13 +154,19 @@ export async function syncBatch(
       if (results.length === 0) throw new RateLimitedError();
       break;
     }
-    const { door, expired } = await doorOf(ctx, actor, item, request.roster);
+    // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
+    const code =
+      item.sealed && item.door !== 'refused'
+        ? await openSealed(item.idempotencyKey, item.sealed)
+        : (item.code ?? null);
+    const { door, expired } = await doorOf(ctx, actor, item, code, request.roster);
+    const unreadable = door !== 'refused' && code === null;
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
     // read is taken at server time.
     // A rolling read is held to the same floor: its value is re-checked at the time it was read, which only
     // means something when that time is bounded below by the server's own record of the device.
-    const rolled = classifyRollingRead(item.code);
+    const rolled = classifyRollingRead(code);
     const vouched = door === 'listed' || rolled.kind === 'rolling';
     const late = door !== 'refused' && item.clientTs < (vouched ? floor : now) - ONLINE_SLACK_MS;
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
@@ -185,8 +180,11 @@ export async function syncBatch(
         : await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey);
     const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
     const taken =
-      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
-    if (door === 'refused') outcome = bare(unknownOutcome().outcome);
+      door === 'refused' ||
+      sessionAcceptsAt(actor, clientTs, changes) ||
+      replay !== null ||
+      (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+    if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
       !crossed &&
@@ -205,7 +203,7 @@ export async function syncBatch(
         deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
-          input: { code: item.code, method: item.method },
+          input: { code, method: item.method },
           clientTs,
           actionId: 'auto',
           ...(item.direction ? { direction: item.direction } : {}),
@@ -243,7 +241,7 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: crossed ? 'DEVICE_TYPE_CHANGED' : outcome.reason,
+      reason: unreadable ? 'unreadable' : crossed ? 'DEVICE_TYPE_CHANGED' : outcome.reason,
       conflict,
       late,
       clientTs: item.clientTs,
@@ -259,7 +257,12 @@ export async function syncBatch(
           code: error instanceof AppError ? error.code : 'REFUSED_COUNT_FAILED',
         }),
       );
-    results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
+    results[index] = {
+      idempotencyKey: item.idempotencyKey,
+      outcome,
+      conflict,
+      ...(unreadable ? { unreadable: true } : {}),
+    };
   }
   // Compacted: a read left unanswered is simply absent, and the device keeps it queued.
   return { items: results.filter((r): r is Result => r !== undefined) };

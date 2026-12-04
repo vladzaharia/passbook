@@ -18,6 +18,7 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
@@ -57,6 +58,7 @@ export type PausedByRole = z.infer<typeof PausedByRoleSchema>;
 
 export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
+  offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
@@ -291,8 +293,8 @@ export const ScanBatchRequestSchema = z.object({
       z
         .object({
           idempotencyKey: UuidV7Schema,
-          /** For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. */
-          code: z.string().min(1).max(1024),
+          code: z.string().min(1).max(1024).optional(),
+          sealed: seal.ScanBatchSealSchema.optional(),
           method: ScanMethodSchema,
           clientTs: TimestampSchema,
           direction: ScanDirectionSchema.optional(),
@@ -305,10 +307,14 @@ export const ScanBatchRequestSchema = z.object({
           /** An offline tag read: sealed evidence and the chosen pass entry. */
           tag: ScanBatchTagSchema.optional(),
         })
-        .refine((i) => i.tag === undefined || TAG_BATCH_CODE_RE.test(i.code), {
-          path: ['code'],
-          message: "A tag item's code is t:<recordId> or t:-.",
-        }),
+        .refine(seal.codeXorSealed, seal.CODE_XOR_SEALED)
+        .refine(
+          (i) => i.tag === undefined || (i.code !== undefined && TAG_BATCH_CODE_RE.test(i.code)),
+          {
+            path: ['code'],
+            message: "A tag item's code is t:<recordId> or t:-.",
+          },
+        ),
     )
     .min(1)
     .max(50),
@@ -321,6 +327,7 @@ export const ScanBatchResultSchema = z.object({
       outcome: ScanOutcomeSchema,
       /** The door let this in and the server did not. */
       conflict: z.boolean().optional(),
+      unreadable: z.boolean().optional(),
     }),
   ),
 });

@@ -94,6 +94,8 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.tag\.passes\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
+  // A batch item carries a plain code or a sealed one, never both.
+  [/^scan\.postScanBatch$/, /^\.?items\[\d+\]\.sealed$|(^|\.)sealed$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
   // An override summary names a reason only for a held scan; its challenge is the override's id.

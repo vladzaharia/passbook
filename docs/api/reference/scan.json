@@ -1079,6 +1079,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1452,6 +1456,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1848,6 +1856,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -2221,6 +2233,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -2597,6 +2613,10 @@
             "signIn": "paired",
             "adminName": "Sam Rivera"
           }
+        },
+        "offlineSeal": {
+          "kid": "k7Qm2xVd9LpA",
+          "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
         },
         "principal": "scanner",
         "state": "ready",
@@ -3712,8 +3732,7 @@
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "method": "camera",
           "clientTs": 18,
-          "direction": "in",
-          "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+          "direction": "in"
         }
       ],
       "roster": {
@@ -3981,7 +4000,8 @@
               }
             }
           },
-          "conflict": false
+          "conflict": false,
+          "unreadable": false
         }
       ]
     }
@@ -5277,6 +5297,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6212,6 +6236,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6590,6 +6618,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6966,6 +6998,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
