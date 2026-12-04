@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "alerts",
+  "main": "src/index.ts",
+  "account_id": "07a2eb0d4916b220da1f9c1387b5f6d8",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  // Reached only through the main Worker's ALERTS service binding and as a tail consumer: no public route.
+  "workers_dev": false,
+  "preview_urls": false,
+  "upload_source_maps": true,
+  // Hourly digest of windows that kept counting after their first mail.
+  "triggers": { "crons": ["5 * * * *"] },
+  // Windows, budget, recipients and heartbeats live in one SQLite-backed object: nothing to create before a deploy.
+  "durable_objects": { "bindings": [{ "name": "STATE", "class_name": "AlertState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlertState"] }],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["delivery@passbook.mobile"] }],
+  // Optional secrets: ALERT_TO (comma-separated addresses, added to the synced platform admins) and ALERT_WEBHOOK_URL (https).
+  // Producer tail events carry request URLs and headers: traces and invocation logs stay off here.
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": false },
+    "logs": { "invocation_logs": false }
+  }
+}

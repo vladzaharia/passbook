@@ -1,4 +1,5 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
 
@@ -34,22 +35,31 @@ export async function getBadgePin(
 
 /**
  * Sets or replaces the personal PIN on a grant. A trigger moves the person's `auth_epoch`, which ends their bindings.
+ * `previousSetAt` is the stored set-at: the new one is `max(now, previous + 1)`, so a set always differs from a rehash.
  * The MAC root version is required: a null one would count as the evidence root and block its retirement.
  */
 export const addBadgePinSet = (
   g: Grant,
-  input: { staffId: string; hash: string; macVersion: number; now: number },
+  input: {
+    staffId: string;
+    hash: string;
+    macVersion: number;
+    now: number;
+    previousSetAt: number | null;
+    when?: GrantCond[];
+  },
 ): GrantedStatement => {
   if (!Number.isInteger(input.macVersion)) throw new TypeError('Badge PIN needs a macVersion.');
   return g.update('scan_staff', {
     set: {
       badge_pin_hash: input.hash,
-      badge_pin_set_at: input.now,
+      badge_pin_set_at: Math.max(input.now, (input.previousSetAt ?? Number.NEGATIVE_INFINITY) + 1),
       badge_pin_mac_version: input.macVersion,
       updated_at: maxNow(input.now),
     },
     where: { id: input.staffId },
     require: 'one',
+    ...(input.when ? { when: input.when, returning: ['id'] } : {}),
   });
 };
 

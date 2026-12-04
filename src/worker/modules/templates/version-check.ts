@@ -58,8 +58,11 @@ export async function checkVersion(
   const input = new Map(files);
   input.set('pass.json', encoder.encode(JSON.stringify(body.passJson)));
   input.set('wallet.template.json', encoder.encode(JSON.stringify(manifest)));
+  // No org, no check; an org without a site makes a `link: org-site` code print blank.
+  const orgSite = orgId ? ((await getOrgSettings(ctx, orgId))['org.website'] ?? null) : undefined;
   const analysis = await analyzePackage(input, {
     uploaded: true,
+    ...(orgSite === undefined ? {} : { orgSite }),
     fallbackName: source.name,
     images,
     behaviors,

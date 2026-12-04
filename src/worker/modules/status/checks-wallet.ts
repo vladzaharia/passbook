@@ -1,5 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type LatestCheck, latestChecks } from '../wallet-providers/repo-credential-checks.ts';
+import { countOpenBreakers } from '../wallet-providers/repo-rate-breaker.ts';
+import { keyRotatorState } from '../wallet-providers/sa-key-access.ts';
 import { type Draft, type State, worst } from './checks.ts';
 
 const DAY = 86_400_000;
@@ -62,8 +64,33 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
       unchecked: count('configured'),
     },
   };
+  const rotator = rows.some((r) => r.c.provider === 'google' && r.c.scope === 'platform')
+    ? keyRotatorState(ctx.env)
+    : 'valid';
+  const limited = await countOpenBreakers(ctx.env.DB, now);
+  const limitedTotal = limited.platform + limited.org;
   return [
     summary,
+    ...(limitedTotal > 0
+      ? [
+          {
+            id: 'wallet-rate-limit',
+            kind: 'build',
+            label: 'Google Wallet rate limit',
+            state: 'degraded',
+            detail:
+              limited.platform > 0
+                ? `Google is rate limiting the issuer of ${limited.orgs.join(', ')} on the platform credential; that issuer's syncs resume when it clears.`
+                : `Google is rate limiting the issuer of ${limited.orgs.join(', ')}; its syncs resume when it clears.`,
+            data: {
+              platform: limited.platform,
+              org: limited.org,
+              credentials: limitedTotal,
+              orgs: limited.orgs.join(', '),
+            },
+          } satisfies Draft,
+        ]
+      : []),
     ...bad.slice(0, 20).map(
       ({ c, state, detail }): Draft => ({
         id: `wallet-credential:${c.id}`,
@@ -74,5 +101,19 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
         data: { orgId: c.org_id, provider: c.provider, mode: c.mode, scope: c.scope },
       }),
     ),
+    ...(rotator === 'valid'
+      ? []
+      : [
+          {
+            id: 'wallet-key-rotation',
+            kind: 'build',
+            label: 'Google key rotation',
+            state: rotator === 'malformed' ? 'degraded' : 'configured',
+            detail:
+              rotator === 'malformed'
+                ? 'The key rotator secret is malformed; rotation fails.'
+                : "Rotation uses the Wallet service account's own key.",
+          } satisfies Draft,
+        ]),
   ];
 }

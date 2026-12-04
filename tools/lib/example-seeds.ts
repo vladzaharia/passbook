@@ -337,6 +337,7 @@ export const SEEDS: Record<string, unknown> = {
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },
+  'scan.postScanStaffBadgePin request': { challenge: uuid('badge-challenge') },
   'webhooks.postWebhookEndpoints request': {
     url: WEBHOOK_ENDPOINT.url,
     description: WEBHOOK_ENDPOINT.description,
@@ -1161,6 +1162,11 @@ export const SEEDS: Record<string, unknown> = {
     updatedAt: T.now,
   },
   'scanners.patchScanningSessionsByIdDevicesByDeviceId request': { name: 'Front desk tablet' },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType request': {
+    type: 'operator',
+    revision: T.now,
+  },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },

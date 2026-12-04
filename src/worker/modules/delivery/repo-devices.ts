@@ -1,4 +1,6 @@
+import type { Envelope } from '../../platform/crypto.ts';
 import { all, batch, chunk, first, run, stmt } from '../../platform/db.ts';
+import { envelopeOf } from '../apple/push-token-seal.ts';
 import type { EventRow } from '../events/repo.ts';
 import { ORG_SERVES_SQL } from '../orgs/repo.ts';
 
@@ -9,7 +11,11 @@ export interface RegistrationSnapshot {
 
 export interface DeviceTarget extends RegistrationSnapshot {
   deviceId: string;
+  /** The stored value: a keyed digest, or a legacy plain token. Fences compare this, never the APNs token. */
   pushToken: string;
+  /** The sealed copy of the stored token and the pass id its AAD names (empty: the device row's). */
+  pushEnvelope: Envelope | null;
+  pushSealPassId: string;
   /** Registrations sharing this token at the time the push was prepared. */
   registrations: RegistrationSnapshot[];
 }
@@ -59,13 +65,26 @@ export async function devicesForPass(
   const rows = await all<{
     device_id: string;
     push_token: string;
+    seal_pass_id: string;
+    kek_version: number | null;
+    iv: ArrayBuffer | null;
+    wrapped_dek: ArrayBuffer | null;
+    ciphertext: ArrayBuffer | null;
     pass_id: string;
     credential_generation: number;
     shared_pass_id: string;
     shared_generation: number;
   }>(
     db,
+    // The shared join compares stored values: a legacy plain row and a sealed row of one phone differ
+    // until the apple.retention sweep seals the legacy one (sealLegacyPushTokens), so a 410 may leave
+    // such a sibling for its own push to clear.
     `SELECT r.device_id, COALESCE(r.push_token, d.push_token) AS push_token,
+       CASE WHEN r.push_token IS NOT NULL THEN r.pass_id ELSE '' END AS seal_pass_id,
+       CASE WHEN r.push_token IS NOT NULL THEN r.kek_version ELSE d.kek_version END AS kek_version,
+       CASE WHEN r.push_token IS NOT NULL THEN r.iv ELSE d.iv END AS iv,
+       CASE WHEN r.push_token IS NOT NULL THEN r.wrapped_dek ELSE d.wrapped_dek END AS wrapped_dek,
+       CASE WHEN r.push_token IS NOT NULL THEN r.ciphertext ELSE d.ciphertext END AS ciphertext,
        r.pass_id, r.credential_generation, shared.pass_id AS shared_pass_id,
        shared.credential_generation AS shared_generation
      FROM registrations r
@@ -94,6 +113,8 @@ export async function devicesForPass(
       device = {
         deviceId: row.device_id,
         pushToken: row.push_token,
+        pushEnvelope: envelopeOf(row),
+        pushSealPassId: row.seal_pass_id,
         passId: row.pass_id,
         credentialGeneration: row.credential_generation,
         registrations: [],

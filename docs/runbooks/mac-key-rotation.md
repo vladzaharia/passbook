@@ -19,7 +19,7 @@ Profile `passbook-owner` defines `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_
 
 Edit `wrangler.jsonc`: `MAC_KEY_VERSION` to `2` and `MAC_KEY_VERSION_PREVIOUS` to `1`, together. Commit, then [[Deploy]].
 
-Lookups then accept a link or device token under either root, and staff PINs set before the deploy still verify under the previous root, so nothing stops. At once: a pair code issued before the deploy fails (they last 10 minutes); asset grants made before it expire within 1 hour; scan CSRF proofs follow the pin.
+Lookups then accept a link or device token under either root, and staff PINs set before the deploy still verify under the previous root, so nothing stops. At once: a pair code issued before the deploy fails (they last 10 minutes); asset grants made before it keep verifying under the previous root until they expire (1 hour); scan CSRF proofs follow the pin.
 
 ## 2. Size the sweep
 

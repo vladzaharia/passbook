@@ -33,9 +33,11 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanners/{id}/token': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices': 'scanning.devices',
   'post /api/v1/scanners/{id}/revoke': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
+  'post /api/v1/orgs/{orgId}/print-designs/fit': { key: 'print', testWaived: true },
   'post /api/v1/orgs/{orgId}/print-designs/preview': { key: 'print', testWaived: true },
   'post /api/v1/passes/{id}/prints': { key: 'print', testWaived: true },
   'post /api/v1/bundles': { key: 'bundles', testWaived: true },

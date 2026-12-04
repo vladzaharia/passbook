@@ -19,6 +19,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
   approval?: Extract<NonNullable<ActBody['approval']>, { pin: string }> | undefined;
   redeem?: string | undefined;
+  /** The id of a granted in-person override (BL6): spent in the action's own batch. */
+  override?: string | undefined;
   /** The staff id Approve as names (`never` mode, Desk-level acts). */
   approveAs?: string | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */

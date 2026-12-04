@@ -1,6 +1,9 @@
 /** Static checks for the `paper` block (see paper.ts). */
 import type { z } from 'zod';
 import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
+import { keepNoFit } from '../../shared/copy/issues-paper.ts';
+import { passFieldKeys } from '../print/blocks/bind.ts';
+import type { PaletteSource } from '../print/palette.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { Expr, PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
@@ -8,7 +11,7 @@ import { styleOf } from '../wallets/view-fields.ts';
 import { checkExpr, exprReferences, recodingFilter } from './expr.ts';
 import { designIssues } from './paper-design-issues.ts';
 import { MAX_PAPER_BYTES, parseExtras } from './paper-extras.ts';
-import { paperInk } from './paper-ink.ts';
+import { paperColors, paperInk } from './paper-ink.ts';
 import { kindOf } from './paper-kinds.ts';
 import { MAX_PAPER_FIELDS, PAPER_KINDS, PaperManifestSchema } from './paper-schema.ts';
 import {
@@ -91,6 +94,7 @@ export function paperManifestIssues(
     designs?: readonly PrintDesign[];
     has?: readonly PrintNeed[];
     images?: readonly string[];
+    orgSite?: string | null;
   } = {},
 ): ValidationIssue[] {
   const raw: unknown = (manifest as { paper?: unknown }).paper;
@@ -114,8 +118,13 @@ export function paperManifestIssues(
     if (reserved) error('PAPER_KEY', 'A reserved key is not allowed.', `paper.${key}`);
     else error(code, message, `paper.${key}`);
   }
-  for (const { id, region, path } of extra.skipped)
-    warn('PAPER_BLOCK', `Block ${id} cannot print.`, path, { name: id, region });
+  for (const { id, region, path, keep } of extra.skipped)
+    if (keep)
+      error('PAPER_BLOCK_KEEP', keepNoFit(id), path, {
+        name: id,
+        region,
+      });
+    else warn('PAPER_BLOCK', `Block ${id} cannot print.`, path, { name: id, region });
   const properties = (manifest.inputs?.properties ?? {}) as Record<string, unknown>;
   const lookups = new Set(Object.keys(manifest.lookups ?? {}));
   const lookupInput = (manifest as { scan?: { lookup?: { input?: unknown } } }).scan?.lookup?.input;
@@ -146,15 +155,7 @@ export function paperManifestIssues(
   if (paper.terms !== undefined) checkExprAt(paper.terms, 'paper.terms');
   if (paper.bring !== undefined) checkExprAt(paper.bring, 'paper.bring');
 
-  const known = new Set<string>();
-  if (options.passJson && typeof options.passJson === 'object') {
-    for (const dict of Object.values(options.passJson as Record<string, unknown>)) {
-      if (!dict || typeof dict !== 'object' || Array.isArray(dict)) continue;
-      for (const list of Object.values(dict as Record<string, unknown>))
-        if (Array.isArray(list))
-          for (const f of list) known.add(String((f as { key?: unknown } | null)?.key));
-    }
-  }
+  const known = passFieldKeys(options.passJson);
   const bindings = Array.isArray(manifest.bindings) ? manifest.bindings : [];
   const pass = (options.passJson ?? {}) as PassJson;
   const doorValues = new Set(
@@ -230,6 +231,17 @@ export function paperManifestIssues(
     designs: options.designs ?? PRINT_DESIGNS,
     ...(options.has ? { has: options.has } : {}),
     ...(options.images ? { images: options.images } : {}),
+    ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),
+    ...(options.passJson
+      ? {
+          colours: {
+            pass: paperColors(options.passJson as PassJson),
+            ...(paper.palette && typeof paper.palette === 'object'
+              ? { custom: paper.palette as PaletteSource['custom'] }
+              : {}),
+          },
+        }
+      : {}),
     error,
     warn,
     checkExprAt,

@@ -153,6 +153,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthStepUpDone": {
+    "resource": "auth",
+    "method": "retrieveStepUpDonePage",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcCallback": {
     "resource": "auth.oidc",
     "method": "callback",
@@ -168,6 +174,12 @@
   "auth.getAuthOidcStart": {
     "resource": "auth.oidc",
     "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -204,6 +216,12 @@
   "auth.postAuthNativeExchange": {
     "resource": "auth.native",
     "method": "create",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -995,6 +1013,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeApprovals": {
+    "resource": "me.approvals",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeApprovalsById": {
+    "resource": "me.approvals",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -1042,6 +1072,12 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "resource": "me.approvals",
+    "method": "revoke",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeEmails": {
     "resource": "me.emails",
@@ -1403,6 +1439,10 @@
     "resource": "platform.orgs.personalLabels",
     "method": "list"
   },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "resource": "platform.orgs.securityNotice",
+    "method": "create"
+  },
   "orgs.patchOrgsById": {
     "resource": "orgs",
     "method": "update"
@@ -1530,10 +1570,6 @@
   "passes.getPassesByIdAgreements": {
     "resource": "passes.agreements",
     "method": "list"
-  },
-  "passes.getPassesByIdAgreementsByAidSignature": {
-    "resource": "passes.agreements",
-    "method": "downloadSignature"
   },
   "passes.getPassesByIdAssets": {
     "resource": "passes.assets",
@@ -1857,6 +1893,10 @@
     "resource": "platform.idp.setup",
     "method": "retrieve"
   },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "resource": "platform.idp.scimToken",
+    "method": "revoke"
+  },
   "polaris-setup.postPlatformIdpScimTokenRotate": {
     "resource": "platform.idp.scimToken",
     "method": "rotate"
@@ -1876,6 +1916,10 @@
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "resource": "printDesigns",
+    "method": "checkFit"
   },
   "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
     "resource": "printDesigns",
@@ -2235,6 +2279,12 @@
     "sdk": false,
     "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
   },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
+    "resource": "scanStaff.badges",
+    "method": "createSetupCode",
+    "sdk": false,
+    "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
+  },
   "scan-staff.postScanStaffByIdBadgePinReset": {
     "resource": "scanStaff",
     "method": "resetBadgePin",
@@ -2475,6 +2525,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanApprovalsOverride": {
+    "resource": "terminal.overrides",
+    "method": "openOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "resource": "terminal.overrides",
+    "method": "confirmOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanHelp": {
     "resource": "terminal.help",
     "method": "requestHelp",
@@ -2557,12 +2619,6 @@
     "resource": "terminal",
     "method": "resolve"
   },
-  "scan.postScanRole": {
-    "resource": "terminal",
-    "method": "setRole",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
   "scan.postScanRollCall": {
     "resource": "terminal.rollCalls",
     "method": "create",
@@ -2601,6 +2657,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanStaffBadge": {
+    "resource": "terminal.staff",
+    "method": "signInWithBadge",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffBadgePin": {
+    "resource": "terminal.staff",
+    "method": "confirmBadgePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanStaffExtend": {
     "resource": "terminal.staff",
     "method": "renewSignIn",
@@ -2610,6 +2678,12 @@
   "scan.postScanStaffPin": {
     "resource": "terminal.staff",
     "method": "setPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffStepUp": {
+    "resource": "terminal.staff",
+    "method": "confirmLevel",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2858,6 +2932,10 @@
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
+  },
+  "status.postPlatformAlertsTest": {
+    "resource": "platform.alerts",
+    "method": "sendTest"
   },
   "status.postStatusIncidents": {
     "resource": "platform.status",
@@ -3561,12 +3639,6 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
-  "scan.postScanKioskWalkIn": {
-    "resource": "terminal.kiosk",
-    "method": "submitWalkIn",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
   "scan.postScanKioskLookup": {
     "resource": "terminal.kiosk",
     "method": "lookup",
@@ -3675,6 +3747,10 @@
     "resource": "connectors.objects",
     "method": "list"
   },
+  "connections.getConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "retrieveZapierKey"
+  },
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"
@@ -3741,6 +3817,28 @@
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },
+  "me.getMeBadges": {
+    "resource": "me.badges",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "resource": "me.badges",
+    "method": "setPin",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "resource": "passes.agreements",
+    "method": "downloadSignature"
+  },
+  "scan.postScanKioskWalkIn": {
+    "resource": "terminal.kiosk",
+    "method": "submitWalkIn",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanKioskLive": {
     "resource": "terminal.kiosk",
     "method": "retrieveLive",
@@ -3764,5 +3862,9 @@
     "method": "consume",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "resource": "scanningSessions.devices",
+    "method": "setType"
   }
 }

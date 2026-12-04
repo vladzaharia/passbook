@@ -52,7 +52,7 @@ export function scanningSessionsFixture() {
     expect(response.status).toBe(201);
     return ScanningSessionDetailSchema.parse(await response.json());
   }
-  async function device(sessionId: string, name: string, surface = 'auto') {
+  async function device(sessionId: string, name: string, surface = 'phone') {
     const response = await call('POST', `/scanning-sessions/${sessionId}/devices`, {
       name,
       ...(surface === 'customer'

@@ -1,11 +1,11 @@
 import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
-import { validityOf } from '../../../shared/pass-view/validity.ts';
 import { classifyRollingRead, type RollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { printCodeRef } from '../prints/codes.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
+import { passActive } from './badge-pass-active.ts';
 import {
   type BadgeRefusal,
   type BadgeScope,
@@ -17,7 +17,6 @@ import {
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { tagReadOf } from './evaluate-tag.ts';
 import {
-  type BadgePassFacts,
   badgePassById,
   badgePassByPrintRef,
   badgePassByScanCode,
@@ -107,22 +106,6 @@ function tagTarget(
   if (!read) return notAccepted('tag_refused');
   if ('code' in read) return codeTarget(ctx, scope, read.code);
   return tagIdentityTarget(ctx, scope, tag, 'sun' in read);
-}
-
-/** D3: not F8-visible (voided, removed, deleted, quarantined, mid-transfer, template or connection gone), voided or expired. */
-function passActive(ctx: ServiceContext, orgId: string, facts: BadgePassFacts): boolean {
-  if (!facts.visible) return false;
-  let passJson: { voided?: unknown; expirationDate?: unknown } = {};
-  if (facts.passJson !== null) {
-    try {
-      passJson = JSON.parse(facts.passJson) as typeof passJson;
-    } catch (error) {
-      // A pass.json that does not parse cannot show it is valid: inert.
-      ctx.log.warn('scan.badge_pass_json', { orgId, code: 'PASS_JSON_INVALID', error });
-      return false;
-    }
-  }
-  return validityOf(passJson, ctx.clock.now()).status === 'active';
 }
 
 /**

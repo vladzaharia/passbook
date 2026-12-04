@@ -1,5 +1,7 @@
 import { ALIASES_KEY, parseAliases } from './aliases.ts';
+import { parseCaps, type SharedCaps } from './breaker.ts';
 import { listedKeyOk } from './claims.ts';
+import { parseRenames, RENAMES_KEY } from './registry-renames.ts';
 import {
   type BindingEnv,
   type Role,
@@ -9,47 +11,7 @@ import {
 } from './types.ts';
 
 export const ID = /^[A-Za-z0-9_-]{1,64}$/;
-/** PassBook's CIMD client id is its metadata URL (Polaris ID: the client's id is the URL itself). */
-const CIMD_PATH = '/auth/oidc/client-metadata.json';
-const PLAIN_CLIENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
-
-/** A CIMD metadata URL in its canonical form, or a plain registered client id. Nothing else. */
-export function clientIdOk(v: unknown): v is string {
-  if (typeof v !== 'string') return false;
-  if (PLAIN_CLIENT.test(v)) return !v.includes('..');
-  if (v.length > 512) return false;
-  try {
-    const u = new URL(v);
-    return (
-      u.protocol === 'https:' &&
-      !u.username &&
-      !u.password &&
-      !u.search &&
-      !u.hash &&
-      u.pathname === CIMD_PATH &&
-      u.href === v
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The client id as one admin path segment. Polaris ID takes a CIMD id as `~` + base64url, and decodes `~` in
- * every `:id` segment, so this is the only segment that may carry one.
- */
-export function encodeClientId(v: string): string {
-  if (!clientIdOk(v)) throw new Error('Invalid client id.');
-  if (PLAIN_CLIENT.test(v)) return v;
-  let bin = '';
-  for (const b of new TextEncoder().encode(v)) bin += String.fromCharCode(b);
-  return `~${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
-}
-
-/** PassBook's own origin, derived from a CIMD client id. A plain registered id has none. */
-export function passbookOrigin(v: string): string | null {
-  return clientIdOk(v) && !PLAIN_CLIENT.test(v) ? new URL(v).origin : null;
-}
+export { clientIdOk, encodeClientId, passbookOrigin } from './registry-client.ts';
 
 export const GROUP_KEY = /^[a-z][a-z0-9_]{1,39}$/;
 const ROLES: readonly Role[] = [...WRITABLE_ROLES, 'platform_admin', 'users'];
@@ -85,6 +47,8 @@ export interface Custom {
 export interface UnplacedProtected {
   role: Role;
   name: string;
+  /** Used only when `placeRoleGroups` creates the `users` group. */
+  friendlyName: string;
 }
 
 export interface Registry {
@@ -118,6 +82,7 @@ export interface Settings {
   /** Adopted groups the owner listed: key to id. */
   adopt: { key: string; id: string }[];
   claimKeys: string[];
+  breaker: SharedCaps;
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -228,7 +193,13 @@ function parseSettings(
   } catch {
     reasons.add('env_claim_keys');
   }
-  return { customPrefix, customLimit: limit, adopt, claimKeys };
+  return {
+    customPrefix,
+    customLimit: limit,
+    adopt,
+    claimKeys,
+    breaker: parseCaps(env as unknown as Record<string, unknown>, reasons),
+  };
 }
 
 /**
@@ -252,6 +223,7 @@ export function parseRegistry(env: BindingEnv): {
   const prefix = text(env.GROUP_PREFIX);
   const reasons = new Set<string>();
   if (!prefix) reasons.add('env_group_prefix');
+  if (parseRenames(env) === null) reasons.add('env_renames');
   const entries: Entry[] = [];
   const unplaced: Unplaced[] = [];
   const unplacedProtected: UnplacedProtected[] = [];
@@ -259,7 +231,7 @@ export function parseRegistry(env: BindingEnv): {
   if (!aliases) return bad('env_groups');
   const names: string[] = [...aliases];
   for (const [role, value] of Object.entries(raw)) {
-    if (role === ALIASES_KEY) continue;
+    if (role === ALIASES_KEY || role === RENAMES_KEY) continue;
     if (!ROLES.includes(role as Role)) return bad('env_groups');
     const isProtected = PROTECTED_ROLES.includes(role as Role);
     // The protected roles may list several groups, for the window where a group is renamed.
@@ -281,7 +253,9 @@ export function parseRegistry(env: BindingEnv): {
       names.push(v.name);
       const noId = v.id === undefined || v.id === null || v.id === '';
       if (noId && isProtected) {
-        unplacedProtected.push({ role: role as Role, name: v.name });
+        const friendly = typeof v.friendlyName === 'string' ? v.friendlyName : v.name;
+        if (friendly.length < 2 || friendly.length > 50) return bad('env_groups');
+        unplacedProtected.push({ role: role as Role, name: v.name, friendlyName: friendly });
         continue;
       }
       if (noId) {

@@ -24,6 +24,8 @@ export interface EntityPickerProps {
   placeholder?: string;
   /** A label for the current value when it is not in the results (deep links). */
   valueLabel?: string;
+  /** Orgs only: leave out personal orgs, which belong to one person and take no members. */
+  excludePersonal?: boolean;
   id?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
@@ -41,6 +43,7 @@ export function EntityPicker({
   onValueChange,
   placeholder,
   valueLabel,
+  excludePersonal,
   ...rest
 }: EntityPickerProps) {
   const [query, setQuery] = useState('');
@@ -72,7 +75,8 @@ export function EntityPicker({
       icon,
     }));
   } else if (kind === 'org') {
-    options = named(orgs.data?.items).map((o) => ({
+    const shown = orgs.data?.items.filter((o) => !(excludePersonal && o.personal));
+    options = named(shown).map((o) => ({
       value: o.id,
       label: o.name,
       icon: <EntityAvatar kind="org" id={o.id} name={o.name} accent={o.branding.accent} />,

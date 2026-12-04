@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -87,7 +88,10 @@ export async function signInLinkAs(page: Page, sub: string) {
 
 /** A request context signed in as one Polaris ID account, by the same redirects a browser follows. */
 export async function apiSignedInAs(sub: string, next = '/'): Promise<Api> {
-  const ctx: APIRequestContext = await request.newContext({ baseURL: e2eOrigin });
+  const ctx: APIRequestContext = await request.newContext({
+    baseURL: e2eOrigin,
+    storageState: { cookies: [], origins: [] },
+  });
   const start = await ctx.get(`/auth/oidc/start?next=${encodeURIComponent(next)}`, {
     maxRedirects: 0,
   });
@@ -124,4 +128,25 @@ export async function snapshotWindow(): Promise<void> {
   const wait = lastSnapshot + 62_000 - Date.now();
   if (wait > 0) await delay(wait);
   lastSnapshot = Date.now();
+}
+
+/** Lifts the binding's freeze the way the owner does (docs/runbooks/polaris-binding-thaw.md): no RPC thaws, so the row is updated in its database. */
+export function thawBinding() {
+  execFileSync(
+    'npx',
+    [
+      'wrangler',
+      'd1',
+      'execute',
+      'polaris-binding-e2e',
+      '--config',
+      'test/idp-e2e/wrangler.jsonc',
+      '--local',
+      '--persist-to',
+      '.wrangler/e2e-state',
+      '--command',
+      `UPDATE idp_freezes SET thawed_at = ${Date.now()} WHERE thawed_at IS NULL`,
+    ],
+    { stdio: 'pipe' },
+  );
 }

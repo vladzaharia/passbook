@@ -1260,7 +1260,7 @@
     }
   },
   "connections.getConnectionsByIdSetup": {
-    "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+    "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
     "response": {
       "direction": "inbound",
       "recipe": "shopify-customers",
@@ -1594,5 +1594,16 @@
   },
   "connections.deleteConnectionsByIdZapierHooksByHookId": {
     "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in."
+  },
+  "connections.getConnectionsByIdZapierKey": {
+    "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000051",
+      "prefix": "k3Qx9Zt2",
+      "secretPrefix": "pb_test_k3Qx9Zt2",
+      "mode": "test",
+      "createdAt": 1794362400000,
+      "lastUsedAt": 1795570500000
+    }
   }
 }

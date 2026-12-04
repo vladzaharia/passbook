@@ -53,6 +53,7 @@ export function sessionFixture(kind: SessionKind, amr: SignInMethod = 'oidc'): S
       turnstileSiteKey: '1x00000000000000000000AA',
       oidcEnabled: true,
       magicLinkEnabled: true,
+      ssoEnabled: true,
     };
   }
   return {

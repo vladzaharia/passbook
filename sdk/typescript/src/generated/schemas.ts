@@ -2550,6 +2550,15 @@ export type ConnectionsRetrieveSummaryResponse = {
   }>;
 };
 
+export type ConnectionsRetrieveZapierKeyResponse = {
+  id: string;
+  prefix: string;
+  secretPrefix?: string;
+  mode?: "live" | "test";
+  createdAt: number;
+  lastUsedAt: number | null;
+};
+
 export type ConnectionsRevokeOauthResponse = {
   revoked: true;
 };
@@ -2695,7 +2704,7 @@ export type ConnectionsSetHooksResponse = {
 
 export type ConnectionsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3110,6 +3119,8 @@ export type ConnectorsListResponse = {
         delta?: boolean;
         import?: boolean;
         upload?: boolean;
+        objects?: Array<string>;
+        window?: boolean;
       };
       write?: {
         objects: Record<string, Array<"create" | "update" | "delete">>;
@@ -3180,7 +3191,7 @@ export type ConnectorsObjectsListResponse = {
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3267,6 +3278,8 @@ export type ConnectorsRetrieveResponse = {
       delta?: boolean;
       import?: boolean;
       upload?: boolean;
+      objects?: Array<string>;
+      window?: boolean;
     };
     write?: {
       objects: Record<string, Array<"create" | "update" | "delete">>;
@@ -3408,6 +3421,9 @@ export type CreatedScanningDevice = {
     showPhoto?: boolean;
     monitorAudience?: "public" | "staff";
     appearance?: "system" | "light" | "dark";
+    display?: {
+      arrangement?: string;
+    };
     follows?: Array<string>;
   };
   settings: {
@@ -3573,7 +3589,7 @@ export type EventPage = {
 export type EventsListDeliveriesResponse = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -6891,7 +6907,7 @@ export type PassDetail = {
   personalization: Record<string, unknown>;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
-  assetBaseUrl: string;
+  assetBaseUrl: string | null;
   assetNames: Array<string>;
   stamps?: {
     input: string;
@@ -6909,8 +6925,8 @@ export type PassDetail = {
     id: string;
     name: string | null;
   }>;
-  downloadUrl: string;
-  publicUrl: string;
+  downloadUrl: string | null;
+  publicUrl: string | null;
   testPreview?: boolean;
   channels?: {
     mobile?: {
@@ -9686,6 +9702,10 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAlertsSendTestResponse = {
+  ok: true;
+};
+
 export type PlatformAppleCallsListResponse = {
   items: Array<{
     id: number;
@@ -11980,6 +12000,10 @@ export type PlatformIdpScimBreakerClearResponse = {
   };
 };
 
+export type PlatformIdpScimTokenRevokeResponse = {
+  revoked: boolean;
+};
+
 export type PlatformIdpScimTokenRotateParams = {
   dryRun?: boolean;
 };
@@ -12050,6 +12074,9 @@ export type PlatformIdpSetupRetrieveResponse = {
       state: "placed" | "allowed" | "needed";
       from?: string;
       to?: string;
+      name?: string;
+      action?: "done" | "create" | "use" | "rename" | "keep" | "blocked";
+      reason?: string;
     }>;
     note?: string;
   }>;
@@ -12116,17 +12143,37 @@ export type PlatformIdpSetupStartResponse = {
 
 export type PlatformInvitationsCreateParams = {
   email: string;
+  name?: string;
   groups?: Array<string>;
   developer?: boolean;
+  support?: boolean;
   personal?: boolean;
+  org?: {
+    mode: "existing";
+    orgId: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | {
+    mode: "new";
+    name: string;
+    slug: string;
+    preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+  };
 };
 
 export type PlatformInvitationsCreateResponse = {
   id: string;
   email: string;
+  name: string | null;
   groups: Array<string>;
   developer: boolean;
+  support: boolean;
   personal: boolean;
+  org: {
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -12144,9 +12191,17 @@ export type PlatformInvitationsListResponse = {
   items: Array<{
     id: string;
     email: string;
+    name: string | null;
     groups: Array<string>;
     developer: boolean;
+    support: boolean;
     personal: boolean;
+    org: {
+      mode: "existing" | "new";
+      id: string | null;
+      name: string;
+      roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    } | null;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -12164,9 +12219,17 @@ export type PlatformInvitationsListResponse = {
 export type PlatformInvitationsResendResponse = {
   id: string;
   email: string;
+  name: string | null;
   groups: Array<string>;
   developer: boolean;
+  support: boolean;
   personal: boolean;
+  org: {
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -13030,6 +13093,16 @@ export type PlatformOrgsRetrieveResponse = {
     preset: string;
     label: string;
   } | null;
+};
+
+export type PlatformOrgsSecurityNoticeCreateParams = {
+  subject: string;
+  body: string;
+};
+
+export type PlatformOrgsSecurityNoticeCreateResponse = {
+  sent: number;
+  failed: number;
 };
 
 export type PlatformOrgsSetStatusParams = {
@@ -14153,6 +14226,746 @@ export type PlatformWalletReleaseRetrieveResponse = {
   }>;
 };
 
+export type PrintDesignsCheckFitParams = {
+  design: string;
+  size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
+  faces?: "both" | "front";
+  face?: "all" | "front" | "back";
+  options?: Record<string, string>;
+  palette?: {
+    bg: string;
+    fg: string;
+    accent: string;
+  };
+  mono?: boolean;
+  edits?: Record<string, {
+    hide?: true;
+    bind?: {
+      role: string;
+    } | {
+      field: string;
+    };
+    label?: string;
+  }>;
+  fields?: Record<string, string | Array<string>>;
+  back?: Array<string>;
+  blocks?: {
+    lead?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    details?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    stub?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    info?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    cutout?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    foot?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+  };
+};
+
+export type PrintDesignsCheckFitResponse = {
+  faces: Array<{
+    face: "front" | "back" | "solo";
+    fit: Array<{
+      slot: string;
+      block: string;
+      event: string;
+      face: string;
+      size: string;
+      pt?: number;
+      rows?: number;
+      to?: string;
+      region?: string;
+    }>;
+  }>;
+  issues: Array<{
+    severity: "error" | "warning" | "info";
+    code: string;
+    message: string;
+    path?: string;
+  }>;
+};
+
 export type PrintDesignsDownloadPreviewPdfParams = {
   design: string;
   size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
@@ -14228,6 +15041,10 @@ export type PrintDesignsRetrieveResponse = {
     type: string;
     face: "front" | "back" | "solo";
     bind: Record<string, unknown> | null;
+    label: string;
+    order: number;
+    locked: boolean;
+    hideable: boolean;
     editable: boolean;
   }>;
   baseline: {
@@ -14922,6 +15739,40 @@ export type PrintDesignsRetrieveResponse = {
       size?: "s" | "m";
     }>;
   };
+  regionFaces: {
+    lead?: "front" | "back" | "solo";
+    details?: "front" | "back" | "solo";
+    stub?: "front" | "back" | "solo";
+    info?: "front" | "back" | "solo";
+    cutout?: "front" | "back" | "solo";
+    foot?: "front" | "back" | "solo";
+  };
+  regionRules: {
+    lead?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    details?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    stub?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    info?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    cutout?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    foot?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+  };
 };
 
 export type PrintJobsCreateParams = {
@@ -14954,6 +15805,13 @@ export type PrintJobsRetrieveResponse = {
     face: "front" | "back" | "all";
     count: number;
     pages: number;
+    fit?: {
+      dropped: number;
+      ellipsized: number;
+      overflow: number;
+      moved: number;
+      passes: Array<string>;
+    };
   }>;
 };
 
@@ -17052,7 +17910,7 @@ export type ScanSetupAnswer = {
     devices: Array<{
       ref: string;
       name: string;
-      surface?: "auto" | "phone" | "operator";
+      surface?: "phone" | "operator";
       overrides: {
         flow?: "auto" | "choose";
         reader?: "none" | "barcode" | "nfc";
@@ -17061,6 +17919,9 @@ export type ScanSetupAnswer = {
         showPhoto?: boolean;
         monitorAudience?: "public" | "staff";
         appearance?: "system" | "light" | "dark";
+        display?: {
+          arrangement?: string;
+        };
         follows?: Array<string>;
       };
       role: "scan" | "customer" | "monitor";
@@ -17429,6 +18290,7 @@ export type ScanStaff = {
   } | null;
   badges?: number;
   badgePinSet?: boolean;
+  badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -17451,6 +18313,21 @@ export type ScanStaffBadgesListResponse = {
         id: string;
       };
     }>;
+    onboarding?: {
+      state: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+      invitedAt: number | null;
+      inviteCount: number;
+      claimedAt: number | null;
+      pinSetAt: number | null;
+      wallet: {
+        devices: number;
+        takeovers: number;
+        google: boolean;
+      };
+      firstSignInAt: number | null;
+      setupExpiresAt: number | null;
+      review: boolean;
+    };
   }>;
 };
 
@@ -17465,6 +18342,8 @@ export type ScanStaffBadgesPreviewResponse = {
       id: string;
     };
   }>;
+  holderEmailMasked?: string | null;
+  holderMismatch?: boolean;
 };
 
 export type ScanStaffBadgesRetrieveResponse = {
@@ -17486,6 +18365,21 @@ export type ScanStaffBadgesRetrieveResponse = {
       id: string;
     };
   }>;
+  onboarding?: {
+    state: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+    invitedAt: number | null;
+    inviteCount: number;
+    claimedAt: number | null;
+    pinSetAt: number | null;
+    wallet: {
+      devices: number;
+      takeovers: number;
+      google: boolean;
+    };
+    firstSignInAt: number | null;
+    setupExpiresAt: number | null;
+    review: boolean;
+  };
 };
 
 export type ScanStaffCreateParams = {
@@ -17630,6 +18524,9 @@ export type ScanWorkspace = {
       showPhoto?: boolean;
       monitorAudience?: "public" | "staff";
       appearance?: "system" | "light" | "dark";
+      display?: {
+        arrangement?: string;
+      };
     };
     settings: {
       checkIn?: {
@@ -18018,6 +18915,38 @@ export type ScannerStatusChangedEvent = {
   simulated?: true;
 };
 
+export type ScannerTypeChangedEvent = {
+  id: string;
+  type: "scanner.type_changed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    scannerId: string;
+    sessionId: string;
+    from: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    to: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
 export type ScannersCreateParams = {
   orgId: string;
   name: string;
@@ -18211,6 +19140,9 @@ export type ScanningDevice = {
     showPhoto?: boolean;
     monitorAudience?: "public" | "staff";
     appearance?: "system" | "light" | "dark";
+    display?: {
+      arrangement?: string;
+    };
     follows?: Array<string>;
   };
   settings: {
@@ -18544,7 +19476,7 @@ export type ScanningSessionsDevicesClearPinLockResponse = {
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
-  surface?: "auto" | "phone" | "operator";
+  surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -18559,6 +19491,9 @@ export type ScanningSessionsDevicesCreateParams = {
     showPhoto?: boolean;
     monitorAudience?: "public" | "staff";
     appearance?: "system" | "light" | "dark";
+    display?: {
+      arrangement?: string;
+    };
     follows?: Array<string>;
   };
   kiosk?: {
@@ -18666,9 +19601,190 @@ export type ScanningSessionsDevicesResumeResponse = {
   at: number;
 };
 
+export type ScanningSessionsDevicesSetTypeParams = {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  arrangement?: string;
+  kiosk?: {
+    entries: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds: Array<"name_phone" | "email" | "member">;
+    direction: "in" | "out" | "both";
+    hours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle: {
+      warnS: number;
+      resetS: number;
+    };
+    help: {
+      unstaffedText: string;
+    };
+    walkIn: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole: "door" | "desk" | "manager";
+    kioskOverrideRole: "door" | "desk" | "manager";
+    network: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays: number | null;
+    presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+  revision: number;
+  dryRun?: boolean;
+};
+
+export type ScanningSessionsDevicesSetTypeResponse = {
+  id: string;
+  sessionId: string;
+  name: string;
+  deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  surface: "auto" | "phone" | "operator" | null;
+  effectiveSurface: "phone" | "operator" | null;
+  allowedSurfaces?: Array<"phone" | "operator">;
+  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    suspended?: {
+      key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    };
+  };
+  allowedTypes?: Array<{
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    allowed: boolean;
+    fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    addonId?: string;
+  }>;
+  typeStatus: {
+    state: "pending" | "applied" | "failed";
+    requestedAt: number;
+    appliedAt: number | null;
+    reason: "unknown-type" | "unsupported" | "error" | null;
+    refusedOffline?: number;
+  } | null;
+  input?: "auto" | "touch" | "keys" | null;
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
+  signInCeiling?: "door" | "desk" | "manager";
+  alerts?: "ring" | "badge" | "off";
+  coverage?: Array<string> | null;
+  overrides: {
+    flow?: "auto" | "choose";
+    reader?: "none" | "barcode" | "nfc";
+    direction?: "in" | "out" | "both";
+    lookup?: boolean;
+    showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
+    display?: {
+      arrangement?: string;
+    };
+    follows?: Array<string>;
+  };
+  settings: {
+    checkIn?: {
+      mode?: "single" | "daily" | "unlimited" | "in_out";
+      eventId?: string | null;
+      validFrom?: number | null;
+      validUntil?: number | null;
+      durationMinutes?: number | null;
+      durationFrom?: "first_scan" | "issued";
+      days?: number | null;
+    };
+    direction?: "in" | "out" | "both";
+    showPhoto?: boolean;
+    acceptAllTemplates?: boolean;
+    flow: "auto" | "choose";
+    defaultActionId: string | null;
+    roleWithoutSignIn: "door" | "desk";
+    staffSignIn: boolean;
+    letInAgain: "anyone" | "manager" | "never";
+    reader: "none" | "barcode" | "nfc";
+    lookup: boolean;
+    offline: boolean;
+    whenOffline?: "stop" | "decide" | "list";
+    dailyAmount: number | null;
+    hardLimit?: boolean;
+    approvals?: "managers" | "desk";
+    tags?: {
+      assign?: "desk" | "manager" | "never";
+      assignAll?: "desk" | "manager" | "never";
+      level?: "off" | "basic" | "secure";
+      types?: Array<string | "standard">;
+      confirmBasic?: "none" | "staff" | "manager";
+      chooseSeconds?: 0 | 3 | 5 | 10;
+      offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+    };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
+    sound?: boolean;
+  };
+  kiosk?: Record<string, unknown> | null;
+  capabilities: ScanDeviceCapabilities;
+  nfcReader?: NfcReaderSettings;
+  nfcReaderStatus?: NfcReaderStatus;
+  reportedAt: number | null;
+  paired: boolean;
+  online: boolean;
+  revoked: boolean;
+  lastSeenAt: number | null;
+  updatedAt: number;
+  configRevision: number;
+  signIn: "paired" | "admin";
+  adminName: string | null;
+  resolved: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    shows: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    reason: "plan" | "operator-too-small" | "no-input" | "capability-unknown" | null;
+  };
+  warnings: Array<{
+    code: "kiosk-settings-required" | "kiosk-reference-missing" | "no-camera" | "network-outside" | "operator-too-small" | "lock-unavailable" | "capability-unknown" | "anyone-can-scan";
+    detail?: string;
+  }>;
+  refusal: {
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+    plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+  } | null;
+};
+
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
-  surface?: "auto" | "phone" | "operator";
+  surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -18683,6 +19799,9 @@ export type ScanningSessionsDevicesUpdateParams = {
     showPhoto?: boolean;
     monitorAudience?: "public" | "staff";
     appearance?: "system" | "light" | "dark";
+    display?: {
+      arrangement?: string;
+    };
     follows?: Array<string>;
   };
   revision?: number;
@@ -18884,7 +20003,7 @@ export type ScanningSessionsSetupParams = {
     };
     devices?: Array<{
       name?: string;
-      layout?: "auto" | "phone" | "operator" | "customer";
+      layout?: "phone" | "operator" | "customer";
       direction?: "in" | "out" | "both";
       reader?: "camera" | "barcode";
     }>;
@@ -19175,6 +20294,11 @@ export type TemplateDetail = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {
@@ -19391,6 +20515,11 @@ export type TemplateSummary = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {
@@ -20424,6 +21553,8 @@ export type TerminalActParams = {
   } | {
     requestId: string;
   } | {
+    overrideId: string;
+  } | {
     approveAs: string;
   };
 };
@@ -20484,6 +21615,8 @@ export type TerminalScansUndoParams = {
     pin: string;
   } | {
     requestId: string;
+  } | {
+    overrideId: string;
   } | {
     approveAs: string;
   };
@@ -21021,7 +22154,7 @@ export type WebhookCapture = {
   id: string;
   endpointId: string;
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
   trigger: "event" | "replay" | "test";
   status: number;
   durationMs: number;
@@ -21037,7 +22170,7 @@ export type WebhookCapturePage = {
 
 export type WebhookDeliveryDetail = {
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
   passId: string;
   externalId: string | null;
   state: "pending" | "delivered" | "failed" | "cancelled";
@@ -21062,7 +22195,7 @@ export type WebhookDeliveryDetail = {
 export type WebhookDeliveryPage = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -21084,7 +22217,7 @@ export type WebhookEndpoint = {
   url: string | null;
   urlMasked: string;
   description: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed">;
   templateIds: Array<string> | null;
   apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   status: "active" | "paused" | "disabled";
@@ -21097,6 +22230,7 @@ export type WebhookEndpoint = {
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
+  disabledReason: "revoked" | "plan" | "failures" | null;
   createdAt: number;
 };
 
@@ -21114,7 +22248,7 @@ export type WebhookEndpointsCreateParams = {
   orgId?: string;
   url: string;
   description?: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed">;
   templateIds?: Array<string> | null;
 };
 
@@ -21140,7 +22274,7 @@ export type WebhookEndpointsDeliveriesReplayResponse = {
 
 export type WebhookEndpointsEnsureCaptureParams = {
   orgId?: string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed">;
 };
 
 export type WebhookEndpointsRotateSecretParams = {
@@ -21152,12 +22286,12 @@ export type WebhookEndpointsRotateSecretResponse = {
 };
 
 export type WebhookEndpointsSendTestParams = {
-  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
 };
 
 export type WebhookEndpointsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -21227,13 +22361,13 @@ export type WebhookEndpointsSetupRetrieveResponse = {
 export type WebhookEndpointsUpdateParams = {
   url?: string;
   description?: "" | string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed">;
   templateIds?: Array<string> | null;
   status?: "active" | "paused";
   apiVersion?: "2026-12-01" | "2026-11-20" | "2026-12-02";
 };
 
-export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent;
+export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | ScannerTypeChangedEvent | WebhookTestEvent;
 
 export type WebhookPassRef = {
   id: string;
@@ -21244,7 +22378,7 @@ export type WebhookPassRef = {
 export type WebhookTestAttemptPage = {
   items: Array<{
     id: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed" | "webhook.test";
     ok: boolean;
     status: number | null;
     errorCode: string | null;
@@ -21290,13 +22424,13 @@ export type WebhookTestResult = {
 
 export type ZapierHooksCreateParams = {
   hookUrl: string;
-  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed";
   templateIds?: Array<string>;
 };
 
 export type ZapierHooksCreateResponse = {
   id: string;
-  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed";
   createdAt: number;
 };
 

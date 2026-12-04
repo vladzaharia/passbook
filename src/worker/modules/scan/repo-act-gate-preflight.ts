@@ -3,6 +3,13 @@ import type { ScanActor } from './guard.ts';
 import { verifiedPresenceCtesSql } from './repo-event-attendance.ts';
 import type { GateKey } from './repo-gates.ts';
 import { retainedEventCountSql } from './repo-scan-retention.ts';
+import {
+  boundPassRef,
+  type PassRef,
+  type SpecPass,
+  specParams,
+  withSpec,
+} from './repo-spec-pass.ts';
 
 /** Read the current holder and the display metadata shown for a held gate. */
 export function heldGateHolderStmt(db: D1Database, gate: GateKey): D1PreparedStatement {
@@ -20,18 +27,30 @@ export function heldGateHolderStmt(db: D1Database, gate: GateKey): D1PreparedSta
 }
 
 /** Capture capacity with the same live and retained evidence used by event attendance. */
-export function heldGateCapacityStmt(
+export const heldGateCapacityStmt = (
   db: D1Database,
   actor: ScanActor,
   gate: GateKey,
   eventId: string,
+): D1PreparedStatement => capacityStmt(db, actor, boundPassRef(gate.passId), eventId, null);
+
+/** The capacity read of the pass `passRef` names (a speculative pass, when `spec` is given). */
+export function capacityStmt(
+  db: D1Database,
+  actor: ScanActor,
+  passRef: PassRef,
+  eventId: string,
+  spec: SpecPass | null,
 ): D1PreparedStatement {
   return stmt(
     db,
-    `WITH scope AS MATERIALIZED (
-      SELECT org_id,mode,id AS event_id,capacity,reentry,? AS pass_id
+    `${withSpec(
+      spec,
+      `scope AS MATERIALIZED (
+      SELECT org_id,mode,id AS event_id,capacity,reentry,${passRef.sql} AS pass_id
       FROM scan_events WHERE id=? AND org_id=? AND mode=?
-    ), ${verifiedPresenceCtesSql('scope', true)}, totals AS MATERIALIZED (
+    )`,
+    )}, ${verifiedPresenceCtesSql('scope', true)}, totals AS MATERIALIZED (
       SELECT COUNT(DISTINCT verified.pass_id) AS arrived,
         COUNT(DISTINCT CASE WHEN verified.state='in' THEN verified.pass_id END) AS inside,
         COALESCE(MAX(CASE WHEN verified.pass_id=scope.pass_id THEN 1 ELSE 0 END),0) AS has_arrived,
@@ -45,6 +64,6 @@ export function heldGateCapacityStmt(
       ELSE (totals.arrived + ${retainedEventCountSql('scope.org_id', 'scope.mode', 'scope.event_id', false)}
         >=scope.capacity AND NOT totals.has_arrived) END AS full
     FROM scope CROSS JOIN totals`,
-    [gate.passId, eventId, actor.orgId, actor.mode],
+    [...specParams(spec), ...passRef.params, eventId, actor.orgId, actor.mode],
   );
 }

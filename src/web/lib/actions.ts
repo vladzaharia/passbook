@@ -130,6 +130,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.create': a('Pass created', ENTITY.pass.icon, 'success'),
   'pass.delete': a('Pass deleted', I.delete, 'danger'),
   'pass.photo.put': a('Member photo saved', ImagePlus, 'info'),
+  'pass.photo.restore': a('Member photo restored', ImagePlus, 'warning'),
   'pass.photo.delete': a('Member photo removed', ImageMinus, 'warning'),
   'pass.check_in.put': a('Check-in rules changed', Settings, 'info'),
   'visitor.create': a('Visitor invited', ENTITY.visitor.icon, 'success'),
@@ -172,7 +173,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanner.setup_create': a('Scanner setup created', ENTITY.scanner.icon, 'success'),
   'scanner.setup_update': a('Scanner setup changed', Settings, 'info'),
   'scanner.update': a('Scanner changed', I.edit, 'info'),
-  'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'),
+  'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'), // retired; old audit rows
   'scanner.pairing_create': a('Pairing code made', QrCode, 'info'),
   'scanner.pair': a('Scanner paired', ENTITY.scanner.icon, 'success'),
   'scanner.unpair': a('Scanner unpaired', ENTITY.scanner.icon, 'neutral'),
@@ -323,7 +324,6 @@ export const humanize = (code: string) =>
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? humanize(action);
 }
-
 /** Label, glyph and tone; unknown codes get the audit glyph in neutral. */
 export function actionOf(action: string): ActionEntry {
   return ACTIONS[action] ?? a(humanize(action), ENTITY.audit.icon, 'neutral');

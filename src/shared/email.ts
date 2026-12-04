@@ -31,7 +31,7 @@ export const isUnverifiedEmail = (email: string): boolean =>
 export const knownEmail = (email: string | null | undefined): string | null =>
   email && !isUnverifiedEmail(email) ? email : null;
 
-/** `anna@gmail.com` as `a•••@g•••.com`: enough to tell people apart, not enough to contact them. */
+/** `anna@mail.gmail.co.uk` as `a•••@m•••.uk`: enough to tell people apart, not enough to contact them. Only the top-level label shows. */
 export function maskEmail(raw: string): string {
   const email = normalizeEmail(raw);
   const at = email.lastIndexOf('@');
@@ -39,7 +39,29 @@ export function maskEmail(raw: string): string {
   const domain = email.slice(at + 1);
   const dot = domain.indexOf('.');
   const host = dot < 0 ? domain : domain.slice(0, dot);
-  const tail = dot < 0 ? '' : domain.slice(dot);
-  const first = (text: string) => Array.from(text)[0] ?? '';
+  const tail = dot < 0 ? '' : maskTail(domain.slice(dot + 1));
   return `${first(email.slice(0, at))}•••@${first(host)}•••${tail}`;
+}
+
+/** One BMP character that is not a mask or separator; an astral one is dropped so a UTF-16 pattern still matches. */
+function first(text: string): string {
+  const [c = ''] = Array.from(text);
+  return c.length === 1 && c !== '•' && c !== '@' ? c : '';
+}
+
+const ASCII_LABEL = /^[A-Za-z0-9-]+$/;
+const MASKED_TAIL_MAX = 40;
+
+/** The top-level label alone, as ASCII (an IDN label as punycode); one that cannot be ASCII is dropped. */
+function maskTail(labels: string): string {
+  const label = labels.split('.').filter(Boolean).pop() ?? '';
+  let ascii = label;
+  if (!ASCII_LABEL.test(label)) {
+    try {
+      ascii = new URL(`http://${label}`).hostname;
+    } catch {
+      ascii = '';
+    }
+  }
+  return ASCII_LABEL.test(ascii) && ascii.length < MASKED_TAIL_MAX ? `.${ascii}` : '';
 }

@@ -951,7 +951,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`; it never renames a group, so the `groups` step is left to a person while a rename is planned. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -2260,6 +2260,15 @@ func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...Reque
 	return &out, nil
 }
 
+// RetrieveZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) RetrieveZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveZapierKeyResult, error) {
+	var out ConnectionsRetrieveZapierKeyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RevokeOauth Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`
 func (r *ConnectionsResource) RevokeOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokeOauthResult, error) {
 	var out ConnectionsRevokeOauthResult
@@ -2697,6 +2706,15 @@ func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string,
 func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
 	var out ScanningSessionsDevicesResumeResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
+func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
+	var out ScanningSessionsDevicesSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/type", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3720,6 +3738,15 @@ func newPrintDesignsResource(c *core) *PrintDesignsResource {
 	}
 }
 
+// CheckFit What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`
+func (r *PrintDesignsResource) CheckFit(ctx context.Context, orgId string, body *PrintDesignsCheckFitBody, opts ...RequestOption) (*PrintDesignsCheckFitResult, error) {
+	var out PrintDesignsCheckFitResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/fit", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
 func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId string, query *PrintDesignsDownloadCalibrationPdfQuery, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
@@ -4474,7 +4501,7 @@ func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
+// RotateLink Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rotate-link"}, &out, opts); err != nil {
@@ -5400,6 +5427,15 @@ func newTemplatesResource(c *core) *TemplatesResource {
 		Releases:   newTemplatesReleasesResource(c),
 		Versions:   newTemplatesVersionsResource(c),
 	}
+}
+
+// ApplyOps Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`
+func (r *TemplatesResource) ApplyOps(ctx context.Context, id string, body *TemplatesApplyOpsBody, query *TemplatesApplyOpsQuery, opts ...RequestOption) (*TemplatesApplyOpsResult, error) {
+	var out TemplatesApplyOpsResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/templates/" + pathEscape(id) + "/ops", query: queryValues(query), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // DownloadPackage The active version or unpublished draft as an uploadable zip `GET /api/v1/templates/{id}/package`

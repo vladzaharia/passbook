@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { Block, BlockRegionName } from '../../passkit/print/blocks/schema.ts';
+import {
+  Block,
+  BlockKindName,
+  BlockRegionName,
+  MAX_BLOCKS_PER_REGION,
+} from '../../passkit/print/blocks/schema.ts';
 import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
 import { Binding, Id } from '../../passkit/print/schema-base.ts';
 import {
@@ -63,6 +68,10 @@ export const PrintDesignIdParamsSchema = z.strictObject({
 
 export const PrintDesignGetQuerySchema = z.object({
   size: z.enum(PAPER_SIZES).optional().describe('Adds the slots of each face at this size.'),
+  faces: z
+    .enum(['both', 'front'])
+    .optional()
+    .describe('Card sizes: `front` reads the solo face, as the template prints it.'),
 });
 
 export const PrintDesignOptionSchema = z.object({
@@ -102,7 +111,15 @@ export const PrintDesignSlotSchema = z.object({
   face: z.enum(['front', 'back', 'solo']),
   /** The role or field the design binds it to; absent for a slot that draws no content. */
   bind: z.record(z.string(), z.unknown()).nullable(),
-  /** False for the door code and its typed copy: `paper-slot` refuses an edit of them. */
+  /** What a person calls it: "Terms", "Code", "Footer". Plain data, never the raw id. */
+  label: z.string(),
+  /** Reading order on its face, top to bottom then left to right, from 0. */
+  order: z.number().int(),
+  /** The door code, pass code and footer: shown with no controls; `paper-slot` refuses them. */
+  locked: z.boolean(),
+  /** Content the org may hide: not locked. */
+  hideable: z.boolean(),
+  /** False for a locked slot: `paper-slot` refuses an edit of it. */
   editable: z.boolean(),
 });
 
@@ -112,6 +129,13 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   slots: z.array(PrintDesignSlotSchema),
   /** With `size`: the design's own block list for each region it draws there (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block)),
+  /** With `size`: the face each drawn region sits on as the template prints it; a block moves only within a face. */
+  regionFaces: z.partialRecord(BlockRegionName, z.enum(['front', 'back', 'solo'])),
+  /** With `size`: what each drawn region takes on that face: the block kinds its slot allows and how many blocks it holds (a `keep` block may pass the cap). Block ops refuse beyond both. */
+  regionRules: z.partialRecord(
+    BlockRegionName,
+    z.object({ allow: z.array(BlockKindName), cap: z.number().int().min(1) }),
+  ),
 });
 export type PrintDesignDetail = z.infer<typeof PrintDesignDetailSchema>;
 
@@ -169,3 +193,43 @@ export const PrintDesignPreviewSchema = z.strictObject({
     .describe('Back blocks, one string each.'),
 });
 export type PrintDesignPreview = z.infer<typeof PrintDesignPreviewSchema>;
+
+/** The preview body, plus the org's block lists as the designer holds them (no save). */
+export const PrintDesignFitSchema = PrintDesignPreviewSchema.extend({
+  blocks: z
+    .partialRecord(BlockRegionName, z.array(Block).max(MAX_BLOCKS_PER_REGION))
+    .optional()
+    .describe('Stored block lists by region. A region without one draws the design baseline.'),
+});
+export type PrintDesignFit = z.infer<typeof PrintDesignFitSchema>;
+
+const FitEventSchema = z.object({
+  slot: z.string().describe('The region slot.'),
+  block: z.string().describe('The block id.'),
+  event: z
+    .string()
+    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped or demoted.'),
+  face: z.string(),
+  size: z.string(),
+  pt: z.number().optional().describe('The final size of a shrunk block.'),
+  rows: z.number().optional().describe('For cut: entries or lines still shown.'),
+  to: z.string().optional().describe('For moved: the region slot the block went to.'),
+  region: z.string().optional().describe('For unmapped: the stored region no slot maps.'),
+});
+
+export const PrintDesignFitResponseSchema = z.object({
+  faces: z
+    .array(z.object({ face: z.enum(['front', 'back', 'solo']), fit: z.array(FitEventSchema) }))
+    .describe('What fitting did to each drawn face, on the sample text.'),
+  issues: z
+    .array(
+      z.object({
+        severity: z.enum(['error', 'warning', 'info']),
+        code: z.string(),
+        message: z.string(),
+        path: z.string().optional(),
+      }),
+    )
+    .describe('The block checks a save runs, without saving.'),
+});
+export type PrintDesignFitResponse = z.infer<typeof PrintDesignFitResponseSchema>;

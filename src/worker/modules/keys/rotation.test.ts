@@ -41,6 +41,7 @@ import { DONE, rewrapEnvelopes } from './rewrap.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
 import { seedNativeFlow, seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
 import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
+import { seedSealPlaces } from './rotation-seals-test-fixtures.ts';
 import { seedSignature } from './rotation-signature-test-fixtures.ts';
 import { rowsOnKek, type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
@@ -209,6 +210,7 @@ async function rotate(macKeyRotation: boolean) {
   seeded.plain.push(await seedNativeFlow(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
+  await seedSealPlaces(t, kek1);
   seeded.signatureId = await seedSignature(t);
   const epochsBefore = await epochs(db);
 

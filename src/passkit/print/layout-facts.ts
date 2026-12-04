@@ -5,6 +5,7 @@
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import { TEXT_RANGE } from './check-types.ts';
+import { drawRuledFacts } from './layout-facts-rules.ts';
 import {
   boundValue,
   guarded,
@@ -45,6 +46,7 @@ export const drawFacts: Draw = (ctx, p) => {
     });
   if (entries.length === 0) return undefined;
   const gap = GAP_MM[ctx.stock];
+  if (s.rules) return drawRuledFacts(ctx, p.rect, s, entries, gap, s.size ?? BODY_PT[ctx.stock]);
   const cols = Math.max(1, Math.min(s.columns ?? DEFAULT_COLUMNS, entries.length));
   const cw = (p.rect.w - gap * (cols - 1)) / cols;
   const pt = s.size ?? BODY_PT[ctx.stock];

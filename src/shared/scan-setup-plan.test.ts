@@ -20,7 +20,7 @@ describe('planScanSetup presets', () => {
     });
     expect(s?.devices.map((d) => [d.name, d.surface, d.role])).toEqual([
       ['Front desk 1', 'operator', 'scan'],
-      ['Front desk 2', 'auto', 'scan'],
+      ['Front desk 2', 'phone', 'scan'],
     ]);
     expect(plan.checks.map((c) => c.code)).toContain('NO_STAFF');
   });

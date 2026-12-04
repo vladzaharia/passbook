@@ -143,7 +143,7 @@ test('a pass operator can issue only in an organization where they are a member'
       );
       membershipToRevoke = undefined;
       const revokedRead = await operator.ctx.get(`/api/v1/passes/${encodeURIComponent(pass.id)}`);
-      expect(revokedRead.status()).toBe(403);
+      expect(revokedRead.status()).toBe(404);
       const revokedIssue = await operator.ctx.post('/api/v1/passes', {
         headers: { ...headers, 'Idempotency-Key': uid('tenant-revoked') },
         data: { ...issue, orgId: memberOrg.id },

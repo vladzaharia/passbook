@@ -18,7 +18,7 @@ export async function setupDoorBudget() {
   await setupScanningAuthorityFixture();
   const templateId = await kit.scanTemplate('Door budget', { actions: [CHECK_IN] });
   const event = await kit.event({ templateIds: [templateId] });
-  const session = await sessionWithDevice({ eventId: event.id }, 'auto');
+  const session = await sessionWithDevice({ eventId: event.id }, 'phone');
   const free = await kit.scanner({ templateIds: [templateId] });
   return { templateId, sessionHeaders: session.headers, freeHeaders: free.headers };
 }
@@ -53,6 +53,20 @@ export const checkIn = (h: Headers, pass: Parameters<typeof codeOf>[0]) => (ec: 
     h,
     '/actions',
     { idempotencyKey: key(), input: codeOf(pass), clientTs: kit.clock.now(), actionId: 'auto' },
+    ec,
+  );
+
+/** The check-in a lookup row's tap sends: the pass id, no code. */
+export const checkInById = (h: Headers, passId: string) => (ec: ExecutionContext) =>
+  kit.post(
+    h,
+    '/actions',
+    {
+      idempotencyKey: key(),
+      input: { passId, method: 'manual' },
+      clientTs: kit.clock.now(),
+      actionId: 'auto',
+    },
     ec,
   );
 

@@ -27,7 +27,14 @@ export function useKiosk(
     });
     setController(c);
     void c.start();
-    return () => c.stop();
+    const hide = () => {
+      if (document.visibilityState === 'hidden') c.hide();
+    };
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      c.stop();
+    };
   }, [api, scannerId, onExit]);
   const state = useSyncExternalStore(
     (l) => controller?.subscribe(l) ?? (() => undefined),

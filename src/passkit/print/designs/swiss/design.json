@@ -1,0 +1,944 @@
+{
+  "id": "swiss",
+  "name": "Swiss",
+  "fits": {
+    "kinds": ["badge", "credential", "membership", "stay", "booking", "permit"]
+  },
+  "rank": 40,
+  "punch": true,
+  "mono": "native",
+  "formats": {
+    "card-landscape": {
+      "codeFace": "back",
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 4,
+              "t": 15,
+              "w": 77.6,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 4,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 19.4,
+              "w": 77.6,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [22, 13],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 4,
+              "t": 23.6,
+              "w": 77.6,
+              "h": 13
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 37,
+                "w": 34,
+                "h": 13
+              },
+              {
+                "l": 42,
+                "t": 37,
+                "w": 39.6,
+                "h": 13
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder"]
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "facts",
+              "kind": "columns",
+              "source": "fields"
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 56,
+              "t": 4,
+              "w": 25.6,
+              "h": 8
+            },
+            "case": "upper",
+            "ls": 0.06,
+            "valign": "top",
+            "align": "right"
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 42,
+              "t": 15,
+              "w": 39.6,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 42,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 4,
+              "t": 14.66,
+              "w": 36.33,
+              "h": 36.33
+            },
+            "dots": 13
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 42,
+              "t": 18.4,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 45.2,
+                "w": 19.4,
+                "h": 5
+              },
+              {
+                "l": 62.2,
+                "t": 45.2,
+                "w": 19.4,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "overflow": "info"
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 28.4,
+                "w": 39.6,
+                "h": 7
+              }
+            ],
+            "base": 10,
+            "max": 10,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 36.4,
+                "w": 39.6,
+                "h": 8.6
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["fields", "company", "zone", "host"]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 4,
+              "t": 15,
+              "w": 46,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 4,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 19.4,
+              "w": 46,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 22.6,
+              "w": 46,
+              "h": 6.4
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 51.4,
+              "t": 13,
+              "w": 31.0,
+              "h": 31.0
+            },
+            "dots": 11
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 41.5,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 30.2,
+                "w": 22,
+                "h": 5.4
+              },
+              {
+                "l": 28,
+                "t": 30.2,
+                "w": 22,
+                "h": 5.4
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 44.0,
+                "t": 45.5,
+                "w": 38.6,
+                "h": 5.5
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 36.2,
+                "w": 22,
+                "h": 5
+              },
+              {
+                "l": 28,
+                "t": 36.2,
+                "w": 22,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
+        }
+      }
+    },
+    "card-portrait": {
+      "codeFace": "back",
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 4,
+              "t": 15,
+              "w": 46,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 4,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 19.4,
+              "w": 46,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [30, 13],
+            "colour": "ink",
+            "lines": 3,
+            "box": {
+              "l": 4,
+              "t": 24.0,
+              "w": 46,
+              "h": 30.4
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 56.4,
+                "w": 46,
+                "h": 13.4
+              },
+              {
+                "l": 4,
+                "t": 70.2,
+                "w": 46,
+                "h": 11.8
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder"]
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "facts",
+              "kind": "columns",
+              "source": "fields"
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 17.4,
+              "w": 46,
+              "h": 2.2
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 4,
+              "t": 15,
+              "w": 46,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 4,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 3,
+              "t": 19.6,
+              "w": 36.33,
+              "h": 36.4
+            },
+            "dots": 13
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 10.6,
+              "t": 56.2,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 10.6,
+                "t": 77.6,
+                "w": 40.4,
+                "h": 5.0
+              }
+            ],
+            "base": 7,
+            "max": 7,
+            "gap": 2
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 10.6,
+                "t": 71.2,
+                "w": 40.4,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 10.6,
+                "t": 66.0,
+                "w": 20.2,
+                "h": 5
+              },
+              {
+                "l": 31.2,
+                "t": 66.0,
+                "w": 19.8,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "overflow": "info"
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["fields", "company", "zone", "host"]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 42,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "rule",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 8.9,
+              "t": 15,
+              "w": 41.1,
+              "h": 0.8
+            }
+          },
+          {
+            "id": "tab",
+            "type": "fill",
+            "role": "accent",
+            "box": {
+              "l": 8.9,
+              "t": 14.4,
+              "w": 14,
+              "h": 1.4
+            }
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 8.9,
+              "t": 16.7,
+              "w": 41.1,
+              "h": 3.0
+            },
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 8.9,
+              "t": 20.2,
+              "w": 41.1,
+              "h": 6.0
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 8.9,
+                "t": 26.7,
+                "w": 21.5,
+                "h": 5.0
+              },
+              {
+                "l": 31.4,
+                "t": 26.7,
+                "w": 18.6,
+                "h": 5.0
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 34.0,
+                "t": 44.0,
+                "w": 16.0,
+                "h": 5.0
+              }
+            ],
+            "base": 6,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 3,
+              "t": 35.0,
+              "w": 27.94,
+              "h": 28.0
+            },
+            "dots": 10
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 8.9,
+              "t": 66.5,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 8.9,
+                "t": 77.6,
+                "w": 42.1,
+                "h": 5.0
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
+        }
+      }
+    }
+  }
+}

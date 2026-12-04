@@ -327,7 +327,7 @@ export class PassesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/guest-code` }, options);
   }
 
-  /** Rotate the download link `POST /api/v1/passes/{id}/rotate-link` */
+  /** Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link` */
   rotateLink(id: string, options?: RequestOptions): Promise<PassesRotateLinkResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/rotate-link` }, options);
   }

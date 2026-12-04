@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { IdParamSchema, IdSchema } from '../../../shared/contracts/common.ts';
 import {
   CreateStaffBadgeSchema,
+  LinkStaffBadgeResponseSchema,
+  ResetBadgePinRequestSchema,
   ResetBadgePinResponseSchema,
+  SetupCodeIssueSchema,
   StaffBadgeListSchema,
   StaffBadgePreviewQuerySchema,
   StaffBadgePreviewSchema,
@@ -13,9 +16,12 @@ import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, type C } from '../passes/http.ts';
+import { newSetupCode } from './badge-setup-issue.ts';
+import { resetBadgePinWithSetup } from './badge-setup-reset.ts';
+import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { OrgQuery } from './routes-staff-admin.ts';
 import { staffRateLimit } from './staff-admin.ts';
-import { getBadge, listBadges, resetBadgePin, unlinkBadge } from './staff-admin-badges.ts';
+import { getBadge, listBadges, unlinkBadge } from './staff-admin-badges.ts';
 import { linkBadge, previewBadge } from './staff-admin-badges-link.ts';
 
 type Router = ReturnType<typeof createRouter>;
@@ -54,7 +60,7 @@ export function registerStaffBadgeWrites(router: Router): void {
       params: IdParamSchema,
       query: OrgQuery,
       body: CreateStaffBadgeSchema,
-      response: StaffBadgeSchema,
+      response: LinkStaffBadgeResponseSchema,
       status: 201,
       codes: [
         'BADGE_PASS_AMBIGUOUS',
@@ -68,14 +74,17 @@ export function registerStaffBadgeWrites(router: Router): void {
     },
     async (c) => {
       const { ctx, auth } = await writer(c);
-      const badge = await linkBadge(
-        ctx,
-        auth,
-        c.req.valid('query').orgId,
-        c.req.valid('param').id,
-        c.req.valid('json'),
-      );
-      return c.json(badge, 201);
+      const { orgId } = c.req.valid('query');
+      const staffId = c.req.valid('param').id;
+      const input = c.req.valid('json');
+      // The code is in the first answer only; an `Idempotency-Key` replay stores it as null.
+      return credentialOnce(c, ctx, {
+        orgId,
+        body: { staffId, input },
+        status: 201,
+        execute: () => linkBadge(ctx, auth, orgId, staffId, input),
+        redact: (v) => withoutSecrets(LinkStaffBadgeResponseSchema, v, ['setupCode']),
+      });
     },
   );
   register(
@@ -107,14 +116,52 @@ export function registerStaffBadgeWrites(router: Router): void {
       auth: LINK,
       params: IdParamSchema,
       query: OrgQuery,
+      body: ResetBadgePinRequestSchema,
+      bodyOptional: true,
       response: ResetBadgePinResponseSchema,
-      codes: ['SCAN_STAFF_CHANGED'],
+      codes: ['BADGE_NOT_FOUND', 'SCAN_STAFF_CHANGED'],
     },
     async (c) => {
       const { ctx, auth } = await writer(c);
-      return c.json(
-        await resetBadgePin(ctx, auth, c.req.valid('query').orgId, c.req.valid('param').id),
-      );
+      const { orgId } = c.req.valid('query');
+      const staffId = c.req.valid('param').id;
+      const { badgeId } = c.req.valid('json');
+      return credentialOnce(c, ctx, {
+        orgId,
+        body: { staffId, badgeId },
+        status: 200,
+        execute: () => resetBadgePinWithSetup(ctx, auth, orgId, staffId, badgeId),
+        redact: (v) => ({
+          ...v,
+          ...(v.setup ? { setup: { ...v.setup, setupCode: null } } : {}),
+        }),
+      });
+    },
+  );
+  register(
+    router,
+    TAG,
+    {
+      method: 'post',
+      path: '/{id}/badges/{badgeId}/setup-code',
+      summary: 'Issue a new setup code for a badge; the old code stops working',
+      auth: LINK,
+      params: BadgeParams,
+      query: OrgQuery,
+      response: SetupCodeIssueSchema,
+      codes: ['BADGE_NOT_FOUND', 'BADGE_PIN_ALREADY_SET', 'SCAN_STAFF_CHANGED'],
+    },
+    async (c) => {
+      const { ctx, auth } = await writer(c);
+      const { orgId } = c.req.valid('query');
+      const { id, badgeId } = c.req.valid('param');
+      return credentialOnce(c, ctx, {
+        orgId,
+        body: { id, badgeId },
+        status: 200,
+        execute: () => newSetupCode(ctx, auth, orgId, id, badgeId),
+        redact: (v) => ({ ...v, setupCode: null }),
+      });
     },
   );
 }

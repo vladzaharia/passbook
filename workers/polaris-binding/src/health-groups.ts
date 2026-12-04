@@ -1,3 +1,4 @@
+import { parseClaims } from './claims.ts';
 import { alert } from './ledger.ts';
 import { failure, ok, type Req } from './pocket-http.ts';
 import { HEALTH_TTL } from './policy.ts';
@@ -41,7 +42,7 @@ const SLACK = 5_000;
 
 /**
  * A crash between the intent and its read-back leaves a pending row. Exactly one group with the exact name, made
- * since the intent, with the friendly name the intent asked for and no members or clients, is the binding's own.
+ * since the intent, with the friendly name the intent asked for and no members, clients or custom claims, is the binding's own.
  * None, or one that does not match, means the POST never landed. Only the binding's own pending name is recorded.
  */
 export async function settlePending(db: D1Database, r: Routes, req: Req): Promise<void> {
@@ -64,7 +65,11 @@ export async function settlePending(db: D1Database, r: Routes, req: Req): Promis
       users?: unknown;
       allowedOidcClients?: unknown;
     } | null;
+    // The binding's own fresh group has no custom claims.
+    // A body without a claim list is an upstream fault, not an empty group.
+    const claims = parseClaims(full.body);
     const empty =
+      claims.length === 0 &&
       Array.isArray(g?.users) &&
       g.users.length === 0 &&
       Array.isArray(g.allowedOidcClients) &&

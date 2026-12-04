@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { UpstreamError, ValidationError } from '../../platform/errors.ts';
 import { signWebhook } from '../lib/hmac.ts';
 import { ConnectorError } from '../types.ts';
+import { secrets } from './config.ts';
 import { decodeCursor } from './cursor.ts';
 import { harness, NOW, type Sec } from './harness.ts';
 import connector from './index.ts';
@@ -20,6 +21,11 @@ describe('http-json config', () => {
     [{ ...base, auth: { type: 'header', headerName: 'bad header' } }],
   ])('rejects %j', (config) => {
     expect(connector.configSchema.safeParse(config).success).toBe(false);
+  });
+
+  it.each(['token', 'headerValue', 'queryValue'])('rejects a %s under 8 characters', (key) => {
+    expect(secrets.safeParse({ [key]: 'short' }).success).toBe(false);
+    expect(secrets.safeParse({ [key]: 'long-enough' }).success).toBe(true);
   });
 
   it('applies defaults', () => {
@@ -177,8 +183,8 @@ describe('http-json auth', () => {
   };
 
   it('sends bearer, basic and custom header credentials', async () => {
-    expect(await header({ auth: { type: 'bearer' } }, { token: 'tok' })).toMatchObject({
-      authorization: 'Bearer tok',
+    expect(await header({ auth: { type: 'bearer' } }, { token: 'tok-12345' })).toMatchObject({
+      authorization: 'Bearer tok-12345',
     });
     expect(
       await header({ auth: { type: 'basic' } }, { username: 'u', password: 'p' }),
@@ -186,8 +192,11 @@ describe('http-json auth', () => {
       authorization: `Basic ${btoa('u:p')}`,
     });
     expect(
-      await header({ auth: { type: 'header', headerName: 'X-Api-Key' } }, { headerValue: 'k' }),
-    ).toMatchObject({ 'x-api-key': 'k' });
+      await header(
+        { auth: { type: 'header', headerName: 'X-Api-Key' } },
+        { headerValue: 'key-12345' },
+      ),
+    ).toMatchObject({ 'x-api-key': 'key-12345' });
     expect(await header({}, {})).not.toHaveProperty('authorization');
   });
 

@@ -9,7 +9,7 @@ export async function openRunOf(
   startedAt: number;
   status: string | null;
   tipSeq: number;
-  trigger: 'schedule' | 'admin';
+  trigger: 'schedule' | 'admin' | 'backfill';
   keyset: string | null;
   generation: number | null;
 } | null> {
@@ -18,7 +18,7 @@ export async function openRunOf(
     started_at: number;
     status: string | null;
     tip_seq: number | null;
-    trigger: 'schedule' | 'admin';
+    trigger: 'schedule' | 'admin' | 'backfill';
     keyset: string | null;
     generation: number | null;
   }>(
@@ -28,7 +28,7 @@ export async function openRunOf(
      LEFT JOIN workflow_runs w ON w.instance_id = r.id AND w.kind = 'connection_sync'
        AND w.target_id = r.connection_id
      WHERE r.connection_id = ? AND r.id <> ? AND r.outcome = 'running'
-       AND r.trigger IN ('schedule', 'admin') AND r.pass_id IS NULL
+       AND r.trigger IN ('schedule', 'admin', 'backfill') AND r.pass_id IS NULL
      ORDER BY r.started_at DESC LIMIT 1`,
     [p.connectionId, p.instanceId],
   );

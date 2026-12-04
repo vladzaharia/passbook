@@ -8,6 +8,7 @@ import {
   WebhookCaptureSchema,
 } from '../../../shared/contracts/webhook-captures.ts';
 import { WEBHOOK_EVENT_TYPES, WebhookEventSchema } from '../../../shared/contracts/webhooks.ts';
+import { TURNSTILE_SANDBOX_ACTION } from '../../../shared/turnstile.ts';
 import { firstFailure, verifySteps } from '../../../shared/webhook-verify.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
@@ -15,6 +16,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { makeSandbox, startAndSettle } from '../developer/sandbox-test-fixtures.ts';
 import { createFakeQueue } from '../passes/pass-test-fixtures.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
@@ -47,7 +49,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/'))
-      return Response.json({ success: true });
+      return siteverifyPass(TURNSTILE_SANDBOX_ACTION);
     outbound.push(url);
     return realFetch(input, init);
   });
@@ -335,7 +337,7 @@ describe('send test event', () => {
           pass:
             type.startsWith('connection.') ||
             type.startsWith('help_request.') ||
-            type === 'scanner.status_changed'
+            type.startsWith('scanner.')
               ? null
               : { externalId: 'sample_order_1042' },
         });

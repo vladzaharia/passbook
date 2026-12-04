@@ -1,6 +1,7 @@
 /** The org's edits to a design's slots (01 3.3): hide an optional slot, rebind it, retitle it. */
 import type { Placed } from './frames.ts';
 import type { Binding } from './schema-base.ts';
+import { isEditableSlot } from './slot-rules.ts';
 
 export interface SlotEdit {
   hide?: true;
@@ -9,8 +10,6 @@ export interface SlotEdit {
 }
 export type SlotEdits = ReadonlyMap<string, SlotEdit>;
 
-/** The code slots are locked: an edit never reaches the door code or its typed form. */
-const LOCKED = new Set(['code', 'typed']);
 const BINDS = new Set(['text', 'lines', 'facts', 'list', 'chips', 'grid', 'barcode']);
 const LABELS = new Set(['text', 'lines', 'grid', 'chips']);
 
@@ -29,7 +28,8 @@ export function applyEdits(placed: Placed[], edits: SlotEdits | undefined): Plac
   if (!edits || edits.size === 0) return placed;
   return placed.flatMap((p) => {
     const e = edits.get(p.slot.id);
-    if (!e || LOCKED.has(p.slot.type)) return [p];
+    // A stored edit of a locked or decor slot is ignored, never drawn.
+    if (!e || !isEditableSlot(p.slot.type)) return [p];
     if (e.hide) return [];
     const slot: Record<string, unknown> = { ...p.slot };
     if (e.bind && BINDS.has(p.slot.type)) slot.bind = e.bind;

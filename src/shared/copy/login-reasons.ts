@@ -13,7 +13,17 @@ export const LOGIN_REASONS = {
 export type LoginReason = keyof typeof LOGIN_REASONS;
 export const LOGIN_REASON_KEYS = Object.keys(LOGIN_REASONS) as [LoginReason, ...LoginReason[]];
 
-/** The sign-in page's operator layout: Polaris ID first, email for pass holders. */
-export const LOGIN_OPERATOR_COPY = {
-  holderLine: 'Pass holder? Email links open My passes only.',
+/** The one sign-in card's faces (login-card.tsx). */
+export const SIGN_IN_CARD_COPY = {
+  continue: 'Continue',
+  emailLink: 'Email me a sign-in link',
+  emailCode: 'Email me a code',
+  checking: 'Checking…',
+  opening: (provider: string) => `Opening ${provider}…`,
+  useEmailInstead: 'Use email instead',
+  chooseHeading: 'Choose how to sign in',
+  useAnotherEmail: 'Use another email',
+  continueWith: (provider: string) => `Continue with ${provider}`,
+  /** The default provider's name until the session says otherwise. */
+  polaris: 'Polaris ID',
 } as const;

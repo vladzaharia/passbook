@@ -14,7 +14,7 @@ beforeAll(async () => {
   await setupScanningAuthorityFixture();
   const templateId = await kit.scanTemplate('Guard batch', { actions: [CHECK_IN] });
   const event = await kit.event({ templateIds: [templateId] });
-  await sessionWithDevice({ eventId: event.id }, 'auto');
+  await sessionWithDevice({ eventId: event.id }, 'phone');
   await kit.scanner({ templateIds: [templateId] });
   const [session] = await all<{ id: string }>(
     kit.env.DB,

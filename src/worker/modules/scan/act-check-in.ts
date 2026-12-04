@@ -266,6 +266,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
       originalCandidate,
       facts,
       approver,
+      specHold: preflight.specHold,
       onFailureCommitted,
     });
     if (outcome.kind === 'ok' && !outcome.replay)
@@ -278,6 +279,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
         action,
         claim,
         originalCandidate,
+        specHold: preflight.specHold,
         approver: approver && {
           ...approver,
           sole: undefined,
@@ -303,6 +305,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     stopAuthority,
     originalCandidate,
     facts,
+    specHold: preflight.specHold,
     approver: approverOf(input, scanId),
     onFailureCommitted,
   });

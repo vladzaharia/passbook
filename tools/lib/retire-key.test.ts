@@ -17,6 +17,8 @@ interface World {
   /** Rows per table still on the KEK, and staff PINs on the root. */
   counts: Record<string, number>;
   staff: number;
+  /** Unexpired badge setup codes on the root. */
+  setup?: number;
   vars: RetireDeps['vars'];
 }
 
@@ -59,10 +61,13 @@ function deps(w: World): RetireDeps & { sql: string[] } {
             ring && { key: 'keys.ring', value: JSON.stringify(ring) },
           ].filter(Boolean),
         );
+      if (text.includes('FROM scan_staff_badges')) return out([{ n: w.setup ?? 0 }]);
       if (text.includes('FROM scan_staff'))
         return w.staffRaw === undefined ? out([{ n: w.staff }]) : (w.staffRaw as string);
       return w.countsRaw === undefined
-        ? out(ENVELOPE_TABLES.map((t) => ({ t, n: w.counts[t] ?? 0 })))
+        ? out(
+            [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => ({ t, n: w.counts[t] ?? 0 })),
+          )
         : (w.countsRaw as string);
     },
     vars: w.vars,
@@ -86,6 +91,12 @@ describe('keys:retire checks', () => {
     expect(check(1, { counts: { pass_token_seals: 3, captured_emails: 1 } })).toEqual([
       '3 rows in pass_token_seals still use KEK_V1.',
       '1 rows in captured_emails still use KEK_V1.',
+    ]);
+  });
+
+  it('refuses while tag programming sessions still use the KEK', () => {
+    expect(check(1, { counts: { 'nfc_tag_programs.sess': 1 } })).toEqual([
+      '1 tag programming sessions still use KEK_V1: wait for them to end (the daily sweep clears lapsed ones).',
     ]);
   });
 
@@ -172,6 +183,21 @@ describe('keys:retire checks', () => {
     ]);
   });
 
+  it('refuses unexpired badge setup codes on the version unless its MAC root is set', () => {
+    const secrets = ['KEK_V1', 'KEK_V2', 'KEK_V3', 'MAC_ROOT_V1'];
+    const done = {
+      stamp: '1,2>3',
+      unreadable: 0,
+      at: NOW,
+      startedAt: NOW - 30 * HOUR,
+      remaining: {},
+    };
+    expect(check(2, { secrets, done, setup: 2 })).toEqual([
+      '2 badge setup codes are on root 2: wait for expiry or issue new ones.',
+    ]);
+    expect(check(1, { setup: 2 })).toEqual([]);
+  });
+
   it('judges the deployed Worker: a missing or stale record refuses', () => {
     expect(check(1, { ring: null })).toEqual([
       'keys.ring is missing: the cron has not recorded the deployed ring.',
@@ -225,7 +251,7 @@ describe('keys:retire checks', () => {
   it('refuses a result of an unexpected shape or length', () => {
     const refused = ['A production query returned an unexpected result: nothing was checked.'];
     const row = (t: string, n: unknown) => ({ t, n });
-    const ok = ENVELOPE_TABLES.map((t) => row(t, 0));
+    const ok = [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => row(t, 0));
     const wrap = (results: unknown[]) => JSON.stringify([{ results }]);
     expect(check(1, { countsRaw: wrap(ok.slice(1)) })).toEqual(refused);
     expect(check(1, { countsRaw: wrap([...ok, row('extra', 0)]) })).toEqual(refused);

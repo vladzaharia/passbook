@@ -41,17 +41,13 @@ const signUp = async (secret: string, subject: string, email: string) => {
 };
 describe('the create contract', () => {
   const base = { email: 'a@b.test', groups: [] as string[] };
-  it('accepts personal only with developer, and defaults to false', () => {
+  it('is off by default and valid on its own', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, developer: true }).data?.personal,
     ).toBe(false);
-    expect(
-      CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, personal: true })
-        .success,
-    ).toBe(true);
-    expect(
-      CreatePlatformInvitationSchema.safeParse({ ...base, groups: ['x'], personal: true }).success,
-    ).toBe(false);
+    expect(CreatePlatformInvitationSchema.safeParse({ ...base, personal: true }).success).toBe(
+      true,
+    );
   });
 });
 
@@ -77,13 +73,15 @@ describe('POST /platform/invitations with personal', () => {
     expect(listed.items.find((i) => i.id === body.id)?.personal).toBe(true);
   });
 
-  it('is refused without developer', async () => {
+  it('is accepted on its own', async () => {
     const who = await admin();
-    await expectProblem(
-      await create(who.headers, { email: r.addr('a@agency.test'), groups: [], personal: true }),
-      422,
-      'VALIDATION',
-    );
+    const res = await create(who.headers, {
+      email: r.addr('a@agency.test'),
+      groups: [],
+      personal: true,
+    });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { personal: boolean }).personal).toBe(true);
   });
 
   it('creating any platform invitation is person-only: a platform key holding platform:users gets PERSON_REQUIRED, personal or not', async () => {

@@ -39,6 +39,8 @@ export interface SignInContext {
   sessionAmr?: string | null;
   /** Roles of that session. */
   sessionRoles?: Role[];
+  /** Set on a step-up callback: the user who was signed in when it started. Another account is refused. */
+  stepUpUserId?: string;
   /** Hash of a fresh browser-binding cookie, set by the caller if the proof mail is sent. */
   bindingHash?: string | null;
   next?: string | null;
@@ -94,7 +96,7 @@ const GROUP_VARIABLES = [
  * role among them and logs `GROUP_CONFIGURED_TWICE`. If Polaris ID normalises a group's name in the
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
- * The personal group adds `personal` only beside console, developer or user; alone it grants nothing.
+ * The personal group signs in on its own: it yields `user` and `personal`, beside any other role too.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
  * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
@@ -141,13 +143,14 @@ export function rolesFromGroups(
   const platform = has('OIDC_PLATFORM_ADMIN_GROUP') && pinOk;
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');
-  if (!(console || developer || has('OIDC_USER_GROUP'))) return [];
+  const personal = has('OIDC_PERSONAL_GROUP');
+  if (!(console || developer || personal || has('OIDC_USER_GROUP'))) return [];
   const roles: Role[] = [];
   if (platform) roles.push('admin');
   roles.push('user');
   if (developer) roles.push('developer');
   if (console) roles.push('console');
-  if (has('OIDC_PERSONAL_GROUP')) roles.push('personal');
+  if (personal) roles.push('personal');
   return roles;
 }
 
@@ -177,7 +180,8 @@ export async function startSession(
     action: 'auth.sign_in',
     targetType: 'user',
     targetId: userId,
-    ipPrefix: sign.ipPrefix,
+    // Email links are holder-only: a holder's audit row keeps no network prefix.
+    ipPrefix: amr === 'magic_link' ? null : sign.ipPrefix,
     detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };

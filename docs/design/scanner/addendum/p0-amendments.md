@@ -109,6 +109,8 @@ Tests: `auth-store.test.ts` resolves a display row with both fields; `fake-auth`
    opts in with `GuardOptions.screens: true`.
 5. Staff binding.
 
+> Superseded: device type is set by an admin; `/scan/role` and device self-switching are removed.
+
 - After the rate limits on purpose: a misbehaving screen is throttled like any device, and an inactive org answers
   `ORG_INACTIVE` first, so every face shows the same block panel.
 - `screens: true` on `GET /scan/session` and `POST /scan/unpair` only. Later, SV.9 sets it on the asset route too

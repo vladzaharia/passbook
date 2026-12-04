@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { lastIdentityCheck } from '../identities/check.ts';
 import { ensurePlatformIdentity, listIdentityRows } from '../identities/repo.ts';
 import { listPushKeyMeta } from '../identities/repo-push-keys.ts';
+import { checkAlerts } from './alerts.ts';
 import {
   type Component,
   checkBuild,
@@ -105,6 +106,7 @@ export async function getStatus(ctx: ServiceContext, deps: StatusDeps = {}): Pro
     checkTerminalFailures(ctx),
     checkChannelApply(ctx),
     checkWalletCredentials(ctx),
+    checkAlerts(ctx),
   ]);
   const components: Component[] = parts
     .flat()

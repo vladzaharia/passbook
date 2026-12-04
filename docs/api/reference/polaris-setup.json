@@ -178,5 +178,10 @@
         "pollAfterMs": 1471
       }
     }
+  },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "response": {
+      "revoked": false
+    }
   }
 }

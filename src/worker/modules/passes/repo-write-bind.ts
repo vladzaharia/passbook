@@ -1,7 +1,10 @@
 import type { ConnectionMode } from '../../../shared/contracts/connections.ts';
 import { grant, jobGrant } from '../../platform/authority.ts';
 import { passRow, rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -9,7 +12,7 @@ import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { FieldSources, Pass } from './repo-map.ts';
 
 /**
- * Binds or unbinds only the exact pass and target connection that were reviewed, in the tenant's grant.
+ * Binds or unbinds (with its audit row, when given) only the exact pass and target connection that were reviewed, in the tenant's grant.
  * False when the pass or connection moved since the read; a lost org or actor is a 403.
  */
 export async function setBinding(
@@ -23,6 +26,7 @@ export async function setBinding(
     connectionMode: ConnectionMode | null;
   },
   authority?: TenantPassWrite,
+  audit?: AuditEntry,
 ): Promise<boolean> {
   if (authority && (authority.orgId !== pass.orgId || authority.mode !== pass.mode)) return false;
   const bound = binding.connectionId !== null;
@@ -91,6 +95,9 @@ export async function setBinding(
     },
     returning: ['id'],
   });
+  // Committed with the binding, and only when the update took.
+  if (audit)
+    grantedAudit(g, ctx, audit, [exists('passes', { id: pass.id, version: pass.version + 1 })]);
   try {
     const [result] = await g.commit();
     return (result?.results.length ?? 0) === 1;

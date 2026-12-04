@@ -3492,6 +3492,31 @@
   "cursor": null
  },
  {
+  "id": "connections.getConnectionsByIdZapierKey",
+  "call": "connections.retrieve_zapier_key",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/zapier-key",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "prefix": "x",
+   "createdAt": 0,
+   "lastUsedAt": 0
+  }
+ },
+ {
   "id": "connections.postConnectionsByIdZapierKey",
   "call": "connections.create_zapier_key",
   "published": true,
@@ -8728,6 +8753,52 @@
   "cursor": null
  },
  {
+  "id": "print-designs.postOrgsByOrgIdPrintDesignsFit",
+  "call": "print_designs.check_fit",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/print-designs/fit",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "design": "x",
+   "size": "letter"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "faces": [
+    {
+     "face": "front",
+     "fit": [
+      {
+       "slot": "x",
+       "block": "x",
+       "event": "x",
+       "face": "x",
+       "size": "x"
+      }
+     ]
+    }
+   ],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "x",
+     "message": "x"
+    }
+   ]
+  }
+ },
+ {
   "id": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
   "call": "print_designs.download_preview_pdf",
   "published": true,
@@ -8819,10 +8890,16 @@
      "type": "x",
      "face": "front",
      "bind": {},
+     "label": "x",
+     "order": 0,
+     "locked": false,
+     "hideable": false,
      "editable": false
     }
    ],
-   "baseline": {}
+   "baseline": {},
+   "regionFaces": {},
+   "regionRules": {}
   }
  },
  {
@@ -14589,11 +14666,21 @@
     {
      "id": "x",
      "email": "x",
+     "name": "x",
      "groups": [
       "x"
      ],
      "developer": false,
+     "support": false,
      "personal": false,
+     "org": {
+      "mode": "existing",
+      "id": "x",
+      "name": "x",
+      "roles": [
+       "org_admin"
+      ]
+     },
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -19379,6 +19466,94 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+  "call": "scanning_sessions.devices.set_type",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "scanner",
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "sessionId": "x",
+   "name": "x",
+   "deviceRole": "scan",
+   "surface": "auto",
+   "effectiveSurface": "phone",
+   "typeStatus": {
+    "state": "pending",
+    "requestedAt": 0,
+    "appliedAt": 0,
+    "reason": "unknown-type"
+   },
+   "overrides": {},
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "capabilities": {
+    "width": 0,
+    "height": 0,
+    "touch": false,
+    "camera": "unknown",
+    "keyboard": false,
+    "nativeBarcode": false,
+    "surfaces": [
+     "phone"
+    ],
+    "preferred": "phone"
+   },
+   "reportedAt": 0,
+   "paired": false,
+   "online": false,
+   "revoked": false,
+   "lastSeenAt": 0,
+   "updatedAt": 0,
+   "configRevision": 0,
+   "signIn": "paired",
+   "adminName": "x",
+   "resolved": {
+    "type": "scanner",
+    "shows": "scanner",
+    "reason": "plan"
+   },
+   "warnings": [
+    {
+     "code": "kiosk-settings-required"
+    }
+   ],
+   "refusal": {
+    "code": "DEVICE_TYPE_UNSUPPORTED"
+   }
+  }
+ },
+ {
   "id": "scanners.postScanningSessionsByIdHold",
   "call": "scanning_sessions.override_hours",
   "published": true,
@@ -20268,6 +20443,59 @@
   "raw": false,
   "cursor": null,
   "result": {}
+ },
+ {
+  "id": "templates.postTemplatesByIdOps",
+  "call": "templates.apply_ops",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/templates/{id}/ops",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "baseVersion": "x",
+   "ops": [
+    {}
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "saved": false,
+   "version": "x",
+   "created": false,
+   "displayOnly": false,
+   "report": {
+    "ok": false,
+    "issues": [
+     {
+      "severity": "error",
+      "code": "x",
+      "message": "x"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "name": "x",
+     "slot": "x",
+     "scale": 1,
+     "size": 0,
+     "sha1": "x",
+     "crc32": 0
+    }
+   ],
+   "passJson": {},
+   "template": null
+  }
  },
  {
   "id": "templates.getTemplatesByIdPackage",
@@ -21790,6 +22018,7 @@
      "secretCreatedAt": 0,
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
+     "disabledReason": "revoked",
      "createdAt": 0
     }
    ],
@@ -21839,6 +22068,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -21882,6 +22112,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -21996,6 +22227,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },
@@ -22042,6 +22274,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },

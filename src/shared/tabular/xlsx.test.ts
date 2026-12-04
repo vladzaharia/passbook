@@ -147,6 +147,19 @@ describe('xlsx', () => {
     expect(code(() => parseXlsx(bytes, { sheet: 'Nope' }))).toBe('FILE_SHEET_NOT_FOUND');
   });
 
+  it('gives up after three empty visible sheets', () => {
+    const bytes = buildXlsx({
+      sheets: [
+        { name: 'E1', rows: '' },
+        { name: 'E2', rows: '' },
+        { name: 'E3', rows: '' },
+        { name: 'A', rows: rowsOf([inline('a')], [n(1)]) },
+      ],
+    });
+    expect(code(() => parseXlsx(bytes))).toBe('FILE_EMPTY');
+    expect(parseXlsx(bytes, { sheet: 'A' }).records).toEqual([{ a: 1 }]);
+  });
+
   it('refuses macro, binary and non-sheet packages', () => {
     const sheets = [{ name: 'S', rows: rowsOf(header, [n(1), n(2)]) }];
     expect(

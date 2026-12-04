@@ -15,6 +15,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: [
       'src/worker/app-routes.test.ts',
       'src/worker/platform/openapi-snapshot.test.ts',
+      'src/worker/platform/openapi-secret-keys.test.ts',
       'src/worker/platform/openapi-lists.test.ts',
       'src/worker/platform/openapi-guard-parity.test.ts',
       'src/worker/platform/openapi-feature.test.ts',
@@ -51,6 +52,11 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'tools/lib/migration-order.test.ts',
       'tools/lib/migrations-frozen.test.ts',
     ],
+  },
+  {
+    reason:
+      'Every outlet of a pass link, file or wallet save is listed against the linked-badge guard',
+    paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
   },
   {
     reason: 'Developer docs snippets, guides and the reference sandbox cover every operation',

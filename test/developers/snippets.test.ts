@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import openapi from '../../docs/api/openapi.v1.json';
 import { validateAgainst } from '../helpers/openapi-validate.ts';
 import { type Call, kit, snippetWorld } from './snippet-world.ts';
@@ -146,31 +146,33 @@ describe('generated snippets', () => {
     expect(Object.keys(ts).length).toBeGreaterThan(150);
   });
 
-  it('runs every TypeScript snippet', async () => {
-    const world = await snippetWorld(await kit());
-    process.env.PASSBOOK_KEY = world.secret;
-    vi.stubGlobal('fetch', world.fetch);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    const problems: string[] = [];
-    for (const [path, load] of Object.entries(ts)) {
+  describe('TypeScript', () => {
+    let world: Awaited<ReturnType<typeof snippetWorld>>;
+    beforeAll(async () => {
+      world = await snippetWorld(await kit());
+      process.env.PASSBOOK_KEY = world.secret;
+      vi.stubGlobal('fetch', world.fetch);
+      vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    });
+    it.each(Object.entries(ts))('%s runs', async (path, load) => {
       world.calls.length = 0;
       await load().catch(() => undefined);
-      problems.push(...failures(name(path), world.calls));
-    }
-    expect(problems).toEqual([]);
+      expect(failures(name(path), world.calls)).toEqual([]);
+    });
   });
 
-  it('runs every curl snippet', async () => {
-    const world = await snippetWorld(await kit());
-    const problems: string[] = [];
-    for (const [path, text] of Object.entries(curl)) {
+  describe('curl', () => {
+    let world: Awaited<ReturnType<typeof snippetWorld>>;
+    beforeAll(async () => {
+      world = await snippetWorld(await kit());
+    });
+    it.each(Object.entries(curl))('%s runs', async (path, text) => {
       world.calls.length = 0;
       const req = parseCurl(text, world.secret);
       const body = req.binary ? PNG : req.body;
       await world.fetch(req.url, { method: req.method, headers: req.headers, body });
-      problems.push(...failures(name(path), world.calls));
-    }
-    expect(problems).toEqual([]);
+      expect(failures(name(path), world.calls)).toEqual([]);
+    });
   });
 
   it('sends bodies the contract accepts', () => {
@@ -235,31 +237,37 @@ describe('guide snippets', () => {
     }
   });
 
-  it('runs every TypeScript and curl snippet', async () => {
-    const world = await snippetWorld(await kit());
-    process.env.PASSBOOK_KEY = world.secret;
-    vi.stubGlobal('fetch', world.fetch);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    const problems: string[] = [];
-    for (const g of hand) {
-      if (g.expect === 'handler') continue;
-      world.calls.length = 0;
-      // A thrown ApiError is the call's own refusal, already in `calls`.
-      await guideTs[`../../docs/developers/snippets/guides/${g.files.ts}`]?.().catch(
-        () => undefined,
-      );
-      problems.push(...handFailures(g, world.calls));
-      const sh = g.files.curl
-        ? guideSh[`../../docs/developers/snippets/guides/${g.files.curl}`]
-        : undefined;
-      if (sh === undefined) continue;
-      const text = await withVars(sh, world);
-      world.calls.length = 0;
-      const req = parseCurl(text, world.secret);
-      await world.fetch(req.url, { method: req.method, headers: req.headers, body: req.body });
-      problems.push(...handFailures(g, world.calls).map((p) => `${p} (curl)`));
-    }
-    expect(problems).toEqual([]);
+  describe('run', () => {
+    let world: Awaited<ReturnType<typeof snippetWorld>>;
+    beforeAll(async () => {
+      world = await snippetWorld(await kit());
+      process.env.PASSBOOK_KEY = world.secret;
+      vi.stubGlobal('fetch', world.fetch);
+      vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    });
+    it.each(hand.filter((g) => g.expect !== 'handler').map((g) => [g.id, g] as const))(
+      '%s runs in TypeScript and curl',
+      async (_id, g) => {
+        const problems: string[] = [];
+        world.calls.length = 0;
+        // A thrown ApiError is the call's own refusal, already in `calls`.
+        await guideTs[`../../docs/developers/snippets/guides/${g.files.ts}`]?.().catch(
+          () => undefined,
+        );
+        problems.push(...handFailures(g, world.calls));
+        const sh = g.files.curl
+          ? guideSh[`../../docs/developers/snippets/guides/${g.files.curl}`]
+          : undefined;
+        if (sh !== undefined) {
+          const text = await withVars(sh, world);
+          world.calls.length = 0;
+          const req = parseCurl(text, world.secret);
+          await world.fetch(req.url, { method: req.method, headers: req.headers, body: req.body });
+          problems.push(...handFailures(g, world.calls).map((p) => `${p} (curl)`));
+        }
+        expect(problems).toEqual([]);
+      },
+    );
   });
 
   it('verifies a signed webhook and refuses a forged one', async () => {

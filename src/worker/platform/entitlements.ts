@@ -9,7 +9,7 @@ import {
   entitledValue,
   parseEntitlementValue,
 } from '../../shared/contracts/entitlements.ts';
-import type { Grant } from './authority.ts';
+import type { SqlValue } from './db.ts';
 import { authorityDenied } from './errors.ts';
 import type { Ids } from './ids.ts';
 import { entitlementRows } from './repo-entitlements.ts';
@@ -22,6 +22,11 @@ const FIRST_CATALOG_VERSION = 1;
 /** Plans that are never billed: the account of an org on one of them is not billable. */
 const UNBILLED_PRESETS: readonly string[] = ['legacy', 'developer'];
 
+/** Where the rows go: a grant, or the raw accept batch of a new org that has no principal yet. */
+export interface OrgRowSink {
+  insertSelect(table: string, columns: string[], values: SqlValue[]): unknown;
+}
+
 /**
  * The entitlements row of a new org, in the same batch as the org insert, with its billing account and first
  * subscription (C5). Every path that inserts an org calls this (a test enumerates them): an org without a row
@@ -29,7 +34,7 @@ const UNBILLED_PRESETS: readonly string[] = ['legacy', 'developer'];
  * created org.
  */
 export function addOrgEntitlements(
-  g: Grant,
+  g: OrgRowSink,
   ids: Ids,
   orgId: string,
   preset: EntitlementPreset,

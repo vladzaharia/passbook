@@ -69,6 +69,7 @@ describe('POST /platform/invitations', () => {
       email: addr('Guest@Agency.test'),
       groups: [key],
       developer: true,
+      personal: true,
     });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { id: string; link: string; email: string; state: string };
@@ -94,12 +95,12 @@ describe('POST /platform/invitations', () => {
     expect(r.h.mail[0]?.text).not.toContain('id.test');
     const audit = await oneOf(
       r,
-      "SELECT detail, actor_id FROM audit_log WHERE action = 'idp.invite_platform' AND target_id = ?",
+      "SELECT detail, actor_id FROM audit_log WHERE action = 'idp.provision' AND target_id = ?",
       [body.id],
     );
     expect(audit).toMatchObject({
       actor_id: who.id,
-      detail: '{"op":"create","groups":1,"developer":true}',
+      detail: '{"op":"create","groups":1,"developer":true,"personal":true}',
     });
     // The link works on the page.
     expect(await (await post(r, '/preview', { token: secret })).json()).toMatchObject({

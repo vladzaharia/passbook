@@ -35,6 +35,8 @@ export function createMockPolaris(options: MockPolarisOptions) {
     },
   } as { now: number };
   const pocket = fakePocket('v2', clock);
+  // The e2e binding config names the personal group; the roster has it before the first drain.
+  pocket.addGroup('g-personal', 'passbook_personal');
   const groupNames = (ids: string[]): string[] => ids.map((id) => pocket.nameOf(id));
 
   /** A person who can sign in: the account's live groups are the token's `groups`, read at sign-in. */

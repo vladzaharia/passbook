@@ -28,13 +28,14 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     '/device',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true, screens: true }),
   );
-  router.use('/role', manageSessionActor);
   router.use('/session/open-now', operateActor);
   router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/pin',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
+  for (const path of ['/staff/badge', '/staff/badge/pin', '/staff/step-up'])
+    router.use(path, requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/extend',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),

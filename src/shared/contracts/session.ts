@@ -26,6 +26,8 @@ export const SessionResponseSchema = z.discriminatedUnion('authenticated', [
     authenticated: z.literal(false),
     turnstileSiteKey: z.string(),
     oidcEnabled: z.boolean(),
+    /** Any single sign-on provider is configured. */
+    ssoEnabled: z.boolean(),
     magicLinkEnabled: z.boolean(),
   }),
 ]);

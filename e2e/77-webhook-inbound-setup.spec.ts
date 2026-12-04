@@ -1,11 +1,10 @@
 import { createHmac } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
-import { apiAs, BASE, GENERIC_BLUEPRINT, uid } from './helpers/api.ts';
+import { expect, type Page } from '@playwright/test';
+import { BASE, GENERIC_BLUEPRINT, recentAdminApi, uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
-
-test.use({ storageState: 'e2e/.auth/admin.json' });
 
 async function serious(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -141,7 +140,7 @@ test('Shopify: create, paste the secret, a signed delivery is caught, finish', a
   await page.waitForURL((u) => u.pathname === `/admin/o/${org}/connections/${id}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   await api.send('DELETE', `/api/v1/connections/${id}`);
   await api.dispose();
 });
@@ -178,7 +177,7 @@ test('Custom: the payload shape and its example, then the secret and the send sn
   await expect(page.getByText('Listening for your system').first()).toBeVisible();
   await check(page, 'webhook-awaiting');
 
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   await api.send('DELETE', `/api/v1/connections/${id}`);
   await api.dispose();
 });
@@ -189,7 +188,7 @@ test('Shopify: an accepted delivery whose work failed reads Accepted, not issued
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const org = readSeed().org.id;
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const secret = `shpss_${uid('n')}${'0'.repeat(12)}`;
   // A template with no approved release: the order is read, and its pass waits for a release (blocked).
   const template = await api.send(

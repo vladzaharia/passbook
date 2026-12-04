@@ -2,11 +2,11 @@
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -29,7 +29,10 @@ function walk(dir: string, base = dir): string[] {
     .sort()
     .flatMap((name) => {
       const path = join(dir, name);
-      return statSync(path).isDirectory() ? walk(path, base) : [relative(base, path)];
+      const info = lstatSync(path);
+      if (info.isSymbolicLink())
+        throw new Error(`Baked templates may not contain symlinks: ${path}`);
+      return info.isDirectory() ? walk(path, base) : [relative(base, path)];
     })
     .map((p) => p.split(sep).join('/'))
     .filter((p) => !p.endsWith('.DS_Store'));
@@ -38,7 +41,13 @@ function walk(dir: string, base = dir): string[] {
 function packageDirs(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
-    .filter((n) => !n.startsWith('_') && !n.startsWith('.') && statSync(join(dir, n)).isDirectory())
+    .filter((n) => !n.startsWith('_') && !n.startsWith('.'))
+    .filter((n) => {
+      const info = lstatSync(join(dir, n));
+      if (info.isSymbolicLink())
+        throw new Error(`Baked templates may not contain symlinks: ${join(dir, n)}`);
+      return info.isDirectory();
+    })
     .sort();
 }
 

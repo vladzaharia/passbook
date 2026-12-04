@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 import { errorMessage } from '../../../lib/errors.ts';
@@ -112,8 +113,9 @@ export function Designer({
   const shownPass = useOrgBrandedPass(check.lastBuilt);
 
   const edit = useCallback(
-    (op: Op, merge?: string) => {
-      if (!readOnly) dispatch({ type: 'edit', op, at: Date.now(), ...(merge ? { merge } : {}) });
+    (op: Op, merge?: string, ctx?: OpContext) => {
+      if (!readOnly)
+        dispatch({ type: 'edit', op, at: Date.now(), ...(merge ? { merge } : {}), ...ctx });
     },
     [readOnly],
   );
