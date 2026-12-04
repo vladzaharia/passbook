@@ -15,6 +15,26 @@ export const ASSIGN_HINTS = {
   waiting: 'Waiting for the tap.',
   another: 'Pick another scanner.',
   closed: 'Close and start over.',
+  again: 'Send again.',
 } as const;
 
 export const FIELD_STEP: Partial<Record<string, AssignStepId>> = { id: 'tag' };
+
+/** The three ways to assign, as rows. A typed ID is always a basic tag. */
+export const ASSIGN_METHODS = {
+  scanner: { label: 'Tap on a scanner', line: 'Staff hold the tag to it' },
+  type: { label: 'Type the ID', tag: { text: 'Basic tag' } },
+  spare: { label: 'Use a spare', line: 'A tag already in stock' },
+} as const;
+
+/** The Tap step's instructions. */
+export const TAP_WORDS = {
+  label: 'Tap the tag',
+  open: 'Open the scanner',
+  tap: 'Tap the tag on the back',
+  sent: 'Sending to {scanner}',
+  shown: 'Open on {scanner}',
+  waiting: 'Waiting for a tap',
+  read: 'Tag {id} read',
+  again: 'Send again',
+} as const;

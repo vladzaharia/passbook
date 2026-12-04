@@ -5,10 +5,11 @@ import { ApiError, errorMessage, UserMessageError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { Button, toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { useTag, useTagMutations } from './api.ts';
-import { type OrgChoice, OrgStep, type TagDraft, TagStep, TapStep } from './assign-steps.tsx';
+import { type OrgChoice, OrgStep, type TagDraft, TagStep } from './assign-steps.tsx';
 import { ASSIGN_HINTS, ASSIGN_STEPS, FIELD_STEP } from './assign-words.ts';
 import { endedOutcome } from './enroll-face.tsx';
 import { ResultFace } from './enroll-result.tsx';
+import { TapStep } from './tap-step.tsx';
 import { useTagRequest } from './use-tag-request.ts';
 import { fill, lcFirst, tagErrorText } from './words.ts';
 
@@ -99,6 +100,7 @@ export function AddTagDialog({
   if (!r.req || !enrollment || enrollment.state === 'pending') tapProblem = ASSIGN_HINTS.waiting;
   if (r.voided || ended?.kind === 'close') tapProblem = ASSIGN_HINTS.closed;
   else if (ended?.kind === 'back') tapProblem = ASSIGN_HINTS.another;
+  else if (ended?.kind === 'again') tapProblem = ASSIGN_HINTS.again;
   if (done) tapProblem = undefined;
 
   const scanner = draft.method === 'scanner';
@@ -123,11 +125,7 @@ export function AddTagDialog({
     },
     fieldStep: FIELD_STEP,
     onFinish: async () => {
-      if (scanner) {
-        const was = r.req;
-        if (was) await r.send(was.scannerId, was.scannerName, was.scope);
-        return;
-      }
+      if (scanner) return;
       const pick =
         draft.method === 'type' ? { id: draft.typed.trim() } : { tagId: draft.spareId ?? '' };
       try {
@@ -188,6 +186,11 @@ export function AddTagDialog({
     r.drop();
     onOpenChange(false);
   }
+  /** The check's retry: the same scanner and scope, a new request. */
+  async function sendAgain() {
+    const was = r.req;
+    if (was) await r.send(was.scannerId, was.scannerName, was.scope);
+  }
   async function saveName(): Promise<boolean> {
     if (!tagId || name.trim() === (tag.data?.label ?? '')) return true;
     try {
@@ -232,7 +235,7 @@ export function AddTagDialog({
       title={D.title}
       wizard={w}
       dirty={draft.method === 'type' && draft.typed.trim() !== ''}
-      finishLabel={scanner ? D.sendAgain : D.assign}
+      finishLabel={D.assign}
       busy={r.sending || mut.assign.isPending}
       onClose={() => {
         setDraft(blank);
@@ -244,6 +247,16 @@ export function AddTagDialog({
           ? {
               title: D.done,
               icon: <Nfc aria-hidden />,
+              next: [
+                {
+                  title:
+                    r.req?.scope === 'person' || draft.scope === 'person'
+                      ? `It opens ${target.holderName}'s passes`
+                      : 'It opens this pass',
+                  line: 'A tap shows the pass.',
+                },
+                { title: 'Report it if lost', line: "From the tag's sheet." },
+              ],
               body: (
                 <div className="flex flex-col gap-4">
                   <ResultFace tag={tag.data} hint={hint} name={name} onName={setName} />
@@ -289,6 +302,7 @@ export function AddTagDialog({
           scannerName={r.req?.scannerName ?? scannerName}
           summary={summary}
           voided={r.voided}
+          onRetry={() => void sendAgain()}
         />
       ) : null}
     </WizardDialog>

@@ -103,7 +103,7 @@ describe('Assign tag dialog', () => {
       ),
     });
     await next(user);
-    expect(await screen.findByText('Tap the tag on Front desk iPad')).toBeInTheDocument();
+    expect(await screen.findByText('Waiting for a tap')).toBeInTheDocument();
     expect(screen.getByText("Works with all of Maya Okafor's passes")).toBeInTheDocument();
     const body = JSON.parse(String(calls(fetchMock, 'POST', '/enrollments')[0]?.[1]?.body));
     expect(body).toEqual({ scannerId: 's1', binding: 'user' });
@@ -123,7 +123,7 @@ describe('Assign tag dialog', () => {
     const onOpenChange = vi.fn();
     const { fetchMock } = renderTags(dialog(onOpenChange), handlers());
     await next(user);
-    await screen.findByText('Tap the tag on Front desk iPad');
+    await screen.findByText('Waiting for a tap');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled());
     await user.keyboard('{Escape}');
     await waitFor(() => expect(calls(fetchMock, 'DELETE', '/enrollments/e1')).toHaveLength(1));
@@ -138,7 +138,7 @@ describe('Assign tag dialog', () => {
     await next(user);
     expect(await screen.findByText("Front desk iPad didn't read a tag.")).toBeInTheDocument();
     expect(screen.getByText(TAG_COPY.dialog.timeout.sub)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: TAG_COPY.dialog.sendAgain }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(calls(fetchMock, 'POST', '/enrollments')).toHaveLength(2));
   });
 
@@ -146,7 +146,7 @@ describe('Assign tag dialog', () => {
     const user = userEvent.setup();
     const { fetchMock } = renderTags(dialog(), handlers());
     await next(user);
-    await screen.findByText('Tap the tag on Front desk iPad');
+    await screen.findByText('Waiting for a tap');
     await user.click(screen.getByRole('button', { name: 'Back' }));
     await waitFor(() => expect(calls(fetchMock, 'DELETE', '/enrollments/e1')).toHaveLength(1));
     expect(
@@ -161,7 +161,7 @@ describe('Assign tag dialog', () => {
     });
     await next(user);
     expect(await screen.findByText(TAG_ERROR_COPY.TAG_LOST)).toBeInTheDocument();
-    expect(screen.getAllByText('Tap the tag on Front desk iPad').length).toBeGreaterThan(0);
+    expect(screen.getByText('Waiting for a tap')).toBeInTheDocument();
   });
 
   it('says the pass changed hands when completion is refused', async () => {
@@ -213,7 +213,7 @@ describe('Assign tag dialog', () => {
           ? problem(422, 'TAG_ID_INVALID', 'A tag ID has 4, 7 or 10 bytes.')
           : json(tagFixture()),
     });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.type }));
+    await user.click(await screen.findByRole('radio', { name: /Type the ID/ }));
     const send = screen.getByRole('button', { name: TAG_COPY.dialog.assign });
     expect(send).toHaveAttribute('aria-disabled', 'true');
     await user.type(screen.getByRole('textbox', { name: TAG_COPY.type.field }), '04:A1');
@@ -238,7 +238,7 @@ describe('Assign tag dialog', () => {
         ]),
       '/api/v1/nfc/passes/p1/tags/assign': () => json(tagFixture({ id: 't9' })),
     });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.spare }));
+    await user.click(await screen.findByRole('radio', { name: /Use a spare/ }));
     const send = screen.getByRole('button', { name: TAG_COPY.dialog.assign });
     expect(send).toHaveAttribute('aria-disabled', 'true');
     await user.click(await screen.findByRole('radio', { name: /Green fob/ }));
@@ -255,7 +255,7 @@ describe('Assign tag dialog', () => {
   it('says so when no tag is spare', async () => {
     const user = userEvent.setup();
     renderTags(dialog(), { ...handlers(), '/api/v1/nfc/tags': () => page([]) });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.spare }));
+    await user.click(await screen.findByRole('radio', { name: /Use a spare/ }));
     expect(await screen.findByText(TAG_COPY.spare.empty)).toBeInTheDocument();
   });
 
