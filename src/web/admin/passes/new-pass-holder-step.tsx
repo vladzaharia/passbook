@@ -19,7 +19,17 @@ export function HolderStep({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <FormField label="Holder email" error={error}>
+      <FormField
+        label={
+          <>
+            Holder email{' '}
+            <span aria-hidden className="font-normal text-fg-subtle">
+              Optional
+            </span>
+          </>
+        }
+        error={error}
+      >
         {(c) => (
           <Input
             {...c}
@@ -33,7 +43,7 @@ export function HolderStep({
       <ChoiceGroup
         label="Send"
         idPrefix="holder-send"
-        value={send && valid ? 'email' : 'none'}
+        value={send ? 'email' : 'none'}
         onChange={(v) => onSend(v === 'email')}
         sections={[
           {

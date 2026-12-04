@@ -526,7 +526,7 @@ describe('new pass wizard', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/Member name/)));
     await user.type(screen.getByLabelText(/Member name/), 'Sam Jones');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    await user.type(screen.getByLabelText('Holder email'), 'sam@example.com');
+    await user.type(screen.getByLabelText(/Holder email/), 'sam@example.com');
     expect(screen.getByRole('radio', { name: /^Email it now/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     expect(
@@ -650,17 +650,17 @@ describe('new pass wizard', () => {
     await toDetails(user);
     await user.type(screen.getByLabelText(/Member name/), 'Sam');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    await user.type(screen.getByLabelText('Holder email'), 'nope');
+    await user.type(screen.getByLabelText(/Holder email/), 'nope');
     expect(screen.getByRole('radio', { name: /^Email it now/ })).not.toBeChecked();
     // Nothing while typing: the error waits for Next.
     expect(screen.queryByText('Enter a valid email address.')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Who gets it' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText('Holder email')).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText(/Holder email/)).toHaveFocus());
     // Fixed, it clears at once and Next goes on to Review.
-    await user.clear(screen.getByLabelText('Holder email'));
-    await user.type(screen.getByLabelText('Holder email'), 'sam@example.com');
+    await user.clear(screen.getByLabelText(/Holder email/));
+    await user.type(screen.getByLabelText(/Holder email/), 'sam@example.com');
     expect(screen.queryByText('Enter a valid email address.')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     expect(await screen.findByRole('heading', { name: 'Check and create' })).toBeInTheDocument();

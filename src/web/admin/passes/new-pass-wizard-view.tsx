@@ -11,7 +11,7 @@ export function NewPassWizardView({ model }: { model: NewPassWizardModel }) {
   const { scope, orgs, operable, active, selectedOrg, displayCanReadTemplates, displayOrg } =
     access;
   const { release, schema } = releaseData;
-  const { email, setEmail, send, setSend, validEmail, createdId, guard, chooseOrg } = draft;
+  const { email, setEmail, send, chooseSend, validEmail, createdId, guard, chooseOrg } = draft;
   const { payload, onCancel } = creation;
   // Do not render the old draft under a newly confirmed scope while its state is reset.
   if (!scope.isLoading && selectedOrg !== scope.orgId)
@@ -89,7 +89,7 @@ export function NewPassWizardView({ model }: { model: NewPassWizardModel }) {
             valid={displayCanReadTemplates && validEmail}
             send={displayCanReadTemplates && send}
             onSend={(value) => {
-              if (displayCanReadTemplates) setSend(value);
+              if (displayCanReadTemplates) chooseSend(value);
             }}
           />
         ) : null}

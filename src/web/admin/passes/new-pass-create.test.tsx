@@ -140,7 +140,7 @@ async function openReview(options: {
   await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
   await user.type(await screen.findByLabelText(/Member name/), 'Ann');
   await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-  await user.type(screen.getByLabelText('Holder email'), 'ann@example.com');
+  await user.type(screen.getByLabelText(/Holder email/), 'ann@example.com');
   await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
   await screen.findByRole('button', { name: 'Create and send' });
   return { user, ...app };
@@ -866,7 +866,7 @@ describe('first pass for an organization', () => {
       ),
     );
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    expect(screen.getByLabelText('Holder email')).toHaveValue('');
+    expect(screen.getByLabelText(/Holder email/)).toHaveValue('');
   });
 
   it.each(['org2', 'foreign'])(
@@ -1410,9 +1410,9 @@ describe('organization authority while issuing', () => {
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     await user.type(await screen.findByLabelText(/Member name/), 'Beth');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    expect(screen.getByLabelText('Holder email')).toHaveValue('');
+    expect(screen.getByLabelText(/Holder email/)).toHaveValue('');
     expect(screen.getByRole('radio', { name: 'Do not send' })).toBeChecked();
-    await user.type(screen.getByLabelText('Holder email'), 'beth@example.com');
+    await user.type(screen.getByLabelText(/Holder email/), 'beth@example.com');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     await user.click(screen.getByRole('button', { name: 'Create and send' }));
     await waitFor(() => expect(posts).toHaveLength(1));
@@ -1461,7 +1461,7 @@ describe('organization authority while issuing', () => {
     expect(name).toHaveValue('');
     await user.type(name, 'Beth');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    expect(screen.getByLabelText('Holder email')).toHaveValue('');
+    expect(screen.getByLabelText(/Holder email/)).toHaveValue('');
     expect(screen.getByRole('radio', { name: 'Do not send' })).toBeChecked();
   });
 
@@ -1477,11 +1477,34 @@ describe('organization authority while issuing', () => {
     expect(screen.getByText('ann@example.com gets the pass by email.')).toBeInTheDocument();
     // Edit goes back to the step and keeps the draft.
     await user.click(screen.getByRole('button', { name: 'Edit holder' }));
-    expect(screen.getByLabelText('Holder email')).toHaveValue('ann@example.com');
+    expect(screen.getByLabelText(/Holder email/)).toHaveValue('ann@example.com');
     expect(screen.getByRole('radio', { name: 'Email it now' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Do not send' }));
     await user.click(screen.getByRole('button', { name: 'Review' }));
     expect(screen.queryByText('ann@example.com gets the pass by email.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Create pass' })).toBeInTheDocument();
+  });
+
+  it('keeps an explicit Do not send when the address becomes valid again', async () => {
+    const { user } = await openReview({ post: () => json({}) });
+    await user.click(screen.getByRole('button', { name: 'Edit holder' }));
+    await user.click(screen.getByRole('radio', { name: 'Do not send' }));
+    await user.clear(screen.getByLabelText(/Holder email/));
+    await user.type(screen.getByLabelText(/Holder email/), 'beth@example.com');
+    expect(screen.getByRole('radio', { name: 'Do not send' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Review' }));
+    expect(screen.getByRole('button', { name: 'Create pass' })).toBeInTheDocument();
+  });
+
+  it('shows Email it now selected without an address and asks for one on Next', async () => {
+    const { user } = await openReview({ post: () => json({}) });
+    await user.click(screen.getByRole('button', { name: 'Edit holder' }));
+    await user.click(screen.getByRole('radio', { name: 'Do not send' }));
+    await user.clear(screen.getByLabelText(/Holder email/));
+    await user.click(screen.getByRole('radio', { name: /^Email it now/ }));
+    expect(screen.getByRole('radio', { name: /^Email it now/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
+    expect(await screen.findByText('Add an email to send it.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Holder email/)).toHaveAttribute('aria-invalid', 'true');
   });
 });
