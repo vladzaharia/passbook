@@ -16,6 +16,7 @@ import {
   removeMemberStmt,
 } from './repo-group-members.ts';
 import { identityOfSubject, subjectsOfUser } from './repo-sources.ts';
+import { usersMembers } from './repo-users-member.ts';
 import { requireLiveGroup } from './service-group-rules.ts';
 
 const refused = () =>
@@ -35,6 +36,15 @@ async function subjectOfUser(ctx: ServiceContext, userId: string): Promise<strin
 }
 
 export async function listMembers(ctx: ServiceContext, key: string): Promise<GroupMember[]> {
+  // The users group follows PassBook access: its members are the accounts PassBook added, never edited by hand.
+  if (key === 'users')
+    return (await usersMembers(ctx.env.DB)).map((m) => ({
+      id: m.subject,
+      subject: m.subject,
+      userId: m.user_id,
+      source: 'derived',
+      createdAt: m.added_at,
+    }));
   await requireLiveGroup(ctx.env.DB, key);
   return (await liveMembersOfGroup(ctx.env.DB, key)).map(toMember);
 }

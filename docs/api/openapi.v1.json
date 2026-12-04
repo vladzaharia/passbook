@@ -62739,7 +62739,8 @@
                   "type": "string",
                   "enum": [
                     "manual",
-                    "invitation"
+                    "invitation",
+                    "derived"
                   ]
                 },
                 "createdAt": {
@@ -62823,7 +62824,8 @@
             "type": "string",
             "enum": [
               "manual",
-              "invitation"
+              "invitation",
+              "derived"
             ]
           },
           "createdAt": {
@@ -109270,6 +109272,9 @@
                     "personal"
                   ]
                 }
+              },
+              "usersGroup": {
+                "type": "boolean"
               },
               "external": {
                 "type": "array",
@@ -170557,7 +170562,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "List a group's manual members",
+        "summary": "List a group's members",
         "tags": [
           "polaris-groups"
         ],
@@ -215737,6 +215742,7 @@
                     "removes": [
                       "console"
                     ],
+                    "usersGroup": false,
                     "external": [
                       "console"
                     ],

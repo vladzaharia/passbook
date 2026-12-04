@@ -263,6 +263,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   idp_group_intents: 'Polaris ID custom groups about to be created, platform level',
   idp_run_lease: 'Polaris ID sync run locks by name',
   idp_target_state: 'Polaris ID projection cache by subject and target',
+  idp_users_member: 'Polaris ID users group members PassBook added, by subject',
   entitlement_preset_meta: 'platform plan presets',
   entitlement_presets: 'platform plan presets',
   nfc_tag_systems: 'platform tag system registry',

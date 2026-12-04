@@ -11986,7 +11986,7 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
-  source: "manual" | "invitation";
+  source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
 
@@ -11999,7 +11999,7 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
-    source: "manual" | "invitation";
+    source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -13902,6 +13902,7 @@ export type PlatformUsersOffboardResponse = {
     sessions: number;
     sandboxOrgId: string | null;
     removes: Array<"console" | "developer" | "support" | "personal">;
+    usersGroup?: boolean;
     external: Array<"console" | "developer" | "support" | "personal">;
     blockers: Array<{
       org: {

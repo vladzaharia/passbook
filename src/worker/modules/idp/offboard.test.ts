@@ -9,6 +9,7 @@ import { membership, person, sponsor } from './access-test-fixtures.ts';
 import { admin, f, installOpsRig, opOf, read, rig, runNext, start } from './ops-test-fixtures.ts';
 import { insertGrant } from './repo-role-grants.ts';
 import { recordApplied, recordObserved } from './repo-state.ts';
+import { recordUsersPending, setUsersState } from './repo-users-member.ts';
 
 installOpsRig();
 
@@ -86,6 +87,19 @@ describe('offboard', () => {
     );
     expect(user?.status).toBe('active');
     expect(rig.queue.jobs).toEqual([]);
+  });
+
+  it('the plan says whether PassBook added the user to the users group', async () => {
+    const t = await target();
+    const a = await admin();
+    const plan = async () =>
+      OffboardStartedSchema.parse(
+        await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
+      ).plan;
+    expect((await plan()).usersGroup).toBe(false);
+    await recordUsersPending(rig.h.env.DB, t.p.subject, t.p.id, 1);
+    await setUsersState(rig.h.env.DB, t.p.subject, 'confirmed');
+    expect((await plan()).usersGroup).toBe(true);
   });
 
   it('ends exactly what the dry run listed, then removes the roles in Polaris ID', async () => {
