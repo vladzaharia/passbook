@@ -2,7 +2,10 @@
 // - PICTOGRAMS: every custom drawing in assets/pictograms/*.svg by name (SPA, SSR and the staff kit PDF use these).
 // - LUCIDE_PICTOGRAMS: the lucide icon each non-custom name in staff-training §5.3 uses.
 // - LUCIDE_SMALL: the lucide icon a custom drawing falls back to at 16 px or when the drawing is unavailable.
-// Drawings are 24 grid at 2 px or 48 grid at 3 px, currentColor, round caps; only verdict-* and this-way-* fill.
+// Drawings are 24 grid at 2 px or 48 grid at 3 px, currentColor, round caps; only verdict-* fill (this-way arrows are outline).
+// Every root is aria-hidden: the word always carries the meaning. Verdict marks and the decide-print halo read
+// --pictogram-mark and --pictogram-halo; PICTOGRAM_MARK_CSS defines them (white on light, the page colour on dark).
+// PICTOGRAM_PRINT maps a verdict to its print shape: a -print file only where the screen shape needs a texture.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -65,6 +68,17 @@ const entries = readdirSync(dir)
   .sort()
   .map((f) => [f.slice(0, -4), readFileSync(resolve(dir, f), 'utf8').trim()] as const);
 
+const names = new Set(entries.map(([n]) => n));
+const PRINT = Object.fromEntries(
+  ['verdict-in', 'verdict-decide', 'verdict-no', 'verdict-hold'].map((n) => [
+    n,
+    names.has(`${n}-print`) ? `${n}-print` : n,
+  ]),
+);
+const MARK_CSS =
+  ':root{--pictogram-mark:#fff;--pictogram-halo:#fff}:root[data-theme="dark"]{--pictogram-mark:#060912}' +
+  '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pictogram-mark:#060912}}';
+
 const json = (v: unknown) => JSON.stringify(v, null, 2);
 writeFileSync(
   resolve(root, 'src/generated/pictograms.ts'),
@@ -77,6 +91,10 @@ export type PictogramName = keyof typeof PICTOGRAMS;
 export const LUCIDE_PICTOGRAMS = ${json(LUCIDE_PICTOGRAMS)} as const;
 
 export const LUCIDE_SMALL = ${json(LUCIDE_SMALL)} as const;
+
+export const PICTOGRAM_PRINT = ${json(PRINT)} as const;
+
+export const PICTOGRAM_MARK_CSS = ${json(MARK_CSS)};
 `,
 );
 console.log(`pictograms: ${entries.length} drawings`);

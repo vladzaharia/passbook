@@ -5,6 +5,8 @@ import { readSources, tokenSheet } from '../../../tools/lib/ssr-tokens.ts';
 import {
   LUCIDE_PICTOGRAMS,
   LUCIDE_SMALL,
+  PICTOGRAM_MARK_CSS,
+  PICTOGRAM_PRINT,
   PICTOGRAMS,
   type PictogramName,
 } from '../../generated/pictograms.ts';
@@ -48,13 +50,13 @@ const SET = {
   ],
   lucide: Object.keys(LUCIDE_PICTOGRAMS),
 };
-const FILLS = /^verdict-/;
+const FILLS = /^verdict-(?!.*-print$)/;
 
 describe('pictogram set', () => {
   it('has a drawing for every custom name and no stray files', () => {
     for (const n of SET.custom as PictogramName[]) expect(PICTOGRAMS, n).toHaveProperty(n);
     const extra = Object.keys(PICTOGRAMS).filter(
-      (n) => !SET.custom.includes(n) && !/^verdict-(in|decide|no|hold)-print$/.test(n),
+      (n) => !SET.custom.includes(n) && !/-print$/.test(n),
     );
     expect(extra).toEqual([]);
     expect(readdirSync('assets/pictograms').length).toBe(Object.keys(PICTOGRAMS).length);
@@ -83,10 +85,11 @@ describe('pictogram set', () => {
       expect(svg).toContain('stroke-linecap="round"');
       expect(svg).toContain('stroke-linejoin="round"');
       expect(svg).toContain('stroke="currentColor"');
+      expect(svg.match(/<svg [^>]*>/)?.[0]).toContain('aria-hidden="true" focusable="false"');
       expect(svg.match(/<svg [^>]*>/)?.[0]).toContain('fill="none"');
       const body = svg.slice(svg.indexOf('>') + 1);
       if (FILLS.test(name)) {
-        if (!/-print$/.test(name)) expect(body).toContain('fill="currentColor"');
+        expect(body).toContain('fill="currentColor"');
       } else expect(body).not.toMatch(/fill="(?!none)/);
       // Numbers stay inside the grid.
       for (const m of svg.matchAll(/(?:cx|cy)="([\d.]+)"/g)) {
@@ -94,6 +97,20 @@ describe('pictogram set', () => {
       }
     });
   }
+
+  it('keeps a -print file only where it differs from its screen twin, and never fills it', () => {
+    const prints = Object.keys(PICTOGRAMS).filter((n) => n.endsWith('-print'));
+    expect(prints.sort()).toEqual(['verdict-decide-print', 'verdict-hold-print']);
+    for (const n of prints) {
+      const twin = n.replace(/-print$/, '') as PictogramName;
+      expect(PICTOGRAMS[n as PictogramName], n).not.toBe(PICTOGRAMS[twin]);
+      expect(PICTOGRAMS[n as PictogramName], n).not.toMatch(/fill="(?!none)|fill-opacity/);
+    }
+    for (const [verdict, print] of Object.entries(PICTOGRAM_PRINT)) {
+      expect(PICTOGRAMS, verdict).toHaveProperty(print);
+    }
+    expect(PICTOGRAM_PRINT['verdict-no']).toBe('verdict-no');
+  });
 
   it('draws the phone on one master (14 x 26, radius 3, top pill)', () => {
     for (const n of ['form-wallet', 'dead-phone', 'tilt', 'cracked-screen']) {
@@ -141,6 +158,14 @@ const THEMES = [
 const rules = tokenSheet(readSources(process.cwd()));
 
 describe('verdict shape contrast', () => {
+  it('defines the mark variable as white on light and the page colour on dark', () => {
+    const dark = resolveTheme(rules, { system: 'dark', attr: 'dark' } as never).get(
+      '--pk-surface-page',
+    );
+    expect(PICTOGRAM_MARK_CSS).toContain('--pictogram-mark:#fff');
+    expect(PICTOGRAM_MARK_CSS.toLowerCase()).toContain(`--pictogram-mark:${dark?.toLowerCase()}`);
+  });
+
   for (const [theme, env, markLight] of THEMES) {
     const tokens = resolveTheme(rules, env as never);
     const get = (t: string) => hex(tokens.get(t) ?? '#000000');
