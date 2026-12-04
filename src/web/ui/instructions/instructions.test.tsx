@@ -105,6 +105,86 @@ describe('Instructions', () => {
     expect(screen.getAllByRole('checkbox', { name: 'Done' })[0]).not.toBeChecked();
   });
 
+  it('stays flat on a desktop: every step open, no accordion', () => {
+    render(<Instructions label="Set up the key" steps={STEPS} />);
+    expect(within(list()).queryAllByRole('button', { expanded: true })).toHaveLength(0);
+    expect(within(list()).queryAllByRole('button', { expanded: false })).toHaveLength(0);
+    expect(within(list()).getAllByRole('heading')).toHaveLength(3);
+    expect(screen.getByText('Custom node')).toBeVisible();
+  });
+
+  it('masks a secret copy part, naming Copy by copyLabel or in sentence case', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Instructions
+        label="Set up the key"
+        steps={[
+          ...STEPS.slice(0, 1),
+          {
+            id: 'sign',
+            title: 'Store the signing secret',
+            parts: [
+              { t: 'copy', label: 'Secret', value: 'whsec_1', secret: true, copyLabel: 'Copy it' },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(container.innerHTML).not.toContain('pbk_live_secret');
+    expect(screen.getByRole('button', { name: 'Copy key' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy it' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reveal Key' }));
+    expect(screen.getByText('pbk_live_secret')).toBeInTheDocument();
+  });
+
+  it('moves focus to the next header when a tick folds the focused step on a phone', async () => {
+    setViewport(390);
+    const user = userEvent.setup();
+    render(<Instructions label="Set up the key" steps={STEPS} />);
+    await user.click(screen.getByRole('checkbox', { name: 'Done' }));
+    expect(screen.getByRole('button', { name: /Make a test call/ })).toHaveFocus();
+  });
+
+  it('moves focus on when a passing check folds the focused step', () => {
+    setViewport(390);
+    const steps: InstructionStep[] = [
+      {
+        id: 'pair',
+        title: 'Pair the device',
+        parts: [{ t: 'copy', label: 'Code', value: 'K7M4Q' }],
+        check: { state: 'waiting', label: 'Waiting for the device' },
+      },
+      STEPS[1] as InstructionStep,
+    ];
+    const { rerender } = render(<Instructions label="Set up the key" steps={steps} />);
+    screen.getByRole('button', { name: 'Copy code' }).focus();
+    const paired = { state: 'ok' as const, label: 'Paired', at: AT };
+    rerender(
+      <Instructions
+        label="Set up the key"
+        steps={[{ ...(steps[0] as InstructionStep), check: paired }, STEPS[1] as InstructionStep]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Make a test call/ })).toHaveFocus();
+  });
+
+  it('keeps the last step open once every step is done', () => {
+    setViewport(390);
+    localStorage.setItem('k', JSON.stringify(['store', 'call']));
+    const passed = STEPS.map((s) =>
+      s.check ? { ...s, check: { state: 'ok' as const, label: 'Call seen', at: AT } } : s,
+    );
+    render(<Instructions label="Set up the key" steps={passed} storageKey="k" />);
+    expect(screen.getByRole('button', { name: /Wait for it here/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: /Store the key/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  });
+
   it('is an accordion on a phone: one step open, and ticking opens the next', async () => {
     setViewport(390);
     const user = userEvent.setup();
@@ -139,10 +219,13 @@ describe('CheckRow', () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     const { rerender } = render(<CheckRow state="waiting" label="Waiting for the device" />);
-    expect(screen.getByRole('status')).toHaveAttribute('data-state', 'waiting');
+    expect(screen.getByRole('status').closest('[data-state]')).toHaveAttribute(
+      'data-state',
+      'waiting',
+    );
     expect(screen.getByRole('status')).toHaveTextContent('Waiting for the device');
     rerender(<CheckRow state="ok" label="Paired" at={AT} zone="America/New_York" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Paired6:42 PM');
+    expect(screen.getByRole('status')).toHaveTextContent('Paired · 6:42 PM');
     rerender(
       <CheckRow
         state="failed"
@@ -152,6 +235,9 @@ describe('CheckRow', () => {
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Wrong password. Check it and try again.');
+    expect(screen.getByRole('status')).not.toContainElement(
+      screen.getByRole('button', { name: 'Retry' }),
+    );
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
