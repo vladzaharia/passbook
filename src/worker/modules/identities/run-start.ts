@@ -1,6 +1,5 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmtWhere } from '../audit/repo.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { PLATFORM_SLOTS, type PlatformSlot, platformTarget } from './provision-platform.ts';
 import { getManagedState, identityCertByPassType } from './repo-provision.ts';
@@ -47,17 +46,7 @@ async function startRun(
     createdBy: input.createdBy,
     ref: input.ref ?? {},
     now: ctx.clock.now(),
-    alongside: input.audit
-      ? [
-          auditStmtWhere(
-            db,
-            ctx,
-            input.audit(id),
-            'EXISTS (SELECT 1 FROM identity_runs WHERE id = ?)',
-            [id],
-          ),
-        ]
-      : [],
+    audit: input.audit ? { ctx, entry: input.audit(id) } : undefined,
   });
   if (!inserted) {
     const open = await findOpenRun(db, input.targetType, input.targetId, input.kind);
