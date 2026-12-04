@@ -50,7 +50,9 @@ final class DisplayArrangementTests: XCTestCase {
         router.register(roles)
     }
 
-    private func hello() { router.dispatch(["version": 2, "op": "hello", "versions": [1, 2]]) }
+    private func hello(features: [String] = ["displays"]) {
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2], "features": features])
+    }
 
     private func send(_ op: String, _ fields: [String: Any]) {
         router.dispatch(fields.merging(["version": 2, "op": op]) { current, _ in current })
@@ -72,6 +74,13 @@ final class DisplayArrangementTests: XCTestCase {
         XCTAssertEqual(list[0]["width"] as? Int, 669)
         XCTAssertEqual(list[0]["height"] as? Int, 900)
         XCTAssertEqual(list[0]["available"] as? Bool, true)
+    }
+
+    func testNothingIsSentUnlessTheHelloListedDisplays() {
+        hello(features: ["scanAck"])
+        send("assignDisplays", ["id": "n", "assign": [:]])
+        XCTAssertTrue(displaysEvents().isEmpty)
+        XCTAssertTrue(results().isEmpty)
     }
 
     func testNothingIsSentBeforeHello() {

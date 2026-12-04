@@ -79,3 +79,15 @@ Key `com.apple.configuration.managed`:
 | `pairUrl` | `https://passbook.mobile/scan#pair=<code>`, applied once per distinct value |
 
 Anything else is dropped. Only a hash of an applied `pairUrl` is remembered. Launch order: opening link, new `pairUrl`, `startUrl`, `/scan`.
+
+## Displays
+
+Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in `ready.features`; the page gets events and answers only when its `hello` listed `displays`.
+
+| Message | Behaviour |
+| --- | --- |
+| `displays` (event) | after `hello` and on every change: `main` (view minus safe area, CSS px), `outer` (cover, Duo only; `needsCamera` until the camera-capture scene connects, `notOffered` below iOS 27.1), `external` (only while connected). `deviceKind` is `tablet`, `foldable` or `phone` |
+| `assignDisplays` | full mapping, a region left out goes Off. `customer` and `off` only; `UNSUPPORTED_ROLE` for anything else, `REGION_UNAVAILABLE` for a region not listed, `UNSUPPORTED` for a bad map. All or nothing; answers `displaysResult` |
+| `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, over 8192 bytes or null |
+
+The shell loads `/scan?display-role=customer&region=<id>` in a secondary web view with `PassBookCustomerDisplay` and no `PassBookNative`, main frame limited to the bridge origin. The external scene role is `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.plist`. A disconnect, Off or teardown clears the slot; the main web view is never touched.

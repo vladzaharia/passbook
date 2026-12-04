@@ -29,6 +29,8 @@ final class SceneRoles: BridgeHandler {
     private var wanted: [SecondaryRegion: SecondaryRole] = [:]
     private var shown: [SecondaryRegion: DisplaySurface] = [:]
     private var lastSent: Data?
+    /// The latest `hello` listed `displays`: only then does the page get the event.
+    private var pageListedDisplays = false
 
     init(source: DisplaySource, state: BridgeState, emitter: BridgeEmitter, mainSize: @escaping () -> CGSize = { .zero }) {
         self.source = source
@@ -57,6 +59,10 @@ final class SceneRoles: BridgeHandler {
                                external: source.surfaces[.external]?.size)
     }
 
+    func helloReceived(_ message: BridgeMessage) {
+        pageListedDisplays = (message.body["features"] as? [String])?.contains("displays") == true
+    }
+
     func postHello(_ message: BridgeMessage) {
         lastSent = nil
         refresh()
@@ -67,7 +73,7 @@ final class SceneRoles: BridgeHandler {
     /// Applies the wanted roles to the surfaces that exist, then tells the page what the regions are now.
     func refresh() {
         reconcile()
-        guard state.handshake.ready else { return }
+        guard state.handshake.ready, pageListedDisplays else { return }
         let snapshot = snapshot
         let event: [String: Any] = ["event": "displays", "deviceKind": snapshot.deviceKind,
                                     "regions": snapshot.regions.map(\.payload)]
@@ -77,7 +83,7 @@ final class SceneRoles: BridgeHandler {
     }
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
-        guard message.ready else { return }
+        guard message.ready, pageListedDisplays else { return }
         if message.op == "assignDisplays" { assign(message, reply: reply) } else { post(message) }
     }
 
