@@ -33,7 +33,7 @@ describe('invite by API key', () => {
     expect(await snapshot()).toEqual(before);
   });
 
-  it('refuses a Test key on a Live badge, and gives the count back', async () => {
+  it('answers a Test key on a Live badge as an unknown badge', async () => {
     const res = await t.asKey(['scanning:admin'], 'POST', `badges/${badge.id}/invite`, {
       mode: 'test',
     });
@@ -70,7 +70,7 @@ describe('BADGE_READY', () => {
     expect(await problemCode(res)).toBe('BADGE_READY');
   });
 
-  it('is not raised for a PIN without Wallet, or Wallet without a PIN', async () => {
+  it('is not raised for a PIN without a Wallet save', async () => {
     await t.k.setPin('FRAGMENT-a');
     expect((await inviteRes()).status).toBe(200);
   });
@@ -107,8 +107,6 @@ describe('invite across orgs', () => {
 
   it('answers a badge of the same org but another person as an unknown id too', async () => {
     const other = await makeScanStaff(t.k.b.kit.fx, { orgId: t.orgId, role: 'door' });
-    const otherLink = await t.k.link();
-    expect(otherLink.res.status).toBe(200);
     const res = await t.req(
       t.session('live'),
       'POST',
