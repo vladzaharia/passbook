@@ -161,7 +161,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         ctx.report.run();
     }
 
-    private void rescan() {
+    private void rescan() { rescan(false); }
+
+    private void rescan(boolean force) {
+        if (model.rearPending()) return;
         DisplayModel.DisplayInfo pick = null;
         if (displays != null) {
             List<DisplayModel.DisplayInfo> found = new ArrayList<>();
@@ -242,12 +245,14 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             return true;
         }
         if (rearToken == null || area == null) return false;
+        model.setRearPending(true);
         area.presentContentOnWindowArea(rearToken, ctx.activity, ContextCompat.getMainExecutor(ctx.activity),
             new WindowAreaPresentationSessionCallback() {
                 @Override public void onSessionStarted(WindowAreaSessionPresenter session) {
-                    if (slots.get(region) != slot) { session.close(); return; }
+                    if (slots.get(region) != slot) { model.setRearPending(false); session.close(); return; }
                     slot.session = session;
                     rearDisplayId = displayId(session.getContext());
+                    model.setRearPending(false);
                     slot.web = webView(region, session.getContext(), origin);
                     session.setContentView(slot.web);
                     slot.web.loadUrl(url);
@@ -255,10 +260,9 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 }
                 @Override public void onSessionEnded(Throwable error) {
                     rearDisplayId = -1;
-                    if (slots.get(region) != slot) return;
-                    model.gone(region);
-                    teardown(region);
-                    changed();
+                    model.setRearPending(false);
+                    if (slots.get(region) == slot) { model.gone(region); teardown(region); }
+                    rescan(true);
                 }
                 @Override public void onContainerVisibilityChanged(boolean visible) { }
             });
@@ -273,6 +277,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     /** Removes the surface for {@code region}; safe when none is open. */
     private void teardown(String region) {
         Slot slot = slots.remove(region);
+        if (region.equals(DisplayModel.OUTER)) model.setRearPending(false);
         if (slot == null) return;
         if (slot.presentation != null) { slot.presentation.setOnDismissListener(null); slot.presentation.dismiss(); }
         if (slot.session != null) slot.session.close();

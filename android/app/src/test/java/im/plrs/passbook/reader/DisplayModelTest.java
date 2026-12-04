@@ -213,4 +213,18 @@ public final class DisplayModelTest {
     @Test public void suspendWithNothingOpenDoesNothing() {
         assertTrue(new DisplayModel().suspend().isEmpty());
     }
+
+    @Test public void rearPendingIsAFlagTheGlueReads() {
+        DisplayModel model = new DisplayModel();
+        assertFalse(model.rearPending());
+        model.setRearPending(true);
+        assertTrue(model.rearPending());
+    }
+
+    @Test public void theRearDisplayIsNeverTheExternalPick() {
+        assertEquals(HDMI, DisplayModel.pickExternal(List.of(REAR, HDMI), REAR.id()));
+        assertNull(DisplayModel.pickExternal(List.of(REAR), REAR.id()));
+        // Once the session has ended the id is forgotten and the panel is a candidate again.
+        assertEquals(REAR, DisplayModel.pickExternal(List.of(REAR), -1));
+    }
 }

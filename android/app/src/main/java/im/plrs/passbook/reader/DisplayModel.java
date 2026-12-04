@@ -41,6 +41,7 @@ final class DisplayModel {
     private Rear rear = Rear.NONE;
     private Surface outer;
     private boolean secondariesOff;
+    private boolean rearPending;
     private final Map<String, String> wanted = new LinkedHashMap<>();
     /** Open regions; the value is whether the page has finished loading. */
     private final Map<String, Boolean> open = new HashMap<>();
@@ -67,6 +68,14 @@ final class DisplayModel {
         rear = status;
         outer = status == Rear.NONE ? null : size;
     }
+
+    /**
+     * A rear session was requested but its display id is not known yet. Until it is, the external pick must not change:
+     * an OEM may report the rear panel as a presentation display.
+     */
+    void setRearPending(boolean pending) { rearPending = pending; }
+
+    boolean rearPending() { return rearPending; }
 
     /** Kiosk and other locked types keep every secondary off (D-K3): regions stay listed, unavailable. */
     void setSecondariesOff(boolean off) { secondariesOff = off; }
