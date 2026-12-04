@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { projectForKiosk } from './audience.ts';
+import { chooseTagPass } from './tag-choose.ts';
 import { addType, clearTypes, doorCalls, json } from './tags-policy-test-fixtures.ts';
 import { type TagScanFixture, tagScanFixture } from './tags-scan-test-fixtures.ts';
 import { DAY, key } from './test-kit.ts';
@@ -117,6 +119,41 @@ describe('a second factor', () => {
     expect(await door.post(d, '/actions', tag, {}, { confirmed: true })).toMatchObject(
       headsUp('check_required'),
     );
+  });
+
+  it('a Door asks a staff check of a Basic tag unless the session says none', async () => {
+    const { tag } = await bound();
+    const d = await f.door();
+    expect(await door.post(d, '/resolve', tag)).toMatchObject(headsUp('check_required'));
+    const open = await f.door({ tags: { confirmBasic: 'none' } });
+    expect(await door.post(open, '/resolve', tag)).toMatchObject(ready);
+  });
+
+  // A kiosk takes no HTTP tag reads yet (its gate admits only its own endpoints), so this goes through the
+  // choice step a kiosk read would: the unattended hold it makes, and the guest screen that hides it.
+  it('a Basic tag at an unstaffed kiosk is held for a staff check and shown as see_desk, unless the session says none', async () => {
+    const chosenConfirm = async (role: string, deviceRole: string, confirmBasic?: 'none') => {
+      const actor = { role, settings: { tags: { confirmBasic } }, scanner: { deviceRole } };
+      const found = {
+        stop: null,
+        tag: {
+          id: 't',
+          system: 'uid',
+          type: null,
+          hint: 'A1B2',
+          binding: { id: 'b', scope: 'pass' },
+        },
+        candidates: [{ pass: { id: 'p', createdAt: 1 }, channelRules: false }],
+        inside: new Set<string>(),
+      };
+      const choice = await chooseTagPass(f.kit.ctx, actor as never, found as never);
+      return choice?.actor.tag?.confirm;
+    };
+    expect(await chosenConfirm('scan', 'kiosk')).toBe('staff');
+    expect(await chosenConfirm('scan', 'scan')).not.toBe('staff');
+    expect(await chosenConfirm('scan', 'kiosk', 'none')).toBe('none');
+    expect(projectForKiosk({ kind: 'heads_up', card: null })).toEqual({ screen: 'see_desk' });
+    expect(projectForKiosk({ kind: 'ready', card: null })).toEqual({ screen: 'welcome' });
   });
 
   it('a type that asks for a manager needs a PIN, or a signed-in Manager', async () => {

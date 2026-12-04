@@ -2510,6 +2510,7 @@ GET /api/v1/scanners/:id
 POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/pair-here
+POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/sample-pass
 POST /api/v1/scanners/:id/sample-pass
 POST /api/v1/scanners/:id/sign-out

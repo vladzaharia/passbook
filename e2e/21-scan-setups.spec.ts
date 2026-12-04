@@ -1,6 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { stateFile } from './helpers/auth.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
@@ -55,7 +55,7 @@ const photoFixture = (page: Page, square = false) =>
 test('admin uploads a member photo, opts it into Wallet and configures in/out rules', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const context = await browser.newContext({
     storageState: stateFile('admin'),
     reducedMotion: 'reduce',
@@ -103,7 +103,7 @@ test('admin uploads a member photo, opts it into Wallet and configures in/out ru
 test('paired customer and legacy desk views follow real check-ins, exits and revocation', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const adminContext = await browser.newContext({
     storageState: stateFile('admin'),
     reducedMotion: 'reduce',
@@ -222,7 +222,7 @@ test('paired customer and legacy desk views follow real check-ins, exits and rev
 test('Scan as Admin is optional and reuses this browser’s device in a shared session', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const context = await browser.newContext({
     storageState: stateFile('admin'),
     reducedMotion: 'reduce',

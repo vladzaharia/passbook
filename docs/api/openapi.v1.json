@@ -241498,10 +241498,12 @@
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
           "SCAN_LOOKUP_DISABLED",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -241892,6 +241894,7 @@
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
           "STALE",
+          "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -244117,6 +244120,10 @@
         },
         "description": "Creates a scanner. A device comes with a pairing code.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -244149,6 +244156,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -244426,6 +244434,10 @@
         },
         "description": "Makes a new pairing code. It replaces any live one.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "APP_SESSION_SCOPE",
@@ -244447,6 +244459,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -244607,6 +244620,10 @@
         },
         "description": "Makes a till token, shown once. It replaces the old one.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -244627,6 +244644,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -244635,6 +244653,12 @@
     },
     "/api/v1/scanners/{id}/pair-here": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Make this browser the scanner",
         "tags": [
           "scanners"
@@ -244754,12 +244778,11 @@
           "sdk": false,
           "reason": "Binds the calling browser or the signed-in admin as a scanner device."
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
@@ -244775,6 +244798,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -245348,6 +245372,10 @@
           "method": "create"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ADMITS_TOO_MANY",
           "CONSOLE_ACCESS_REQUIRED",
@@ -245377,6 +245405,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -246023,6 +246052,10 @@
         },
         "description": "Makes the zones, events, staff, sessions and devices for a set of doors in one batch. Send an `Idempotency-Key`: the same key and body replays the answer with `replayed: true` and no PINs or pairing codes (codes that ran out are reissued, `pairingReissued: true`); the same key with another body is 409 `SCAN_SETUP_KEY_REUSED`. PINs and pairing codes appear once. `?dryRun=true` returns the plan and its checks with refs in place of ids and writes nothing. Any `error` check is 422 `SCAN_SETUP_CHECKS_FAILED`. `dryRun` needs no key and runs the same rules. A `scanning:write` key makes places (live) and devices with no pairing code; staff and pairing codes need `scanning:admin`.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -246067,6 +246100,7 @@
           "SCAN_SETUP_KEY_REUSED",
           "SCAN_SETUP_LIVE_ONLY",
           "SCAN_SETUP_NAME_TAKEN",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
@@ -248318,6 +248352,10 @@
         },
         "description": "Adds a device to a scanning session.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -248353,6 +248391,7 @@
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCAN_MODE_LIVE_ONLY",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -254338,6 +254377,10 @@
         },
         "description": "Creates a staff member and reveals their PIN once.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -254359,6 +254402,7 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -254464,6 +254508,10 @@
         },
         "description": "Updates or disables a staff member.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -254482,6 +254530,7 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -254561,6 +254610,10 @@
         },
         "description": "Replaces a staff PIN and reveals the new one once.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -254578,6 +254631,7 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

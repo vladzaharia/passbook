@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { type Api, apiAs, uid } from './helpers/api.ts';
+import { type Api, recentAdminApi, uid } from './helpers/api.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
 import { readSeed } from './helpers/seed.ts';
@@ -189,7 +189,7 @@ async function look(
 test('a followed screen shows the amount, then the receipt; a desk cancel keeps the card and a re-pick shows again', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const r = await rig(api, browser);
   try {
     await status(r.screen, 'ready');
@@ -237,7 +237,7 @@ test('a followed screen shows the amount, then the receipt; a desk cancel keeps 
 });
 
 test('showDraft off shows no amount', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const r = await rig(api, browser, false);
   try {
     await status(r.screen, 'ready');

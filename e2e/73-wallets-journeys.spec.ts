@@ -5,7 +5,7 @@ import {
   makeCallbackSigningKeys,
   signedGoogleEvent,
 } from '../src/worker/modules/wallet-providers/google-callback-test-kit.ts';
-import { type Api, apiAs, BASE } from './helpers/api.ts';
+import { type Api, apiAs, BASE, recentAdminApi } from './helpers/api.ts';
 import { runMinuteCron } from './helpers/cron.ts';
 import { pairScanner } from './helpers/pair.ts';
 import {
@@ -99,19 +99,23 @@ const googleObjects = async () =>
 
 /** A paired Android door scanner on the Test org: reads codes through the native bridge, as 16-scan-door does. */
 async function pairedDoor(browser: import('@playwright/test').Browser) {
-  const created = await admin.send<{ pairing: { code: string } }>(
-    'POST',
-    '/api/v1/scanners',
-    {
-      orgId: harbor.org.id,
-      name: `Door ${harbor.org.slug}`,
-      kind: 'device',
-      accepts: { templateIds: [harbor.template.id] },
-      timeZone: 'UTC',
-      settings: { reader: 'barcode', lookup: false },
-    },
-    TEST,
-  );
+  // Creating a device scanner needs a recent sign-in, which the spec's beforeAll session has outlived.
+  const recent = await recentAdminApi();
+  const created = await recent
+    .send<{ pairing: { code: string } }>(
+      'POST',
+      '/api/v1/scanners',
+      {
+        orgId: harbor.org.id,
+        name: `Door ${harbor.org.slug}`,
+        kind: 'device',
+        accepts: { templateIds: [harbor.template.id] },
+        timeZone: 'UTC',
+        settings: { reader: 'barcode', lookup: false },
+      },
+      TEST,
+    )
+    .finally(() => recent.dispose());
   const context = await browser.newContext({
     reducedMotion: 'reduce',
     viewport: { width: 390, height: 844 },
@@ -541,12 +545,18 @@ test('journey 13: revoking Samsung drops its badge from the pass page and new em
     { expectedRevision: list.items.find((e) => e.provider === 'samsung')?.enrolmentRevision },
     TEST,
   );
-  await admin.send(
-    'POST',
-    `${base}/samsung/revoke`,
-    { expectedRevision: off.enrolmentRevision },
-    TEST,
-  );
+  // Revoke is step-up: the spec's beforeAll session may be too old for it.
+  const recent = await recentAdminApi();
+  try {
+    await recent.send(
+      'POST',
+      `${base}/samsung/revoke`,
+      { expectedRevision: off.enrolmentRevision },
+      TEST,
+    );
+  } finally {
+    await recent.dispose();
+  }
   expect(await galaxy()).toEqual(['Google']);
 
   const fresh = await testPass(admin, quay, undefined, { sendEmail: true });
