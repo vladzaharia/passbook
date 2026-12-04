@@ -251716,6 +251716,7 @@
           "resource": "scanningSessions.devices",
           "method": "forgetNfcReader"
         },
+        "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
