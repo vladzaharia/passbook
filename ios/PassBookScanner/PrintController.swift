@@ -14,6 +14,9 @@ final class PrintController: NSObject, WKScriptMessageHandler {
     private weak var webView: WKWebView?
     private let makeController: () -> UIPrintInteractionController
     private(set) var requests = 0
+    static let minInterval: TimeInterval = 3
+    private var lastPrint: Date?
+    var now: () -> Date = { Date() }
 
     init(makeController: @escaping () -> UIPrintInteractionController = { .shared }) {
         self.makeController = makeController
@@ -44,9 +47,21 @@ final class PrintController: NSObject, WKScriptMessageHandler {
         printPage()
     }
 
+    /// Ignores a repeat call inside `minInterval`, so a page cannot loop print sheets.
+    func admitRequest() -> Bool {
+        let at = now()
+        if let lastPrint, at.timeIntervalSince(lastPrint) < Self.minInterval {
+            Log.bridge.info("print.rate_limited")
+            return false
+        }
+        lastPrint = at
+        return true
+    }
+
     /// The one entry point. No policy here: the profile check (I8) runs before it.
     func printPage() {
         guard let webView, NavigationPolicy.isBridgeURL(webView.url) else { return }
+        guard admitRequest() else { return }
         requests += 1
         let controller = makeController()
         let info = UIPrintInfo(dictionary: nil)

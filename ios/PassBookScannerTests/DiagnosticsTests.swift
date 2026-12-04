@@ -107,6 +107,36 @@ final class DiagnosticsHandlerTests: XCTestCase {
         XCTAssertTrue(queue.reports.isEmpty)
     }
 
+    func testTwoScenesOnOneQueueSendEachReportOnce() async {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("crashq-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let queue = CrashQueue(url: url)
+        var routers: [(BridgeRouter, RecordingEmitter)] = []
+        var keep: [DiagnosticsHandler] = []
+        for _ in 0..<2 {
+            let emitter = RecordingEmitter()
+            let handler = DiagnosticsHandler(queue: queue, appVersion: "1.0", os: "iOS 17.4")
+            handler.attach(BridgeContext(emitter: emitter))
+            let router = BridgeRouter(state: BridgeState(), emitter: emitter)
+            router.register(handler)
+            hello(router, features: ["crashReports"])
+            routers.append((router, emitter))
+            keep.append(handler)
+        }
+        keep[0].record([RawDiagnostic(kind: .native, at: Date(), label: "cpu")])
+        await Task.yield()
+        XCTAssertEqual(routers.map { $0.1.events.filter { $0["event"] as? String == "crashReports" }.count }.reduce(0, +), 1)
+        keep[1].record([])
+        await Task.yield()
+        XCTAssertEqual(routers.map { $0.1.events.filter { $0["event"] as? String == "crashReports" }.count }.reduce(0, +), 1)
+    }
+
+    func testUnwritableQueueDoesNotCrashAndKeepsReportsInMemory() {
+        let queue = CrashQueue(url: URL(fileURLWithPath: "/nonexistent-dir/q.json"))
+        queue.add(CrashReport(id: "mx-1", kind: "native", at: 1, appVersion: "1", os: "iOS 17", detail: "cpu"))
+        XCTAssertEqual(queue.reports.count, 1)
+    }
+
     func testAckWithTooManyIdsIsIgnored() {
         let (handler, queue, emitter, url) = make()
         defer { try? FileManager.default.removeItem(at: url) }

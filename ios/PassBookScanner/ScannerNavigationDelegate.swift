@@ -80,7 +80,8 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
-        if let downloads {
+        let failed = ((navigationResponse.response as? HTTPURLResponse)?.statusCode ?? 200) >= 400
+        if let downloads, !failed {
             let source = DownloadPolicy.Source(url: webView.url)
             switch downloads.admit(response: navigationResponse.response, canShow: navigationResponse.canShowMIMEType, source: source) {
             case .download: decisionHandler(.download); return

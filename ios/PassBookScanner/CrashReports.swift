@@ -98,13 +98,41 @@ final class CrashQueue {
 
     init(url: URL) {
         self.url = url
-        stored = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Stored.self, from: $0) } ?? Stored()
+        stored = Self.load(url)
     }
+
+    private static func load(_ url: URL) -> Stored {
+        guard FileManager.default.fileExists(atPath: url.path) else { return Stored() }
+        do {
+            return try JSONDecoder().decode(Stored.self, from: Data(contentsOf: url))
+        } catch {
+            Log.bridge.error("diagnostics.queue_read_failed")
+            return Stored()
+        }
+    }
+
+    /// One queue per app: every scene shares it, so a report is stored and acknowledged once.
+    @MainActor static let shared = standard()
+
+    /// Report ids already offered to a page, by the offering scene. Memory only.
+    private var claims: [String: ObjectIdentifier] = [:]
+
+    func unclaimed(for owner: ObjectIdentifier) -> [CrashReport] {
+        let fresh = stored.reports.filter { claims[$0.id] == nil || claims[$0.id] == owner }
+        for report in fresh { claims[report.id] = owner }
+        return fresh
+    }
+
+    func release(_ owner: ObjectIdentifier) { claims = claims.filter { $0.value != owner } }
 
     static func standard() -> CrashQueue {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        } catch {
+            Log.bridge.error("diagnostics.queue_dir_failed")
+        }
         return CrashQueue(url: base.appendingPathComponent("crash-reports.json"))
     }
 
@@ -128,7 +156,10 @@ final class CrashQueue {
     }
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(stored) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        do {
+            try JSONEncoder().encode(stored).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } catch {
+            Log.bridge.error("diagnostics.queue_write_failed")
+        }
     }
 }

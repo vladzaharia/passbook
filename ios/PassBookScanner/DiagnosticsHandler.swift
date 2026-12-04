@@ -15,10 +15,10 @@ final class DiagnosticsHandler: BridgeHandler {
     private let fallbackOS: String
     private var emitter: BridgeEmitter?
     private var pageListed = false
-    private var source: MetricKitSource?
+    private static let hub = DiagnosticsHub()
 
     convenience init() {
-        self.init(queue: CrashQueue.standard(), subscribe: true)
+        self.init(queue: CrashQueue.shared, subscribe: true)
     }
 
     init(queue: CrashQueue, subscribe: Bool = false,
@@ -27,9 +27,7 @@ final class DiagnosticsHandler: BridgeHandler {
         self.queue = queue
         fallbackVersion = appVersion
         fallbackOS = os
-        if subscribe {
-            source = MetricKitSource { [weak self] raws in Task { @MainActor in self?.record(raws) } }
-        }
+        if subscribe { Self.hub.add(self) }
     }
 
     func attach(_ context: BridgeContext) { emitter = context.emitter }
@@ -50,11 +48,15 @@ final class DiagnosticsHandler: BridgeHandler {
         Task { @MainActor [weak self] in self?.flush() }
     }
 
-    func pageStarted() { pageListed = false }
+    func pageStarted() {
+        pageListed = false
+        queue.release(ObjectIdentifier(self))
+    }
 
     /// The web content process ended: a report with no page data.
     func webContentTerminated() {
         pageListed = false
+        queue.release(ObjectIdentifier(self))
         record([RawDiagnostic(kind: .webContent, at: Date(), label: "wkterminated")])
     }
 
@@ -64,8 +66,24 @@ final class DiagnosticsHandler: BridgeHandler {
     }
 
     private func flush() {
-        guard pageListed, !queue.reports.isEmpty else { return }
-        emitter?.emit(["event": "crashReports", "reports": queue.reports.map(\.json)])
+        guard pageListed else { return }
+        let reports = queue.unclaimed(for: ObjectIdentifier(self))
+        guard !reports.isEmpty else { return }
+        emitter?.emit(["event": "crashReports", "reports": reports.map(\.json)])
+    }
+}
+
+/// One MetricKit subscriber for the app; every scene's handler hears it (the shared queue dedupes).
+@MainActor
+final class DiagnosticsHub {
+    private let handlers = NSHashTable<DiagnosticsHandler>.weakObjects()
+    private var source: MetricKitSource?
+
+    func add(_ handler: DiagnosticsHandler) {
+        handlers.add(handler)
+        if source == nil {
+            source = MetricKitSource { [weak self] raws in Task { @MainActor in self?.handlers.allObjects.first?.record(raws) } }
+        }
     }
 }
 

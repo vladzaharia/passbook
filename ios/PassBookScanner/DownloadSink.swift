@@ -25,7 +25,12 @@ final class DownloadSink {
     func destination(suggestedName: String?, expectedLength: Int64) -> URL? {
         guard !DownloadPolicy.exceedsCap(expectedLength) else { return nil }
         let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        guard (try? fileManager.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return nil }
+        do {
+            try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+            Log.bridge.error("download.folder_failed")
+            return nil
+        }
         return folder.appendingPathComponent(DownloadPolicy.sanitizedName(suggestedName))
     }
 
@@ -41,11 +46,16 @@ final class DownloadSink {
     func discard(_ file: URL) {
         let folder = file.deletingLastPathComponent()
         guard folder.deletingLastPathComponent().standardizedFileURL == root.standardizedFileURL else { return }
-        try? fileManager.removeItem(at: folder)
+        remove(folder)
     }
 
     /// Leftovers from a run that ended mid-download. Once per launch: another scene may be downloading.
-    func purgeAll() { try? fileManager.removeItem(at: root) }
+    func purgeAll() { remove(root) }
+
+    private func remove(_ url: URL) {
+        guard fileManager.fileExists(atPath: url.path) else { return }
+        do { try fileManager.removeItem(at: url) } catch { Log.bridge.error("download.cleanup_failed") }
+    }
 }
 
 /// The share sheet over the scanner, anchored in the middle on iPad.

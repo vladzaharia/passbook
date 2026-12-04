@@ -54,6 +54,7 @@ final class DownloadPolicyTests: XCTestCase {
         let blob = URL(string: "blob:https://passbook.mobile/6f1c")
         XCTAssertEqual(DownloadPolicy.admit(url: blob, source: trusted, startedAsDownload: true), .download)
         XCTAssertEqual(DownloadPolicy.admit(url: blob, source: evil, startedAsDownload: true), .refuse)
+        XCTAssertEqual(DownloadPolicy.admit(url: blob, source: trusted, startedAsDownload: false), .notADownload)
         XCTAssertEqual(DownloadPolicy.admit(url: URL(string: "blob:https://evil.example/1"), source: trusted, startedAsDownload: true), .refuse)
         let data = URL(string: "data:text/csv;base64,YSxiCg==")
         XCTAssertEqual(DownloadPolicy.admit(url: data, source: trusted, startedAsDownload: true), .download)
@@ -103,5 +104,16 @@ final class DownloadPolicyTests: XCTestCase {
         try Data("x".utf8).write(to: file)
         XCTAssertFalse(sink.deliver(file))
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func testPrintIsRateLimited() {
+        let print = PrintController()
+        var clock = Date(timeIntervalSince1970: 1000)
+        print.now = { clock }
+        XCTAssertTrue(print.admitRequest())
+        clock = clock.addingTimeInterval(1)
+        XCTAssertFalse(print.admitRequest())
+        clock = clock.addingTimeInterval(PrintController.minInterval)
+        XCTAssertTrue(print.admitRequest())
     }
 }

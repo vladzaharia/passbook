@@ -19,10 +19,12 @@ enum DownloadPolicy {
 
     /// A navigation action: `startedAsDownload` is WebKit's `shouldPerformDownload` (an `a[download]`, say).
     static func admit(url: URL?, source: Source, startedAsDownload: Bool) -> Verdict {
+        // A blob link is saved only when the page asked for a download (`a[download]`).
         guard let url, let scheme = url.scheme?.lowercased() else { return startedAsDownload ? .refuse : .notADownload }
         switch scheme {
         case "blob":
             guard source.isTrusted else { return .refuse }
+            guard startedAsDownload else { return .notADownload }
             let inner = URL(string: String(url.absoluteString.dropFirst("blob:".count)))
             return NavigationPolicy.isBridgeURL(inner) ? .download : .refuse
         case "data":
