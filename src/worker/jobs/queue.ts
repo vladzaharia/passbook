@@ -125,6 +125,7 @@ export async function handleQueue(
   // message always runs.
   let used = 0;
   let ran = 0;
+  const deferred: { message: Message<unknown>; job: Job }[] = [];
   const outcomes: HookOutcome[] = [];
   for (const message of batch.messages) {
     const parsed = JobSchema.safeParse(message.body);
@@ -148,13 +149,7 @@ export async function handleQueue(
     if (ran > 0 && used + cost > queryBudget) {
       base.log.info('queue.budget_deferred', { job: parsed.data.kind, used, cost });
       // A retry would burn an attempt and could dead-letter a job that never ran: re-send instead.
-      try {
-        await env.JOBS.send(parsed.data, { delaySeconds: DEFER_SECONDS });
-        message.ack();
-      } catch (error) {
-        base.log.warn('queue.defer_failed', { code: safeCode(error, 'QUEUE_DEFER_FAILED') });
-        message.retry({ delaySeconds: DEFER_SECONDS });
-      }
+      deferred.push({ message, job: parsed.data });
       continue;
     }
     ran++;
@@ -185,5 +180,24 @@ export async function handleQueue(
       message.retry({ delaySeconds: retryDelaySeconds(message.attempts) });
     }
   }
+  await deferTail(env, base, deferred);
   await recordHookOutcomes(base, 'queue', outcomes);
+}
+
+/** Re-sends the deferred tail in one batch; if that fails each message is retried instead. */
+async function deferTail(
+  env: AppEnv,
+  base: ServiceContext,
+  deferred: { message: Message<unknown>; job: Job }[],
+): Promise<void> {
+  if (!deferred.length) return;
+  try {
+    await env.JOBS.sendBatch(
+      deferred.map(({ job }) => ({ body: job, delaySeconds: DEFER_SECONDS })),
+    );
+    for (const { message } of deferred) message.ack();
+  } catch (error) {
+    base.log.warn('queue.defer_failed', { code: safeCode(error, 'QUEUE_DEFER_FAILED') });
+    for (const { message } of deferred) message.retry({ delaySeconds: DEFER_SECONDS });
+  }
 }

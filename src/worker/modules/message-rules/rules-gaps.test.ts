@@ -112,6 +112,34 @@ describe('preview', () => {
   });
 });
 
+describe('preview authority', () => {
+  const previewAs = async (scopes: ('messages:read' | 'messages:write')[], extra = {}) =>
+    kit.api('/message-rules/preview', {
+      method: 'POST',
+      headers: {
+        ...(await kit.auth.apiKey({ orgId: kit.org.id, scopes })),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(kit.ruleBody(extra)),
+    });
+  const match = [{ input: 'memberName', values: ['Alex'] }];
+  const lastScan = {
+    anchor: { kind: 'lastScan' },
+    offset: { amount: 3, unit: 'day', when: 'after' },
+  };
+
+  it('refuses a key without the manage scope a filter, however it anchors', async () => {
+    expect((await previewAs(['messages:read'], { match })).status).toBe(403);
+    expect((await previewAs(['messages:read'], lastScan)).status).toBe(403);
+  });
+
+  it('lets a manage key preview a filter, an input anchor and a scan anchor', async () => {
+    expect((await previewAs(['messages:write'], { match })).status).toBe(200);
+    expect((await previewAs(['messages:write'])).status).toBe(200);
+    expect((await previewAs(['messages:write'], lastScan)).status).toBe(200);
+  });
+});
+
 describe('test send', () => {
   it('sends the text now to one pass, notifies, and writes no fire row', async () => {
     const pass = await kit.datedPass({ expiry: date(T0 + 30 * DAY) });

@@ -1,5 +1,6 @@
 import { strictEmail } from '../../../shared/email.ts';
 import { renderReplyToConfirm } from '../../email/reply-to-confirm.ts';
+import { bump } from '../../platform/counters.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { BadRequestError, ConflictError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -27,13 +28,26 @@ const DAY = 86_400_000;
 
 export type ReplyToState = 'none' | 'pending' | 'confirmed';
 
+/** One mailbox however it is tagged: `a+x@d` and `a+y@d` share a recipient key. */
+const mailboxOf = (address: string) => address.replace(/\+[^@]*@/, '@');
+
+/** Mails the link; false when the address already got its daily share, with the token untouched. */
 async function sendLink(
   ctx: ServiceContext,
   orgId: string,
   address: string,
   send = true,
-): Promise<void> {
+): Promise<boolean> {
   const now = ctx.clock.now();
+  if (send) {
+    // Bump first and compare, so concurrent sends cannot all pass the cap; a capped send leaves the
+    // link already mailed working.
+    const recipientKey = `reply-to-recipient:${await sha256Hex(mailboxOf(address))}`;
+    if ((await bump(ctx.env.DB, recipientKey, now - (now % DAY))) > DAILY_PER_RECIPIENT) {
+      ctx.log.warn('reply_to.recipient_capped', { orgId, code: 'REPLY_TO_RECIPIENT_CAPPED' });
+      return false;
+    }
+  }
   const token = ctx.ids.token(32);
   await putPendingReplyTo(
     ctx.env.DB,
@@ -43,15 +57,8 @@ async function sendLink(
     now + LINK_TTL_MS,
     now,
   );
-  if (!send) return;
+  if (!send) return true;
   await assertNotPreviewOnly(ctx.env.DB, orgId);
-  const recipientKey = `reply-to-recipient:${await sha256Hex(address)}`;
-  const window = now - (now % DAY);
-  if ((await readCounter(ctx.env.DB, recipientKey, window)) >= DAILY_PER_RECIPIENT) {
-    ctx.log.warn('reply_to.recipient_capped', { orgId, code: 'REPLY_TO_RECIPIENT_CAPPED' });
-    return;
-  }
-  await bumpCounter(ctx.env.DB, recipientKey, window);
   const org = await getOrg(ctx.env.DB, orgId);
   const email = renderReplyToConfirm({
     orgName: org?.name ?? 'An organization',
@@ -75,6 +82,7 @@ async function sendLink(
       reason: error instanceof Error ? error.name : typeof error,
     });
   }
+  return true;
 }
 
 /** Called after the org's support address changed: a new one waits for confirmation. */
@@ -126,7 +134,11 @@ export async function resendReplyTo(ctx: ServiceContext, orgId: string): Promise
   )
     throw new ConflictError('Wait a minute, then send the link again.', 'REPLY_TO_RESEND_LIMITED');
   await bumpCounter(ctx.env.DB, key, window);
-  await sendLink(ctx, orgId, address);
+  if (!(await sendLink(ctx, orgId, address)))
+    throw new ConflictError(
+      'This address already received its links today. Try again tomorrow.',
+      'REPLY_TO_RESEND_LIMITED',
+    );
 }
 
 export async function confirmReplyTo(ctx: ServiceContext, orgId: string, token: string) {

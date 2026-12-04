@@ -307,11 +307,12 @@ export async function outboxAvailableAt(db: D1Database, id: string): Promise<num
   return row?.available_at ?? 0;
 }
 
-/** Adds `n` to a rate counter in its window. */
-export const addToCounter = (db: D1Database, key: string, window: number, n: number) =>
-  run(
+/** When an enqueued outbox row becomes due; null for a row in any other state. */
+export async function enqueuedDueAt(db: D1Database, id: string): Promise<number | null> {
+  const row = await first<{ available_at: number }>(
     db,
-    `INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)
-     ON CONFLICT (key, window_start) DO UPDATE SET count = count + excluded.count`,
-    [key, window, n],
+    "SELECT available_at FROM outbox WHERE id = ? AND state = 'enqueued'",
+    [id],
   );
+  return row?.available_at ?? null;
+}

@@ -9,6 +9,7 @@ import { jobCtxOf } from './delivery-test-fixtures.ts';
 import { enqueuePassEmail } from './issuance-intent.ts';
 import { dailyDelivery, handleEmailSend, handlePushDeliver, sweepDelivery } from './jobs.ts';
 import { getOutbox } from './repo.ts';
+import { claimOutbox, releaseOutbox } from './repo-outbox-processing.ts';
 import { enqueuePush } from './service.ts';
 
 const job = () => jobCtxOf(kit);
@@ -328,5 +329,26 @@ describe('claim guard', () => {
     await handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx);
     expect((await getOutbox(kit.env.DB, row?.id ?? ''))?.attempts).toBe(3);
     kit.apns.results.clear();
+  });
+});
+
+describe('release backoff', () => {
+  it('refuses a claim before retryAt and grants it after', async () => {
+    const pass = await kit.pass();
+    await enqueuePush(job(), pass.id, 'refresh');
+    await kit.settle();
+    const row = await first<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM outbox WHERE pass_id = ? AND kind = 'push'",
+      [pass.id],
+    );
+    const id = row?.id ?? '';
+    const now = kit.clock.now();
+    const claimed = await claimOutbox(kit.env.DB, id, 'l1', now, 300_000);
+    expect(claimed).not.toBeNull();
+    const retryAt = now + retryDelaySeconds(1) * 1000;
+    await releaseOutbox(kit.env.DB, id, 'l1', retryAt, 'APNS_TRANSIENT');
+    expect(await claimOutbox(kit.env.DB, id, 'l2', retryAt - 1, 300_000)).toBeNull();
+    expect(await claimOutbox(kit.env.DB, id, 'l2', retryAt, 300_000)).not.toBeNull();
   });
 });

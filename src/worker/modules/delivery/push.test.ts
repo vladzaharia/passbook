@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
 import { deviceToken, makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { retryDelaySeconds } from '../../jobs/retry.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { beginTransfer, interveneAtD1 } from '../apple/credential-transfer-test-fixtures.ts';
@@ -721,7 +722,7 @@ describe('per-device APNs handling', () => {
 
     kit.apns.sent.length = 0;
     kit.apns.results.delete(B);
-    kit.clock.advance(10 * 60_000);
+    kit.clock.advance(retryDelaySeconds(1) * 1000);
     await deliver(outboxId);
     expect(kit.apns.sent.map((s) => s.token)).toEqual([B]);
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'sent', attempts: 2 });
@@ -756,9 +757,13 @@ describe('per-device APNs handling', () => {
     await expect(deliver(outboxId)).rejects.toBeInstanceOf(TransientDeliveryError);
     kit.apns.results.clear();
     kit.apns.sent.length = 0;
+    kit.clock.advance(retryDelaySeconds(1) * 1000 - 1000);
     await deliver(outboxId);
     expect(kit.apns.sent).toHaveLength(0);
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'enqueued', attempts: 1 });
+    kit.clock.advance(1000);
+    await deliver(outboxId);
+    expect(kit.apns.sent).toHaveLength(1);
   });
 
   it('keeps registrations while the hour shows a gone spike', async () => {
@@ -767,8 +772,8 @@ describe('per-device APNs handling', () => {
     const window = now - (now % 3_600_000);
     await run(
       kit.env.DB,
-      "INSERT INTO counters (key, window_start, count) VALUES ('push-results', ?1, 100), ('push-gone', ?1, 40) ON CONFLICT (key, window_start) DO UPDATE SET count = excluded.count",
-      [window],
+      "INSERT INTO counters (key, window_start, count) VALUES ('push-results:' || ?2, ?1, 100), ('push-gone:' || ?2, ?1, 40) ON CONFLICT (key, window_start) DO UPDATE SET count = excluded.count",
+      [window, pass.identityId],
     );
     kit.apns.results.set(A, { status: 410, reason: 'Unregistered' });
     await deliver(outboxId);
@@ -789,7 +794,7 @@ describe('per-device APNs handling', () => {
     expect((await health())?.apns_health).toBe('failing');
     expect(await registrations(pass.id)).toBe(3);
     kit.apns.results.clear();
-    kit.clock.advance(10 * 60_000);
+    kit.clock.advance(retryDelaySeconds(1) * 1000);
     await deliver(outboxId);
     expect((await health())?.apns_health).toBe('healthy');
   });

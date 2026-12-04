@@ -14,8 +14,10 @@ import {
   UpdateMessageRuleSchema,
 } from '../../../shared/contracts/index.ts';
 import { modeOf } from '../../platform/auth.ts';
+import { actorOf } from '../../platform/context.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { activeMembership } from '../orgs/repo-members.ts';
 import {
   actorFor,
@@ -216,6 +218,12 @@ register(
   },
 );
 
+// Each preview counts passes over holder data: paced per actor.
+messageRulesRoutes.use(
+  '/preview',
+  rateLimit('RL_API_KEY', (c) => `rule-preview:${actorOf(c.var.auth).id ?? clientIp(c)}`),
+);
+
 register(
   messageRulesRoutes,
   'message-rules',
@@ -231,12 +239,12 @@ register(
     const auth = authOf(c);
     const body = c.req.valid('json');
     assertOrg(c, body.orgId);
-    // Counts over holder inputs are a probe: a filter needs the manage capability.
+    // Counts over holder inputs are a probe: a filter or an input anchor needs the manage capability.
     await tenantAuthorityOf(
       ctx,
       auth,
       body.orgId,
-      body.match ? 'messages:manage' : 'messages:read',
+      body.match || body.anchor.kind === 'input' ? 'messages:manage' : 'messages:read',
     );
     return c.json(await previewRule(ctx, modeOf(auth), body));
   },

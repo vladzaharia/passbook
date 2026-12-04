@@ -196,6 +196,41 @@ describe('job router', () => {
     expect(messages[2]?.retried).toBeNull();
   });
 
+  it('re-sends the deferred tail in one delayed batch, and retries it when that fails', async () => {
+    const original = JOB_HANDLERS['connection.webhook'];
+    JOB_HANDLERS['connection.webhook'] = async () => {};
+    const full = (eventId: string) =>
+      message({
+        kind: 'connection.webhook',
+        connectionId: 'c1',
+        orgId: 'org1',
+        generation: 1,
+        eventId,
+        refs: Array.from({ length: 20 }, (_, i) => `r${i}`),
+      });
+    const sendBatch = vi.spyOn(env.JOBS, 'sendBatch');
+    try {
+      const ok = ['a', 'b', 'c'].map(full);
+      sendBatch.mockResolvedValueOnce(undefined as never);
+      await handleQueue(batch(JOBS_QUEUE, ok), env as AppEnv, createExecutionContext());
+      expect(sendBatch).toHaveBeenCalledTimes(1);
+      const sent = sendBatch.mock.calls[0]?.[0] as { delaySeconds?: number }[];
+      expect(sent).toHaveLength(2);
+      expect(sent.every((m) => (m.delaySeconds ?? 0) > 0)).toBe(true);
+      expect(ok.map((m) => m.acked)).toEqual([true, true, true]);
+
+      const bad = ['a', 'b', 'c'].map(full);
+      sendBatch.mockRejectedValueOnce(new Error('queue down'));
+      await handleQueue(batch(JOBS_QUEUE, bad), env as AppEnv, createExecutionContext());
+      expect(bad[0]?.acked).toBe(true);
+      expect(bad[1]?.retried).not.toBeNull();
+      expect(bad[2]?.retried).not.toBeNull();
+    } finally {
+      sendBatch.mockRestore();
+      JOB_HANDLERS['connection.webhook'] = original;
+    }
+  });
+
   it('runs a whole batch of small jobs and always runs the first message', async () => {
     const original = JOB_HANDLERS['push.deliver'];
     const ran: string[] = [];
