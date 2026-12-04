@@ -6,10 +6,13 @@ import { ACCESS_COPY } from '@/shared/copy/access.ts';
 const html = readFileSync(join(process.cwd(), 'marketing/access.html'), 'utf8');
 const NOT_SENT = ACCESS_COPY.unavailable;
 
-const reset = vi.fn();
+let callback: (t: string) => void = () => undefined;
+// A real reset issues a fresh token, so the mock does too.
+const reset = vi.fn(() => callback('tok'));
 const remove = vi.fn();
 const render = vi.fn((_el: HTMLElement, o: Record<string, unknown>) => {
-  (o.callback as (t: string) => void)('tok');
+  callback = o.callback as (t: string) => void;
+  callback('tok');
   return 'w1';
 });
 
