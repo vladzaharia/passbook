@@ -1,9 +1,23 @@
+import {
+  ArrowLeftRight,
+  Clock,
+  Layers,
+  Monitor,
+  MonitorSmartphone,
+  RefreshCw,
+  ScanLine,
+  Ticket,
+  UserCheck,
+  UserSearch,
+} from 'lucide-react';
+import { zoneLabel } from '@/web/lib/timezones.ts';
 import { WizardReview } from '@/web/ui/index.ts';
-import type { SessionDraft } from './draft.ts';
+import { customerOn, type SessionDraft } from './draft.ts';
 import { ruleLabel, type SessionStepId } from './session-steps.ts';
 
 const DIRECTION = { pass: 'Pass rules', in: 'In', out: 'Out', both: 'Both' } as const;
-const yes = (on: boolean) => (on ? 'On' : 'Off');
+
+const CONSEQUENCES = [{ icon: RefreshCw, text: 'Devices added to it follow these rules.' }];
 
 /** What the session will do, by step, each with a way back to change it. */
 export function SessionReview({
@@ -16,44 +30,66 @@ export function SessionReview({
   onEdit: (id: SessionStepId) => void;
 }) {
   const n = draft.templateIds.length + draft.eventIds.length;
+  const zones = draft.zoneIds?.length ?? 0;
   return (
     <WizardReview<SessionStepId>
       onEdit={onEdit}
+      consequences={CONSEQUENCES}
       sections={[
         {
           id: 'passes',
           title: 'Passes',
-          items: [
-            { label: 'Name', value: draft.name.trim() },
-            ...(orgName ? [{ label: 'Organization', value: orgName }] : []),
+          rows: [
             {
-              label: 'Admits',
-              value: draft.accepts === 'all' ? 'Any pass type' : `${n} selected`,
+              icon: Ticket,
+              title: draft.name.trim(),
+              line: draft.accepts === 'all' ? 'Any pass type' : `${n} selected`,
+              ...(orgName ? { meta: orgName } : {}),
             },
-            { label: 'Hours', value: draft.hoursOn ? 'Set hours' : 'Always open' },
+            {
+              icon: Clock,
+              title: draft.hoursOn ? 'Set hours' : 'Always open',
+              line: zoneLabel(draft.timeZone),
+            },
           ],
         },
-        { id: 'rules', title: 'Admission', items: [{ label: 'Rule', value: ruleLabel(draft) }] },
+        { id: 'rules', title: 'Admission', rows: [{ icon: ScanLine, title: ruleLabel(draft) }] },
         {
           id: 'access',
           title: 'Access',
-          items: [{ label: 'Direction', value: DIRECTION[draft.direction] }],
+          rows: [
+            { icon: ArrowLeftRight, title: DIRECTION[draft.direction], line: 'Direction' },
+            ...(zones
+              ? [{ icon: Layers, title: `${zones} ${zones === 1 ? 'zone' : 'zones'}` }]
+              : []),
+          ],
         },
         {
           id: 'customer',
-          title: 'Customer screen',
-          items: [{ label: 'Greeting', value: draft.customer?.welcome?.trim() || 'Default' }],
+          title: 'Screen',
+          rows: [
+            {
+              icon: MonitorSmartphone,
+              title: customerOn(draft) ? 'Customised' : 'Default',
+              line: draft.customer?.welcome?.trim() || undefined,
+            },
+          ],
         },
         {
           id: 'defaults',
-          title: 'Device defaults',
-          items: [
+          title: 'Devices',
+          rows: [
             {
-              label: 'On scan',
-              value: draft.flow === 'choose' ? 'Review before check-in' : 'Check in automatically',
+              icon: Monitor,
+              title: draft.flow === 'choose' ? 'Review before check-in' : 'Check in automatically',
+              line: draft.reader === 'barcode' ? 'Hardware scanner' : 'Camera',
             },
-            { label: 'Reader', value: draft.reader === 'barcode' ? 'Hardware scanner' : 'Camera' },
-            { label: 'Look up people', value: yes(draft.lookup) },
+            { icon: UserSearch, title: draft.lookup ? 'Look up people' : 'No lookup' },
+            {
+              icon: UserCheck,
+              title: draft.staffSignIn ? 'Staff sign in' : 'No staff sign-in',
+              line: draft.hardLimit ? 'Hard limit' : undefined,
+            },
           ],
         },
       ]}
