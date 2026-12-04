@@ -40,7 +40,8 @@ export function fillCoverage(
         const xa = (hits[h] as { x: number }).x - gx;
         const xb = (hits[h + 1] as { x: number }).x - gx;
         for (let c = Math.max(0, Math.floor(xa)); c <= Math.min(gw - 1, Math.floor(xb)); c++)
-          out[row * gw + c] += (Math.min(xb, c + 1) - Math.max(xa, c)) / SUB;
+          out[row * gw + c] =
+            (out[row * gw + c] as number) + (Math.min(xb, c + 1) - Math.max(xa, c)) / SUB;
       }
     }
   return out;

@@ -1,16 +1,9 @@
-// What a photo layer draws when the pass has no photo: a soft brand glow with a large monogram on it,
-// or a head-and-shoulders mark when the name has no A-Z letters. Both are anti-aliased geometry.
-import { clamp, ease } from './color.ts';
+// What a photo layer draws when the pass has no photo: a large monogram in the brand colour, or a
+// head-and-shoulders mark when the name has no A-Z letters. Both are anti-aliased geometry.
+import { clamp } from './color.ts';
 import { CAP_HEIGHT, layoutLetters } from './glyphs.ts';
 import { fillCoverage } from './raster.ts';
 import type { PhotoLayer } from './schema.ts';
-
-export interface FallbackField {
-  /** Brand glow, 0..1. */
-  glow: (px: number, py: number) => number;
-  /** Mark coverage, 0..1. */
-  mark: (px: number, py: number) => number;
-}
 
 function monogram(layer: PhotoLayer, s: number, letters: string) {
   const { x, y, w, h } = layer.box;
@@ -49,13 +42,11 @@ function silhouette(layer: PhotoLayer, s: number) {
   };
 }
 
-export function fallbackField(layer: PhotoLayer, s: number, letters: string): FallbackField {
-  const { x, y, w, h } = layer.box;
-  const cx = (x + w / 2) * s;
-  const cy = (y + h * 0.5) * s;
-  const r = Math.max(w * 0.55, h * 0.7) * s;
-  return {
-    glow: (px, py) => 1 - ease(Math.hypot(px - cx, (py - cy) * 1.15) / r),
-    mark: letters ? monogram(layer, s, letters) : silhouette(layer, s),
-  };
+/** Mark coverage at a poster pixel, 0..1. */
+export function fallbackField(
+  layer: PhotoLayer,
+  s: number,
+  letters: string,
+): (px: number, py: number) => number {
+  return letters ? monogram(layer, s, letters) : silhouette(layer, s);
 }

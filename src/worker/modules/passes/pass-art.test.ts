@@ -28,7 +28,7 @@ const manifest = {
         kind: 'photo',
         box: { x: 0, y: 0, w: 358, h: 304 },
         mask: { kind: 'ellipse', fade: { bottom: 96 } },
-        treatment: 'duotone',
+        treatment: 'natural',
         fallback: { kind: 'initials', input: 'name' },
       },
     ],

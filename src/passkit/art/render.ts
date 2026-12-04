@@ -2,7 +2,7 @@ import { sha1Hex } from '../sign/index.ts';
 import { decodePng, encodePng } from '../stamps/png.ts';
 import { ART_COMPOSITOR_VERSION, type ArtColors, composeArtwork } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
-import type { ArtManifest } from './schema.ts';
+import type { ArtManifest, Focus } from './schema.ts';
 
 /** Poster artwork is 1074x1344 at @3x: 1.44 MP. */
 export const ART_BASE_MAX_PIXELS = 1_500_000;
@@ -18,6 +18,8 @@ export interface ArtRender {
   base: { 2: Uint8Array; 3: Uint8Array };
   /** PNG bytes of the member photo; null draws the fallback. */
   photo: Uint8Array | null;
+  /** The holder's head in the photo, normalised; absent crops by the layer's anchor. */
+  focus?: Focus | null;
 }
 
 /** Content key of one render: changes with the compositor, the layer spec, the base art and the values drawn. */
@@ -34,6 +36,7 @@ export async function artKey(req: ArtRender): Promise<string> {
         await sha1Hex(req.base[3]),
         req.photo ? await sha1Hex(req.photo) : letters,
         layer?.fallback.kind,
+        req.photo ? (req.focus ?? null) : null,
       ]),
     ),
   );
@@ -47,6 +50,7 @@ export function renderArt(req: ArtRender, scale: 2 | 3): Uint8Array {
   const composed = composeArtwork({
     base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
     photo,
+    focus: req.focus ?? null,
     layer,
     scrim: req.art.scrim !== 'none',
     colors: req.colors,

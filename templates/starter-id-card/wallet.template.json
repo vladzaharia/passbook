@@ -28,9 +28,11 @@
           "h": 304
         },
         "mask": {
-          "kind": "ellipse",
+          "kind": "rect",
           "fade": {
-            "bottom": 96
+            "left": 64,
+            "right": 64,
+            "bottom": 110
           }
         },
         "anchor": {
@@ -41,9 +43,8 @@
           "order": "over",
           "opacity": 0.45
         },
-        "treatment": "duotone",
+        "treatment": "natural",
         "ink": "label",
-        "levels": 10,
         "fallback": {
           "kind": "initials",
           "input": "name"

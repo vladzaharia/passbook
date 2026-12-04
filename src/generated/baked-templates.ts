@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "33e6e166619fd612866fcaa9caef55b5701da4c3";
+export const BAKED_BUILD_HASH = "6718ec731da6379a80e14efeb6efa05e81586899";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -9549,7 +9549,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-id-card",
     "slug": "starter-id-card",
-    "version": "476f714fa41033e0",
+    "version": "338eb6ffd824e0e4",
     "name": "ID card",
     "description": "Poster ID on iOS 27, a classic ID card before it. Photo, name, number and a scannable code.",
     "org": null,
@@ -9588,9 +9588,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
               "h": 304
             },
             "mask": {
-              "kind": "ellipse",
+              "kind": "rect",
               "fade": {
-                "bottom": 96
+                "left": 64,
+                "right": 64,
+                "bottom": 110
               }
             },
             "anchor": {
@@ -9601,9 +9603,8 @@ export const bakedTemplates: readonly BakedTemplate[] = [
               "order": "over",
               "opacity": 0.45
             },
-            "treatment": "duotone",
+            "treatment": "natural",
             "ink": "label",
-            "levels": 10,
             "fallback": {
               "kind": "initials",
               "input": "name"
@@ -10127,7 +10128,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/artwork@2x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/artwork@2x.png"
         }
       },
       {
@@ -10141,7 +10142,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/artwork@3x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/artwork@3x.png"
         }
       },
       {
@@ -10154,7 +10155,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1410003908,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/en.lproj/pass.strings"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/en.lproj/pass.strings"
         }
       },
       {
@@ -10168,7 +10169,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/icon@2x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/icon@2x.png"
         }
       },
       {
@@ -10182,7 +10183,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/icon@3x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/icon@3x.png"
         }
       },
       {
@@ -10196,7 +10197,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/logo@2x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/logo@2x.png"
         }
       },
       {
@@ -10210,7 +10211,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/logo@3x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/logo@3x.png"
         }
       },
       {
@@ -10224,7 +10225,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/primaryLogo@2x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/primaryLogo@2x.png"
         }
       },
       {
@@ -10238,7 +10239,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/primaryLogo@3x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/primaryLogo@3x.png"
         }
       },
       {
@@ -10252,7 +10253,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/thumbnail@2x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/thumbnail@2x.png"
         }
       },
       {
@@ -10266,7 +10267,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/thumbnail@3x.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/thumbnail@3x.png"
         }
       },
       {
@@ -10280,7 +10281,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/wallets/google/logo.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/wallets/google/logo.png"
         }
       },
       {
@@ -10294,7 +10295,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/476f714fa41033e0/wallets/google/thumbnail.png"
+          "path": "/templates/starter-id-card/338eb6ffd824e0e4/wallets/google/thumbnail.png"
         }
       }
     ],

@@ -52,7 +52,7 @@ export function lineDetail(
  * The base artwork under a layer with its line art and its 8-bit gradient steps averaged away: two box
  * passes of `radius` in each direction. Three floats per pixel, row-major within `[x0,x1) x [y0,y1)`.
  * The art's gradients are quantised into visible horizontal bands; showing the base through a photo's
- * glow through this keeps the glow smooth, and `lineDetail` redraws the lines.
+ * soft edge through this keeps it smooth, and `lineDetail` redraws the lines.
  */
 export function smoothBase(
   base: Rgba,

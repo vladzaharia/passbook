@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { sha1Hex } from '../sign/index.ts';
 import type { Rgba } from '../stamps/png.ts';
 import type { TemplateManifest } from '../types.ts';
-import { syntheticPortrait } from './__fixtures__/portrait.ts';
+import { busyPhoto } from './__fixtures__/busy-photo.ts';
 import { type ArtColors, composeArtwork, parseColor } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
 import { artIssues } from './issues.ts';
-import { artManifestSchema, type PhotoLayer, POSTER, POSTER_ZONES } from './schema.ts';
+import { artManifestSchema, type Focus, type PhotoLayer, POSTER, POSTER_ZONES } from './schema.ts';
 
 const colors: ArtColors = {
   background: [20, 20, 22],
@@ -15,7 +15,7 @@ const colors: ArtColors = {
 };
 const base: Rgba = { width: 716, height: 896, data: new Uint8Array(716 * 896 * 4).fill(30) };
 for (let i = 3; i < base.data.length; i += 4) base.data[i] = 255;
-/** A 40x50 gradient with a bright disc: enough tonal range to posterize. */
+/** A 40x50 gradient with a bright disc: a small photo with real tonal range. */
 const photo: Rgba = { width: 40, height: 50, data: new Uint8Array(40 * 50 * 4) };
 for (let y = 0; y < 50; y++)
   for (let x = 0; x < 40; x++) {
@@ -28,8 +28,7 @@ const layer = (over: Partial<PhotoLayer>): PhotoLayer => ({
   mask: { kind: 'ellipse', fade: { bottom: 96 } },
   anchor: { x: 0.5, y: 0.12 },
   detail: { order: 'over', opacity: 0.45 },
-  treatment: 'duotone',
-  levels: 10,
+  treatment: 'natural',
   fallback: { kind: 'initials', input: 'name' },
   ...over,
 });
@@ -37,13 +36,13 @@ const hash = async (img: Rgba) => sha1Hex(img.data);
 
 describe('composeArtwork', () => {
   const cases = [
-    ['ellipse duotone', {}, 'photo'],
+    ['ellipse natural', {}, 'photo'],
     [
-      'rect mono',
-      { mask: { kind: 'rect', fade: { bottom: 60, left: 40 } }, treatment: 'mono' },
+      'rect tint',
+      { mask: { kind: 'rect', fade: { bottom: 60, left: 40 } }, treatment: 'tint' },
       'photo',
     ],
-    ['natural under', { treatment: 'natural', detail: { order: 'under', opacity: 0.5 } }, 'photo'],
+    ['warm under', { treatment: 'warm', detail: { order: 'under', opacity: 0.5 } }, 'photo'],
     ['initials fallback', {}, 'initials'],
     ['silhouette fallback', {}, 'silhouette'],
   ] as const;
@@ -69,20 +68,25 @@ describe('composeArtwork', () => {
   it('pins the output', () => {
     expect(pinned).toMatchInlineSnapshot(`
       {
-        "ellipse duotone": "4832331c325f1fc47707931e677b0790c6042c73",
-        "initials fallback": "80acf3d5c47d11b72424ba736059037c2b1901e7",
-        "natural under": "1729a2f81ece8dba47d420ff42fbb4393d4e59fe",
-        "rect mono": "fc918f33aa346f0eb6ce89ac48cac18a1cceeca8",
-        "silhouette fallback": "3986e6bd35adb9ecb4fca20c686f68b8b2c21bf7",
+        "ellipse natural": "53bd1de4453a9938465ea01cc822f272d46b51b7",
+        "initials fallback": "f4e558fd619edaa609ffe0c29df3307d17242cc6",
+        "rect tint": "d10141b0b9fe46c646e16e26a0e3dbe56e66ad10",
+        "silhouette fallback": "e387ec425391987b9a8bac0c37ff84fa04a71822",
+        "warm under": "01a51c7f11e1435e621d398c8cdcd73b1bfa5458",
       }
     `);
   });
-  it('treatments and photos change the pixels', async () => {
-    const make = (treatment: PhotoLayer['treatment'], p: Rgba | null) =>
+  it('treatments, photos and a focus box change the pixels', async () => {
+    const make = (
+      treatment: PhotoLayer['treatment'],
+      p: Rgba | null,
+      focus = null as Focus | null,
+    ) =>
       hash(
         composeArtwork({
           base,
           photo: p,
+          focus,
           layer: layer({ treatment }),
           scrim: true,
           colors,
@@ -91,12 +95,13 @@ describe('composeArtwork', () => {
       );
     expect(
       new Set([
-        await make('duotone', photo),
-        await make('mono', photo),
         await make('natural', photo),
-        await make('duotone', null),
+        await make('tint', photo),
+        await make('warm', photo),
+        await make('natural', photo, { x: 0.1, y: 0.05, w: 0.5, h: 0.4 }),
+        await make('natural', null),
       ]).size,
-    ).toBe(4);
+    ).toBe(5);
   });
   it('a scrim keeps the footer band dark and none leaves the art alone', () => {
     const lit: Rgba = { ...base, data: new Uint8Array(base.data).fill(200) };
@@ -131,13 +136,13 @@ describe('composeArtwork', () => {
     ['dark', colors],
     ['light', { background: [241, 237, 229], foreground: [28, 28, 32], label: [178, 36, 80] }],
   ];
-  it.each(palettes)('keeps text legible over a bright portrait on %s colours', (_n, pal) => {
+  it.each(palettes)('keeps text legible over a bright photo on %s colours', (_n, pal) => {
     const s = 716 / POSTER.w;
     const art: Rgba = { ...base, data: new Uint8Array(base.data) };
     for (let i = 0; i < art.data.length; i += 4) art.data.set([...pal.background, 255], i);
     const out = composeArtwork({
       base: art,
-      photo: syntheticPortrait(true),
+      photo: busyPhoto(true),
       layer: layer({}),
       scrim: true,
       colors: pal,

@@ -47,9 +47,14 @@ export const photoLayerSchema = z
       .optional(),
     /** Strongest coverage of the layer, 0..1. Default 0.92. */
     opacity: z.number().min(0.2).max(1).optional(),
-    treatment: z.enum(['duotone', 'mono', 'natural']),
+    /**
+     * How the photo is drawn. All keep the holder's natural colour on the face and make the rest of the
+     * frame recede: `natural` dims and desaturates it, `tint` washes it in the `ink` colour, `warm` gives a
+     * soft warm grade and a portrait-mode blur.
+     */
+    treatment: z.enum(['natural', 'tint', 'warm']),
+    /** The `tint` treatment's colour. Default `label`. */
     ink: ink.optional(),
-    levels: z.union([z.literal(8), z.literal(10), z.literal(12), z.literal(16)]).optional(),
     /** What the layer holds when the pass has no photo: the holder's initials, from this input. */
     fallback: z
       .object({
@@ -70,5 +75,16 @@ export const artManifestSchema = z
   })
   .strict();
 
+/** The holder's head in the photo, normalised 0..1 with a top-left origin; frames the crop when known. */
+export const focusSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    w: z.number().min(0.02).max(1),
+    h: z.number().min(0.02).max(1),
+  })
+  .strict();
+
+export type Focus = z.infer<typeof focusSchema>;
 export type ArtManifest = z.infer<typeof artManifestSchema>;
 export type PhotoLayer = z.infer<typeof photoLayerSchema>;
