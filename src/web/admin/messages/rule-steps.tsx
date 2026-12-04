@@ -1,22 +1,12 @@
 import { BROADCAST_MESSAGE_MAX } from '@/shared/contracts/broadcasts.ts';
 import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
 import { ruleSummary } from '@/shared/copy/message-rules.ts';
-import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
-import { zoneLabel } from '../../lib/timezones.ts';
-import {
-  FormField,
-  Input,
-  Select,
-  Textarea,
-  WizardReview,
-  type WizardReviewSection,
-} from '../../ui/index.ts';
+import { FormField, Input, Select, Textarea } from '../../ui/index.ts';
 import type { FieldDef } from '../passes/schema-form/index.ts';
 import { CLEAR_CHOICES } from './labels.ts';
 import { LockScreenNotice } from './lock-screen.tsx';
 import { MatchEditor } from './match-editor.tsx';
 import { QuickMessages } from './quick-messages.tsx';
-import { RulePreview } from './rule-preview.tsx';
 import { keyLabel, LAST_SCAN, type RuleField, type RuleState } from './rule-state.ts';
 import { TemplateChoices } from './template-choices.tsx';
 
@@ -24,7 +14,7 @@ export const RULE_STEPS = [
   { id: 'passes', title: 'Passes', heading: 'Pick the passes' },
   { id: 'when', title: 'When', heading: 'Set when it sends' },
   { id: 'message', title: 'Message', heading: 'Write the message' },
-  { id: 'review', title: 'Review', heading: 'Check who is due' },
+  { id: 'review', title: 'Review', heading: 'Check and create' },
 ] as const;
 export type RuleStepId = (typeof RULE_STEPS)[number]['id'];
 
@@ -151,7 +141,7 @@ export function StepMessage({
         label="Text"
         required
         error={errors.message}
-        help={`${state.message.length} of ${BROADCAST_MESSAGE_MAX}. Keep private details out.`}
+        help={`${state.message.length} of ${BROADCAST_MESSAGE_MAX}`}
       >
         {(c) => (
           <Textarea
@@ -179,63 +169,5 @@ export function StepMessage({
         <LockScreenNotice org={org} text={state.message.trim()} />
       ) : null}
     </div>
-  );
-}
-
-/** What the rule will do, by step, under the passes it would reach in the next 14 days. */
-export function RuleReview({
-  state,
-  fields,
-  names,
-  preview,
-  onEdit,
-}: {
-  state: RuleState;
-  fields: readonly FieldDef[];
-  /** Names of the chosen templates. */
-  names: readonly string[];
-  preview: Parameters<typeof RulePreview>[0];
-  onEdit: (step: RuleStepId) => void;
-}) {
-  const sections: WizardReviewSection<RuleStepId>[] = [
-    {
-      id: 'passes',
-      title: 'Passes',
-      items: [
-        { label: 'Name', value: state.name.trim() },
-        { label: 'Templates', value: names.join(', ') },
-        ...(state.match.length ? [{ label: 'Conditions', value: String(state.match.length) }] : []),
-      ],
-    },
-    {
-      id: 'when',
-      title: 'When',
-      items: [
-        { label: 'Sends', value: whenSummary(state, fields) ?? '' },
-        { label: 'Time zone', value: zoneLabel(state.timeZone || DEFAULT_TIME_ZONE) },
-      ],
-    },
-    {
-      id: 'message',
-      title: 'Message',
-      items: [
-        { label: 'Text', value: state.message.trim() },
-        {
-          label: 'Clear after',
-          value: CLEAR_CHOICES.find((c) => c.value === state.clear)?.label ?? state.clear,
-        },
-      ],
-    },
-  ];
-  return (
-    <WizardReview
-      sections={sections}
-      onEdit={onEdit}
-      preview={
-        <div className="rounded-lg border border-border-strong bg-surface-raised p-4">
-          <RulePreview {...preview} />
-        </div>
-      }
-    />
   );
 }

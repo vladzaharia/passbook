@@ -9,12 +9,19 @@ import { Button, Callout, toast, useWizard, WizardDialog } from '../../ui/index.
 import { useTemplates } from '../templates/api.ts';
 import { useTemplateDetails } from './audience.tsx';
 import { commonFields } from './common-fields.ts';
-import { bodyOf, INITIAL_RULE, type RuleState, stateOfRule } from './rule-state.ts';
+import { RuleReview } from './rule-review.tsx';
+import {
+  bodyOf,
+  INITIAL_RULE,
+  messageSummary,
+  passesSummary,
+  type RuleState,
+  stateOfRule,
+} from './rule-state.ts';
 import {
   RULE_FIELD_STEP,
   RULE_HINTS,
   RULE_STEPS,
-  RuleReview,
   StepMessage,
   StepPasses,
   stepErrors,
@@ -45,7 +52,10 @@ export function RuleEditor({
   useSeededZone(rule ? undefined : orgId, (from, to) =>
     setState((s) => (s.timeZone === from ? { ...s, timeZone: to } : s)),
   );
-  const org = useOrgOptions().data?.items.find((o) => o.id === orgId);
+  const orgItem = useOrgOptions().data?.items.find((o) => o.id === orgId);
+  const org = orgItem
+    ? { id: orgItem.id, name: orgItem.name, accent: orgItem.branding.accent ?? null }
+    : undefined;
   const templates = useTemplates({ orgId });
   const usable = useMemo(
     () =>
@@ -55,6 +65,7 @@ export function RuleEditor({
     [orgId, templates.data],
   );
   const details = useTemplateDetails(usable, orgId);
+  const names = usable.filter((t) => state.templateIds.includes(t.id)).map((t) => t.name);
   const chosen = state.templateIds.flatMap((id) => details.get(id) ?? []);
   const fields = useMemo(() => commonFields(chosen), [chosen]);
   const byKey = useMemo(() => new Map(fields.map((f) => [f.key, f])), [fields]);
@@ -73,10 +84,12 @@ export function RuleEditor({
       ...s,
       summary:
         s.id === 'passes'
-          ? state.name.trim() || undefined
+          ? passesSummary(names)
           : s.id === 'when'
             ? whenSummary(state, fields)
-            : undefined,
+            : s.id === 'message'
+              ? messageSummary(state.message)
+              : undefined,
     })),
     errors: stepErrors(errors),
     hints: RULE_HINTS,
@@ -176,20 +189,14 @@ export function RuleEditor({
         <RuleWhen state={state} onChange={change} fields={fields} errors={w.errors} />
       ) : null}
       {w.id === 'message' ? (
-        <StepMessage
-          state={state}
-          change={change}
-          errors={w.errors}
-          org={
-            org ? { id: org.id, name: org.name, accent: org.branding.accent ?? null } : undefined
-          }
-        />
+        <StepMessage state={state} change={change} errors={w.errors} org={org} />
       ) : null}
       {w.id === 'review' ? (
         <RuleReview
           state={state}
           fields={fields}
-          names={usable.filter((t) => state.templateIds.includes(t.id)).map((t) => t.name)}
+          names={names}
+          org={org}
           preview={{ data: preview.data, blocked: !body, loading: preview.isFetching }}
           onEdit={w.go}
         />

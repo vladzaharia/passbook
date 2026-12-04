@@ -93,7 +93,7 @@ describe('Automatic message editor', () => {
     const save = within(dialog).getByRole('button', { name: 'Save' });
     expect(save).toHaveAttribute('aria-disabled', 'true');
     expect(within(dialog).getByText('No changes.')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Message' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Message/ }));
     const text = await within(dialog).findByRole('textbox', { name: /Text/ });
     await user.type(text, ' Bring it.');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
@@ -101,12 +101,66 @@ describe('Automatic message editor', () => {
     expect(saved[0]).toMatchObject({ message: 'Your card ends in 7 days. Bring it.', version: 2 });
   });
 
-  it('shows who is due on the review step', async () => {
+  it('shows each choice in a band and who is due on the review step', async () => {
     setup();
     const { user, dialog } = await openEditor();
-    await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Review/ }));
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Check and create' }),
+    ).toBeInTheDocument();
+    for (const band of ['Passes', 'When', 'Message', 'Due now'])
+      expect(within(dialog).getByRole('region', { name: band })).toBeInTheDocument();
+    expect(
+      within(within(dialog).getByRole('region', { name: 'When' })).getByText(
+        '7 days before Expires on at 10:00',
+      ),
+    ).toBeInTheDocument();
+    expect(await within(dialog).findByText('4 passes are due')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Next 14 days: 4 passes')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Show' }));
     expect(await within(dialog).findByText('Next 14 days: 4 passes')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Edit message' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Edit due now' })).toBeNull();
+  });
+
+  it('says what happens in the org time zone', async () => {
+    setup();
+    const { user, dialog } = await openEditor();
+    await user.click(within(dialog).getByRole('button', { name: /^Review/ }));
+    expect(
+      await within(dialog).findByText('4 holders get it now; the rest as they become due.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/It checks daily at 10:00 London/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/UTC/)).toBeNull();
+  });
+
+  it('summarises passes, when and message in the rail', async () => {
+    setup();
+    const { user, dialog } = await openEditor();
+    await user.click(within(dialog).getByRole('button', { name: /^Message/ }));
+    const rail = (name: string) =>
+      within(dialog).getByRole('button', { name: new RegExp(`^${name}`) });
+    await waitFor(() => expect(rail('Passes')).toHaveTextContent('Copper card'));
+    expect(rail('When')).toHaveTextContent('7 days before Expires on at 10:00');
+    expect(rail('Message')).toHaveTextContent('Your card ends in 7 days.');
+  });
+
+  it('picks the trigger from tiles', async () => {
+    const saved = setup();
+    const { user, dialog } = await openEditor();
+    await user.click(within(dialog).getByRole('button', { name: /^When/ }));
+    const after = await within(dialog).findByRole('radio', { name: 'After a date' });
+    await user.click(after);
+    expect(after).toBeChecked();
+    expect(within(dialog).getByRole('combobox', { name: 'Counting from' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: 'After last visit' }));
+    expect(within(dialog).queryByRole('combobox', { name: 'Counting from' })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]).toMatchObject({
+      anchor: { kind: 'lastScan' },
+      offset: { unit: 'day', when: 'after' },
+    });
   });
 
   it('takes a refused field back to its step', async () => {
@@ -124,7 +178,7 @@ describe('Automatic message editor', () => {
       ),
     );
     const { user, dialog } = await openEditor();
-    await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Review/ }));
     const name = within(dialog).getByRole('button', { name: 'Edit passes' });
     await user.click(name);
     await user.type(await within(dialog).findByRole('textbox', { name: /Name/ }), ' 2');
@@ -147,7 +201,7 @@ describe('Automatic message editor', () => {
       ),
     );
     const { user, dialog } = await openEditor();
-    await user.click(within(dialog).getByRole('button', { name: 'Message' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Message/ }));
     await user.type(await within(dialog).findByRole('textbox', { name: /Text/ }), ' Bring it.');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     expect(await within(dialog).findByText('Someone else saved this message.')).toBeInTheDocument();
