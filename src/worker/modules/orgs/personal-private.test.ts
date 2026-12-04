@@ -281,6 +281,25 @@ describe('Personal plan', () => {
       run(env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [personalId]),
     ).rejects.toThrow(/personal orgs only/);
   });
+
+  it('refuses the insert of a mismatched preset, both ways', async () => {
+    const user = await makeUser(f);
+    const [normal, personal] = [f.ids.id(), f.ids.id()];
+    await run(
+      env.DB,
+      "INSERT INTO orgs (id, slug, name, created_at, updated_at, personal_user_id) VALUES (?, ?, 'N', 1, 1, NULL), (?, ?, 'P', 1, 1, ?)",
+      [normal, `n-${normal}`, personal, `p-${personal}`, user.id],
+    );
+    const insert = (id: string, preset: string) =>
+      run(env.DB, 'INSERT INTO org_entitlements (org_id, preset, updated_at) VALUES (?, ?, 1)', [
+        id,
+        preset,
+      ]);
+    await expect(insert(normal, 'personal')).rejects.toThrow(/personal orgs only/);
+    await expect(insert(personal, 'standard')).rejects.toThrow(/personal orgs only/);
+    await insert(personal, 'personal');
+    await insert(normal, 'standard');
+  });
 });
 
 /** A fresh admin with a personal org of their own. */

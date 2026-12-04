@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { GroupListSchema } from '@/shared/contracts/idp-access.ts';
+import { ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { api } from '@/web/lib/api.ts';
@@ -164,7 +165,9 @@ export function OrgStep({
   setNewName,
 }: StepProps & { setNewName: (n: string) => void }) {
   const presets = usePresets();
-  const plans = (presets.data?.presets ?? []).filter((p) => p.preset !== 'developer');
+  const plans = (presets.data?.presets ?? []).filter(
+    (p) => !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
+  );
   return (
     <div className="flex flex-col gap-4">
       <SegmentedControl<OrgMode>

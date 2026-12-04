@@ -21,13 +21,13 @@ INSERT INTO entitlement_presets (preset, key, value) VALUES
   ('personal', 'passes.locations', '1'),
   ('personal', 'passes.beacons', '0'),
   ('personal', 'join.perDay', '150'),
-  ('personal', 'passes.changesPerDay', '3'),
+  ('personal', 'passes.changesPerDay', '8'),
   ('personal', 'passes.live', '1000'),
   ('personal', 'passes.test', '100'),
   ('personal', 'passes.issuedPerMonth', '500'),
   ('personal', 'email.perMonth', '500'),
   ('personal', 'passes.issuePaused', '0'),
-  ('personal', 'messages.perDay', '5'),
+  ('personal', 'messages.perDay', '10'),
   ('personal', 'messages.scheduled', '1'),
   ('personal', 'messages.rules', '3'),
   ('personal', 'scanning.devices', '2'),
@@ -49,8 +49,8 @@ INSERT INTO entitlement_presets (preset, key, value) VALUES
   ('personal', 'members.developers', '0'),
   ('personal', 'roles.advanced', '0'),
   ('personal', 'api', '"full"'),
-  ('personal', 'api.rateTier', '"t120"'),
-  ('personal', 'api.orgRate', '"t240"'),
+  ('personal', 'api.rateTier', '"t600"'),
+  ('personal', 'api.orgRate', '"t1200"'),
   ('personal', 'api.keys', '3'),
   ('personal', 'api.ipAllow', '0'),
   ('personal', 'webhooks', '1'),
@@ -86,13 +86,13 @@ INSERT INTO catalog_plan_values (version, plan, key, value) VALUES
   (1, 'personal', 'passes.locations', '1'),
   (1, 'personal', 'passes.beacons', '0'),
   (1, 'personal', 'join.perDay', '150'),
-  (1, 'personal', 'passes.changesPerDay', '3'),
+  (1, 'personal', 'passes.changesPerDay', '8'),
   (1, 'personal', 'passes.live', '1000'),
   (1, 'personal', 'passes.test', '100'),
   (1, 'personal', 'passes.issuedPerMonth', '500'),
   (1, 'personal', 'email.perMonth', '500'),
   (1, 'personal', 'passes.issuePaused', '0'),
-  (1, 'personal', 'messages.perDay', '5'),
+  (1, 'personal', 'messages.perDay', '10'),
   (1, 'personal', 'messages.scheduled', '1'),
   (1, 'personal', 'messages.rules', '3'),
   (1, 'personal', 'scanning.devices', '2'),
@@ -114,8 +114,8 @@ INSERT INTO catalog_plan_values (version, plan, key, value) VALUES
   (1, 'personal', 'members.developers', '0'),
   (1, 'personal', 'roles.advanced', '0'),
   (1, 'personal', 'api', '"full"'),
-  (1, 'personal', 'api.rateTier', '"t120"'),
-  (1, 'personal', 'api.orgRate', '"t240"'),
+  (1, 'personal', 'api.rateTier', '"t600"'),
+  (1, 'personal', 'api.orgRate', '"t1200"'),
   (1, 'personal', 'api.keys', '3'),
   (1, 'personal', 'api.ipAllow', '0'),
   (1, 'personal', 'webhooks', '1'),
@@ -137,7 +137,7 @@ BEGIN SELECT RAISE(ABORT, 'published catalog versions are immutable'); END;
 -- next apply of Personal re-evaluates the org in full. Standing overrides go with the move; grants (packs) stay.
 INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
   SELECT 1796318226000, e.org_id, 'system', NULL, 'org.entitlements_update', 'org', e.org_id,
-    json_object('preset', json_object('from', e.preset, 'to', 'personal'), 'personal', json('true'), 'migration', '0474')
+    json_object('preset', json_object('from', e.preset, 'to', 'personal'), 'personal', json('true'), 'migration', 'personal_plan')
   FROM org_entitlements e JOIN orgs o ON o.id = e.org_id
   WHERE o.personal_user_id IS NOT NULL AND e.preset <> 'personal';
 

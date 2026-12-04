@@ -8,7 +8,30 @@ describe('personal preset', () => {
     const diff = ENTITLEMENT_KEYS.filter(
       (k) => JSON.stringify(base[k]) !== JSON.stringify(personal[k]),
     );
-    expect(diff.length).toBeGreaterThan(0);
+    expect(diff).toEqual([
+      'templates',
+      'templates.uploads',
+      'wallet.samsung',
+      'passes.changesPerDay',
+      'passes.live',
+      'passes.issuedPerMonth',
+      'email.perMonth',
+      'messages.perDay',
+      'scanning.devices',
+      'scanning.staff',
+      'nfc.tags',
+      'members',
+      'members.developers',
+      'api.rateTier',
+      'api.orgRate',
+      'api.keys',
+      'bundles',
+      'ai.credits',
+    ]);
+    expect(personal['passes.changesPerDay']).toBe(8);
+    expect(personal['messages.perDay']).toBe(10);
+    expect(personal['api.rateTier']).toBe('t600');
+    expect(personal['api.orgRate']).toBe('t1200');
     expect(personal['passes.live']).toBe(1000);
     expect(personal['passes.issuedPerMonth']).toBe(500);
     expect(personal['email.perMonth']).toBe(500);
