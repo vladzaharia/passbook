@@ -42,16 +42,35 @@ export function PassPreviewPair({ templateId, orgId }: { templateId: string; org
 }
 
 /** Step 3: the pass, where it was made, and Release. */
-export function ResultStep({ run, orgId }: { run: AssistantRun; orgId: string }) {
+export function ResultStep({
+  run,
+  orgId,
+  left,
+  limit,
+}: {
+  run: AssistantRun;
+  orgId: string;
+  left: number | null;
+  limit: number | null;
+}) {
   const templateId = run.result?.templateId ?? run.resultTemplateId;
   const testPassId = run.result?.testPassId ?? null;
   const rows = run.summary ?? [];
-  const pick = (labels: readonly string[]) =>
-    rows.filter((r) => labels.includes(r.label)).map(({ label, value }) => ({ label, value }));
+  const items = (list: typeof rows) => list.map(({ label, value }) => ({ label, value }));
   const bands: WizardReviewSection[] = [
-    { id: 'template', title: AI_UI.bands.template, items: pick(['Blueprint']), edit: false },
-    { id: 'fields', title: AI_UI.bands.fields, items: pick(['Fields', 'Images']), edit: false },
-  ].filter((b) => b.items.length > 0);
+    {
+      id: 'template',
+      title: AI_UI.bands.template,
+      items: items(rows.filter((r) => r.label === 'Blueprint')),
+      edit: false as const,
+    },
+    {
+      id: 'fields',
+      title: AI_UI.bands.fields,
+      items: items(rows.filter((r) => r.label !== 'Blueprint' && r.label !== 'Credits')),
+      edit: false as const,
+    },
+  ].filter((band) => band.items.length > 0);
   return (
     <div className="flex flex-col gap-5">
       <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
@@ -68,14 +87,17 @@ export function ResultStep({ run, orgId }: { run: AssistantRun; orgId: string })
             </div>
           ) : undefined
         }
-        consequences={[{ icon: Sparkles, text: AI_UI.creditsUsed(run.credits.charged) }]}
+        consequences={[
+          { icon: FlaskConical, text: AI_UI.madeInTest },
+          { icon: Sparkles, text: AI_UI.creditsUsed(run.credits.charged, left, limit) },
+        ]}
       />
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
         <Badge tone="warning">
           <FlaskConical aria-hidden />
           Test
         </Badge>
-        <span className="me-auto text-sm text-fg-strong">{AI_UI.madeInTest}</span>
+        <span className="me-auto" />
         {templateId ? (
           <>
             {testPassId ? (

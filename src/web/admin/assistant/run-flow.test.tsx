@@ -144,10 +144,10 @@ describe('result', () => {
     const { queryClient } = await start({ run: runFixture() });
     push(queryClient, done());
     expect(await screen.findByText('Check and create')).toBeInTheDocument();
-    expect(screen.getByText('14 credits used · 260 left')).toBeInTheDocument();
+    expect(screen.getByText('14 credits used, 260 left of 300.')).toBeInTheDocument();
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
-    expect(screen.getByText('Made in Test')).toBeInTheDocument();
+    expect(screen.getByText('Made in Test. Release opens it.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Test pass' })).toHaveAttribute(
       'href',
       expect.stringContaining('/passes/pass1'),

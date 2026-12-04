@@ -84,9 +84,9 @@ describe('run fields', () => {
         endedAt: Date.now(),
       }),
     );
-    const summary = await screen.findByLabelText('Summary');
-    expect(within(summary).getByText('Stamp card')).toBeInTheDocument();
-    expect(within(summary).getByText('Stamps')).toBeInTheDocument();
+    const template = await screen.findByLabelText('Template');
+    expect(within(template).getByText('Stamp card')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Fields')).getByText('Stamps')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Test pass' })).toHaveAttribute(
       'href',
       expect.stringContaining('/passes/pass1'),

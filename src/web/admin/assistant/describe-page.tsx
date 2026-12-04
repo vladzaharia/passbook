@@ -21,6 +21,7 @@ import {
 import { templateKeys } from '../templates/keys.ts';
 import { isLive, useAssistantStatus, useRun, useRunEnded, useStartRun, useStopRun } from './api.ts';
 import { BuildAside, BuildStep } from './build-step.tsx';
+import { creditsLeft } from './credits.ts';
 import { DescribeStep } from './describe-step.tsx';
 import { Outcome } from './outcome.tsx';
 import { ResultStep } from './result-step.tsx';
@@ -217,7 +218,7 @@ export function DescribePage() {
         ) : !data ? (
           <SkeletonDetail label="Loading" />
         ) : done ? (
-          <ResultStep run={data} orgId={orgId} />
+          <ResultStep run={data} orgId={orgId} left={creditsLeft(st)} limit={st.credits.limit} />
         ) : live ? (
           <BuildStep run={data} />
         ) : (
