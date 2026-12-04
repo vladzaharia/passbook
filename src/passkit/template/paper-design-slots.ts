@@ -1,4 +1,3 @@
-import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
 import { frameFor, layoutPage, placeSlots } from '../print/frames.ts';
 import { defaultDesign, printContext, resolveId } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
@@ -14,7 +13,7 @@ const FACES = ['front', 'back', 'solo'] as const;
 export function designSlots(
   design: PaperDesign,
   kind: PaperKind,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly PrintDesign[],
 ): { id: string; bind?: Binding }[] {
   const id = design.design ? resolveId(design.design, designs) : undefined;
   const found =
