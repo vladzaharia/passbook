@@ -262,7 +262,7 @@ async function audits(id: string) {
   );
 }
 
-describe('the 0497 triggers', () => {
+describe('the session archive triggers', () => {
   it('a tombstone takes no update but lets a user delete clear created_by', async () => {
     const { kit } = fixture;
     const user = await makeUser(kit.fx, { id: 'sa1-creator' });
