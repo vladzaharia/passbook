@@ -126,6 +126,30 @@ describe('rolling canary (F7): the static code and key material never leave', ()
     expectClean('problem', body);
   });
 
+  it('serves a removed pass stripped, with no barcode and no static code (N1)', async () => {
+    const templateId = await kit.scanTemplate('Canary removed', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    });
+    const gone = await rememberAuthToken(kit.env, await kit.scanPass(templateId, {}));
+    await startRolling(kit, gone);
+    const code = (await mintRolling(kit.ctx, gone, 'A'))?.scanCode ?? '';
+    expect(code).not.toBe('');
+    const removed = await app.request(
+      `${ORIGIN}/api/v1/passes/${gone.id}/remove`,
+      { method: 'POST', headers: { ...api, 'content-type': 'application/json' }, body: '{}' },
+      kit.env,
+    );
+    expect(removed.status).toBe(200);
+    const res = await get(`/wallet/v1/passes/${TYPE}/${gone.serial}`, {
+      authorization: `ApplePass ${deviceToken(gone)}`,
+    });
+    expect(res.status).toBe(200);
+    const text = zipText(new Uint8Array(await res.arrayBuffer()));
+    expect(text).toContain('"voided"');
+    expect(text).not.toContain('"barcodes"');
+    expect(text).not.toContain(code);
+  });
+
   it('stays out of the org export and the webhook journal', async () => {
     for (const entity of EXPORT_ENTITIES) {
       const { rows } = await exportPage(kit.env.DB, entity, kit.org.id, 0, 1000);

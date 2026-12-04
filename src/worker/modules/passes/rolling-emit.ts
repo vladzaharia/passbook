@@ -116,8 +116,11 @@ export function scanCodeBarcodeIndexes(json: Record<string, unknown>, scanCode: 
  */
 export function withRollingCode(json: Record<string, unknown>, emit: RollingEmit): void {
   const at = scanCodeBarcodeIndexes(json, emit.scanCode);
-  if (at.length === 0)
+  if (at.length === 0) {
+    // A removed pass carries no barcode; nothing static is left to replace.
+    if (json.voided === true && !JSON.stringify(json).includes(emit.scanCode)) return;
     throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
+  }
   const all = barcodesOf(json);
   for (const b of all) if (b.message === emit.scanCode) b.message = emit.code;
   // Fails closed: the static code bound anywhere else (a field, nfc.message, a URL) must not leave either.
