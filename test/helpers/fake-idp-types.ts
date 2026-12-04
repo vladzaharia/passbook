@@ -70,6 +70,8 @@ export interface FakeIdpOptions {
   claimKeys?: string[];
   /** The developer group's live name `health()` reports; sign-in reads `OIDC_DEVELOPER_GROUP`. */
   developerGroup?: string | null;
+  /** `features.protectedMembers` health reports (default true). */
+  members?: boolean;
   /** `CUSTOM_GROUP_LIMIT`. */
   customLimit?: number;
   /** Signup token ids start with this (a suite whose database outlives one fake needs them unique). */
