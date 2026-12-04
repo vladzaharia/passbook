@@ -36,7 +36,7 @@ export type ApiKeyCurrent = {
   lastUsedAt: number | null;
   expiresAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
 };
 
@@ -55,7 +55,7 @@ export type ApiKeyDetail = {
   expiresAt: number | null;
   revokedAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -91,7 +91,7 @@ export type ApiKeyMinted = {
   expiresAt: number | null;
   revokedAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -123,7 +123,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -148,7 +148,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -173,7 +173,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -190,7 +190,7 @@ export type ApiKeysCreateParams = {
   name: string;
   kind?: "service" | "personal" | "platform";
   scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
   passStyles?: Array<"generic" | "posterGeneric" | "storeCard" | "coupon" | "eventTicket" | "boardingPass">;
@@ -216,7 +216,7 @@ export type ApiKeysListResponse = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -3499,14 +3499,14 @@ export type DeliveriesListResponse = {
 
 export type DeveloperInvitationsCreateParams = {
   email: string;
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type DeveloperInvitationsCreateResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   state: "pending" | "revoked" | "expired";
   createdAt: number;
   expiresAt: number;
@@ -3518,7 +3518,7 @@ export type DeveloperInvitationsListResponse = {
     id: string;
     orgId: string;
     email: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     state: "pending" | "revoked" | "expired";
     createdAt: number;
     expiresAt: number;
@@ -3537,7 +3537,7 @@ export type DevelopersListResponse = {
     name: string | null;
     email: string | null;
     since: number;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
   }>;
   nextCursor: string | null;
   available: boolean;
@@ -4513,14 +4513,14 @@ export type IdentityRunsStartManagedResponse = {
 
 export type InvitationsCreateParams = {
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type InvitationsCreateResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   createdAt: number;
   expiresAt: number;
   revokedAt: number | null;
@@ -4532,7 +4532,7 @@ export type InvitationsListResponse = {
     id: string;
     orgId: string;
     email: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     createdAt: number;
     expiresAt: number;
     revokedAt: number | null;
@@ -4545,7 +4545,7 @@ export type InvitationsResendResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   createdAt: number;
   expiresAt: number;
   revokedAt: number | null;
@@ -4716,7 +4716,7 @@ export type MembershipsListResponse = {
     personal?: boolean;
     testOnly?: boolean;
     userId: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
     createdAt: number;
     revokedAt: number | null;
@@ -4732,7 +4732,7 @@ export type MembershipsRevokeResponse = {
 };
 
 export type MembershipsUpdateRolesParams = {
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type MembershipsUpdateRolesResponse = {
@@ -4743,7 +4743,7 @@ export type MembershipsUpdateRolesResponse = {
   personal?: boolean;
   testOnly?: boolean;
   userId: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
   createdAt: number;
   revokedAt: number | null;
@@ -11707,7 +11707,7 @@ export type PlatformGroupsCreateParams = {
   friendlyName: string;
   rules?: Array<{
     orgId: string;
-    orgRoles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    orgRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   }>;
 };
 
@@ -11777,13 +11777,13 @@ export type PlatformGroupsMembersListResponse = {
 
 export type PlatformGroupsRulesCreateParams = {
   orgId: string;
-  orgRoles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  orgRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type PlatformGroupsRulesCreateResponse = {
   id: string;
   orgId: string;
-  orgRoles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+  orgRoles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
   createdAt: number;
 };
 
@@ -11795,7 +11795,7 @@ export type PlatformGroupsRulesListResponse = {
   items: Array<{
     id: string;
     orgId: string;
-    orgRoles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+    orgRoles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -12146,7 +12146,7 @@ export type PlatformInvitationsCreateParams = {
   org?: {
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | {
     mode: "new";
     name: string;
@@ -12167,7 +12167,7 @@ export type PlatformInvitationsCreateResponse = {
     mode: "existing" | "new";
     id: string | null;
     name: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
@@ -12195,7 +12195,7 @@ export type PlatformInvitationsListResponse = {
       mode: "existing" | "new";
       id: string | null;
       name: string;
-      roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+      roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     } | null;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
@@ -12223,7 +12223,7 @@ export type PlatformInvitationsResendResponse = {
     mode: "existing" | "new";
     id: string | null;
     name: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;

@@ -6684,6 +6684,15 @@
       ]
     },
     {
+      "code": "ROLE_SET_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409
