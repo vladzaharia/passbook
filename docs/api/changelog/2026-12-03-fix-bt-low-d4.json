@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/sessions 200.items[].revocable: field added",
+      "class": "additive",
+      "operationId": "me.getMeSessions",
+      "op": "GET /api/v1/me/sessions",
+      "change": "200.items[].revocable: field added",
+      "note": "Each session says whether this sign-in can end it; a session only Polaris ID sign-in can end reports false when you signed in by email link."
+    }
+  ]
+}
