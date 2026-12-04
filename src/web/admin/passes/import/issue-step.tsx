@@ -32,6 +32,7 @@ export function IssueStep({
     {
       id: 'source',
       title: 'Source',
+      edit: false,
       rows: [{ icon: FileText, title: imp.source.name, line: C.match.rowsCount(counts.rows) }],
     },
     {
@@ -68,7 +69,9 @@ export function IssueStep({
               ? C.issue.emailOff
               : hold && hold.holdMs > 0
                 ? C.issue.emailHeld(hold.label)
-                : C.issue.emailNow,
+                : (imp.emailBudget ?? 0) < counts.emailable
+                  ? `${C.issue.emailNow} ${C.issue.emailCapped(imp.emailBudget ?? 0)}`
+                  : C.issue.emailNow,
           },
           { icon: Undo2, text: C.issue.undoFact },
           ...(imp.mode === 'test' ? [{ icon: FlaskConical, text: C.issue.testMode }] : []),

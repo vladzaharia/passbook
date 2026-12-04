@@ -42,12 +42,13 @@ export const IMPORT_COPY = {
     run: (n: number) => `Issue ${n} ${n === 1 ? 'pass' : 'passes'}`,
     send: 'Email new holders',
     sendWhen: 'Send',
-    heldLine: 'Undo before then and no one is emailed.',
     noEmailable: 'No new holder has an email.',
     noBudget: 'The mail limit for today is used.',
     emailOff: 'No emails are sent.',
     emailNow: 'Emails go out as each pass is ready.',
-    emailHeld: (when: string) => `Emails go out ${when.toLowerCase()}.`,
+    emailHeld: (when: string) =>
+      `Emails go out ${when.replace(/^after /i, '').toLowerCase()} after the run ends.`,
+    emailCapped: (n: number) => `Only ${n} more can be emailed today; the rest are not.`,
     undoFact: 'Undo stays open for 24 hours after the run. It does not recall emails already sent.',
     testMode: 'Test mode: passes are test passes and their email goes to the test inbox.',
     nothing: 'Nothing to issue.',
@@ -170,8 +171,6 @@ export const IMPORT_COPY = {
     showAllN: (n: number) => `Show all ${n}`,
     sameNote: (n: number) =>
       `${n} ${n === 1 ? 'row already matches' : 'rows already match'}. Nothing to do.`,
-    send: 'Send',
-    undoHelp: 'Undo before then and no one is emailed.',
     emailLine: (emailable: number, budget: number) =>
       `${emailable} have an email · ${budget} left today`,
     template: 'Template',
@@ -181,7 +180,6 @@ export const IMPORT_COPY = {
   },
   sheet: {
     title: 'Import',
-    email: 'Email new holders',
   },
   run: {
     leave: 'You can leave this page.',
@@ -236,6 +234,7 @@ export const IMPORT_COPY = {
       'Removes the passes this import created. Passes edited or scanned since are kept and listed.',
     gone: 'This import is no longer available. Start a new one.',
     stopped: 'The import stopped before the end. Check the counts, then import the rest.',
+    stoppedTitle: (n: number) => `Import stopped after ${n} ${n === 1 ? 'pass' : 'passes'}`,
     emailed: (sent: number, skipped: number) =>
       skipped > 0
         ? `${sent} emailed. ${skipped} held back by the daily or hourly mail limit: try again later.`
@@ -253,8 +252,6 @@ export const IMPORT_COPY = {
     emailable > budget
       ? `The first ${budget} get an email. The rest are listed after the import.`
       : `You can send ${budget} more pass emails today.`,
-  /** One short line: the footer shares a 390 px row with Cancel and Back. Errors are skipped; the tiles count them. */
-  commitButton: (c: { create: number; update: number }) => `Import ${c.create + c.update}`,
   commitLabel,
   progressText: (done: number, total: number) => `${done} of ${total}`,
   removed: (n: number) => `${n} ${n === 1 ? 'pass' : 'passes'} removed`,

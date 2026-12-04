@@ -62,7 +62,6 @@ export function SendRows({
               options: HOLD_CHOICES.map((h) => ({
                 value: h.value,
                 label: h.label,
-                ...(h.holdMs > 0 ? { line: C.issue.heldLine } : {}),
               })),
             },
           ]}

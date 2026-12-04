@@ -199,7 +199,6 @@ describe('check', () => {
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByText('No new holder has an email.')).toBeTruthy();
     expect(screen.queryByRole('switch', { name: 'Email new holders' })).toBeNull();
-    expect(screen.getByText('No new holder has an email.')).toBeTruthy();
   });
 
   it('offers a re-check when the template moved, and blocks commit meanwhile', async () => {
