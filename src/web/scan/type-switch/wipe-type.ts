@@ -5,7 +5,7 @@ import type { LocalStores } from '../offline/wipe.ts';
 const OPERATOR_PREFIX = 'op.learned.';
 /** What an admin scope left behind; a public screen keeps none of it. */
 const SCOPE_KEYS = ['passbook-admin-scope', 'wallet-org-filter'];
-const PUBLIC_TYPES = ['kiosk', 'customer', 'monitor'];
+export const PUBLIC_TYPES = ['kiosk', 'customer', 'monitor'];
 
 /**
  * Drops what the old type held: the roster, unsure reads, the kept session, the shell cache and the
