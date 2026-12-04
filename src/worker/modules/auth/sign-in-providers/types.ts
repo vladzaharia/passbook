@@ -7,6 +7,8 @@ export interface DiscoveredAccount {
   status: 'active' | 'disabled' | null;
   /** The `pocketid` identity's groups, null when the account has none. */
   pocketidGroups: string[] | null;
+  /** The user holds a live `platform_admin` grant: the admin group maps to a role only with one. */
+  platformAdmin: boolean;
   /** The address is a live pass holder's. */
   holder: boolean;
 }
