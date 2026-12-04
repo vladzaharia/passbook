@@ -13,6 +13,8 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     private let scanURL: () -> URL
     private let pageFinished: () -> Void
     private let openExternally: (URL) -> Void
+    /// Set by the view controller; nil leaves every navigation to the policy, as before downloads.
+    var downloads: DownloadHandler?
 
     init(router: BridgeRouter, load: LoadStateController, camera: CameraPermissionController,
          scanURL: @escaping () -> URL, pageFinished: @escaping () -> Void,
@@ -48,6 +50,18 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        if let downloads {
+            let source = DownloadPolicy.Source(navigationAction.sourceFrame.securityOrigin)
+            let isBlobOrData = ["blob", "data"].contains(navigationAction.request.url?.scheme?.lowercased())
+            if navigationAction.shouldPerformDownload || isBlobOrData {
+                switch downloads.admit(action: NavigationInfo(navigationAction), source: source,
+                                       shouldPerformDownload: navigationAction.shouldPerformDownload) {
+                case .download: decisionHandler(.download)
+                default: decisionHandler(.cancel)
+                }
+                return
+            }
+        }
         let plan = plan(for: navigationAction)
         if plan == .allow {
             decisionHandler(.allow)
@@ -66,12 +80,28 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+        if let downloads {
+            let source = DownloadPolicy.Source(url: webView.url)
+            switch downloads.admit(response: navigationResponse.response, canShow: navigationResponse.canShowMIMEType, source: source) {
+            case .download: decisionHandler(.download); return
+            case .refuse: decisionHandler(.cancel); return
+            case .notADownload: break
+            }
+        }
         guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
               ResponsePolicy.isFailure(statusCode: http.statusCode, path: http.url?.path) else { decisionHandler(.allow); return }
         Log.bridge.error("load.status")
         decisionHandler(.cancel)
         load.removeCover()
         load.showError()
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        downloads?.adopt(download)
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        downloads?.adopt(download)
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
