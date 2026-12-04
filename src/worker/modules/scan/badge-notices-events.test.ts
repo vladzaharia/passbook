@@ -46,6 +46,7 @@ describe('who is mailed for each badge event, Live', () => {
 
   it('admin PIN reset: the holder and the admins', async () => {
     const n = await noticeScene(h);
+    await n.seedPin(NEW_PIN);
     n.mail.length = 0;
     const res = await n.adminCall('live', 'POST', 'badge-pin/reset', {});
     expect(res.status).toBeLessThan(300);
@@ -65,7 +66,7 @@ describe('who is mailed for each badge event, Live', () => {
     expect(n.subjects(n.adminEmail)[0]).toContain(BADGE_SETUP_COPY.readySubject);
   });
 
-  it('a PIN change after Badge ready: pin_set to both, and Badge ready is never sent again', async () => {
+  it('a PIN change after Badge ready: pin_set to the holder, and Badge ready is never sent again', async () => {
     const n = await noticeScene(h);
     await n.s.issue(n.s.badgeId);
     n.mail.length = 0;
@@ -74,14 +75,14 @@ describe('who is mailed for each badge event, Live', () => {
     ).toBe(200);
     h.clock.advance(1000);
     const change = await putPin(h, n.s.staff.id, n.s.session.headers, {
-      badgeId: n.s.badgeId,
       current: NEW_PIN,
       pin: '715926',
     });
     expect(change.status).toBe(200);
     const readyMails = n.mail.filter((m) => m.subject.includes(BADGE_SETUP_COPY.readySubject));
     expect(readyMails).toHaveLength(1);
-    expect(n.subjects(n.adminEmail)).toContain('Badge PIN set in Acme');
+    // A door-role change tells only the holder; the admins keep the one Badge ready.
+    expect(n.subjects(n.adminEmail)).toHaveLength(1);
     expect(n.subjects(HOLDER)).toEqual(['Your badge PIN was set', 'Your badge PIN was set']);
   });
 
