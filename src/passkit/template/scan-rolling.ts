@@ -19,7 +19,7 @@ function allowedInterval(value: unknown): value is number {
 }
 
 /** The shared scan-code rule, judged on the message alone: a baked card's altText reads an input and a rolling code leaves it be. */
-function messageIsScanCode(manifest: TemplateManifest): boolean {
+export function messageIsScanCode(manifest: TemplateManifest): boolean {
   const bindings = (manifest.bindings ?? []).filter(
     (b) => !('barcode' in b.to && b.to.prop === 'altText'),
   );

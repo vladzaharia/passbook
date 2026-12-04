@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { applyOp } from '@/shared/designer-ops/apply.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
-import { rollingInterval } from './apply-scan-rolling.ts';
+import { hasRolling, rollingInterval } from './apply-scan-rolling.ts';
 
 const doc = (manifest: DesignDoc['manifest'] = {}): DesignDoc => ({
   passJson: {},
@@ -41,6 +41,28 @@ it('removes rolling and leaves a doc without it unchanged', () => {
   expect(applyOp(plain, { op: 'scan-rolling', interval: null })).toBe(plain);
 });
 
-it('reads an unknown interval as off', () => {
-  expect(rollingInterval({ scan: { rolling: { interval: 120 } } })).toBeNull();
+it('reads an unknown interval as on with no interval, and turns it off', () => {
+  const odd = doc({ scan: { actions: [], rolling: { interval: 120 } } });
+  expect(hasRolling(odd.manifest)).toBe(true);
+  expect(rollingInterval(odd.manifest)).toBeNull();
+  expect(applyOp(odd, { op: 'scan-rolling', interval: null }).manifest.scan).toEqual({
+    actions: [],
+  });
+});
+
+it('restores a template without scanning when Rolling turned scanning on', () => {
+  const on = applyOp(doc(), { op: 'scan-rolling', interval: 60 });
+  const off = applyOp(on, { op: 'scan-rolling', interval: null, dropScan: true });
+  expect(off.manifest).toEqual({});
+});
+
+it('keeps scanning that Rolling did not turn on, or that changed since', () => {
+  const scanning = doc({ scan: { actions: [DEFAULT_SCAN_ACTION] } });
+  const on = applyOp(scanning, { op: 'scan-rolling', interval: 300 });
+  expect(applyOp(on, { op: 'scan-rolling', interval: null }).manifest).toEqual(scanning.manifest);
+  const changed = doc({
+    scan: { actions: [DEFAULT_SCAN_ACTION], lookup: { input: 'name' }, rolling: { interval: 300 } },
+  });
+  const off = applyOp(changed, { op: 'scan-rolling', interval: null, dropScan: true });
+  expect(off.manifest.scan).toEqual({ actions: [DEFAULT_SCAN_ACTION], lookup: { input: 'name' } });
 });

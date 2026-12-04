@@ -7,13 +7,13 @@ import type { BarcodeSettings, ListKey } from '@/shared/designer-ops/apply-more.
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { ActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
 import type { ScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
-import type { RollingInterval } from '@/shared/designer-ops/apply-scan-rolling.ts';
 import type { ArtSlot } from '@/shared/designer-ops/apply-stamps.ts';
 import type { WalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
 import type { Source } from '@/shared/designer-ops/bindings.ts';
 import type { DraftAsset, GroupId, Target } from '@/shared/designer-ops/doc.ts';
 import type { InputSpec } from '@/shared/designer-ops/inputs.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
+import type { RollingInterval } from '@/shared/rolling-code.ts';
 
 /** Every edit the designer makes. Plain data, so the history can replay and tests can read it. */
 export type Op =
@@ -43,7 +43,7 @@ export type Op =
   | { op: 'barcode'; settings: BarcodeSettings }
   | { op: 'scan-lookup'; input: string }
   /** Sets the rolling code interval in seconds; null turns rolling off. */
-  | { op: 'scan-rolling'; interval: RollingInterval | null }
+  | { op: 'scan-rolling'; interval: RollingInterval | null; dropScan?: boolean }
   | { op: 'list'; key: ListKey; items: Record<string, unknown>[] }
   | { op: 'paper'; patch: PaperPatch }
   | { op: 'paper-slot'; slot: string; edit: SlotEdit | null }

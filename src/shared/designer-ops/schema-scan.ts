@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ScanDisplayDocSchema } from '@/passkit/template/scan-display/schema.ts';
+import { ROLLING_INTERVALS } from '@/shared/rolling-code.ts';
 
 const ScanActionKindSchema = z.enum(['check_in', 'add', 'take', 'set', 'use_up']);
 const Nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
@@ -53,7 +54,9 @@ export const ScanSchemas = {
   'scan-lookup': z.strictObject({ op: z.literal('scan-lookup'), input: z.string() }),
   'scan-rolling': z.strictObject({
     op: z.literal('scan-rolling'),
-    interval: z.union([z.literal(60), z.literal(300), z.literal(600), z.literal(1800)]).nullable(),
+    interval: z.literal(ROLLING_INTERVALS).nullable(),
+    /** On removal, also drop a scan block left as the bare check-in Rolling started. */
+    dropScan: z.boolean().optional(),
   }),
   'scan-display': z.strictObject({ op: z.literal('scan-display'), display: ScanDisplayDocSchema }),
   'scan-enable': z.strictObject({ op: z.literal('scan-enable') }),
