@@ -13,10 +13,10 @@ export const CHANGE_COPY = {
   loadingSample: 'Loading a sample pass',
   toList: 'Back to passes',
   kinds: { fields: 'Set fields', design: 'Latest design', void: 'Void' },
-  kindHelp: {
-    fields: 'Set, clear, extend or add to a field on every pass.',
-    design: 'Move each pass to the template’s current design.',
-    void: 'Void every pass. Holders are never told.',
+  kindLine: {
+    fields: 'On every pass',
+    design: 'Current template',
+    void: 'Nobody is told',
   },
   fields: {
     legend: 'Fields',
@@ -25,7 +25,8 @@ export const CHANGE_COPY = {
     amount: 'By',
     unit: 'Unit',
     add: 'Add a field',
-    remove: (label: string) => `Remove ${label}`,
+    count: (c: number) => n(c, 'field', 'fields'),
+    placeholder: (n: number) => `Field ${n}`,
     none: 'No fields in common.',
     emptied: (label: string) => `${label} is emptied.`,
   },
@@ -53,11 +54,13 @@ export const CHANGE_COPY = {
     filter: (c: number, name: string) => `${n(c, 'matching pass', 'matching passes')} of ${name}`,
   },
   holders: {
-    notify: 'Notify holders',
-    notifyHelp: 'Holders are told only when this is on.',
+    section: { notify: 'Notify', message: 'Message' },
+    quiet: 'Update quietly',
+    quietLine: 'Nobody is told',
+    tell: 'Tell holders',
+    tellLine: 'A lock-screen message',
     message: 'Message',
     tokens: 'Use {Label} for a field’s new value.',
-    silent: 'Passes update quietly. Nobody is told.',
     estimate: (notified: number, silent: number) =>
       `About ${formatCount(notified)} get a notification, ${formatCount(silent)} update silently.`,
     from200: 'Estimated from the 200 newest passes.',
@@ -84,9 +87,13 @@ export const CHANGE_COPY = {
     startNow: 'Now',
     change: 'Change',
     holders: 'Holders',
-    undo: 'Undo',
-    edit: 'Edit',
-    undoLine: 'For 24 hours. Restores silently.',
+    undoLine: 'You can undo it for 24 hours.',
+    updates: (kind: 'fields' | 'design' | 'void', c: number) =>
+      kind === 'void'
+        ? `${n(c, 'pass is', 'passes are')} voided.`
+        : kind === 'design'
+          ? `${n(c, 'pass moves', 'passes move')} to the latest design.`
+          : `${n(c, 'pass', 'passes')} update.`,
     notifyLine: 'Told with a message',
     silentLine: 'Not told',
     nothing: 'Nothing would change.',
@@ -119,12 +126,15 @@ export const CHANGE_COPY = {
   } as Record<string, string>,
   run: {
     title: 'Change run',
+    step: 'Run',
     running: (done: number, total: number) => `${formatCount(done)} of ${formatCount(total)}`,
     leave: 'You can leave this page.',
     stop: 'Stop',
     stopping: 'Stopping after this batch',
     stopped: 'Stopped',
-    doneTitle: (c: number) => `${formatCount(c)} changed`,
+    doneTitle: (c: number) => `${n(c, 'pass', 'passes')} changed`,
+    devices: 'Devices refresh.',
+    undoFromHere: 'Undo from the change’s page.',
     failedTitle: 'The run failed',
     created: 'Changed',
     unchanged: 'Already set',
