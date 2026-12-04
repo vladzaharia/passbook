@@ -52,7 +52,7 @@ export async function bo7Kit() {
     );
 
   /** A Test badge for this person on a fresh Test pass. */
-  const testBadge = async (id = 'tb1') => {
+  const testBadge = async (id = `tb-${k.b.kit.fx.ids.id()}`) => {
     const pass = await k.b.pass({ mode: 'test' });
     const res = await k.b.link(k.staffId, pass.id, { mode: 'test', id });
     if (!res.ok) throw new Error('Test link refused.');
