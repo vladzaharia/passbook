@@ -105,6 +105,32 @@ describe('POST /scan/kiosk/batch', () => {
     expect(await scansOf(pass.id)).toHaveLength(1);
   });
 
+  it('records a read with no valid roster stamp as refused and acts on nothing', async () => {
+    const kiosk = await pair();
+    const pass = await kit.scanPass(tpl);
+    const bare = item(codeOf(pass).code);
+    const forged = item(codeOf(pass).code);
+    const r = (await (await kit.get(kiosk.headers, '/kiosk/roster')).json()) as {
+      asOf: number;
+      validUntil: number;
+    };
+    expect((await kit.post(kiosk.headers, '/kiosk/batch', { items: [bare] })).status).toBe(200);
+    const bad = { asOf: r.asOf, validUntil: r.validUntil, sig: 'forged' };
+    expect(
+      (await kit.post(kiosk.headers, '/kiosk/batch', { items: [forged], roster: bad })).status,
+    ).toBe(200);
+    expect(await scansOf(pass.id)).toHaveLength(0);
+    const rows = await all<{ door: string; scan_id: string | null }>(
+      kit.env.DB,
+      'SELECT door, scan_id FROM scan_offline_reads WHERE idempotency_key IN (?, ?)',
+      [bare.idempotencyKey, forged.idempotencyKey],
+    );
+    expect(rows).toEqual([
+      { door: 'refused', scan_id: null },
+      { door: 'refused', scan_id: null },
+    ]);
+  });
+
   it('keeps a read older than the window from checking anyone in', async () => {
     const kiosk = await pair();
     const pass = await kit.scanPass(tpl);

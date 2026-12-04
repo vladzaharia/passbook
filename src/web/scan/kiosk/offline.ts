@@ -53,9 +53,9 @@ export function createKioskOffline(d: {
     api: {
       roster: (cursor, since) => d.api.roster(cursor, since),
       async batch(body) {
-        // A refused row never goes up: the server only takes check-ins.
-        const keep = body.items.filter((i) => i.door !== 'refused');
-        const refused = body.items.filter((i) => i.door === 'refused');
+        // Only a read that matched the list goes up; the server takes check-ins and nothing else.
+        const keep = body.items.filter((i) => i.door === 'listed');
+        const refused = body.items.filter((i) => i.door !== 'listed');
         const answered = refused.map((i) => ({
           idempotencyKey: i.idempotencyKey,
           outcome: localOutcome('refused', 'not_listed', null),

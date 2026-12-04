@@ -191,7 +191,14 @@ export async function syncBatch(
     ? Math.max(await rosterAtOf(ctx.env.DB, actor.scanner.id), contactFloorOf(actor.scanner, now))
     : 0;
   for (const { item, index } of order) {
-    const { door, expired } = await doorOf(ctx, actor, item, request.roster);
+    const checked = await doorOf(ctx, actor, item, request.roster);
+    const { expired } = checked;
+    // An unattended kiosk's read counts only when it matched a roster this server signed: anything else is
+    // recorded as refused, counted and never acted on.
+    const unlisted = via === 'kiosk_scan' && checked.door === 'unverified';
+    const door: Door = unlisted ? 'refused' : checked.door;
+    if (unlisted)
+      ctx.log.info('scan.batch.kiosk_unlisted', { orgId: actor.orgId, code: 'KIOSK_UNLISTED' });
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
     // read is taken at server time.

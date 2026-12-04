@@ -51,7 +51,8 @@ export async function kioskRoster(
 
 /**
  * `POST /scan/kiosk/batch`: the scanner's `syncBatch`, so the same floor, type window and idempotent
- * replay. Reads that carry a roster stamp count as listed (the server verifies the stamp); the answer is
+ * replay. A read counts only with a roster stamp this server signed (`syncBatch` refuses the rest, counted and
+ * never acted on); the answer is
  * only whether each was recorded, never a verdict or a name.
  */
 export async function kioskBatch(

@@ -63,4 +63,23 @@ describe('the kiosk offline queue is kept', () => {
     await vi.waitFor(async () => expect(await stores.queue.all()).toHaveLength(0));
     two.controller.stop();
   });
+
+  it('neither queues nor welcomes a read that is not on the list', async () => {
+    const stores = createMemoryKioskStores();
+    const k = boot(stores, true);
+    await k.controller.start();
+    await vi.waitFor(() => expect(k.controller.getState().rosterQualifies).toBe(true));
+    k.controller.dispatch({ type: 'net', online: false });
+    k.controller.read('ZYXWVUTSRQPONMLKJIHGFEDCBA', 'camera');
+    await vi.waitFor(() =>
+      expect(k.controller.getState().screen).toMatchObject({
+        s: 'view',
+        view: { screen: 'see_desk' },
+      }),
+    );
+    // A refused row stays local (it is dropped, never uploaded): nothing is queued as listed.
+    expect((await stores.queue.all()).filter((r) => r.door !== 'refused')).toHaveLength(0);
+    k.controller.dispatch({ type: 'net', online: true });
+    expect(k.server.called('POST', '/scan/kiosk/batch')).toHaveLength(0);
+  });
 });
