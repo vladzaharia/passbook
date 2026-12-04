@@ -81,6 +81,8 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     await user.keyboard('{Escape}');
     await reachStep(user, dialog, 'Set the customer screen');
     expect((await axe(document.body)).violations).toEqual([]);
-    expect(within(dialog).getByRole('textbox', { name: 'Welcome' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('switch', { name: 'Customise the customer screen' }),
+    ).toBeInTheDocument();
   });
 });
