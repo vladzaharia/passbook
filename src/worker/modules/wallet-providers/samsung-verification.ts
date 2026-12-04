@@ -119,13 +119,14 @@ export async function recheckSamsungCard(
  */
 export async function ensureSamsungCard(
   ctx: ServiceContext,
+  scope: TenantScope,
   candidateId: string,
   expectedHash: string,
   marginMs = 0,
 ): Promise<boolean> {
   ctx = snapshotWalletCredentialContext(ctx);
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const candidate = await candidateForProbe(ctx, candidateId, expectedHash);
+  const candidate = await candidateForProbe(ctx, scope, candidateId, expectedHash);
   return candidate ? ensureSamsungCardState(ctx, candidate, marginMs) : false;
 }
 
