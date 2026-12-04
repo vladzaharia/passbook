@@ -3330,6 +3330,7 @@
     "MISSING_SCOPE",
     "PRESET_MOVING",
     "PRESET_NOT_FOUND",
+    "PRESET_RAISE_SESSION_ONLY",
     "UNAUTHENTICATED"
   ],
   "entitlements put /orgs/{id}/entitlements": [

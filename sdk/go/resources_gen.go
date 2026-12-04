@@ -852,7 +852,7 @@ func (r *PlatformEntitlementPresetsResource) List(ctx context.Context, opts ...R
 	return &out, nil
 }
 
-// Update Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue) `PUT /api/v1/platform/entitlement-presets`
+// Update Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin `PUT /api/v1/platform/entitlement-presets`
 func (r *PlatformEntitlementPresetsResource) Update(ctx context.Context, body *PlatformEntitlementPresetsUpdateBody, opts ...RequestOption) (*PlatformEntitlementPresetsUpdateResult, error) {
 	var out PlatformEntitlementPresetsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/entitlement-presets", body: body}, &out, opts); err != nil {
