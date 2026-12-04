@@ -51,7 +51,7 @@ describe('type status on a device card', () => {
         state: 'failed',
         requestedAt: NOW,
         appliedAt: null,
-        reason: 'timeout',
+        reason: 'error',
         refusedOffline: 2,
       },
     });
@@ -87,7 +87,7 @@ describe('change type, one or many', () => {
           return json({
             dryRun: true,
             devices: [
-              result(a as object, { refusal: { code: 'KIOSK_SETTINGS_REQUIRED', reason: null } }),
+              result(a as object, { refusal: { code: 'KIOSK_SETTINGS_REQUIRED' } }),
               result(b as object, { warnings: [{ code: 'no-camera' }] }),
             ],
           });
@@ -121,6 +121,8 @@ describe('change type, one or many', () => {
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Select Admin phone' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Change type' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change type' });
-    expect(within(dialog).getByRole('button', { name: /Kiosk.*Included from/ })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: /Kiosk.*Included from/ }),
+    ).toBeInTheDocument();
   });
 });
