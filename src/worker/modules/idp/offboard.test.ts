@@ -98,6 +98,7 @@ describe('offboard', () => {
       ).plan;
     expect((await plan()).usersGroup).toBe(false);
     await recordUsersPending(rig.h.env.DB, t.p.subject, t.p.id, 1);
+    expect((await plan()).usersGroup).toBe(false);
     await setUsersState(rig.h.env.DB, t.p.subject, 'confirmed');
     expect((await plan()).usersGroup).toBe(true);
   });

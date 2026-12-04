@@ -5,10 +5,11 @@ import { rolesFromGroups } from '../auth/service.ts';
 import { claim, membership, orgInvitation, standardOrg } from './access-test-fixtures.ts';
 import { drainIdp } from './jobs.ts';
 import { markDirty } from './repo-dirty.ts';
-import { recordUsersPending, usersMemberOf } from './repo-users-member.ts';
+import { recordUsersPending, setUsersState, usersMemberOf } from './repo-users-member.ts';
 import {
   auditActions,
   calls,
+  dirtyRow,
   passbookAdded,
   quietPerson,
   type Rig,
@@ -141,9 +142,39 @@ describe('drain: the users group', () => {
     expect(r.fake.accounts.get(p.subject)?.disabled).toBe(true);
     expect(holds(r, p.subject)).toBe(true);
     expect(await usersMemberOf(env.DB, p.subject)).not.toBeNull();
-    await markDirty(env.DB, p.subject);
+    expect(await dirtyRow(p.subject)).not.toBeNull();
     await drainIdp(r.ctx);
     expect(holds(r, p.subject)).toBe(false);
+    expect(await dirtyRow(p.subject)).toBeNull();
+  });
+
+  it('a dry-run reply to a removal is not a refusal', async () => {
+    const r = await rig({ members: true, mode: 'dry_run' });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    r.fake.accounts.get(p.subject)?.roles.add('users');
+    await recordUsersPending(env.DB, p.subject, p.id, 1);
+    await setUsersState(env.DB, p.subject, 'confirmed');
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ refused_at: null });
+  });
+
+  it('confirms a pending row when the add answers already (stale lookup)', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    r.fake.accounts.get(p.subject)?.roles.add('users');
+    await recordUsersPending(env.DB, p.subject, p.id, 1);
+    const lookup = r.fake.lookup.bind(r.fake);
+    r.fake.lookup = async (...args) => {
+      const out = await lookup(...args);
+      return { ...out, roles: out.roles.filter((x) => x !== 'users') };
+    };
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ state: 'confirmed' });
   });
 
   it('counts a pending row whose member is present as ours, after a crash between add and record', async () => {

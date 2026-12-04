@@ -26,7 +26,7 @@ export const usersMembers = (db: D1Database) =>
 export const usersMemberOfUser = (db: D1Database, userId: string) =>
   first<UsersMemberRow>(
     db,
-    `SELECT ${COLUMNS} FROM idp_users_member WHERE user_id = ? AND state != 'declined' LIMIT 1`,
+    `SELECT ${COLUMNS} FROM idp_users_member WHERE user_id = ? AND state = 'confirmed' LIMIT 1`,
     [userId],
   );
 
