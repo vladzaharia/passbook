@@ -29,10 +29,7 @@ const LIVE = 'modules/scan/live-features.ts';
  * Keys whose feature has no code path yet, so nothing can refuse on them. Each must stay unmentioned in the
  * Worker: the first source file that names one fails here until its site is listed in SITES.
  */
-const UNBUILT: Record<string, string> = {
-  'passes.rolling':
-    'BL11 ships the key tables and rotation only; nothing seeds a first rolling code yet',
-};
+const UNBUILT: Record<string, string> = {};
 
 /** Where each flag or level is enforced, relative to src/worker (or src/shared). A new key fails until it is named here. */
 const SITES: Record<string, Site> = {
@@ -56,6 +53,10 @@ const SITES: Record<string, Site> = {
   'passes.locations': {
     file: VERSION,
     callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
+  },
+  'passes.rolling': {
+    file: 'modules/templates/rolling-gate.ts',
+    callers: [...(PROMOTE ?? []), ['modules/templates/versions.ts', 'assertRollingEntitled(']],
   },
   print: { file: 'modules/prints/routes.ts' },
   'reports.full': { file: 'modules/metrics/routes.ts' },
