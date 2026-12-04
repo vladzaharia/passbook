@@ -1497,6 +1497,10 @@
     "resource": "platform.orgs",
     "method": "list"
   },
+  "orgs.getOrgsByIdRoles": {
+    "resource": "orgs.roles",
+    "method": "list"
+  },
   "orgs.getOrgsById": {
     "resource": "platform.orgs",
     "method": "retrieve"

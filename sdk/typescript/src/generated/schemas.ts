@@ -7002,6 +7002,36 @@ export type OrgsRetrieveLifecycleResponse = {
   canReopen: boolean;
 };
 
+export type OrgsRolesListResponse = {
+  orgId: string;
+  levels: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+  addOns: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+};
+
 export type OrgsStageBrandAssetParams = {
   slot: "logo" | "icon" | "webLogo";
   png: string;

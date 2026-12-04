@@ -1668,6 +1668,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.roles.list", "GET", "/api/v1/orgs/id1/roles", false,
+		"", `{"orgId":"x","levels":[{"role":"org_admin","label":"x","summary":"x","rank":0,"capabilities":["org:read"],"requiresAdvanced":false,"available":false,"includedFrom":{"id":"x","name":"x"}}],"addOns":[{"role":"org_admin","label":"x","summary":"x","rank":0,"capabilities":["org:read"],"requiresAdvanced":false,"available":false,"includedFrom":{"id":"x","name":"x"}}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Roles.List(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

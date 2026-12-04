@@ -104,6 +104,9 @@ const RULES: Rule[] = [
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
   [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
+  // The role catalogue: the first level, Admin (shared/copy/org-roles.ts).
+  [/^orgs\.getOrgsByIdRoles$/, /^\.levels\[0\]\.summary$/, 'Everything, including members.'],
+  [/^orgs\.getOrgsByIdRoles$/, /^\.addOns\[0\]\.summary$/, 'Create and edit templates.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

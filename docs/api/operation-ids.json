@@ -369,6 +369,7 @@
   "orgs.getOrgsById",
   "orgs.getOrgsByIdBrandingBySlotByScale",
   "orgs.getOrgsByIdEmailPreview",
+  "orgs.getOrgsByIdRoles",
   "orgs.getOrgsByIdWorkspace",
   "orgs.getPlatformPersonalOrgLabels",
   "orgs.patchOrgsById",

@@ -8083,6 +8083,62 @@
   }
  },
  {
+  "id": "orgs.getOrgsByIdRoles",
+  "call": "orgs.roles.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/roles",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "levels": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ],
+   "addOns": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,

@@ -3278,11 +3278,25 @@ class OrgsPlanResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/plan", result=m.OrgsPlanRetrieveResult, **opts)
 
 
+class OrgsRolesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsRolesListResult:
+        """List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/roles", result=m.OrgsRolesListResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = OrgsEntitlementsResource(core)
         self.plan = OrgsPlanResource(core)
+        self.roles = OrgsRolesResource(core)
 
     def retrieve_pass_setup(
         self,

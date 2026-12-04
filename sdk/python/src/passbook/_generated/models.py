@@ -1100,6 +1100,10 @@ __all__ = [
     "OrgsReopenResponse",
     "OrgsRetrieveLifecycleResponse",
     "OrgsRetrievePassSetupResult",
+    "OrgsRolesListResponse",
+    "OrgsRolesListResponseAddOnsItem",
+    "OrgsRolesListResponseLevelsItem",
+    "OrgsRolesListResult",
     "OrgsStageBrandAssetBody",
     "OrgsStageBrandAssetParams",
     "OrgsStageBrandAssetResult",
@@ -10410,6 +10414,31 @@ class OrgsRetrieveLifecycleResponse(_Model):
     purged: bool
     held: bool
     canReopen: bool
+
+class OrgsRolesListResponse(_Model):
+    orgId: str
+    levels: _List[OrgsRolesListResponseLevelsItem]
+    addOns: _List[OrgsRolesListResponseAddOnsItem]
+
+class OrgsRolesListResponseAddOnsItem(_Model):
+    role: _Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str
+    label: str
+    summary: str
+    rank: int
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
+    requiresAdvanced: bool
+    available: bool
+    includedFrom: _Dict[str, _Any] | None
+
+class OrgsRolesListResponseLevelsItem(_Model):
+    role: _Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str
+    label: str
+    summary: str
+    rank: int
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
+    requiresAdvanced: bool
+    available: bool
+    includedFrom: _Dict[str, _Any] | None
 
 class OrgsStageBrandAssetParams(_Model):
     slot: _Literal["logo", "icon", "webLogo"] | str
@@ -26369,6 +26398,8 @@ OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
 
 OrgsRetrievePassSetupResult = PassSetup
+
+OrgsRolesListResult = OrgsRolesListResponse
 
 OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
