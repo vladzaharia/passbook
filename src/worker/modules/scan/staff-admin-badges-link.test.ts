@@ -287,4 +287,24 @@ describe('BL7 M1: preview, visibility and notices', () => {
       jobs.filter((j) => j.kind === 'badge.notice_test' && j.passId === passId).length,
     ).toBeGreaterThan(0);
   });
+
+  it('a test-mode link ignores the Live PIN: it gets a code and an invite (L3)', async () => {
+    const jobs: { kind: string; notice?: { kind: string } }[] = [];
+    b.kit.env.JOBS = {
+      send: async (job: { kind: string }) => void jobs.push(job),
+    } as unknown as AppEnv['JOBS'];
+    await b.kit.env.DB.prepare(
+      'UPDATE scan_staff SET badge_pin_hash = ?, badge_pin_set_at = 1, badge_pin_mac_version = 1 WHERE id = ?',
+    )
+      .bind('h', staffId)
+      .run();
+    const passId = (await b.pass({ mode: 'test', holderEmail: 'holder@org.test' })).id;
+    const res = await call('POST', `${staffId}/badges`, session(adminId, 'test'), {
+      passId,
+      acceptedTags: [],
+    });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { setupCode: string | null }).setupCode).toBeTruthy();
+    expect(jobs.some((j) => j.notice?.kind === 'invite')).toBe(true);
+  });
 });

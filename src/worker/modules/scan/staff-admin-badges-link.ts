@@ -190,7 +190,9 @@ export async function linkBadge(
   const id = ctx.ids.id();
   const now = ctx.clock.now();
   // A person who already has a badge PIN needs no code: none is made or stored (`setup: null`).
-  const hasPin = (await getBadgePin(ctx.env.DB, orgId, staffId))?.setAt != null;
+  // A Test link never reads the Live PIN: it always gets a code, so nothing about Live state shows.
+  const hasPin =
+    authority.mode === 'live' && (await getBadgePin(ctx.env.DB, orgId, staffId))?.setAt != null;
   const setup = hasPin
     ? null
     : await prepareSetup(ctx, { orgId, badgeId: id, staffId, issuedByUserId: authority.userId });
