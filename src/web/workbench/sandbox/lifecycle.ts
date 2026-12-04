@@ -5,7 +5,13 @@ import {
   startOverSandboxConfirm,
 } from '../../lib/confirms-developer.ts';
 import type { Operation } from '../../ui/operation/types.ts';
-import { ActionError, startDelete, startRecreate, startReset } from '../console/sandbox-actions.ts';
+import {
+  ActionError,
+  freshCsrf,
+  startDelete,
+  startRecreate,
+  startReset,
+} from '../console/sandbox-actions.ts';
 import { loadSession } from '../console/session.ts';
 import { verify } from '../console/turnstile.ts';
 import { startedOperation } from './operation.tsx';
@@ -27,20 +33,6 @@ export const ACT_COPY: Record<Act, ConfirmCopy> = {
   delete: deleteSandboxConfirm,
 };
 
-/** A reload brings the confirm back after Polaris ID asked for a fresh sign-in. */
-export const RESUME_KEY = 'wb-sandbox-resume';
-
-/** What a refused action says, and where a step-up sends the person. */
-export interface Refusal {
-  text: string;
-  signInUrl: string | undefined;
-}
-
-export const refusalOf = (e: unknown): Refusal =>
-  e instanceof ActionError
-    ? { text: e.message, signInUrl: e.signInUrl }
-    : { text: "Couldn't reach PassBook. Try again.", signInUrl: undefined };
-
 /**
  * Starts one action: the Turnstile check (Delete has none), then the call. These are the person's own
  * (the server holds them to the session), so they carry the write token and no Workbench token. The
@@ -57,7 +49,7 @@ export async function startAct(
     throw new ActionError('Reload and try again.');
   try {
     let started: Operation;
-    if (act === 'delete') started = await startDelete(session.csrf);
+    if (act === 'delete') started = await startDelete(freshCsrf(session.csrf));
     else {
       if (!session.siteKey || !host) throw new ActionError('Reload and try again.');
       host.replaceChildren();
@@ -66,8 +58,8 @@ export async function startAct(
       });
       started =
         act === 'reset'
-          ? await startReset(session.csrf, token)
-          : await startRecreate(session.csrf, token);
+          ? await startReset(freshCsrf(session.csrf), token)
+          : await startRecreate(freshCsrf(session.csrf), token);
     }
     startedOperation(started);
     return started;

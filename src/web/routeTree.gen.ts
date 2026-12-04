@@ -118,6 +118,8 @@ import { Route as AdminOOrgIdPassesPassIdRouteImport } from './routes/admin/o/$o
 import { Route as AdminOOrgIdPassesNewRouteImport } from './routes/admin/o/$orgId/passes/new'
 import { Route as AdminOOrgIdPassesPhotosRouteImport } from './routes/admin/o/$orgId/passes/photos'
 import { Route as AdminOOrgIdPlanIndexRouteImport } from './routes/admin/o/$orgId/plan/index'
+import { Route as AdminOOrgIdPrivacyIndexRouteImport } from './routes/admin/o/$orgId/privacy/index'
+import { Route as AdminOOrgIdPrivacyRequestIdRouteImport } from './routes/admin/o/$orgId/privacy/$requestId'
 import { Route as AdminOOrgIdRetentionIndexRouteImport } from './routes/admin/o/$orgId/retention/index'
 import { Route as AdminOOrgIdScanningIndexRouteImport } from './routes/admin/o/$orgId/scanning/index'
 import { Route as AdminOOrgIdScanningSetupRouteImport } from './routes/admin/o/$orgId/scanning/setup'
@@ -732,6 +734,17 @@ const AdminOOrgIdPlanIndexRoute = AdminOOrgIdPlanIndexRouteImport.update({
   path: '/plan/',
   getParentRoute: () => AdminOOrgIdRouteRoute,
 } as any)
+const AdminOOrgIdPrivacyIndexRoute = AdminOOrgIdPrivacyIndexRouteImport.update({
+  id: '/privacy/',
+  path: '/privacy/',
+  getParentRoute: () => AdminOOrgIdRouteRoute,
+} as any)
+const AdminOOrgIdPrivacyRequestIdRoute =
+  AdminOOrgIdPrivacyRequestIdRouteImport.update({
+    id: '/privacy/$requestId',
+    path: '/privacy/$requestId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdRetentionIndexRoute =
   AdminOOrgIdRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -1019,6 +1032,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -1034,6 +1048,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/messages/': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -1155,6 +1170,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -1170,6 +1186,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/messages': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings': typeof AdminOOrgIdSettingsIndexRoute
@@ -1298,6 +1315,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/$passId': typeof AdminOOrgIdPassesPassIdRoute
   '/admin/o/$orgId/passes/new': typeof AdminOOrgIdPassesNewRoute
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
+  '/admin/o/$orgId/privacy/$requestId': typeof AdminOOrgIdPrivacyRequestIdRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
   '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
@@ -1313,6 +1331,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/messages/': typeof AdminOOrgIdMessagesIndexRoute
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
+  '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -1442,6 +1461,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1457,6 +1477,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages/'
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
+    | '/admin/o/$orgId/privacy/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -1578,6 +1599,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1593,6 +1615,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages'
     | '/admin/o/$orgId/passes'
     | '/admin/o/$orgId/plan'
+    | '/admin/o/$orgId/privacy'
     | '/admin/o/$orgId/retention'
     | '/admin/o/$orgId/scanning'
     | '/admin/o/$orgId/settings'
@@ -1720,6 +1743,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/$passId'
     | '/admin/o/$orgId/passes/new'
     | '/admin/o/$orgId/passes/photos'
+    | '/admin/o/$orgId/privacy/$requestId'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
     | '/admin/o/$orgId/templates/describe'
@@ -1735,6 +1759,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/messages/'
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
+    | '/admin/o/$orgId/privacy/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -2538,6 +2563,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdPlanIndexRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/privacy/': {
+      id: '/admin/o/$orgId/privacy/'
+      path: '/privacy'
+      fullPath: '/admin/o/$orgId/privacy/'
+      preLoaderRoute: typeof AdminOOrgIdPrivacyIndexRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
+    '/admin/o/$orgId/privacy/$requestId': {
+      id: '/admin/o/$orgId/privacy/$requestId'
+      path: '/privacy/$requestId'
+      fullPath: '/admin/o/$orgId/privacy/$requestId'
+      preLoaderRoute: typeof AdminOOrgIdPrivacyRequestIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/retention/': {
       id: '/admin/o/$orgId/retention/'
       path: '/retention'
@@ -2831,6 +2870,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesPassIdRoute: typeof AdminOOrgIdPassesPassIdRoute
   AdminOOrgIdPassesNewRoute: typeof AdminOOrgIdPassesNewRoute
   AdminOOrgIdPassesPhotosRoute: typeof AdminOOrgIdPassesPhotosRoute
+  AdminOOrgIdPrivacyRequestIdRoute: typeof AdminOOrgIdPrivacyRequestIdRoute
   AdminOOrgIdScanningSetupRoute: typeof AdminOOrgIdScanningSetupRoute
   AdminOOrgIdTemplatesTemplateIdRoute: typeof AdminOOrgIdTemplatesTemplateIdRoute
   AdminOOrgIdTemplatesDescribeRoute: typeof AdminOOrgIdTemplatesDescribeRoute
@@ -2845,6 +2885,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdMessagesIndexRoute: typeof AdminOOrgIdMessagesIndexRoute
   AdminOOrgIdPassesIndexRoute: typeof AdminOOrgIdPassesIndexRoute
   AdminOOrgIdPlanIndexRoute: typeof AdminOOrgIdPlanIndexRoute
+  AdminOOrgIdPrivacyIndexRoute: typeof AdminOOrgIdPrivacyIndexRoute
   AdminOOrgIdRetentionIndexRoute: typeof AdminOOrgIdRetentionIndexRoute
   AdminOOrgIdScanningIndexRoute: typeof AdminOOrgIdScanningIndexRoute
   AdminOOrgIdSettingsIndexRoute: typeof AdminOOrgIdSettingsIndexRoute
@@ -2883,6 +2924,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesPassIdRoute: AdminOOrgIdPassesPassIdRoute,
   AdminOOrgIdPassesNewRoute: AdminOOrgIdPassesNewRoute,
   AdminOOrgIdPassesPhotosRoute: AdminOOrgIdPassesPhotosRoute,
+  AdminOOrgIdPrivacyRequestIdRoute: AdminOOrgIdPrivacyRequestIdRoute,
   AdminOOrgIdScanningSetupRoute: AdminOOrgIdScanningSetupRoute,
   AdminOOrgIdTemplatesTemplateIdRoute: AdminOOrgIdTemplatesTemplateIdRoute,
   AdminOOrgIdTemplatesDescribeRoute: AdminOOrgIdTemplatesDescribeRoute,
@@ -2897,6 +2939,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdMessagesIndexRoute: AdminOOrgIdMessagesIndexRoute,
   AdminOOrgIdPassesIndexRoute: AdminOOrgIdPassesIndexRoute,
   AdminOOrgIdPlanIndexRoute: AdminOOrgIdPlanIndexRoute,
+  AdminOOrgIdPrivacyIndexRoute: AdminOOrgIdPrivacyIndexRoute,
   AdminOOrgIdRetentionIndexRoute: AdminOOrgIdRetentionIndexRoute,
   AdminOOrgIdScanningIndexRoute: AdminOOrgIdScanningIndexRoute,
   AdminOOrgIdSettingsIndexRoute: AdminOOrgIdSettingsIndexRoute,

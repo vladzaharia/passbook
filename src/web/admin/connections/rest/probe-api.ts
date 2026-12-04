@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { ProbeResultSchema } from '@/shared/contracts/connection-probe.ts';
 import { api } from '../../../lib/api.ts';
 import { ApiError, errorMessage } from '../../../lib/errors.ts';
+import { isStepUp, requestStepUp } from '../../../lib/step-up.ts';
 
 export type ProbeResult = z.infer<typeof ProbeResultSchema>;
 
@@ -72,11 +73,15 @@ export function probeFailure(result: ProbeResult, host: string): ProbeFailure | 
   return { code: result.errorCode, line: line ?? 'The probe failed.' };
 }
 
+/** A step-up answer opens the shared dialog with `retry` as its one click; true when it did. */
+export function askStepUp(error: unknown, retry: () => unknown): boolean {
+  if (!isStepUp(error)) return false;
+  requestStepUp({ label: 'Fetching the sample', retry: { label: 'Fetch', run: retry } });
+  return true;
+}
+
 /** A request the platform itself refused: its rate limit, a permission, a bad body. */
 export function requestFailure(error: unknown): ProbeFailure {
-  // The kit opens the confirm dialog itself; the line says what to do after it.
-  if (error instanceof ApiError && error.code === 'STEP_UP_REQUIRED')
-    return { code: 'STEP_UP_REQUIRED', line: "Confirm it's you, then fetch again." };
   if (error instanceof ApiError && error.status === 429) {
     const wait = error.retryAfter ? `${error.retryAfter} s` : 'a moment';
     return { code: 'RATE_LIMITED', line: `Too many fetches. Try again in ${wait}.` };

@@ -166,7 +166,7 @@ export function NotFoundPage() {
         </div>
       ) : session === undefined ? null : signedOut ? (
         <Button variant="outline" asChild>
-          <Link to="/login">
+          <Link to="/login" reloadDocument>
             <LogIn aria-hidden />
             {AUTH_PAGE_COPY.signIn}
           </Link>

@@ -99,14 +99,15 @@ const GROUP_VARIABLES = [
  * The personal group signs in on its own: it yields `user` and `personal`, beside any other role too.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
- * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
- * a group member who is not listed gets no admin (and nothing it implies).
+ * `granted` (a live `platform_admin` grant) or a `subject` on `OIDC_PLATFORM_ADMIN_SUBJECTS` is needed
+ * beside the group; a group member with neither gets no admin (and nothing it implies).
  */
 export function rolesFromGroups(
   env: object,
   groups: readonly string[],
   log?: Pick<Logger, 'warn'>,
   subject?: string,
+  granted = false,
 ): Role[] {
   const lowest = new Map<string, string>();
   for (const variable of GROUP_VARIABLES)
@@ -139,7 +140,7 @@ export function rolesFromGroups(
     return matched;
   };
   const pinned = csv(envString(env, 'OIDC_PLATFORM_ADMIN_SUBJECTS'));
-  const pinOk = pinned.length === 0 || (subject !== undefined && pinned.includes(subject));
+  const pinOk = granted || (subject !== undefined && pinned.includes(subject));
   const platform = has('OIDC_PLATFORM_ADMIN_GROUP') && pinOk;
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');

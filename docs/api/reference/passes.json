@@ -1817,6 +1817,7 @@
             "ellipsized": 24576,
             "overflow": 8,
             "moved": 37,
+            "omitted": 3,
             "passes": ["passe"]
           }
         }
