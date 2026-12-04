@@ -84,6 +84,17 @@ public class ScanEnginesTest {
         assertNull(ScanEngines.parse(sunmi, Map.of("data", 42)));
     }
 
+    @Test public void bytePayloadsAreBoundedAndMustBeUtf8() {
+        Hardware.Vendor honeywell = vendor("honeywell");
+        assertEquals("ABC", ScanEngines.parse(honeywell, Map.of("dataBytes", "ABC".getBytes(java.nio.charset.StandardCharsets.UTF_8))).value());
+        assertNull(ScanEngines.parse(honeywell, Map.of("dataBytes", new byte[8193])));
+        assertNull(ScanEngines.parse(honeywell, Map.of("dataBytes", new byte[] {'A', (byte) 0xFF, 'B'})));
+    }
+
+    @Test public void honeywellUsesOwnAction() {
+        assertEquals("im.plrs.passbook.reader.action.HONEYWELL_SCAN", vendor("honeywell").action());
+    }
+
     @Test public void symbologyNamesMapToStableNames() {
         Hardware.Vendor zebra = vendor("zebra");
         assertEquals("qr", ScanEngines.symbology(zebra, "LABEL-TYPE-QRCODE"));

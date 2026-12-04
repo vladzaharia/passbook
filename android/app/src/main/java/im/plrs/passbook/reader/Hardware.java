@@ -45,7 +45,7 @@ final class Hardware {
         // claim in ScanEngineHandler names this one. Extra names are from the Data Collection Intent API as
         // remembered, not confirmed on a device.
         new Vendor("honeywell", List.of("com.intermec.datacollectionservice", "com.honeywell.decode.service"),
-            "com.honeywell.sample.action.BARCODE_DATA", "data", false, List.of("honeywell"), List.of(), "codeId",
+            "im.plrs.passbook.reader.action.HONEYWELL_SCAN", "data", false, List.of("honeywell"), List.of(), "codeId",
             "dataBytes", Set.of()),
         // Urovo and Newland: action and extra are documented; the service package names are not confirmed.
         new Vendor("urovo", List.of("com.ubx.scanner", "com.ubx.datawedge"), "android.intent.ACTION_DECODE_DATA",
@@ -117,7 +117,8 @@ final class Hardware {
 
     /** Same bounds as keyboard input: 1 to 2048 characters, no control characters. */
     static boolean validBarcode(String value) {
-        return value != null && !value.isEmpty() && value.length() <= 2048 && value.chars().noneMatch(Character::isISOControl);
+        return value != null && !value.isEmpty() && value.length() <= 2048 && value.codePoints().noneMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT
+            || c == 0x2028 || c == 0x2029 || c == 0xFFFD);
     }
 
     /** Vendors whose scanner service is installed. */

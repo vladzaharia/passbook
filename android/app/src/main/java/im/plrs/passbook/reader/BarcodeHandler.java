@@ -45,7 +45,11 @@ final class BarcodeHandler implements BridgeHandler {
                     return;
                 }
                 for (Hardware.Vendor vendor : hardware.vendorsPresent()) {
-                    if (vendor.action().equals(intent.getAction())) engineRead(vendor, intent);
+                    if (!vendor.action().equals(intent.getAction())) continue;
+                    // API 34 names the sender; a known vendor's service is the only one that may send its action.
+                    if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() != null && !vendor.packages().isEmpty()
+                        && !vendor.packages().contains(getSentFromPackage())) continue;
+                    engineRead(vendor, intent);
                 }
             } catch (RuntimeException malformed) {
                 ctx.notice("Invalid barcode. Scan it again.");

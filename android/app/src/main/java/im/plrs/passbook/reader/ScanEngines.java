@@ -29,7 +29,9 @@ final class ScanEngines {
         Object raw = extras.get(vendor.extra());
         String text = raw instanceof String s ? s : null;
         if (text == null && vendor.bytesExtra() != null && extras.get(vendor.bytesExtra()) instanceof byte[] bytes) {
+            if (bytes.length > 8192) return null;
             text = new String(bytes, StandardCharsets.UTF_8);
+            if (text.indexOf('\uFFFD') >= 0) return null;
         }
         String value = clean(text);
         if (!Hardware.validBarcode(value)) return null;

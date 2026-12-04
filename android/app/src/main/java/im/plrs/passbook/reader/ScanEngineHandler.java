@@ -27,6 +27,8 @@ final class ScanEngineHandler implements BridgeHandler {
 
     @Override public void onResume() { claim(); }
     @Override public void onPause() { release(); }
+    @Override public void onStop() { release(); }
+    @Override public void onDestroy() { release(); }
 
     /** The vendor's own trigger keys only; nothing is synthesised and every other key passes untouched. */
     @Override public boolean onKeyEvent(KeyEvent event) {

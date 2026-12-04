@@ -2,7 +2,7 @@
   "vendor": "honeywell",
   "verified": false,
   "sender": "com.intermec.datacollectionservice",
-  "action": "com.honeywell.sample.action.BARCODE_DATA",
+  "action": "im.plrs.passbook.reader.action.HONEYWELL_SCAN",
   "extras": {
     "data": "PB0012345678",
     "codeId": "j",

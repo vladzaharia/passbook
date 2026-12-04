@@ -2,7 +2,7 @@
   "vendor": "honeywell",
   "verified": false,
   "sender": "com.intermec.datacollectionservice",
-  "action": "com.honeywell.sample.action.BARCODE_DATA",
+  "action": "im.plrs.passbook.reader.action.HONEYWELL_SCAN",
   "extras": {
     "dataBytes": {
       "utf8": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP"
