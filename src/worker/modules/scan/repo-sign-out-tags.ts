@@ -61,8 +61,7 @@ export async function collectTags(
     endBinding(g, binding, cause, by, now);
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
-      actorType: actor.actor.type === 'scanner' ? 'scanner' : 'user',
-      actorId: actor.actor.id,
+      ...scanAuditActor(actor),
       action: as === 'returned' ? 'tag.unbind' : 'tag.lost',
       targetType: 'tag',
       targetId: binding.tagId,

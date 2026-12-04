@@ -90,7 +90,10 @@ describe('session hours in the console', () => {
     expect(((await cleared.json()) as { hours: unknown }).hours).toBeNull();
     expect((await row(s.id))?.hours_next_at).toBeNull();
     const rows = await audits(s.id, 'scanning.session_hours');
-    expect(rows.map((r) => JSON.parse(r.detail ?? '{}'))).toEqual([{ set: true }, { set: false }]);
+    expect(rows.map((r) => JSON.parse(r.detail ?? '{}'))).toEqual([
+      { set: true, before: null, after: { thu: ['10:00-12:00'] } },
+      { set: false, before: { thu: ['10:00-12:00'] }, after: null },
+    ]);
   });
 
   it('closes now until the next opening and goes back to hours', async () => {

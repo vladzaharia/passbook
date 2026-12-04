@@ -286,7 +286,7 @@ export async function applyScanningSessionUpdate(
       detail: { status: next.status },
     }),
   );
-  addHoursAudit(g, ctx, row, actorId, input.hours);
+  addHoursAudit(g, ctx, row, actorId, authority, input.hours);
   try {
     await g.commit();
   } catch (error) {

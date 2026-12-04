@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { audited } from './repo-admin-grant.ts';
+import { adminActorOf, audited } from './repo-admin-grant.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import { assertDatesInRange, nextEdgeAt, pruneDates } from './session-hours.ts';
 
@@ -47,18 +47,22 @@ export function addHoursAudit(
   ctx: ServiceContext,
   row: ScanningSessionRow,
   userId: string,
+  authority: TenantPassWrite,
   hours: Edit['hours'],
 ): void {
   if (hours === undefined) return;
   g.add(
     audited(g, ctx, {
       orgId: row.org_id,
-      actorType: 'user',
-      actorId: userId,
+      ...adminActorOf(authority, userId),
       action: 'scanning.session_hours',
       targetType: 'scanning_session',
       targetId: row.id,
-      detail: { set: hours !== null },
+      detail: {
+        set: hours !== null,
+        before: row.hours ? JSON.parse(row.hours) : null,
+        after: hours,
+      },
     }),
   );
 }
