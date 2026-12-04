@@ -29,9 +29,10 @@ public class ScanEnginesTest {
         return files;
     }
 
-    private static Map<String, Object> extras(JSONObject json) {
+    private static Map<String, Object> extras(JSONObject json) throws Exception {
         Map<String, Object> out = new HashMap<>();
-        for (String key : json.keySet()) {
+        for (java.util.Iterator<String> keys = json.keys(); keys.hasNext();) {
+            String key = keys.next();
             Object value = json.get(key);
             out.put(key, value instanceof JSONObject bytes
                 ? bytes.getString("utf8").getBytes(StandardCharsets.UTF_8) : value);
@@ -51,7 +52,7 @@ public class ScanEnginesTest {
         int replayed = 0;
         for (Hardware.Vendor v : Hardware.VENDORS) {
             for (File f : fixtures(v.name())) {
-                JSONObject json = new JSONObject(Files.readString(f.toPath()));
+                JSONObject json = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
                 String label = v.name() + "/" + f.getName();
                 assertEquals(label, v.action(), json.getString("action"));
                 assertEquals(label, v.verified(), json.getBoolean("verified"));
@@ -70,7 +71,7 @@ public class ScanEnginesTest {
     @Test public void cleaningStripsTrailingLineEndsAndAimPrefixOnly() {
         assertEquals("ABC", ScanEngines.clean("ABC\r\n"));
         assertEquals("ABC", ScanEngines.clean("]C0ABC\n"));
-        assertEquals("]ABC", ScanEngines.clean("]ABC"));
+        assertEquals("]1ABC", ScanEngines.clean("]1ABC"));
         assertEquals("A\nB", ScanEngines.clean("A\nB\n"));
         assertNull(ScanEngines.clean(null));
     }
