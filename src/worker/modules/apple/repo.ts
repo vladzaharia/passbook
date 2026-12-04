@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, batch, chunk, first, placeholders, stmt } from '../../platform/db.ts';
+import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
 import { ORG_SERVES_SQL } from '../orgs/repo.ts';
 import { type SealedPushToken, sealedColumns } from './push-token-seal.ts';
 import {
@@ -177,6 +177,7 @@ export async function serialsSince(
   identityId: string,
   since: number,
   limit: number,
+  step: number,
 ): Promise<UpdatedSerial[]> {
   const rows = await all<{
     serial: string;
@@ -188,21 +189,31 @@ export async function serialsSince(
     credential_generation: number;
   }>(
     db,
-    // A timed render of the current artifact (pass_boundaries) carries a later tag than its publish.
+    // A timed render of the current artifact (pass_boundaries) carries a later tag than its publish. A rolling
+    // pass is listed once per Apple step for each device (seen_step), with its ordinary tag: no row per step.
     `SELECT p.serial, MAX(p.revision, COALESCE(b.stamp, 0)) AS tag, p.id AS pass_id, p.org_id,
        p.mode, p.version, p.credential_generation
      FROM registrations r JOIN passes p ON p.id = r.pass_id
        AND r.credential_generation = p.credential_generation
      JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
      LEFT JOIN pass_boundaries b ON b.pass_id = p.id AND b.object_key = p.object_key
+     LEFT JOIN pass_rolling pr ON pr.pass_id = p.id
      WHERE r.device_id = ? AND r.identity_id = ? AND p.identity_id = r.identity_id
-       AND (p.revision > ? OR b.stamp > ?)
+       AND (p.revision > ? OR b.stamp > ?
+         OR (pr.pass_id IS NOT NULL AND p.status = 'active' AND p.deleted_at IS NULL AND p.removed_at IS NULL AND r.seen_step < ?))
        AND p.test_data_quarantined = 0
        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
          WHERE t.pass_id = p.id AND t.state = 'pending')
      ORDER BY tag LIMIT ?`,
-    [deviceId, identityId, since, since, limit],
+    [deviceId, identityId, since, since, step, limit],
   );
+  if (rows.length > 0)
+    await run(
+      db,
+      `UPDATE registrations SET seen_step = ?, push_failures = 0
+       WHERE device_id = ? AND identity_id = ? AND pass_id IN (${rows.map(() => '?').join(',')})`,
+      [step, deviceId, identityId, ...rows.map((r) => r.pass_id)],
+    );
   return rows.map((r) => ({
     serial: r.serial,
     revision: r.tag,

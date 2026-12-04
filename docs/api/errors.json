@@ -6887,6 +6887,15 @@
       ]
     },
     {
+      "code": "ROLLING_CODE_MISSING",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "ROLLING_INVALID",
       "statuses": [
         400

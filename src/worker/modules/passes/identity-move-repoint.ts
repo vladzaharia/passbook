@@ -4,8 +4,11 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { CREATE_CODES } from './create-grant.ts';
 import type { PublishCommit } from './publish.ts';
 import type { MoveRow } from './repo-identity-move.ts';
-import type { Repoint } from './repo-identity-move-state.ts';
+import { type Repoint, readRepoint } from './repo-identity-move-state.ts';
 import type { Pass } from './repo-map.ts';
+import { insertRolling } from './repo-rolling.ts';
+import { insertRollingState } from './repo-rolling-state.ts';
+import { type RollingSeed, rollingSeedForMove } from './rolling-move.ts';
 
 /**
  * The statements that put the old pass's per-pass state on the replacement. They run before the pass write in
@@ -14,10 +17,24 @@ import type { Pass } from './repo-map.ts';
  */
 function addRepoint(
   g: Grant,
-  a: { old: Pass; made: Pass; plan: Repoint; now: number; newId: () => string },
+  a: {
+    old: Pass;
+    made: Pass;
+    plan: Repoint;
+    rolling?: RollingSeed | undefined;
+    now: number;
+    newId: () => string;
+  },
   externalId: string | null,
 ): void {
   const { old, made, plan, now } = a;
+  // A seed belongs to one pass: the old one's goes (its state with it) and the replacement gets a fresh one.
+  g.delete('pass_rolling', { where: { pass_id: old.id } });
+  if (a.rolling) {
+    const s = { intervalS: a.rolling.intervalS, expectedVersion: made.version, now };
+    insertRolling(g, a.rolling.plan, s);
+    insertRollingState(g, made.id, made.version);
+  }
   // A bundle holds up to ten passes: the old pass leaves before the replacement joins.
   g.joined('bundle_passes', { via: 'pass_id', where: { pass_id: old.id }, delete: true });
   for (const b of plan.bundles)
@@ -82,11 +99,18 @@ function addRepoint(
  * and the move of everything the pass owns are one batch (`pass_moves_replaced` records `replaced_by` with the
  * void's version row, in the same batch).
  */
-export function moveVoidCommit(
+export async function moveVoidCommit(
   ctx: ServiceContext,
   row: MoveRow,
-  a: { old: Pass; made: Pass; plan: Repoint },
-): PublishCommit {
+  old: Pass,
+  made: Pass,
+): Promise<PublishCommit> {
+  const a = {
+    old,
+    made,
+    plan: await readRepoint(ctx.env.DB, old.id),
+    rolling: await rollingSeedForMove(ctx, old, made),
+  };
   return {
     when: [],
     open: (passChecks) => {
@@ -98,7 +122,15 @@ export function moveVoidCommit(
         target: a.old.id,
         checks: passChecks,
         codes: CREATE_CODES,
-        tables: ['passes', 'scan_code_rotations', 'bundle_passes', 'pass_prints', 'tag_bindings'],
+        tables: [
+          'passes',
+          'scan_code_rotations',
+          'bundle_passes',
+          'pass_prints',
+          'tag_bindings',
+          'pass_rolling',
+          'pass_rolling_state',
+        ],
       });
       addRepoint(g, { ...a, now: ctx.clock.now(), newId: () => ctx.ids.id() }, a.old.externalId);
       return g;
