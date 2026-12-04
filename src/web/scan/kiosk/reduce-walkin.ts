@@ -1,5 +1,6 @@
 import type { AgreementAcceptanceInput } from '../../../shared/contracts/scan-agreements.ts';
 import type { KioskConfig } from '../../../shared/contracts/scan-kiosk.ts';
+import { strictEmail } from '../../../shared/email.ts';
 import type { Step } from './reduce.ts';
 import type {
   KioskEffect,
@@ -41,7 +42,6 @@ export const offers = (w: WalkInSettings | null, key: Field): boolean =>
 const requires = (w: WalkInSettings | null, key: Field): boolean =>
   w?.fields.some((f) => f.key === key && f.required) ?? false;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const key = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase();
 export const fullName = (d: WalkInDraft['details']): string =>
   `${(d.firstName ?? '').trim()} ${(d.lastName ?? '').trim()}`.trim();
@@ -49,7 +49,7 @@ export const fullName = (d: WalkInDraft['details']): string =>
 export const detailsReady = (w: WalkInSettings | null, d: WalkInDraft, host: boolean): boolean => {
   const has = (v: string | undefined) => Boolean(v?.trim());
   if (!has(d.details.firstName) || !has(d.details.lastName)) return false;
-  if (!EMAIL.test((d.details.email ?? '').trim())) return false;
+  if (!strictEmail(d.details.email ?? '')) return false;
   if (requires(w, 'phone') && !has(d.details.phone)) return false;
   if (requires(w, 'company') && !has(d.details.company)) return false;
   return !(host && requires(w, 'visiting') && !d.hostId);
