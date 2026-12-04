@@ -121,18 +121,18 @@ const notice = (orgId: string) =>
   );
 
 describe('publishing a catalog version', () => {
-  it('moves all 8 presets and applies a raise now', async () => {
+  it('moves all 9 presets and applies a raise now', async () => {
     const orgId = await starterOrg();
     const version = await draft(8);
     const res = await publish(version);
     expect(res.status).toBe(202);
     const started = (await res.json()) as CatalogPublishStatus;
-    expect(started).toMatchObject({ status: 'running', presetsTotal: 8, presetsDone: 0 });
+    expect(started).toMatchObject({ status: 'running', presetsTotal: 9, presetsDone: 0 });
     expect(await drain(started.runId)).toBe('done');
     expect(await statusOf(version)).toMatchObject({
       status: 'done',
-      presetsDone: 8,
-      presetsTotal: 8,
+      presetsDone: 9,
+      presetsTotal: 9,
       current: null,
     });
     expect(await templates(orgId)).toBe(8);
@@ -182,13 +182,13 @@ describe('publishing a catalog version', () => {
     const failed = await statusOf(version);
     expect(failed.status).toBe('failed');
     expect(failed.errorCode).toBeTruthy();
-    expect(failed.presetsDone).toBeLessThan(8);
+    expect(failed.presetsDone).toBeLessThan(9);
 
     const again = await publish(version);
     expect(again.status).toBe(202);
     expect(((await again.json()) as CatalogPublishStatus).runId).toBe(started.runId);
     expect(await drain(started.runId)).toBe('done');
-    expect(await statusOf(version)).toMatchObject({ status: 'done', presetsDone: 8 });
+    expect(await statusOf(version)).toMatchObject({ status: 'done', presetsDone: 9 });
   });
 
   /** A personal org (migration 0216) sits on `legacy` at preset revision 0 while the preset has no recorded edit. */

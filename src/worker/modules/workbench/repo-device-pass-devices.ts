@@ -1,8 +1,14 @@
 import { all, first, run } from '../../platform/db.ts';
+import { type SealedPushToken, sealedColumns } from '../apple/push-token-seal.ts';
 
+/** `push_token` is the keyed digest of a sealed row, or the plain token of a legacy one (no envelope). */
 export interface DevicePassDeviceRow {
   device_id: string;
   push_token: string;
+  kek_version: number | null;
+  iv: ArrayBuffer | null;
+  wrapped_dek: ArrayBuffer | null;
+  ciphertext: ArrayBuffer | null;
   created_at: number;
 }
 
@@ -14,27 +20,35 @@ export type DeviceAdd = 'added' | 'known' | 'over';
  */
 export async function addDevice(
   db: D1Database,
-  r: { devicePassId: string; deviceId: string; pushToken: string; now: number; max: number },
+  r: {
+    devicePassId: string;
+    deviceId: string;
+    pushToken: SealedPushToken;
+    now: number;
+    max: number;
+  },
 ): Promise<DeviceAdd> {
   const known = await run(
     db,
-    `UPDATE device_pass_devices SET push_token = ?
+    `UPDATE device_pass_devices SET push_token = ?, kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
      WHERE device_pass_id = ? AND device_id = ? AND removed_at IS NULL`,
-    [r.pushToken, r.devicePassId, r.deviceId],
+    [...sealedColumns(r.pushToken), r.devicePassId, r.deviceId],
   );
   if (known.changes > 0) return 'known';
   const back = await run(
     db,
-    `UPDATE device_pass_devices SET push_token = ?, removed_at = NULL
+    `UPDATE device_pass_devices SET push_token = ?, kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?,
+       removed_at = NULL
      WHERE device_pass_id = ? AND device_id = ?`,
-    [r.pushToken, r.devicePassId, r.deviceId],
+    [...sealedColumns(r.pushToken), r.devicePassId, r.deviceId],
   );
   if (back.changes > 0) return 'added';
   const { changes } = await run(
     db,
-    `INSERT INTO device_pass_devices (device_pass_id, device_id, push_token, created_at)
-     SELECT ?, ?, ?, ? WHERE (SELECT count(*) FROM device_pass_devices WHERE device_pass_id = ?) < ?`,
-    [r.devicePassId, r.deviceId, r.pushToken, r.now, r.devicePassId, r.max],
+    `INSERT INTO device_pass_devices
+       (device_pass_id, device_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM device_pass_devices WHERE device_pass_id = ?) < ?`,
+    [r.devicePassId, r.deviceId, ...sealedColumns(r.pushToken), r.now, r.devicePassId, r.max],
   );
   return changes > 0 ? 'added' : 'over';
 }
@@ -57,7 +71,7 @@ export async function removeDevice(
 export const devicesOf = (db: D1Database, devicePassId: string) =>
   all<DevicePassDeviceRow>(
     db,
-    'SELECT device_id, push_token, created_at FROM device_pass_devices WHERE device_pass_id = ? AND removed_at IS NULL',
+    'SELECT device_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at FROM device_pass_devices WHERE device_pass_id = ? AND removed_at IS NULL',
     [devicePassId],
   );
 

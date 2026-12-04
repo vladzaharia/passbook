@@ -6,7 +6,9 @@
  */
 import type { Rect } from '../box.ts';
 import type { FaceCtx } from '../layout-types.ts';
+import { omittedRegions } from '../region-decl.ts';
 import type { SceneItem } from '../scene.ts';
+import { baselineForTemplate, contentScope } from './bind.ts';
 import { compileFace, type RegionPlan } from './compile.ts';
 import { fitRegion, type Put } from './fit.ts';
 import type { Block, BlockRegion } from './schema.ts';
@@ -110,6 +112,23 @@ export function fitFace(ctx: FaceCtx): FaceFit {
       blocks: r.puts.map((q) => ({ id: q.block.id, rect: q.rect })),
     });
     for (const put of r.puts) fit.puts.push({ slot: plan.slot.id, put });
+  }
+  // A region the frame omits at this size draws nothing; each of its blocks is reported once, apart from a drop.
+  for (const region of omittedRegions({ regions: ctx.regions })) {
+    const saved = ctx.input.blocks?.[region];
+    const base = saved ? undefined : ctx.baseline?.[region];
+    const list =
+      saved ??
+      (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
+    for (const b of list)
+      fit.events.push({
+        slot: '',
+        block: b.id,
+        event: 'omitted',
+        face: ctx.face,
+        size: ctx.input.size,
+        region,
+      });
   }
   for (const e of fit.events) ctx.fit(e);
   ctx.lossy(lossy);

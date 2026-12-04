@@ -22,6 +22,12 @@ export interface Check {
 }
 
 /** The target row belongs to the tenant of `t`: the actor row `a`, or a grant row `g`. */
+/** SQLite stores the first of two same-named columns; a guard reading the last would be checking another row. */
+export function assertDistinctColumns(columns: readonly string[]): void {
+  if (new Set(columns.map((c) => c.toLowerCase())).size !== columns.length)
+    throw new AuthorityError('GRANT_BAD_PURPOSE', 'An insert names each column once.');
+}
+
 export function tenantMatch(
   table: string,
   alias: string,

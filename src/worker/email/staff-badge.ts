@@ -2,7 +2,14 @@ import { MY_APPROVALS_COPY } from '../../shared/copy/my-approvals.ts';
 import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
-export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'pin_set' | 'override_not_me';
+export type BadgeNoticeKind =
+  | 'linked'
+  | 'unlinked'
+  | 'pin_reset'
+  | 'pin_set'
+  | 'override_not_me'
+  | 'device_moved'
+  | 'google_second_save';
 
 const HOLDER: Record<
   BadgeNoticeKind,
@@ -25,6 +32,16 @@ const HOLDER: Record<
     subject: 'Your badge PIN was reset',
     body: (_pass, org) =>
       `An admin at ${org} reset your badge PIN. Set a new one in your account to sign in at High.`,
+  },
+  device_moved: {
+    subject: 'Your badge moved to another phone',
+    body: (pass, org) =>
+      `Your pass ${pass} at ${org} was added to a new phone. It stops updating on your other phones, and the code there stops working. If this was not you, tell an admin.`,
+  },
+  google_second_save: {
+    subject: 'Your badge stopped working',
+    body: () =>
+      'Your badge was added to a second Google Wallet, so it stopped working. Ask an admin for a new one.',
   },
   pin_set: {
     subject: 'Your badge PIN was set',
@@ -51,6 +68,16 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
   pin_reset: {
     subject: 'Badge PIN reset',
     body: (staff) => `The badge PIN of ${staff} was reset. They are signed out of every scanner.`,
+  },
+  device_moved: {
+    subject: 'Staff badge moved to a new phone',
+    body: (staff) =>
+      `The badge of ${staff} was added to a new phone. Its old phones stopped updating. Check Activity if this was not expected.`,
+  },
+  google_second_save: {
+    subject: 'Staff badge saved to a second Google Wallet',
+    body: (staff) =>
+      `${staff}'s badge was saved to a second Google Wallet. Replace its codes to reissue.`,
   },
   pin_set: {
     subject: 'Badge PIN set',

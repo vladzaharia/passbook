@@ -1,0 +1,126 @@
+import {
+  formatRollingCode,
+  periodFor,
+  stepFor,
+  stepStartMs,
+  totp,
+} from '../../../shared/rolling-code.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
+import { AppError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { readRollingForEmit } from './repo-rolling-emit.ts';
+import { rollingKeyMaterial } from './rolling-keys.ts';
+
+export type RollingChannel = 'A' | 'W' | 'S';
+
+/** A minted code for one channel at the clock's step. Never stored, logged or audited. */
+export interface RollingMint {
+  value: string;
+  step: number;
+  /** Start of the step in ms. */
+  stepStartMs: number;
+  periodS: number;
+  /** The static scan code the rolling code replaces (the pass's `scan_code`). */
+  scanCode: string;
+}
+
+/** The code for `channel` at the step of the clock, or null when the pass does not roll. */
+export async function mintRolling(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string },
+  channel: RollingChannel,
+): Promise<RollingMint | null> {
+  const row = await readRollingForEmit(ctx.env.DB, pass.orgId, pass.id);
+  if (!row) return null;
+  if (!row.scanCode)
+    throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
+  const periodS = periodFor(channel, row.intervalS);
+  const step = stepFor(ctx.clock.now(), periodS);
+  const { handle, key } = await rollingKeyMaterial(
+    ctx.env,
+    await loadKekRing(ctx.env),
+    row,
+    channel,
+  );
+  return {
+    value: formatRollingCode(channel, handle, await totp(key, step)),
+    step,
+    stepStartMs: stepStartMs(step, periodS),
+    periodS,
+    scanCode: row.scanCode,
+  };
+}
+
+/**
+ * The per-pass Google (`G`) TOTP key: the only key that may leave the server (the phone computes the code from
+ * it). Null when the pass does not roll. No code is minted and nothing is logged; callers must not log it.
+ */
+export async function googleRollingKey(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string },
+): Promise<{ handle: string; keyHex: string; intervalS: number } | null> {
+  const row = await readRollingForEmit(ctx.env.DB, pass.orgId, pass.id);
+  if (!row) return null;
+  const { handle, key } = await rollingKeyMaterial(ctx.env, await loadKekRing(ctx.env), row, 'G');
+  const keyHex = Array.from(key, (b) => b.toString(16).padStart(2, '0')).join('');
+  return { handle, keyHex, intervalS: periodFor('G', row.intervalS) };
+}
+
+/** The Apple code for the step at fetch (badge-login D11). */
+export interface RollingEmit {
+  code: string;
+  step: number;
+  /** Start of the step in ms: the file's Last-Modified moves with it. */
+  startedAt: number;
+  scanCode: string;
+}
+
+/** Null when the pass does not roll. A rolling pass's Apple code is `A` for the step at `now`. */
+export async function rollingEmit(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string },
+): Promise<RollingEmit | null> {
+  const m = await mintRolling(ctx, pass, 'A');
+  return m && { code: m.value, step: m.step, startedAt: m.stepStartMs, scanCode: m.scanCode };
+}
+
+interface BarcodeJson {
+  message?: unknown;
+}
+
+function barcodesOf(json: Record<string, unknown>): BarcodeJson[] {
+  const list = Array.isArray(json.barcodes) ? (json.barcodes as BarcodeJson[]) : [];
+  const single =
+    json.barcode && typeof json.barcode === 'object' ? [json.barcode as BarcodeJson] : [];
+  return [...list, ...single];
+}
+
+/**
+ * Where the static scan code sits in a pass.json: indexes into `barcodes[]`, with -1 for the legacy single
+ * `barcode`. The exact match `withRollingCode` swaps: the message equals the scan code.
+ */
+export function scanCodeBarcodeIndexes(json: Record<string, unknown>, scanCode: string): number[] {
+  const out: number[] = [];
+  const list = Array.isArray(json.barcodes) ? (json.barcodes as BarcodeJson[]) : [];
+  list.forEach((b, i) => {
+    if (b.message === scanCode) out.push(i);
+  });
+  const single = json.barcode as BarcodeJson | undefined;
+  if (single && typeof single === 'object' && single.message === scanCode) out.push(-1);
+  return out;
+}
+
+/**
+ * Puts the rolling code where the static scan code was. A rolling pass never leaves with the static code:
+ * a pass.json that has no such barcode is refused rather than served.
+ */
+export function withRollingCode(json: Record<string, unknown>, emit: RollingEmit): void {
+  const at = scanCodeBarcodeIndexes(json, emit.scanCode);
+  if (at.length === 0)
+    throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
+  const all = barcodesOf(json);
+  for (const b of all) if (b.message === emit.scanCode) b.message = emit.code;
+  // Fails closed: the static code bound anywhere else (a field, nfc.message, a URL) must not leave either.
+  if (JSON.stringify(json).includes(emit.scanCode))
+    throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
+}
