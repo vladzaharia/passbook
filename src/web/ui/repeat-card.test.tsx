@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import '../lib/test-utils.tsx';
-import { AddRow, RepeatCard } from './repeat-card.tsx';
+import { AddRow, RepeatCard, useRepeatCards } from './repeat-card.tsx';
 
 function Harness({ onRemove }: { onRemove?: () => void }) {
   const [cards, setCards] = useState([{ id: 1, open: true }]);
@@ -83,5 +83,63 @@ describe('RepeatCard', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Rule 2' }));
     expect(onRemove).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: /^Rule 2/ })).toBeNull();
+  });
+});
+
+function Hooked() {
+  const [ids, setIds] = useState([1, 2]);
+  const rc = useRepeatCards(ids);
+  return (
+    <div>
+      {ids.map((id, i) => (
+        <RepeatCard
+          key={id}
+          n={i + 1}
+          title=""
+          placeholder={`Rule ${id}`}
+          open={rc.isOpen(id)}
+          autoFocus={rc.isFresh(id)}
+          onToggle={() => rc.toggle(id)}
+          onRemove={() => {
+            rc.removed(id);
+            setIds((a) => a.filter((x) => x !== id));
+          }}
+        >
+          <input aria-label={`Field ${id}`} />
+        </RepeatCard>
+      ))}
+      <AddRow
+        label="Add rule"
+        onAdd={() => {
+          const id = Math.max(...ids) + 1;
+          rc.added(id);
+          setIds([...ids, id]);
+        }}
+      />
+    </div>
+  );
+}
+
+const expanded = (n: number) =>
+  screen.getByRole('button', { name: new RegExp(`^Rule ${n}`) }).getAttribute('aria-expanded');
+
+describe('useRepeatCards', () => {
+  it('opens the first card, collapses the others on add and focuses the new one', async () => {
+    const user = userEvent.setup();
+    render(<Hooked />);
+    expect([expanded(1), expanded(2)]).toEqual(['true', 'false']);
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    expect([expanded(1), expanded(2), expanded(3)]).toEqual(['false', 'false', 'true']);
+    expect(screen.getByLabelText('Field 3')).toHaveFocus();
+  });
+
+  it('opens a neighbour when the open card is removed and leaves others alone otherwise', async () => {
+    const user = userEvent.setup();
+    render(<Hooked />);
+    await user.click(screen.getByRole('button', { name: 'Remove Rule 2' }));
+    expect(expanded(1)).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rule 2' }));
+    expect(expanded(1)).toBe('true');
   });
 });
