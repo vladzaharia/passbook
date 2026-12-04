@@ -73,7 +73,7 @@ describe('GET /scan/device/type', () => {
       };
     const first = await read();
     expect(first).toMatchObject({ type: 'scanner', suspended: false });
-    for (const type of ['operator', 'customer', 'kiosk'] as const) {
+    for (const type of ['operator', 'customer', 'monitor', 'kiosk'] as const) {
       expect((await switchTo(d.id, type)).status).toBe(200);
       const next = await read();
       expect(next.type).toBe(type);
@@ -94,8 +94,12 @@ describe('GET /scan/device/type', () => {
     expect(await res.json()).toMatchObject({ type: 'kiosk', suspended: true });
   });
 
-  it('refuses an admin session and a missing credential', async () => {
-    expect((await fx.call('GET', '/scan/device/type')).status).toBeGreaterThanOrEqual(400);
+  it('refuses an admin session, an API key and a missing credential', async () => {
+    await expectProblem(await fx.call('GET', '/scan/device/type'), 422, 'SCAN_SCOPE_REQUIRED');
+    const keyed = await fx.call('GET', '/scan/device/type', undefined, {
+      ...fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scans:write'] }),
+    });
+    await expectProblem(keyed, 403, 'API_KEY_ROUTE');
     const res = await fx.call('GET', '/scan/device/type', undefined, {});
     expect(res.status).toBe(401);
   });
