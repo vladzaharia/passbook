@@ -275,4 +275,17 @@ public final class DisplayModelTest {
         assertTrue(DisplayModel.validId("x".repeat(100)));
         assertFalse(DisplayModel.validId("x".repeat(101)));
     }
+
+    @Test public void signatureChangesOnlyWhenWhatIsReportedChanges() throws Exception {
+        DisplayModel model = new DisplayModel();
+        String none = model.signature();
+        model.setExternal(size(HDMI));
+        String listed = model.signature();
+        assertFalse(none.equals(listed));
+        model.setExternal(size(HDMI));
+        assertEquals(listed, model.signature());
+        model.assign(json("{\"external\":\"customer\"}"));
+        model.reconcile();
+        assertFalse(listed.equals(model.signature()));
+    }
 }

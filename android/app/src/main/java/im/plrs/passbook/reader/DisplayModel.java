@@ -175,6 +175,11 @@ final class DisplayModel {
         return reconcile();
     }
 
+    /** Everything a {@code displays} or {@code capabilities} report shows; equal before and after means nothing to send. */
+    String signature() {
+        return external + "|" + outer + "|" + rear + "|" + secondariesOff + "|" + new java.util.TreeMap<>(open) + "|" + wanted;
+    }
+
     boolean isOpen(String region) { return open.containsKey(region); }
 
     /** Regions whose page has loaded, in a fixed order. */

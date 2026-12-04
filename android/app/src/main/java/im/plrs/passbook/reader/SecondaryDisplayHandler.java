@@ -41,6 +41,7 @@ import org.json.JSONObject;
 @androidx.annotation.OptIn(markerClass = androidx.window.core.ExperimentalWindowApi.class)
 final class SecondaryDisplayHandler implements BridgeHandler {
     private static final String TAG = "PassBook";
+    private static final long CHANGE_DEBOUNCE_MS = 250;
     private static final Set<String> STATUSES = Set.of("ready", "checking", "accepted", "checkedOut", "rejected", "failed");
     private static final String OBJECT_SCRIPT =
         "window.PassBookCustomerDisplay=window.PassBookCustomerDisplay||{status:'ready',branding:null,onmessage:null};";
@@ -59,8 +60,13 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
         @Override public void onDisplayAdded(int displayId) { rescan(); }
         @Override public void onDisplayRemoved(int displayId) { rescan(); }
-        @Override public void onDisplayChanged(int displayId) { rescan(); }
+        @Override public void onDisplayChanged(int displayId) {
+            // Refresh rate and brightness changes arrive in bursts: one rescan after they settle.
+            ctx.handler.removeCallbacks(rescanLater);
+            ctx.handler.postDelayed(rescanLater, CHANGE_DEBOUNCE_MS);
+        }
     };
+    private final Runnable rescanLater = this::rescan;
     private WindowAreaControllerCallbackAdapter area;
     private final Consumer<List<WindowAreaInfo>> areaListener = this::onAreas;
     private Binder rearToken;
@@ -130,10 +136,11 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             area = new WindowAreaControllerCallbackAdapter(WindowAreaController.getOrCreate());
             area.addWindowAreaInfoListListener(ContextCompat.getMainExecutor(ctx.activity), areaListener);
         }
-        rescan();
+        rescan(true);
     }
 
     @Override public void onStop() {
+        ctx.handler.removeCallbacks(rescanLater);
         if (displays != null) displays.unregisterDisplayListener(displayListener);
         if (area != null) { area.removeWindowAreaInfoListListener(areaListener); area = null; }
         // Nothing may draw on a display the listeners no longer watch: close now, reopen from what is wanted in onStart.
@@ -161,8 +168,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
 
     private void rescan() { rescan(false); }
 
+    /** Reports only when the model's view changed, or when {@code force}. */
     private void rescan(boolean force) {
         if (model.rearPending()) return;
+        String before = model.signature();
         DisplayModel.DisplayInfo pick = null;
         if (displays != null) {
             List<DisplayModel.DisplayInfo> found = new ArrayList<>();
@@ -181,7 +190,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         externalId = pick == null ? -1 : pick.id();
         model.setExternal(pick == null ? null : DisplayModel.surface(pick.widthPx(), pick.heightPx(), pick.density()));
         apply(model.reconcile());
-        changed();
+        if (force || !before.equals(model.signature())) changed();
     }
 
     private void onAreas(List<WindowAreaInfo> infos) {
@@ -203,9 +212,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             break;
         }
         rearToken = token;
+        String before = model.signature();
         model.setRear(rear, size);
         apply(model.reconcile());
-        changed();
+        if (!before.equals(model.signature())) changed();
     }
 
     private void apply(List<DisplayModel.Action> actions) {
