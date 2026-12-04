@@ -54,6 +54,6 @@ describe('the back of a portrait photo card', () => {
     const spec = PAPER_SPECS.cr80;
     const L = badgeLayout(spec.widthMm, spec.heightMm);
     expect(L.helpLines).toBe(4);
-    expect(L.note).toMatchObject({ x: 52, y: 6 });
+    expect(L.note).toMatchObject({ x: 46.5, y: 6 });
   });
 });

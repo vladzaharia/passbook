@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { PAPER_SPECS } from '../../passkit/template/paper.ts';
 import type { Box } from '../../passkit/template/paper-geometry.ts';
 import { PAPER_COPY } from '../../shared/copy/print.ts';
-import { badgeFront, badgeLayout } from './badge-layout.ts';
+import { badgeFront, badgeLayout, creditFits } from './badge-layout.ts';
 import {
   CodeMark,
   Credit,
@@ -72,8 +72,12 @@ export function BadgeBack({ p }: { p: TicketProps }) {
   const { content: c } = p;
   const L = layoutOf(p);
   const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
+  const meta = footMeta(c, p.issued);
   return (
-    <article {...sheetProps(p, 'pp-card pp-bd-back')} data-face="back">
+    <article
+      {...sheetProps(p, `pp-card pp-bd-back${L.portrait ? '' : ' pp-bd-land'}`)}
+      data-face="back"
+    >
       <div
         className="pp-bd-code"
         style={{ ...at(L.code), height: `calc(var(--mm) * ${L.code.h})` }}
@@ -89,8 +93,8 @@ export function BadgeBack({ p }: { p: TicketProps }) {
           </p>
         ) : null}
         <div className="pp-bd-meta">
-          <span>{footMeta(c, p.issued)}</span>
-          <Credit mark={p.mark} />
+          <span>{meta}</span>
+          <Credit mark={creditFits(L.note.w, meta) || p.mark === 'none' ? p.mark : 'small'} />
         </div>
       </div>
     </article>

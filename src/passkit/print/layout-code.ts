@@ -175,7 +175,8 @@ export const drawTyped: Draw = (ctx, p) => {
   }
   const code = value.replace(/\s+/g, '');
   // Locked (01 4.2): one word for the code on every print, so no override applies.
-  const label = setLabel(ctx, PRINT_LABELS['pass-code'] ?? '', p.rect, 'center');
+  // The rows share one left edge and the label sits on it: never a centred label over a left-set code.
+  const label = setLabel(ctx, PRINT_LABELS['pass-code'] ?? '', p.rect, 'left');
   const labelH = label ? label.h + LABEL_GAP[ctx.stock] : 0;
   const room = p.rect.h - labelH;
   const floor = TYPED_PT[ctx.stock];
@@ -200,11 +201,13 @@ export const drawTyped: Draw = (ctx, p) => {
   const mm = fit.pt * PT;
   const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);
+  const left = p.rect.x + (p.rect.w - Math.max(...fit.rows.map((r) => rowWidth(r, mm)))) / 2;
   const items: SceneItem[] = [];
   if (label)
-    for (const t of label.items) items.push({ ...t, baseline: t.baseline - p.rect.y + top });
+    for (const t of label.items)
+      items.push({ ...t, x: left + (t.x - p.rect.x), baseline: t.baseline - p.rect.y + top });
   fit.rows.forEach((row, i) => {
-    let x = p.rect.x + (p.rect.w - rowWidth(row, mm)) / 2;
+    let x = left;
     for (const g of row.split(' ')) {
       const { runs } = fontRuns('mono', g);
       const width = textWidth(runs, mm, TRACK * mm);

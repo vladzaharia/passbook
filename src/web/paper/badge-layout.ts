@@ -56,11 +56,15 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
     name: { x: 39, y: 15, w: w - 43, h: 10, lines: 2, size: 4.4 },
     role: { x: 39, y: 26, w: w - 43, h: roleH, lines: roleLines },
     details: { x: 39, y: top, w: w - 43, h: h - 3.5 - top, lines: linesFrom(top, h) },
-    code: { x: 4, y: 4, w: 45, h: h - 8 },
-    note: { x: 52, y: 6, w: w - 56, h: h - 12 },
+    // The note starts where the tile's quiet zone ends and shares the symbol's centre line.
+    code: { x: 4, y: 4, w: 40, h: h - 8 },
+    note: { x: 46.5, y: 6, w: w - 50.5, h: h - 12 },
     helpLines: 4,
   };
 }
+
+/** Whether "Powered by", the mark and the name fit beside the print line in a `w` mm note; else the mark alone. */
+export const creditFits = (w: number, meta: string): boolean => meta.length * 1.1 + 26 <= w;
 
 /** What the front says: the name, the role line under it and the detail lines. */
 export function badgeFront(c: PaperContent): { name: string; role?: string; details: string[] } {
