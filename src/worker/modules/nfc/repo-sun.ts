@@ -15,7 +15,7 @@ export interface SunStored {
   keyVersion: number;
   ctr: number;
   /** The tag was first read with its fixed ID, so a later read without one is a relay. */
-  uidFixed: boolean;
+  uidFixed?: boolean;
 }
 
 /** What a verified read leaves on the tag: the keyset and key version that verified it and the counter it used. */
