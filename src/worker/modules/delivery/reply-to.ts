@@ -21,6 +21,8 @@ const LINK_TTL_MS = 24 * 3_600_000;
 /** Between two links for one org, and links per org per day. */
 const RESEND_GAP_MS = 60_000;
 const DAILY_LINKS = 5;
+/** Links one address receives per day from all orgs together. */
+const DAILY_PER_RECIPIENT = 3;
 const DAY = 86_400_000;
 
 export type ReplyToState = 'none' | 'pending' | 'confirmed';
@@ -43,6 +45,13 @@ async function sendLink(
   );
   if (!send) return;
   await assertNotPreviewOnly(ctx.env.DB, orgId);
+  const recipientKey = `reply-to-recipient:${await sha256Hex(address)}`;
+  const window = now - (now % DAY);
+  if ((await readCounter(ctx.env.DB, recipientKey, window)) >= DAILY_PER_RECIPIENT) {
+    ctx.log.warn('reply_to.recipient_capped', { orgId, code: 'REPLY_TO_RECIPIENT_CAPPED' });
+    return;
+  }
+  await bumpCounter(ctx.env.DB, recipientKey, window);
   const org = await getOrg(ctx.env.DB, orgId);
   const email = renderReplyToConfirm({
     orgName: org?.name ?? 'An organization',

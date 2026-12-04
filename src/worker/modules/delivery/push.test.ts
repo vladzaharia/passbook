@@ -721,6 +721,7 @@ describe('per-device APNs handling', () => {
 
     kit.apns.sent.length = 0;
     kit.apns.results.delete(B);
+    kit.clock.advance(10 * 60_000);
     await deliver(outboxId);
     expect(kit.apns.sent.map((s) => s.token)).toEqual([B]);
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'sent', attempts: 2 });
@@ -749,6 +750,32 @@ describe('per-device APNs handling', () => {
     kit.apns.results.clear();
   });
 
+  it('does not claim a released row before its backoff ends', async () => {
+    const { outboxId } = await scenario();
+    kit.apns.results.set(B, { status: 429, reason: 'TooManyRequests' });
+    await expect(deliver(outboxId)).rejects.toBeInstanceOf(TransientDeliveryError);
+    kit.apns.results.clear();
+    kit.apns.sent.length = 0;
+    await deliver(outboxId);
+    expect(kit.apns.sent).toHaveLength(0);
+    expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'enqueued', attempts: 1 });
+  });
+
+  it('keeps registrations while the hour shows a gone spike', async () => {
+    const { pass, outboxId } = await scenario();
+    const now = kit.clock.now();
+    const window = now - (now % 3_600_000);
+    await run(
+      kit.env.DB,
+      "INSERT INTO counters (key, window_start, count) VALUES ('push-results', ?1, 100), ('push-gone', ?1, 40) ON CONFLICT (key, window_start) DO UPDATE SET count = excluded.count",
+      [window],
+    );
+    kit.apns.results.set(A, { status: 410, reason: 'Unregistered' });
+    await deliver(outboxId);
+    expect(await registrations(pass.id)).toBe(3);
+    await run(kit.env.DB, "DELETE FROM counters WHERE key LIKE 'push-%'");
+  });
+
   it('marks the identity failing on certificate errors and healthy again after a success', async () => {
     const { pass, outboxId } = await scenario();
     kit.apns.results.set(A, { status: 403, reason: 'BadCertificate' });
@@ -762,6 +789,7 @@ describe('per-device APNs handling', () => {
     expect((await health())?.apns_health).toBe('failing');
     expect(await registrations(pass.id)).toBe(3);
     kit.apns.results.clear();
+    kit.clock.advance(10 * 60_000);
     await deliver(outboxId);
     expect((await health())?.apns_health).toBe('healthy');
   });

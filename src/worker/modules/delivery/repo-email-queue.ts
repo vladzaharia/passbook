@@ -306,3 +306,12 @@ export async function outboxAvailableAt(db: D1Database, id: string): Promise<num
   );
   return row?.available_at ?? 0;
 }
+
+/** Adds `n` to a rate counter in its window. */
+export const addToCounter = (db: D1Database, key: string, window: number, n: number) =>
+  run(
+    db,
+    `INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)
+     ON CONFLICT (key, window_start) DO UPDATE SET count = count + excluded.count`,
+    [key, window, n],
+  );

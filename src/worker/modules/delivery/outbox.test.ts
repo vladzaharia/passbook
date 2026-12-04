@@ -156,6 +156,7 @@ describe('queue consumer contract', () => {
     expect(failing.calls.retry).toEqual([{ delaySeconds: retryDelaySeconds(1) }]);
 
     kit.apns.results.clear();
+    await run(kit.env.DB, 'UPDATE outbox SET available_at = 0 WHERE id = ?', [row?.id]);
     const ok = batch({ kind: 'push.deliver', outboxId: row?.id }, 2);
     await handleQueue(ok.batch, kit.env, exec);
     expect(ok.calls.ack).toBe(1);
@@ -313,10 +314,12 @@ describe('claim guard', () => {
     );
     kit.apns.results.set('e'.repeat(64), { status: 503 });
     await run(kit.env.DB, 'UPDATE outbox SET max_attempts = 3 WHERE id = ?', [row?.id]);
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < 2; i++) {
       await expect(
         handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx),
       ).rejects.toBeTruthy();
+      kit.clock.advance(10 * 60_000);
+    }
     await handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx);
     expect(await getOutbox(kit.env.DB, row?.id ?? '')).toMatchObject({
       attempts: 3,

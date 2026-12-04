@@ -190,9 +190,10 @@ describe('job router', () => {
       JOB_HANDLERS['connection.webhook'] = original;
     }
     expect(ran).toEqual(['a']);
-    expect(messages.map((m) => m.acked)).toEqual([true, false, false]);
-    expect(messages[1]?.retried).toEqual({ delaySeconds: 5 });
-    expect(messages[2]?.retried).toEqual({ delaySeconds: 5 });
+    // Deferred messages are re-sent with a delay and acked, so no attempt is burned.
+    expect(messages.map((m) => m.acked)).toEqual([true, true, true]);
+    expect(messages[1]?.retried).toBeNull();
+    expect(messages[2]?.retried).toBeNull();
   });
 
   it('runs a whole batch of small jobs and always runs the first message', async () => {
@@ -211,7 +212,8 @@ describe('job router', () => {
     }
     expect(ran).toEqual(['a', 'b', 'c', 'x']);
     expect(small.every((m) => m.acked)).toBe(true);
-    expect(over[1]?.retried).toEqual({ delaySeconds: 5 });
+    expect(over[1]?.acked).toBe(true);
+    expect(over[1]?.retried).toBeNull();
   });
 
   it('acks dead letters', async () => {

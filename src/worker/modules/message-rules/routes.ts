@@ -231,7 +231,13 @@ register(
     const auth = authOf(c);
     const body = c.req.valid('json');
     assertOrg(c, body.orgId);
-    await tenantAuthorityOf(ctx, auth, body.orgId, 'messages:read');
+    // Counts over holder inputs are a probe: a filter needs the manage capability.
+    await tenantAuthorityOf(
+      ctx,
+      auth,
+      body.orgId,
+      body.match ? 'messages:manage' : 'messages:read',
+    );
     return c.json(await previewRule(ctx, modeOf(auth), body));
   },
 );

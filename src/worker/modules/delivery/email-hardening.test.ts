@@ -130,6 +130,17 @@ describe('reply-to confirmation', () => {
     });
   });
 
+  it('mails one address at most three links a day across orgs', async () => {
+    const before = kit.mailer.sent.length;
+    for (const name of ['One', 'Two', 'Three', 'Four']) {
+      const org = await makeOrg(kit.fx, { name: `Shared ${name}` });
+      await save(org.id, { 'support.email': 'shared@cap.test' });
+      clearSettingsCache(kit.env.DB);
+      await syncReplyTo(kit.ctx, org.id, 'shared@cap.test');
+    }
+    expect(kit.mailer.sent.slice(before).filter((m) => m.to === 'shared@cap.test')).toHaveLength(3);
+  });
+
   it('stores the token hashed and expires it after 24 hours', async () => {
     const org = await makeOrg(kit.fx, { name: 'Expiry Gym' });
     await save(org.id, { 'support.email': 'help@expiry.test' });

@@ -147,7 +147,14 @@ export async function handleQueue(
     const cost = estimateQueries(parsed.data);
     if (ran > 0 && used + cost > queryBudget) {
       base.log.info('queue.budget_deferred', { job: parsed.data.kind, used, cost });
-      message.retry({ delaySeconds: DEFER_SECONDS });
+      // A retry would burn an attempt and could dead-letter a job that never ran: re-send instead.
+      try {
+        await env.JOBS.send(parsed.data, { delaySeconds: DEFER_SECONDS });
+        message.ack();
+      } catch (error) {
+        base.log.warn('queue.defer_failed', { code: safeCode(error, 'QUEUE_DEFER_FAILED') });
+        message.retry({ delaySeconds: DEFER_SECONDS });
+      }
       continue;
     }
     ran++;

@@ -9,6 +9,7 @@ import { depsOf } from '../passes/deps.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ApnsResult } from './apns.ts';
 import { pushEvent, recordPushEvents } from './push-events.ts';
+import { goneSpike } from './push-gone-guard.ts';
 import { wireTokens } from './push-wire-token.ts';
 import {
   type DeviceTarget,
@@ -275,7 +276,8 @@ export async function deliverPush(ctx: ServiceContext, outboxId: string): Promis
   }
   await savePushResults(db, fence, saved, now);
   // Drop first: the journal counts a pass's devices when each event is written.
-  if (gone.length) await dropRegistrations(db, fence, gone);
+  const spike = await goneSpike(ctx, { total: saved.length, gone: gone.length });
+  if (gone.length && !spike) await dropRegistrations(db, fence, gone);
   await recordPushEvents(ctx, fence, events);
   if (count.cert > 0) await setApnsHealth(db, fence, 'failing');
   else if (count.ok > 0) await setApnsHealth(db, fence, 'healthy');
