@@ -2,7 +2,7 @@ import { holderMayPrint, resolvePaper } from '../../../passkit/template/paper.ts
 import type { PrintClaim } from '../../../shared/contracts/print-claims.ts';
 import { PRINT_CLAIM_COPY } from '../../../shared/copy/print-claims.ts';
 import { revealToken } from '../../platform/capability-token.ts';
-import { AppError, NotFoundError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannels } from '../channels/gate.ts';
@@ -14,6 +14,7 @@ import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../p
 import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.ts';
 import { claimEligible } from './claim-eligible.ts';
 import { queueClaimedRotate } from './claim-rotate.ts';
+import { notifyClaimed } from './claim-notice.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { printCodeGlobalRef } from './codes.ts';
 import { specDesignOf } from './pdf-spec.ts';
@@ -70,7 +71,12 @@ export async function refusing<T>(ctx: ServiceContext, step: () => Promise<T>): 
   try {
     return await step();
   } catch (error) {
-    if (!(error instanceof AppError) || error.code === 'PRINT_CLAIM_REFUSED') throw error;
+    if (
+      !(error instanceof AppError) ||
+      error.code === 'PRINT_CLAIM_REFUSED' ||
+      error.code === 'PRINT_CLAIM_USED'
+    )
+      throw error;
     ctx.log.info('prints.claim_refused', { code: error.code });
     throw claimRefused();
   }
@@ -86,6 +92,8 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
   const print = ref ? await claims.claimablePrint(ctx.env.DB, ref) : null;
   const pass = print ? (await offerable(ctx, print.passId))?.pass : undefined;
   if (!print || !pass || !(await mayClaim(ctx, pass))) throw claimRefused();
+  // A valid code whose claim is spent: the only refusal that says why, and only after every other check passed.
+  if (print.claimedAt !== null) throw new ConflictError(PRINT_CLAIM_COPY.used, 'PRINT_CLAIM_USED');
   const { effective } = await holderChannels(ctx, pass);
   const google = (await listWalletOffers(ctx, pass.id, effective)).some(
     (o) => o.provider === 'google',
@@ -112,6 +120,7 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
     data: { printId: print.id },
   });
   ctx.log.info('prints.claimed', { orgId: pass.orgId, passId: pass.id, printId: print.id });
+  await notifyClaimed(ctx, pass);
   const buttons: PrintClaim['buttons'] = [
     ...(effective.apple.on
       ? [{ provider: 'apple' as const, href: `${BASE}/${grant}/pass.pkpass` }]
