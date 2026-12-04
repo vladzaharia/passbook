@@ -9,7 +9,6 @@ import { passSummary } from '../../email/pass-summary.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { platformSupportEmail } from '../../platform/support.ts';
 import { deliverBundleEmail } from '../bundles/deliver.ts';
 import { holderChannels, recordCopy } from '../channels/gate.ts';
 import { assertSignedObject, isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
@@ -30,6 +29,8 @@ import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { loadManifests, manifestCacheKey } from '../scan/repo-template-manifests.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
+import { deliverBadgeNotice } from './badge-notice.ts';
+import { BadgeNoticePayloadSchema } from './badge-notice-payload.ts';
 import { matchesPass, PassEmailIntentSchema } from './binding.ts';
 import { finishSent } from './email-finish.ts';
 import { orgFromName, passEmailOrgName } from './email-from.ts';
@@ -39,6 +40,7 @@ import {
   recordEmailOutcome,
   uncertainEmail,
 } from './email-outcome.ts';
+import { emailSupport } from './email-support.ts';
 import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
 import { claimOrSettle } from './push.ts';
@@ -109,6 +111,13 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     }
     return true;
   };
+  if (row.payload.badgeNotice !== undefined) {
+    const notice = BadgeNoticePayloadSchema.safeParse(row.payload.badgeNotice);
+    if (!notice.success)
+      await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_UNBOUND');
+    else await deliverBadgeNotice(ctx, { row, lease, pass, to, notice: notice.data, stillCurrent });
+    return;
+  }
   const org = await getOrg(db, pass.orgId);
   const base = baseUrl(ctx.env);
   const unsubscribe = await unsubscribeFor(ctx, base, pass.orgId, to);
@@ -314,17 +323,4 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   await finishSent(ctx, row, lease, messageId);
   if (attachApple) await recordCopy(ctx, pass, 'apple');
   await recordEmailOutcome(ctx, row, target, 'ok');
-}
-
-/** The org's support; PassBook's own when the org has none. */
-function emailSupport(
-  env: object,
-  settings: { 'support.email'?: string | undefined; 'support.url'?: string | undefined },
-  branding: { supportEmail?: string | null; supportUrl?: string | null },
-) {
-  const supportEmail = settings['support.email'] ?? branding.supportEmail;
-  const supportUrl = settings['support.url'] ?? branding.supportUrl;
-  return supportEmail || supportUrl
-    ? { supportEmail, supportUrl }
-    : { supportEmail: platformSupportEmail(env), supportUrl: null };
 }

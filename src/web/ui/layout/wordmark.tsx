@@ -49,15 +49,18 @@ export function Wordmark({
   hello = true,
   size = 'md',
   reload = false,
-  sub,
+  surface,
+  tight = false,
 }: {
   to?: string;
   hello?: boolean;
   size?: keyof typeof SIZES;
   /** A plain link: the space is another document (the developer site, rendered at build time). */
   reload?: boolean;
-  /** Names a space that is not the console, after a hairline. Hidden on phones. */
-  sub?: string;
+  /** The surface this lockup sits on (CONSOLE, WORKBENCH, DEVELOPERS): a rule, then the name. */
+  surface?: string;
+  /** In the phone top bar: the rule and the surface name drop below `sm`, where the bar has no room. */
+  tight?: boolean;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -74,19 +77,32 @@ export function Wordmark({
     <>
       <BrandMark hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
       PassBook
-      {sub ? (
-        <span className="border-l border-border pl-2 font-medium text-fg-muted max-sm:hidden">
-          {sub}
-        </span>
+      {surface ? (
+        <>
+          {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
+          <span
+            aria-hidden
+            className={cn('h-4 w-px shrink-0 bg-border', tight && 'max-sm:hidden')}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              '-ml-0.5 text-xs font-medium uppercase leading-none tracking-[0.04em] text-fg-muted',
+              tight && 'max-sm:hidden',
+            )}
+          >
+            {surface}
+          </span>
+        </>
       ) : null}
     </>
   );
   return reload ? (
-    <a href={to} className={className}>
+    <a href={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
       {body}
     </a>
   ) : (
-    <Link to={to} className={className}>
+    <Link to={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
       {body}
     </Link>
   );

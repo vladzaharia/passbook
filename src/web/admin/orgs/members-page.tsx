@@ -1,4 +1,4 @@
-import { Plus, UserPlus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { useSession } from '@/web/lib/session.ts';
@@ -23,20 +23,12 @@ export function MembersPage() {
         title="Members"
         actions={
           membership && !personal ? (
-            <>
-              {provision ? (
-                <Button
-                  variant="secondary"
-                  iconStart={<UserPlus aria-hidden />}
-                  onClick={() => setProvisioning(true)}
-                >
-                  New user
-                </Button>
-              ) : null}
-              <Button iconStart={<Plus aria-hidden />} onClick={() => setInviteOpen(true)}>
-                Invite member
-              </Button>
-            </>
+            <Button
+              iconStart={<Plus aria-hidden />}
+              onClick={() => (provision ? setProvisioning(true) : setInviteOpen(true))}
+            >
+              Invite member
+            </Button>
           ) : null
         }
       />
@@ -45,6 +37,7 @@ export function MembersPage() {
           open={provisioning}
           onOpenChange={setProvisioning}
           org={{ id: membership.orgId, name: membership.orgName }}
+          title="Invite member"
         />
       ) : null}
       {membership ? (
@@ -53,7 +46,9 @@ export function MembersPage() {
             key={membership.orgId}
             org={{ id: membership.orgId, name: membership.orgName, personal: membership.personal }}
             inviteOpen={inviteOpen}
-            onInviteOpenChange={setInviteOpen}
+            onInviteOpenChange={(next) =>
+              provision && next ? setProvisioning(true) : setInviteOpen(next)
+            }
           />
           {personal ? null : <MembersDevelopersSlot orgId={membership.orgId} />}
         </div>

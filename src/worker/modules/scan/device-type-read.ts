@@ -22,5 +22,11 @@ export async function readDeviceType(
   if (!type)
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
   const view = typeView(type, await entitlementsOf(ctx, scanner.orgId), scanner.mode);
-  return { type, configEpoch: scannerEpochsOf(scanner).config, suspended: Boolean(view.suspended) };
+  return {
+    type,
+    configEpoch: scannerEpochsOf(scanner).config,
+    suspended: Boolean(view.suspended),
+    deviceId: scanner.id,
+    orgId: scanner.orgId,
+  };
 }

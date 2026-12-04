@@ -948,6 +948,15 @@
       ]
     },
     {
+      "code": "BADGE_CODE_USED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_HOLDER_MISMATCH",
       "statuses": [
         409
@@ -1050,6 +1059,15 @@
     },
     {
       "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_READY",
       "statuses": [
         409
       ],
@@ -8180,6 +8198,15 @@
       ]
     },
     {
+      "code": "SETUP_CODE_EXPIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
       "code": "SETUP_CODE_INVALID",
       "statuses": [
         403
@@ -8466,6 +8493,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },

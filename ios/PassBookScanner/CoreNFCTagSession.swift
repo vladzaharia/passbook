@@ -12,6 +12,13 @@ struct SystemTagSessionClock: TagSessionClock {
 
     var nowMs: Int { Int(Date().timeIntervalSince1970 * 1000) }
 
+    private static let origin = ContinuousClock.now
+
+    var monotonicMs: Int {
+        let parts = (ContinuousClock.now - Self.origin).components
+        return Int(parts.seconds) * 1000 + Int(parts.attoseconds / 1_000_000_000_000_000)
+    }
+
     func after(ms: Int, _ action: @escaping @MainActor () -> Void) -> TagSessionTimer {
         Timer(Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(ms))
@@ -53,6 +60,7 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
 
     func begin() { session?.begin() }
     func restartPolling() { session?.restartPolling() }
+    func setAlert(_ message: String) { session?.alertMessage = message }
 
     func invalidate(message: String?) {
         guard let session else { return }
@@ -94,7 +102,7 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
 /// A connected tag. Only ISO 7816 exchanges are relayed (Type 4 and DESFire); every other tag type fails the
 /// exchange, which the machine reports as a refusal.
 final class CoreNFCHeldTag: HeldTag {
-    private let tag: NFCTag
+    let tag: NFCTag
     let read: TagReadResult
 
     init(tag: NFCTag, read: TagReadResult) {
