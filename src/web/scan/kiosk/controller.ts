@@ -233,6 +233,7 @@ export function createKioskController(deps: KioskDeps) {
       if (stopped) return;
       void offline.start();
       watch.flush = () => offline.syncNow();
+      watch.pending = async () => (await offline.queueRows()).length;
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
     },
@@ -281,6 +282,7 @@ export function createKioskController(deps: KioskDeps) {
       abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
       watch.flush = undefined;
+      watch.pending = undefined;
       offline.dispose();
     },
   };

@@ -173,7 +173,19 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       await wait(DESK_MS);
     }
     // The kiosk's offline queue lives in memory: a reload would drop it.
-    if (watch.flush) await Promise.race([watch.flush().catch(() => undefined), wait(FLUSH_MS)]);
+    if (!watch.flush) return;
+    const flushed = await Promise.race([
+      watch.flush().then(
+        () => true,
+        () => false,
+      ),
+      wait(FLUSH_MS).then(() => false),
+    ]);
+    // Offline, failed or timed out: the reload goes ahead and drops what is still queued.
+    const left = flushed ? 0 : ((await watch.pending?.().catch(() => 0)) ?? 0);
+    if (left > 0)
+      // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code, a count only
+      console.warn('scan.switch.kiosk_reads_dropped', { count: left });
   }
 
   /** A device switched while closed or offline boots into the new type: tell the server once per epoch. */

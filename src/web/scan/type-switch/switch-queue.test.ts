@@ -14,6 +14,7 @@ afterEach(() => {
   believe(undefined);
   watch.frozen = false;
   watch.flush = undefined;
+  watch.pending = undefined;
 });
 
 const read =
@@ -103,6 +104,18 @@ describe('kiosk offline queue and epoch key', () => {
     h.unbind();
     await h.sw.check();
     expect(h.waits).toContain(10_000);
+    expect(h.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs the kiosk check-ins a timed-out flush leaves behind', async () => {
+    believe('kiosk');
+    watch.flush = () => new Promise<void>(() => undefined);
+    watch.pending = async () => 4;
+    const warns = vi.spyOn(globalThis.console, 'warn').mockImplementation(() => undefined);
+    const h = harness(read('scanner', () => ok({})));
+    h.unbind();
+    await h.sw.check();
+    expect(warns).toHaveBeenCalledWith('scan.switch.kiosk_reads_dropped', { count: 4 });
     expect(h.reload).toHaveBeenCalledTimes(1);
   });
 
