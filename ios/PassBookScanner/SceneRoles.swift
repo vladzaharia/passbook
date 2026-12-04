@@ -4,6 +4,7 @@ import UIKit
 /// The main region is never touched here; secondary regions only ever show a read-only role page.
 @MainActor
 final class SceneRoles: BridgeHandler {
+    /// UTF-8 bytes of the serialized message, with `/` unescaped like `JSON.stringify`, which is how the page counts.
     static let postLimit = 8192
 
     let ops: Set<String> = ["assignDisplays", "displayPost"]
@@ -142,7 +143,7 @@ final class SceneRoles: BridgeHandler {
         guard let name = message.body["region"] as? String, let region = SecondaryRegion(rawValue: name),
               let payload = message.body["message"], !(payload is NSNull),
               JSONSerialization.isValidJSONObject([payload]),
-              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed]),
+              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed, .withoutEscapingSlashes]),
               data.count <= Self.postLimit, let json = String(data: data, encoding: .utf8),
               let surface = shown[region] else { return }
         surface.post(json)

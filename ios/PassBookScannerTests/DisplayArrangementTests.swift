@@ -266,6 +266,26 @@ final class DisplayArrangementTests: XCTestCase {
         XCTAssertEqual(surface.posts.count, 1)
     }
 
+    func testPostLimitCountsUtf8BytesWithoutSlashEscaping() {
+        hello()
+        let surface = FakeSurface(CGSize(width: 800, height: 600))
+        source.connect(.external, surface)
+        send("assignDisplays", ["id": "k", "assign": ["external": "customer"]])
+        // A JSON string of n characters is n + 2 bytes. 8190 slashes fit exactly; `\/` escaping would double them.
+        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 8190)])
+        XCTAssertEqual(surface.posts.count, 1)
+        XCTAssertEqual(surface.posts[0].utf8.count, 8192)
+        XCTAssertFalse(surface.posts[0].contains("\\"))
+        send("displayPost", ["region": "external", "message": String(repeating: "/", count: 8191)])
+        XCTAssertEqual(surface.posts.count, 1, "8193 bytes is over")
+        // Multibyte: each é is two bytes.
+        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 4095)])
+        XCTAssertEqual(surface.posts.count, 2)
+        XCTAssertEqual(surface.posts[1].utf8.count, 8192)
+        send("displayPost", ["region": "external", "message": String(repeating: "é", count: 4096)])
+        XCTAssertEqual(surface.posts.count, 2)
+    }
+
     // MARK: teardown
 
     func testRoleOffClearsTheSurface() {
