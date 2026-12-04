@@ -44,6 +44,23 @@ describe('DoneView', () => {
     expect(container.querySelectorAll('.wl-spark')).toHaveLength(0);
   });
 
+  it('shows no check when it wraps a reveal', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { container } = render(
+      <DoneView title="Key" check={false}>
+        <p>Secret</p>
+      </DoneView>,
+    );
+    expect(container.querySelector('[data-done-check]')).toBeNull();
+    expect(container.querySelectorAll('.wl-buddy')).toHaveLength(1);
+  });
+
+  it('keeps items with the same title', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(<DoneView title="Sent" next={[{ title: 'Wait' }, { title: 'Wait' }]} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
   it('puts the ring slot beside Done and can hide the title for a dialog that has one', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     render(<DoneView title="Left" ring={<span data-testid="ring" />} showTitle={false} />);

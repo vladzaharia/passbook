@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import { type KeyboardEvent, useId, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
-import { Tick } from './checkbox.tsx';
+import { ErrorLine } from './error-line.tsx';
 import { PlanIcon } from './plan-icon.tsx';
+import { ChoiceMark, TileFace } from './tile-face.tsx';
 
 export interface ChoiceOption<V extends string> {
   value: V;
@@ -70,6 +71,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const uid = useId();
   const errorId = error ? `${uid}-error` : undefined;
   const tiles = layout === 'tiles';
+  const kind = props.multiple ? 'check' : 'radio';
   const flat = sections.flatMap((s) => s.options);
   const isOn = (v: V) => (props.multiple ? props.value.includes(v) : props.value === v);
   const open = (o: ChoiceOption<V>) => !o.gate;
@@ -124,8 +126,8 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
         )}
       >
         {sections.map((s, i) => (
-          <div key={s.label ?? i} className="flex flex-col gap-2">
-            {s.label ? <div className="text-xs text-fg-muted">{s.label}</div> : null}
+          <fieldset key={s.label ?? i} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+            {s.label ? <legend className="mb-2 p-0 text-xs text-fg-muted">{s.label}</legend> : null}
             <div
               className={cn(
                 tiles
@@ -144,6 +146,30 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                 const tagId = o.tag || o.gate ? `${id}-tag` : undefined;
                 const Icon = o.icon;
                 const TagIcon = o.tag?.icon;
+                const tag = tagId ? (
+                  <span
+                    id={tagId}
+                    className={cn(
+                      'inline-flex items-center gap-1 text-xs whitespace-nowrap',
+                      o.gate ? 'text-fg-muted' : TAG_TONE[o.tag?.tone ?? 'muted'],
+                      tiles
+                        ? 'mt-1'
+                        : 'order-last @max-[28rem]:basis-full @max-[28rem]:pl-12 @min-[28rem]:order-none',
+                    )}
+                  >
+                    {o.gate ? (
+                      <>
+                        <PlanIcon id={o.gate.plan.id} className="size-4" />
+                        Included from {o.gate.plan.name}
+                      </>
+                    ) : (
+                      <>
+                        {TagIcon ? <TagIcon aria-hidden className="size-3" /> : null}
+                        {o.tag?.text}
+                      </>
+                    )}
+                  </span>
+                ) : null;
                 return (
                   <div key={o.value} className="flex min-w-0 flex-col gap-1">
                     <button
@@ -158,89 +184,64 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                       onDoubleClick={() => !gated && !props.multiple && onCommit?.()}
                       onKeyDown={(e) => onKeyDown(e, o)}
                       className={cn(
-                        'relative w-full min-w-0 rounded-lg border text-left wl-colors',
+                        'group w-full min-w-0 rounded-lg text-left',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-                        tiles
-                          ? 'flex min-h-14 flex-col gap-0.5 p-3 pr-9 pointer-coarse:min-h-11'
-                          : 'flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 p-3 pointer-coarse:min-h-11',
-                        on
-                          ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
-                          : 'border-border-strong bg-surface-raised',
-                        gated ? 'cursor-not-allowed' : 'cursor-pointer hover:border-fg-muted',
+                        gated ? 'cursor-not-allowed' : 'cursor-pointer',
+                        !tiles &&
+                          cn(
+                            'relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 border p-3 wl-colors pointer-coarse:min-h-11',
+                            on
+                              ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
+                              : 'border-border-strong bg-surface-raised',
+                            !gated && 'hover:border-fg-muted',
+                          ),
                       )}
                     >
-                      <span
-                        className={cn(
-                          'flex min-w-0 flex-1 gap-3',
-                          tiles ? 'flex-col gap-0.5' : 'items-center',
-                          gated && 'opacity-60',
-                        )}
-                      >
-                        {Icon && !tiles ? (
+                      {tiles ? (
+                        <TileFace
+                          label={o.label}
+                          description={o.line}
+                          icon={Icon}
+                          checked={on}
+                          kind={kind}
+                          gated={gated}
+                          invalid={Boolean(error)}
+                          extra={tag}
+                        />
+                      ) : (
+                        <>
                           <span
-                            aria-hidden
                             className={cn(
-                              'inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-surface-sunken',
-                              on
-                                ? 'border-accent/45 text-accent-fg'
-                                : 'border-border text-fg-muted',
+                              'flex min-w-0 flex-1 items-center gap-3',
+                              gated && 'opacity-60',
                             )}
                           >
-                            <Icon className="size-4.5" />
-                          </span>
-                        ) : null}
-                        <span className="flex min-w-0 flex-col">
-                          <span className="flex items-center gap-2 text-sm font-semibold text-fg-strong">
-                            {Icon && tiles ? (
-                              <Icon
+                            {Icon ? (
+                              <span
                                 aria-hidden
                                 className={cn(
-                                  'size-4 shrink-0',
-                                  on ? 'text-accent-fg' : 'text-fg-muted',
+                                  'inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-surface-sunken',
+                                  on
+                                    ? 'border-accent/45 text-accent-fg'
+                                    : 'border-border text-fg-muted',
                                 )}
-                              />
+                              >
+                                <Icon className="size-4.5" />
+                              </span>
                             ) : null}
-                            <span className="truncate">{o.label}</span>
+                            <span className="flex min-w-0 flex-col">
+                              <span className="truncate text-sm font-semibold text-fg-strong">
+                                {o.label}
+                              </span>
+                              {o.line ? (
+                                <span className="text-xs text-fg-muted">{o.line}</span>
+                              ) : null}
+                            </span>
                           </span>
-                          {o.line ? <span className="text-xs text-fg-muted">{o.line}</span> : null}
-                        </span>
-                      </span>
-                      {tagId ? (
-                        <span
-                          id={tagId}
-                          className={cn(
-                            'inline-flex items-center gap-1 text-xs whitespace-nowrap',
-                            o.gate ? 'text-fg-muted' : TAG_TONE[o.tag?.tone ?? 'muted'],
-                            !tiles &&
-                              'order-last @max-[28rem]:basis-full @max-[28rem]:pl-12 @min-[28rem]:order-none',
-                          )}
-                        >
-                          {o.gate ? (
-                            <>
-                              <PlanIcon id={o.gate.plan.id} className="size-4" />
-                              Included from {o.gate.plan.name}
-                            </>
-                          ) : (
-                            <>
-                              {TagIcon ? <TagIcon aria-hidden className="size-3" /> : null}
-                              {o.tag?.text}
-                            </>
-                          )}
-                        </span>
-                      ) : null}
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'inline-flex size-5 shrink-0 items-center justify-center border',
-                          props.multiple ? 'rounded-sm' : 'rounded-full',
-                          tiles && 'absolute top-2.5 right-2.5',
-                          on
-                            ? 'border-accent bg-accent text-accent-on'
-                            : 'border-border-strong bg-surface-raised text-transparent',
-                        )}
-                      >
-                        {on ? <Tick draw className="size-3.5 wl-check" /> : null}
-                      </span>
+                          {tag}
+                          <ChoiceMark checked={on} kind={kind} />
+                        </>
+                      )}
                     </button>
                     {o.gate?.canManage ? (
                       <a
@@ -254,13 +255,13 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                 );
               })}
             </div>
-          </div>
+          </fieldset>
         ))}
       </div>
       {error ? (
-        <p id={errorId} role="alert" className="mt-2 text-sm text-danger">
-          {error}
-        </p>
+        <div className="mt-2">
+          <ErrorLine id={errorId}>{error}</ErrorLine>
+        </div>
       ) : null}
     </fieldset>
   );

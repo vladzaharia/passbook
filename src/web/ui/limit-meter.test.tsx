@@ -44,4 +44,9 @@ describe('LimitMeter', () => {
     render(<LimitMeter used={0} limit={1} noun={noun} />);
     expect(screen.getByText(/0 of 1 console user$/)).toBeTruthy();
   });
+
+  it('announces the full error with an alert icon', () => {
+    render(<LimitMeter used={10} limit={10} noun={noun} error="Full." />);
+    expect(screen.getByRole('alert').querySelector('svg')).not.toBeNull();
+  });
 });
