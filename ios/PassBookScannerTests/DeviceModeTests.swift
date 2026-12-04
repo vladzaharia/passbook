@@ -1,0 +1,428 @@
+import XCTest
+@testable import PassBookScanner
+
+// MARK: fakes
+
+private final class FakeStore: DeviceModeStoring {
+    var identity: LockedIdentity?
+    init(_ identity: LockedIdentity? = nil) { self.identity = identity }
+}
+
+@MainActor
+private final class FakeReader: ModeReading {
+    var next: ModeRead
+    private(set) var reads = 0
+    init(_ next: ModeRead = .failed(.readFailed)) { self.next = next }
+    func read() async -> ModeRead { reads += 1; return next }
+}
+
+@MainActor
+private final class FakeLock: DeviceLocking {
+    var current: (lock: DeviceModeLock, support: DeviceModeLockSupport) = (.none, .manual)
+    var accepts = false
+    private(set) var requests = 0
+    private(set) var ends = 0
+    var state: (lock: DeviceModeLock, support: DeviceModeLockSupport) { current }
+    func request() async -> Bool {
+        requests += 1
+        if accepts { current = (.asam, .auto) }
+        return accepts
+    }
+    func end() async { ends += 1; current = (.none, .manual) }
+}
+
+@MainActor
+private final class Log {
+    var applied: [DeviceModeProfile] = []
+    var teardowns: [DeviceModeTeardownStep] = []
+    var wipes: [DeviceModeWipeStep] = []
+    var returns = 0
+    var effects: DeviceModeEffects {
+        DeviceModeEffects(apply: { self.applied.append($0) }, teardown: { self.teardowns.append($0) },
+                          wipe: { self.wipes.append($0) }, returnToScan: { self.returns += 1 })
+    }
+}
+
+private let locked = LockedIdentity(deviceId: "dev-1", orgId: "org-1", type: "kiosk", configEpoch: 3)
+
+@MainActor
+final class DeviceModeProfileTests: XCTestCase {
+    func testTheProfileTable() {
+        for type in [DeviceType.scanner, .operator] {
+            let p = DeviceModeProfile.profile(for: type)
+            XCTAssertEqual(p.lock, .leave)
+            XCTAssertEqual(p.bars, .shown)
+            XCTAssertEqual(p.secondaries, .preset)
+            XCTAssertEqual(p.navigation, .app)
+            XCTAssertEqual(p.ops, .any)
+        }
+        XCTAssertEqual(DeviceModeProfile.profile(for: .scanner).awake, .armed)
+        XCTAssertEqual(DeviceModeProfile.profile(for: .operator).awake, .foreground)
+        for type in [DeviceType.customer, .monitor, .kiosk] {
+            let p = DeviceModeProfile.profile(for: type)
+            XCTAssertEqual(p.lock, .enter)
+            XCTAssertEqual(p.awake, .always)
+            XCTAssertEqual(p.bars, .hidden)
+            XCTAssertEqual(p.secondaries, .off)
+            XCTAssertEqual(p.navigation, .scanOnly)
+            XCTAssertEqual(p.ops, .list(DeviceModeProfile.lockedAllowedOps))
+        }
+        XCTAssertEqual(DeviceModeProfile.unmanaged, DeviceModeProfile.profile(for: .scanner))
+    }
+
+    /// Every op and intent the wire contracts name, plus ones they do not. A locked profile allows exactly the list.
+    func testEveryContractOpInEveryProfile() {
+        let ops = ["hello", "start", "stop", "nfcRead", "scanAck", "result", "revise", "dropped", "tagRead", "tagCancel",
+                   "tagSession", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
+                   "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
+                   "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
+                   "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]
+        let allowed: Set<String> = ["hello", "start", "stop", "result", "haptic", "scanAck", "crashReportsAck", "deviceMode",
+                                    "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
+                                    "readerArm", "tagSession", "tagSessionEnd"]
+        for type in DeviceType.allCases {
+            let profile = DeviceModeProfile.profile(for: type)
+            for op in ops {
+                let expected = profile.locks ? allowed.contains(op) : true
+                XCTAssertEqual(profile.allows(op: op, body: [:]), expected, "\(type) \(op)")
+            }
+        }
+    }
+
+    func testIntentsOnALockedProfile() {
+        let p = DeviceModeProfile.profile(for: .kiosk)
+        XCTAssertTrue(p.allows(op: "readerArm", body: ["intent": "read"]))
+        XCTAssertFalse(p.allows(op: "readerArm", body: ["intent": "write"]))
+        XCTAssertFalse(p.allows(op: "readerArm", body: ["intent": "program"]))
+        XCTAssertFalse(p.allows(op: "readerArm", body: [:]))
+        XCTAssertTrue(p.allows(op: "tagSession", body: [:]))
+        XCTAssertTrue(p.allows(op: "tagSession", body: ["intent": "read"]))
+        XCTAssertFalse(p.allows(op: "tagSession", body: ["intent": "write"]))
+        XCTAssertFalse(p.allows(op: "tagSession", body: ["intent": 1]))
+        XCTAssertFalse(p.allows(op: "start", body: ["intent": ["x"]]))
+    }
+}
+
+@MainActor
+final class DeviceModeRouterTests: XCTestCase {
+    private func make(_ profile: DeviceModeProfile) -> (BridgeRouter, RecordingEmitter, RecordingHandler) {
+        let emitter = RecordingEmitter()
+        let router = BridgeRouter(state: BridgeState(), emitter: emitter)
+        let handler = RecordingHandler(ops: ["print", "download", "signIn", "openWindow", "start"])
+        router.register(handler)
+        router.profile = { profile }
+        return (router, emitter, handler)
+    }
+
+    func testARefusedOpAnswersNotPermittedAndNeverReachesAHandler() {
+        let (router, emitter, handler) = make(.profile(for: .kiosk))
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2], "features": []])
+        for op in ["print", "download", "signIn", "openWindow", "neverHeardOf"] {
+            router.dispatch(["version": 2, "op": op, "id": "r-\(op)"])
+        }
+        XCTAssertTrue(handler.handled.isEmpty)
+        let refusals = emitter.events.filter { $0["event"] as? String == "shellResult" }
+        XCTAssertEqual(refusals.count, 5)
+        for refusal in refusals {
+            XCTAssertEqual(refusal["ok"] as? Bool, false)
+            XCTAssertEqual(refusal["code"] as? String, "NOT_PERMITTED")
+        }
+        XCTAssertEqual(refusals.compactMap { $0["id"] as? String }, ["r-print", "r-download", "r-signIn", "r-openWindow", "r-neverHeardOf"])
+    }
+
+    func testARefusedOpWithoutAValidIdIsDroppedQuietly() {
+        let (router, emitter, handler) = make(.profile(for: .kiosk))
+        router.dispatch(["version": 2, "op": "print"])
+        router.dispatch(["version": 2, "op": "print", "id": ""])
+        router.dispatch(["version": 2, "op": "print", "id": 7])
+        router.dispatch(["version": 2, "op": "print", "id": String(repeating: "x", count: 101)])
+        XCTAssertTrue(handler.handled.isEmpty)
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testAnAllowedOpStillGoesThrough() {
+        let (router, _, handler) = make(.profile(for: .kiosk))
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2], "features": []])
+        router.dispatch(["version": 2, "op": "start"])
+        XCTAssertEqual(handler.handled.map(\.op), ["start"])
+    }
+
+    func testAnUnlockedProfileRefusesNothing() {
+        let (router, emitter, handler) = make(.unmanaged)
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2], "features": []])
+        router.dispatch(["version": 2, "op": "print", "id": "p"])
+        XCTAssertEqual(handler.handled.map(\.op), ["print"])
+        XCTAssertFalse(emitter.events.contains { $0["code"] as? String == "NOT_PERMITTED" })
+    }
+
+    func testNegotiationNeverRelaxesTheProfile() {
+        let (router, emitter, handler) = make(.profile(for: .kiosk))
+        // A hello that claims every feature.
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2], "features": ["deviceMode", "lockTask", "download", "print", "shell"]])
+        router.dispatch(["version": 2, "op": "download", "id": "d"])
+        XCTAssertTrue(handler.handled.isEmpty)
+        XCTAssertEqual(emitter.events.last?["code"] as? String, "NOT_PERMITTED")
+    }
+}
+
+final class ScanOnlyNavigationTests: XCTestCase {
+    private func info(_ url: String?, tap: Bool = false, main: Bool = true, newWindow: Bool = false, download: Bool = false) -> NavigationInfo {
+        NavigationInfo(url: url.flatMap(URL.init(string:)), isLinkTap: tap, isMainFrameTarget: main && !newWindow,
+                       isTargetNil: newWindow, sourceIsMainFrame: true, shouldDownload: download)
+    }
+    private func plan(_ info: NavigationInfo) -> NavigationPolicy.Plan { ScanOnlyNavigation.plan(info, debugOrigin: nil) }
+
+    func testTheMainFrameStaysOnScan() {
+        XCTAssertEqual(plan(info("https://passbook.mobile/scan")), .allow)
+        XCTAssertEqual(plan(info("https://passbook.mobile/scan/pair?code=1")), .allow)
+        for url in ["https://passbook.mobile/admin", "https://passbook.mobile/", "https://passbook.mobile/scanner",
+                    "https://passbook.mobile/login", "https://evil.example/scan", "http://passbook.mobile/scan",
+                    "https://user@passbook.mobile/scan", "about:blank", "mailto:a@b.c", "tel:1", "https://example.com"] {
+            XCTAssertEqual(plan(info(url, tap: true)), .cancel, url)
+        }
+        XCTAssertEqual(plan(info(nil)), .cancel)
+    }
+
+    func testNothingOpensExternallyOrInAWindow() {
+        for url in ["https://example.com", "mailto:a@b.c", "https://passbook.mobile/scan", "https://passbook.mobile/admin"] {
+            XCTAssertEqual(plan(info(url, tap: true, newWindow: true)), .cancel, url)
+            if url != "https://passbook.mobile/scan" { XCTAssertEqual(plan(info(url, tap: true, main: false)), .cancel, url) }
+        }
+    }
+
+    func testTheIssuerAndTheSignInInterceptAreCancelled() {
+        let logout = "https://id.plrs.im/application/o/passbook/end-session/?post_logout_redirect_uri=https%3A%2F%2Fpassbook.mobile%2Flogin"
+        for main in [true, false] {
+            XCTAssertEqual(plan(info(logout, tap: true, main: main)), .cancel)
+            XCTAssertEqual(plan(info("https://id.plrs.im/x", main: main)), .cancel)
+        }
+        XCTAssertEqual(plan(info(logout, newWindow: true)), .cancel)
+    }
+
+    func testDownloadsAreCancelled() {
+        XCTAssertEqual(plan(info("https://passbook.mobile/scan", download: true)), .cancel)
+        XCTAssertFalse(ScanOnlyNavigation.allowsResponse(canShowMIMEType: false, contentDisposition: nil))
+        XCTAssertFalse(ScanOnlyNavigation.allowsResponse(canShowMIMEType: true, contentDisposition: "attachment; filename=a.pdf"))
+        XCTAssertFalse(ScanOnlyNavigation.allowsResponse(canShowMIMEType: true, contentDisposition: " Attachment"))
+        XCTAssertTrue(ScanOnlyNavigation.allowsResponse(canShowMIMEType: true, contentDisposition: "inline"))
+        XCTAssertTrue(ScanOnlyNavigation.allowsResponse(canShowMIMEType: true, contentDisposition: nil))
+    }
+
+    func testTheLockScriptBlocksFileChooserPrintAndShare() {
+        let script = ScanOnlyNavigation.lockScript
+        for needle in ["type=file", "'file'", "window, 'print'", "'share'", "'canShare'"] {
+            XCTAssertTrue(script.replacingOccurrences(of: "\"", with: "'").contains(needle.replacingOccurrences(of: "type=file", with: "'file'")), needle)
+        }
+    }
+}
+
+@MainActor
+final class DeviceModeControllerTests: XCTestCase {
+    private func make(identity: LockedIdentity? = locked, read: ModeRead = .failed(.readFailed), accepts: Bool = true)
+        -> (DeviceModeHandler, FakeStore, FakeReader, FakeLock, Log, RecordingEmitter) {
+        let store = FakeStore(identity), reader = FakeReader(read), lock = FakeLock(), log = Log(), emitter = RecordingEmitter()
+        lock.accepts = accepts
+        let handler = DeviceModeHandler(store: store, reader: reader, lock: lock, effects: log.effects, emitter: emitter)
+        return (handler, store, reader, lock, log, emitter)
+    }
+
+    private func type(_ type: DeviceType, device: String = "dev-1", org: String = "org-1", epoch: Int = 4, suspended: Bool = false) -> ModeRead {
+        .type(deviceId: device, orgId: org, type: type, configEpoch: epoch, suspended: suspended)
+    }
+
+    func testThePersistedProfileIsAppliedBeforeAnyReadOrLoad() {
+        let (handler, _, reader, lock, log, emitter) = make()
+        XCTAssertEqual(handler.profile, .profile(for: .kiosk))
+        handler.controller.applyPersisted()
+        XCTAssertEqual(log.applied, [.profile(for: .kiosk)])
+        XCTAssertEqual(reader.reads, 0)
+        XCTAssertEqual(lock.requests, 0)
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testNothingPersistedStartsUnmanaged() {
+        let (handler, _, _, _, log, _) = make(identity: nil)
+        handler.controller.applyPersisted()
+        XCTAssertEqual(log.applied, [.unmanaged])
+    }
+
+    func testAnIdentityThisBuildCannotNameStillLocks() {
+        let (handler, _, _, _, _, _) = make(identity: LockedIdentity(deviceId: "d", orgId: "o", type: "hologram", configEpoch: 1))
+        XCTAssertTrue(handler.profile.locks)
+    }
+
+    func testAKioskReadPersistsTheIdentityAndEntersTheLock() async {
+        let (handler, store, _, lock, log, emitter) = make(identity: nil, read: .type(deviceId: "d", orgId: "o", type: .kiosk, configEpoch: 2, suspended: false))
+        await handler.controller.start()
+        XCTAssertEqual(store.identity, LockedIdentity(deviceId: "d", orgId: "o", type: "kiosk", configEpoch: 2))
+        XCTAssertEqual(lock.requests, 1)
+        XCTAssertEqual(log.applied.last, .profile(for: .kiosk))
+        XCTAssertEqual(emitter.events.last?["event"] as? String, "deviceMode")
+        XCTAssertEqual(emitter.events.last?["lock"] as? String, "asam")
+        XCTAssertEqual(emitter.events.last?["lockSupport"] as? String, "auto")
+    }
+
+    func testWithoutAutonomousModeTheLockIsReportedAsItIs() async {
+        let (handler, _, _, _, _, emitter) = make(identity: nil, read: type(.kiosk), accepts: false)
+        await handler.controller.start()
+        XCTAssertEqual(emitter.events.last?["lock"] as? String, "none")
+        XCTAssertEqual(emitter.events.last?["lockSupport"] as? String, "manual")
+    }
+
+    // MARK: release
+
+    private func releases(_ read: ModeRead, identity: LockedIdentity? = locked) async -> (released: Bool, wipes: Int, store: FakeStore, handler: DeviceModeHandler) {
+        let (handler, store, _, _, log, _) = make(identity: identity, read: read)
+        handler.controller.applyPersisted()
+        await handler.controller.refresh(id: "x")
+        return (store.identity == nil && identity != nil, log.wipes.count, store, handler)
+    }
+
+    func testAnUnpairedReadForTheLockedDeviceReleasesAndWipes() async {
+        let r = await releases(.unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"))
+        XCTAssertTrue(r.released)
+        XCTAssertEqual(r.wipes, DeviceModeWipeStep.allCases.count)
+        XCTAssertEqual(r.handler.profile, .unmanaged)
+    }
+
+    func testEveryOtherReadKeepsTheLockAndWipesNothing() async {
+        let reads: [(String, ModeRead)] = [
+            ("other device", .unauthorized(reason: .unpaired, deviceId: "dev-2", orgId: "org-1")),
+            ("other org", .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-2")),
+            ("removed", .unauthorized(reason: .removed, deviceId: "dev-1", orgId: "org-1")),
+            ("401 without a reason", .failed(.readFailed)),
+            ("network error", .failed(.readFailed)),
+            ("no credential", .failed(.noCredential)),
+            ("unknown type", .failed(.unknownType)),
+            ("lapsed plan", type(.kiosk, suspended: true)),
+            ("other device type read", type(.kiosk, device: "dev-2")),
+            ("other org type read", type(.kiosk, org: "org-2")),
+            ("other device scanner read", type(.scanner, device: "dev-2")),
+        ]
+        for (name, read) in reads {
+            let r = await releases(read)
+            XCTAssertFalse(r.released, name)
+            XCTAssertEqual(r.wipes, 0, name)
+            XCTAssertEqual(r.store.identity?.deviceId, "dev-1", name)
+            XCTAssertTrue(r.handler.profile.locks, name)
+        }
+    }
+
+    func testAMissingIdentityNeverReleasesAnything() async {
+        let r = await releases(.unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"), identity: nil)
+        XCTAssertEqual(r.wipes, 0)
+    }
+
+    func testAnInPlaceSwitchToScannerReleasesTheLockWithoutAWipe() async {
+        let (handler, store, _, lock, log, _) = make(read: type(.scanner))
+        await handler.controller.refresh()
+        XCTAssertNil(store.identity)
+        XCTAssertEqual(lock.ends, 1)
+        XCTAssertTrue(log.wipes.isEmpty)
+        XCTAssertEqual(handler.profile, .profile(for: .scanner))
+    }
+
+    func testAPageMessageNeverReleasesTheLock() async {
+        let (handler, store, reader, _, log, _) = make(read: .failed(.readFailed))
+        let ours = BridgeMessage(op: "deviceMode", version: 2, body: ["type": "scanner", "lock": "none", "release": true, "id": "h"],
+                                 ready: true, wireVersion: 2, inForeground: true)
+        handler.handle(ours, reply: RecordingEmitter())
+        XCTAssertEqual(reader.reads, 0)  // extra keys: no read, nothing changes
+        XCTAssertNotNil(store.identity)
+        XCTAssertTrue(log.wipes.isEmpty)
+        XCTAssertTrue(handler.profile.locks)
+    }
+
+    func testTheHintAsksForAReadAndNothingElse() async {
+        let (handler, _, reader, _, _, emitter) = make(read: type(.kiosk))
+        handler.handle(BridgeMessage(op: "deviceMode", version: 2, body: ["version": 2, "op": "deviceMode", "id": "h1"],
+                                     ready: true, wireVersion: 2, inForeground: true), reply: emitter)
+        for _ in 0..<50 where reader.reads == 0 { await Task.yield() }
+        XCTAssertEqual(reader.reads, 1)
+        for _ in 0..<50 where emitter.events.isEmpty { await Task.yield() }
+        XCTAssertEqual(emitter.events.first?["id"] as? String, "h1")
+        for body in [["id": ""], ["id": 4], [:], ["id": String(repeating: "a", count: 101)]] as [[String: Any]] {
+            handler.handle(BridgeMessage(op: "deviceMode", version: 2, body: body, ready: true, wireVersion: 2, inForeground: true), reply: emitter)
+        }
+        await Task.yield()
+        XCTAssertEqual(reader.reads, 1)
+    }
+
+    // MARK: wipe and teardown
+
+    func testTeardownNeverWipesAndRunsEveryStep() {
+        let (handler, _, _, _, log, _) = make()
+        handler.pageStarted()
+        XCTAssertEqual(log.teardowns, DeviceModeTeardownStep.allCases)
+        XCTAssertTrue(log.wipes.isEmpty)
+        XCTAssertEqual(log.applied.last, .profile(for: .kiosk))
+        XCTAssertEqual(log.returns, 0)
+    }
+
+    func testAReloadAndARefreshNeverWipe() async {
+        let (handler, _, _, _, log, _) = make(read: type(.kiosk))
+        handler.pageStarted()
+        await handler.controller.refresh()
+        await handler.controller.refresh()
+        XCTAssertTrue(log.wipes.isEmpty)
+    }
+
+    func testTheWipeRunsEveryStepThenReturnsToScan() async {
+        let (handler, _, _, _, log, _) = make()
+        await handler.wipe()
+        XCTAssertEqual(log.wipes, DeviceModeWipeStep.allCases)
+        XCTAssertEqual(log.returns, 1)
+        XCTAssertEqual(DeviceModeWipeStep.allCases, [.cookie, .websiteData, .pushToken, .offlineQueue, .cachedRosters])
+    }
+
+    func testTheLockIsRequestedAgainWhenTheOSDropsIt() async {
+        let (handler, _, _, lock, _, emitter) = make()
+        await handler.controller.lockChanged()
+        XCTAssertEqual(lock.requests, 1)
+        XCTAssertEqual(emitter.events.last?["event"] as? String, "lockChanged")
+    }
+
+    func testPowerIsThrottledToOnceAMinute() {
+        var throttle = PowerThrottle()
+        let t = Date(timeIntervalSince1970: 1000)
+        XCTAssertTrue(throttle.allow(at: t))
+        XCTAssertFalse(throttle.allow(at: t.addingTimeInterval(59)))
+        XCTAssertTrue(throttle.allow(at: t.addingTimeInterval(60)))
+        XCTAssertFalse(throttle.allow(at: t.addingTimeInterval(61)))
+    }
+
+    func testEventsAreOnlyDeliveredToTheScanPageOfTheAppOrigin() {
+        for name in ["deviceMode", "lockChanged", "power"] {
+            XCTAssertTrue(NavigationPolicy.trustsPage(URL(string: "https://passbook.mobile/scan"), name: name, debugOrigin: nil), name)
+            XCTAssertFalse(NavigationPolicy.trustsPage(URL(string: "https://passbook.mobile/admin"), name: name, debugOrigin: nil), name)
+            XCTAssertFalse(NavigationPolicy.trustsPage(URL(string: "https://example.com/scan"), name: name, debugOrigin: nil), name)
+        }
+    }
+}
+
+final class ModeResponseParserTests: XCTestCase {
+    private func parse(_ status: Int, _ json: String, type: String = "application/json", redirected: Bool = false) -> ModeRead {
+        ModeResponseParser.parse(status: status, redirected: redirected, contentType: type, body: Data(json.utf8))
+    }
+    private let ok = #"{"deviceId":"d","orgId":"o","type":"kiosk","configEpoch":3,"suspended":false}"#
+
+    func testTheExactShapeParses() {
+        XCTAssertEqual(parse(200, ok), .type(deviceId: "d", orgId: "o", type: .kiosk, configEpoch: 3, suspended: false))
+    }
+
+    func testAnythingElseFailsClosed() {
+        XCTAssertEqual(parse(200, ok, redirected: true), .failed(.readFailed))
+        XCTAssertEqual(parse(200, ok, type: "text/html"), .failed(.readFailed))
+        XCTAssertEqual(parse(200, ok.replacingOccurrences(of: "}", with: #","x":1}"#)), .failed(.readFailed))
+        XCTAssertEqual(parse(200, ok.replacingOccurrences(of: "false", with: "0")), .failed(.readFailed))
+        XCTAssertEqual(parse(200, ok.replacingOccurrences(of: "kiosk", with: "hologram")), .failed(.unknownType))
+        XCTAssertEqual(parse(302, ok), .failed(.readFailed))
+        XCTAssertEqual(parse(500, ok), .failed(.readFailed))
+        XCTAssertEqual(parse(200, "nope"), .failed(.readFailed))
+        let problem = #"{"type":"t","title":"T","detail":"d","status":401,"code":"SCANNER_REVOKED","reason":"unpaired","deviceId":"d"}"#
+        XCTAssertEqual(parse(401, problem, type: "application/problem+json"), .unauthorized(reason: .unpaired, deviceId: "d", orgId: nil))
+        XCTAssertEqual(parse(401, problem.replacingOccurrences(of: "unpaired", with: "nope"), type: "application/problem+json"), .failed(.readFailed))
+        XCTAssertEqual(parse(401, problem.replacingOccurrences(of: #","reason":"unpaired""#, with: ""), type: "application/problem+json"), .failed(.readFailed))
+        XCTAssertEqual(parse(401, problem, type: "application/json"), .failed(.readFailed))
+    }
+}

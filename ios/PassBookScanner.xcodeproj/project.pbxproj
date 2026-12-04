@@ -18,6 +18,7 @@
 		28C78E97613C5E110787EC4F /* LinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057B1E7123995AF023D3036E /* LinkRouter.swift */; };
 		2D145F51B13E1E5C35CA6DF3 /* TagRecordParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9BB885B1111351D92D237B /* TagRecordParser.swift */; };
 		2E0E17B19F59FB8DA2627DBD /* BridgeFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07E19DA8BDD3FA46B44DE63 /* BridgeFactory.swift */; };
+		3186F7C1A57AFE71FAD9AB7A /* DeviceModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8150F954B4273FE1D11391A2 /* DeviceModeTests.swift */; };
 		338DC984FDCC09E57453C68D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74A7D089EF4D0754A8269636 /* AppDelegate.swift */; };
 		369C785361EA726962E804FF /* LoadReadyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2B141680701E8A02FBD97B /* LoadReadyHandler.swift */; };
 		3C948C785BF5650723D1B77F /* TagWriteHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3877A3A520C2C7C2A7E1B4C /* TagWriteHandler.swift */; };
@@ -136,6 +137,7 @@
 		78F95E2ED88DB5F54283D5D5 /* LoadErrorOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadErrorOverlay.swift; sourceTree = "<group>"; };
 		7B59A63D4D70014307F766CA /* ApduAllowList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApduAllowList.swift; sourceTree = "<group>"; };
 		7D1F3A9C1C48DFF5B6F90FD0 /* CoreNFCTagSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreNFCTagSession.swift; sourceTree = "<group>"; };
+		8150F954B4273FE1D11391A2 /* DeviceModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModeTests.swift; sourceTree = "<group>"; };
 		8BDF1BB236AB413091D9FA1B /* BridgeContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeContext.swift; sourceTree = "<group>"; };
 		950F99763A9D3D4FCD5791CD /* WeakScriptHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeakScriptHandler.swift; sourceTree = "<group>"; };
 		984875EC10F1E8D49F65EDAC /* DeviceModeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModeHandler.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 				5841B2088D5B73A32F59F51C /* BridgeBehaviorTests.swift */,
 				204DF88858A95EC17807C9B8 /* BridgeRouterTests.swift */,
 				EA5BF697698C8CE5F780D4C1 /* BridgeSessionTests.swift */,
+				8150F954B4273FE1D11391A2 /* DeviceModeTests.swift */,
 				18EF202B56BA57145B68685E /* HardwareMapTests.swift */,
 				E583DA0A02499A3B30C43236 /* LaunchRouterTests.swift */,
 				C185690498307AD7251C4F3D /* LinkAndConfigTests.swift */,
@@ -378,6 +381,7 @@
 				64CA85F3693E3D8D8D06AB5A /* BridgeBehaviorTests.swift in Sources */,
 				9CA1E2DBC1AC4CB1ECFA1724 /* BridgeRouterTests.swift in Sources */,
 				97844894A17352F953ECE2E8 /* BridgeSessionTests.swift in Sources */,
+				3186F7C1A57AFE71FAD9AB7A /* DeviceModeTests.swift in Sources */,
 				9DD96212B402E900F1CD1BCA /* HardwareMapTests.swift in Sources */,
 				B98D69585EADD619FA1AEF66 /* LaunchRouterTests.swift in Sources */,
 				6C27CC7A4B445EC4417BE1EE /* LinkAndConfigTests.swift in Sources */,

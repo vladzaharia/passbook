@@ -92,3 +92,11 @@ Key `com.apple.configuration.managed`:
 | `pairUrl` | `https://passbook.mobile/scan#pair=<code>`, applied once per distinct value |
 
 Anything else is dropped. Only a hash of an applied `pairUrl` is remembered. Launch order: opening link, new `pairUrl`, `startUrl`, `/scan`.
+
+## Device modes: `deviceMode`, `power`
+
+The shell decides the mode; the page only hints. Op `deviceMode` carries `id` and nothing else and triggers a read of `GET /scan/device/type` (app origin, device cookie, no redirects, strict parse, fail closed). Features `deviceMode` and `power` are advertised. Events `deviceMode`, `lockChanged` and `power` go only to the `/scan` main frame of the app origin; `power` at most once a minute.
+
+- Customer screen, Monitor and Kiosk lock (Autonomous Single App Mode where supervised, else Guided Access only when it is really on, else `lock: 'none'`, `lockSupport: 'manual'`), keep the screen awake, hide the bars, turn the external display off and navigate `/scan` only.
+- Locked profiles allow only the contract's `lockedAllowedOps`. Anything else answers `shellResult { ok: false, code: 'NOT_PERMITTED' }` (dropped when there is no id). Negotiation never relaxes the profile.
+- Release only when the read names this device and org with a `leave` type, or answers 401 `unpaired` for them. Release wipes cookies, website data and the push token. A page message, `removed`, another device or org, a failed read or a lapsed plan keep the lock. Teardown never wipes.
