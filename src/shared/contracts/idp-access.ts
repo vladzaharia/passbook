@@ -154,6 +154,8 @@ export const OffboardPlanSchema = z.object({
   sandboxOrgId: IdSchema.nullable(),
   /** Roles PassBook removes in Polaris ID. */
   removes: z.array(IdpRoleSchema),
+  /** PassBook takes the user out of the Polaris ID users group (it added them). Absent from an older worker. */
+  usersGroup: z.boolean().optional(),
   /** Roles added in Polaris ID that PassBook leaves: **Remove anyway** can take them. */
   external: z.array(IdpRoleSchema),
   /** Why the offboard cannot start: an org that would lose its last admin. */
@@ -280,7 +282,8 @@ export const GroupMemberSchema = z.object({
   /** The Polaris ID subject. */
   subject: z.string(),
   userId: IdSchema.nullable(),
-  source: z.enum(['manual', 'invitation']),
+  /** `derived`: the users group, which follows PassBook access. */
+  source: z.enum(['manual', 'invitation', 'derived']),
   createdAt: TimestampSchema,
 });
 export type GroupMember = z.infer<typeof GroupMemberSchema>;
