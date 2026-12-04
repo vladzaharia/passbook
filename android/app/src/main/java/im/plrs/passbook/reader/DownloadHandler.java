@@ -13,6 +13,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONObject;
 
 /**
@@ -28,6 +31,7 @@ final class DownloadHandler implements BridgeHandler {
     private final ReaderContext ctx;
     private final PrintHandler print;
     private final PageHelper helper;
+    private final ExecutorService io = Executors.newSingleThreadExecutor(r -> new Thread(r, "download-io"));
     private final BlobAssembler assembler = new BlobAssembler(DownloadPolicy.MAX_BLOB_BYTES);
 
     DownloadHandler(ReaderContext ctx) {
@@ -43,7 +47,7 @@ final class DownloadHandler implements BridgeHandler {
     @Override public void onStart() { helper.ensure(); }
     @Override public void onPageStarted() { helper.ensure(); }
     @Override public void onReset() { assembler.reset(); }
-    @Override public void onDestroy() { assembler.reset(); }
+    @Override public void onDestroy() { assembler.reset(); io.shutdownNow(); }
 
     /** Entry point for a page download. */
     void onDownload(String url, String userAgent, String disposition, String mime, long length) {
@@ -59,7 +63,7 @@ final class DownloadHandler implements BridgeHandler {
 
     private void enqueue(String url, String userAgent, String disposition, String mime) {
         String cookie = CookieManager.getInstance().getCookie(url);
-        new Thread(() -> {
+        run(() -> {
             File dir = null;
             try {
                 String type = DownloadPolicy.cleanMime(mime);
@@ -70,6 +74,7 @@ final class DownloadHandler implements BridgeHandler {
                 DownloadFetcher.Result result = DownloadFetcher.fetch(url, cookie, userAgent, file, DownloadPolicy.MAX_DOWNLOAD_BYTES);
                 String served = DownloadPolicy.cleanMime(result.mime());
                 if (DownloadPolicy.blockedType(name, served)) { deleteTree(dir); notifyUi("That download was blocked."); return; }
+                if (gone()) { Log.w("PassBook", "download.activity_gone"); deleteTree(dir); return; }
                 offer(file, name, DownloadPolicy.shareMime(name, served));
             } catch (DownloadFetcher.FetchException failure) {
                 Log.w("PassBook", failure.code);
@@ -80,10 +85,20 @@ final class DownloadHandler implements BridgeHandler {
                 deleteTree(dir);
                 notifyUi("Could not download the file.");
             }
-        }, "https-download").start();
+        });
     }
 
-    private void notifyUi(String text) { ctx.activity.runOnUiThread(() -> ctx.notice(text)); }
+    private void run(Runnable task) {
+        try { io.execute(task); }
+        catch (RejectedExecutionException closed) { Log.w("PassBook", "download.activity_gone"); }
+    }
+
+    private boolean gone() { return ctx.activity.isFinishing() || ctx.activity.isDestroyed(); }
+
+    private void notifyUi(String text) {
+        if (gone()) return;
+        ctx.activity.runOnUiThread(() -> ctx.notice(text));
+    }
 
     private void onBlobMessage(JSONObject message) {
         BlobAssembler.Outcome outcome = assembler.accept(message);
@@ -93,7 +108,7 @@ final class DownloadHandler implements BridgeHandler {
             case DONE -> {
                 BlobAssembler.Blob blob = outcome.blob();
                 if (DownloadPolicy.blockedType(blob.name(), blob.mime())) { ctx.notice("That download was blocked."); return; }
-                new Thread(() -> share(blob), "blob-download").start();
+                run(() -> share(blob));
             }
         }
     }
@@ -104,6 +119,7 @@ final class DownloadHandler implements BridgeHandler {
             dir = shareDir();
             File file = new File(dir, blob.name());
             try (FileOutputStream out = new FileOutputStream(file)) { out.write(blob.bytes()); }
+            if (gone()) { Log.w("PassBook", "download.activity_gone"); deleteTree(dir); return; }
             offer(file, blob.name(), DownloadPolicy.shareMime(blob.name(), blob.mime()));
         } catch (IOException | RuntimeException failure) {
             Log.w("PassBook", "download.save_failed " + failure.getClass().getSimpleName());
