@@ -63,7 +63,7 @@ function open(handlers: Record<string, () => Response> = {}) {
 }
 
 describe('KioskWizard', () => {
-  it('offers all nine presets plus Custom and holds Next until one is chosen', async () => {
+  it('offers all nine presets plus Start blank and holds Next until one is chosen', async () => {
     await open();
     const user = userEvent.setup();
     const dialog = await screen.findByRole('dialog', { name: 'New kiosk' });

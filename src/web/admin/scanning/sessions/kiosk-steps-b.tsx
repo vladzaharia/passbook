@@ -212,26 +212,22 @@ const roles = (['door', 'desk', 'manager'] as const).map((value) => ({
 export function StaffStep({ draft, set }: { draft: KioskDraft; set: Set }) {
   return (
     <div className="grid gap-6">
-      <FormField label="Leave kiosk mode">
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.exitRole}
-            onValueChange={(v) => set({ exitRole: v as ScanRole })}
-            options={roles}
-          />
-        )}
-      </FormField>
-      <FormField label="Override a refusal">
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.overrideRole}
-            onValueChange={(v) => set({ overrideRole: v as ScanRole })}
-            options={roles}
-          />
-        )}
-      </FormField>
+      <Titled title="Leave kiosk mode">
+        <SegmentedControl
+          label="Leave kiosk mode"
+          value={draft.exitRole}
+          onValueChange={(v) => set({ exitRole: v as ScanRole })}
+          options={roles}
+        />
+      </Titled>
+      <Titled title="Override a refusal">
+        <SegmentedControl
+          label="Override a refusal"
+          value={draft.overrideRole}
+          onValueChange={(v) => set({ overrideRole: v as ScanRole })}
+          options={roles}
+        />
+      </Titled>
     </div>
   );
 }

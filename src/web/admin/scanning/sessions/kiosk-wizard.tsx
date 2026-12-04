@@ -205,7 +205,7 @@ export function KioskWizard({
             draft={draft}
             presetLabel={
               draft.preset === 'custom'
-                ? 'Custom'
+                ? 'Blank'
                 : (presets.data?.items.find((p) => p.id === draft.preset)?.label ?? '')
             }
             templateName={
@@ -265,7 +265,7 @@ export function KioskWizard({
       }
     >
       {/* One body height for every step, so the dialog does not jump; it stops at the viewport. */}
-      <div className="min-[760px]:min-h-[min(54rem,calc(100dvh-16rem))]">{body()}</div>
+      <div className="min-[760px]:min-h-[min(34rem,calc(100dvh-16rem))]">{body()}</div>
     </WizardDialog>
   );
 }
