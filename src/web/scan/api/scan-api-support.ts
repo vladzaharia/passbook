@@ -12,6 +12,10 @@ export interface ScanApiDeps {
   sleep?: (ms: number) => Promise<void>;
   /** Refetches the scan session and its configuration (a 409 `SCAN_CONFIG_CHANGED` or `SCAN_STAFF_CHANGED`). */
   refreshConfig?: () => Promise<void>;
+  /** The type this device believes it runs as; sent as `x-scan-type` on every request. */
+  type?: () => string | undefined;
+  /** A 409 came back: a copy of it, to see whether the device was switched. */
+  typeChanged?: (res?: Response) => void;
 }
 
 export type AdminScope = z.infer<typeof ScanAdminScopeSchema>;
@@ -68,3 +72,22 @@ export type ScanRequest = <S extends z.ZodType>(
   body?: unknown,
   call?: Call,
 ) => Promise<z.infer<S>>;
+
+/** Adds the believed type to every request and reports a `DEVICE_TYPE_CHANGED` answer. Never retried. */
+export function typedFetch(deps: ScanApiDeps) {
+  const base = deps.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  return (async (input, init) => {
+    const type = deps.type?.();
+    const res = await base(
+      input,
+      type
+        ? {
+            ...init,
+            headers: { ...(init?.headers as Record<string, string>), 'x-scan-type': type },
+          }
+        : init,
+    );
+    if (res.status === 409) deps.typeChanged?.(res.clone?.());
+    return res;
+  }) as typeof fetch;
+}

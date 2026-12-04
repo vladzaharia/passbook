@@ -61,6 +61,7 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
+import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
@@ -76,15 +77,15 @@ import {
   rosterQuery,
   type ScanApiDeps,
   scopeQuery,
+  typedFetch,
 } from './scan-api-support.ts';
 
 export { ScanApiError } from './errors.ts';
-export type { ScanApiDeps } from './scan-api-support.ts';
 
 const BASE = '/api/v1/scan';
 
 export function createScanApi(deps: ScanApiDeps) {
-  const doFetch = deps.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const doFetch = typedFetch(deps);
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   async function once(
@@ -319,6 +320,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...helpCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
+    ...typeCalls(request),
     ...diagnosticsCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),
