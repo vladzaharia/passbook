@@ -25,6 +25,7 @@ CREATE TABLE badge_device_supersedes (
   superseded_at INTEGER NOT NULL,
   PRIMARY KEY (pass_id, device_id, badge_id)
 ) WITHOUT ROWID;
+CREATE INDEX badge_device_supersedes_badge ON badge_device_supersedes (badge_id);
 
 -- The holder's acknowledgement of the latest takeover (BL15 shows "moved to another device" until then).
 CREATE TABLE badge_move_acks (
