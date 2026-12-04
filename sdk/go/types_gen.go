@@ -20578,6 +20578,12 @@ type ScanStaffBadgesRetrieveResponseTagsItemBoundBy struct {
 	ID   string `json:"id"`
 }
 
+type ScanStaffBadgesSendInviteResponse struct {
+	InvitedAt int64 `json:"invitedAt"`
+}
+
+type ScanStaffBadgesSendInviteResult = ScanStaffBadgesSendInviteResponse
+
 type ScanStaffCreateBody = ScanStaffCreateParams
 
 type ScanStaffCreateParams struct {

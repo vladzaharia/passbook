@@ -2811,6 +2811,8 @@ __all__ = [
     "ScanStaffBadgesRetrieveResponseOnboardingWallet",
     "ScanStaffBadgesRetrieveResponseTagsItem",
     "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
+    "ScanStaffBadgesSendInviteResponse",
+    "ScanStaffBadgesSendInviteResult",
     "ScanStaffCreateBody",
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
@@ -20245,6 +20247,9 @@ class ScanStaffBadgesRetrieveResponseTagsItemBoundBy(_Model):
     kind: _Literal["user", "staff", "scanner"] | str
     id: str
 
+class ScanStaffBadgesSendInviteResponse(_Model):
+    invitedAt: int
+
 class ScanStaffCreateParams(_Model):
     orgId: str
     name: str
@@ -25113,6 +25118,8 @@ ScanSetupAnswer = ScanSetupAnswer1 | ScanSetupAnswer2
 ScanSetupsListResult = ScanSetupsListResponse
 
 ScanSetupsRetrieveResult = ScanSetupsRetrieveResponse
+
+ScanStaffBadgesSendInviteResult = ScanStaffBadgesSendInviteResponse
 
 ScanStaffCreateBody = ScanStaffCreateParams
 

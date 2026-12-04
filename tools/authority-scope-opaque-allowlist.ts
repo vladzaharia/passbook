@@ -55,7 +55,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'caller-supplied pass-read guard from wallet-providers/repo-holder-events.ts, parenthesized; org_id and the fence are literal in the statement',
     exprs: ['guard.sql'],
     via: ['src/worker/modules/wallet-providers/repo-holder-events.ts'],
-    hash: 'f1be1ee511c1',
+    hash: '9344ca1e753e',
   },
   'src/worker/modules/passes/repo-remove-compensate.ts': {
     reason: 'removal proof SQL from repo-remove-snapshot.ts',

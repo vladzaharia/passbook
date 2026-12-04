@@ -582,7 +582,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **WP7:** `scan/{lookup,repo-lookup,repo-counts,repo-counts-query,repo-feed,repo-feed-console,repo-scan-history,repo-live-template-snapshot,repo-read-authority,repo-feed-scope,scan-predicate,repo-routes-display,repo-search,repo-scan-retention,repo-scan-passless,repo-scope-releases,repo-session-activity,session-activity}.ts`
 
-**WP9:** `scan/{repo-device,repo-scanners-pair,pairing,pairing-session,pairing-token,scanners,scanning-devices,scanning-device-revocation,scanning-sessions,repo-scanning-sessions,setups,staff-admin,staff-admin-views,staff-pin,repo-staff-activity,repo-staff-pin-counters,repo-badge-pin-counters,events,events-mutations,repo-event-authority,repo-event-keyset,repo-events,repo-scanner-configuration-authority,scanning-workspace-report,routes-staff-session}.ts`
+**WP9:** `scan/{repo-device,repo-scanners-pair,pairing,pairing-session,pairing-token,scanners,scanning-devices,scanning-device-revocation,scanning-sessions,repo-scanning-sessions,setups,staff-admin,staff-admin-views,staff-pin,repo-staff-activity,repo-staff-pin-counters,repo-badge-pin-counters,events,events-mutations,repo-event-authority,repo-event-keyset,repo-events,repo-scanner-configuration-authority,scanning-workspace-report,routes-staff-session}.ts`, `me/{repo-portal-pin-counters,repo-badge-setup-attempts}.ts`
 
 **WP7 (fence) and W1-13 (logic):** `scan/repo-lookup-backfill.ts`. WP7 converts its fence; W1-13 keeps the backfill logic.
 

@@ -17348,6 +17348,33 @@
   }
  },
  {
+  "id": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+  "call": "scan_staff.badges.send_invite",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-staff/{id}/badges/{badgeId}/invite",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "badgeId",
+    "py": "badge_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "invitedAt": 0
+  }
+ },
+ {
   "id": "scan-staff.postScanStaffByIdResetPin",
   "call": "scan_staff.reset_pin",
   "published": true,

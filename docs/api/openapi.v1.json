@@ -115829,6 +115829,19 @@
         ],
         "additionalProperties": false
       },
+      "ScanStaffBadgesSendInviteResponse": {
+        "type": "object",
+        "properties": {
+          "invitedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "invitedAt"
+        ],
+        "additionalProperties": false
+      },
       "ScanStaffBadgesPreviewResponse": {
         "type": "object",
         "properties": {
@@ -246728,7 +246741,7 @@
         "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "newSetupCode",
+          "method": "createSetupCode",
           "sdk": false,
           "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
         },
@@ -246816,17 +246829,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "invitedAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "invitedAt"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/ScanStaffBadgesSendInviteResponse"
                 },
                 "example": {
                   "invitedAt": 1795570500000
@@ -246848,9 +246851,7 @@
         "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "invite",
-          "sdk": false,
-          "reason": "Sends the badge invite again; an admin action kept out of the SDK for now."
+          "method": "sendInvite"
         },
         "x-sign-in": "idp",
         "x-codes": [
@@ -246961,7 +246962,7 @@
         "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
         "x-sdk": {
           "resource": "scanStaff.badges",
-          "method": "dismissReview",
+          "method": "closeReview",
           "sdk": false,
           "reason": "Closing a Not me review is a person's call, never a key."
         },

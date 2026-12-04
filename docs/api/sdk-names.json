@@ -2251,19 +2251,17 @@
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
     "resource": "scanStaff.badges",
-    "method": "newSetupCode",
+    "method": "createSetupCode",
     "sdk": false,
     "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
     "resource": "scanStaff.badges",
-    "method": "invite",
-    "sdk": false,
-    "reason": "Sends the badge invite again; an admin action kept out of the SDK for now."
+    "method": "sendInvite"
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
     "resource": "scanStaff.badges",
-    "method": "dismissReview",
+    "method": "closeReview",
     "sdk": false,
     "reason": "Closing a Not me review is a person's call, never a key."
   },
