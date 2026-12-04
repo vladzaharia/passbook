@@ -867,6 +867,7 @@
   "webhooks.postWebhookEndpointsByIdReplay",
   "webhooks.postWebhookEndpointsByIdSecret",
   "webhooks.postWebhookEndpointsByIdTest",
+  "webhooks.postWebhookEndpointsByIdVerify",
   "webhooks.postWebhookEndpointsCapture",
   "workbench.deleteToken",
   "workbench.getContexts",

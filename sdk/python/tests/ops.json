@@ -22719,6 +22719,7 @@
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
      "disabledReason": "revoked",
+     "verifiedAt": 0,
      "createdAt": 0
     }
    ],
@@ -22769,6 +22770,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22813,6 +22815,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22928,6 +22931,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -22975,6 +22979,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -23363,6 +23368,29 @@
      "at": 0
     }
    ]
+  }
+ },
+ {
+  "id": "webhooks.postWebhookEndpointsByIdVerify",
+  "call": "webhook_endpoints.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/webhook-endpoints/{id}/verify",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "verified": false,
+   "reason": "UNREACHABLE"
   }
  },
  {

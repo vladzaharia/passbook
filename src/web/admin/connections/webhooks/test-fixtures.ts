@@ -33,6 +33,7 @@ export function endpoint(over: Partial<WebhookEndpointDto> = {}): WebhookEndpoin
     previousSecretExpiresAt: null,
     ownerConnectionId: null,
     disabledReason: null,
+    verifiedAt: NOW - HOUR,
     createdAt: NOW - 24 * HOUR,
     ...over,
   };
@@ -187,6 +188,10 @@ export function hooks(
     '/api/v1/webhook-endpoints/we1/secret': (url, init) => {
       log(url, init);
       return json({ secret: 'whsec_rotated' });
+    },
+    '/api/v1/webhook-endpoints/we1/verify': (url, init) => {
+      log(url, init);
+      return json({ verified: true, reason: null });
     },
     '/api/v1/webhook-endpoints/we1/test': (url, init) => {
       log(url, init);

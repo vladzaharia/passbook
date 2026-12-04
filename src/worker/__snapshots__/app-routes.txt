@@ -1907,6 +1907,8 @@ POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
+POST /api/v1/webhook-endpoints/:id/verify
+POST /api/v1/webhook-endpoints/:id/verify
 POST /api/v1/webhook-endpoints/capture
 POST /api/v1/webhook-endpoints/capture
 POST /api/v1/webhook-endpoints/capture

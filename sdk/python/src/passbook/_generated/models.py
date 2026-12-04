@@ -3647,6 +3647,7 @@ __all__ = [
     "WebhookEndpointsUpdateBody",
     "WebhookEndpointsUpdateParams",
     "WebhookEndpointsUpdateResult",
+    "WebhookEndpointsVerifyResult",
     "WebhookEvent",
     "WebhookPassRef",
     "WebhookTestAttemptPage",
@@ -3657,6 +3658,7 @@ __all__ = [
     "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
+    "WebhookVerifyResult",
     "ZapierHooksCreateBody",
     "ZapierHooksCreateParams",
     "ZapierHooksCreateResponse",
@@ -25560,6 +25562,7 @@ class WebhookEndpoint(_Model):
     previousSecretExpiresAt: int | None
     ownerConnectionId: str | None
     disabledReason: _Literal["revoked", "plan", "failures", None] | str
+    verifiedAt: int | None
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -25765,6 +25768,10 @@ class WebhookTestResult(_Model):
     durationMs: int
     errorCode: str | None
     captureId: str | None
+
+class WebhookVerifyResult(_Model):
+    verified: bool
+    reason: _Literal["UNREACHABLE", "BAD_STATUS", "BAD_RESPONSE", None] | str
 
 class ZapierHooksCreateParams(_Model):
     hookUrl: str
@@ -27192,6 +27199,8 @@ WebhookEndpointsTestsListResult = WebhookTestAttemptPage
 WebhookEndpointsUpdateBody = WebhookEndpointsUpdateParams
 
 WebhookEndpointsUpdateResult = WebhookEndpoint
+
+WebhookEndpointsVerifyResult = WebhookVerifyResult
 
 ZapierHooksCreateBody = ZapierHooksCreateParams
 
