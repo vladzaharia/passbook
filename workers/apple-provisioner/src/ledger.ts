@@ -87,12 +87,15 @@ export async function reserve(
   if (res.meta.changes === 1) {
     const day = await db
       .prepare(
-        "SELECT count(*) AS n FROM asc_calls WHERE phase = 'start' AND method = ? AND at > ? - 86400000",
+        `SELECT (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND method = ?1 AND at > ?2 - ${DAY}) AS n,
+                (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND at > ?2 - ${DAY}) AS total`,
       )
       .bind(method, at)
-      .first<{ n: number }>();
+      .first<{ n: number; total: number }>();
     if ((day?.n ?? 0) > LIMITS.perDay / 2)
       alert('error', 'provisioner.budget_high', { method, day: day?.n });
+    if ((day?.total ?? 0) > LIMITS.perDayTotal / 2)
+      alert('error', 'provisioner.budget_total_high', { total: day?.total });
     return;
   }
   await db
