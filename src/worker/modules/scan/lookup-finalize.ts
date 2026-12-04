@@ -36,7 +36,7 @@ export async function finalizeLookup(
   actor: ScanActor,
   entries: readonly LookupEntry[],
   refs: readonly string[],
-  audit?: { orgId: string; detail: object; written?: boolean },
+  audit?: { orgId: string; detail: Record<string, unknown>; written?: boolean },
 ): Promise<LookupEntry[] | null> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();

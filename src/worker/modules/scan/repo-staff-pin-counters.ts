@@ -17,7 +17,6 @@ interface PinCounterScope {
   /** Only devices of the same mode as `scannerId` count: Test misses never lock a Live person. */
   staffAcrossDevices?: {
     staffId: string;
-    orgId: string;
     scannerId: string;
     since: number;
     cap: number;
@@ -80,11 +79,12 @@ export function preparePinCounters(db: D1Database, scope: PinCounterScope) {
   const personGuess = staffAcrossDevices
     ? and(
         underPersonCap,
-        `COALESCE((SELECT SUM(c.count) FROM scanners s JOIN counters c ON c.key = 'scan:pin:' || s.id || ':' || ?
-           WHERE s.org_id = ? AND s.mode = (SELECT mode FROM scanners WHERE id = ?) AND c.window_start>=?),0) < ?`,
+        `COALESCE((SELECT SUM(c.count) FROM scanners me
+           JOIN scanners s ON s.org_id = me.org_id AND s.mode = me.mode
+           JOIN counters c ON c.key = 'scan:pin:' || s.id || ':' || ?
+           WHERE me.id = ? AND c.window_start>=?),0) < ?`,
         [
           staffAcrossDevices.staffId,
-          staffAcrossDevices.orgId,
           staffAcrossDevices.scannerId,
           staffAcrossDevices.since,
           staffAcrossDevices.cap,

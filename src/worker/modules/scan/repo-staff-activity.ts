@@ -41,6 +41,7 @@ export async function readStaffActivity(
 ): Promise<StaffActivityRaw[]> {
   const name = staffNameMatch(page.q);
   const cursor = afterCursorSql(page.cursor);
+  // The read-authority shape check allows ao.mode only as `col = ao.mode`: the day-counter join below keeps to it.
   const mode = 'ao.mode';
   // `starts` is joined once, first in the page's FROM: a CTE reference deeper in the statement fails on workerd
   // (each costs the cursors allocated so far). The three uses read its zone list through `z`.
@@ -73,8 +74,8 @@ export async function readStaffActivity(
             ))
         )`)} AS m_locked,
         ${ofPerson(`EXISTS (
-          SELECT 1 FROM counters d
-          WHERE d.key = 'scan:pinday:' || ${mode} || ':' || st.id
+          SELECT 1 FROM counters d, (SELECT 'live' AS m UNION ALL SELECT 'test') md
+          WHERE md.m = ${mode} AND d.key = 'scan:pinday:' || md.m || ':' || st.id
             AND d.window_start = ? AND d.count >= ?
         )`)} AS m_day_locked,
         ${ofPerson(`(SELECT count(*) FROM scans s

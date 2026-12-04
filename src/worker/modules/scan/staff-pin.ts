@@ -87,7 +87,6 @@ export function preparePinReservation(
       : {
           staffAcrossDevices: {
             staffId,
-            orgId,
             scannerId,
             since: now - PIN_SCANNER_WINDOW_MS,
             cap: PIN_MISSES_PER_STAFF_HOUR,
