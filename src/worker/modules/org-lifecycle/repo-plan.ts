@@ -174,6 +174,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
       table: 'template_approvals',
       where: 'candidate_id IN (SELECT id FROM template_candidates WHERE org_id = ?1)',
     },
+    inOrg('template_release_revocations'),
     inOrg('template_releases'),
     inOrg('wallet_provider_projection_evidence'),
     inOrg('wallet_provider_projection_evidence_history'),

@@ -195,6 +195,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   template_forks: DERIVED,
   template_imports: BOOKKEEPING,
   template_release_reissues: BOOKKEEPING,
+  template_release_revocations: DERIVED,
   template_releases: DERIVED,
   template_version_bases: DERIVED,
   template_version_extra_sets: DERIVED,

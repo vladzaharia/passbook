@@ -763,6 +763,7 @@
   "templates.postTemplatesByIdPreview",
   "templates.postTemplatesByIdRelease",
   "templates.postTemplatesByIdReleases",
+  "templates.postTemplatesByIdReleasesRevoke",
   "templates.postTemplatesByIdReleasesRollback",
   "templates.postTemplatesByIdRestore",
   "templates.postTemplatesByIdReview",

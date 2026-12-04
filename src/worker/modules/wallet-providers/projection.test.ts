@@ -1224,6 +1224,36 @@ describe('native projection approval', () => {
     }
   });
 
+  it('refuses a projection rollback to a revoked release and allows an unrevoked one', async () => {
+    const test = await setup();
+    const releases = [];
+    for (const generation of [0, 1, 2]) {
+      const candidate = await nativeCandidate(test);
+      const approval = await nativeApproval(test, candidate);
+      releases.push({
+        candidate,
+        release: await nativePublish(test, candidate, approval, generation),
+      });
+    }
+    const [one, two] = releases as [(typeof releases)[number], (typeof releases)[number]];
+    await run(
+      env.DB,
+      `INSERT INTO template_release_revocations (release_id, org_id, actor_id, reason, created_at)
+       VALUES (?, ?, 'reviewer', 'Withdrawn', 1)`,
+      [one.release.id, test.scope.orgId],
+    );
+    const rollback = (r: typeof one) =>
+      rollbackProjectionRelease(test.ctx, test.author, test.templateId, {
+        ...test.scope,
+        releaseId: r.release.id,
+        candidateHash: r.candidate.candidateHash,
+        expectedGeneration: 3,
+        reason: 'Restore reviewed projection',
+      });
+    await expect(rollback(one)).rejects.toMatchObject({ code: 'WALLET_PROJECTION_CONFLICT' });
+    await expect(rollback(two)).resolves.toMatchObject({ version: two.release.version });
+  });
+
   it('pins the pre-await KEK ring across credential decryption', async () => {
     const test = await setup();
     const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);

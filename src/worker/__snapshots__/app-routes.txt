@@ -1209,6 +1209,10 @@ POST /api/v1/templates/:id/releases/rollback
 POST /api/v1/templates/:id/releases/rollback
 POST /api/v1/templates/:id/releases/rollback
 POST /api/v1/templates/:id/releases/rollback
+POST /api/v1/templates/:id/releases/revoke
+POST /api/v1/templates/:id/releases/revoke
+POST /api/v1/templates/:id/releases/revoke
+POST /api/v1/templates/:id/releases/revoke
 POST /api/v1/templates/:id/releases
 POST /api/v1/templates/:id/releases
 POST /api/v1/templates/:id/releases
