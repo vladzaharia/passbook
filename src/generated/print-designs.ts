@@ -18772,10 +18772,10 @@ const REGISTRY: {
                       "l": 13,
                       "t": 58.5,
                       "w": 85.59,
-                      "h": 21.71
+                      "h": 26
                     }
                   ],
-                  "base": 10,
+                  "base": 13,
                   "max": 13,
                   "align": [
                     "left"
@@ -18790,12 +18790,12 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 13,
-                      "t": 83.21,
+                      "t": 87.50999999999999,
                       "w": 55.02,
-                      "h": 39.29
+                      "h": 34.99
                     }
                   ],
-                  "base": 10,
+                  "base": 13,
                   "max": 13,
                   "align": [
                     "left"
@@ -18809,9 +18809,9 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 72.02,
-                      "t": 83.21,
+                      "t": 87.50999999999999,
                       "w": 71.98,
-                      "h": 39.29
+                      "h": 34.99
                     }
                   ],
                   "base": 10,
@@ -18874,12 +18874,12 @@ const REGISTRY: {
                       "h": 109
                     }
                   ],
-                  "base": 10,
+                  "base": 13,
                   "max": 13,
                   "align": [
                     "left"
                   ],
-                  "gap": 8
+                  "gap": 12
                 }
               ],
               "regions": {
@@ -19439,7 +19439,7 @@ const REGISTRY: {
                     "l": 9.35,
                     "t": 20.35,
                     "w": 45.89,
-                    "h": 11
+                    "h": 22
                   },
                   "type": "text",
                   "bind": {
@@ -19450,7 +19450,7 @@ const REGISTRY: {
                     30,
                     17
                   ],
-                  "lines": 1,
+                  "lines": 2,
                   "ls": -0.01,
                   "valign": "middle",
                   "colour": "ink"
@@ -19459,7 +19459,7 @@ const REGISTRY: {
                   "id": "table",
                   "box": {
                     "l": 9.35,
-                    "t": 32.85,
+                    "t": 43.85,
                     "w": 45.89,
                     "h": 8
                   },
@@ -19500,12 +19500,12 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 9.35,
-                      "t": 43.85,
+                      "t": 54.85,
                       "w": 21.45,
-                      "h": 42.8
+                      "h": 31.799999999999997
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -19519,12 +19519,12 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 33.8,
-                      "t": 43.85,
+                      "t": 54.85,
                       "w": 21.45,
-                      "h": 42.8
+                      "h": 31.799999999999997
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -19583,12 +19583,12 @@ const REGISTRY: {
                       "h": 72.8
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
                   ],
-                  "gap": 6
+                  "gap": 10
                 }
               ],
               "regions": {
@@ -19848,7 +19848,7 @@ const REGISTRY: {
                       "h": 36.8
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -19867,7 +19867,7 @@ const REGISTRY: {
                       "h": 36.8
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -19926,12 +19926,12 @@ const REGISTRY: {
                       "h": 66.8
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
                   ],
-                  "gap": 6
+                  "gap": 10
                 }
               ],
               "regions": {
@@ -20125,7 +20125,7 @@ const REGISTRY: {
                     "l": 9.35,
                     "t": 20.35,
                     "w": 46.29,
-                    "h": 11
+                    "h": 22
                   },
                   "type": "text",
                   "bind": {
@@ -20136,7 +20136,7 @@ const REGISTRY: {
                     30,
                     17
                   ],
-                  "lines": 1,
+                  "lines": 2,
                   "ls": -0.01,
                   "valign": "middle",
                   "colour": "ink"
@@ -20145,7 +20145,7 @@ const REGISTRY: {
                   "id": "table",
                   "box": {
                     "l": 9.35,
-                    "t": 32.85,
+                    "t": 43.85,
                     "w": 46.29,
                     "h": 8
                   },
@@ -20186,12 +20186,12 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 9.35,
-                      "t": 43.85,
+                      "t": 54.85,
                       "w": 21.65,
-                      "h": 39.4
+                      "h": 28.4
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -20205,12 +20205,12 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 34,
-                      "t": 43.85,
+                      "t": 54.85,
                       "w": 21.65,
-                      "h": 39.4
+                      "h": 28.4
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -20269,12 +20269,12 @@ const REGISTRY: {
                       "h": 69.4
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
                   ],
-                  "gap": 6
+                  "gap": 10
                 }
               ],
               "regions": {
@@ -20522,9 +20522,9 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 103.3,
-                      "t": 13.5,
+                      "t": 28.4,
                       "w": 30.4,
-                      "h": 18.5
+                      "h": 8
                     }
                   ],
                   "base": 7,
@@ -20541,9 +20541,9 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 103.3,
-                      "t": 34,
+                      "t": 36.6,
                       "w": 30.4,
-                      "h": 12.8
+                      "h": 10.2
                     }
                   ],
                   "base": 7,
@@ -20552,6 +20552,25 @@ const REGISTRY: {
                     "left"
                   ],
                   "gap": 1.5
+                },
+                {
+                  "id": "table",
+                  "box": {
+                    "l": 103.3,
+                    "t": 13.2,
+                    "w": 30.4,
+                    "h": 14.8
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 1,
+                  "size": 7,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 0.8,
+                  "ruleWeight": 0.25
                 }
               ],
               "regions": {
@@ -20812,7 +20831,7 @@ const REGISTRY: {
                       "h": 30.9
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -20831,7 +20850,7 @@ const REGISTRY: {
                       "h": 30.9
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
@@ -20890,12 +20909,12 @@ const REGISTRY: {
                       "h": 60.9
                     }
                   ],
-                  "base": 8,
+                  "base": 10,
                   "max": 13,
                   "align": [
                     "left"
                   ],
-                  "gap": 6
+                  "gap": 10
                 }
               ],
               "regions": {

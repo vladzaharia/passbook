@@ -105,3 +105,17 @@ export const emptyCells = (all: Item[]) => {
   }
   return empty;
 };
+
+/** Where the lowest drawn text ends, as a share (0 to 1) down the perforation, which runs the printable height. */
+export const lowestShare = (all: Item[]): number => {
+  const perf = all.find((i) => i.type === 'line' && (i as unknown as { dash?: number[] }).dash) as
+    | (Item & SceneLine)
+    | undefined;
+  const text = all.filter((t): t is SceneText & Item => t.type === 'text');
+  const bottom = Math.max(...text.map((t) => inkBox(t).bottom));
+  const [top, end] = [
+    Math.min(perf?.y1 ?? 0, perf?.y2 ?? 0),
+    Math.max(perf?.y1 ?? 1, perf?.y2 ?? 1),
+  ];
+  return (bottom - top) / (end - top);
+};

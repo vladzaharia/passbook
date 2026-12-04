@@ -9,7 +9,7 @@ import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { SceneText } from '../scene.ts';
 import type { PrintDesign } from '../schema.ts';
-import { clearances, drawn, emptyCells, flat } from './tear-stub.scene-checks.ts';
+import { clearances, drawn, emptyCells, flat, lowestShare } from './tear-stub.scene-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -39,7 +39,7 @@ const STOCK = {
 /** The type floor per stock: 7 pt on paper. */
 const FLOOR = { half: 6.95, strip: 6.95, page: 6.95 } as const;
 /** What every Paper face must draw on the sample: the holder, the seat fact, the pass code and the terms. */
-const PAPER_TEXT = ['Alex Morgan', 'H6K3', 'Valid for one entry'];
+const PAPER_TEXT = ['Alex Morgan', 'Seat 12', 'H6K3', 'Valid for one entry'];
 /** Paper QR symbol, mm (25 modules): the owner minimum is 30. */
 const SYMBOL_MM = (module: number) => 25 * module;
 const isPaper = (size: string) => size in STOCK;
@@ -80,7 +80,8 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
           const everything = text.map(drawn).join('|');
           for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more|…|\.\.\./i);
           if (isPaper(size))
-            for (const need of PAPER_TEXT) expect(everything, `${where}: ${need}`).toContain(need);
+            for (const need of PAPER_TEXT)
+              expect(everything.replaceAll('|', ' '), `${where}: ${need}`).toContain(need);
           const perf = all.filter(
             (c) => c.type === 'line' && (c as unknown as { dash?: number[] }).dash,
           ) as unknown as { x1: number; x2: number; y1: number; y2: number }[];
@@ -96,13 +97,14 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
           const struck = clearances(all).filter((c) => c.gap < 0);
           expect(struck, `${where}: rule through text`).toEqual([]);
           expect(emptyCells(all), `${where}: empty ruled cell`).toEqual([]);
-          const hero = text.find((t) => /Alex Morgan/.test(drawn(t)));
-          if (hero)
-            for (const t of text.filter((q) => q !== hero))
-              expect(hero.size, `${where}: "${drawn(t)}"`).toBeGreaterThan(t.size);
+          const heroes = text.filter((t) => /^(Alex|Morgan|Alex Morgan)$/.test(drawn(t)));
+          for (const t of text.filter((q) => !heroes.includes(q)))
+            for (const h of heroes)
+              expect(h.size, `${where}: "${drawn(t)}"`).toBeGreaterThan(t.size);
           expect(text.filter((t) => /Zzq Corp/i.test(drawn(t))).length, `${where}: org once`).toBe(
             1,
           );
+          expect(lowestShare(all), `${where}: dead lower band`).toBeGreaterThanOrEqual(0.8);
           const min = Math.min(...text.map((t) => t.size)) / PT;
           expect(min, where).toBeGreaterThanOrEqual(FLOOR[STOCK[size]]);
           const key = `${size}/${page.face}`;
@@ -143,6 +145,10 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
           ).toEqual([]);
           const hero = text.filter((t) => drawn(t).startsWith(holder));
           if (hero.length && isPaper(size)) {
+            expect(
+              hero.length >= 2 || hero.map(drawn).join('').length >= 14,
+              `${where}: holder keeps 14 characters or two lines`,
+            ).toBe(true);
             const top = Math.max(...hero.map((t) => t.size));
             for (const t of text.filter((q) => !hero.includes(q)))
               expect(top, `${where}: holder vs "${drawn(t).slice(0, 20)}"`).toBeGreaterThanOrEqual(
