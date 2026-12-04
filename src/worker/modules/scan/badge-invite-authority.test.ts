@@ -52,10 +52,13 @@ describe('invite by API key', () => {
     ] as const;
     for (const [method, sub, body] of attempts) {
       const res = await t.asKey(['scanning:admin'], method, sub, { body });
-      expect(res.status, `${method} ${sub}`).toBeGreaterThanOrEqual(400);
-      expect(res.status, `${method} ${sub}`).toBeLessThan(500);
+      expect(res.status, `${method} ${sub}`).toBe(401);
     }
     expect(await snapshot()).toEqual(before);
+  });
+
+  it('badge reads are session-only: a key gets 401 (L5)', async () => {
+    expect((await t.asKey(['scanning:admin'], 'GET', 'badges')).status).toBe(401);
   });
 });
 
