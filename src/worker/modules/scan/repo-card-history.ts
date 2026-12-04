@@ -20,7 +20,7 @@ export interface CardHistoryQuery {
   templateId: string;
 }
 
-/** Unverified historical evidence; callers must verify the event MAC before projecting it. */
+/** Unverified historical evidence; callers must shape-check the event (unkeyed) before projecting it. */
 export interface CardHistoryRow extends Raw {
   actor_type: string;
   scanner_name: string | null;

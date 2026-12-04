@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/keysets body|0.confirmShared: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|0.confirmShared: optional input field added",
+      "note": "Creating a shared-key keyset (diversify false) now needs confirmShared: true."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets body|1.confirmShared: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|1.confirmShared: optional input field added",
+      "note": "Creating a shared-key keyset (diversify false) now needs confirmShared: true."
+    }
+  ]
+}

@@ -208,10 +208,11 @@ describe('the only staff who can approve may approve their own request, with a c
       [o.scanId ?? ''],
     );
     expect(scan?.approved_by).toBe(me.id);
-    const audit = await rows<{ detail: string }>(
-      "SELECT detail FROM audit_log WHERE action = 'scan.approved_alone' AND target_id = ?",
+    const audit = await rows<{ detail: string; actor_type: string }>(
+      "SELECT detail, actor_type FROM audit_log WHERE action = 'scan.approved_alone' AND target_id = ?",
       [o.scanId ?? ''],
     );
+    expect(audit[0]?.actor_type).not.toBe('system');
     expect(JSON.parse(audit[0]?.detail ?? '{}')).toMatchObject({ kind: 'sole', staffId: me.id });
   });
 

@@ -7,7 +7,7 @@ import type { PendingDisplayRow } from './repo-pending-display-history.ts';
 import type { Finalize } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
 import type { DisplayRow } from './scan-display-history-view.ts';
-import { type ScanEventReference, verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference } from './scan-event-proof.ts';
 
 /** The scan this request will commit, as a display lists it. Only `appendPlannedDisplayHistory` reads it. */
 export interface PlannedDisplayScan {
@@ -35,7 +35,7 @@ function manifest(version: string | null, raw: string | null): HistoryManifest |
 
 /**
  * Evaluate the scan a request is about to commit from the pass state it was claimed under and the
- * event it will record. Null unless the event's own provenance holds and the pass is current.
+ * event it will record. Null unless the event's own facts pass the unkeyed shape check and the pass is current.
  */
 export async function plannedDisplayScan(
   env: object,
@@ -86,7 +86,7 @@ export async function plannedDisplayScan(
     presenceScope: final.presenceScope ?? null,
     undoneBy: null,
   };
-  if (!(await verifyScanEventProvenance(env, event, planned))) return null;
+  if (!(await checkScanEventShape(env, event, planned))) return null;
   const currentPinned = manifest(row.current_pinned_version, row.current_pinned_manifest);
   const policy = isDisplayCheckIn(
     {

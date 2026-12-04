@@ -10,7 +10,7 @@ export async function amountUsedSince(
   const row = await first<{ used: number }>(
     db,
     `SELECT COALESCE(SUM(amount), 0) AS used FROM scans
-     WHERE org_id = ? AND mode = ? AND actor_key = ? AND action_kind IN ('add', 'take')
+     WHERE org_id = ? AND mode = ? AND actor_key = ? AND action_kind IN ('add', 'take', 'set')
        AND outcome = 'ok' AND undone_by IS NULL AND at >= ?`,
     [scope.orgId, scope.mode, scope.actorKey, since],
   );

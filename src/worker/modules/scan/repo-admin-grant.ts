@@ -131,6 +131,9 @@ const SCAN_ADMIN_TABLES = [
   'scanner_setups',
 ] as const;
 
+/** An admin PIN reset also lifts the person's wrong-PIN day lock (`clearNamedDayPart`). */
+export const PIN_RESET_TABLES = [...SCAN_ADMIN_TABLES, 'counters'] as const;
+
 /** A pairing grant also lifts the device's wrong-PIN day lock (`clearDeviceDayPart`). */
 export const PAIRING_TABLES = ['scanners', 'counters'] as const;
 

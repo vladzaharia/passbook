@@ -11,9 +11,9 @@ import { getGoogleAccessToken } from './google-oauth.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
 import {
   activeGoogleCredentials,
-  busyIssuerRuns,
   keyState,
   setKeyState,
+  systemBusyIssuerRuns,
 } from './repo-google-managed.ts';
 import { iamToken } from './sa-key-access.ts';
 import type { Ref } from './sa-key-rotation.ts';
@@ -23,8 +23,8 @@ const FANOUT_PAGE = 50;
 const VERIFY_TRIES = 3;
 const VERIFY_WAIT_MS = 3000;
 
-const pemOf = async (ctx: ServiceContext, credentialId: string, versionId: string | null = null) =>
-  (await readGoogleSecret(ctx, credentialId, versionId)).credentials.privateKeyPem;
+const pemOf = async (ctx: ServiceContext, cred: CredentialRow, versionId: string | null = null) =>
+  (await readGoogleSecret(ctx, cred, versionId)).credentials.privateKeyPem;
 
 /**
  * A token exchange with the version the switch wrote, and a read of the platform issuer. Three tries: a
@@ -36,7 +36,7 @@ export async function verifyNewKey(
   ref: Ref,
 ): Promise<'ok' | 'bad' | 'changed'> {
   if (!ref.newVersionId || cred.current_version_id !== ref.newVersionId) return 'changed';
-  const secret = await readGoogleSecret(ctx, cred.id, ref.newVersionId);
+  const secret = await readGoogleSecret(ctx, cred, ref.newVersionId);
   for (let attempt = 0; attempt < VERIFY_TRIES; attempt++) {
     try {
       const { accessToken } = await getGoogleAccessToken(
@@ -68,10 +68,10 @@ export async function completeRollback(
 ): Promise<void> {
   if (!ref.prevVersionId || !ref.newKey) return;
   const db = ctx.env.DB;
-  const previous = await readGoogleSecret(ctx, cred.id, ref.prevVersionId);
+  const previous = await readGoogleSecret(ctx, cred, ref.prevVersionId);
   const latest = await findCredential(db, cred.id, null);
   if (!latest) return;
-  if ((await pemOf(ctx, cred.id)) !== previous.credentials.privateKeyPem)
+  if ((await pemOf(ctx, cred)) !== previous.credentials.privateKeyPem)
     await saveSystemCredential(
       ctx,
       {
@@ -86,7 +86,7 @@ export async function completeRollback(
   if (ref.oldKey) await setKeyState(db, ref.oldKey, 'active', ctx.clock.now());
   // Credentials saved while the new key was current (a new managed issuer, say) hold it too: put the old
   // key back on them first, and delete the new key only once nothing holds it.
-  const newPem = await pemOf(ctx, cred.id, ref.newVersionId ?? null);
+  const newPem = await pemOf(ctx, cred, ref.newVersionId ?? null);
   await replaceKey(ctx, newPem, previous.credentials);
   if (await heldBy(ctx, newPem))
     throw new UnavailableError('A credential still holds the new key.', 'WALLET_KEY_HELD');
@@ -121,7 +121,7 @@ async function replaceKey(
         await scrubSignerCopies(ctx, row.id);
         continue;
       }
-      const own = await readGoogleSecret(ctx, row.id);
+      const own = await readGoogleSecret(ctx, row);
       if (own.credentials.privateKeyPem !== fromPem) continue;
       await saveSystemCredential(
         ctx,
@@ -157,8 +157,8 @@ export async function fanOut(
   ref: Ref,
   patch: (p: Partial<Ref>) => Promise<void>,
 ): Promise<void> {
-  const { credentials } = await readGoogleSecret(ctx, cred.id);
-  const oldPem = await pemOf(ctx, cred.id, ref.prevVersionId ?? null);
+  const { credentials } = await readGoogleSecret(ctx, cred);
+  const oldPem = await pemOf(ctx, cred, ref.prevVersionId ?? null);
   await replaceKey(
     ctx,
     oldPem,
@@ -174,7 +174,7 @@ async function heldBy(ctx: ServiceContext, pem: string): Promise<boolean> {
   let after = '';
   for (;;) {
     const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
-    for (const row of page) if (!row.signer_ref && (await pemOf(ctx, row.id)) === pem) return true;
+    for (const row of page) if (!row.signer_ref && (await pemOf(ctx, row)) === pem) return true;
     const last = page.at(-1);
     if (!last) return false;
     after = last.id;
@@ -195,12 +195,13 @@ export async function retireOld(
   if (!ref.oldKey) return 'done';
   if ((await keyState(db, ref.oldKey)) !== 'retiring') return 'refused';
   if (ref.deleteAfter === undefined || ctx.clock.now() < ref.deleteAfter) return 'held';
-  const { credentials } = await readGoogleSecret(ctx, cred.id);
-  const oldPem = await pemOf(ctx, cred.id, ref.prevVersionId ?? null);
+  const { credentials } = await readGoogleSecret(ctx, cred);
+  const oldPem = await pemOf(ctx, cred, ref.prevVersionId ?? null);
   const latest = await findCredential(db, cred.id, null);
   if (latest?.current_version_id !== ref.newVersionId) return 'refused';
   await replaceKey(ctx, oldPem, credentials, cred.id);
-  if ((await heldBy(ctx, oldPem)) || (await busyIssuerRuns(db, ctx.clock.now())) > 0) return 'held';
+  if ((await heldBy(ctx, oldPem)) || (await systemBusyIssuerRuns(db, ctx.clock.now())) > 0)
+    return 'held';
   await deleteServiceAccountKey(
     managedDeps().iam(ctx.env),
     await iamToken(ctx, credentials),

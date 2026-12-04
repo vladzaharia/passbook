@@ -24,11 +24,9 @@ export async function isCurrentApprovedProjection(
   ctx = snapshotWalletCredentialContext(ctx);
   Object.freeze(ctx.env);
   binding = { ...binding };
-  const metadata = await getProjectionRetirementMetadata(ctx.env.DB, binding.releaseId);
+  const metadata = await getProjectionRetirementMetadata(ctx.env.DB, binding, binding.releaseId);
   if (
     !metadata ||
-    metadata.orgId !== binding.orgId ||
-    metadata.mode !== binding.mode ||
     metadata.provider !== binding.provider ||
     metadata.accountId !== binding.accountId ||
     (binding.accountEpoch === undefined

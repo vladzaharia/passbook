@@ -19,6 +19,7 @@ export const MEMBER_ACTIONS = {
   'org.security_notice': a('Security notice sent', MailWarning, 'warning'),
   'org_invitation.accept': a('Invitation accepted', MailCheck, 'success'),
   'org_invitation.create': a('Member invited', MailPlus, 'success'),
+  'org_invitation.roles': a('Invitation roles changed', MailPlus, 'info'),
   'org_invitation.resend': a('Invitation resent', MailPlus, 'info'),
   'org_invitation.revoke': a('Invitation revoked', MailX, 'warning'),
   'org_membership.create': a('Member joined', UserCheck, 'success'),
