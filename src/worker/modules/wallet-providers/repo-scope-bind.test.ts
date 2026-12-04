@@ -74,11 +74,16 @@ describe('wallet-provider repo scope', () => {
         t.instance.id,
       ]);
     await run(t.db, 'DELETE FROM wallet_provider_instance_dirty');
-    await markInstanceDirty(t.db, t.otherOrg, t.instance.id);
-    await markInstanceDirty(t.db, t.otherMode, t.instance.id);
+    await markInstanceDirty(t.db, { ...t.otherOrg, id: t.instance.id });
+    await markInstanceDirty(t.db, { ...t.otherMode, id: t.instance.id });
     expect(await dirty()).toHaveLength(0);
-    await markInstanceDirty(t.db, t.own, t.instance.id);
+    await markInstanceDirty(t.db, { ...t.own, id: t.instance.id });
     expect(await dirty()).toHaveLength(1);
+    await run(t.db, 'UPDATE wallet_provider_instance_dirty SET next_attempt_at = 99');
+    await markInstanceDirty(t.db, { ...t.own, id: t.instance.id });
+    expect(
+      await all(t.db, 'SELECT generation, next_attempt_at FROM wallet_provider_instance_dirty'),
+    ).toEqual([{ generation: 2, next_attempt_at: 0 }]);
   });
 
   it('clears a Samsung card state only for the candidate owner', async () => {
@@ -93,10 +98,10 @@ describe('wallet-provider repo scope', () => {
         card_type, state, testing_mode_off, verified_at, expires_at) VALUES (?, 'h', 'a', 1, 't', 'ACTIVE', 'Y', 1, 2)`,
       [t.candidateId],
     );
-    await clearSamsungCardState(t.db, t.otherOrg, t.candidateId);
-    await clearSamsungCardState(t.db, t.otherMode, t.candidateId);
+    await clearSamsungCardState(t.db, { ...t.otherOrg, id: t.candidateId });
+    await clearSamsungCardState(t.db, { ...t.otherMode, id: t.candidateId });
     expect(await rows()).toHaveLength(1);
-    await clearSamsungCardState(t.db, t.own, t.candidateId);
+    await clearSamsungCardState(t.db, { ...t.own, id: t.candidateId });
     expect(await rows()).toHaveLength(0);
   });
 });
