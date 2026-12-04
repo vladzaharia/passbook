@@ -205,13 +205,12 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
 });
 
 describe('field coverage', () => {
-  it('generic and poster use every group their style allows', async () => {
+  it('membership uses every group its classic and poster layouts allow', async () => {
     const generic = (await build('starter-generic', material)).passJson;
     expect(groups(generic, 'generic')).toEqual(
       expect.arrayContaining(['headerFields', 'primaryFields', 'secondaryFields', 'backFields']),
     );
-    const poster = generic;
-    expect(groups(poster, 'posterGeneric')).toEqual(
+    expect(groups(generic, 'posterGeneric')).toEqual(
       expect.arrayContaining([
         'headerFields',
         'primaryFields',
@@ -220,8 +219,7 @@ describe('field coverage', () => {
         'backFields',
       ]),
     );
-    expect(poster.preferredStyleSchemes).toBeUndefined();
-    expect(groups(poster, 'generic').length).toBeGreaterThan(0);
+    expect(generic.preferredStyleSchemes).toBeUndefined();
   });
 
   it.each(['starter-monthly-pass', 'starter-day-pass', 'starter-hotel-stay'])(

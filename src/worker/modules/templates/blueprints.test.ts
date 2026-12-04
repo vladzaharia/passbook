@@ -3,11 +3,12 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makePass } from '../../../../test/helpers/index.ts';
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
 import { behaviors } from './build-check.ts';
 import { validateManifest } from './package/manifest.ts';
 import { extractArchive } from './package/unzip.ts';
-import { generatedSource } from './sync.ts';
+import { generatedSource, syncBakedTemplates } from './sync.ts';
 
 const STORE = 'baked:starter-store-card';
 const MISSING_ORG = '01900000-0000-7000-8000-000000000000';
@@ -109,6 +110,38 @@ describe('the blueprint flag', () => {
 });
 
 describe('gallery metadata', () => {
+  it('archives a blueprint that left the build and lists it nowhere', async () => {
+    const id = 'baked:starter-poster-generic';
+    expect(generatedSource.templates.some((t) => t.id === id)).toBe(false);
+    await run(
+      kit.env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, active_version, status, styles, blueprint, created_at, updated_at)
+       VALUES (?, NULL, 'starter-poster-generic', 'Poster card', 'baked', NULL, 'active', '[]', 1, 1, 1)`,
+      [id],
+    );
+    // The sync skips an unchanged build; clearing its hash makes this run read the build again.
+    await run(
+      kit.env.DB,
+      "DELETE FROM settings WHERE scope = 'system' AND key = 'templates.baked_hash'",
+    );
+    await syncBakedTemplates(createServiceContext(kit.env, { clock: kit.clock }));
+    expect(
+      (
+        await first<{ status: string }>(kit.env.DB, 'SELECT status FROM templates WHERE id = ?', [
+          id,
+        ])
+      )?.status,
+    ).toBe('archived');
+    const listed = await items('?blueprint=true&limit=200');
+    expect(listed.some((i) => i.id === id)).toBe(false);
+    expect(listed.map((i) => i.id).sort()).toEqual(
+      generatedSource.templates
+        .filter((t) => t.blueprint)
+        .map((t) => t.id)
+        .sort(),
+    );
+  });
+
   it('puts every starter in one of the gallery groups, with search aliases', async () => {
     const listed = await items('?blueprint=true&limit=200');
     const groups = ['get-in', 'save-spend', 'membership-id', 'prove-collect'];
