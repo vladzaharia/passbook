@@ -2360,6 +2360,13 @@ POST /api/v1/scan
 POST /api/v1/scan
 POST /api/v1/scan
 POST /api/v1/scan
+ALL /api/v1/scan/kiosk/roster
+ALL /api/v1/scan/kiosk/batch
+GET /api/v1/scan/kiosk/roster
+GET /api/v1/scan/kiosk/roster
+POST /api/v1/scan/kiosk/batch
+POST /api/v1/scan/kiosk/batch
+POST /api/v1/scan/kiosk/batch
 ALL /api/v1/scan/kiosk/staff/admit
 ALL /api/v1/scan/kiosk/staff/pause
 ALL /api/v1/scan/kiosk/staff/resume

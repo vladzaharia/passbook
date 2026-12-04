@@ -5276,6 +5276,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
