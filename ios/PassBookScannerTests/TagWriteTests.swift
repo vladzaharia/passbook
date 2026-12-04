@@ -231,6 +231,46 @@ final class TagWriteTests: XCTestCase {
         XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
     }
 
+    func testSecureChipsRefuseABasicWrite() async {
+        for chip in ["ntag424", "desfire"] {
+            let tag = WriteTag(type: "type4", chip: chip)
+            open(tag)
+            machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
+            await settle()
+            XCTAssertTrue(tag.written.isEmpty, chip)
+            XCTAssertEqual(events("tagWriteFailed").last?["code"] as? String, "UNSUPPORTED", chip)
+            machine.portEnded()
+        }
+    }
+
+    func testSecureChipFromGetVersion() {
+        XCTAssertEqual(TagProbe.secureChip(Data([0x04, 0x04, 0x02, 0x30, 0x00, 0x11, 0x05])), "ntag424")
+        XCTAssertEqual(TagProbe.secureChip(Data([0x04, 0x01, 0x01, 0x12, 0x00, 0x1A, 0x05])), "desfire")
+        XCTAssertEqual(TagProbe.secureChip(Data()), "desfire")
+    }
+
+    func testSettingTheWallClockBackDoesNotExtendTheHold() async {
+        let tag = WriteTag(type: "type2", chip: "ntag213")
+        open(tag, expiresIn: 5_000)
+        clock.syncMono = false
+        clock.nowMs -= 3_600_000
+        clock.mono += 6_000
+        machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
+        await settle()
+        XCTAssertEqual(events("tagLost").count, 1)
+        XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
+    }
+
+    func testSettingTheWallClockForwardDoesNotEndTheHoldEarly() async {
+        let tag = WriteTag(type: "type2", chip: "ntag213")
+        open(tag, expiresIn: 5_000)
+        clock.syncMono = false
+        clock.nowMs += 3_600_000
+        machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
+        await settle()
+        XCTAssertTrue(events("tagLost").isEmpty)
+    }
+
     func testWriteAfterTheHoldExpiresIsRefused() async {
         let tag = WriteTag(type: "type4")
         open(tag, expiresIn: 5_000)
