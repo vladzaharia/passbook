@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
 import { first } from '../../platform/db.ts';
 import { finishRun, insertRun, parkRun, patchRunRef } from '../identities/repo-runs.ts';
-import { systemClaimRun, systemReleaseRun, renewRunLease } from './repo-google-run-lease.ts';
+import { renewRunLease, systemClaimRun, systemReleaseRun } from './repo-google-run-lease.ts';
 
 async function seed() {
   const env = await makeEnv();

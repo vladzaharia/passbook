@@ -526,7 +526,12 @@ describe('native projection approval', () => {
     const sourceCandidate = await nativeCandidate(staleSource);
     const sourceApproval = await nativeApproval(staleSource, sourceCandidate);
     expect(
-      await ensureSamsungCard(staleSource.ctx, sourceCandidate, sourceCandidate.id, sourceCandidate.candidateHash),
+      await ensureSamsungCard(
+        staleSource.ctx,
+        sourceCandidate,
+        sourceCandidate.id,
+        sourceCandidate.candidateHash,
+      ),
     ).toBe(true);
     const next = await createCandidate(
       staleSource.ctx,
@@ -972,7 +977,9 @@ describe('native projection approval', () => {
       test.scope.orgId,
       'templates:publish',
     );
-    expect(await ensureSamsungCard(test.ctx, candidate, candidate.id, candidate.candidateHash)).toBe(true);
+    expect(
+      await ensureSamsungCard(test.ctx, candidate, candidate.id, candidate.candidateHash),
+    ).toBe(true);
     const statement = () =>
       writeProjectionRelease(test.ctx, {
         id: test.ctx.ids.id(),
@@ -1028,7 +1035,9 @@ describe('native projection approval', () => {
     const unreviewed = await nativeCandidate(test);
     const waiting = await nativeCandidate(test);
     const waitingApproval = await nativeApproval(test, waiting);
-    expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(true);
+    expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(
+      true,
+    );
     for (const [table, column, id] of [
       ['template_candidates', 'id', published.id],
       ['template_approvals', 'id', publishedApproval.id],
@@ -1086,7 +1095,9 @@ describe('native projection approval', () => {
         await expect(nativePublish(test, waiting, waitingApproval, 1)).rejects.toMatchObject({
           code: 'WALLET_PROJECTION_NOT_FOUND',
         });
-        expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(false);
+        expect(await ensureSamsungCard(test.ctx, waiting, waiting.id, waiting.candidateHash)).toBe(
+          false,
+        );
         expect(await getApprovedProjection(test.ctx, lookup(test))).toBeNull();
         expect(await getProjectionRetirementMetadata(env.DB, lookup(test), release.id)).toBeNull();
       }
