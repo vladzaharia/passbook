@@ -179,20 +179,17 @@ describe('column rules', () => {
   });
 });
 
-describe('the restricted registry is an invariant, not a list', () => {
+// D17-09 (every create grant composes notRestricted() for unpaid orgs) is PLANNED under S6: its acceptance test is a
+// registry-wide create-grant test, and it needs org.restricted, which does not exist yet.
+describe('the restricted registry keeps its shape', () => {
   it('names only guarded tables', () => {
     for (const table of Object.keys(RESTRICTED_TABLES))
       expect(GUARDED_TABLES[table], table).toBeDefined();
   });
 
-  it('lets only a restricted purpose of the table insert', () => {
+  it('lists as insert-only only purposes that are restricted on the table', () => {
     for (const [table, purposes] of Object.entries(INSERT_ONLY_PURPOSES))
       for (const purpose of purposes)
         expect(RESTRICTED_TABLES[table], `${table} ${purpose}`).toContain(purpose);
-  });
-
-  it('keeps every create purpose on a restricted table', () => {
-    for (const purpose of CREATE)
-      expect(RESTRICTED_TABLES.org_entitlements, purpose).toContain(purpose);
   });
 });

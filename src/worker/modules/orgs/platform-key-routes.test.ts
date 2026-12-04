@@ -284,7 +284,7 @@ describe('writes by a key', () => {
   });
 
   it("names the key's creator in updated_by and the key in the audit row", async () => {
-    const key = await platformKey(['platform:orgs']);
+    const key = await platformKey(['platform:orgs', 'platform:billing.money']);
     const id = await orgId();
     const read = await readEntitlements(id);
     expect(
@@ -317,6 +317,72 @@ describe('writes by a key', () => {
         [id],
       ),
     ).toEqual([{ actor_type: 'api_key', actor_id: key.id }]);
+  });
+
+  describe('the money gate on the entitlements save', () => {
+    const put = async (headers: Record<string, string>, id: string, body: object) =>
+      send('PUT', `${P}/orgs/${id}/entitlements`, headers, {
+        expectedRevision: (await readEntitlements(id)).revision,
+        overrides: {},
+        ...body,
+      });
+    const presetOf = async (id: string) =>
+      (
+        await first<{ preset: string }>(
+          h.env.DB,
+          'SELECT preset FROM org_entitlements WHERE org_id = ?',
+          [id],
+        )
+      )?.preset;
+
+    it('refuses a key without the money scope a move to another preset', async () => {
+      const key = await platformKey(['platform:orgs']);
+      const id = await orgId();
+      await expectProblem(
+        await put(key.headers, id, { preset: 'trial' }),
+        403,
+        'MONEY_SCOPE_REQUIRED',
+      );
+      expect(await presetOf(id)).toBe('legacy');
+    });
+
+    it('refuses a key without the money scope any override', async () => {
+      const key = await platformKey(['platform:orgs']);
+      const id = await orgId();
+      await expectProblem(
+        await put(key.headers, id, { preset: 'legacy', overrides: { x: 1 } }),
+        403,
+        'MONEY_SCOPE_REQUIRED',
+      );
+    });
+
+    it('lets a key without the money scope save the preset the org already has', async () => {
+      const key = await platformKey(['platform:orgs']);
+      const id = await orgId();
+      expect((await put(key.headers, id, { preset: 'legacy' })).status).toBe(200);
+    });
+
+    it('asks a stale session for a fresh sign-in on a move to another preset', async () => {
+      const user = await makeUser(f());
+      const stale = await makeSession(f(), {
+        userId: user.id,
+        roles: ['admin', 'user'],
+        authTime: h.clock.now() - 60 * 60_000,
+      });
+      const id = await orgId();
+      await expectProblem(
+        await put(stale.headers, id, { preset: 'trial' }),
+        403,
+        'STEP_UP_REQUIRED',
+      );
+      expect(await presetOf(id)).toBe('legacy');
+    });
+
+    it('lets a fresh session move the preset', async () => {
+      const id = await orgId();
+      expect((await put(await person(), id, { preset: 'trial' })).status).toBe(200);
+      expect(await presetOf(id)).toBe('trial');
+    });
   });
 
   it('places a hold audited as the key, placed by its creator', async () => {
