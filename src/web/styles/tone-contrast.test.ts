@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolveTheme } from '../../../tools/lib/css-tokens.ts';
 import { readSources, tokenSheet } from '../../../tools/lib/ssr-tokens.ts';
@@ -72,5 +73,26 @@ describe('tone tokens', () => {
         env.system === 'light' && (env as { attr?: string }).attr !== 'dark' ? '10%' : '14%',
       );
     });
+  }
+});
+
+/** The scanner's verdict glyphs (`scan/result/verdict-glyph.tsx`): the mark is drawn in `--scan-<tone>-on` over a shape filled `--scan-<tone>`. The tokens are the same in both themes. */
+describe('scanner verdict glyph marks', () => {
+  const css = readFileSync('src/web/scan/ui/scan.css', 'utf8');
+  const token = (name: string) => {
+    const m = new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(css);
+    if (!m?.[1]) throw new Error(`${name} is not a hex colour in scan.css`);
+    return hex(m[1]);
+  };
+  const SHAPES = { ok: 'check', heads: '!', refused: 'x', system: 'pause bars' } as const;
+  for (const theme of ['light', 'dark'] as const) {
+    for (const [tone, mark] of Object.entries(SHAPES)) {
+      it(`keeps the ${mark} at 3:1 on the ${tone} fill (${theme})`, () => {
+        expect(
+          ratio(token(`--scan-${tone}-on`), token(`--scan-${tone}`)),
+          `${tone} mark`,
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
   }
 });

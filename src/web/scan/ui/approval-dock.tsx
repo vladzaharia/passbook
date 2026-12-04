@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { RectangleEllipsis } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
@@ -87,7 +87,7 @@ function HeldApproval({
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          <ShieldCheck aria-hidden size={20} />
+          <RectangleEllipsis aria-hidden size={20} />
           {approval.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
         </DockButton>
       )}

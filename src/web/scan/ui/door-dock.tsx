@@ -1,4 +1,4 @@
-import { Nfc } from 'lucide-react';
+import { LogIn, Nfc } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { TAG_EXTRA_COPY } from '../assign/copy.ts';
@@ -109,6 +109,7 @@ export function DoorDock({
               : dispatch({ type: 'override', actionId: outcome.action?.id ?? '' })
           }
         >
+          {verb.kind === 'turn' ? null : <LogIn aria-hidden size={20} />}
           {verb.label}
         </DockButton>
       ))}

@@ -1,20 +1,19 @@
 import {
   Check,
-  CircleX,
+  ConciergeBell,
   DoorOpen,
   Hourglass,
   Info,
   type LucideIcon,
+  Pause,
   ScanLine,
-  TriangleAlert,
   Undo2,
-  WifiOff,
 } from 'lucide-react';
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { STATE_COPY } from '../../../shared/copy/states.ts';
 
-/** Every state a Screen shows. Each has its own colour, icon and words. */
+/** Every state a Screen shows. Each has its own colour, icon and words. Accepted is the verdict's green check; pause bars mean not checked (error, offline); a held or refused card shows the desk bell, never a red mark. */
 export type ScreenTone =
   | 'ready'
   | 'checking'
@@ -68,21 +67,21 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
   },
   rejected: {
     signal: 'slate',
-    icon: CircleX,
+    icon: ConciergeBell,
     eyebrow: '',
     title: CUSTOMER_COPY.refusedLine,
     hint: '',
   },
   failed: {
     signal: 'slate',
-    icon: TriangleAlert,
+    icon: Pause,
     eyebrow: '',
     title: STATE_COPY.errorTitle,
     hint: '',
   },
   attention: {
     signal: 'slate',
-    icon: TriangleAlert,
+    icon: ConciergeBell,
     eyebrow: '',
     title: CUSTOMER_COPY.refusedLine,
     hint: '',
@@ -103,7 +102,7 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
   },
   offline: {
     signal: 'slate',
-    icon: WifiOff,
+    icon: Pause,
     eyebrow: '',
     title: SCAN_REASON_COPY.network.headline,
     hint: CUSTOMER_COPY.reconnecting,
