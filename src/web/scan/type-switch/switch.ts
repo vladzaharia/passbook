@@ -35,7 +35,7 @@ const RETRY_MAX_MS = 60_000;
 
 export interface TypeSwitchDeps {
   api: { request: ScanRequest };
-  reload(): void;
+  reload?(): void;
   /** A 401 with a revoke reason: the session read decides what to show. */
   revoked(): void | Promise<void>;
   wipe?: (target: string) => Promise<void>;
@@ -189,7 +189,7 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       kept.setItem(EPOCH_KEY, String(configEpoch));
     }
     store.setItem(RELOADED_KEY, `${type}@${now()}`);
-    deps.reload();
+    (deps.reload ?? (() => location.reload()))();
   }
 
   async function once(): Promise<void> {
@@ -278,8 +278,16 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
 
 /** The switch rides the lazy API chunk, so the initial bundle carries no second import for it. */
 export function typeCalls(request: ScanRequest) {
+  let made: TypeSwitch | undefined;
   return {
-    typeSwitch: (deps: Omit<TypeSwitchDeps, 'api'>) =>
-      createTypeSwitch({ ...deps, api: { request } }),
+    /** One switch per client: later calls return it, whatever their deps. */
+    typeSwitch: async (
+      deps: Omit<TypeSwitchDeps, 'api'>,
+      type: string | undefined,
+      failed: boolean,
+    ) => {
+      made ??= createTypeSwitch({ ...deps, api: { request } });
+      return made.observe(type, failed);
+    },
   };
 }
