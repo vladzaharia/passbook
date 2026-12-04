@@ -47,8 +47,8 @@ final class ShellPolicy {
         for (int index = 0; index < path.length(); index++) if (path.charAt(index) <= 0x20 || path.charAt(index) == 0x7f) return false;
         String bare = path.split("\\?", 2)[0];
         if (bare.indexOf('%') >= 0) {
-            try { bare = URLDecoder.decode(bare.replace("+", "%2B"), StandardCharsets.UTF_8); }
-            catch (IllegalArgumentException malformed) { return false; }
+            try { bare = URLDecoder.decode(bare.replace("+", "%2B"), StandardCharsets.UTF_8.name()); }
+            catch (IllegalArgumentException | java.io.UnsupportedEncodingException malformed) { return false; }
             if (bare.isEmpty() || bare.charAt(0) != '/' || bare.startsWith("//") || bare.contains("\\")) return false;
             for (int index = 0; index < bare.length(); index++) if (bare.charAt(index) <= 0x20 || bare.charAt(index) == 0x7f) return false;
         }
