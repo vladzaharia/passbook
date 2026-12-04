@@ -22,11 +22,8 @@ public final class SettingsDialog {
         EditText ids = field(activity, fields, "Pass Type IDs (one per line)", String.join("\n", config.passTypeIds()), true);
         EditText action = field(activity, fields, "Scanner broadcast action (optional)", config.barcodeAction(), false);
         EditText extra = field(activity, fields, "Scanner text extra", config.barcodeExtra(), false);
-        CheckBox engines = new CheckBox(activity);
-        engines.setText("Unverified scan engines (Honeywell, Urovo, Newland, Datalogic)");
-        engines.setChecked(config.unverifiedScanners());
-        engines.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
-        fields.addView(engines);
+        CheckBox engines = checkbox(activity, fields, "Unverified scan engines (Honeywell, Urovo, Newland, Datalogic)",
+            config.unverifiedScanners());
         TextView error = new TextView(activity);
         error.setTextColor(0xffb3261e);
         fields.addView(error);
@@ -54,6 +51,15 @@ public final class SettingsDialog {
         next.save(activity);
         saved.accept(next);
         dialog.dismiss();
+    }
+
+    private static CheckBox checkbox(Activity activity, LinearLayout parent, String label, boolean checked) {
+        CheckBox box = new CheckBox(activity);
+        box.setText(label);
+        box.setChecked(checked);
+        box.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
+        parent.addView(box);
+        return box;
     }
 
     private static EditText field(Activity activity, LinearLayout parent, String label, String value, boolean multiline) {
