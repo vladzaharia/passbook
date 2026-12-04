@@ -89,6 +89,13 @@ describe('idpClient', () => {
     expect(error).toHaveBeenCalledWith('idp.unavailable', { code: 'IDP_UNKNOWN' });
   });
 
+  it('defaults features to none against an older binding', async () => {
+    const rpc = { health: () => Promise.resolve({ ok: true }) };
+    const h = await idpClient({ IDP: rpc }).health();
+    expect(h.features).toEqual({ protectedMembers: false });
+    expect(h.features.protectedMembers).toBe(false);
+  });
+
   it('hides an unclassified failure behind IDP_UNAVAILABLE', async () => {
     const rpc = { health: () => Promise.reject(new Error('socket closed')) };
     await expect(idpClient({ IDP: rpc }).health()).rejects.toMatchObject({

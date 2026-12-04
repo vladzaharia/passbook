@@ -1,0 +1,16 @@
+{
+  "vendor": "datalogic",
+  "verified": false,
+  "sender": "(system service)",
+  "action": "com.datalogic.decodewedge.decode_action",
+  "extras": {
+    "com.datalogic.decode.intentwedge.barcode_string": "PB0012345678\r\n",
+    "com.datalogic.decode.intentwedge.barcode_type": "Code 128"
+  },
+  "expect": {
+    "value": "PB0012345678",
+    "symbology": "code128"
+  },
+  "category": "com.datalogic.decodewedge.decode_category",
+  "note": "trailing CR LF is stripped"
+}

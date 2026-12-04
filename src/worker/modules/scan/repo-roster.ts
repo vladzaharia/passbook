@@ -65,6 +65,7 @@ export const rosterPage = (
             OR EXISTS (SELECT 1 FROM scan_gates c WHERE c.pass_id = p.id AND c.kind = 'check_in' AND c.last_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_channels ch WHERE ch.pass_id = p.id AND ch.set_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?))
+            OR EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id AND COALESCE(r.rotated_at, r.created_at) >= ?)
             OR EXISTS (SELECT 1 FROM pass_prints r WHERE r.pass_id = p.id AND r.status = 'active'
                        AND r.code_key_version NOT IN (SELECT value FROM json_each(?))))`
        }
@@ -80,6 +81,7 @@ export const rosterPage = (
       ...(scope.since === null
         ? []
         : [
+            scope.since,
             scope.since,
             scope.since,
             scope.since,

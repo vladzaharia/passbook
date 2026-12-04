@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
 import { json } from '@/web/lib/test-utils.tsx';
 import { AXE_MATRIX, axeAt } from '../../../tags/test-fixtures.tsx';
 import { bodyOf, KEY, openKeys, posted, supplierFixture } from './test-fixtures.tsx';
@@ -160,6 +160,8 @@ describe('Import tags', () => {
     expect(
       await screen.findByRole('alertdialog', { name: "Confirm it's you" }),
     ).toBeInTheDocument();
+    expect(stepUpState().label).toBe('Importing tags');
+    expect(stepUpState().retry?.label).toBe('Import');
     expect(within(dialog).queryByRole('alert', { hidden: true })).toBeNull();
   });
 

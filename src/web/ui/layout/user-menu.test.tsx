@@ -56,13 +56,13 @@ describe('account menu', () => {
     expect(items(menu)).toEqual([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Developers',
       'Sign out',
     ]);
     expect(within(menu).getByText('test@example.com')).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitem', { name: 'Admin' })).toHaveAttribute(
+    expect(within(menu).getByRole('menuitem', { name: 'Console' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -95,7 +95,7 @@ describe('account menu', () => {
     await renderApp('/', { session: 'user', memberships: [membershipFixture('o1')] });
     await waitFor(async () => {
       const menu = await openMenu(user);
-      expect(items(menu)).toEqual(['My passes', 'Account', 'Admin', 'Workbench', 'Sign out']);
+      expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Workbench', 'Sign out']);
     });
   });
 
@@ -114,7 +114,7 @@ describe('account menu', () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'admin', amr: 'breakglass' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Admin', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Sign out']);
   });
 
   it('offers Sign in in place of the avatar when signed out', async () => {

@@ -12,13 +12,13 @@ import androidx.window.layout.WindowInfoTracker;
 import androidx.window.layout.WindowLayoutInfo;
 import androidx.window.layout.WindowMetricsCalculator;
 import java.util.List;
-import java.util.Set;
+import java.util.function.UnaryOperator;
 import org.json.JSONObject;
 
 /**
  * Posture and hinge from WindowInfoTracker. The layout rides in {@code capabilities.layout}; a page that lists
- * {@code displays} also gets the {@code displays} event for the main region. Secondary regions are the secondary
- * display handler's: it plugs in at {@link #regions}.
+ * {@code displays} also gets the {@code displays} event: the main region from here, the secondary regions from the
+ * secondary display handler, which also serves {@code assignDisplays}.
  */
 final class LayoutReporter implements BridgeHandler {
     private static final String HINGE_SENSOR = "android.hardware.sensor.hinge_angle";
@@ -26,6 +26,7 @@ final class LayoutReporter implements BridgeHandler {
     private static final String DUAL_SCREEN = "com.microsoft.device.display.displaymask";
 
     private final ReaderContext ctx;
+    private final UnaryOperator<JSONObject> secondary;
     private WindowInfoTrackerCallbackAdapter tracker;
     private final Consumer<WindowLayoutInfo> listener = this::onInfo;
     private LayoutModel.Fold fold;
@@ -34,23 +35,15 @@ final class LayoutReporter implements BridgeHandler {
     private LayoutModel.Layout layout = LayoutModel.UNKNOWN;
     private String lastDisplays;
 
-    LayoutReporter(ReaderContext ctx) {
+    /** @param secondary adds the {@code outer} and {@code external} regions to the {@code displays} event */
+    LayoutReporter(ReaderContext ctx, UnaryOperator<JSONObject> secondary) {
         this.ctx = ctx;
+        this.secondary = secondary;
+        ctx.displaysChanged = this::refresh;
         ctx.layout = () -> (known ? update() : layout).json();
     }
 
     @Override public List<String> features() { return List.of("displays"); }
-
-    /** Claimed so a page that lists {@code displays} gets an answer; the secondary display handler takes it over. */
-    @Override public Set<String> ops() { return Set.of("assignDisplays"); }
-
-    @Override public void handle(JSONObject message, BridgeEmitter reply) {
-        JSONObject json = new JSONObject();
-        ReaderContext.put(json, "version", reply.version()); ReaderContext.put(json, "event", "displaysResult");
-        ReaderContext.put(json, "id", message.optString("id")); ReaderContext.put(json, "ok", false);
-        ReaderContext.put(json, "code", "UNSUPPORTED");
-        reply.send(json);
-    }
 
     @Override public void onStart() {
         if (tracker != null) return;
@@ -121,6 +114,5 @@ final class LayoutReporter implements BridgeHandler {
         if (!text.equals(lastDisplays) && ctx.send(event)) lastDisplays = text;
     }
 
-    /** Seam for the secondary display handler (A5): adds {@code outer} and {@code external} to the event. */
-    JSONObject regions(JSONObject event) { return event; }
+    private JSONObject regions(JSONObject event) { return secondary.apply(event); }
 }

@@ -226,7 +226,7 @@ export const SCAN_COPY = {
   },
   boot: {
     pairTitle: 'Pair this device',
-    pairLine: 'Enter the code from Admin > Scanning, or scan its QR with your camera.',
+    pairLine: 'Enter the code from Console > Scanning, or scan its QR with your camera.',
     pairLabel: 'Pairing code',
     pairFooter: 'No code? Ask an admin.',
     adminAs: 'Signed in as {who}',

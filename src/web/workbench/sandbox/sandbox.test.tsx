@@ -194,7 +194,7 @@ describe("the switcher's Danger group", () => {
     const current = within(menu).getByRole('option', { name: /dev-4f8c673e/ });
     expect(current).toHaveTextContent('Sandbox · Test');
     expect(current.querySelector('svg.opacity-100')).not.toBeNull();
-    expect(within(menu).getByRole('option', { name: 'Open in admin' })).toBeInTheDocument();
+    expect(within(menu).getByRole('option', { name: 'Open in console' })).toBeInTheDocument();
     expect(within(menu).getByRole('option', { name: 'Docs' })).toBeInTheDocument();
   });
 

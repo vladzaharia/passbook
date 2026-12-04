@@ -1,0 +1,16 @@
+{
+  "vendor": "honeywell",
+  "verified": false,
+  "sender": "com.intermec.datacollectionservice",
+  "action": "im.plrs.passbook.reader.action.HONEYWELL_SCAN",
+  "extras": {
+    "data": "PBPDF417|20261204|ADMIT1",
+    "codeId": "r",
+    "version": 1,
+    "aimId": "]Q1"
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": "pdf417"
+  }
+}

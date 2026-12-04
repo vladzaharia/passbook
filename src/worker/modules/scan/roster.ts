@@ -13,6 +13,7 @@ import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import { type RosterRow, rosterPage, voidedPrintsSince } from './repo-roster.ts';
+import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;
@@ -56,7 +57,15 @@ const short = (hex: string) => hex.slice(0, 32);
  */
 async function entriesOf(
   row: RosterRow,
-  opts: { inside: boolean; day: boolean; paper: boolean; delta: boolean; group: () => string },
+  opts: {
+    inside: boolean;
+    day: boolean;
+    paper: boolean;
+    delta: boolean;
+    group: () => string;
+    /** A rolling pass's roster hash: it lists beside the scan code, and offline reads it as static. */
+    rolling: string | null;
+  },
   ended: readonly string[],
 ): Promise<{ live: Entry[]; gone: Entry[] }> {
   const status: Entry['status'] =
@@ -67,6 +76,7 @@ async function entriesOf(
         : 'active';
   const hashes = new Set<string>();
   if (row.scan_code) hashes.add(short(await sha256Hex(row.scan_code)));
+  if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);
   const state: Entry['state'] = opts.inside ? 'in' : null;
@@ -140,6 +150,12 @@ export async function rosterFor(
       personalization: JSON.parse(row.personalization),
     } satisfies AdmitsPass),
   );
+  const rolling = await rollingRosterHashes(
+    ctx,
+    actor.orgId,
+    actor.mode,
+    inScope.map((r) => r.id),
+  );
   const printed = inScope.filter((row) => row.print_hash);
   const loaded = await loadMany(
     ctx,
@@ -163,6 +179,7 @@ export async function rosterFor(
         paper,
         delta: since !== null,
         group: () => String(++ordinal),
+        rolling: rolling.get(row.id) ?? null,
       },
       ended.get(row.id) ?? [],
     );
