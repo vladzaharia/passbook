@@ -1,14 +1,25 @@
-import { Clock, Eye, EyeOff, Lock } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
+import { Clock, Download, Eye, EyeOff, Lock } from 'lucide-react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 import { cn } from '../lib/cn.ts';
-import { formatTime } from '../lib/format.ts';
-import { QrTile } from './qr-tile.tsx';
+import { formatDateTimeIn, formatTime, todayKey } from '../lib/format.ts';
 import { Button } from './button.tsx';
+import { buttonVariants } from './button-variants.ts';
 import { CopyButton } from './copy-button.tsx';
+import { QrTile } from './qr-tile.tsx';
+import { Tooltip } from './tooltip.tsx';
+import { inSentence } from './webhook-setup/copy-row.tsx';
 
 export type RevealValue =
-  | { kind: 'secret'; label: string; value: string; filename?: string; copyLabel?: string }
+  | {
+      kind: 'secret';
+      label: string;
+      value: string;
+      filename?: string;
+      copyLabel?: string;
+      /** False: shown as is, with Copy (a PIN beside its key). Default true. */
+      masked?: boolean;
+    }
   | { kind: 'code'; label: string; value: string; group?: 5 | 4 }
   | { kind: 'qr'; label: string; value: string; caption?: string };
 
@@ -17,12 +28,48 @@ export const ONCE_NOTE = 'Shown once. Store it before you close this.';
 const ROW =
   'flex min-h-9 min-w-0 items-center gap-2 rounded-md border border-border bg-surface-sunken py-0.5 pr-0.5 pl-3';
 
-/** A secret value: masked until Reveal, with Copy always beside it. */
+/** "abcdefghij…uvwxyz" for long values; the full value is in the tooltip. */
+export function middle(value: string, keep = 12): string {
+  return value.length > keep * 2 + 1 ? `${value.slice(0, keep)}…${value.slice(-keep)}` : value;
+}
+
+/** The value as a file, for a key someone stores rather than pastes. */
+function DownloadValue({
+  value,
+  filename,
+  label,
+}: {
+  value: string;
+  filename: string;
+  label: string;
+}) {
+  const [href, setHref] = useState<string>();
+  useEffect(() => {
+    const url = URL.createObjectURL(new Blob([value], { type: 'text/plain' }));
+    setHref(url);
+    return () => URL.revokeObjectURL(url);
+  }, [value]);
+  return (
+    <a
+      href={href}
+      download={filename}
+      aria-label={`Download ${inSentence(label)}`}
+      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+    >
+      <Download aria-hidden />
+      Download
+    </a>
+  );
+}
+
+/** A secret value: masked until Reveal, with Copy (and Download for a file) beside it. */
 export function SecretValue({
   label,
   value,
   showLabel = true,
   copyLabel,
+  filename,
+  masked = true,
   sheen = false,
   className,
 }: {
@@ -31,11 +78,14 @@ export function SecretValue({
   showLabel?: boolean;
   /** The copy button's name when "Copy <label>" reads wrong: "Copy signing secret". */
   copyLabel?: string | undefined;
+  filename?: string | undefined;
+  masked?: boolean | undefined;
   sheen?: boolean;
   className?: string;
 }) {
   const id = useId();
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(!masked);
+  const text = middle(value);
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {showLabel ? (
@@ -44,33 +94,38 @@ export function SecretValue({
         </span>
       ) : null}
       <div className={ROW}>
-        <output
-          aria-label={showLabel ? undefined : label}
-          aria-labelledby={showLabel ? id : undefined}
-          className={cn(
-            'relative block min-w-0 flex-1 overflow-hidden truncate font-mono text-xs text-fg-strong',
-            sheen && 'wl-sheen-once',
-          )}
-        >
-          {shown ? (
-            value
-          ) : (
-            <>
-              <span className="sr-only">Hidden</span>
-              <span aria-hidden>{'•'.repeat(20)}</span>
-            </>
-          )}
-        </output>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={shown ? `Hide ${label}` : `Reveal ${label}`}
-          iconStart={shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-          onClick={() => setShown((s) => !s)}
-        >
-          {shown ? 'Hide' : 'Reveal'}
-        </Button>
-        <CopyButton value={value} label={copyLabel ?? `Copy ${label}`} />
+        <Tooltip content={shown && text !== value ? value : undefined}>
+          <output
+            aria-label={showLabel ? undefined : label}
+            aria-labelledby={showLabel ? id : undefined}
+            className={cn(
+              'relative block min-w-0 flex-1 overflow-hidden truncate font-mono text-xs text-fg-strong',
+              sheen && 'wl-sheen-once',
+            )}
+          >
+            {shown ? (
+              text
+            ) : (
+              <>
+                <span className="sr-only">Hidden</span>
+                <span aria-hidden>{'•'.repeat(20)}</span>
+              </>
+            )}
+          </output>
+        </Tooltip>
+        {masked ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={shown ? `Hide ${label}` : `Reveal ${label}`}
+            iconStart={shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+            onClick={() => setShown((s) => !s)}
+          >
+            {shown ? 'Hide' : 'Reveal'}
+          </Button>
+        ) : null}
+        {filename ? <DownloadValue value={value} filename={filename} label={label} /> : null}
+        <CopyButton value={value} label={copyLabel ?? `Copy ${inSentence(label)}`} />
       </div>
     </div>
   );
@@ -126,7 +181,7 @@ export function RevealPanel({
   className,
 }: {
   values: readonly RevealValue[];
-  /** Shown as a clock time in the org's zone: "Expires 3:42 PM". */
+  /** In the org's zone: "Expires 3:42 PM" today, else with the date. */
   expiresAt?: number | undefined;
   onceNote?: boolean;
   zone?: string | undefined;
@@ -136,8 +191,8 @@ export function RevealPanel({
 }) {
   const qrs = values.filter((v) => v.kind === 'qr');
   const rest = values.filter((v) => v.kind !== 'qr');
-  // One sheen per reveal reads best: the first secret catches it.
-  const sheenOn = rest.find((v) => v.kind === 'secret');
+  // One sheen per reveal reads best: the first masked secret catches it.
+  const sheenOn = rest.find((v) => v.kind === 'secret' && v.masked !== false);
   return (
     <div className={cn('wl-turn @container flex min-w-0 flex-col gap-4', className)}>
       <div
@@ -173,6 +228,8 @@ export function RevealPanel({
                   label={v.label}
                   value={v.value}
                   copyLabel={v.copyLabel}
+                  filename={v.filename}
+                  masked={v.masked}
                   sheen={v === sheenOn}
                 />
               ) : v.kind === 'code' ? (
@@ -182,7 +239,10 @@ export function RevealPanel({
             {expiresAt !== undefined ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted">
                 <Clock aria-hidden className="size-3.5" />
-                Expires {formatTime(expiresAt, zone)}
+                Expires{' '}
+                {todayKey(zone, expiresAt) === todayKey(zone)
+                  ? formatTime(expiresAt, zone)
+                  : formatDateTimeIn(expiresAt, zone)}
               </span>
             ) : null}
           </div>
