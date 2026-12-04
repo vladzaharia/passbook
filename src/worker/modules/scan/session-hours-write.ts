@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
 import { adminActorOf, audited } from './repo-admin-grant.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import { assertDatesInRange, nextEdgeAt, pruneDates } from './session-hours.ts';

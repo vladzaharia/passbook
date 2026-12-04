@@ -7,7 +7,7 @@ import { consumeSun, type SunSeen, sunFreshCheck } from '../nfc/repo-sun.ts';
 import { endBinding } from '../nfc/repo-tags-write.ts';
 import { triggerRefusal } from '../nfc/tags.ts';
 import type { ScanActor } from './guard.ts';
-import { scanWriteGrant } from './scan-write-grant.ts';
+import { scanAuditActor, scanWriteGrant } from './scan-write-grant.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { TABLES } from './tags-bind.ts';
 
