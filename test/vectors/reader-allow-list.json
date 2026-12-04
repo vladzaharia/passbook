@@ -1823,10 +1823,7 @@
     },
     {
       "name": "update with no select",
-      "steps": [
-        { "probe": "6D00" },
-        { "apdu": "00D600000401020304", "resp": "", "allowed": false }
-      ]
+      "steps": [{ "probe": "6D00" }, { "apdu": "00D600000401020304", "resp": "", "allowed": false }]
     },
     {
       "name": "update with the AID only",
