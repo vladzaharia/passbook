@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withoutPrivateInput } from './pass-privacy.ts';
 
 const schema = {
+  type: 'object' as const,
   properties: {
     name: { type: 'string' },
     mail: { type: 'string', format: 'email' },
