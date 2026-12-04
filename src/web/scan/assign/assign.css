@@ -30,7 +30,6 @@
   height: 1.5px;
   margin-inline-start: 2px;
   background: var(--sd-rule);
-  transition: background-color 240ms ease;
 }
 .scan-assign-step-line[data-done] {
   background: var(--sd-accent);
