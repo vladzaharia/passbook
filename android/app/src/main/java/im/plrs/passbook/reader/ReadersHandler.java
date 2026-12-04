@@ -30,7 +30,10 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     private UsbReaders usb;
     private final Runnable sendReaders = this::sendReaders;
 
-    ReadersHandler(ReaderContext ctx) { this.ctx = ctx; }
+    ReadersHandler(ReaderContext ctx) {
+        this.ctx = ctx;
+        ctx.windowSource("usb", () -> arms.writer(SystemClock.elapsedRealtime()) != null);
+    }
 
     /** Only a device with USB host can run a reader; the feature is advertised only then. */
     private boolean supported() {
@@ -102,6 +105,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
             case "program" -> Intent.PROGRAM;
             default -> null;
         };
+        if (intent != null && intent != Intent.READ && ctx.windowBusy("usb")) { readerError(reader, "APDU_REFUSED"); return; }
         String hold = message.optString("hold", null);
         long expires = message.opt("expiresAt") instanceof Number number ? number.longValue() : 0;
         ReaderArms.Result result = arms.arm(reader, intent, hold, expires, System.currentTimeMillis(), SystemClock.elapsedRealtime());

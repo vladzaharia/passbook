@@ -10,7 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.json.JSONException;
@@ -20,7 +23,18 @@ import org.json.JSONObject;
 final class ReaderContext implements BridgeEmitter {
     /** The native status line and scan button. */
     interface Ui {
-        void notice(String text);
+        /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
+    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
+
+    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
+    boolean windowBusy(String requester) {
+        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
+            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
+        }
+        return false;
+    }
+
+    void notice(String text);
         void noticeColor(int color);
         void scanLabel(String text);
     }
@@ -55,6 +69,9 @@ final class ReaderContext implements BridgeEmitter {
     Consumer<Boolean> keepAwake = on -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
+
+    /** Who may hold a windowed ({@code write} or {@code program}) arm, each answering whether it holds one now. */
+    private final Map<String, BooleanSupplier> windows = new HashMap<>();
 
     ReaderContext(Activity activity, Handler handler, Ui ui) {
         this.activity = activity; this.handler = handler; this.ui = ui;
