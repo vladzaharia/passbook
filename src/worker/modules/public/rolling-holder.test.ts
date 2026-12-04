@@ -223,6 +223,8 @@ describe('rolling holder projection', () => {
     expect(lines.join()).toContain('ROLLING_STATIC_BOUND');
     expect(lines.join()).not.toContain(SCAN);
     // A key carrying the code cannot be stripped: the view is withheld.
-    expect(holderProjection({ userInfo: { [SCAN]: 1 } }, SCAN, true, logTo)).toEqual({});
+    expect(
+      holderProjection({ userInfo: { [SCAN]: 1 } } as Record<string, unknown>, SCAN, true, logTo),
+    ).toEqual({});
   });
 });
