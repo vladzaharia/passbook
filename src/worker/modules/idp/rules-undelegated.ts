@@ -2,6 +2,7 @@ import { batch } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { idpClient } from './client.ts';
+import { idpCodeOf } from './errors.ts';
 import { endRuleStmt, liveRuleGroupKeys, liveRulesOfGroup } from './repo-group-rules.ts';
 import { groupByKey } from './repo-groups.ts';
 
@@ -25,7 +26,10 @@ export async function endUndelegatedRules(
     listing = await idpClient(ctx.env, ctx.log).groups();
   } catch (error) {
     if (!opts.lenient) throw error;
-    ctx.log.warn('idp.rules_sweep_skipped', { code: 'IDP_RULES_SWEEP_FAILED' });
+    ctx.log.warn('idp.rules_sweep_skipped', {
+      code: 'IDP_RULES_SWEEP_FAILED',
+      cause: idpCodeOf(error),
+    });
     return null;
   }
   const closed: { key: string; name: string | null }[] = [];

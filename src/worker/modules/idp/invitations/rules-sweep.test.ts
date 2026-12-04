@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fixtures } from '../../../../../test/helpers/index.ts';
+import { fixtures, makeOrg } from '../../../../../test/helpers/index.ts';
 import { all, run } from '../../../platform/db.ts';
 import {
   challenge,
@@ -20,7 +20,7 @@ beforeEach(async () => {
 afterEach(teardown);
 
 /** A live rule on an adopted group the binding lists as not delegable. */
-async function closedRule(): Promise<{ key: string; id: string; userId: string }> {
+async function closedRule(orgId = r.orgId): Promise<{ key: string; id: string; userId: string }> {
   const key = `c${fx().ids.id().replaceAll('-', '')}`.slice(0, 40);
   const { user } = await person(r, 'owner@agency.test');
   const id = fx().ids.id();
@@ -32,7 +32,7 @@ async function closedRule(): Promise<{ key: string; id: string; userId: string }
   await run(
     r.h.env.DB,
     'INSERT INTO idp_group_rules (id, group_key, org_id, created_by, created_at) VALUES (?, ?, ?, ?, ?)',
-    [id, key, r.orgId, user.id, r.h.clock.now()],
+    [id, key, orgId, user.id, r.h.clock.now()],
   );
   r.idp.groupStore.set(key, {
     kind: 'adopted',
@@ -123,6 +123,14 @@ describe('invitation paths end rules on a group that is no longer delegable', ()
       [r.h.clock.now()],
     );
     const invite = await memberInvite(r, 'agent3@agency.test');
+    r.idp.log.length = 0;
+    expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    expect(r.idp.log).not.toContain('groups');
+  });
+
+  it('reads no listing for an invite without rules while another org holds an adopted rule', async () => {
+    await closedRule((await makeOrg(fx())).id);
+    const invite = await memberInvite(r, 'agent5@agency.test');
     r.idp.log.length = 0;
     expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
     expect(r.idp.log).not.toContain('groups');
