@@ -134,9 +134,9 @@ enum Type4 {
         let (cla, ins, p1) = (a[0], a[1], a[2])
         guard cla == 0, ins == 0xA4 || ins == 0xB0 || ins == 0xD6 else { return g }
         if ins == 0xB0 {
-            if !ok { return Type4Gate() }
+            if !ok || p1 & 0x80 != 0 { return Type4Gate() }
             var next = g
-            if g.selected == .cc, let r { next.cc = parseCc(Array(r.dropLast(2))) ?? g.cc }
+            if g.selected == .cc, p1 == 0, a[3] == 0, let r { next.cc = parseCc(Array(r.dropLast(2))) ?? g.cc }
             return next
         }
         if !ok || ins == 0xD6 { return ok ? g : Type4Gate() }
