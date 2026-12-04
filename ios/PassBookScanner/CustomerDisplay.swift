@@ -88,18 +88,29 @@ final class CustomerDisplayModel: NSObject {
     /// `revision` marks a new verdict; the web replays its cue and animation on a change, so only `status` bumps it.
     var revision = 0
     var branding = CustomerDisplayBranding(name: "PassBook", accent: nil, logoSha: nil) {
-        didSet { onChange?() }
+        didSet { notify(.branding) }
     }
     var sound = false {
-        didSet { onChange?() }
+        didSet { notify(.sound) }
     }
     var status: CustomerScanStatus = .ready {
         didSet {
             revision += 1
-            onChange?()
+            notify(.status)
         }
     }
     var onChange: (() -> Void)?
+
+    enum Change { case status, branding, sound }
+    /// Observers besides the camera-accessory view: the role pages on secondary displays.
+    private var observers: [(Change) -> Void] = []
+
+    func observe(_ observer: @escaping (Change) -> Void) { observers.append(observer) }
+
+    private func notify(_ change: Change) {
+        onChange?()
+        observers.forEach { $0(change) }
+    }
 
     /// Always a Bool: an absent `sound` would leave the web display on its last value.
     static func soundFlag(in request: [String: Any]) -> Bool { request["sound"] as? Bool ?? false }

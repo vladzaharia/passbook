@@ -32,12 +32,45 @@ final class SceneRoles: BridgeHandler {
     /// The latest `hello` listed `displays`: only then does the page get the event.
     private var pageListedDisplays = false
 
-    init(source: DisplaySource, state: BridgeState, emitter: BridgeEmitter, mainSize: @escaping () -> CGSize = { .zero }) {
+    /// The legacy customer-screen model; role pages get its status and branding.
+    private let legacy: CustomerDisplayModel?
+
+    init(source: DisplaySource, state: BridgeState, emitter: BridgeEmitter, legacy: CustomerDisplayModel? = nil,
+         mainSize: @escaping () -> CGSize = { .zero }) {
+        self.legacy = legacy
         self.source = source
         self.state = state
         self.emitter = emitter
         self.mainSize = mainSize
         source.onChange = { [weak self] in self?.refresh() }
+        legacy?.observe { [weak self] change in self?.legacyChanged(change) }
+    }
+
+    private func legacyChanged(_ change: CustomerDisplayModel.Change) {
+        guard change != .sound else { return }
+        for surface in shown.values { relayLegacy(change, to: surface) }
+    }
+
+    private func relayLegacy(_ change: CustomerDisplayModel.Change, to surface: DisplaySurface) {
+        guard let legacy else { return }
+        switch change {
+        case .status:
+            guard let value = Self.json(legacy.status.rawValue),
+                  let message = Self.json(["op": "customerStatus", "status": legacy.status.rawValue]) else { return }
+            surface.relay(property: "status", value: value, message: message)
+        case .branding:
+            guard let value = Self.json(legacy.branding.payload),
+                  let message = Self.json(["op": "customerBranding", "branding": legacy.branding.payload, "sound": legacy.sound]) else { return }
+            surface.relay(property: "branding", value: value, message: message)
+        case .sound: break
+        }
+    }
+
+    private static func json(_ value: Any) -> String? {
+        guard JSONSerialization.isValidJSONObject([value]),
+              let data = try? JSONSerialization.data(withJSONObject: [value], options: [.sortedKeys, .withoutEscapingSlashes]),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return String(text.dropFirst().dropLast())
     }
 
     func attach(_ context: BridgeContext) {
@@ -126,6 +159,8 @@ final class SceneRoles: BridgeHandler {
             if let surface, wanted[region] == .customer, shown[region] == nil, let url = roleURL("customer", region) {
                 surface.show(url: url)
                 shown[region] = surface
+                relayLegacy(.status, to: surface)
+                relayLegacy(.branding, to: surface)
             }
         }
     }

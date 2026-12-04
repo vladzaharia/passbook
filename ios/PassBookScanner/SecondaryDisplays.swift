@@ -9,6 +9,10 @@ protocol DisplaySurface: AnyObject {
     func show(url: URL)
     /// `json` is the serialized message, relayed to the page as `PassBookCustomerDisplay.onmessage({data})`.
     func post(_ json: String)
+    /// A legacy `customerStatus` or `customerBranding`: sets `PassBookCustomerDisplay.<property>` to `value` (JSON) and
+    /// then delivers `message` (JSON) to `onmessage`, as on Android. A page that has not loaded yet gets the latest of
+    /// each property once it has.
+    func relay(property: String, value: String, message: String)
     /// Back to what the slot shows without a role.
     func clear()
 }
@@ -79,6 +83,10 @@ final class SceneSurface: DisplaySurface {
 
     func post(_ json: String) { generic?.post(json) }
 
+    func relay(property: String, value: String, message: String) {
+        generic?.relay(property: property, value: value, message: message)
+    }
+
     func clear() {
         generic = nil
         window.rootViewController = base
@@ -90,6 +98,9 @@ final class SceneSurface: DisplaySurface {
 final class SecondaryDisplayViewController: UIViewController, WKNavigationDelegate {
     private let url: URL
     private var webView: WKWebView!
+    private var loaded = false
+    /// Latest legacy update per property, held until the page has loaded.
+    private var pending: [String: (value: String, message: String)] = [:]
 
     init(url: URL) {
         self.url = url
@@ -127,6 +138,32 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
         webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
     }
 
+    func relay(property: String, value: String, message: String) {
+        guard ["status", "branding"].contains(property) else { return }
+        guard loaded else {
+            pending[property] = (value, message)
+            return
+        }
+        deliver(property: property, value: value, message: message)
+    }
+
+    private func deliver(property: String, value: String, message: String) {
+        guard NavigationPolicy.isScannerPage(webView.url),
+              let data = try? JSONSerialization.data(withJSONObject: [value, message, property]),
+              let argument = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("(a=>{const d=window.PassBookCustomerDisplay;if(!d)return;d[a[2]]=JSON.parse(a[0]);d.onmessage?.({data:a[1]})})(\(argument))")
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { loaded = false }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        for property in ["status", "branding"] {
+            if let update = pending[property] { deliver(property: property, value: update.value, message: update.message) }
+        }
+        pending = [:]
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         guard navigationAction.targetFrame?.isMainFrame == true, NavigationPolicy.isScannerPage(navigationAction.request.url) else {
             decisionHandler(.cancel)
@@ -135,7 +172,10 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
         decisionHandler(.allow)
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loaded = false
+        load()
+    }
 }
 
 /// The external display's scene (`UIWindowSceneSessionRoleExternalDisplayNonInteractive`): black until a role arrives.

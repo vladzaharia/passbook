@@ -44,7 +44,7 @@ enum BridgeFactory {
         router.register(capabilities)
         let ready = LoadReadyHandler()
         router.register(ready)
-        let displays = SceneRoles(source: displaySource, state: state, emitter: context.emitter)
+        let displays = SceneRoles(source: displaySource, state: state, emitter: context.emitter, legacy: customerDisplay.model)
         router.register(displays)
         return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, displays: displays, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
     }

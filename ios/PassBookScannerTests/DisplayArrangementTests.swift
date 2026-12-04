@@ -7,10 +7,12 @@ private final class FakeSurface: DisplaySurface {
     private(set) var shown: [URL] = []
     private(set) var posts: [String] = []
     private(set) var clears = 0
+    private(set) var relays: [(property: String, value: String, message: String)] = []
     init(_ size: CGSize) { self.size = size }
     func show(url: URL) { shown.append(url) }
     func post(_ json: String) { posts.append(json) }
     func clear() { clears += 1 }
+    func relay(property: String, value: String, message: String) { relays.append((property, value, message)) }
 }
 
 @MainActor
@@ -39,13 +41,15 @@ final class DisplayArrangementTests: XCTestCase {
     private var state: BridgeState!
     private var router: BridgeRouter!
     private var roles: SceneRoles!
+    private var legacy: CustomerDisplayModel!
 
     override func setUp() async throws {
         source = FakeSource()
         emitter = RecordingEmitter()
         state = BridgeState()
         router = BridgeRouter(state: state, emitter: emitter)
-        roles = SceneRoles(source: source, state: state, emitter: emitter, mainSize: { CGSize(width: 669, height: 900) })
+        legacy = CustomerDisplayModel()
+        roles = SceneRoles(source: source, state: state, emitter: emitter, legacy: legacy, mainSize: { CGSize(width: 669, height: 900) })
         roles.origin = { URL(string: "https://passbook.mobile")! }
         router.register(roles)
     }
@@ -316,6 +320,48 @@ final class DisplayArrangementTests: XCTestCase {
         send("assignDisplays", ["id": "r", "assign": ["external": "customer"]])
         router.webContentTerminated()
         XCTAssertEqual(surface.clears, 1)
+    }
+
+    // MARK: legacy customerStatus / customerBranding
+
+    private func openExternal() -> FakeSurface {
+        hello()
+        let surface = FakeSurface(CGSize(width: 800, height: 600))
+        source.connect(.external, surface)
+        send("assignDisplays", ["id": "l", "assign": ["external": "customer"]])
+        return surface
+    }
+
+    func testARolePageStartsWithTheCurrentLegacyStatusAndBranding() {
+        legacy.status = .accepted
+        legacy.branding = CustomerDisplayBranding(name: "Gym", accent: "#112233", logoSha: nil)
+        let surface = openExternal()
+        XCTAssertEqual(surface.relays.map(\.property), ["status", "branding"])
+        XCTAssertEqual(surface.relays[0].value, "\"accepted\"")
+        XCTAssertEqual(surface.relays[0].message, "{\"op\":\"customerStatus\",\"status\":\"accepted\"}")
+        XCTAssertTrue(surface.relays[1].message.contains("\"op\":\"customerBranding\""))
+        XCTAssertTrue(surface.relays[1].message.contains("\"name\":\"Gym\""))
+    }
+
+    func testLegacyStatusAndBrandingChangesReachAShownRolePage() {
+        let surface = openExternal()
+        let base = surface.relays.count
+        legacy.status = .rejected
+        XCTAssertEqual(surface.relays.count, base + 1)
+        XCTAssertEqual(surface.relays.last?.property, "status")
+        legacy.sound = true
+        XCTAssertEqual(surface.relays.count, base + 1, "sound rides with the branding message")
+        legacy.branding = CustomerDisplayBranding(name: "Pool", accent: nil, logoSha: nil)
+        XCTAssertEqual(surface.relays.last?.property, "branding")
+        XCTAssertTrue(surface.relays.last?.message.contains("\"sound\":true") == true)
+    }
+
+    func testLegacyChangesAreNotSentToAClosedRegion() {
+        let surface = openExternal()
+        send("assignDisplays", ["id": "o", "assign": [:]])
+        let base = surface.relays.count
+        legacy.status = .failed
+        XCTAssertEqual(surface.relays.count, base)
     }
 
     func testTheHandlerClaimsOnlyTheDisplayOpsAndNoMainRegionBridge() {
