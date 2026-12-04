@@ -10,6 +10,7 @@ import type { AuditEntry } from '../audit/types.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
+import type { Settle } from './idempotent-secret.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
 import { effectiveKeyTier, mintRateTier } from './plan-rate.ts';
 import { assertPlatformKey } from './platform-key.ts';
@@ -183,6 +184,7 @@ export async function createApiKey(
   authority: ApiKeyAuthority,
   raw: z.input<typeof CreateApiKeySchema>,
   cli?: CliMint,
+  settle?: Settle<ApiKeyDto & { secret: string }>,
 ): Promise<ApiKeyDto & { secret: string }> {
   const given: z.infer<typeof CreateApiKeySchema> = {
     ...raw,
@@ -306,8 +308,14 @@ export async function createApiKey(
       ...(cli ? { origin: 'cli' } : {}),
     },
   };
-  await createKey(ctx, row, authority, audit, { terminalIds, templateIds, passStyles });
-  return { ...toDto(row, { templateIds, passStyles }), secret };
+  const minted = { ...toDto(row, { templateIds, passStyles }), secret };
+  await createKey(ctx, row, authority, audit, {
+    terminalIds,
+    templateIds,
+    passStyles,
+    before: settle ? [settle(minted)] : [],
+  });
+  return minted;
 }
 
 export { assertAuditScope, assertLiveOnlyScopes, assertTestOnlyScopes, invalid };

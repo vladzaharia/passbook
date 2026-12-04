@@ -57,7 +57,7 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         connection.orgId,
         { id: connection.id },
         201,
-        () => mintConnectionKey(ctx, authority, connection),
+        (settle) => mintConnectionKey(ctx, authority, connection, settle),
         ({ secret: _secret, ...stored }) => stored,
       );
     },

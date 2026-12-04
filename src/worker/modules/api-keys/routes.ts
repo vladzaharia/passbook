@@ -155,7 +155,7 @@ register(
       input.orgId,
       input,
       201,
-      () => createApiKey(ctx, authority, input),
+      (settle) => createApiKey(ctx, authority, input, undefined, settle),
       ({ secret: _secret, ...stored }) => stored,
     );
   },
