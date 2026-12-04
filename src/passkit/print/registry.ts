@@ -1,5 +1,10 @@
 /** The design picker's queries over the generated registry (01 2.4). */
-import { PRINT_DESIGNS, PRINT_MOTIFS, PRINT_PARTS } from '../../generated/print-designs.ts';
+import {
+  PRINT_DESIGN_INDEX,
+  PRINT_DESIGN_LOADERS,
+  PRINT_MOTIFS,
+  PRINT_PARTS,
+} from '../../generated/print-designs.ts';
 import type { PaperKind } from '../template/paper-schema.ts';
 import type { PaperSize } from '../template/paper-sizes.ts';
 import type { DesignContext } from './check.ts';
@@ -25,10 +30,7 @@ const isSignature = (d: PrintDesign) => d.offers !== undefined;
  * The designs the picker shows, in order: the blueprint's signature, the alternates it `offers`,
  * sibling signatures, then the rest by `rank` and id.
  */
-export function designsFor(
-  q: DesignQuery,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
-): PrintDesign[] {
+export function designsFor(q: DesignQuery, designs: readonly PrintDesign[]): PrintDesign[] {
   const has = new Set(q.has ?? []);
   const fits = designs.filter(
     (d) =>
@@ -59,7 +61,7 @@ export function designsFor(
 export function defaultDesign(
   kind: PaperKind,
   size: PaperSize,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly PrintDesign[],
 ): PrintDesign | undefined {
   const format = formatOf(size);
   return designs.find(
@@ -81,7 +83,28 @@ export function printContext(): DesignContext {
 /** The canonical id for an id or a retired alias. */
 export function resolveId(
   id: string,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly Pick<PrintDesign, 'id' | 'aliases'>[],
 ): string | undefined {
   return (designs.find((d) => d.id === id) ?? designs.find((d) => d.aliases.includes(id)))?.id;
+}
+
+const loaded = new Map<string, Promise<PrintDesign>>();
+
+/** A design's body by id or retired alias, from its own module. Rejects on an unknown id. */
+export function loadDesign(id: string): Promise<PrintDesign> {
+  const canonical = PRINT_DESIGN_INDEX.find((e) => e.id === id || e.aliases.includes(id))?.id;
+  const load = canonical === undefined ? undefined : PRINT_DESIGN_LOADERS[canonical];
+  if (canonical === undefined || !load)
+    return Promise.reject(new Error(`unknown print design ${id}`));
+  let p = loaded.get(canonical);
+  if (!p) {
+    const made = load().then((m) => m.design);
+    p = made;
+    loaded.set(canonical, made);
+    // A rejection is not kept: the next call imports again.
+    made.catch(() => {
+      if (loaded.get(canonical) === made) loaded.delete(canonical);
+    });
+  }
+  return p;
 }
