@@ -96,8 +96,6 @@ export async function exportFixtures(out: string): Promise<string[]> {
 
 if (import.meta.main) {
   const flag = process.argv.indexOf('--out');
-  const out = resolve(
-    flag > 0 ? (process.argv[flag + 1] as string) : 'sdk/python/tests/fixtures',
-  );
+  const out = resolve(flag > 0 ? (process.argv[flag + 1] as string) : 'sdk/python/tests/fixtures');
   for (const file of await exportFixtures(out)) console.log(file);
 }
