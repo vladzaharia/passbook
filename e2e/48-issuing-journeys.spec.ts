@@ -193,14 +193,14 @@ test(`Change ${COUNT} passes, then undo`, async ({ browser }) => {
   await page.getByRole('option', { name: 'Pro' }).click();
   await sweep(page, 'change-1-fields');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('switch', { name: 'Notify holders' })).not.toBeChecked();
+  await expect(page.getByRole('radio', { name: /^Update quietly/ })).toBeChecked();
   await sweep(page, 'change-2-holders');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
 
   await expect(page.getByText('Will change')).toBeVisible();
   await sweep(page, 'change-3-review');
   await page.getByRole('button', { name: `Change ${SHOWN} passes` }).click();
-  await expect(page.getByText(`${SHOWN} changed`)).toBeVisible({ timeout: 300_000 });
+  await expect(page.getByText(`${SHOWN} passes changed`)).toBeVisible({ timeout: 300_000 });
   await sweep(page, 'change-4-done');
   // On a phone the undo note keeps a readable line of its own above the button.
   await frame(page, 390, 'light');

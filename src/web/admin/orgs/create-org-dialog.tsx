@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { type CreateOrgSchema, ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
@@ -171,7 +172,13 @@ export function CreateOrgDialog({
       {w.id === 'review' ? (
         <WizardReview
           onEdit={w.go}
-          {...(presets.isError ? { note: 'Plans did not load. The default plan is used.' } : {})}
+          {...(presets.isError
+            ? {
+                consequences: [
+                  { icon: Info, text: 'Plans did not load. The default plan is used.' },
+                ],
+              }
+            : {})}
           sections={[
             {
               id: 'basics',

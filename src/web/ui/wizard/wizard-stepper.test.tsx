@@ -83,7 +83,33 @@ describe('WizardStepper', () => {
     expect(rail?.querySelectorAll('[data-state="skipped"]')[0]).toHaveTextContent('–');
     expect(rail?.querySelectorAll('[data-state="invalid"]')[0]).toHaveTextContent('!');
     expect(within(rail as HTMLElement).getByText('skipped')).toHaveClass('sr-only');
-    expect(screen.getByText(/Step 3/, { selector: 'span.line-through' })).toBeInTheDocument();
+    expect(rail?.querySelector('.line-through')).toBeNull();
+  });
+
+  it("shows Not needed, or the wizard's skipSummary, muted under a skipped step", () => {
+    const wizard = model(['done', 'skipped', 'skipped', 'current']);
+    wizard.steps = wizard.steps.map((s, i) =>
+      i === 2 ? { ...s, skipSummary: 'All organizations' } : s,
+    );
+    render(<WizardStepper wizard={wizard} />);
+    expect(screen.getByText('Not needed')).toHaveClass('text-fg-muted');
+    expect(screen.getByText('All organizations')).toHaveClass('text-fg-muted');
+  });
+
+  it("shows an invalid step's summary in danger and none when it has no value", () => {
+    const wizard = model(['invalid', 'invalid', 'current']);
+    wizard.steps = wizard.steps.map((s, i) => (i === 0 ? { ...s, summary: 'Console' } : s));
+    render(<WizardStepper wizard={wizard} />);
+    expect(screen.getByText('Console')).toHaveClass('text-danger');
+    expect(screen.getByRole('button', { name: 'Step 2' })).toBeInTheDocument();
+  });
+
+  it('marks only the current step with aria-current', () => {
+    render(<WizardStepper wizard={model(['done', 'current', 'todo'])} />);
+    const rail = screen.getByRole('navigation', { name: 'Steps' }).querySelector('ol');
+    const marked = rail?.querySelectorAll('[aria-current="step"]') ?? [];
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveTextContent('Step 2');
   });
 
   it('counts only steps that are not skipped in the compact header', () => {

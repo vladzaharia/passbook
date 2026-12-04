@@ -178,7 +178,6 @@ export function StepList({
                       item.state === 'todo' || item.state === 'skipped'
                         ? 'text-fg-muted'
                         : 'text-fg-strong',
-                      item.state === 'skipped' && 'line-through',
                     )}
                   >
                     {item.label}
