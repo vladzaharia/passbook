@@ -12,7 +12,7 @@ export const Route = createFileRoute('/admin/o/$orgId/blueprints/$blueprintId_/u
     const current = currentBlueprintId(params.blueprintId);
     if (current !== params.blueprintId)
       throw redirect({
-        to: '/admin/o/$orgId/blueprints/$blueprintId_/use',
+        to: '/admin/o/$orgId/blueprints/$blueprintId/use',
         params: { ...params, blueprintId: current },
       });
   },
