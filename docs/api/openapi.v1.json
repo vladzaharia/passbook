@@ -232122,14 +232122,9 @@
                   {
                     "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
                     "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
-                    "sealed": {
-                      "kid": "k7Qm2xVd9LpA",
-                      "epk": "BKm3Yt8vQe1HxZc5UoPr7NdWj2LsAf9GbT4iVy6RhXk0CqMnE3zDwS8uJlO1aF5pBg7YtKc2HvNr9XeQmZ4sLd6TjW0iUoAyP3bGfCx8Vn1k=",
-                      "iv": "c2VhbGl2MTIzNDU2",
-                      "ct": "c2VhbGVkLWNvZGUtZXhhbXBsZS1jaXBoZXJ0ZXh0"
-                    },
                     "method": "camera",
-                    "clientTs": 18
+                    "clientTs": 18,
+                    "direction": "in"
                   }
                 ],
                 "roster": {
