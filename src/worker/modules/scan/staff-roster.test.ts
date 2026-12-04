@@ -29,7 +29,13 @@ describe('paired scanner staff roster', () => {
     if (!last) throw new Error('Missing staff member 201');
     await makeScanStaff(kit.fx, { orgId: kit.org.id, name: 'Staff 000 Disabled', disabled: true });
     await makeScanStaff(kit.fx, { orgId: foreignOrg.id, name: 'Staff 000 Foreign' });
-    const expected = staff.reverse().map(({ id, name, role }) => ({ id, name, role }));
+    const expected = staff
+      .reverse()
+      .map(({ id, name, role }) => ({
+        id,
+        name,
+        ...(role === 'manager' || role === 'desk' ? { role } : {}),
+      }));
 
     const response = await kit.get(scanner.headers, '/session');
     expect(response.status).toBe(200);

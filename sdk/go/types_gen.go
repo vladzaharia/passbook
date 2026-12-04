@@ -21130,9 +21130,9 @@ type ScanSessionOrKiosk2 struct {
 }
 
 type ScanSessionStaffListItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Role *string `json:"role,omitempty"`
 }
 
 type ScanSessionTemplatesItem struct {

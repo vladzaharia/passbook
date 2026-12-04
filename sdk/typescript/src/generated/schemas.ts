@@ -17964,7 +17964,7 @@ export type ScanSession = {
   staffList: Array<{
     id: string;
     name: string;
-    role: "door" | "desk" | "manager";
+    role?: "door" | "desk" | "manager";
   }> | null;
   staffTruncated?: boolean;
   approvals: boolean;

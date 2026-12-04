@@ -173,16 +173,15 @@ async function recordMiss(ctx: ServiceContext, ip: string | null): Promise<void>
 async function openCode(ctx: ServiceContext, ip: string | null, raw: string) {
   const now = ctx.clock.now();
   const window = windowOf(now);
-  if ((await read(ctx.env.DB, failKey(ip), window)) >= PAIR_FAILS_PER_IP)
-    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
   const code = normalizePairCode(raw);
   const hash = code ? await hashPairCode(ctx.env, code) : null;
   const hit = hash ? await findByPairCode(ctx.env.DB, hash, now) : null;
-  if (!hit || !hash) {
-    await recordMiss(ctx, ip);
-    throw invalid();
-  }
-  return { hit, hash };
+  if (hit && hash) return { hit, hash };
+  // The lockout only gates guessing: a valid code opens even when a shared network has used up the misses.
+  if ((await read(ctx.env.DB, failKey(ip), window)) >= PAIR_FAILS_PER_IP)
+    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  await recordMiss(ctx, ip);
+  throw invalid();
 }
 
 /** Consumes nothing: the confirm card shows what the code is for. */

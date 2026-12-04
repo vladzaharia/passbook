@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { maxNow, scalarFrom } from '../../platform/authority-expr.ts';
@@ -144,7 +145,8 @@ export async function setOwnPinGrant(
 }
 
 /** Wrong PINs counted today against one person, and against the whole org (named sign-in and approval). */
-export const namedDayKey = (staffId: string) => `scan:pinday:${staffId}`;
+/** Per mode: a Test device's wrong PINs never count against the same person's Live day. */
+export const namedDayKey = (staffId: string, mode: Mode) => `scan:pinday:${mode}:${staffId}`;
 export const orgDayKey = (orgId: string) => `scan:pinday-org:${orgId}`;
 export const deviceDayKey = (scannerId: string) => `scan:pinday-dev:${scannerId}`;
 
@@ -154,16 +156,20 @@ export const namedDayCountsStatement = (
   staffId: string,
   scannerId: string,
   window: number,
+  mode: Mode,
 ) =>
   stmt(db, 'SELECT key, count FROM counters WHERE window_start = ? AND key IN (?, ?)', [
     window,
-    namedDayKey(staffId),
+    namedDayKey(staffId, mode),
     deviceDayKey(scannerId),
   ]);
 
 /** An admin's PIN reset or Unlock: the person's wrong PINs of the day no longer count. */
 export const clearNamedDayStatement = (db: Db, staffId: string) =>
-  stmt(db, 'DELETE FROM counters WHERE key = ?', [namedDayKey(staffId)]);
+  stmt(db, 'DELETE FROM counters WHERE key IN (?, ?)', [
+    namedDayKey(staffId, 'live'),
+    namedDayKey(staffId, 'test'),
+  ]);
 
 /** The same clear as a part of an admin PIN reset's grant: it commits with the reset and never without it. */
 export const clearNamedDayPart = (staffId: string): GrantPart =>

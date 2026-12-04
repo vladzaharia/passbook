@@ -16208,8 +16208,7 @@
               },
               "required": [
                 "id",
-                "name",
-                "role"
+                "name"
               ]
             }
           },
@@ -224715,7 +224714,7 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "minLength": 2,
               "maxLength": 80
             },
             "required": true,
@@ -224764,8 +224763,7 @@
                         },
                         "required": [
                           "id",
-                          "name",
-                          "role"
+                          "name"
                         ]
                       }
                     },

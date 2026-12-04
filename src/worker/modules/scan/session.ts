@@ -189,8 +189,10 @@ async function sessionFor(
   const formats = actor.settings.acceptAllTemplates
     ? Object.values(FORMATS)
     : [...new Set(templates.flatMap((t) => t.formats))];
-  const allStaff = peopleRows as { id: string; name: string; role: ScanRole }[];
-  const staffRows = allStaff.slice(0, STAFF_ROSTER_LIMIT);
+  const allStaff = peopleRows as { id: string; name: string; role: ScanRole | null }[];
+  const staffRows = allStaff
+    .slice(0, STAFF_ROSTER_LIMIT)
+    .map(({ id, name, role }) => ({ id, name, ...(role ? { role } : {}) }));
   const staffTruncated = listStaff && allStaff.length > STAFF_ROSTER_LIMIT;
   if (staffTruncated)
     ctx.log.warn('scan.roster_truncated', { orgId: actor.orgId, code: 'SCAN_ROSTER_TRUNCATED' });
