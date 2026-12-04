@@ -61,12 +61,10 @@ export function CertificateStep({
   return (
     <>
       {draft.mode === 'p12' ? (
-        <Instructions
-          label="Export the certificate"
-          steps={EXPORT_STEPS}
-          storageKey="passbook:upload-identity:steps"
-        />
-      ) : null}
+        <Instructions label="Export the certificate" steps={EXPORT_STEPS} />
+      ) : (
+        <Instructions label="Get the certificate" steps={EXPORT_STEPS.slice(0, 3)} />
+      )}
       <CertificateFields draft={draft} errors={errors as Record<string, string>} patch={patch} />
     </>
   );
