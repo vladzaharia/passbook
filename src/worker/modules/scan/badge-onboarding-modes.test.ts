@@ -100,6 +100,18 @@ describe('Test badge writes beside a Live PIN', () => {
     expect((await list('live'))[0]?.onboarding.inviteCount).toBe(2);
   });
 
+  it('issues a new setup code on the Test badge although the person has a Live PIN', async () => {
+    const res = await t.asSession('test', 'POST', `badges/${test.id}/setup-code`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { setupCode: string | null };
+    expect(body.setupCode).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+  });
+
+  it('still refuses a new setup code on the Live badge while the Live PIN exists', async () => {
+    const res = await t.asSession('live', 'POST', `badges/${live.id}/setup-code`);
+    expect(res.status).toBe(409);
+  });
+
   it('never lets a Live session invite the Test badge', async () => {
     expect((await t.asSession('live', 'POST', `badges/${test.id}/invite`)).status).toBe(404);
   });
