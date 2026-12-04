@@ -170,6 +170,7 @@ const SCANNER = [
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/live/beat',
   'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
   'POST /api/v1/scan/kiosk/walk-in',
