@@ -283,7 +283,7 @@ register(
     auth: WRITE_ROLES,
     summary: "Change an organization member's roles",
     description:
-      'Replaces the roles. The member keeps one active membership, but its id changes: personal API keys tied to the old membership stop working (keys of kind service, which no membership owns, keep working). Scheduled broadcasts of the member stay scheduled. Organization admin and Read only stand alone. The last org admin cannot lose the role (`LAST_ORG_ADMIN`). An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
+      'Replaces the roles. The member keeps one active membership, but its id changes: personal API keys tied to the old membership stop working (keys of kind service, which no membership owns, keep working). Scheduled broadcasts of the member stay scheduled. Admin stands alone; a member holds one level, plus add-ons. The last org admin cannot lose the role (`LAST_ORG_ADMIN`). An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
     params: OrgMembershipParamSchema,
     body: ChangeOrgMemberRolesSchema,
     response: OrgMemberSchema,
