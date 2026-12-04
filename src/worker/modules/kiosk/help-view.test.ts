@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { KioskHelpViewSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
+import { run } from '../../platform/db.ts';
 import {
   call,
   kit,
@@ -47,5 +48,21 @@ describe('help views for a kiosk device', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     const ok = await raise(s.first.headers);
     expect(Object.keys((await ok.json()) as object)).toEqual(['request', 'responders']);
+  });
+  it('promises nothing with no one to ring, then on the way once a connection takes help (K-D20)', async () => {
+    const s = await makeHelpSession();
+    const k = await s.device('kiosk');
+    const none = (await (await bare(k.headers)).json()) as { id: string; onTheWay: boolean };
+    expect(none.onTheWay).toBe(false);
+    await call(k.headers, none.id, 'cancel');
+    const k2 = await (await makeHelpSession()).device('kiosk');
+    await run(
+      kit.env.DB,
+      `INSERT INTO webhook_endpoints (id, org_id, mode, url, event_types, api_version, created_at, updated_at)
+       VALUES (?, ?, 'live', 'https://example.test/h', '["help_request.opened"]', 'v1', 1, 1)`,
+      [key(), kit.org.id],
+    );
+    const routed = (await (await bare(k2.headers)).json()) as { onTheWay: boolean };
+    expect(routed.onTheWay).toBe(true);
   });
 });
