@@ -49,11 +49,19 @@ export function SetupBar({
         </Button>
       ) : null}
       {id === 'pin' ? (
-        <Button type="submit" form={formId} loading={busy} aria-disabled={blocked || undefined}>
+        <Button
+          key="submit"
+          type="submit"
+          form={formId}
+          loading={busy}
+          aria-disabled={blocked || undefined}
+        >
           {BADGE_SETUP_COPY.setPin}
         </Button>
       ) : (
         <Button
+          key="next"
+          type="button"
           aria-disabled={blocked || undefined}
           onClick={() => {
             if (blocked) return;

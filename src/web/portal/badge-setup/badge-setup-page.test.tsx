@@ -59,6 +59,16 @@ describe('Badge setup wizard', () => {
     expect(await screen.findByLabelText(BADGE_SETUP_COPY.codeTitle)).toBeVisible();
   });
 
+  it('opens the PIN step with no error after Next on Code', async () => {
+    mocks.take.mockReturnValue(null);
+    const user = userEvent.setup();
+    await renderApp(ROUTE, { handlers: { '/api/v1/me/badges': () => json(badge('pin')) } });
+    await user.type(await screen.findByLabelText(BADGE_SETUP_COPY.codeTitle), 'CFHJKMPR');
+    await user.click(screen.getByRole('button', { name: BADGE_WIZARD_COPY.next }));
+    expect(await screen.findByLabelText(BADGE_SETUP_COPY.pinTitle)).toBeVisible();
+    expect(screen.queryByText(BADGE_WIZARD_COPY.pinShort)).toBeNull();
+  });
+
   it('sets the PIN with the code, then moves on to Wallet', async () => {
     mocks.take.mockReturnValue('CFHJ-KMPR');
     const user = userEvent.setup();
