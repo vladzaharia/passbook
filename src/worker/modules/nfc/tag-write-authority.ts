@@ -4,16 +4,13 @@ import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { TenantPassWrite } from '../passes/http.ts';
-import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/authority-checks.ts';
 import { bindRights } from './program-relay.ts';
-import { tagWriterOf } from './tags-admin.ts';
 
 /**
- * Who writes a Basic tag, and what that lets them do. Built from a staff device or from a console session or
- * `nfc:write` key; the service never reads a request. The hold names `actor`: only that actor completes it.
+ * Who writes a Basic tag, and what that lets them do. Built from a staff device; the service never reads a
+ * request. The hold names `actor`: only that actor completes it.
  */
 export interface WriteAuthority {
   orgId: string;
@@ -23,8 +20,10 @@ export interface WriteAuthority {
   checks: Check[];
   actor: { type: 'scanner' | 'api_key' | 'user'; id: string; staffId: string | null };
   scannerId: string | null;
-  /** A Manager on a device, an admin on a managed device, or a console session: may lock a tag for good. */
+  /** An admin on a managed device: an org admin or a platform admin. A Manager on a device may not (D4). */
   mayLockForever: boolean;
+  /** A Desk or Manager on a device, an admin, an org admin: is handed the passwords an earlier attempt may have set. */
+  mayOpenPasswords: boolean;
   /** What the actor may assign: to a pass, and to a person. */
   rights: { assign: boolean; assignAll: boolean };
   /** A key limited to templates: spare tags and pass-scope bindings only. */
@@ -47,30 +46,11 @@ export function scannerWriteAuthority(ctx: ServiceContext, actor: ScanActor): Wr
     checks: [...scanCapabilityChecks(actor), ...scanActorChecks(actor, { now: ctx.clock.now() })],
     actor: { type: 'scanner', id: scanner.id, staffId: actor.staff?.id ?? null },
     scannerId: scanner.id,
-    mayLockForever: admin || actor.role === 'manager',
+    mayLockForever: admin,
+    mayOpenPasswords: admin || actor.role === 'manager' || actor.role === 'desk',
     rights: admin ? { assign: true, assignAll: true } : bindRights(actor),
     limited: false,
     source: 'scanner',
-  };
-}
-
-/** A console session holding passes:operate, or a key holding nfc:write. A key never locks a tag for good. */
-export function tenantWriteAuthority(authority: TenantPassWrite, limited: boolean): WriteAuthority {
-  const writer = tagWriterOf(authority);
-  return {
-    orgId: writer.orgId,
-    mode: writer.mode,
-    principal: tenantPrincipal(writer),
-    checks: capabilityChecks(writer),
-    actor:
-      writer.kind === 'session'
-        ? { type: 'user', id: writer.userId, staffId: null }
-        : { type: 'api_key', id: writer.keyId, staffId: null },
-    scannerId: null,
-    mayLockForever: writer.kind === 'session',
-    rights: { assign: true, assignAll: !limited },
-    limited,
-    source: 'admin',
   };
 }
 

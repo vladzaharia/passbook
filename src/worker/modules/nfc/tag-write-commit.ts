@@ -15,6 +15,7 @@ import { tagRef } from './tag-ref.ts';
 import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { asRefusal, planWriteBind, type WriteBind } from './tag-write-bind.ts';
 import { WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
+import { clearOthers } from './tag-write-seals.ts';
 import { expireWrite, ownWrite, uidOf, writeGone } from './tag-writes.ts';
 import { commitTag } from './tags.ts';
 
@@ -46,14 +47,14 @@ async function verifyReadback(
     throw new ConflictError('The tag was locked beyond the plan.', 'TAG_LOCK_FORBIDDEN');
 }
 
-/** A bind the tag cannot take is kept as a spare tag with the reason. */
+/** A bind the tag cannot take is kept as a spare tag with the reason; a write with no pass is a spare tag. */
 async function bindOrSpare(
   ctx: ServiceContext,
   a: WriteAuthority,
   row: WriteRow,
   spare: string | null,
 ): Promise<{ bind: WriteBind; refusal: string | null }> {
-  if (!spare)
+  if (!spare && row.passId && row.scope)
     try {
       return {
         bind: await planWriteBind(ctx, a, {
@@ -69,6 +70,8 @@ async function bindOrSpare(
       return bindOrSpare(ctx, a, row, asRefusal(error));
     }
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, row.tagRef);
+  if (tag && tag.system !== 'uid')
+    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const newTag = tag
     ? null
     : { ref: row.tagRef, hint: row.hint, label: null, system: 'uid' as const, typeId: null };
@@ -112,6 +115,7 @@ async function commitWrite(
     refusal,
     chip,
   });
+  if (req.lockApplied === 'password') clearOthers(g, row, now);
   grantedAudit(
     g,
     ctx,

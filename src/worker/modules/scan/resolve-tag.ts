@@ -53,7 +53,9 @@ async function readOf(
     return verifiedSunId(ctx, actor, input.tag);
   }
   if ('code' in read) return read;
-  await assertLinkMatches(ctx, actor, read.uid, input.tag.ndef?.value);
+  await assertLinkMatches(ctx, actor, read.uid, input.tag.ndef?.value, (ref) =>
+    countTagMiss(ctx, actor, ref),
+  );
   if (input.tag.ndef && (await tagUnknown(ctx, actor, read.uid)))
     return { code: input.tag.ndef.value };
   return { id: { uid: read.uid } };

@@ -22,6 +22,7 @@ import {
   insertWrite,
   type NewWrite,
   openWrite,
+  sealedWrites,
   type WriteRow,
   writeById,
   writeByIdem,
@@ -33,6 +34,14 @@ import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { planWriteBind } from './tag-write-bind.ts';
 import { refHash, WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
 import { newTagPassword, openTagPassword, sealTagPassword } from './tag-write-seal.ts';
+import { clearSeals, previousPasswords, sealsToClear } from './tag-write-seals.ts';
+
+/*
+ * Trust boundary: the tier, the lock applied and the chip come from the source's read and read-back. The
+ * server checks what it can (the link, the tag's ref, the lock within the plan), but a client can lie about
+ * the rest. For a Secure chip the real control is the shell's refusal to write it (NX0g); `nfc_tags.lock` and
+ * `chip` are advisory records, never a gate.
+ */
 
 /** How long a source holds a tag to write it. */
 export const WRITE_HOLD_MS = 120_000;
@@ -137,6 +146,17 @@ async function startedOf(ctx: ServiceContext, row: WriteRow): Promise<TagWriteSt
   };
 }
 
+/** `startedOf`, and for a Desk, a Manager or an admin the passwords an earlier attempt may have set. */
+async function startedWith(
+  ctx: ServiceContext,
+  a: WriteAuthority,
+  row: WriteRow,
+): Promise<TagWriteStarted> {
+  const started = await startedOf(ctx, row);
+  const previous = await previousPasswords(ctx, a, row);
+  return previous ? { ...started, previousPasswords: previous } : started;
+}
+
 /**
  * Takes the tag for one writer. The bind is planned now so a tag that cannot be assigned is refused before
  * anything is written. A replay by the same writer answers the same; a second writer is refused while the
@@ -151,23 +171,32 @@ export async function startWrite(
   if (off) throw off;
   const uid = uidOf(req.tag);
   const now = ctx.clock.now();
-  const seen = await writeByIdem(ctx.env.DB, a.orgId, a.mode, actorKeyOf(a), req.idem);
-  if (seen) {
-    if (seen.state !== 'started' || seen.expiresAt <= now) throw writeGone();
-    return startedOf(ctx, seen);
-  }
   const { bind } = req;
   if (a.limited && bind.scope === 'user') throw limitedKeyRefusal();
   const { ref, hint } = await tagRef(ctx.env, a.orgId, a.mode, uid);
   const tier = tierOf(ctx, req.tag);
-  const lock = lockOf(a, tier, req.lock, req.tag);
-  await planWriteBind(ctx, a, {
+  const plan = {
     tagRef: ref,
     hint,
     passId: bind.passId,
     scope: bind.scope,
     typeId: req.typeId ?? null,
-  });
+  };
+  const seen = await writeByIdem(ctx.env.DB, a.orgId, a.mode, actorKeyOf(a), req.idem);
+  if (seen) {
+    // A replay is a start again: the same checks, the same tag and pass, and only then the same hold.
+    if (seen.tagRef !== ref || seen.passId !== bind.passId || seen.scope !== bind.scope)
+      throw new ConflictError(
+        'This start key was used for another tag. Start again with a new one.',
+        'TAG_WRITE_BUSY',
+      );
+    if (seen.state !== 'started' || seen.expiresAt <= now) throw writeGone();
+    lockOf(a, seen.tier, seen.lock, req.tag);
+    await planWriteBind(ctx, a, plan);
+    return startedWith(ctx, a, seen);
+  }
+  const lock = lockOf(a, tier, req.lock, req.tag);
+  await planWriteBind(ctx, a, plan);
   const open = await openWrite(ctx.env.DB, a.orgId, a.mode, ref);
   if (open) {
     if (open.expiresAt > now) throw writeBusy();
@@ -187,7 +216,7 @@ export async function startWrite(
     tier,
     lock,
     actorType: a.actor.type,
-    actorId: a.actor.id,
+    actorKey: actorKeyOf(a),
     scannerId: a.scannerId,
     staffId: a.actor.staffId,
     tagRef: ref,
@@ -207,18 +236,20 @@ export async function startWrite(
   };
   const g = writeGrant(ctx, a, [], ['nfc_tag_writes']);
   insertWrite(g, w);
+  if (password)
+    clearSeals(g, sealsToClear(await sealedWrites(ctx.env.DB, a.orgId, a.mode, ref)), now);
   try {
     await g.commit();
   } catch (error) {
     // A second writer took the tag, or this writer's own retry arrived together with its first.
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
     const again = await writeByIdem(ctx.env.DB, a.orgId, a.mode, actorKeyOf(a), req.idem);
-    if (again?.state === 'started') return startedOf(ctx, again);
+    if (again?.state === 'started') return startedWith(ctx, a, again);
     throw writeBusy();
   }
   const row = await writeById(ctx.env.DB, a.orgId, a.mode, id);
   if (!row) throw writeBusy();
-  return startedOf(ctx, row);
+  return startedWith(ctx, a, row);
 }
 
 /** Lets go of the hold. Another device may take the tag at once; an expired hold answers as expired. */
