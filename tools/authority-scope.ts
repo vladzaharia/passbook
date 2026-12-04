@@ -162,7 +162,8 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // 35: the print claim (design print-cards 4.3) marks a print claimed from its code alone; the holder link is never sent, so no holder grant exists.
 // 36: the provision accept (repo-provision-accept.ts, provision-user design 6) joins or makes an org for a platform invitee who
 // holds no membership yet, so no grant principal exists; the invitation secret and a strong session are the authority.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 36;
+// 37: passes.rolling_reseed (BL11) swaps a rolling seed onto the current master as a platform job with no tenant principal.
+export const RAW_WRITE_ALLOWLIST_LIMIT = 37;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([
