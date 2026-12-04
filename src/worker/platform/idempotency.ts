@@ -47,7 +47,12 @@ export function principalOf(auth: AuthContext): string {
  * holders' shared reservation. POST /passes stores its client key unprefixed in the same table, so it
  * alone refuses them (`assertKeyNotReserved`); every other route namespaces the client key.
  */
-export const RESERVED_KEY_PREFIXES = ['broadcast-create:', 'bulk-send:', 'rollout-tell:'] as const;
+export const RESERVED_KEY_PREFIXES = [
+  'broadcast-create:',
+  'bulk-send:',
+  'rollout-tell:',
+  'kiosk:',
+] as const;
 
 /** 422 `IDEMPOTENCY_KEY_RESERVED` for a client key that starts with an internal prefix (except `allowed`). */
 export function assertKeyNotReserved(key: string): void {

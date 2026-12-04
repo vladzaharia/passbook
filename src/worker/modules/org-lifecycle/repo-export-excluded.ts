@@ -112,6 +112,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,
+  pass_rolling: SEALED,
+  pass_rolling_marks: BOOKKEEPING,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,
@@ -137,6 +139,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
+  scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:
@@ -152,6 +155,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',

@@ -1,6 +1,7 @@
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
-import { type Check, releaseHead } from '../../platform/authority-checks.ts';
+import { type Check, exactlyOne, releaseHead } from '../../platform/authority-checks.ts';
 import { condCheck, notExists } from '../../platform/authority-cond.ts';
+import { entitled } from '../../platform/authority-entitled.ts';
 import { AppError, type DenyReason } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
@@ -141,6 +142,21 @@ export function createGrant(
       now: row.now,
       checks,
     });
+  if (ex.kind === 'kiosk')
+    return grant(ctx, {
+      purpose: 'org_mode.pass.create',
+      // Live, unexpired, this credential epoch, active org: the scanner principal's own proof.
+      principal: { kind: 'scanner', scannerId: ex.scannerId, credentialEpoch: ex.credentialEpoch },
+      target: row.id,
+      checks: [
+        kioskDeviceCheck(ex.scannerId),
+        entitled('scanning.kioskWalkIn', undefined, { testWaived: true }),
+        ...checks,
+      ],
+      codes: CREATE_CODES,
+      // The mark keeps the typed address from ever attaching to an account (see create-records).
+      tables: [...CREATE_TABLES, 'join_marks'],
+    });
   return grant(ctx, {
     purpose: 'org_mode.pass.create',
     principal: tenantPrincipal(ex.authority),
@@ -154,6 +170,15 @@ export function createGrant(
     tables: CREATE_TABLES,
   });
 }
+
+/** The device still holds the kiosk role in this org and mode (the grant's tenant) and is not paused. */
+const kioskDeviceCheck = (scannerId: string): Check =>
+  exactlyOne(
+    'scanners',
+    { id: scannerId, kind: 'device', device_role: 'kiosk', revoked_at: null, paused_at: null },
+    undefined,
+    'actor',
+  );
 
 const CREATE_TABLES = [
   'passes',

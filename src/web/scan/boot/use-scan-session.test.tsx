@@ -179,6 +179,27 @@ describe('useScanSession (against a stub server)', () => {
     await waitFor(() => expect(result.current.phase).toBe('blocked'));
     expect(result.current.block).toBe('revoked');
   });
+
+  it('a device unpaired from the kiosk staff menu is unpaired, not blocked', async () => {
+    const fetchFn = vi.fn(async () =>
+      json({ code: 'SCANNER_REVOKED', title: 'Gone', status: 401, reason: 'unpaired' }, 401),
+    );
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('unpaired'));
+    expect(result.current.block).toBeNull();
+  });
+
+  it('a device removed by an admin stays blocked', async () => {
+    const fetchFn = vi.fn(async () =>
+      json({ code: 'SCANNER_REVOKED', title: 'Gone', status: 401, reason: 'removed' }, 401),
+    );
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('blocked'));
+  });
 });
 
 describe('needsSessionRefetch (configRev)', () => {

@@ -109,10 +109,14 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
 export const WB_TOOL_MARKER = 'wb-tool-';
 /** The class only the Workbench shell renders: it marks the shell's chunk and keeps it out of entries. */
 export const WB_SHELL_MARKER = 'wb-shell';
-/** The print design registry (src/generated/print-designs.ts) carries this: no entry may load it. */
+/** The print engine's index (src/generated/print-designs.ts) carries this: no entry may load it. */
 export const PRINT_DESIGNS_MARKER = 'print-designs:registry';
-/** Every chunk that bundles the print design registry, together, in gzip bytes (01 2.4). */
-export const PRINT_BUDGET_BYTES = 63_000;
+/** One design's module (src/generated/print-designs/<id>.ts) carries `print-design-module:<id>`: no entry or engine chunk may. */
+export const PRINT_DESIGN_MARKER = 'print-design-module:';
+/** The chunks that carry the print engine and its index, together, in gzip bytes: what print mode loads before any design. */
+export const PRINT_ENGINE_BUDGET_BYTES = 63_000;
+/** Each design's chunk, in gzip bytes. */
+export const PRINT_DESIGN_BUDGET_BYTES = 5_000;
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -122,20 +126,42 @@ export const FORBIDDEN = [
   'SCAN_DISPLAY_DENSITY',
   WB_SHELL_MARKER,
   PRINT_DESIGNS_MARKER,
+  PRINT_DESIGN_MARKER,
 ] as const;
 
-/** The chunks carrying the print registry and their gzip total; none at all passes. */
+/** The chunks carrying the print engine and their gzip total, and each design's chunk against its own budget. */
 export function printRegistryAssets(
   read: (url: string) => string,
   files: readonly string[],
-): { files: string[]; total: number; errors: string[] } {
-  const hits = files.filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER));
+): { files: string[]; designs: Record<string, number>; total: number; errors: string[] } {
+  const js = files.filter((f) => f.endsWith('.js'));
+  const hits = js.filter((f) => read(f).includes(PRINT_DESIGNS_MARKER));
   const total = hits.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
   const errors =
-    total > PRINT_BUDGET_BYTES
-      ? [`print registry gzip ${total} B exceeds budget ${PRINT_BUDGET_BYTES} B`]
+    total > PRINT_ENGINE_BUDGET_BYTES
+      ? [`print engine gzip ${total} B exceeds budget ${PRINT_ENGINE_BUDGET_BYTES} B`]
       : [];
-  return { files: hits, total, errors };
+  for (const url of hits) {
+    const ids = [
+      ...new Set([...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1])),
+    ];
+    if (ids.length > 0) errors.push(`${url} carries print design ${ids.join('+')} and the engine`);
+  }
+  const designs: Record<string, number> = {};
+  for (const url of js.filter((f) => !hits.includes(f))) {
+    const ids = new Set(
+      [...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1]),
+    );
+    if (ids.size === 0) continue;
+    const size = gzipSync(read(url)).length;
+    const name = [...ids].join('+');
+    designs[name] = size;
+    if (size > PRINT_DESIGN_BUDGET_BYTES)
+      errors.push(
+        `print design ${name} gzip ${size} B exceeds budget ${PRINT_DESIGN_BUDGET_BYTES} B`,
+      );
+  }
+  return { files: hits, designs, total, errors };
 }
 /** The files of a tool route that carry the print registry: none may, the designer loads it with print mode. */
 export function toolPrintRegistry(
@@ -412,7 +438,11 @@ if (import.meta.main) {
     failed = true;
   }
   const print = printRegistryAssets(read, assets);
-  process.stdout.write(`print registry gzip: ${print.total} B (${print.files.length} files)\n`);
+  process.stdout.write(`print engine gzip: ${print.total} B (${print.files.length} files)\n`);
+  for (const [name, size] of Object.entries(print.designs))
+    process.stdout.write(`print design ${name} gzip: ${size} B\n`);
+  const [largest] = Object.entries(print.designs).sort(([, a], [, b]) => b - a);
+  if (largest) process.stdout.write(`largest print design ${largest[0]} gzip: ${largest[1]} B\n`);
   if (print.errors.length > 0) {
     process.stderr.write(`${print.errors.join('\n')}\n`);
     failed = true;

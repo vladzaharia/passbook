@@ -939,6 +939,24 @@
       ]
     },
     {
+      "code": "BADGE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
+      "code": "BADGE_HOLDER_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -990,6 +1008,7 @@
         404
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -1021,12 +1040,39 @@
       ]
     },
     {
+      "code": "BADGE_PASS_NO_HOLDER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_TAGS_CHANGED",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "BADGE_TEST_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -2308,6 +2354,15 @@
       ]
     },
     {
+      "code": "DEVICE_TYPE_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "DNS_UNAVAILABLE",
       "statuses": [
         503
@@ -2923,6 +2978,15 @@
       "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "HANDOFF_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "kiosk"
@@ -4541,6 +4605,24 @@
       ]
     },
     {
+      "code": "KIOSK_AGREEMENT_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_AGREEMENT_STALE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -4637,13 +4719,32 @@
         422
       ],
       "modules": [
-        "kiosk"
+        "kiosk",
+        "scan"
       ]
     },
     {
       "code": "KIOSK_SETTINGS_NOT_KIOSK",
       "statuses": [
         422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_SIGNATURE_UNAVAILABLE",
+      "statuses": [
+        503
       ],
       "modules": [
         "kiosk"
@@ -4662,6 +4763,15 @@
       "code": "KIOSK_TOO_MANY_LOOKUPS",
       "statuses": [
         429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_WALK_IN_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "kiosk"
@@ -5950,9 +6060,11 @@
     {
       "code": "PIN_INVALID",
       "statuses": [
-        400
+        400,
+        403
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5962,6 +6074,7 @@
         429
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5972,6 +6085,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PIN_WEAK",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -6675,12 +6797,30 @@
       ]
     },
     {
-      "code": "ROLE_NOT_ALLOWED",
+      "code": "ROLLING_INVALID",
       "statuses": [
-        403
+        400
       ],
       "modules": [
-        "scan"
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NEEDS_SCAN_CODE",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NOT_CONFIGURED",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -7947,6 +8087,24 @@
       "modules": [
         "orgs",
         "settings"
+      ]
+    },
+    {
+      "code": "SETUP_CODE_INVALID",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
+      "code": "SIGNATURE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
       ]
     },
     {
@@ -9223,15 +9381,6 @@
       "modules": [
         "nfc",
         "webhooks"
-      ]
-    },
-    {
-      "code": "UNLOCK_REQUIRED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
       ]
     },
     {

@@ -5,7 +5,7 @@ import {
   withKind,
 } from '../../../passkit/template/paper.ts';
 import { bestImage, imageSlots, printArtSlot } from '../../../passkit/template/paper-assets.ts';
-import { type PaperContent, paperContent } from '../../../passkit/template/paper-content.ts';
+import { type PaperContent, paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { forAudience } from '../../../passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { ForbiddenError } from '../../platform/errors.ts';

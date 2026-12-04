@@ -42,7 +42,7 @@ export interface NewPassRow {
   retainedClaim?: RetainedIssuanceClaim;
   externalRef: string | null;
   /** Distinguishes a captured connection run from manual or trusted system issuance. */
-  source: 'manual' | 'connection';
+  source: 'manual' | 'connection' | 'kiosk';
   objectKey: string;
   objectSha256: string;
   objectSize: number;

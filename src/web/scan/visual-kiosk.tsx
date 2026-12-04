@@ -77,6 +77,31 @@ export const PANEL_CASES: Record<string, () => KioskState> = {
     }),
 };
 
+const staff = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {}): KioskState => ({
+  ...fresh(),
+  lastRefusal: T0 - 60_000,
+  screen: {
+    s: 'staff',
+    phase: 'pin',
+    busy: false,
+    refusals: 0,
+    error: null,
+    who: null,
+    touchedAt: T0,
+    ...over,
+  },
+});
+const MENU = { phase: 'menu', who: { name: 'Dana', role: 'Desk' } } as const;
+
+/** The staff PIN pad and menu states. */
+export const STAFF_CASES: Record<string, () => KioskState> = {
+  'staff-pin': () => staff(),
+  'staff-pin-bad': () => staff({ refusals: 1, error: 'PIN_INVALID' }),
+  'staff-pin-locked': () => staff({ refusals: 3, error: 'KIOSK_PIN_LOCKED' }),
+  'staff-menu': () => staff(MENU),
+  'staff-menu-paused': () => ({ ...staff(MENU), halt: 'paused' }),
+};
+
 /** Every K10a screen, from a core state. */
 export const KIOSK_CASES: Record<string, () => KioskState> = {
   attract: () => fresh(),
@@ -108,7 +133,12 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
 };
 
 const noop = () => undefined;
-const controller = { dispatch: noop, read: noop };
+const done = async () => undefined;
+const controller = {
+  dispatch: noop,
+  read: noop,
+  staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
+};
 
 const ALL = { lookup: true, code: true, walkin: false, help: false };
 /** `attract-none`, `-one` and `-three`: the home screen with fewer panels built. */
@@ -121,7 +151,9 @@ const PANEL_SETS: Record<string, typeof ALL> = {
 export function KioskVisual({ name }: { name: string }) {
   const [base = 'attract', set] = name.split('.');
   if (base === 'nfc') standInNfc();
-  const state = (KIOSK_CASES[base] ?? PANEL_CASES[base] ?? KIOSK_CASES.attract)?.() ?? fresh();
+  const state =
+    (KIOSK_CASES[base] ?? PANEL_CASES[base] ?? STAFF_CASES[base] ?? KIOSK_CASES.attract)?.() ??
+    fresh();
   return (
     <KioskStage
       state={state}

@@ -69,6 +69,7 @@ describe('POST /platform/invitations', () => {
       email: addr('Guest@Agency.test'),
       groups: [key],
       developer: true,
+      personal: true,
     });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { id: string; link: string; email: string; state: string };

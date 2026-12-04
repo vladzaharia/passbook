@@ -25,7 +25,14 @@ export async function insertPass(
       execution.kind !== 'connection' &&
       execution.kind !== 'system' &&
       execution.kind !== 'deferred' &&
-      execution.kind !== 'join')
+      execution.kind !== 'join' &&
+      execution.kind !== 'kiosk')
+  )
+    return false;
+  if ((row.source === 'kiosk') !== (execution.kind === 'kiosk')) return false;
+  if (
+    execution.kind === 'kiosk' &&
+    (row.actorType !== 'scanner' || row.actorId !== execution.scannerId || row.replacement)
   )
     return false;
   if (
@@ -57,7 +64,8 @@ export async function insertPass(
       execution.generation !== row.connectionGeneration)
   )
     return false;
-  if (row.source !== 'manual' && row.source !== 'connection') return false;
+  if (row.source !== 'manual' && row.source !== 'connection' && row.source !== 'kiosk')
+    return false;
   if (
     (row.connectionId !== null &&
       (row.expectedConnectionMode === undefined ||
@@ -172,7 +180,8 @@ export async function insertPass(
       if (
         reason === null ||
         reason === 'limit' ||
-        (execution.kind === 'tenant' && (reason === 'org' || reason === 'actor')) ||
+        ((execution.kind === 'tenant' || execution.kind === 'kiosk') &&
+          (reason === 'org' || reason === 'actor')) ||
         (execution.kind === 'join' && reason !== 'stale')
       )
         throw error;

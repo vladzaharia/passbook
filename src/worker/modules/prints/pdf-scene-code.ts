@@ -71,7 +71,7 @@ export function drawSceneCode(pen: Pen, item: SceneCode<SceneDrawing>): void {
     );
   }
   const [x1, y1] = [snap(ox + item.w), snap(oy + item.h)];
-  pen.fillBox({ x: ox, y: oy, w: x1 - ox, h: y1 - oy }, '#FFFFFF');
+  if (!item.clear) pen.fillBox({ x: ox, y: oy, w: x1 - ox, h: y1 - oy }, '#FFFFFF');
   pen.ops(
     beginMarkedContent(CODE_TAG),
     pushGraphicsState(),
