@@ -22,7 +22,7 @@ import {
   type ManifestKey,
   manifestCacheKey,
 } from './repo-template-manifests.ts';
-import { type ScanEventProofCache, checkScanEventShape } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventProofCache } from './scan-event-proof.ts';
 
 /** Request-local: event MACs and immutable template manifests are verified and read once. */
 export interface HistoryEvidenceCache {

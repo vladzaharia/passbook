@@ -7,7 +7,7 @@ import type { PendingDisplayRow } from './repo-pending-display-history.ts';
 import type { Finalize } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
 import type { DisplayRow } from './scan-display-history-view.ts';
-import { type ScanEventReference, checkScanEventShape } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference } from './scan-event-proof.ts';
 
 /** The scan this request will commit, as a display lists it. Only `appendPlannedDisplayHistory` reads it. */
 export interface PlannedDisplayScan {

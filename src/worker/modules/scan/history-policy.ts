@@ -8,10 +8,10 @@ import { deriveCurrentHistoryTitle } from './history-policy-title.ts';
 import { validCredentialKeysetCommitment } from './repo-credential-tombstones.ts';
 import { ROLE_RANK } from './rules.ts';
 import {
+  checkScanEventShape,
   type ScanEventProofCache,
   type ScanEventReference,
   verifiedScanPersonalizationSource,
-  checkScanEventShape,
 } from './scan-event-proof.ts';
 
 export interface HistoryManifest {

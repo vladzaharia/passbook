@@ -2,7 +2,7 @@ import { derivedHmacKey, isKeyEnvName } from '../../platform/crypto.ts';
 import { toHex } from '../../platform/ids.ts';
 import type { EventRow } from '../events/repo.ts';
 import { canonicalJson } from '../templates/package/hash.ts';
-import { type ScanEventReference, checkScanEventShape } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference } from './scan-event-proof.ts';
 import {
   KIND_OF_AUTHORITY,
   type ProofKind,
@@ -150,8 +150,7 @@ export async function prepareScanRetentionProof(
     direction: data.direction ?? null,
     presenceScope: authority.presenceScope,
   };
-  if (!(await checkScanEventShape(env, event, reference)))
-    throw new InvalidScanRetentionProof();
+  if (!(await checkScanEventShape(env, event, reference))) throw new InvalidScanRetentionProof();
   const scan = snapshotSchema.safeParse({
     id: reference.id,
     orgId: reference.orgId,

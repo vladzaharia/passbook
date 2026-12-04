@@ -90,9 +90,7 @@ describe('scanner history event and source proofs', () => {
     const action = sources.currentPinned?.manifest.scan?.actions[0];
     if (!action) throw new Error('Missing policy sources');
     const proofCache = new Map<string, Promise<boolean>>();
-    expect(await checkScanEventShape(kit.env, sources.event, sources.scan, proofCache)).toBe(
-      true,
-    );
+    expect(await checkScanEventShape(kit.env, sources.event, sources.scan, proofCache)).toBe(true);
     const cacheKey = [...proofCache.keys()][0];
     if (!cacheKey) throw new Error('Missing proof cache key');
     expect(proofCache.size).toBe(1);

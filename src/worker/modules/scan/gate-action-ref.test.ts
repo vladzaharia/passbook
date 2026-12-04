@@ -91,11 +91,7 @@ it('keeps a private action ID out of recorded event data and rejects forged refe
   expect(Object.hasOwn(envelope.authority, 'eventProof')).toBe(false);
   const forgedReason = { ...JSON.parse(event.data), reason: 'not_found' };
   expect(
-    await checkScanEventShape(
-      kit.env,
-      { ...event, data: JSON.stringify(forgedReason) },
-      reference,
-    ),
+    await checkScanEventShape(kit.env, { ...event, data: JSON.stringify(forgedReason) }, reference),
   ).toBe(false);
   // The action reference is keyed: another key ring does not recognise it.
   const keys = Object.fromEntries(
@@ -108,19 +104,11 @@ it('keeps a private action ID out of recorded event data and rejects forged refe
   const forgedGate = structuredClone(data);
   forgedGate.authority.effect.gateAfter.actionIdRef = '0'.repeat(64);
   expect(
-    await checkScanEventShape(
-      kit.env,
-      { ...event, data: JSON.stringify(forgedGate) },
-      reference,
-    ),
+    await checkScanEventShape(kit.env, { ...event, data: JSON.stringify(forgedGate) }, reference),
   ).toBe(false);
   const forgedRaw = { ...data, actionId: secret };
   expect(
-    await checkScanEventShape(
-      kit.env,
-      { ...event, data: JSON.stringify(forgedRaw) },
-      reference,
-    ),
+    await checkScanEventShape(kit.env, { ...event, data: JSON.stringify(forgedRaw) }, reference),
   ).toBe(false);
   await run(kit.env.DB, 'UPDATE pass_events SET data=? WHERE id=?', [
     JSON.stringify(forgedRaw),
