@@ -9407,7 +9407,8 @@
       "modules": [
         "auth",
         "developer",
-        "idp"
+        "idp",
+        "marketing"
       ]
     },
     {

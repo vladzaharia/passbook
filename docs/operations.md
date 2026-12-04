@@ -421,7 +421,7 @@ passes keep the old one until a template change or Identities, Re-sign all rebui
 
 ### Request access inbox
 
-`vars.ACCESS_REQUEST_EMAIL` in `wrangler.jsonc` (`support@passbook.mobile`) receives the site's Request access form. Mail goes out through the `EMAIL` binding from `EMAIL_FROM`, with reply-to set to the person who asked, so replying answers them. `npm run deploy:check` refuses an empty or invalid value. If the form reports "Your request was not sent", check the logs for `marketing.access_unconfigured` (binding or address missing) or `marketing.access_failed` (send refused). Spam is limited by a hidden field and two rate limits (`RL_ACCESS`, `RL_ACCESS_ALL`); `marketing.access_limited` shows a burst.
+`vars.ACCESS_REQUEST_EMAIL` in `wrangler.jsonc` (`support@passbook.mobile`) receives the site's Request access form. Mail goes out through the `EMAIL` binding from `EMAIL_FROM`, with reply-to set to the person who asked, so replying answers them. `npm run deploy:check` refuses an empty or invalid value. If the form reports "Your request was not sent", check the logs for `marketing.access_unconfigured` (binding or address missing) or `marketing.access_failed` (send refused). Spam is limited by a hidden field, a Turnstile check (`marketing.turnstile_failed`: a post with no valid token gets 403, so a browser without script or with the widget blocked cannot send) and two rate limits (`RL_ACCESS`, `RL_ACCESS_ALL`); `marketing.access_limited` shows a burst.
 
 ## Cutover from schema 0024
 
