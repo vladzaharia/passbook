@@ -3,7 +3,7 @@ import { loadKekRing } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { readRollingSealed } from '../passes/repo-rolling.ts';
+import { hasRolling, readRollingSealed } from '../passes/repo-rolling.ts';
 import { rollingKeyMaterial } from '../passes/rolling-keys.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
 
@@ -110,3 +110,16 @@ export const rollingWalletUnavailable = () =>
     'This pass rolls its code and cannot be saved to this wallet.',
     'ROLLING_WALLET_UNAVAILABLE',
   );
+
+/** True, with a logged refusal, when the pass rolls: Samsung has no code for it. */
+export async function samsungRollingRefused(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string },
+): Promise<boolean> {
+  if (!(await hasRolling(ctx.env.DB, pass.orgId, pass.id))) return false;
+  ctx.log.info('wallet.samsung_rolling_refused', {
+    orgId: pass.orgId,
+    code: rollingWalletUnavailable().code,
+  });
+  return true;
+}

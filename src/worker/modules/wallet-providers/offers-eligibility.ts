@@ -9,7 +9,6 @@ import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { getPassLifecycle } from '../passes/repo-remove.ts';
-import { hasRolling } from '../passes/repo-rolling.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { canPresent } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
@@ -24,7 +23,7 @@ import { newInstanceRoute } from './repo-brand-route.ts';
 import { googlePassClassRejected } from './repo-google-class-write.ts';
 import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { getProjectionCandidate } from './repo-projection-store.ts';
-import { rollingWalletUnavailable } from './rolling-google.ts';
+import { samsungRollingRefused } from './rolling-google.ts';
 import {
   assertWalletRuntimeAccount,
   WalletRuntimeError,
@@ -226,14 +225,7 @@ export async function eligibleWalletProvider(
   const pass = snapshot.pass;
   if (!walletProviderEnabled(provider, pass.mode)) return null;
   if (!pass.releaseId) return null;
-  // A rolling pass has no Samsung code (badge-login BL15): no offer, so the issue path answers its uniform not-found.
-  if (provider === 'samsung' && (await hasRolling(ctx.env.DB, pass.orgId, pass.id))) {
-    ctx.log.info('wallet.samsung_rolling_refused', {
-      orgId: pass.orgId,
-      code: rollingWalletUnavailable().code,
-    });
-    return null;
-  }
+  if (provider === 'samsung' && (await samsungRollingRefused(ctx, pass))) return null;
   // The one channel gate: platform, org, template and pass levels, and the design's capability.
   if (!(channels ? channels[provider].on : await channelOn(ctx, pass, provider))) return null;
   const policy = projectionPolicy(provider);
