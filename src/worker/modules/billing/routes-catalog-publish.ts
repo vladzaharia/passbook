@@ -18,6 +18,8 @@ export const catalogPublishRoutes = createRouter();
 /** Publish and cancel are a person's call: no key, and a recent sign-in. */
 const money = { platform: 'platform:catalog', money: true } as const;
 const read = { platform: 'platform:catalog', key: true } as const;
+/** The console's own reads: no key. */
+const session = { platform: 'platform:catalog' } as const;
 const scope = { scope: 'platform:catalog' } as const;
 
 register(
@@ -115,7 +117,7 @@ register(
   'catalog',
   {
     method: 'get',
-    auth: read,
+    auth: session,
     path: '/versions/{id}/publish-hold',
     summary: 'The newest publish hold of a version',
     params: CatalogVersionParamSchema,
@@ -130,7 +132,7 @@ register(
   'catalog',
   {
     method: 'get',
-    auth: read,
+    auth: session,
     path: '/versions/{id}/impact',
     summary: 'Per plan and gate, what publishing the version turns on, up, down or off',
     params: CatalogVersionParamSchema,

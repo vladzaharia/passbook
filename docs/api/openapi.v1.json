@@ -50277,88 +50277,155 @@
         ]
       },
       "PlatformCatalogPublishVersionResponse": {
-        "type": "object",
-        "properties": {
-          "runId": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "publish",
-              "retire"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "publish",
+                  "retire"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "done",
+                  "failed"
+                ]
+              },
+              "movePrices": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "next_period"
+                ]
+              },
+              "noticeDays": {
+                "type": "integer"
+              },
+              "presetsTotal": {
+                "type": "integer"
+              },
+              "presetsDone": {
+                "type": "integer"
+              },
+              "current": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orgsMoved": {
+                "type": "integer"
+              },
+              "notices": {
+                "type": "integer"
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": "integer"
+              },
+              "finishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "runId",
+              "version",
+              "kind",
+              "status",
+              "movePrices",
+              "noticeDays",
+              "presetsTotal",
+              "presetsDone",
+              "current",
+              "orgsMoved",
+              "notices",
+              "errorCode",
+              "startedAt",
+              "finishedAt"
             ]
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "running",
-              "done",
-              "failed"
-            ]
-          },
-          "movePrices": {
-            "type": "string",
-            "enum": [
-              "none",
-              "next_period"
-            ]
-          },
-          "noticeDays": {
-            "type": "integer"
-          },
-          "presetsTotal": {
-            "type": "integer"
-          },
-          "presetsDone": {
-            "type": "integer"
-          },
-          "current": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "orgsMoved": {
-            "type": "integer"
-          },
-          "notices": {
-            "type": "integer"
-          },
-          "errorCode": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "startedAt": {
-            "type": "integer"
-          },
-          "finishedAt": {
-            "type": [
-              "integer",
-              "null"
+          {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "holdId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "movePrices": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "next_period"
+                ]
+              },
+              "noticeDays": {
+                "type": "integer"
+              },
+              "raises": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "scheduledFor": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "integer"
+              },
+              "cancelledAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "held",
+              "holdId",
+              "version",
+              "movePrices",
+              "noticeDays",
+              "raises",
+              "scheduledFor",
+              "createdAt",
+              "cancelledAt",
+              "startedAt"
             ]
           }
-        },
-        "required": [
-          "runId",
-          "version",
-          "kind",
-          "status",
-          "movePrices",
-          "noticeDays",
-          "presetsTotal",
-          "presetsDone",
-          "current",
-          "orgsMoved",
-          "notices",
-          "errorCode",
-          "startedAt",
-          "finishedAt"
         ]
       },
       "PlatformCatalogRetireVersionResponse": {
@@ -50529,6 +50596,185 @@
           "errorCode",
           "startedAt",
           "finishedAt"
+        ]
+      },
+      "PlatformCatalogCancelPublishResponse": {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "holdId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scheduledFor": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "held",
+          "holdId",
+          "version",
+          "movePrices",
+          "noticeDays",
+          "raises",
+          "scheduledFor",
+          "createdAt",
+          "cancelledAt",
+          "startedAt"
+        ]
+      },
+      "PlatformCatalogPublishHoldResponse": {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "holdId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scheduledFor": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "held",
+          "holdId",
+          "version",
+          "movePrices",
+          "noticeDays",
+          "raises",
+          "scheduledFor",
+          "createdAt",
+          "cancelledAt",
+          "startedAt"
+        ]
+      },
+      "PlatformCatalogImpactResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "integer"
+          },
+          "holdHours": {
+            "type": "integer"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "preset": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "down",
+                    "on",
+                    "up",
+                    "changed"
+                  ]
+                },
+                "orgs": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "key",
+                "preset",
+                "kind",
+                "orgs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "raises",
+          "holdHours",
+          "changes"
         ]
       },
       "PlatformOrgsBillingSetPlanParams": {
@@ -160549,6 +160795,7 @@
           "CATALOG_NOT_FOUND",
           "CATALOG_PATCH_INVALID",
           "CATALOG_PATCH_UNKNOWN",
+          "CATALOG_PUBLISH_HELD",
           "CATALOG_VERSION_CONFLICT",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -160747,16 +160994,12 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:catalog"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:catalog",
-        "summary": "Publish a draft and move the plans; send it again to resume a failed run",
+        "summary": "Publish a draft and move the plans, or hold it 24 h when it turns a gate on or up; send it again to resume a failed run",
         "tags": [
           "catalog"
         ],
@@ -160838,14 +161081,13 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "CATALOG_INVALID",
           "CATALOG_NOT_DRAFT",
           "CATALOG_NOT_FOUND",
+          "CATALOG_PUBLISH_HELD",
           "CATALOG_PUBLISH_RUNNING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
@@ -160860,14 +161102,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:catalog"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:catalog",
         "summary": "Retire an older published version",
         "tags": [
@@ -160937,7 +161175,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "CATALOG_CURRENT",
           "CATALOG_NOT_FOUND",
           "CATALOG_NOT_PUBLISHED",
@@ -160945,7 +161182,6 @@
           "CATALOG_RETIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
@@ -161041,6 +161277,246 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish/cancel": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "Cancel a held publish; the version stays a draft",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogCancelPublishResponse"
+                },
+                "example": {
+                  "held": true,
+                  "holdId": "0193a1b2-7c00-7000-8000-272628aff039",
+                  "version": 3,
+                  "movePrices": "next_period",
+                  "noticeDays": 39,
+                  "raises": [
+                    "raise"
+                  ],
+                  "scheduledFor": 22,
+                  "createdAt": 1794362400000,
+                  "cancelledAt": 1795570500000,
+                  "startedAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdPublishCancel",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "cancelPublish"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "CATALOG_HOLD_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish-hold": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "The newest publish hold of a version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogPublishHoldResponse"
+                },
+                "example": {
+                  "held": true,
+                  "holdId": "0193a1b2-7c00-7000-8000-8c52145d4dea",
+                  "version": 3,
+                  "movePrices": "next_period",
+                  "noticeDays": 39,
+                  "raises": [
+                    "raise"
+                  ],
+                  "scheduledFor": 22,
+                  "createdAt": 1794362400000,
+                  "cancelledAt": 1795570500000,
+                  "startedAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdPublishHold",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishHold"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CATALOG_HOLD_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/impact": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "Per plan and gate, what publishing the version turns on, up, down or off",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogImpactResponse"
+                },
+                "example": {
+                  "version": 3,
+                  "raises": 6,
+                  "holdHours": 4,
+                  "changes": [
+                    {
+                      "key": "tier",
+                      "preset": "standard",
+                      "kind": "off",
+                      "orgs": 12
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdImpact",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "impact"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CATALOG_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
           "UNAUTHENTICATED",

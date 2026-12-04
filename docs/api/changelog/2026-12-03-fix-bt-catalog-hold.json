@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/catalog/versions/{id}/impact new operation",
+      "class": "additive",
+      "operationId": "catalog.getPlatformCatalogVersionsByIdImpact",
+      "op": "GET /api/v1/platform/catalog/versions/{id}/impact",
+      "change": "new operation",
+      "note": "Per plan and gate, what publishing a version turns on, up, down or off."
+    },
+    {
+      "key": "GET /api/v1/platform/catalog/versions/{id}/publish-hold new operation",
+      "class": "additive",
+      "operationId": "catalog.getPlatformCatalogVersionsByIdPublishHold",
+      "op": "GET /api/v1/platform/catalog/versions/{id}/publish-hold",
+      "change": "new operation",
+      "note": "The newest publish hold of a version."
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.current: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.current: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.errorCode: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.errorCode: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.finishedAt: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.finishedAt: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.kind: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.kind: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.movePrices: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.movePrices: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.noticeDays: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.noticeDays: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.notices: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.notices: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.orgsMoved: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.orgsMoved: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.presetsDone: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.presetsDone: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.presetsTotal: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.presetsTotal: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.runId: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.runId: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.startedAt: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.startedAt: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.status: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.status: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish 202.version: field removed",
+      "class": "breaking",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublish",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish",
+      "change": "202.version: field removed",
+      "note": "A publish that turns a gate on or up answers with its 24 h hold (held, holdId, scheduledFor) instead of a run; the run fields stay on any other publish.",
+      "notice": "catalog-publish-hold"
+    },
+    {
+      "key": "POST /api/v1/platform/catalog/versions/{id}/publish/cancel new operation",
+      "class": "additive",
+      "operationId": "catalog.postPlatformCatalogVersionsByIdPublishCancel",
+      "op": "POST /api/v1/platform/catalog/versions/{id}/publish/cancel",
+      "change": "new operation",
+      "note": "Cancels a held publish; any platform admin, with a recent sign-in."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "catalog-publish-hold",
+      "title": "Catalog publish can answer with a hold",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients of POST /platform/catalog/versions/{id}/publish.",
+      "before": "The call always answered with a run, and a platform key with the money scope could make it.",
+      "after": "A publish that turns a gate on or up answers with a hold (held, holdId, scheduledFor) and applies 24 h later unless an admin cancels. The call needs a signed-in admin, not a key.",
+      "action": [
+        "Read held on the answer.",
+        "Publish and cancel from the console; read progress with GET /platform/catalog/versions/{id}/publish-status."
+      ]
+    }
+  ]
+}

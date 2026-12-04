@@ -683,6 +683,15 @@ POST /api/v1/platform/catalog/versions/:id/retire
 GET /api/v1/platform/catalog/versions/:id/publish-status
 GET /api/v1/platform/catalog/versions/:id/publish-status
 GET /api/v1/platform/catalog/versions/:id/publish-status
+POST /api/v1/platform/catalog/versions/:id/publish/cancel
+POST /api/v1/platform/catalog/versions/:id/publish/cancel
+POST /api/v1/platform/catalog/versions/:id/publish/cancel
+GET /api/v1/platform/catalog/versions/:id/publish-hold
+GET /api/v1/platform/catalog/versions/:id/publish-hold
+GET /api/v1/platform/catalog/versions/:id/publish-hold
+GET /api/v1/platform/catalog/versions/:id/impact
+GET /api/v1/platform/catalog/versions/:id/impact
+GET /api/v1/platform/catalog/versions/:id/impact
 ALL /api/v1/platform/*
 POST /api/v1/platform/orgs/:id/billing/plan
 POST /api/v1/platform/orgs/:id/billing/plan
