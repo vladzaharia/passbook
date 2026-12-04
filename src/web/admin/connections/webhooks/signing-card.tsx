@@ -26,6 +26,7 @@ export function SigningCard({
         <KeyValue
           items={[
             { label: 'Secret set', value: formatDateTime(e.secretCreatedAt, '—') },
+            { label: 'Last verified', value: formatDateTime(e.verifiedAt, 'Not yet') },
             ...(overlap
               ? [
                   {

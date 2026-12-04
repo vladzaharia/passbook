@@ -137,6 +137,23 @@ export function rescheduleStmt(
   );
 }
 
+/** A challenge made at delivery time: a pass stamps `verified_at`, a failure holds the next one off. */
+export function verifyOutcomeStmt(
+  db: D1Database,
+  lane: LaneKey,
+  ok: boolean,
+  now: number,
+): D1PreparedStatement {
+  return stmt(
+    db,
+    ok
+      ? `UPDATE webhook_endpoints SET verified_at = ?, verify_failed_at = NULL
+         WHERE id = ? AND org_id = ? AND mode = ?`
+      : `UPDATE webhook_endpoints SET verify_failed_at = ? WHERE id = ? AND org_id = ? AND mode = ?`,
+    [now, lane.endpointId, lane.orgId, lane.mode],
+  );
+}
+
 export function endpointSuccessStmt(
   db: D1Database,
   lane: LaneKey,

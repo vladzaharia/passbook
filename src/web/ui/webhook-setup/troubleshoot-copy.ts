@@ -228,6 +228,12 @@ export function outboundTrouble(result: SendResult): Trouble {
       title: 'Delivered',
       fix: `Your server answered ${result.status ?? 200} in ${result.durationMs} ms.`,
     };
+  if (result.errorCode === 'UNVERIFIED')
+    return {
+      tone: 'danger',
+      title: 'Not verified',
+      fix: 'Answer the webhook.verify challenge with the x-passbook-challenge-response header.',
+    };
   const http = HTTP_FIX.find(([test]) => test(result));
   if (http) return http[1];
   const code = (result.errorCode ?? '').toLowerCase();

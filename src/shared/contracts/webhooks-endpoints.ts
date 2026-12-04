@@ -43,6 +43,8 @@ export const WebhookEndpointSchema = z.object({
   ownerConnectionId: IdSchema.nullable(),
   /** Why a disabled endpoint stopped: its key was revoked, the plan dropped it, or it kept failing. */
   disabledReason: z.enum(['revoked', 'plan', 'failures']).nullable(),
+  /** When the receiver last proved it holds the secret; null until then. Deliveries wait for it. */
+  verifiedAt: TimestampSchema.nullable(),
   createdAt: TimestampSchema,
 });
 export type WebhookEndpointDto = z.infer<typeof WebhookEndpointSchema>;
@@ -78,6 +80,11 @@ export const WebhookEndpointListSchema = pageOf(WebhookEndpointSchema);
 export const WebhookEndpointCreatedSchema = z.object({
   endpoint: WebhookEndpointSchema,
   secret: z.string(),
+});
+
+export const WebhookVerifyResultSchema = z.object({
+  verified: z.boolean(),
+  reason: z.enum(['UNREACHABLE', 'BAD_STATUS', 'BAD_RESPONSE']).nullable(),
 });
 
 export const WebhookTestResultSchema = z.object({
