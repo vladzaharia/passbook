@@ -109,10 +109,9 @@ export function SecretStep({
     );
   // Not a form: the wizard's own form wraps this step, and Enter here makes the secret, not the next step.
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label="New secret"
-      className="flex max-w-md min-w-0 flex-col gap-4"
+      className="m-0 flex max-w-md min-w-0 flex-col gap-4 border-0 p-0"
       onKeyDown={(e) => {
         if (e.key !== 'Enter' || (e.target as HTMLElement).tagName === 'BUTTON') return;
         e.preventDefault();
@@ -134,6 +133,6 @@ export function SecretStep({
           New secret
         </Button>
       </div>
-    </div>
+    </fieldset>
   );
 }
