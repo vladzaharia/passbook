@@ -51,7 +51,7 @@ describe('upload wizard', () => {
     await screen.findByText('No identities');
     await ui.click(screen.getByRole('button', { name: 'Upload' }));
     const dialog = await screen.findByRole('dialog');
-    await ui.type(within(dialog).getByLabelText('Label'), 'Acme');
+    await ui.type(within(dialog).getByLabelText(/^Label/), 'Acme');
     await ui.click(within(dialog).getByRole('button', { name: 'Next' }));
 
     const list = await within(dialog).findByRole('list', { name: 'Export the certificate' });
