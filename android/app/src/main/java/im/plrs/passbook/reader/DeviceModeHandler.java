@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
@@ -29,6 +30,7 @@ import org.json.JSONObject;
  * ({@link DeviceModeReader}); the page's {@code deviceMode} op is only a hint to read now. The decisions live in
  * {@link DeviceModeController}; this is the Android glue: the OS lock, bars, the wake lock, the wipe and the events.
  */
+@SuppressLint("ApplySharedPref") // The lock marker and identity must survive a kill right after a change: commit, not apply.
 final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Host, DeviceModeController.Store {
     private static final long POLL_MS = 5 * 60_000L;
     private static final long POWER_MS = 60_000L;

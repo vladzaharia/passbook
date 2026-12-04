@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 
 /**
  * The shell's own read of {@code GET /scan/device/type} (NX0d): app origin only, the device cookie from the cookie jar,
@@ -70,7 +69,7 @@ final class DeviceModeReader {
             byte[] buffer = new byte[2048];
             int n;
             while (out.size() <= MAX_BODY && (n = in.read(buffer)) > 0) out.write(buffer, 0, n);
-            return out.toString(StandardCharsets.UTF_8);
+            return out.toString("UTF-8");
         }
     }
 }
