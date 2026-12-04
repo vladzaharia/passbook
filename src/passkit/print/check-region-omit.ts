@@ -13,6 +13,9 @@ import {
 } from './check-types.ts';
 import { omittedRegions } from './region-decl.ts';
 
+/** What a ticket must always carry: the terms, the org's brand and the code. */
+const REQUIRED_KINDS: ReadonlySet<string> = new Set(['terms', 'logo', 'code']);
+
 /** `details` takes the overflow and the aliases of the others, so it is always drawn; `cutout` is not a strip region. */
 const OMITTABLE: ReadonlySet<BlockRegion> = new Set(['lead', 'stub', 'info', 'foot']);
 
@@ -39,5 +42,7 @@ export function checkOmit(face: PlacedFace, issues: PrintIssue[]): void {
       add(r, `${printable.toFixed(1)} mm printable, omit needs under ${OMIT_BELOW_MM.toFixed(1)}`);
     if (face.ref.frame.baseline?.[r]?.some((b) => b.keep))
       add(r, `a keep block in ${r}, which is not drawn at this size`);
+    const need = face.ref.frame.baseline?.[r]?.find((b) => REQUIRED_KINDS.has(b.kind));
+    if (need) add(r, `${r} holds ${need.kind}, which a ticket always carries`);
   }
 }

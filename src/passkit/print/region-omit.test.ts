@@ -25,13 +25,12 @@ const added = (d: PrintDesign) => codes(d).filter((c) => !base.includes(c));
 describe('region omit (6E5)', () => {
   it('a strip frame at stub may omit a region and parity still holds', () => {
     expect(added(omit('strip', 'stub', 'info'))).toEqual([]);
-    expect(added(omit('strip', 'stub', 'foot'))).toEqual([]);
   });
 
   it('a taller strip, a half and a page are refused', () => {
-    expect(added(omit('strip', 'atb', 'foot')).join()).toContain('PRINT_REGION_OMIT');
-    expect(added(omit('half', 'half-letter', 'foot')).join()).toContain('PRINT_REGION_OMIT');
-    expect(added(omit('page', 'letter', 'foot')).join()).toContain('PRINT_REGION_OMIT');
+    expect(added(omit('strip', 'dl', 'info')).join()).toContain('PRINT_REGION_OMIT');
+    expect(added(omit('half', 'half-letter', 'info')).join()).toContain('PRINT_REGION_OMIT');
+    expect(added(omit('page', 'letter', 'info')).join()).toContain('PRINT_REGION_OMIT');
   });
 
   it('the body region is refused', () => {
@@ -45,15 +44,47 @@ describe('region omit (6E5)', () => {
     expect(added(d).join()).toContain('PRINT_REGION_SIZES');
   });
 
+  const baseline = (d: PrintDesign, region: string, blocks: unknown[]) => {
+    const strip = d.formats.strip as unknown as { front: Frame; sizes: Record<string, Frame> };
+    for (const f of [strip.front, strip.sizes.stub as Frame])
+      f.baseline = { ...f.baseline, [region]: blocks } as Frame['baseline'];
+  };
+
   it('a keep baseline block in an omitted region raises an issue', () => {
-    const d = omit('strip', 'stub', 'foot');
-    for (const f of [
-      d.formats.strip?.front,
-      (d.formats.strip as never as { sizes: Record<string, Frame> }).sizes.stub,
-    ] as Frame[])
-      f.baseline = { ...f.baseline, foot: [B({ id: 'k', kind: 'note', text: 'x', keep: true })] };
+    const d = omit('strip', 'stub', 'info');
+    baseline(d, 'info', [B({ id: 'k', kind: 'note', text: 'x', keep: true })]);
     expect(added(d).join()).toContain('PRINT_REGION_OMIT');
   });
+
+  it('stub omitting a region against another size leaving it none fires PRINT_REGION_SIZES', () => {
+    const d = omit('strip', 'stub', 'foot');
+    const strip = d.formats.strip as unknown as { front: Frame; sizes: Record<string, Frame> };
+    for (const [k, f] of Object.entries({ ...strip.sizes, front: strip.front })) {
+      if (k === 'stub') continue;
+      f.slots = (f.slots ?? []).filter((s) => !(s.type === 'region' && s.region === 'foot'));
+      f.regions = { ...f.regions, foot: 'none' };
+    }
+    expect(added(d).join()).toContain('PRINT_REGION_SIZES');
+  });
+
+  it('omit at a size that cannot take it is PRINT_REGION_OMIT at that size', () => {
+    const d = omit('strip', 'dl', 'info');
+    expect(codes(d).some((c) => c.startsWith('PRINT_REGION_OMIT@') && c.includes('/dl/'))).toBe(
+      true,
+    );
+    expect(added(omit('strip', 'stub', 'info')).join()).not.toContain('PRINT_REGION_OMIT');
+  });
+
+  it.each(['terms', 'logo', 'code'] as const)(
+    'a %s baseline block in an omitted region is refused',
+    (kind) => {
+      const d = omit('strip', 'stub', 'info');
+      baseline(d, 'info', [
+        B(kind === 'code' ? { id: 'r', kind, link: 'org-site' } : { id: 'r', kind }),
+      ]);
+      expect(added(d).join()).toContain('PRINT_REGION_OMIT');
+    },
+  );
 
   it('blocks of an omitted region give one omitted event each and no items', () => {
     const d = omit('strip', 'stub', 'foot');
