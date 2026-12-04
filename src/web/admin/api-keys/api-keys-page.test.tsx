@@ -183,7 +183,7 @@ describe('api keys page', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     const secret = within(reveal).getByLabelText('API key');
     expect(secret).not.toHaveTextContent('SECRETVALUE');
-    await user.click(within(reveal).getByRole('button', { name: 'Show API key' }));
+    await user.click(within(reveal).getByRole('button', { name: 'Reveal API key' }));
     expect(secret).toHaveTextContent('wlt_abc123_SECRETVALUE');
     await user.click(within(reveal).getByRole('button', { name: 'Copy API key' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('wlt_abc123_SECRETVALUE'));

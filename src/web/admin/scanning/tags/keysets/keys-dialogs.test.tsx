@@ -47,20 +47,22 @@ describe('New keyset', () => {
       diversify: true,
     });
     const keys = await screen.findByRole('dialog', { name: 'Keys of Staff badges' });
-    expect(keys).toHaveTextContent('Copy the secret now');
+    expect(keys).toHaveTextContent('Shown once. Store it before you close this.');
     expect(within(keys).getByRole('region', { name: 'Tag settings' })).toHaveTextContent(
       '/t/abcd1234',
     );
     // Masked until shown; closed only after the admin says they saved them.
     expect(keys).not.toHaveTextContent(META);
-    await user.click(within(keys).getByRole('button', { name: 'Show Meta key' }));
+    await user.click(within(keys).getByRole('button', { name: 'Reveal Meta key' }));
     expect(within(keys).getByRole('status', { name: 'Meta key' })).toHaveTextContent(
       META.slice(0, 12),
     );
-    const done = within(keys).getByRole('button', { name: 'Done' });
-    expect(done).toBeDisabled();
-    await user.click(within(keys).getByRole('checkbox', { name: 'I saved the keys' }));
-    await user.click(done);
+    expect(within(keys).getByRole('link', { name: 'Download keys' })).toHaveAttribute(
+      'download',
+      'Staff badges-keys.txt',
+    );
+    expect(within(keys).getByText('Write a test tag')).toBeInTheDocument();
+    await user.click(within(keys).getByRole('button', { name: 'I saved it' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Keys of Staff badges' })).toBeNull(),
     );

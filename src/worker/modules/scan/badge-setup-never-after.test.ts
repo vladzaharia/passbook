@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { grantedBatch } from '../../platform/authority.ts';
 import { run } from '../../platform/db.ts';
 import { setupCodeMatches } from './badge-setup.ts';
+import { prepareSetup, shownOnce } from './badge-setup-issue.ts';
 import { type NeverKit, neverKit } from './badge-setup-never-test-fixtures.ts';
-import { getBadgeSetup } from './repo-badge-setup.ts';
+import { addSetupCodeSet, getBadgeSetup } from './repo-badge-setup.ts';
 
 let k: NeverKit;
 beforeEach(async () => {
@@ -20,6 +22,21 @@ const matches = async (id: string, code: string) => {
 };
 const codeIn = async (res: Response) =>
   (await res.json()) as { setupCode?: string | null; setup?: { setupCode?: string | null } };
+
+/** Puts a live code on a link beside whatever PIN state the test set up; returns the code as shown. */
+const plant = async (badgeId: string) => {
+  const { ctx, org } = k.b.kit;
+  const prepared = await prepareSetup(ctx, {
+    orgId: org.id,
+    badgeId,
+    staffId: k.staffId,
+    issuedByUserId: null,
+  });
+  const g = await k.b.grantIn('live', 'org_mode.scan.badge.setup_code');
+  addSetupCodeSet(g, { badgeId, ...prepared.columns });
+  await grantedBatch(k.b.db, [g]);
+  return shownOnce(prepared).setupCode ?? '';
+};
 
 describe('BO4 no code once it cannot work', () => {
   it('answers no code while a badge PIN exists', async () => {
@@ -83,7 +100,7 @@ describe('BO4 a code that was shown stops working', () => {
     expect(new Set(seen).size).toBe(seen.length);
   });
 
-  // A link on a person who already has a PIN still returns a code, so a live code can exist beside a PIN.
+  // A link on a person with a PIN issues no code, so the live code is planted through the repo function.
   it.each([
     ['a PIN set', null, 'FRAGMENT-a'],
     ['a PIN cleared', 'FRAGMENT-first', null],
@@ -91,8 +108,7 @@ describe('BO4 a code that was shown stops working', () => {
   ])('kills a live code on %s', async (_name, before, after) => {
     await k.setPin(before);
     const { body } = await k.link();
-    const seen = body.setupCode ?? '';
-    expect(seen).not.toBe('');
+    const seen = await plant(body.id);
     expect((await k.codeRow(body.id))?.hash).not.toBeNull();
     expect(await matches(body.id, seen)).toBe(true);
     await k.setPin(after);
@@ -101,6 +117,14 @@ describe('BO4 a code that was shown stops working', () => {
     await k.setPin(null);
     await k.newCode(body.id);
     expect(await matches(body.id, seen)).toBe(false);
+  });
+
+  it('issues and stores no code on a link for a person with a PIN', async () => {
+    await k.setPin('FRAGMENT-a');
+    const { res, body } = await k.link();
+    expect(res.status).toBe(201);
+    expect(body.setupCode).toBeNull();
+    expect((await k.codeRow(body.id))?.hash).toBeNull();
   });
 
   it('kills a seen code on a plain reset', async () => {

@@ -22,6 +22,7 @@ import { idpCodeOf } from './errors.ts';
 import type { DirtyRow } from './repo-dirty.ts';
 import { openDriftOfSubject } from './repo-drift.ts';
 import { statesOfSubject } from './repo-state.ts';
+import { heldRuleTargets } from './rules-undelegated.ts';
 import { type DrainOutcome, isManaged, type RunEnv, rpcCtx, type Touched } from './run-env.ts';
 import type { ApplyResult, Target } from './types.ts';
 
@@ -52,7 +53,11 @@ const confirmedAfter = (at: number | undefined, observedAt: number | null | unde
 async function plan(env: RunEnv, subject: string, touched: Touched): Promise<number> {
   const { ctx, rpc, runId, dry } = env;
   const db = ctx.env.DB;
-  const desired = await desiredState(db, subject, ctx.clock.now());
+  let desired = await desiredState(db, subject, ctx.clock.now());
+  // Adopted groups fed only by org rules are added after a delegable sweep; while it fails they are held.
+  const guard = await heldRuleTargets(env, subject, desired);
+  desired = guard.desired;
+  const held = guard.held;
   const who: Who = { subject, userId: desired.userId };
   touched.targets = targetKeys(desired);
   if (desired.skip === 'platform_admin') return 0;
@@ -126,6 +131,10 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
           personalHeld = true;
         break;
       case 'add':
+        if (held.includes(target)) {
+          await noteDrift(ctx, runId, who, target, 'missing', open);
+          break;
+        }
         if (env.blocked.has(target)) await record(target, 'IDP_BLOCKED');
         else if (account === 'would') await noteDrift(ctx, runId, who, target, 'missing', open);
         else if (account === 'no')

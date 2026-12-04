@@ -77,6 +77,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'retired_session_ids',
   'status_incidents',
   'user_emails',
+  'user_tours',
   'wallet_logs',
   'wallet_samsung_auth_replays',
   'workbench_token_epochs',

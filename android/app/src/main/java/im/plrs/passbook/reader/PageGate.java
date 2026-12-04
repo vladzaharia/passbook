@@ -1,0 +1,42 @@
+package im.plrs.passbook.reader;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.function.Consumer;
+
+/**
+ * Which page may use the privileged bridge ops (readers, and later tag and camera work): a document on a trusted PassBook
+ * origin ({@link TrustedOrigin}, never just the configured URL) that loaded under {@code /scan}. Mirrors iOS
+ * {@code NavigationPolicy.trustsPage}. The path is recorded when the main-frame document starts loading, not read from
+ * the live URL: {@code pushState} changes that, and the scanner is its own document, so script in another page of the
+ * app cannot inherit the flag. Pure apart from the one volatile flag.
+ */
+final class PageGate implements Consumer<String> {
+    private final String devOrigin;
+    private volatile boolean scan;
+
+    PageGate(String devOrigin) { this.devOrigin = devOrigin; }
+
+    /** {@code /scan} and {@code /scan/...}, not {@code /scanner} or {@code /scan.evil}. */
+    static boolean isScanPath(String path) { return "/scan".equals(path) || (path != null && path.startsWith("/scan/")); }
+
+    /** True for a trusted-origin URL whose path is the scanner's. */
+    boolean scanPage(String url) {
+        if (url == null) return false;
+        try {
+            URI uri = new URI(url);
+            return TrustedOrigin.isTrusted(ReaderConfig.originOf(url), devOrigin) && isScanPath(uri.getPath());
+        } catch (URISyntaxException malformed) { return false; }
+    }
+
+    /** A main-frame document began loading. */
+    void pageStarted(String url) { scan = scanPage(url); }
+
+    @Override public void accept(String url) { pageStarted(url); }
+
+    /** The page is gone: nothing is allowed until the next document starts. */
+    void reset() { scan = false; }
+
+    /** The current document may use the privileged ops. */
+    boolean open() { return scan; }
+}

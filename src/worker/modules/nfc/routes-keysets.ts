@@ -45,12 +45,12 @@ const notFound = () => new NotFoundError('Keyset not found.', 'KEYSET_NOT_FOUND'
 /**
  * The caller in an org: a console session with this capability (an org the user is not in is a 404), or a
  * key bound to the org (another org, and a platform key with no org, get the same 404). A key proves
- * `scanning:manage`, which `nfc:keys` stands for.
+ * `org:manage`, which `nfc:keys` stands for.
  */
 async function acting(
   c: C,
   orgId: string,
-  capability: 'scanning:read' | 'scanning:manage',
+  capability: 'scanning:read' | 'org:manage',
   missing: () => Error,
 ) {
   const ctx = serviceContext(c);
@@ -58,7 +58,7 @@ async function acting(
   if (auth?.kind === 'api_key') {
     // Keyset keys are live only: a test-mode key (forced past the mint rule) finds nothing.
     if (auth.orgId !== orgId || auth.mode !== 'live') throw missing();
-    return { ctx, authority: await tenantAuthorityOf(ctx, auth, orgId, 'scanning:manage') };
+    return { ctx, authority: await tenantAuthorityOf(ctx, auth, orgId, 'org:manage') };
   }
   if (auth?.kind !== 'session') throw new UnauthenticatedError();
   if (!(await getOrgAccess(ctx, auth.userId, orgId))) throw missing();
@@ -71,12 +71,12 @@ const ipOf = (c: C) => ipPrefix(clientIp(c));
 async function managing(c: C, id: string) {
   const row = await keysetById(serviceContext(c).env.DB, id);
   if (!row) throw notFound();
-  const { ctx, authority } = await acting(c, row.orgId, 'scanning:manage', notFound);
+  const { ctx, authority } = await acting(c, row.orgId, 'org:manage', notFound);
   return { ctx, authority: keysetAuthorityOf(authority, ipOf(c)) };
 }
 
 const LIST = { scope: 'nfc:keys' } as const;
-const WRITE = { scope: 'nfc:keys', capability: 'scanning:manage' } as const;
+const WRITE = { scope: 'nfc:keys', capability: 'org:manage' } as const;
 /** Permanent for every tag on the keyset: a session with a recent sign-in, never a key. */
 const IRREVERSIBLE = { ...WRITE, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 const personOnly = (c: C) => {
@@ -86,7 +86,7 @@ const personOnly = (c: C) => {
 const orgMissing = () => new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
 
 /**
- * Secure tag keysets under /api/v1/nfc/keysets. Console sessions with scanning:read (list) or scanning:manage, or
+ * Secure tag keysets under /api/v1/nfc/keysets. Console sessions with scanning:read (list) or org:manage (write), or
  * a live `nfc:keys` key of the org. A keyset's keys appear only in the response that generates them (an
  * `Idempotency-Key` replay shows `keys: null`), but a key that relays first keying through `/nfc/tag-programs`
  * sees the keys of the tags it programs. A key's writes share 30 a day.
@@ -125,7 +125,7 @@ export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
     },
     async (c) => {
       const orgId = orgOf(c.var.auth, c.req.valid('query').orgId);
-      const { ctx, authority } = await acting(c, orgId, 'scanning:manage', orgMissing);
+      const { ctx, authority } = await acting(c, orgId, 'org:manage', orgMissing);
       const a = keysetAuthorityOf(authority, ipOf(c));
       const input = c.req.valid('json');
       return credentialOnce(c, ctx, {

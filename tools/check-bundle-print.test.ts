@@ -62,8 +62,8 @@ describe('check-bundle: print registry', () => {
       errors: [],
     });
     files['/assets/print-b.js'] = `${PRINT_DESIGNS_MARKER}${noise(PRINT_ENGINE_BUDGET_BYTES * 2)}`;
-    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toMatch(
-      /exceeds budget 63000 B/,
+    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toContain(
+      `exceeds budget ${PRINT_ENGINE_BUDGET_BYTES} B`,
     );
   });
 

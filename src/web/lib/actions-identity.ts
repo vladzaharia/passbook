@@ -12,6 +12,7 @@ export const IDENTITY_RUN_ACTIONS = {
   ...PASS_RUN_ACTIONS,
   'brand.created': a('Brand created', rotate, 'success'),
   'brand.updated': a('Brand updated', rotate, 'info'),
+  'brand.renamed': a('Brand renamed', rotate, 'info'),
   'brand.archived': a('Brand archived', rotate, 'warning'),
   'identity.dormant': a('Identity idle', Clock, 'warning'),
   'identity.retired': a('Identity retired', rotate, 'warning'),

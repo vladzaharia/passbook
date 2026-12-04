@@ -254,7 +254,7 @@ export async function loadSetupFacts(
     loadTemplates(ctx, orgId, mode, upper),
     Promise.all(
       PROVIDERS.map((p) =>
-        enrolmentView(ctx, orgId, mode, p, enrolments.find((r) => r.provider === p) ?? null),
+        enrolmentView(ctx, mode, p, enrolments.find((r) => r.provider === p) ?? null),
       ),
     ),
     loadApple(ctx, orgId, mode, isEntitled(plan, 'identity.managed')),
