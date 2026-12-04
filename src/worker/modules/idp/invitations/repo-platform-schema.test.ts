@@ -302,7 +302,12 @@ describe('0443 rows through the repo', () => {
     expect(row && { name: row.name, support: row.support, org: platformOrg(row) }).toEqual({
       name: 'Ada',
       support: 1,
-      org: { mode: 'existing', id: org.id, name: 'Acme', roles: ['pass_operator', 'template_author'] },
+      org: {
+        mode: 'existing',
+        id: org.id,
+        name: 'Acme',
+        roles: ['pass_operator', 'template_author'],
+      },
     });
 
     const s = slug();
