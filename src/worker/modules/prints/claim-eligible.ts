@@ -19,5 +19,6 @@ export async function claimEligible(
   if (!spec || paper.add !== true || !paper.holder || !hasClaimCode(spec)) return false;
   if (!(await passReplaceable(ctx, pass))) return false;
   const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
-  return !manifest?.scan?.lookup?.input;
+  const scan = manifest?.scan as { lookup?: { input?: unknown } } | undefined;
+  return !scan?.lookup?.input;
 }
