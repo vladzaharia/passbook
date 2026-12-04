@@ -148,6 +148,15 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.
 
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when NFC is present and on. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`. One op at a time.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `NfcA.transceive`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run. A tag lost mid-run sends the responses so far (no `refused`), then `tagLost`.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5; not Type 2): `Ndef.writeNdefMessage` (or `NdefFormatable.format` on a blank tag), then `Ndef.makeReadOnly` for `lock:'permanent'` (refused with `UNSUPPORTED` before anything is written until the hold fetch exists), then a read-back. The earlier `NfcA`/`IsoDep` connection is closed first. Reply `tagWritten{id, session, tag}` (`tag` is the read-back: first Text or URI record only) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session, `tagLost` follows) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames`, `responses` and records are never logged.
+
 ## Scan gate (v2 addendum)
 
 - `hello` may carry `features:string[]`. The web sends `['scanAck']` when it

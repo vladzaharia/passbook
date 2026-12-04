@@ -166,6 +166,28 @@ public final class TagSession {
         else out.deadline(deadline);
     }
 
+    /** Where a write stands: inside its window, past it, or no longer this session. */
+    public enum Window { OPEN, EXPIRED, GONE }
+
+    /** What a write needs from the held tag's session; {@code generation} ties later {@link #window} checks to it. */
+    public record Claim(long generation, String chip, Integer ccSize) {}
+
+    /** The held {@code write} session {@code forSession}, or null (not held, another id, or not a write session). */
+    public synchronized Claim claim(String forSession) {
+        if (state != State.HELD || intent != Intent.WRITE || forSession == null || !forSession.equals(session)) return null;
+        return new Claim(generation, chip, ccSize);
+    }
+
+    public synchronized Window window(long claimed) {
+        if (state != State.HELD || generation != claimed) return Window.GONE;
+        return expired() ? Window.EXPIRED : Window.OPEN;
+    }
+
+    /** The tag left mid-write: ends the session and tells the page. Ignored when the claim is stale. */
+    public synchronized void tagLost(long claimed) {
+        if (state == State.HELD && generation == claimed) finish(true);
+    }
+
     private boolean expired() { return state != State.IDLE && clock.now() >= deadline; }
 
     private void finish(boolean notify) {

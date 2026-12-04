@@ -40,6 +40,11 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         this.ctx = ctx; this.nfc = nfc; handler = ctx.handler;
     }
 
+    TagSession session() { return session; }
+
+    /** The held tag; read on the main thread. */
+    TagSessionIo.Held held() { return held; }
+
     @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd"); }
     @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE) : List.of(); }
 
