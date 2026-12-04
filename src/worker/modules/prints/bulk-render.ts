@@ -33,7 +33,7 @@ export type Ticket = {
 export function imagesOfTicket({ images }: Ticket): PartImage[] {
   const out: PartImage[] = [];
   const add = (s: ImageSource | undefined, art: boolean, photo = false) =>
-    s && out.push({ id: s.id, pixels: pixelsOf(s.bytes, art, photo), photo });
+    s && out.push({ id: s.id, pixels: pixelsOf(s.bytes, art), photo });
   add(images.logo, false);
   add(images.art, true);
   add(images.photo, false, true);
@@ -65,18 +65,15 @@ function scoped(items: SceneItem<SceneDrawing>[], n: number): SceneItem<SceneDra
 
 type Drawn = { mono: boolean; scene: Scene<SceneDrawing>; sources: Map<string, ImageSource> };
 
-/** The tickets of one part as a PDF: runs of one kind are drawn together, then joined in order. */
-export async function renderPart(
+/** What laying out a part's tickets produced: reused for each face of the part. */
+export type PartPlan = (Drawn | null)[];
+
+/** Lays out the tickets of one part (reads, brand, code): once per part, whatever faces it is drawn in. */
+export async function planPart(
   ctx: ServiceContext,
   tickets: readonly Ticket[],
-  options: { face: PrintFace; zone: string },
-): Promise<RenderedPart> {
-  const { face, zone } = options;
-  let lossy = false;
-  const onLossy = () => {
-    lossy = true;
-    ctx.log.warn('prints.pdf_lossy_text', { code: 'PRINT_PDF_TEXT_LOSSY' });
-  };
+  zone: string,
+): Promise<PartPlan> {
   const planned: (Drawn | null)[] = [];
   for (const { pass, model, images } of tickets) {
     const spec = specDesignOf(model.design);
@@ -95,12 +92,33 @@ export async function renderPart(
       ...(claimBase ? { claimBase } : {}),
     };
     const laid = specPlan(ctx, pass, spec, sheet, zone);
-    if ('refused' in laid) planned.push(null);
-    else if (pagesFor(laid.scene, face).length === 0) {
-      specRefuser(ctx, pass, spec)(`no ${face} page`);
-      planned.push(null);
-    } else planned.push(laid);
+    planned.push('refused' in laid ? null : laid);
   }
+  return planned;
+}
+
+/** The tickets of one part as a PDF: runs of one kind are drawn together, then joined in order. */
+export async function renderPlanned(
+  ctx: ServiceContext,
+  tickets: readonly Ticket[],
+  plan: PartPlan,
+  face: PrintFace,
+): Promise<RenderedPart> {
+  let lossy = false;
+  const onLossy = () => {
+    lossy = true;
+    ctx.log.warn('prints.pdf_lossy_text', { code: 'PRINT_PDF_TEXT_LOSSY' });
+  };
+  // A ticket with nothing on this face is drawn by the legacy path, as before.
+  const planned = plan.map((d, i) => {
+    const t = tickets[i];
+    if (d && t && pagesFor(d.scene, face).length === 0) {
+      const spec = specDesignOf(t.model.design);
+      if (spec) specRefuser(ctx, t.pass, spec)(`no ${face} page`);
+      return null;
+    }
+    return d;
+  });
   const fit = fitSummary(
     tickets.map((t, i) => ({ passId: t.pass.id, fit: planned[i]?.scene.fit })),
   );
@@ -178,4 +196,13 @@ export async function reverseTickets(bytes: Uint8Array, perTicket: number[]): Pr
     .flat();
   for (const page of await doc.copyPages(source, order)) doc.addPage(page);
   return doc.save();
+}
+
+/** One part in one face: plans and draws. A job drawing several faces of a part plans once and calls `renderPlanned`. */
+export async function renderPart(
+  ctx: ServiceContext,
+  tickets: readonly Ticket[],
+  options: { face: PrintFace; zone: string },
+): Promise<RenderedPart> {
+  return renderPlanned(ctx, tickets, await planPart(ctx, tickets, options.zone), options.face);
 }
