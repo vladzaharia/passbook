@@ -14,6 +14,7 @@ import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { createKioskDevice } from '../kiosk/device-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
@@ -41,6 +42,7 @@ export function registerSessionDevices(router: Router): void {
         scope: ['scanning:admin', 'scanning:write'],
         capability: 'scanning:manage',
         feature: 'scanning.devices',
+        stepUp: { maxAgeSec: STEP_UP_SECONDS },
       },
       params: IdParamSchema,
       body: CreateSessionDeviceSchema,

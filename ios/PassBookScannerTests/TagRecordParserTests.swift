@@ -1,3 +1,4 @@
+import CoreNFC
 import XCTest
 @testable import PassBookScanner
 
@@ -135,5 +136,14 @@ final class TagRecordParserTests: XCTestCase {
         let wire = TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: nil).wire
         XCTAssertNil(wire["uid"])
         XCTAssertEqual(wire["tech"] as? String, "unknown")
+    }
+
+    func testNFCReaderCapsRecordAt1024Bytes() {
+        func payload(_ n: Int) -> NFCNDEFPayload {
+            NFCNDEFPayload(format: .nfcWellKnown, type: Data([0x54]), identifier: Data(),
+                           payload: Data([0x02, 0x65, 0x6E] + [UInt8](repeating: 0x61, count: n)))
+        }
+        XCTAssertNotNil(NFCReader.decode(payload(1024)))
+        XCTAssertNil(NFCReader.decode(payload(1025)))
     }
 }

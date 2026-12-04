@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostOf, maskUrl, normalizeEndpointUrl } from './url.ts';
+import { budgetHostOf, hostOf, maskUrl, normalizeEndpointUrl } from './url.ts';
 
 describe('endpoint url', () => {
   it('keeps a public https url and drops the fragment', () => {
@@ -43,5 +43,31 @@ describe('endpoint url', () => {
     expect(maskUrl(url)).toBe('hooks.zapier.com/…');
     expect(maskUrl(url)).not.toContain('s3cret');
     expect(maskUrl('https://hooks.example.com/')).toBe('hooks.example.com');
+  });
+});
+
+describe('budgetHostOf', () => {
+  it('shares one key across subdomains of a site', () => {
+    expect(budgetHostOf('https://a.example.com/x')).toBe('example.com');
+    expect(budgetHostOf('https://b.example.com/y')).toBe(budgetHostOf('https://a.example.com/x'));
+    expect(budgetHostOf('https://a.example.co.uk/')).toBe('example.co.uk');
+  });
+  it('keeps private-suffix tenants apart', () => {
+    expect(budgetHostOf('https://a.github.io/')).toBe('a.github.io');
+    expect(budgetHostOf('https://b.github.io/')).not.toBe(budgetHostOf('https://a.github.io/'));
+  });
+  it.each([
+    'https://abc.m.pipedream.net/x',
+    'https://acme.n8n.cloud/x',
+    'https://hook.eu1.make.com/x',
+    'https://acme.webhook.office.com/x',
+    'https://acme.inngest.com/x',
+  ])('keeps the multi-tenant receiver %s on its full host', (u) => {
+    expect(budgetHostOf(u)).toBe(new URL(u).hostname);
+  });
+  it('keys IP literals and localhost as themselves', () => {
+    expect(budgetHostOf('https://203.0.113.5/')).toBe('203.0.113.5');
+    expect(budgetHostOf('https://[2001:db8::1]/')).toBe('[2001:db8::1]');
+    expect(budgetHostOf('https://localhost/')).toBe('localhost');
   });
 });

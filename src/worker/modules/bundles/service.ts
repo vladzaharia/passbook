@@ -318,6 +318,7 @@ export async function sendBundleEmail(
       request: {
         method: 'POST',
         path: `/bundles/${id}/send-email`,
+        query: '',
         body: { to: input.to?.toLowerCase() },
       },
     },

@@ -54,6 +54,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   credentials: SEALED,
   data_request_passes: 'privacy request case file, handled in the app',
   data_requests: 'privacy request case file, handled in the app',
+  holder_suppressions: 'keyed digests of erased mailboxes, never an address',
   developer_sandboxes: 'a sandbox record: ids and funnel times, no content',
   developer_invitations: 'pending invitations carry a token hash and an address: invite again',
   developer_invite_setups: 'Polaris ID signup token ids of an invitation',

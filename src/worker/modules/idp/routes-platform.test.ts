@@ -10,6 +10,7 @@ import {
 } from '../../../shared/contracts/idp-access.ts';
 import { admin, f, installOpsRig, rig, start } from './ops-test-fixtures.ts';
 import { recordDrift } from './repo-drift.ts';
+import { insertGrant, revokeGrant } from './repo-role-grants.ts';
 
 installOpsRig();
 
@@ -49,6 +50,28 @@ describe('platform routes', () => {
     removeFakeIdp(rig.h.env);
     const gone = IdpStatusSchema.parse(await (await start(P, 'GET', a.headers)).json());
     expect(gone).toMatchObject({ connected: false, mode: null, frozen: null });
+  });
+
+  it('reports no platform admin only while there is no live grant and no pin', async () => {
+    const a = await admin();
+    const db = rig.h.env.DB;
+    const issues = async () =>
+      IdpStatusSchema.parse(await (await start(P, 'GET', a.headers)).json()).issues.map(
+        (i) => i.code,
+      );
+    expect(await issues()).toContain('no_platform_admin');
+    const g = { userId: a.user.id, role: 'platform_admin' as const, by: a.user.id, now: 1 };
+    await insertGrant(db, { id: 'pa-1', userId: g.userId, role: g.role, grantedBy: g.by, now: 1 });
+    expect(await issues()).not.toContain('no_platform_admin');
+    await revokeGrant(db, { ...g, now: 2 });
+    expect(await issues()).toContain('no_platform_admin');
+    const env = rig.h.env as unknown as Record<string, string | undefined>;
+    env.OIDC_PLATFORM_ADMIN_SUBJECTS = 'sub-pinned';
+    try {
+      expect(await issues()).not.toContain('no_platform_admin');
+    } finally {
+      env.OIDC_PLATFORM_ADMIN_SUBJECTS = undefined;
+    }
   });
 
   it('lists open differences', async () => {

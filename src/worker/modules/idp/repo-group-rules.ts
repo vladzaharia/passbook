@@ -62,6 +62,15 @@ export const liveRulesOfGroup = (db: D1Database, groupKey: string) =>
     [groupKey],
   );
 
+/** The groups that have a live rule: the sweep reads the binding only when this is not empty. */
+export const liveRuleGroupKeys = async (db: D1Database): Promise<string[]> =>
+  (
+    await all<{ group_key: string }>(
+      db,
+      'SELECT DISTINCT group_key FROM idp_group_rules WHERE ended_at IS NULL ORDER BY group_key',
+    )
+  ).map((r) => r.group_key);
+
 /** Tenant-scoped: the live rules that feed from one org (the org closes, its rules end with it). */
 export const liveRulesOfOrg = (db: D1Database, orgId: string) =>
   all<RuleRow>(
