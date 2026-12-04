@@ -18,6 +18,10 @@ export function appliedAmount(effect: Pick<ValueEffect, 'before' | 'after'>): nu
   return Math.round(Math.abs(numberOf(effect.after) - numberOf(effect.before)) * 1e8) / 1e8;
 }
 
+/** A set that lands on a number moves an amount too, so the daily amount counts it like an add or a take. */
+export const movesAmount = (kind: string, after: Json): boolean =>
+  kind === 'add' || kind === 'take' || (kind === 'set' && typeof after === 'number');
+
 export type EffectStopReason =
   | 'no_balance'
   | 'card_full'

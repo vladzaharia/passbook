@@ -7,7 +7,14 @@ import type { ActRequest } from './act-claim.ts';
 import { finishStop, type StopContext } from './act-stop.ts';
 import { scanValueOf } from './act-value-result.ts';
 import { localDayStart } from './counts.ts';
-import { amountOf, ScanEffectStop, schemaOf, valueEffect } from './effects-value.ts';
+import {
+  amountOf,
+  appliedAmount,
+  movesAmount,
+  ScanEffectStop,
+  schemaOf,
+  valueEffect,
+} from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import { amountUsedSince } from './repo-scan-amount.ts';
 import type { Found, Stop } from './resolve.ts';
@@ -64,13 +71,23 @@ export async function valueRefusal(
       return new ScanEffectStop('limit_reached');
   }
   try {
-    valueEffect(
+    const effect = valueEffect(
       action,
       found.template.manifest,
       pass,
       { amount: req.amount, value: req.value },
       await pendingCap(ctx, found, action),
     );
+    // A set on a number moves an amount too: it spends the daily amount like an add or a take.
+    if (limit != null && action.kind === 'set' && movesAmount(action.kind, effect.after)) {
+      const used = await amountUsedSince(
+        ctx.env.DB,
+        actor,
+        localDayStart(ctx.clock.now(), actor.timeZone),
+      );
+      if (Math.round((used + appliedAmount(effect)) * 1e6) / 1e6 > limit)
+        return new ScanEffectStop('limit_reached');
+    }
     return null;
   } catch (error) {
     if (error instanceof ScanEffectStop) return error;

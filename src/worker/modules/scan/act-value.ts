@@ -25,7 +25,13 @@ import { finishValueResult, publishedPassJson } from './act-value-result.ts';
 import { addValueStatements, gateUnchanged, type ValueScan } from './act-value-statements.ts';
 import { historyPlan } from './card.ts';
 import { localDayStart, planCommitCounts } from './counts.ts';
-import { appliedAmount, ScanEffectStop, type ValueEffect, valueEffect } from './effects-value.ts';
+import {
+  appliedAmount,
+  movesAmount,
+  ScanEffectStop,
+  type ValueEffect,
+  valueEffect,
+} from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import type { LedgerFacts } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
@@ -103,7 +109,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
   const limit = actor.settings.dailyAmount;
   const dailyLimit = () => {
     const applied = st.effect ? appliedAmount(st.effect) : 0;
-    return limit != null && applied > 0 && (action.kind === 'add' || action.kind === 'take')
+    return limit != null && applied > 0 && st.effect && movesAmount(action.kind, st.effect.after)
       ? [
           dailyAmountCheck(
             actor.actorKey,
@@ -141,7 +147,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     effect: ValueEffect,
   ): Promise<Planned> => {
     const statements = await addValueStatements(g, scan, passWon, pass, {
-      amount: action.kind === 'add' || action.kind === 'take' ? appliedAmount(effect) : null,
+      amount: movesAmount(action.kind, effect.after) ? appliedAmount(effect) : null,
       before: json(effect.before),
       after: json(effect.after),
     });

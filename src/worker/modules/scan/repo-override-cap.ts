@@ -18,18 +18,20 @@ const windowOf = (ctx: ServiceContext) => {
   return { now, window: now - (now % HOUR) };
 };
 
+const under = (key: string, window: number) => ({
+  sql: 'COALESCE((SELECT count FROM counters WHERE key=? AND window_start=?),0) < ?',
+  params: [key, window, OVERRIDE_CAP],
+});
+
 /**
- * Refuses when the hour's cap is spent: 429, and the first refusal of the hour is audited once. Counts
- * nothing; `countOverride` does that once the action succeeded, so a held answer or a retry costs no slot.
+ * Takes one slot of the hour's cap in a single statement, so the check and the count cannot be split by a
+ * concurrent override. Refuses with 429 when the cap is spent, and audits the first refusal of the hour once.
+ * Give the slot back with `refundOverride` when the action did not commit.
  */
-export async function assertUnderOverrideCap(ctx: ServiceContext, a: CapActor): Promise<void> {
+export async function reserveOverride(ctx: ServiceContext, a: CapActor): Promise<void> {
   const { now, window } = windowOf(ctx);
-  const row = await ctx.env.DB.prepare(
-    'SELECT count FROM counters WHERE key = ? AND window_start = ?',
-  )
-    .bind(`scan:ovr:${a.actorKey}`, window)
-    .first<{ count: number }>();
-  if ((row?.count ?? 0) < OVERRIDE_CAP) return;
+  const key = `scan:ovr:${a.actorKey}`;
+  if (await bumpIfStmt(ctx.env.DB, key, window, under(key, window)).first()) return;
   if (await claim(ctx.env.DB, `scan:ovr:capped:${a.actorKey}`, window))
     await auditStmt(ctx.env.DB, ctx, {
       orgId: a.orgId,
@@ -43,8 +45,18 @@ export async function assertUnderOverrideCap(ctx: ServiceContext, a: CapActor): 
   });
 }
 
-/** One override or mark-out done. */
-export async function countOverride(ctx: ServiceContext, a: CapActor): Promise<void> {
+/** Returns a slot `reserveOverride` took, for an action that did not commit (a held answer, a replay, a failure). */
+export async function refundOverride(ctx: ServiceContext, a: CapActor): Promise<void> {
   const { window } = windowOf(ctx);
-  await bumpIfStmt(ctx.env.DB, `scan:ovr:${a.actorKey}`, window, { sql: '1', params: [] }).run();
+  const key = `scan:ovr:${a.actorKey}`;
+  await bumpIfStmt(
+    ctx.env.DB,
+    key,
+    window,
+    {
+      sql: 'EXISTS (SELECT 1 FROM counters WHERE key=? AND window_start=? AND count>0)',
+      params: [key, window],
+    },
+    -1,
+  ).run();
 }
