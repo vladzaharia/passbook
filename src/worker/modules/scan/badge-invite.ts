@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { BadgeInviteResponseSchema } from '../../../shared/contracts/scan-badges.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { bump } from '../../platform/counters.ts';
-import { ConflictError, NotFoundError, RateLimitedError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { badgeOnboardingState } from './badge-onboarding.ts';
@@ -77,7 +77,8 @@ export async function inviteBadge(
   try {
     await g.commit();
   } catch (error) {
-    await bump(db, key, day, -1);
+    // A refusal raised before the write landed gives the count back; an unknown error may follow the write.
+    if (error instanceof AppError) await bump(db, key, day, -1);
     throw error;
   }
   await mailBadgeNotice(ctx, {
