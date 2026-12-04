@@ -363,6 +363,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:id/billing/plan-change/undo",
         "POST /api/v1/orgs/:id/billing/purchases",
         "POST /api/v1/orgs/:id/billing/purchases/preview",
+        "POST /api/v1/orgs/:id/credentials/revoke",
         "POST /api/v1/orgs/:id/developer-invitations",
         "POST /api/v1/orgs/:id/invitations",
         "POST /api/v1/orgs/:id/invitations/:invitationId/resend",
