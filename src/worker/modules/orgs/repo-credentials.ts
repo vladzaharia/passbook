@@ -49,6 +49,7 @@ export async function revokeOrgCredentialsSince(
       kind: 'platform',
       userId: admin.userId,
       sessionIdHash: admin.sessionId,
+      orgId,
       inactiveOk: true,
     },
     target: orgId,
@@ -57,7 +58,7 @@ export async function revokeOrgCredentialsSince(
     tables: ['api_keys', 'scanners', 'org_invitations', 'org_memberships', 'webhook_endpoints'],
   });
   g.add(grantedAudit(g, ctx, audit));
-  const open = { org_id: orgId, revoked_at: null };
+  const open = { revoked_at: null };
   g.update('api_keys', {
     set: { revoked_at: now },
     where: { ...open, created_at: gte(since) },
@@ -86,7 +87,7 @@ export async function revokeOrgCredentialsSince(
   });
   g.update('webhook_endpoints', {
     set: { status: 'paused', updated_at: now },
-    where: { org_id: orgId, status: 'active', updated_at: gte(since) },
+    where: { status: 'active', updated_at: gte(since) },
     returning: ['id'],
   });
   const results = await g.commit();

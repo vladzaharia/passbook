@@ -5572,6 +5572,15 @@
       ]
     },
     {
+      "code": "ORG_NOT_SUSPENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ORG_PERSONAL",
       "statuses": [
         403

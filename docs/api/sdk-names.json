@@ -1451,6 +1451,10 @@
     "resource": "platform.orgs",
     "method": "create"
   },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "resource": "platform.orgs",
+    "method": "revokeCredentials"
+  },
   "orgs.postOrgsByIdStatus": {
     "resource": "platform.orgs",
     "method": "setStatus"

@@ -220,4 +220,13 @@ describe('platform principal with inactiveOk', () => {
       /allowlisted/,
     );
   });
+
+  it('holds the credentials revoke of a suspended org but not the status change', () => {
+    expect(scopeOf({ purpose: 'platform.org.credentials_revoke', principal: admin } as never)).toBe(
+      'platform',
+    );
+    expect(() => scopeOf({ purpose: 'platform.org.status', principal: admin } as never)).toThrow(
+      /allowlisted/,
+    );
+  });
 });

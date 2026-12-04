@@ -4,6 +4,7 @@ import {
   MailPlus,
   MailWarning,
   MailX,
+  ShieldX,
   UserCheck,
   UserCog,
   UserMinus,
@@ -16,6 +17,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 /** Invitations, memberships and the security notice: sent, accepted, resent, revoked, joined, changed, removed. */
 export const MEMBER_ACTIONS = {
   ...BILLING_ACTIONS,
+  'org.credentials.revoke': a('Recent access revoked', ShieldX, 'danger'),
   'org.security_notice': a('Security notice sent', MailWarning, 'warning'),
   'org_invitation.accept': a('Invitation accepted', MailCheck, 'success'),
   'org_invitation.create': a('Member invited', MailPlus, 'success'),

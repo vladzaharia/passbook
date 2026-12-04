@@ -155888,6 +155888,193 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/credentials/revoke": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:orgs",
+        "summary": "Revoke the access a suspended organization gained since a time",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "since": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "since"
+                ]
+              },
+              "example": {
+                "since": 1794362400000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "integer"
+                    },
+                    "scanners": {
+                      "type": "integer"
+                    },
+                    "invitations": {
+                      "type": "integer"
+                    },
+                    "memberships": {
+                      "type": "integer"
+                    },
+                    "sessions": {
+                      "type": "integer"
+                    },
+                    "endpoints": {
+                      "type": "integer"
+                    },
+                    "connections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "scanners",
+                    "invitations",
+                    "memberships",
+                    "sessions",
+                    "endpoints",
+                    "connections"
+                  ]
+                },
+                "example": {
+                  "keys": 39,
+                  "scanners": 27,
+                  "invitations": 38,
+                  "memberships": 2,
+                  "sessions": 34,
+                  "endpoints": 13,
+                  "connections": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000051",
+                      "name": "Booking sheet"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "orgs.postOrgsByIdCredentialsRevoke",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_RESTRICTED_ROUTE",
+          "BRANDING_UNREADABLE",
+          "BRAND_ASSET_NOT_FOUND",
+          "BRAND_IMAGE_NOT_FOUND",
+          "BRAND_MARK_NOT_ALLOWED",
+          "BRAND_NOT_FOUND",
+          "ENTITLEMENTS_CHANGED",
+          "FOOTER_REQUIRED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_OWNED",
+          "IDENTITY_NOT_FOUND",
+          "IDP_SIGN_IN_REQUIRED",
+          "IMAGE_BYTES",
+          "IMAGE_INVALID",
+          "IMAGE_NOT_FOUND",
+          "IMAGE_SCALE",
+          "IMAGE_SIZE",
+          "INVITATION_INVALID",
+          "INVITATION_PENDING",
+          "KEY_CANNOT_ADMINISTER",
+          "LAST_ORG_ADMIN",
+          "MEMBERSHIP_CONFLICT",
+          "MEMBERSHIP_NOT_FOUND",
+          "MISSING_SCOPE",
+          "MODE_LIVE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_ADD_ME_NEEDS_PERSON",
+          "ORG_CONFLICT",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "ORG_PERSONAL",
+          "ORG_PERSONAL_SINGLE_MEMBER",
+          "ORG_SLUG_RESERVED",
+          "ORG_SLUG_TAKEN",
+          "ORG_STATUS_ALONE",
+          "PASS_SETUP_BRAND_FIELD",
+          "PASS_SETUP_CHANGED",
+          "PASS_SETUP_EMPTY",
+          "PRESET_MOVING",
+          "PRESET_NOT_FOUND",
+          "RATE_LIMITED",
+          "SETTINGS_CHANGED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/workspace": {
       "get": {
         "summary": "Get an organization workspace",

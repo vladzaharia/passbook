@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/orgs/{id}/credentials/revoke new operation",
+      "class": "additive",
+      "operationId": "orgs.postOrgsByIdCredentialsRevoke",
+      "op": "POST /api/v1/orgs/{id}/credentials/revoke",
+      "change": "new operation",
+      "note": "Revoke the keys, scanners, invitations, memberships, sessions and webhooks a suspended organization gained since a time."
+    }
+  ]
+}
