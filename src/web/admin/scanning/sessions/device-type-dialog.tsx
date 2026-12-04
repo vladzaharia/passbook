@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { DEVICE_TYPE_COPY } from '@/shared/copy/scan-device-types.ts';
 import { type DeviceType, typeOf } from '@/shared/scan-roles.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { ApiError, errorMessage, UserMessageError } from '@/web/lib/errors.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import { Callout, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { useBulkSwitchType } from './api.ts';
@@ -20,12 +20,20 @@ export function DeviceTypeDialog({
   sessionId: string;
   orgId: string;
   devices: readonly ScanningDevice[];
-  onClose: () => void;
+  /** `applied` is true after a successful change, false on cancel. */
+  onClose: (applied: boolean) => void;
 }) {
   const [type, setType] = useState<DeviceType>();
   const dry = useBulkSwitchType(sessionId);
   const apply = useBulkSwitchType(sessionId);
   const ids = devices.map((d) => d.id);
+  const names = new Map(devices.map((d) => [d.id, d.name]));
+  // One key per request body: a retry of the same change reuses it, a changed body gets its own.
+  const idem = useRef<{ sig: string; key: string } | undefined>(undefined);
+  const keyFor = (sig: string) => {
+    if (idem.current?.sig !== sig) idem.current = { sig, key: crypto.randomUUID() };
+    return idem.current.key;
+  };
   const locked = type ? planOption(devices, type) : undefined;
   const results = dry.data?.devices ?? [];
   const allowed = results.filter((r) => !r.refusal);
@@ -53,34 +61,52 @@ export function DeviceTypeDialog({
     fieldStep: {},
     onFinish: async () => {
       if (!type) return;
-      await apply.mutateAsync({ deviceIds: allowed.map((r) => r.id), type });
-      onClose();
+      const deviceIds = allowed.map((r) => r.id);
+      try {
+        await apply.mutateAsync({
+          body: { deviceIds, type },
+          key: keyFor(`${type}:${deviceIds.join(',')}`),
+        });
+      } catch (cause) {
+        if (cause instanceof ApiError && cause.devices.length) {
+          mutate({ body: { deviceIds: key.split(','), type, dryRun: true } });
+          const who = cause.devices.map((d) => names.get(d.id) ?? d.id).join(', ');
+          throw new UserMessageError(`Refused: ${who}. Review is updated.`);
+        }
+        throw cause;
+      }
+      onClose(true);
     },
   });
-  const { mutate } = dry;
+  const { mutate, reset } = dry;
   const key = ids.join(',');
   useEffect(() => {
-    if (w.id === 'review' && type) mutate({ deviceIds: key.split(','), type, dryRun: true });
+    if (w.id === 'review' && type) {
+      mutate({ body: { deviceIds: key.split(','), type, dryRun: true } });
+    }
   }, [w.id, type, key, mutate]);
-  const names = new Map(devices.map((d) => [d.id, d.name]));
   const current = new Map(
     devices.map((d) => [d.id, typeOf(d.deviceRole, d.effectiveSurface ?? d.surface)]),
   );
   return (
     <WizardDialog
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && onClose(false)}
       title="Change type"
       wizard={w}
-      finishLabel={`Change ${allowed.length || ''} ${allowed.length === 1 ? 'device' : 'devices'}`.replace(
-        '  ',
-        ' ',
-      )}
+      finishLabel={finishLabel(allowed.length)}
       busy={apply.isPending}
     >
       {w.id === 'type' ? (
         <div className="grid gap-4">
-          <TypeStep devices={devices} value={type} onChange={setType} />
+          <TypeStep
+            devices={devices}
+            value={type}
+            onChange={(next) => {
+              reset();
+              setType(next);
+            }}
+          />
           {locked?.key ? <IncludedGate feature={locked.key} orgId={orgId} /> : null}
         </div>
       ) : dry.isError ? (
@@ -94,4 +120,9 @@ export function DeviceTypeDialog({
       )}
     </WizardDialog>
   );
+}
+
+function finishLabel(n: number) {
+  const noun = n === 1 ? 'device' : 'devices';
+  return n ? `Change ${n} ${noun}` : `Change ${noun}`;
 }

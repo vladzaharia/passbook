@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type {
@@ -80,6 +80,8 @@ export function SessionDetail({
   const active = s.status === 'active';
   const devices = s.devices.filter((d) => showRevoked || !d.revoked);
   const selection = useDeviceSelection(devices);
+  const typeButton = useRef<HTMLButtonElement>(null);
+  const devicesTitle = useRef<HTMLHeadingElement>(null);
   return (
     <>
       <PageHeader
@@ -140,12 +142,18 @@ export function SessionDetail({
           onDialog={setDialog}
         />
         {canManage && selection.ids.length ? (
-          <SelectionBar selection={selection} onChangeType={() => setDialog('type')} />
+          <SelectionBar
+            selection={selection}
+            onChangeType={() => setDialog('type')}
+            typeRef={typeButton}
+          />
         ) : null}
         <section className="grid gap-4" aria-labelledby="session-devices-title">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="session-devices-title"
+              ref={devicesTitle}
+              tabIndex={-1}
               className="flex items-center gap-2 text-base font-semibold"
             >
               Devices <Badge>{s.deviceCount}</Badge>
@@ -260,9 +268,12 @@ export function SessionDetail({
           sessionId={s.id}
           orgId={s.orgId}
           devices={selection.selected}
-          onClose={() => {
+          onClose={(applied) => {
             setDialog(undefined);
-            selection.clear();
+            if (applied) selection.clear();
+            // After the dialog unmounts: its own focus return runs on the next tick and finds
+            // the bar (and its button) gone after an apply.
+            setTimeout(() => (applied ? devicesTitle : typeButton).current?.focus(), 50);
           }}
         />
       ) : null}

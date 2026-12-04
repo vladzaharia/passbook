@@ -121,11 +121,12 @@ export function useSwitchDeviceType(sessionId: string, id: string) {
 export function useBulkSwitchType(sessionId: string) {
   const refresh = useRefreshSessions();
   return useMutation({
-    mutationFn: (body: DeviceTypeBulkSwitch) =>
+    mutationFn: ({ body, key }: { body: DeviceTypeBulkSwitch; key?: string }) =>
       api.post(
         `/api/v1/scanning-sessions/${sessionId}/devices/type`,
         DeviceTypeBulkSwitchResultSchema,
         body,
+        key ? { headers: { 'Idempotency-Key': key } } : {},
       ),
     onSuccess: (done) => {
       if (!done.dryRun) void refresh();

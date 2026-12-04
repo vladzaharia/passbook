@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useState } from 'react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { Button, Checkbox } from '@/web/ui/index.ts';
@@ -57,9 +57,11 @@ export function SelectableDevice({
 export function SelectionBar({
   selection,
   onChangeType,
+  typeRef,
 }: {
   selection: DeviceSelection;
   onChangeType: () => void;
+  typeRef?: Ref<HTMLButtonElement>;
 }) {
   const n = selection.ids.length;
   return (
@@ -75,7 +77,7 @@ export function SelectionBar({
       />
       <span className="text-sm font-medium">{n} selected</span>
       <span className="ml-auto flex gap-2">
-        <Button size="sm" onClick={onChangeType}>
+        <Button ref={typeRef} size="sm" onClick={onChangeType}>
           Change type
         </Button>
         <Button size="sm" variant="ghost" onClick={selection.clear}>
