@@ -15,7 +15,7 @@ export interface SecretField {
   secret?: boolean;
   /** The copy button's name when "Copy <label>" reads wrong: "Copy endpoint URL". */
   copyLabel?: string;
-  /** Catches the foil sheen (default true); one sheen per reveal reads best. */
+  /** A plain field catches the foil sheen (default true); masked ones share one per reveal. */
   sheen?: boolean;
 }
 
@@ -96,7 +96,12 @@ export function SecretReveal({
   return (
     <RevealPanel
       onceNote
-      values={secrets.map((f) => ({ kind: 'secret', label: f.label, value: f.value }))}
+      values={secrets.map((f) => ({
+        kind: 'secret',
+        label: f.label,
+        value: f.value,
+        ...(f.copyLabel ? { copyLabel: f.copyLabel } : {}),
+      }))}
       className={className}
     >
       {plain.map((f) => (

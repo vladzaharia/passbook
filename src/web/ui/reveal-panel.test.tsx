@@ -26,6 +26,19 @@ describe('RevealPanel', () => {
     expect(screen.getByText('Then store it')).toBeInTheDocument();
   });
 
+  it('names Copy by copyLabel, and gives one sheen to the first secret', () => {
+    const { container } = render(
+      <RevealPanel
+        values={[
+          { kind: 'secret', label: 'Signing secret', value: 'a', copyLabel: 'Copy signing secret' },
+          { kind: 'secret', label: 'File key', value: 'b' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Copy signing secret' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.wl-sheen-once')).toHaveLength(1);
+  });
+
   it('sets a pairing code 5 + 5 with Copy, and the expiry as a clock time', () => {
     render(
       <RevealPanel

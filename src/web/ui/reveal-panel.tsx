@@ -8,7 +8,7 @@ import { Button } from './button.tsx';
 import { CopyButton } from './copy-button.tsx';
 
 export type RevealValue =
-  | { kind: 'secret'; label: string; value: string; filename?: string }
+  | { kind: 'secret'; label: string; value: string; filename?: string; copyLabel?: string }
   | { kind: 'code'; label: string; value: string; group?: 5 | 4 }
   | { kind: 'qr'; label: string; value: string; caption?: string };
 
@@ -22,11 +22,16 @@ export function SecretValue({
   label,
   value,
   showLabel = true,
+  copyLabel,
+  sheen = false,
   className,
 }: {
   label: string;
   value: string;
   showLabel?: boolean;
+  /** The copy button's name when "Copy <label>" reads wrong: "Copy signing secret". */
+  copyLabel?: string | undefined;
+  sheen?: boolean;
   className?: string;
 }) {
   const id = useId();
@@ -42,7 +47,10 @@ export function SecretValue({
         <output
           aria-label={showLabel ? undefined : label}
           aria-labelledby={showLabel ? id : undefined}
-          className="block min-w-0 flex-1 truncate font-mono text-xs text-fg-strong"
+          className={cn(
+            'relative block min-w-0 flex-1 overflow-hidden truncate font-mono text-xs text-fg-strong',
+            sheen && 'wl-sheen-once',
+          )}
         >
           {shown ? (
             value
@@ -62,7 +70,7 @@ export function SecretValue({
         >
           {shown ? 'Hide' : 'Reveal'}
         </Button>
-        <CopyButton value={value} label={`Copy ${label}`} />
+        <CopyButton value={value} label={copyLabel ?? `Copy ${label}`} />
       </div>
     </div>
   );
@@ -128,6 +136,8 @@ export function RevealPanel({
 }) {
   const qrs = values.filter((v) => v.kind === 'qr');
   const rest = values.filter((v) => v.kind !== 'qr');
+  // One sheen per reveal reads best: the first secret catches it.
+  const sheenOn = rest.find((v) => v.kind === 'secret');
   return (
     <div className={cn('wl-turn @container flex min-w-0 flex-col gap-4', className)}>
       <div
@@ -158,7 +168,13 @@ export function RevealPanel({
           <div className="flex min-w-0 flex-col items-stretch gap-2.5">
             {rest.map((v) =>
               v.kind === 'secret' ? (
-                <SecretValue key={v.label} label={v.label} value={v.value} />
+                <SecretValue
+                  key={v.label}
+                  label={v.label}
+                  value={v.value}
+                  copyLabel={v.copyLabel}
+                  sheen={v === sheenOn}
+                />
               ) : v.kind === 'code' ? (
                 <CodeValue key={v.label} {...v} />
               ) : null,
