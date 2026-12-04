@@ -13577,68 +13577,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 12.5,
+                  "t": 12.5,
+                  "w": 190.9,
+                  "h": 79
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 1,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 163.9,
-                  "t": 52,
-                  "w": 40,
-                  "h": 40
+                  "l": 91.9,
+                  "t": 12,
+                  "w": 112,
+                  "h": 80
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.22
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 171.9,
-                  "t": 60,
-                  "w": 24,
-                  "h": 24
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 12,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 176.7,
-                  "t": 64.8,
-                  "w": 14.4,
-                  "h": 14.4
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 7.2,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 181.1,
-                  "t": 69.2,
-                  "w": 5.6,
-                  "h": 5.6
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 2.8,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -13742,7 +13707,7 @@ const REGISTRY: {
                     "h": 20
                   }
                 ],
-                "base": 22,
+                "base": 30,
                 "max": 30,
                 "align": [
                   "left"
@@ -13854,8 +13819,8 @@ const REGISTRY: {
                     "h": 33.12
                   }
                 ],
-                "base": 13,
-                "max": 17,
+                "base": 17,
+                "max": 22,
                 "align": [
                   "left"
                 ],
@@ -13902,7 +13867,7 @@ const REGISTRY: {
                     "h": 45.28
                   }
                 ],
-                "base": 13,
+                "base": 17,
                 "max": 17,
                 "align": [
                   "left"
@@ -14024,10 +13989,6 @@ const REGISTRY: {
                   "text": "{{event.doors|time}}"
                 },
                 {
-                  "id": "d-3",
-                  "kind": "divider"
-                },
-                {
                   "id": "room",
                   "kind": "field",
                   "label": "Room",
@@ -14087,68 +14048,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 12.5,
+                    "t": 12.5,
+                    "w": 185,
+                    "h": 83
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 1,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 156,
-                    "t": 54,
-                    "w": 42,
-                    "h": 42
+                    "l": 80.4,
+                    "t": 12,
+                    "w": 117.6,
+                    "h": 84
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 164.4,
-                    "t": 62.4,
-                    "w": 25.2,
-                    "h": 25.2
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 12.6,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 169.44,
-                    "t": 67.44,
-                    "w": 15.12,
-                    "h": 15.12
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 7.56,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 174.06,
-                    "t": 72.06,
-                    "w": 5.88,
-                    "h": 5.88
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 2.94,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -14252,7 +14178,7 @@ const REGISTRY: {
                       "h": 20
                     }
                   ],
-                  "base": 22,
+                  "base": 30,
                   "max": 30,
                   "align": [
                     "left"
@@ -14364,8 +14290,8 @@ const REGISTRY: {
                       "h": 33.12
                     }
                   ],
-                  "base": 13,
-                  "max": 17,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -14412,7 +14338,7 @@ const REGISTRY: {
                       "h": 58.88
                     }
                   ],
-                  "base": 13,
+                  "base": 17,
                   "max": 17,
                   "align": [
                     "left"
@@ -14444,7 +14370,7 @@ const REGISTRY: {
                   "box": {
                     "l": 12,
                     "t": 266,
-                    "w": 122.33,
+                    "w": 186,
                     "h": 0.25
                   },
                   "type": "fill",
@@ -14534,10 +14460,6 @@ const REGISTRY: {
                     "text": "{{event.doors|time}}"
                   },
                   {
-                    "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -14596,68 +14518,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 16.5,
+                    "t": 16.5,
+                    "w": 246.4,
+                    "h": 129
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 1,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 198.4,
-                    "t": 81,
-                    "w": 65,
-                    "h": 65
+                    "l": 81.4,
+                    "t": 16,
+                    "w": 182,
+                    "h": 130
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 211.4,
-                    "t": 94,
-                    "w": 39,
-                    "h": 39
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 19.5,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 219.2,
-                    "t": 101.8,
-                    "w": 23.4,
-                    "h": 23.4
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 11.7,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 226.35,
-                    "t": 108.95,
-                    "w": 9.1,
-                    "h": 9.1
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 4.55,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -14761,8 +14648,8 @@ const REGISTRY: {
                       "h": 24
                     }
                   ],
-                  "base": 30,
-                  "max": 30,
+                  "base": 42,
+                  "max": 42,
                   "align": [
                     "left"
                   ],
@@ -14873,8 +14760,8 @@ const REGISTRY: {
                       "h": 43.89
                     }
                   ],
-                  "base": 17,
-                  "max": 22,
+                  "base": 22,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -14921,7 +14808,7 @@ const REGISTRY: {
                       "h": 115.91
                     }
                   ],
-                  "base": 17,
+                  "base": 22,
                   "max": 22,
                   "align": [
                     "left"
@@ -14953,7 +14840,7 @@ const REGISTRY: {
                   "box": {
                     "l": 16,
                     "t": 393.8,
-                    "w": 163.27,
+                    "w": 247.4,
                     "h": 0.25
                   },
                   "type": "fill",
@@ -15043,10 +14930,6 @@ const REGISTRY: {
                     "text": "{{event.doors|time}}"
                   },
                   {
-                    "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -15105,68 +14988,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 12.5,
+                    "t": 12.5,
+                    "w": 190.9,
+                    "h": 99
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 1,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 153.9,
-                    "t": 62,
-                    "w": 50,
-                    "h": 50
+                    "l": 63.9,
+                    "t": 12,
+                    "w": 140,
+                    "h": 100
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 163.9,
-                    "t": 72,
-                    "w": 30,
-                    "h": 30
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 15,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 169.9,
-                    "t": 78,
-                    "w": 18,
-                    "h": 18
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 9,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 175.4,
-                    "t": 83.5,
-                    "w": 7,
-                    "h": 7
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 3.5,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -15270,7 +15118,7 @@ const REGISTRY: {
                       "h": 20
                     }
                   ],
-                  "base": 22,
+                  "base": 30,
                   "max": 30,
                   "align": [
                     "left"
@@ -15382,8 +15230,8 @@ const REGISTRY: {
                       "h": 38.71
                     }
                   ],
-                  "base": 13,
-                  "max": 17,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -15430,7 +15278,7 @@ const REGISTRY: {
                       "h": 95.89
                     }
                   ],
-                  "base": 13,
+                  "base": 17,
                   "max": 17,
                   "align": [
                     "left"
@@ -15462,7 +15310,7 @@ const REGISTRY: {
                   "box": {
                     "l": 12,
                     "t": 324.6,
-                    "w": 126.27,
+                    "w": 191.9,
                     "h": 0.25
                   },
                   "type": "fill",
@@ -15552,10 +15400,6 @@ const REGISTRY: {
                     "text": "{{event.doors|time}}"
                   },
                   {
-                    "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -15614,68 +15458,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 16.5,
+                    "t": 16.5,
+                    "w": 246.4,
+                    "h": 129
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 1,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 198.4,
-                    "t": 81,
-                    "w": 65,
-                    "h": 65
+                    "l": 81.4,
+                    "t": 16,
+                    "w": 182,
+                    "h": 130
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 211.4,
-                    "t": 94,
-                    "w": 39,
-                    "h": 39
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 19.5,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 219.2,
-                    "t": 101.8,
-                    "w": 23.4,
-                    "h": 23.4
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 11.7,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 226.35,
-                    "t": 108.95,
-                    "w": 9.1,
-                    "h": 9.1
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 4.55,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -15779,8 +15588,8 @@ const REGISTRY: {
                       "h": 24
                     }
                   ],
-                  "base": 30,
-                  "max": 30,
+                  "base": 42,
+                  "max": 42,
                   "align": [
                     "left"
                   ],
@@ -15891,8 +15700,8 @@ const REGISTRY: {
                       "h": 43.89
                     }
                   ],
-                  "base": 17,
-                  "max": 22,
+                  "base": 22,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -15939,7 +15748,7 @@ const REGISTRY: {
                       "h": 115.91
                     }
                   ],
-                  "base": 17,
+                  "base": 22,
                   "max": 22,
                   "align": [
                     "left"
@@ -15971,7 +15780,7 @@ const REGISTRY: {
                   "box": {
                     "l": 16,
                     "t": 393.8,
-                    "w": 163.27,
+                    "w": 247.4,
                     "h": 0.25
                   },
                   "type": "fill",
@@ -16061,10 +15870,6 @@ const REGISTRY: {
                     "text": "{{event.doors|time}}"
                   },
                   {
-                    "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -16126,68 +15931,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 8.5,
+                  "t": 8.5,
+                  "w": 150.96,
+                  "h": 43
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 1,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 137.96,
-                  "t": 30,
-                  "w": 22,
-                  "h": 22
+                  "l": 98.36,
+                  "t": 8,
+                  "w": 61.6,
+                  "h": 44
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.22
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 142.36,
-                  "t": 34.4,
-                  "w": 13.2,
-                  "h": 13.2
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 6.6,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 145,
-                  "t": 37.04,
-                  "w": 7.92,
-                  "h": 7.92
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 3.96,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 147.42,
-                  "t": 39.46,
-                  "w": 3.08,
-                  "h": 3.08
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 1.54,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -16534,68 +16304,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 8.5,
+                    "t": 8.5,
+                    "w": 145.06,
+                    "h": 47
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 1,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 130.06,
-                    "t": 32,
-                    "w": 24,
-                    "h": 24
+                    "l": 86.86,
+                    "t": 8,
+                    "w": 67.2,
+                    "h": 48
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 134.86,
-                    "t": 36.8,
-                    "w": 14.4,
-                    "h": 14.4
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 7.2,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 137.74,
-                    "t": 39.68,
-                    "w": 8.64,
-                    "h": 8.64
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 4.32,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 140.38,
-                    "t": 42.32,
-                    "w": 3.36,
-                    "h": 3.36
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.68,
-                  "stroke": {
-                    "width": 0.35,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -16944,68 +16679,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 6.4,
+                  "t": 6.4,
+                  "w": 155.16,
+                  "h": 29.2
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 0.8,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 148.2,
-                  "t": 8.56,
-                  "w": 10.8,
-                  "h": 10.8
+                  "l": 119.96,
+                  "t": 6,
+                  "w": 42,
+                  "h": 30
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.22
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 150.36,
-                  "t": 10.72,
-                  "w": 6.48,
-                  "h": 6.48
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 3.24,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 151.66,
-                  "t": 12.01,
-                  "w": 3.89,
-                  "h": 3.89
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 1.95,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 152.84,
-                  "t": 13.2,
-                  "w": 1.51,
-                  "h": 1.51
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 0.76,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -17301,68 +17001,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 6.4,
+                    "t": 6.4,
+                    "w": 87.26,
+                    "h": 31.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.8,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 79.46,
-                    "t": 8.7,
-                    "w": 11.5,
-                    "h": 11.5
+                    "l": 49.26,
+                    "t": 6,
+                    "w": 44.8,
+                    "h": 32
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 81.76,
-                    "t": 11,
-                    "w": 6.9,
-                    "h": 6.9
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 3.45,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 83.14,
-                    "t": 12.38,
-                    "w": 4.14,
-                    "h": 4.14
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 2.07,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 84.41,
-                    "t": 13.64,
-                    "w": 1.61,
-                    "h": 1.61
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.81,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -17429,23 +17094,23 @@ const REGISTRY: {
                       "l": 6,
                       "t": 41,
                       "w": 29.94,
-                      "h": 10
+                      "h": 11
                     },
                     {
                       "l": 37.94,
                       "t": 41,
                       "w": 22.9,
-                      "h": 10
+                      "h": 11
                     },
                     {
                       "l": 62.84,
                       "t": 41,
                       "w": 31.23,
-                      "h": 10
+                      "h": 11
                     }
                   ],
-                  "base": 10,
-                  "max": 13,
+                  "base": 13,
+                  "max": 17,
                   "align": [
                     "left"
                   ],
@@ -17455,7 +17120,7 @@ const REGISTRY: {
                   "id": "lead-rule",
                   "box": {
                     "l": 6,
-                    "t": 53,
+                    "t": 54,
                     "w": 88.06,
                     "h": 0.4
                   },
@@ -17489,9 +17154,9 @@ const REGISTRY: {
                   "id": "holder",
                   "box": {
                     "l": 6,
-                    "t": 55.5,
+                    "t": 57,
                     "w": 88.06,
-                    "h": 9
+                    "h": 11
                   },
                   "type": "text",
                   "bind": {
@@ -17499,7 +17164,7 @@ const REGISTRY: {
                   },
                   "font": "bold",
                   "size": [
-                    17,
+                    22,
                     13
                   ],
                   "lines": 1,
@@ -17511,16 +17176,16 @@ const REGISTRY: {
                   "id": "table",
                   "box": {
                     "l": 6,
-                    "t": 66.5,
+                    "t": 70,
                     "w": 88.06,
-                    "h": 9
+                    "h": 11
                   },
                   "type": "facts",
                   "bind": {
                     "role": "facts"
                   },
                   "columns": 3,
-                  "size": 10,
+                  "size": 13,
                   "rules": "cells",
                   "frame": true,
                   "pad": 1.6,
@@ -17564,19 +17229,19 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 6,
-                      "t": 78.5,
+                      "t": 84,
                       "w": 42.53,
-                      "h": 20.5
+                      "h": 16
                     },
                     {
                       "l": 51.53,
-                      "t": 78.5,
+                      "t": 84,
                       "w": 42.53,
-                      "h": 20.5
+                      "h": 16
                     }
                   ],
-                  "base": 10,
-                  "max": 13,
+                  "base": 13,
+                  "max": 17,
                   "align": [
                     "left"
                   ],
@@ -17657,68 +17322,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 5.4,
+                    "t": 5.4,
+                    "w": 128.59,
+                    "h": 23.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.8,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 123.27,
-                    "t": 7.12,
-                    "w": 8.6,
-                    "h": 8.6
+                    "l": 100.79,
+                    "t": 5,
+                    "w": 33.6,
+                    "h": 24
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 124.99,
-                    "t": 8.84,
-                    "w": 5.16,
-                    "h": 5.16
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 2.58,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 126.02,
-                    "t": 9.87,
-                    "w": 3.1,
-                    "h": 3.1
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.55,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 126.97,
-                    "t": 10.82,
-                    "w": 1.2,
-                    "h": 1.2
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.6,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -18013,68 +17643,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 6.4,
+                    "t": 6.4,
+                    "w": 149.26,
+                    "h": 29.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.8,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 142.3,
-                    "t": 8.56,
-                    "w": 10.8,
-                    "h": 10.8
+                    "l": 114.06,
+                    "t": 6,
+                    "w": 42,
+                    "h": 30
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 144.46,
-                    "t": 10.72,
-                    "w": 6.48,
-                    "h": 6.48
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 3.24,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 145.75,
-                    "t": 12.01,
-                    "w": 3.89,
-                    "h": 3.89
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.95,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 146.94,
-                    "t": 13.2,
-                    "w": 1.51,
-                    "h": 1.51
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.76,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -18369,68 +17964,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 6.4,
+                    "t": 6.4,
+                    "w": 91.66,
+                    "h": 29.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.8,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 84.7,
-                    "t": 8.56,
-                    "w": 10.8,
-                    "h": 10.8
+                    "l": 56.46,
+                    "t": 6,
+                    "w": 42,
+                    "h": 30
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 86.86,
-                    "t": 10.72,
-                    "w": 6.48,
-                    "h": 6.48
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 3.24,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 88.16,
-                    "t": 12.01,
-                    "w": 3.89,
-                    "h": 3.89
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.95,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 89.34,
-                    "t": 13.2,
-                    "w": 1.51,
-                    "h": 1.51
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.76,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -18725,68 +18285,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 4.25,
+                    "t": 4.25,
+                    "w": 83.76,
+                    "h": 14.5
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.5,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 79.66,
-                    "t": 5.7,
-                    "w": 6.5,
-                    "h": 6.5
+                    "l": 67.26,
+                    "t": 4,
+                    "w": 21,
+                    "h": 15
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 80.96,
-                    "t": 7,
-                    "w": 3.9,
-                    "h": 3.9
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.95,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 81.74,
-                    "t": 7.78,
-                    "w": 2.34,
-                    "h": 2.34
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.17,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 82.46,
-                    "t": 8.5,
-                    "w": 0.91,
-                    "h": 0.91
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.46,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -19012,68 +18537,33 @@ const REGISTRY: {
                   "type": "art"
                 },
                 {
+                  "id": "frame",
+                  "ink": "mono",
+                  "box": {
+                    "l": 6.4,
+                    "t": 6.4,
+                    "w": 155.16,
+                    "h": 29.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "stroke": {
+                    "width": 0.8,
+                    "role": "ink"
+                  }
+                },
+                {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 148.2,
-                    "t": 8.56,
-                    "w": 10.8,
-                    "h": 10.8
+                    "l": 119.96,
+                    "t": 6,
+                    "w": 42,
+                    "h": 30
                   },
                   "type": "motif",
                   "motif": "sunburst",
-                  "opacity": 0.22
-                },
-                {
-                  "id": "ring-1",
-                  "ink": "mono",
-                  "box": {
-                    "l": 150.36,
-                    "t": 10.72,
-                    "w": 6.48,
-                    "h": 6.48
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 3.24,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-2",
-                  "ink": "mono",
-                  "box": {
-                    "l": 151.66,
-                    "t": 12.01,
-                    "w": 3.89,
-                    "h": 3.89
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 1.95,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
-                },
-                {
-                  "id": "ring-3",
-                  "ink": "mono",
-                  "box": {
-                    "l": 152.84,
-                    "t": 13.2,
-                    "w": 1.51,
-                    "h": 1.51
-                  },
-                  "type": "fill",
-                  "role": "bg",
-                  "radius": 0.76,
-                  "stroke": {
-                    "width": 0.25,
-                    "role": "ink"
-                  }
+                  "opacity": 0.13
                 },
                 {
                   "id": "logo",
@@ -19383,68 +18873,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 4.25,
+                  "t": 4.25,
+                  "w": 45.5,
+                  "h": 47.5
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 0.5,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 38.4,
-                  "t": 6.2,
-                  "w": 9,
-                  "h": 9
+                  "l": 4,
+                  "t": 4,
+                  "w": 46,
+                  "h": 48
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.2
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 40.2,
-                  "t": 8,
-                  "w": 5.4,
-                  "h": 5.4
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 2.7,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 41.28,
-                  "t": 9.08,
-                  "w": 3.24,
-                  "h": 3.24
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 1.62,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 42.27,
-                  "t": 10.07,
-                  "w": 1.26,
-                  "h": 1.26
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 0.63,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -19506,9 +18961,9 @@ const REGISTRY: {
                 "id": "holder",
                 "box": {
                   "l": 4,
-                  "t": 54,
+                  "t": 55,
                   "w": 46,
-                  "h": 6
+                  "h": 7
                 },
                 "type": "text",
                 "bind": {
@@ -19516,7 +18971,7 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  10,
+                  13,
                   8
                 ],
                 "lines": 1,
@@ -19536,8 +18991,8 @@ const REGISTRY: {
                     "h": 20.6
                   }
                 ],
-                "base": 7,
-                "max": 8,
+                "base": 8,
+                "max": 10,
                 "align": [
                   "left"
                 ],
@@ -19782,68 +19237,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 4.25,
+                  "t": 14.25,
+                  "w": 45.5,
+                  "h": 14.5
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 0.5,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 40.8,
-                  "t": 15.8,
-                  "w": 7,
-                  "h": 7
+                  "l": 29,
+                  "t": 14,
+                  "w": 21,
+                  "h": 15
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.2
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 42.2,
-                  "t": 17.2,
-                  "w": 4.2,
-                  "h": 4.2
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 2.1,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 43.04,
-                  "t": 18.04,
-                  "w": 2.52,
-                  "h": 2.52
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 1.26,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 43.81,
-                  "t": 18.81,
-                  "w": 0.98,
-                  "h": 0.98
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 0.49,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -20073,68 +19493,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 4.25,
+                  "t": 4.25,
+                  "w": 77.1,
+                  "h": 30.5
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 0.5,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 64,
-                  "t": 17.5,
-                  "w": 14,
-                  "h": 14
+                  "l": 38.2,
+                  "t": 4,
+                  "w": 43.4,
+                  "h": 31
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.22
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 66.8,
-                  "t": 20.3,
-                  "w": 8.4,
-                  "h": 8.4
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 4.2,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 68.48,
-                  "t": 21.98,
-                  "w": 5.04,
-                  "h": 5.04
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 2.52,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 70.02,
-                  "t": 23.52,
-                  "w": 1.96,
-                  "h": 1.96
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 0.98,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -20508,68 +19893,33 @@ const REGISTRY: {
                 "type": "art"
               },
               {
+                "id": "frame",
+                "ink": "mono",
+                "box": {
+                  "l": 4.25,
+                  "t": 14.75,
+                  "w": 45.5,
+                  "h": 14.5
+                },
+                "type": "fill",
+                "role": "bg",
+                "stroke": {
+                  "width": 0.5,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 40.8,
-                  "t": 16.3,
-                  "w": 7,
-                  "h": 7
+                  "l": 29,
+                  "t": 14.5,
+                  "w": 21,
+                  "h": 15
                 },
                 "type": "motif",
                 "motif": "sunburst",
-                "opacity": 0.2
-              },
-              {
-                "id": "ring-1",
-                "ink": "mono",
-                "box": {
-                  "l": 42.2,
-                  "t": 17.7,
-                  "w": 4.2,
-                  "h": 4.2
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 2.1,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-2",
-                "ink": "mono",
-                "box": {
-                  "l": 43.04,
-                  "t": 18.54,
-                  "w": 2.52,
-                  "h": 2.52
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 1.26,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
-              },
-              {
-                "id": "ring-3",
-                "ink": "mono",
-                "box": {
-                  "l": 43.81,
-                  "t": 19.31,
-                  "w": 0.98,
-                  "h": 0.98
-                },
-                "type": "fill",
-                "role": "bg",
-                "radius": 0.49,
-                "stroke": {
-                  "width": 0.25,
-                  "role": "ink"
-                }
+                "opacity": 0.13
               },
               {
                 "id": "logo",
@@ -26001,4 +25351,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"poster":{"aliases":[],"slots":["art","band","bg","brand","burst","cb","code","code-rule","credit","cv","extras","field","fold","foot-rule","hero","holder","info-rule","kicker","kind","lead-rule","logo","meta","r-details","r-foot","r-info","r-lead","ring-1","ring-2","ring-3","table","typed"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"poster":{"aliases":[],"slots":["art","band","bg","brand","burst","cb","code","code-rule","credit","cv","extras","field","fold","foot-rule","frame","hero","holder","info-rule","kicker","kind","lead-rule","logo","meta","r-details","r-foot","r-info","r-lead","table","typed"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
