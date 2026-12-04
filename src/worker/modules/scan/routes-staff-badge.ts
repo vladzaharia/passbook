@@ -38,6 +38,8 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
         'SIGN_IN_ROLE_NOT_ALLOWED',
         'SIGN_IN_NOT_THIS_DEVICE',
         'STAFF_SIGN_IN_DISABLED',
+        'KIOSK_STAFF_SIGN_IN_OFF',
+        'KIOSK_PIN_LOCKED',
         'RATE_LIMITED',
       ],
     },
@@ -63,7 +65,17 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
       summary: 'Finish a badge sign-in with the personal PIN',
       body: BadgePinSchema,
       response: ScanSessionOrKioskSchema,
-      codes: ['BADGE_CHALLENGE_INVALID', 'BADGE_NOT_ACCEPTED', 'PIN_INVALID', 'PIN_LOCKED'],
+      codes: [
+        'BADGE_CHALLENGE_INVALID',
+        'BADGE_NOT_ACCEPTED',
+        'SIGN_IN_ROLE_NOT_ALLOWED',
+        'SIGN_IN_NOT_THIS_DEVICE',
+        'STAFF_SIGN_IN_DISABLED',
+        'KIOSK_STAFF_SIGN_IN_OFF',
+        'KIOSK_PIN_LOCKED',
+        'PIN_INVALID',
+        'PIN_LOCKED',
+      ],
     },
     async (c) => {
       const ctx = serviceContext(c);
