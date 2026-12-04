@@ -49,7 +49,12 @@ export interface TypeSwitchWrite {
  * layout. The history insert carries the side effects (help, push, handles, feed) through its trigger
  * (0490), so they commit or fail with the role change.
  */
-export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
+/**
+ * `fenced` drops the per-row lineage checks: a batch that fences every row in one check of its own cannot carry
+ * two lineage checks per device through the grant insert's bind budget.
+ */
+export function addTypeSwitch(g: Grant, w: TypeSwitchWrite, fenced = false): GrantedStatement[] {
+  const one = fenced ? {} : ({ require: 'one' } as const);
   const cols = columnsOf(w.to);
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
@@ -62,7 +67,7 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
   // requester's class from the scanner's role, which must still be the one the request was raised under.
   return [
     ...(w.record ? [historyRow(g, w)] : []),
-    g.update('scanners', { set, where: { id: w.scannerId }, require: 'one' }),
+    g.update('scanners', { set, where: { id: w.scannerId }, ...one }),
     g.update('scanning_devices', {
       set: {
         surface: cols.surface,
@@ -70,7 +75,7 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
         overrides: JSON.stringify(w.overrides),
       },
       where: { scanner_id: w.scannerId },
-      require: 'one',
+      ...one,
     }),
   ];
 }
@@ -136,4 +141,14 @@ export async function latestTypeStatus(
     reason: row.applied_ok === 0 ? reason : null,
     ...(row.refused_offline > 0 ? { refusedOffline: row.refused_offline } : {}),
   };
+}
+
+/** The network (/24 or /64 prefix) the device last called from, when it has. */
+export async function lastIpPrefix(db: D1Database, scannerId: string): Promise<string | null> {
+  const row = await first<{ p: string | null }>(
+    db,
+    'SELECT last_ip_prefix AS p FROM scanners WHERE id = ?',
+    [scannerId],
+  );
+  return row?.p ?? null;
 }
