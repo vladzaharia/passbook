@@ -9,19 +9,23 @@ import static org.junit.Assert.assertTrue;
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import org.junit.Test;
 
 public class DeviceModeControllerTest {
     private static final String PROBLEM = "application/problem+json";
+    private static final String ORIGIN = "https://passbook.mobile";
 
-    private static final class Fake implements DeviceModeController.Host, DeviceModeController.Store {
+    private static class Fake implements DeviceModeController.Host, DeviceModeController.Store {
         final List<String> log = new ArrayList<>();
         Identity identity;
         boolean marker, held, wipeOk = true, lockOk = true;
+        long now = 1_000;
 
         @Override public void teardown() { log.add("teardown"); }
-        @Override public void blank() { log.add("blank"); }
-        @Override public boolean wipe() { log.add("wipe"); return wipeOk; }
+        @Override public void blank(Runnable then) { log.add("blank"); then.run(); }
+        @Override public void wipe(Consumer<Boolean> done) { log.add("wipe"); done.accept(wipeOk); }
+        @Override public long now() { return now; }
         @Override public void applyProfile(DeviceModePolicy.Profile profile) { log.add("apply:" + profile.type()); }
         @Override public boolean startLock() { log.add("startLock"); held = lockOk; return lockOk; }
         @Override public void endLock() { log.add("endLock"); held = false; }
@@ -38,23 +42,23 @@ public class DeviceModeControllerTest {
     }
 
     private static DeviceModeRead type(String type, String device, String org) {
-        return DeviceModeRead.type(device, org, type, 4, false);
+        return DeviceModeRead.type(device, org, type, 4, false).withOrigin(ORIGIN);
     }
     private static DeviceModeRead revoked(String reason, String device) {
         return DeviceModeRead.parse(401, false, PROBLEM,
-            "{\"code\":\"SCANNER_REVOKED\",\"reason\":\"" + reason + "\",\"deviceId\":\"" + device + "\"}");
+            "{\"code\":\"SCANNER_REVOKED\",\"reason\":\"" + reason + "\",\"deviceId\":\"" + device + "\"}").withOrigin(ORIGIN);
     }
 
     private static Fake locked() {
         Fake fake = new Fake();
-        fake.identity = new Identity("d1", "o1", "kiosk", 3);
+        fake.identity = new Identity("d1", "o1", "kiosk", 3, ORIGIN);
         fake.marker = true; fake.held = true;
         return fake;
     }
 
     @Test public void aColdStartAppliesThePersistedLockBeforeAnyRead() {
         Fake fake = new Fake();
-        fake.identity = new Identity("d1", "o1", "customer", 3);
+        fake.identity = new Identity("d1", "o1", "customer", 3, ORIGIN);
         DeviceModeController controller = new DeviceModeController(fake, fake);
         assertEquals("customer", controller.start().type());
         assertEquals(List.of("apply:customer", "startLock"), fake.log);
@@ -62,7 +66,7 @@ public class DeviceModeControllerTest {
 
     @Test public void anUnknownStoredTypeLocksAsKiosk() {
         Fake fake = new Fake();
-        fake.identity = new Identity("d1", "o1", "hologram", 3);
+        fake.identity = new Identity("d1", "o1", "hologram", 3, ORIGIN);
         assertEquals("kiosk", new DeviceModeController(fake, fake).start().type());
     }
 
@@ -83,7 +87,7 @@ public class DeviceModeControllerTest {
         controller.start();
         controller.onRead(type("kiosk", "d1", "o1"), "h");
         assertEquals(List.of("save:kiosk", "teardown", "apply:kiosk", "startLock", "loadScan", "emit:kiosk@4"), fake.log);
-        assertEquals(new Identity("d1", "o1", "kiosk", 4), fake.identity);
+        assertEquals(new Identity("d1", "o1", "kiosk", 4, ORIGIN), fake.identity);
     }
 
     @Test public void aStaffReadOnAnUnlockedShellLocksNothing() {
@@ -132,11 +136,13 @@ public class DeviceModeControllerTest {
         assertTrue(fake.held);
         assertFalse(fake.log.contains("clear"));
         assertFalse(fake.log.contains("endLock"));
+        assertTrue(fake.log.contains("loadScan"));
+        assertTrue(fake.log.contains("emit:READ_FAILED"));
     }
 
     @Test public void readsThatMustKeepTheLock() {
         DeviceModeRead[] keeps = {
-            revoked("removed", "d1"), revoked("unpaired", "d9"), DeviceModeRead.FAILED,
+            revoked("removed", "d1"), DeviceModeRead.FAILED,
             type("kiosk", "d1", "o1"), type("customer", "d1", "o1"), type("hologram", "d1", "o1"),
         };
         for (DeviceModeRead read : keeps) {
@@ -154,7 +160,7 @@ public class DeviceModeControllerTest {
     @Test public void aSameDeviceSwitchBetweenLockingTypesKeepsTheBindingAndFollowsTheType() {
         Fake fake = locked();
         new DeviceModeController(fake, fake).onRead(type("customer", "d1", "o1"), null);
-        assertEquals(new Identity("d1", "o1", "customer", 4), fake.identity);
+        assertEquals(new Identity("d1", "o1", "customer", 4, ORIGIN), fake.identity);
         assertTrue(fake.held);
     }
 
@@ -163,7 +169,7 @@ public class DeviceModeControllerTest {
             Fake fake = locked();
             new DeviceModeController(fake, fake).onRead(read, null);
             assertEquals(List.of("teardown", "blank", "wipe", "apply:kiosk", "loadScan", "emit:NO_CREDENTIAL"), fake.log);
-            assertEquals(new Identity("d1", "o1", "kiosk", 3), fake.identity);
+            assertEquals(new Identity("d1", "o1", "kiosk", 3, ORIGIN), fake.identity);
             assertTrue(fake.held);
         }
     }
@@ -171,10 +177,10 @@ public class DeviceModeControllerTest {
     @Test public void aLostCredentialWipesOnceThenStopsLooping() {
         Fake fake = locked();
         DeviceModeController controller = new DeviceModeController(fake, fake);
-        controller.onRead(DeviceModeRead.NO_COOKIE, null);
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
         assertEquals(1, fake.log.stream().filter("wipe"::equals).count());
         assertNotNull(fake.identity);
-        controller.onRead(DeviceModeRead.NO_COOKIE, null);
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
         assertEquals(1, fake.log.stream().filter("wipe"::equals).count());
         assertEquals(1, fake.log.stream().filter("loadScan"::equals).count());
     }
@@ -202,5 +208,142 @@ public class DeviceModeControllerTest {
         new DeviceModeController(open, open, (read, id) -> true).onRead(type("kiosk", "d2", "o1"), null);
         assertEquals("d2", open.identity.deviceId());
         assertTrue(open.held);
+    }
+
+    private static long count(Fake fake, String entry) { return fake.log.stream().filter(entry::equals).count(); }
+
+    @Test public void aForgedUnpairedOrScannerReadFromAnotherOriginKeepsTheLock() {
+        DeviceModeRead[] forged = {
+            revoked("unpaired", "d1").withOrigin("https://evil.example"),
+            type("scanner", "d1", "o1").withOrigin("https://evil.example"),
+            type("kiosk", "d9", "o9").withOrigin("https://evil.example"),
+            revoked("unpaired", "d1").withOrigin(null),
+        };
+        for (DeviceModeRead read : forged) {
+            Fake fake = locked();
+            new DeviceModeController(fake, fake).onRead(read, null);
+            assertNotNull(fake.identity);
+            assertTrue(fake.held);
+            assertEquals(0, count(fake, "wipe"));
+            assertFalse(fake.log.contains("endLock"));
+            assertFalse(fake.log.contains("clear"));
+            assertTrue(fake.log.contains("emit:READ_FAILED"));
+        }
+    }
+
+    @Test public void aLockWithoutAnOriginIsNeverReleasedByARead() {
+        Fake fake = locked();
+        fake.identity = new Identity("d1", "o1", "kiosk", 3, null);
+        new DeviceModeController(fake, fake).onRead(revoked("unpaired", "d1"), null);
+        assertNotNull(fake.identity);
+        assertTrue(fake.held);
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void anOldIdentityTakesTheConfigOriginAtFirstStart() {
+        Identity old = new Identity("d1", "o1", "kiosk", 3, null);
+        assertEquals(new Identity("d1", "o1", "kiosk", 3, ORIGIN), DeviceModeController.migrated(old, ORIGIN));
+        Identity set = new Identity("d1", "o1", "kiosk", 3, "https://other.example");
+        assertEquals(set, DeviceModeController.migrated(set, ORIGIN));
+        assertNull(DeviceModeController.migrated(null, ORIGIN));
+    }
+
+    @Test public void settingsAreRefusedWhileLockedOrBound() {
+        Fake plain = new Fake();
+        DeviceModeController open = new DeviceModeController(plain, plain);
+        open.start();
+        assertFalse(open.settingsRefused());
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.start();
+        assertTrue(controller.settingsRefused());
+        fake.identity = new Identity("d1", "o1", "scanner", 3, ORIGIN);
+        assertTrue(controller.settingsRefused());
+    }
+
+    @Test public void aForeignOrgOrDeviceOnA401WipesAndKeepsTheLock() {
+        DeviceModeRead otherDevice = revoked("unpaired", "d9");
+        DeviceModeRead otherOrg = DeviceModeRead.parse(401, false, PROBLEM,
+            "{\"code\":\"SCANNER_REVOKED\",\"reason\":\"removed\",\"deviceId\":\"d1\",\"orgId\":\"o9\"}").withOrigin(ORIGIN);
+        for (DeviceModeRead read : new DeviceModeRead[] {otherDevice, otherOrg}) {
+            Fake fake = locked();
+            new DeviceModeController(fake, fake).onRead(read, null);
+            assertEquals(1, count(fake, "wipe"));
+            assertNotNull(fake.identity);
+            assertTrue(fake.held);
+            assertFalse(fake.log.contains("endLock"));
+            assertTrue(fake.log.contains("loadScan"));
+        }
+    }
+
+    @Test public void anUnknownTypeFromAnotherDeviceWipesButOwnDeviceKeepsTheLock() {
+        Fake foreign = locked();
+        new DeviceModeController(foreign, foreign).onRead(type("hologram", "d9", "o1"), null);
+        assertEquals(1, count(foreign, "wipe"));
+        assertTrue(foreign.held);
+        Fake own = locked();
+        new DeviceModeController(own, own).onRead(type("hologram", "d1", "o1"), null);
+        assertEquals(0, count(own, "wipe"));
+        assertTrue(own.log.contains("emit:UNKNOWN_TYPE"));
+    }
+
+    @Test public void aSameDeviceRemovedKeepsTheLockAndTheCredential() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(revoked("removed", "d1"), null);
+        assertEquals(0, count(fake, "wipe"));
+        assertTrue(fake.held);
+        assertNotNull(fake.identity);
+    }
+
+    @Test public void aFailedWipeIsNotRememberedAsLostAndRetriesAfterTheBackoff() {
+        Fake fake = locked();
+        fake.wipeOk = false;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        assertEquals(1, count(fake, "wipe"));
+        assertEquals(1, count(fake, "loadScan"));
+        assertTrue(fake.log.contains("emit:READ_FAILED"));
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        assertEquals("inside the window", 1, count(fake, "wipe"));
+        assertEquals(1, count(fake, "loadScan"));
+        fake.now += DeviceModeController.BACKOFF_MS + 1;
+        fake.wipeOk = true;
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        assertEquals(2, count(fake, "wipe"));
+        assertTrue(fake.log.contains("emit:NO_CREDENTIAL"));
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        assertEquals("lost once the wipe held", 2, count(fake, "wipe"));
+    }
+
+    @Test public void theBackoffDoublesAndCaps() {
+        Fake fake = locked();
+        fake.wipeOk = false;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        long wipes = 0;
+        for (int i = 0; i < 14; i++) {
+            fake.now += DeviceModeController.BACKOFF_MAX_MS + 1;
+            controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+            assertEquals(++wipes, count(fake, "wipe"));
+        }
+        fake.now += DeviceModeController.BACKOFF_MS;
+        controller.onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        assertEquals("a 5 s gap is inside a long backoff", wipes, count(fake, "wipe"));
+    }
+
+    @Test public void aReadDuringAWipeIsRefusedNotQueued() {
+        Fake fake = locked();
+        List<Runnable> pending = new ArrayList<>();
+        DeviceModeController[] holder = new DeviceModeController[1];
+        Fake slow = new Fake() {
+            @Override public void blank(Runnable then) { log.add("blank"); pending.add(then); }
+        };
+        slow.identity = fake.identity; slow.marker = true; slow.held = true;
+        holder[0] = new DeviceModeController(slow, slow);
+        holder[0].onRead(DeviceModeRead.NO_COOKIE.withOrigin(ORIGIN), null);
+        holder[0].onRead(revoked("unpaired", "d1"), null);
+        assertEquals(0, count(slow, "wipe"));
+        assertTrue(slow.log.contains("emit:READ_FAILED"));
+        pending.get(0).run();
+        assertEquals(1, count(slow, "wipe"));
     }
 }

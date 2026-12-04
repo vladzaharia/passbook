@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import org.json.JSONObject;
 
 /**
@@ -45,6 +46,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private boolean again;
     private String againHint;
     private boolean quiet;
+    private final Delayer delayer;
+    private final BlankWaiter blanks;
+    private final SiteWipe siteWipe;
     private String lastLock;
     private long lastPower = -POWER_MS;
     private BroadcastReceiver battery;
@@ -54,6 +58,13 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     DeviceModeHandler(ReaderContext ctx, SecondaryDisplayHandler secondary) {
         this.ctx = ctx; this.secondary = secondary;
+        delayer = new Delayer() {
+            @Override public void after(Runnable task, long delayMs) { ctx.handler.postDelayed(task, delayMs); }
+            @Override public void cancel(Runnable task) { ctx.handler.removeCallbacks(task); }
+        };
+        blanks = new BlankWaiter(delayer);
+        siteWipe = new SiteWipe(delayer);
+        ctx.webHooks.pageFinished = url -> { if ("about:blank".equals(url)) blanks.blankFinished(); };
         controller = new DeviceModeController(this, this);
     }
 
@@ -67,9 +78,20 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     /** Cold start, before the first page load: the persisted lock applies from the stored type. */
     void coldStart() {
+        migrateOrigin();
         controller.start();
         lastLock = lockState();
     }
+
+    /** An identity stored before it carried an origin belongs to the config origin at first start (review-a10 H1). */
+    private void migrateOrigin() {
+        Identity stored = identity();
+        Identity moved = DeviceModeController.migrated(stored, ctx.config.origin());
+        if (stored != null && moved != stored) saveIdentity(moved);
+    }
+
+    /** Settings stay shut while locked or while an identity is stored: they are the way to repoint the shell. */
+    boolean settingsRefused() { return controller.settingsRefused(); }
 
     /** The first URL to load: a locked shell starts on /scan whatever it was asked for (review-i8 L6). */
     static String lockedStart(boolean scanOnly, String first, String origin) {
@@ -150,18 +172,29 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         ctx.keepAwake.accept(false);
     }
 
-    @Override public void blank() {
+    @Override public void blank(Runnable then) {
         quiet = true;
+        blanks.arm(then);
         ctx.web.view.loadUrl("about:blank");
     }
 
-    @Override public boolean wipe() {
+    @Override public void wipe(Consumer<Boolean> done) {
         String origin = ctx.config.origin();
         CookieManager cookies = CookieManager.getInstance();
-        cookies.setCookie(origin, DeviceModeReader.COOKIE + "=; Max-Age=0; Path=/; Secure");
-        ctx.web.clearSiteData();
-        return DeviceModeReader.deviceCookie(cookies.getCookie(origin)) == null;
+        siteWipe.run(new SiteWipe.Jar() {
+            @Override public void removeAllCookies(Consumer<Boolean> next) { cookies.removeAllCookies(next::accept); }
+            @Override public void flush() { cookies.flush(); }
+            @Override public void deleteStorage() {
+                ctx.web.invalidate();
+                android.webkit.WebStorage.getInstance().deleteAllData();
+                ctx.web.view.clearCache(true);
+                ctx.web.view.clearHistory();
+            }
+            @Override public String cookies() { return cookies.getCookie(origin); }
+        }, done);
     }
+
+    @Override public long now() { return SystemClock.elapsedRealtime(); }
 
     @Override public void applyProfile(Profile profile) {
         ctx.webHooks.scanOnly = profile.scanOnly();
@@ -193,7 +226,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     @Override public void emit(String id, String type, Long epoch, Boolean suspended, boolean ok, String code) {
         String lock = lockState();
         lastLock = lock;
-        if (!ctx.page.open() || !ctx.feature("deviceMode")) return;
+        if (!eventsOpen() || !ctx.feature("deviceMode")) return;
         JSONObject event = ctx.message("deviceMode");
         if (id != null) ReaderContext.put(event, "id", id);
         if (type != null) ReaderContext.put(event, "type", type);
@@ -206,6 +239,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         ctx.send(event);
     }
 
+    /** Events go to a /scan document of the configured origin only (review-a10 L11). */
+    private boolean eventsOpen() { return ctx.config != null && ctx.page.openFor(ctx.config.origin()); }
+
     // Store
 
     private SharedPreferences prefs() { return ctx.activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
@@ -216,15 +252,16 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         String orgId = p.getString("orgId", null);
         String type = p.getString("type", null);
         if (deviceId == null || orgId == null || type == null) return null;
-        return new Identity(deviceId, orgId, type, p.getLong("configEpoch", 0));
+        return new Identity(deviceId, orgId, type, p.getLong("configEpoch", 0), p.getString("origin", null));
     }
 
     @Override public void saveIdentity(Identity identity) {
         prefs().edit().putString("deviceId", identity.deviceId()).putString("orgId", identity.orgId())
-            .putString("type", identity.type()).putLong("configEpoch", identity.configEpoch()).commit();
+            .putString("type", identity.type()).putLong("configEpoch", identity.configEpoch())
+            .putString("origin", identity.origin()).commit();
     }
 
-    @Override public void clearIdentity() { prefs().edit().remove("deviceId").remove("orgId").remove("type").remove("configEpoch").commit(); }
+    @Override public void clearIdentity() { prefs().edit().remove("deviceId").remove("orgId").remove("type").remove("configEpoch").remove("origin").commit(); }
     @Override public boolean lockMarker() { return prefs().getBoolean("lockMarker", false); }
     @Override public void lockMarker(boolean held) { prefs().edit().putBoolean("lockMarker", held).commit(); }
 
@@ -253,7 +290,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         String now = lockState();
         if (now.equals(lastLock)) return;
         lastLock = now;
-        if (!ctx.page.open() || !ctx.feature("deviceMode")) return;
+        if (!eventsOpen() || !ctx.feature("deviceMode")) return;
         JSONObject event = ctx.message("lockChanged");
         ReaderContext.put(event, "lock", now);
         ReaderContext.put(event, "lockSupport", lockSupport());
@@ -300,7 +337,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     private void power(Intent intent) {
         long now = SystemClock.elapsedRealtime();
-        if (now - lastPower < POWER_MS || !ctx.page.open() || !ctx.feature("power")) return;
+        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
         int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
         if (level < 0 || scale <= 0) return;

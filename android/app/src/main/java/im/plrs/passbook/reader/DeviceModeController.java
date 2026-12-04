@@ -2,22 +2,27 @@ package im.plrs.passbook.reader;
 
 import im.plrs.passbook.reader.DeviceModePolicy.Profile;
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
+import java.util.function.Consumer;
 
 /**
  * Decides the device mode from the shell's own authenticated read, never from the page (NX0d). Pure: every effect goes
  * through {@link Host}, every persisted fact through {@link Store}, so the order of steps is unit-tested.
  *
- * <p>Release order (review-i8 M1): teardown, blank the page, wipe, clear the identity, end the lock, load /scan. A kill part
- * way relaunches locked with the identity still set and reads the 401 again. A wipe that fails stops the release there.
+ * <p>Release order (review-i8 M1): teardown, blank the page (waited for), wipe (verified), clear the identity, end the
+ * lock, load /scan. A kill part way relaunches locked with the identity still set and reads the 401 again. A wipe that
+ * fails stops the release there, loads /scan and retries on a later read, at most once per backoff window (review-a10
+ * L1, L2, L9). A read made against another origin than the one that set the lock never acts (review-a10 H1).
  */
 final class DeviceModeController {
     interface Host {
         /** One teardown step of {@link DeviceModePolicy#TEARDOWN}; never wipes. */
         void teardown();
-        /** Replaces the main frame with a blank document so the old page cannot run during the wipe. */
-        void blank();
-        /** The release wipe of {@link DeviceModePolicy#RELEASE_WIPE}. False: something stayed behind. */
-        boolean wipe();
+        /** Replaces the main frame with a blank document; {@code then} runs once it committed, or after a timeout. */
+        void blank(Runnable then);
+        /** The release wipe of {@link DeviceModePolicy#RELEASE_WIPE}, verified. {@code done(false)}: something stayed behind. */
+        void wipe(Consumer<Boolean> done);
+        /** Monotonic milliseconds, for the wipe backoff. */
+        long now();
         void applyProfile(Profile profile);
         /** Asks the OS for the lock. False: refused or unsupported. */
         boolean startLock();
@@ -54,12 +59,25 @@ final class DeviceModeController {
     private final Rebind rebind;
     private Profile active = DeviceModePolicy.of("scanner");
     private boolean credentialLost;
+    private boolean busy;
+    private int failures;
+    private long nextWipeAt;
+    static final long BACKOFF_MS = 5_000, BACKOFF_MAX_MS = 300_000;
 
     DeviceModeController(Host host, Store store) { this(host, store, NEVER); }
 
     DeviceModeController(Host host, Store store, Rebind rebind) { this.host = host; this.store = store; this.rebind = rebind; }
 
     Profile profile() { return active; }
+
+    /** Settings (the way to repoint the shell) are refused while locked or while an identity is stored (review-a10 H1). */
+    boolean settingsRefused() { return active.locks() || store.identity() != null; }
+
+    /** An identity stored before it carried an origin belongs to the config origin at first start. */
+    static Identity migrated(Identity stored, String configOrigin) {
+        if (stored == null || stored.origin() != null) return stored;
+        return new Identity(stored.deviceId(), stored.orgId(), stored.type(), stored.configEpoch(), configOrigin);
+    }
 
     /** Cold start, before the page loads: the persisted lock applies at once, from the stored type. */
     Profile start() {
@@ -82,11 +100,18 @@ final class DeviceModeController {
 
     void onRead(DeviceModeRead read, String hint) {
         Identity locked = store.identity();
+        // A read from another origin never releases or adopts a lock; a bound lock with no origin cannot be checked.
+        if (locked != null && (locked.origin() == null || !locked.origin().equals(read.origin))) read = DeviceModeRead.FAILED;
+        if (busy) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
         switch (read.kind) {
             case TYPE -> onType(read, locked, hint);
-            case UNKNOWN_TYPE -> host.emit(hint, null, null, null, false, "UNKNOWN_TYPE");
+            case UNKNOWN_TYPE -> {
+                if (read.foreign(locked)) lostCredential(locked, hint);
+                else host.emit(hint, null, null, null, false, "UNKNOWN_TYPE");
+            }
             case UNAUTHORIZED -> {
                 if (read.releases(locked)) release(DeviceModePolicy.of("scanner"), true, null, hint);
+                else if (read.foreign(locked)) lostCredential(locked, hint);
                 else host.emit(hint, null, null, null, false, "NO_CREDENTIAL");
             }
             case NO_COOKIE -> {
@@ -105,13 +130,13 @@ final class DeviceModeController {
         if (!read.matches(locked)) { lostCredential(locked, hint); return; }
         if (read.releases(locked)) { release(next, false, read, hint); return; }
         // Same device, still a locking type (kiosk to customer): the binding stays, the type and epoch follow.
-        store.saveIdentity(new Identity(locked.deviceId(), locked.orgId(), read.type, read.configEpoch));
+        store.saveIdentity(locked.withType(read.type, read.configEpoch));
         enter(read, next, hint);
     }
 
     /** Only an unlocked shell adopts the identity of a read (`nextLockedIdentity`). */
     private void adopt(DeviceModeRead read, Profile next, String hint) {
-        if (next.locks()) store.saveIdentity(new Identity(read.deviceId, read.orgId, read.type, read.configEpoch));
+        if (next.locks()) store.saveIdentity(new Identity(read.deviceId, read.orgId, read.type, read.configEpoch, read.origin));
         enter(read, next, hint);
     }
 
@@ -134,30 +159,52 @@ final class DeviceModeController {
     }
 
     private void release(Profile next, boolean wipe, DeviceModeRead read, String hint) {
+        if (wipe) { wipeThen(hint, () -> finishRelease(next, true, read, hint)); return; }
         host.teardown();
-        if (wipe) {
-            host.blank();
-            if (!host.wipe()) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
-        }
+        finishRelease(next, false, read, hint);
+    }
+
+    private void finishRelease(Profile next, boolean wiped, DeviceModeRead read, String hint) {
         store.clearIdentity();
         host.endLock();
         store.lockMarker(false);
         active = next;
         host.applyProfile(next);
-        if (wipe) host.loadScan();
+        if (wiped) host.loadScan();
         if (read != null) host.emit(hint, read.type, read.configEpoch, read.suspended, true, null);
         else host.emit(hint, null, null, null, false, "NO_CREDENTIAL");
     }
 
     /** Review-i8 M4: wipe, keep the lock and the identity, show the pairing screen. Never the other device's page. */
     private void lostCredential(Identity locked, String hint) {
-        credentialLost = true;
+        wipeThen(hint, () -> {
+            credentialLost = true;
+            active = DeviceModePolicy.of(locked.type());
+            host.applyProfile(active);
+            host.loadScan();
+            host.emit(hint, null, null, null, false, "NO_CREDENTIAL");
+        });
+    }
+
+    /**
+     * Blank, wipe, verify; {@code ok} runs only when the wipe held. A failed wipe loads /scan (never leaves the device
+     * blank), says READ_FAILED and backs off: the next read inside the window does not try again.
+     */
+    private void wipeThen(String hint, Runnable ok) {
+        if (host.now() < nextWipeAt) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
         host.teardown();
-        host.blank();
-        host.wipe();
-        active = DeviceModePolicy.of(locked.type());
-        host.applyProfile(active);
-        host.loadScan();
-        host.emit(hint, null, null, null, false, "NO_CREDENTIAL");
+        busy = true;
+        host.blank(() -> host.wipe(done -> {
+            busy = false;
+            if (!done) {
+                failures++;
+                nextWipeAt = host.now() + Math.min(BACKOFF_MAX_MS, BACKOFF_MS << Math.min(failures - 1, 10));
+                host.loadScan();
+                host.emit(hint, null, null, null, false, "READ_FAILED");
+                return;
+            }
+            failures = 0; nextWipeAt = 0;
+            ok.run();
+        }));
     }
 }
