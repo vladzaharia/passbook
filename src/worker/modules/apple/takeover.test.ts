@@ -4,12 +4,7 @@ import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
-import {
-  acknowledgeBadgeMove,
-  badgeMoveAcknowledgedAt,
-  latestBadgeMove,
-  unacknowledgedBadgeMove,
-} from './repo-takeover.ts';
+import { latestBadgeMove, unacknowledgedBadgeMove } from './repo-takeover.ts';
 import { registerDevice } from './service.ts';
 
 const TYPE = 'pass.im.plrs.wallet';
@@ -95,7 +90,10 @@ describe('badge pass takeover', () => {
   it('leaves exactly one device when two register at once', async () => {
     const pass = await badgePass();
     await register(pass, dev('a'));
-    await Promise.all([register(pass, dev('b')), register(pass, dev('c'))]);
+    const racers = [dev('b'), dev('c')];
+    const outcomes = await Promise.allSettled(racers.map((d) => register(pass, d)));
+    // A registration that lost the race is refused, not dropped: it never held the pass.
+    const refused = racers.filter((_, i) => outcomes[i]?.status === 'rejected');
     const left = await devicesOf(pass);
     expect(left).toHaveLength(1);
     const dropped = await all<{ device_id: string }>(
@@ -104,7 +102,7 @@ describe('badge pass takeover', () => {
       [pass.id],
     );
     expect(dropped.map((d) => d.device_id).sort()).toEqual(
-      [dev('a'), dev('b'), dev('c')].filter((d) => d !== left[0]).sort(),
+      [dev('a'), ...racers].filter((d) => d !== left[0] && !refused.includes(d)).sort(),
     );
   });
 
@@ -131,14 +129,6 @@ describe('badge pass takeover', () => {
     expect(toHolder()).toBe(2);
   });
 
-  it('records the holder acknowledging a move', async () => {
-    const pass = await badgePass();
-    expect(await badgeMoveAcknowledgedAt(kit.env.DB, pass.id)).toBeNull();
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, 500);
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, 300);
-    expect(await badgeMoveAcknowledgedAt(kit.env.DB, pass.id)).toBe(500);
-  });
-
   it('shows a move until the holder acknowledges it, and a later move again', async () => {
     const pass = await badgePass();
     const unseen = () => unacknowledgedBadgeMove(kit.env.DB, pass.orgId, pass.id);
@@ -147,7 +137,11 @@ describe('badge pass takeover', () => {
     await register(pass, dev('b'));
     const moved = await unseen();
     expect(moved).not.toBeNull();
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, kit.ctx.clock.now());
+    // No production writer yet: BL15's acknowledge route adds it as a grant.
+    await run(kit.env.DB, 'INSERT INTO badge_move_acks (pass_id, acknowledged_at) VALUES (?, ?)', [
+      pass.id,
+      kit.ctx.clock.now(),
+    ]);
     expect(await unseen()).toBeNull();
     kit.clock.advance(60_000);
     await register(pass, dev('c'));

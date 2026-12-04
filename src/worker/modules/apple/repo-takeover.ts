@@ -1,4 +1,4 @@
-import { all, run } from '../../platform/db.ts';
+import { all } from '../../platform/db.ts';
 
 /** The staff member an active badge on the pass belongs to, for the notice. */
 export async function badgeStaffOf(
@@ -48,31 +48,4 @@ export async function unacknowledgedBadgeMove(
     [passId, orgId],
   );
   return rows[0]?.at ?? null;
-}
-
-/** When the holder acknowledged the pass's takeover notice, or null. A takeover newer than this is unseen. */
-export async function badgeMoveAcknowledgedAt(
-  db: D1Database,
-  passId: string,
-): Promise<number | null> {
-  const rows = await all<{ at: number }>(
-    db,
-    'SELECT acknowledged_at AS at FROM badge_move_acks WHERE pass_id = ?',
-    [passId],
-  );
-  return rows[0]?.at ?? null;
-}
-
-/** Records that the holder saw the takeover; later takeovers are unseen again. */
-export async function acknowledgeBadgeMove(
-  db: D1Database,
-  passId: string,
-  now: number,
-): Promise<void> {
-  await run(
-    db,
-    `INSERT INTO badge_move_acks (pass_id, acknowledged_at) VALUES (?, ?)
-     ON CONFLICT (pass_id) DO UPDATE SET acknowledged_at = MAX(acknowledged_at, excluded.acknowledged_at)`,
-    [passId, now],
-  );
 }
