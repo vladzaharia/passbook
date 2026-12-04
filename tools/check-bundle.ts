@@ -63,6 +63,12 @@ export const WB_HOST_CHUNK = 'wb-host';
 export const WB_KIT_BUDGET_BYTES = 25_000;
 /** The build names the kit's chunk after this. */
 export const WB_KIT_CHUNK = 'wb-kit';
+/**
+ * The console tour engine (ui/tour/engine/**: spotlight, coach card, welcome, Tours menu), loaded on
+ * first use, on top of the console entry, in gzip bytes: the chunk the build names `tour`.
+ */
+export const TOUR_BUDGET_BYTES = 20_000;
+export const TOUR_CHUNK = 'tour';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
 /**
@@ -408,6 +414,15 @@ if (import.meta.main) {
   process.stdout.write(`print registry gzip: ${print.total} B (${print.files.length} files)\n`);
   if (print.errors.length > 0) {
     process.stderr.write(`${print.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const tour = namedAssets(read, assets, entry, TOUR_CHUNK);
+  const tourTotal = gz(tour.files);
+  process.stdout.write(`tour engine gzip: ${tourTotal} B (${tour.files.length} files)\n`);
+  if (tourTotal > TOUR_BUDGET_BYTES)
+    tour.errors.push(`tour engine gzip ${tourTotal} B exceeds budget ${TOUR_BUDGET_BYTES} B`);
+  if (tour.errors.length > 0) {
+    process.stderr.write(`${tour.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).

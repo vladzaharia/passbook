@@ -294,6 +294,12 @@ export default defineConfig(({ command }) => ({
               test: /node_modules[\\/](@radix-ui|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|aria-hidden|use-callback-ref|use-sidecar|get-nonce|@floating-ui)[\\/]/,
               priority: 10,
             },
+            // The console tour engine loads on first use; only its stub and button ship with the layout.
+            {
+              name: 'tour',
+              test: /src[\\/]web[\\/]ui[\\/]tour[\\/]engine[\\/]/,
+              priority: 12,
+            },
           ],
         },
       },
