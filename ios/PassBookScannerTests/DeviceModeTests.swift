@@ -109,7 +109,7 @@ final class DeviceModeProfileTests: XCTestCase {
             XCTAssertTrue(kiosk.allows(op: op, body: [:]), op)
         }
         XCTAssertFalse(kiosk.allows(op: "scanSettle", body: [:]))
-        XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, ContractOps.locked)
+        XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, Set(ContractOps.locked))
     }
 
     func testIntentsOnALockedProfile() {
