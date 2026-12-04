@@ -74,6 +74,13 @@ export async function bo7Kit() {
         at: k.now(),
       }),
     ]);
+  /** A second Live badge for this person, on a fresh Live pass. */
+  const liveBadge = async (id = `lb-${k.b.kit.fx.ids.id()}`) => {
+    const pass = await k.b.pass({});
+    const res = await k.b.link(k.staffId, pass.id, { id });
+    if (!res.ok) throw new Error('Live link refused.');
+    return { id, passId: pass.id };
+  };
   const firstSignIn = (passId: string, badgeId: string, mode: Mode = 'live') =>
     db.batch([
       badgeSignInEventStmt(db, { id: `si-${badgeId}`, orgId, passId, mode, badgeId, at: k.now() }),
@@ -99,6 +106,7 @@ export async function bo7Kit() {
     asSession,
     asKey,
     testBadge,
+    liveBadge,
     googleSave,
     firstSignIn,
     audit,
