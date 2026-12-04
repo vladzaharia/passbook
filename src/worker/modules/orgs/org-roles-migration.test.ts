@@ -1,0 +1,110 @@
+import { env } from 'cloudflare:workers';
+import { describe, expect, it } from 'vitest';
+import { fixtures, makeApiKey, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { all, first, run } from '../../platform/db.ts';
+
+const ORG_ROLES_MIGRATION = '0520_org_roles.sql';
+const db = env.DB;
+const f = fixtures(env);
+
+const queries = () => {
+  const found = (
+    env as unknown as { TEST_MIGRATIONS: { name: string; queries: string[] }[] }
+  ).TEST_MIGRATIONS.find((m) => m.name === ORG_ROLES_MIGRATION);
+  if (!found) throw new Error(`${ORG_ROLES_MIGRATION} is not among the test migrations`);
+  return found.queries;
+};
+
+async function invitation(orgId: string, roles: string[]) {
+  const id = f.ids.id();
+  await run(
+    db,
+    'INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, 1, 2)',
+    [id, orgId, `${id}@example.com`, JSON.stringify(roles), id],
+  );
+  return id;
+}
+async function membership(orgId: string, roles: string[]) {
+  const user = await makeUser(f);
+  const invitationId = await invitation(orgId, roles);
+  const id = f.ids.id();
+  await run(
+    db,
+    'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, 1)',
+    [id, orgId, user.id, invitationId, JSON.stringify(roles)],
+  );
+  return { id, invitationId };
+}
+const rolesOf = async (table: string, id: string) =>
+  JSON.parse(
+    (await first<{ roles: string }>(db, `SELECT roles FROM ${table} WHERE id = ?`, [id]))?.roles ??
+      'null',
+  );
+
+describe(`${ORG_ROLES_MIGRATION}`, () => {
+  it('rewrites template_publisher, collapses levels and puts the immutability triggers back', async () => {
+    const org = await makeOrg(f);
+    // The insert guards name the new set; lift them to plant rows as they stood before the migration.
+    await run(db, 'DROP TRIGGER org_memberships_roles_valid');
+    await run(db, 'DROP TRIGGER org_invitations_roles_valid');
+    const publisher = await membership(org.id, ['template_publisher']);
+    const both = await membership(org.id, [
+      'template_reviewer',
+      'template_publisher',
+      'template_author',
+    ]);
+    const levels = await membership(org.id, ['read_only', 'pass_operator', 'integration_admin']);
+    const admin = await membership(org.id, ['integration_admin', 'org_admin', 'pass_operator']);
+    const clean = await membership(org.id, ['pass_operator', 'template_author']);
+    const key = await makeApiKey(f, {
+      orgId: org.id,
+      roles: ['read_only', 'pass_operator', 'template_publisher'],
+    });
+
+    for (const query of queries()) await run(db, query);
+
+    expect(await rolesOf('org_memberships', publisher.id)).toEqual(['template_reviewer']);
+    expect(await rolesOf('org_memberships', both.id)).toEqual([
+      'template_author',
+      'template_reviewer',
+    ]);
+    expect(await rolesOf('org_memberships', levels.id)).toEqual([
+      'pass_operator',
+      'integration_admin',
+    ]);
+    expect(await rolesOf('org_memberships', admin.id)).toEqual(['org_admin']);
+    expect(await rolesOf('org_memberships', clean.id)).toEqual([
+      'pass_operator',
+      'template_author',
+    ]);
+    expect(await rolesOf('org_invitations', levels.invitationId)).toEqual([
+      'pass_operator',
+      'integration_admin',
+    ]);
+    expect(await rolesOf('org_invitations', publisher.invitationId)).toEqual(['template_reviewer']);
+    expect(await rolesOf('api_keys', key.id)).toEqual(['pass_operator', 'template_reviewer']);
+
+    const triggers = await all<{ name: string }>(
+      db,
+      `SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN
+       ('org_memberships_immutable', 'org_invitations_immutable', 'idp_group_rules_immutable', 'api_keys_v2_immutable',
+        'org_memberships_roles_valid', 'org_invitations_roles_valid', 'idp_group_rules_valid')`,
+    );
+    expect(triggers).toHaveLength(7);
+    await expect(
+      run(db, `UPDATE org_memberships SET roles = '["read_only"]' WHERE id = ?`, [clean.id]),
+    ).rejects.toThrow(/immutable membership/);
+    await expect(
+      run(db, `UPDATE org_invitations SET roles = '["read_only"]' WHERE id = ?`, [
+        clean.invitationId,
+      ]),
+    ).rejects.toThrow(/immutable invitation/);
+    await expect(
+      run(db, `UPDATE api_keys SET roles = '["read_only"]' WHERE id = ?`, [key.id]),
+    ).rejects.toThrow(/immutable/);
+    // The insert guards take the new roles and refuse the old one.
+    const more = await membership(org.id, ['manager', 'billing']);
+    expect(await rolesOf('org_memberships', more.id)).toEqual(['manager', 'billing']);
+    await expect(membership(org.id, ['template_publisher'])).rejects.toThrow(/invalid role names/);
+  });
+});
