@@ -42,7 +42,7 @@ export async function captureDeskPhoto(
   // Pairing, staff, role (their epochs) and the session are re-checked in the commit batch, not only here.
   const writer = {
     principal: scanPrincipal(actor),
-    checks: [...scanActorChecks(actor, { now: ctx.clock.now(), templateId: pass.templateId })],
+    checks: scanActorChecks(actor, { now: ctx.clock.now(), templateId: pass.templateId }),
   };
   return putMemberPhoto(
     ctx,
