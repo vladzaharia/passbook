@@ -136,6 +136,7 @@ export async function pairHere(
   agent: string | undefined,
   authority: TenantPassWrite,
   restore = false,
+  ip: string | null = null,
 ): Promise<Issued> {
   requirePairingAuthority(authority, userId, scanner.orgId);
   if (
@@ -165,14 +166,14 @@ export async function pairHere(
     g.add(
       audited(g, ctx, {
         orgId: scanner.orgId,
-        ...adminActorOf(authority, userId),
+        ...adminActorOf(authority, userId, ip),
         action: 'scanner.pair',
         targetType: 'scanner',
         targetId: scanner.id,
         detail: { via: 'console' },
       }),
     );
-    if (restored) addRestoreAudit(g, ctx, userId, scanner, authority);
+    if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
     await g.commit().catch(nameTaken);
     return { token: c.token, csrfSecret: c.csrfSecret, expiresAt: c.expiresAt };
   });
