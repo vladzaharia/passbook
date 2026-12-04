@@ -4067,6 +4067,9 @@
   "me get /sessions": [
     "UNAUTHENTICATED"
   ],
+  "me get /tours": [
+    "UNAUTHENTICATED"
+  ],
   "me post /approvals/{id}/not-me": [
     "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
@@ -4177,6 +4180,10 @@
     "PIN_LOCKED",
     "PIN_WEAK",
     "SETUP_CODE_INVALID"
+  ],
+  "me put /tours/{tourId}": [
+    "TOUR_NOT_FOUND",
+    "UNAUTHENTICATED"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",

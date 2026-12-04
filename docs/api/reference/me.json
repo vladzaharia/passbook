@@ -347,5 +347,32 @@
     "response": {
       "ok": true
     }
+  },
+  "me.getMeTours": {
+    "response": {
+      "items": [
+        {
+          "tourId": "northwind",
+          "status": "done",
+          "step": 39,
+          "version": 3,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "me.putMeToursByTourId": {
+    "request": {
+      "status": "done",
+      "step": 39,
+      "version": 3
+    },
+    "response": {
+      "tourId": "northwind",
+      "status": "done",
+      "step": 39,
+      "version": 3,
+      "updatedAt": 1795399200000
+    }
   }
 }
