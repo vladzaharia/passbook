@@ -10,7 +10,7 @@ const LANG_LABEL = { sh: 'Shell', curl: 'curl', ts: 'TypeScript', py: 'Python', 
 
 export type InstructionPart =
   | SetupPart
-  | { t: 'copy'; label: string; value: string; secret?: boolean }
+  | { t: 'copy'; label: string; value: string; secret?: boolean; copyLabel?: string }
   | { t: 'command'; label: string; code: string; lang?: 'sh' | 'curl' | 'ts' | 'py' | 'go' }
   | { t: 'link'; label: string; href: string }
   | { t: 'node'; node: ReactNode };
@@ -23,7 +23,7 @@ function OwnPart({ part }: { part: Own }): ReactNode {
   switch (part.t) {
     case 'copy':
       return part.secret ? (
-        <SecretValue label={part.label} value={part.value} />
+        <SecretValue label={part.label} value={part.value} copyLabel={part.copyLabel} />
       ) : (
         <CopyRow label={part.label} value={part.value} />
       );
