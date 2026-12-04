@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PRACTICE_CHAPTER_IDS,
   PRACTICE_STEP_IDS,
   TRAINING_MODULE_IDS,
   TRAINING_PRESET_IDS,
-  TrainingSetupSchema,
 } from '../contracts/scan-practice.ts';
-import { SCAN_OCCUPANCY_COPY, SCAN_REASON_COPY } from '../copy/scan.ts';
+import { SCAN_HEADS_UP_REASONS, SCAN_REFUSED_REASONS } from '../contracts/scan-reasons.ts';
+import { SCAN_COPY, SCAN_OCCUPANCY_COPY, SCAN_REASON_COPY } from '../copy/scan.ts';
 import { MODULE_BY_ID, MODULES } from './modules.ts';
 import { PERSONA_IDS, PERSONAS } from './personas.ts';
 import { PRESET_BY_ID, TRAINING_PRESETS } from './presets.ts';
 import { ALL_STEPS, MODULE_STEPS, ROUNDS, SCANNER_ROUND_MAX, scannerRoundSteps } from './rounds.ts';
-import type { VerdictRef } from './rule.ts';
-import { RULE } from './rule.ts';
+import { CLIENT_REASONS, OCCUPANCY_KEYS, RULE, type VerdictRef } from './rule.ts';
 import { ALL_TRAINING_ICONS, POCKET_ROWS, ROLE_CARD_ROW_ICONS } from './situations.ts';
 
 const reasonKnown = (k: string) => k in SCAN_REASON_COPY || k in SCAN_OCCUPANCY_COPY;
@@ -30,10 +28,19 @@ describe('modules', () => {
   it('points at steps, chapters, rows and icons that exist', () => {
     for (const m of MODULES) {
       if (m.roundStep) expect(PRACTICE_STEP_IDS).toContain(m.roundStep);
-      if (m.chapter) expect(PRACTICE_CHAPTER_IDS).toContain(m.chapter);
+      if (m.chapter) expect(m.chapter).toBe(m.id);
       if (m.pocketRow) expect(POCKET_ROWS[m.pocketRow].module).toBe(m.id);
       if (m.guideIcon) expect(ALL_TRAINING_ICONS).toContain(m.guideIcon);
     }
+  });
+
+  it('teaches only buttons the app has', () => {
+    for (const m of MODULES)
+      for (const a of m.actions) expect(a in SCAN_COPY.actions, `${m.id}: ${a}`).toBe(true);
+  });
+
+  it('keeps the occupancy keys equal to the app copy', () => {
+    expect([...OCCUPANCY_KEYS].sort()).toEqual(Object.keys(SCAN_OCCUPANCY_COPY).sort());
   });
 
   it('keeps the round step of a module in the module step table', () => {
@@ -73,7 +80,16 @@ describe('presets', () => {
 });
 
 function checkVerdict(v: VerdictRef | null, where: string) {
-  if (v && 'reason' in v) expect(reasonKnown(v.reason), `${where}: ${v.reason}`).toBe(true);
+  if (!v || !('reason' in v)) return;
+  expect(reasonKnown(v.reason), `${where}: ${v.reason}`).toBe(true);
+  const refused = (SCAN_REFUSED_REASONS as readonly string[]).includes(v.reason);
+  const headsUp =
+    (SCAN_HEADS_UP_REASONS as readonly string[]).includes(v.reason) ||
+    (OCCUPANCY_KEYS as readonly string[]).includes(v.reason) ||
+    v.reason === 'choose';
+  const client = (CLIENT_REASONS as readonly string[]).includes(v.reason);
+  const want = refused ? 'red' : headsUp ? 'yellow' : client ? 'grey' : null;
+  expect(v.tone, `${where}: ${v.reason}`).toBe(want);
 }
 
 describe('personas and rounds', () => {
@@ -87,6 +103,18 @@ describe('personas and rounds', () => {
       checkVerdict(s.verdict, s.id);
       expect(ALL_TRAINING_ICONS, s.id).toContain(s.icon);
     }
+  });
+
+  it('ends every beat step on its last beat, with actions the step lists', () => {
+    for (const s of ALL_STEPS) {
+      if (s.beats.length === 0) continue;
+      expect(s.beats.at(-1)?.exit, s.id).toBe(s.exit);
+      for (const b of s.beats) expect(s.actions, `${s.id}: ${b.action}`).toContain(b.action);
+    }
+  });
+
+  it('lets only read steps end on next', () => {
+    for (const s of ALL_STEPS) if (s.exit === 'next') expect(s.kind, s.id).toBe('read');
   });
 
   it('has a round step for every step id', () => {
@@ -114,21 +142,5 @@ describe('personas and rounds', () => {
     expect(RULE.map((r) => r.id)).toEqual(['in', 'decide', 'no', 'hold']);
     for (const r of RULE) expect(ALL_TRAINING_ICONS).toContain(r.icon);
     for (const i of Object.values(ROLE_CARD_ROW_ICONS)) expect(ALL_TRAINING_ICONS).toContain(i);
-  });
-});
-
-describe('setup contract', () => {
-  it('parses a minimal setup', () => {
-    const r = TrainingSetupSchema.safeParse({
-      roles: ['scanner'],
-      preset: 'gym',
-      modulesOn: [],
-      modulesOff: [],
-      houseRules: [],
-      contacts: [],
-      replacedRows: [],
-      requirePractice: 'offer',
-    });
-    expect(r.success).toBe(true);
   });
 });

@@ -4,6 +4,7 @@ import type {
   TrainingModuleId,
 } from '../contracts/scan-practice.ts';
 import type { SCAN_SETUP_PRESET_IDS } from '../scan-setup-preset-ids.ts';
+import type { ActionKey, ReasonKey } from './rule.ts';
 import type { PocketRowId } from './situations.ts';
 
 export type ScanSetupPresetId = (typeof SCAN_SETUP_PRESET_IDS)[number];
@@ -40,12 +41,12 @@ export interface TrainingModuleDef {
   id: TrainingModuleId;
   autoOn: AutoOn;
   /** Reason keys of the app's copy (`SCAN_REASON_COPY`, `SCAN_OCCUPANCY_COPY`) this module teaches. */
-  reasons: readonly string[];
-  /** Buttons and actions the module teaches; words come from the app. */
-  actions: readonly string[];
+  reasons: readonly ReasonKey[];
+  /** Buttons the module teaches, by key of the app's `SCAN_COPY.actions`; the words come from there. */
+  actions: readonly ActionKey[];
   /** The scanner round step the module adds or touches; `null` when it has none. */
   roundStep: PracticeStepId | null;
-  /** The More practice chapter the module has, if any. */
+  /** The More practice chapter the module has, if any; a chapter id is its module's id. */
   chapter: PracticeChapterId | null;
   /** Door guide page 2 row icon; `null` for the free-text block. */
   guideIcon: string | null;

@@ -1,5 +1,5 @@
 import type { PracticeRound } from '../contracts/scan-practice.ts';
-import type { VerdictRef } from './rule.ts';
+import { type VerdictRef, verdict } from './rule.ts';
 
 /** The persona bible: one name, one behaviour, everywhere. Practice names never appear on a door piece. */
 export const PERSONA_IDS = [
@@ -47,21 +47,21 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     id: 'p2',
     label: 'P2',
     name: 'Jordan Practice',
-    verdict: { tone: 'red', reason: 'voided' },
+    verdict: verdict('voided'),
     usedIn: ['scanner', 'desk', 'kiosk', 'pack'],
   },
   p3: {
     id: 'p3',
     label: 'P3',
     name: 'Riley Practice',
-    verdict: { tone: 'yellow', reason: 'not_yet_valid' },
+    verdict: verdict('not_yet_valid'),
     usedIn: ['scanner'],
   },
   p4: {
     id: 'p4',
     label: 'P4',
     name: null,
-    verdict: { tone: 'red', reason: 'not_found' },
+    verdict: verdict('not_found'),
     usedIn: ['scanner'],
   },
   p5: {
@@ -75,35 +75,35 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     id: 'p6',
     label: 'P6',
     name: 'Casey Practice',
-    verdict: { tone: 'yellow', reason: 'needs_approval' },
+    verdict: verdict('needs_approval'),
     usedIn: ['scanner', 'approval'],
   },
   p7: {
     id: 'p7',
     label: 'P7',
     name: 'Lee Practice',
-    verdict: { tone: 'yellow', reason: 'check_required' },
+    verdict: verdict('check_required'),
     usedIn: ['scanner'],
   },
   p8: {
     id: 'p8',
     label: 'P8',
     name: 'Quinn Practice',
-    verdict: { tone: 'red', reason: 'expired' },
+    verdict: verdict('expired'),
     usedIn: ['pack'],
   },
   p9: {
     id: 'p9',
     label: 'P9',
     name: 'Avery Practice',
-    verdict: { tone: 'yellow', reason: 'still_inside' },
+    verdict: verdict('still_inside'),
     usedIn: ['desk'],
   },
   p10: {
     id: 'p10',
     label: 'P10',
     name: 'Kai Practice',
-    verdict: { tone: 'red', reason: 'guest_expired' },
+    verdict: verdict('guest_expired'),
     usedIn: ['scanner'],
   },
   drew: {

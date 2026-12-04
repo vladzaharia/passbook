@@ -1,4 +1,9 @@
-import type { TrainingModuleId, TrainingPresetId } from '../contracts/scan-practice.ts';
+import type {
+  KitCover,
+  KitSize,
+  TrainingModuleId,
+  TrainingPresetId,
+} from '../contracts/scan-practice.ts';
 import type { ScanSetupPresetId } from './module-types.ts';
 import type { BriefingId, PocketRowId } from './situations.ts';
 
@@ -14,8 +19,8 @@ export interface TrainingPresetDef {
   briefing: readonly BriefingId[];
   /** Scanner pocket card back rows, in order. A row whose module is off is replaced by the next core row. */
   pocketRows: readonly PocketRowId[];
-  cover: 'panel' | 'band' | 'rule';
-  size: 'standard' | 'large';
+  cover: KitCover;
+  size: KitSize;
 }
 
 export const TRAINING_PRESETS: readonly TrainingPresetDef[] = [

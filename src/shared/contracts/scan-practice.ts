@@ -1,116 +1,34 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import {
+  POCKET_ROW_IDS,
+  PracticeRoundSchema,
+  PracticeStepSchema,
+  ROLE_CARD_ROW_IDS,
+  type TrainingModuleId,
+  TrainingModuleSchema,
+  TrainingPresetSchema,
+  TrainingRoleSchema,
+} from './scan-practice-ids.ts';
 
-/** Staff training: setup, rounds, progress, sign-off and the kit print request. Frozen like the rest of n8-p0. */
+export * from './scan-practice-ids.ts';
 
-export const TRAINING_ROLE_IDS = ['scanner', 'desk', 'kiosk', 'manager'] as const;
-export const TrainingRoleSchema = z.enum(TRAINING_ROLE_IDS);
-export type TrainingRole = z.infer<typeof TrainingRoleSchema>;
+/** Staff training: setup, progress, sign-off and the kit print request. Frozen like the rest of n8-p0. */
 
-export const TRAINING_PRESET_IDS = [
-  'gym',
-  'events',
-  'festivals',
-  'clubs',
-  'conferences',
-  'attractions',
-  'building',
-  'campus',
-  'coworking',
-  'counter',
-  'custom',
-] as const;
-export const TrainingPresetSchema = z.enum(TRAINING_PRESET_IDS);
-export type TrainingPresetId = z.infer<typeof TrainingPresetSchema>;
+/** "More practice" chapters in the scanner menu: any module can have one, so the id is a module id. */
+export const PracticeChapterSchema = TrainingModuleSchema;
+export type PracticeChapterId = TrainingModuleId;
 
-export const TRAINING_MODULE_IDS = [
-  'ins_outs',
-  'wrong_door',
-  'groups',
-  'photo_name',
-  'screenshots',
-  'offline',
-  'printed',
-  'capacity',
-  'approval',
-  'visitors',
-  'tags',
-  'badges',
-  'counter',
-  'pickup',
-  'house_rules',
-] as const;
-export const TrainingModuleSchema = z.enum(TRAINING_MODULE_IDS);
-export type TrainingModuleId = z.infer<typeof TrainingModuleSchema>;
+/** What a practice run is: the round, a More practice chapter, the Rusty refresher or One more. */
+export const PRACTICE_RUN_KINDS = ['round', 'chapter', 'rusty', 'one_more'] as const;
+export const PracticeRunKindSchema = z.enum(PRACTICE_RUN_KINDS);
+export type PracticeRunKind = z.infer<typeof PracticeRunKindSchema>;
 
-export const PRACTICE_ROUND_IDS = ['scanner', 'desk', 'approval', 'kiosk'] as const;
-export const PracticeRoundSchema = z.enum(PRACTICE_ROUND_IDS);
-export type PracticeRound = z.infer<typeof PracticeRoundSchema>;
-
-/** Scanner round steps: the base steps of the round, then one step per module that has one. */
-export const SCANNER_STEP_IDS = [
-  'scanner.start',
-  'scanner.green',
-  'scanner.yellow',
-  'scanner.undo',
-  'scanner.red',
-  'scanner.your_call',
-  'scanner.m_ins_outs',
-  'scanner.m_wrong_door',
-  'scanner.m_groups',
-  'scanner.m_screenshots',
-  'scanner.m_printed',
-  'scanner.m_capacity',
-  'scanner.m_visitors',
-  'scanner.m_tags',
-  'scanner.m_badges',
-  'scanner.m_counter',
-  'scanner.m_pickup',
-  'scanner.not_found',
-  'scanner.wont_scan',
-  'scanner.manager',
-  'scanner.grey',
-  'scanner.your_turn',
-] as const;
-export const DESK_STEP_IDS = [
-  'desk.find',
-  'desk.scan',
-  'desk.problems',
-  'desk.whos_in',
-  'desk.family',
-  'desk.notes',
-  'desk.accepted',
-  'desk.your_turn',
-] as const;
-export const APPROVAL_STEP_IDS = [
-  'approval.ask',
-  'approval.pin',
-  'approval.your_call',
-  'approval.who_decides',
-  'approval.your_turn',
-] as const;
-export const KIOSK_STEP_IDS = [
-  'kiosk.set_out',
-  'kiosk.guest_view',
-  'kiosk.refusal',
-  'kiosk.hours',
-  'kiosk.help',
-  'kiosk.close',
-  'kiosk.recover',
-] as const;
-export const PRACTICE_STEP_IDS = [
-  ...SCANNER_STEP_IDS,
-  ...DESK_STEP_IDS,
-  ...APPROVAL_STEP_IDS,
-  ...KIOSK_STEP_IDS,
-] as const;
-export const PracticeStepSchema = z.enum(PRACTICE_STEP_IDS);
-export type PracticeStepId = z.infer<typeof PracticeStepSchema>;
-
-/** "More practice" chapters in the scanner menu. */
-export const PRACTICE_CHAPTER_IDS = ['ins_outs', 'groups', 'offline'] as const;
-export const PracticeChapterSchema = z.enum(PRACTICE_CHAPTER_IDS);
-export type PracticeChapterId = z.infer<typeof PracticeChapterSchema>;
+/**
+ * For fields a response carries: the lists above grow, so an older client reads a value it does not
+ * know as a plain string and ignores it. Requests stay strict.
+ */
+const open = <T extends z.ZodType>(known: T) => z.union([known, z.string().min(1).max(64)]);
 
 export const TRAINING_LIMITS = {
   /** House rules and Contacts: lines and characters per line. */
@@ -132,9 +50,11 @@ const TrainingTextSchema = z
 export const RequirePracticeSchema = z.enum(['off', 'offer', 'required']);
 export type RequirePractice = z.infer<typeof RequirePracticeSchema>;
 
-/** One session's training setup: roles, use type, module switches and the two free-text blocks. */
-export const TrainingSetupSchema = z.object({
-  roles: z.array(TrainingRoleSchema),
+const RowsSchema = (ids: readonly [string, ...string[]]) =>
+  z.array(z.enum(ids)).max(TRAINING_LIMITS.replacedBackRows);
+
+const TrainingSetupShape = {
+  roles: z.array(TrainingRoleSchema).min(1),
   preset: TrainingPresetSchema,
   /** Modules switched on by hand, on top of the preset and the auto-on rules. */
   modulesOn: z.array(TrainingModuleSchema),
@@ -142,11 +62,45 @@ export const TrainingSetupSchema = z.object({
   modulesOff: z.array(TrainingModuleSchema),
   houseRules: TrainingTextSchema,
   contacts: TrainingTextSchema,
-  /** Pocket card back rows House rules replace, at most two. */
-  replacedRows: z.array(z.string()).max(TRAINING_LIMITS.replacedBackRows),
+  /** Back rows House rules replace, at most two on each role's card. */
+  replacedRows: z
+    .object({
+      scanner: RowsSchema(POCKET_ROW_IDS),
+      desk: RowsSchema(ROLE_CARD_ROW_IDS.desk),
+      kiosk: RowsSchema(ROLE_CARD_ROW_IDS.kiosk),
+      manager: RowsSchema(ROLE_CARD_ROW_IDS.manager),
+    })
+    .partial(),
   requirePractice: RequirePracticeSchema,
-});
+};
+
+const unique = (a: readonly string[]) => new Set(a).size === a.length;
+const setupChecks = (v: {
+  roles: readonly string[];
+  modulesOn: readonly string[];
+  modulesOff: readonly string[];
+}) => unique(v.roles) && !v.modulesOn.some((m) => v.modulesOff.includes(m));
+const SETUP_CHECK_MESSAGE = 'roles are unique and no module is both on and off';
+
+/** One session's training setup: roles, use type, module switches and the two free-text blocks. */
+export const TrainingSetupSchema = z
+  .object(TrainingSetupShape)
+  .refine(setupChecks, { message: SETUP_CHECK_MESSAGE });
 export type TrainingSetup = z.infer<typeof TrainingSetupSchema>;
+
+/** The kit edition code: changes when the printed content for a setup changes ("Staff kit out of date"). */
+export const KitEditionSchema = z.string().min(1).max(32);
+
+/** The stored setup: who saved it, when, and the kit edition last printed from it. */
+export const TrainingSetupRecordSchema = z
+  .object({
+    ...TrainingSetupShape,
+    updatedAt: TimestampSchema,
+    updatedBy: IdSchema,
+    printedEdition: KitEditionSchema.nullable(),
+  })
+  .refine(setupChecks, { message: SETUP_CHECK_MESSAGE });
+export type TrainingSetupRecord = z.infer<typeof TrainingSetupRecordSchema>;
 
 export const PracticeStateSchema = z.enum(['not_started', 'in_progress', 'practised']);
 export type PracticeState = z.infer<typeof PracticeStateSchema>;
@@ -156,17 +110,49 @@ export const PracticeProgressSchema = z.object({
   staffId: IdSchema,
   round: PracticeRoundSchema,
   state: PracticeStateSchema,
+  /** The run in progress, `null` when none. */
+  run: PracticeRunKindSchema.nullable(),
+  /** The step to continue from ("Continue practice · Step 5 of 11"); `null` when not in a run. */
+  currentStep: open(PracticeStepSchema).nullable(),
+  /** The More practice chapter in progress, `null` in the round. */
+  chapter: open(PracticeChapterSchema).nullable(),
   /** Steps done in the current run; they reset at each chapter start. */
-  stepsDone: z.array(PracticeStepSchema),
+  stepsDone: z.array(open(PracticeStepSchema)),
+  /** The kit edition the person practised on; `null` before the first run. */
+  kitEdition: KitEditionSchema.nullable(),
   practisedAt: TimestampSchema.nullable(),
   updatedAt: TimestampSchema,
 });
 export type PracticeProgress = z.infer<typeof PracticeProgressSchema>;
 
-export const PracticeProgressUpdateSchema = z.object({
-  round: PracticeRoundSchema,
-  step: PracticeStepSchema,
-});
+export const YourCallAnswerSchema = z.enum(['let_in', 'not_let_in']);
+
+/** One thing that happened in practice, sent as it happens. */
+export const PracticeProgressUpdateSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('step_done'), round: PracticeRoundSchema, step: PracticeStepSchema }),
+  z.object({
+    kind: z.literal('call_answered'),
+    round: PracticeRoundSchema,
+    step: PracticeStepSchema,
+    answer: YourCallAnswerSchema,
+  }),
+  z.object({
+    kind: z.literal('chapter_start'),
+    round: PracticeRoundSchema,
+    chapter: PracticeChapterSchema,
+  }),
+  z.object({
+    kind: z.literal('chapter_reset'),
+    round: PracticeRoundSchema,
+    chapter: PracticeChapterSchema,
+  }),
+  z.object({
+    kind: z.literal('run_start'),
+    round: PracticeRoundSchema,
+    run: PracticeRunKindSchema,
+  }),
+  z.object({ kind: z.literal('round_complete'), round: PracticeRoundSchema }),
+]);
 export type PracticeProgressUpdate = z.infer<typeof PracticeProgressUpdateSchema>;
 
 export const PracticeSignOffSchema = z.object({
@@ -181,6 +167,12 @@ export const PracticeSignOffRequestSchema = z.object({
   rounds: z.array(PracticeRoundSchema).min(1),
 });
 export type PracticeSignOffRequest = z.infer<typeof PracticeSignOffRequestSchema>;
+
+/** Undo a sign-off, and reset a person's practice on rounds. Same shape as the sign-off request. */
+export const PracticeUndoSignOffRequestSchema = PracticeSignOffRequestSchema;
+export type PracticeUndoSignOffRequest = PracticeSignOffRequest;
+export const PracticeResetRequestSchema = PracticeSignOffRequestSchema;
+export type PracticeResetRequest = PracticeSignOffRequest;
 
 export const KIT_PIECE_IDS = ['door_guide', 'practice_pack', 'pocket_cards', 'kiosk_card'] as const;
 export const KitPieceSchema = z.enum(KIT_PIECE_IDS);
@@ -200,7 +192,7 @@ export const KitPrintRequestSchema = z.object({
   /** Door guide copies per station. */
   stations: z.object({ door: CopiesSchema, desk: CopiesSchema, kiosk: CopiesSchema }).partial(),
   /** Pocket card copies per role on. */
-  cards: z.record(TrainingRoleSchema, CopiesSchema),
+  cards: z.partialRecord(TrainingRoleSchema, CopiesSchema),
   setup: TrainingSetupSchema,
   paper: z.enum(KIT_PAPER_SIZES),
   cardStock: z.enum(['badge_insert', 'cr80']),

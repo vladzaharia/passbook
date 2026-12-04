@@ -27,6 +27,9 @@ export const STEP_ACTIONS = [
   'open_settings',
   'pause',
   'read',
+  'open_reader',
+  'show_form',
+  'close_panel',
 ] as const;
 export type StepAction = (typeof STEP_ACTIONS)[number];
 
@@ -49,8 +52,21 @@ export const STEP_EXITS = [
   'staff_red',
   'settings_viewed',
   'paused',
+  'record_open',
+  'reader_open',
+  'panel_open',
+  'form_shown',
+  'panel_closed',
+  'marked_out',
+  'note_saved',
 ] as const;
 export type StepExit = (typeof STEP_EXITS)[number];
+
+/** One checked beat of a step: the action the trainee does and the real check that ticks it. */
+export interface StepBeat {
+  action: StepAction;
+  exit: StepExit;
+}
 
 export interface PracticeStepDef {
   id: PracticeStepId;
@@ -62,6 +78,8 @@ export interface PracticeStepDef {
   /** The verdict the step's scan gives; `null` where nothing is scanned. */
   verdict: VerdictRef | null;
   actions: readonly StepAction[];
+  /** The checked beats in order; empty for a one-beat step. The step ends on the last beat's exit. */
+  beats: readonly StepBeat[];
   icon: string;
   exit: StepExit;
 }
@@ -74,6 +92,7 @@ export function step(
   passes: readonly PersonaId[] = [],
   verdict: VerdictRef | null = null,
   actions: readonly StepAction[] = ['scan'],
+  beats: readonly StepBeat[] = [],
 ): PracticeStepDef {
   return {
     id,
@@ -82,6 +101,7 @@ export function step(
     passes,
     verdict,
     actions,
+    beats,
     icon,
     exit,
   };

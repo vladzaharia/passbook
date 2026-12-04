@@ -1,9 +1,11 @@
 import type { PracticeStepId, TrainingModuleId } from '../contracts/scan-practice.ts';
 import { type PracticeStepDef, step } from './round-types.ts';
 import { APPROVAL_STEPS, DESK_STEPS, KIOSK_STEPS } from './rounds-b.ts';
+import { verdict } from './rule.ts';
 
 const G = { tone: 'green', word: 'checkedIn' } as const;
-const STILL_IN = { tone: 'yellow', reason: 'still_inside' } as const;
+const STILL_IN = verdict('still_inside');
+const DONE_ALREADY = verdict('already_done');
 
 /** The Scanner round: 11 steps, 13 at most with module steps between Your call and Not found. */
 export const SCANNER_BASE_BEFORE: readonly PracticeStepDef[] = [
@@ -14,16 +16,12 @@ export const SCANNER_BASE_BEFORE: readonly PracticeStepDef[] = [
     'done',
   ]),
   step('scanner.undo', 'guided', 'undo-2', 'undone', ['p1'], null, ['undo']),
-  step('scanner.red', 'guided', 'verdict-no', 'held_3s', ['p2'], { tone: 'red', reason: 'voided' }),
-  step(
-    'scanner.your_call',
-    'call',
-    'verdict-decide',
-    'choice',
-    ['p3'],
-    { tone: 'yellow', reason: 'not_yet_valid' },
-    ['scan', 'let_in', 'done'],
-  ),
+  step('scanner.red', 'guided', 'verdict-no', 'held_3s', ['p2'], verdict('voided')),
+  step('scanner.your_call', 'call', 'verdict-decide', 'choice', ['p3'], verdict('not_yet_valid'), [
+    'scan',
+    'let_in',
+    'done',
+  ]),
 ];
 
 export const SCANNER_BASE_AFTER: readonly PracticeStepDef[] = [
@@ -33,8 +31,12 @@ export const SCANNER_BASE_AFTER: readonly PracticeStepDef[] = [
     'search',
     'lookup_closed',
     ['p4'],
-    { tone: 'red', reason: 'not_found' },
+    verdict('not_found'),
     ['scan', 'look_up'],
+    [
+      { action: 'scan', exit: 'verdict' },
+      { action: 'look_up', exit: 'lookup_closed' },
+    ],
   ),
   step(
     'scanner.wont_scan',
@@ -42,8 +44,12 @@ export const SCANNER_BASE_AFTER: readonly PracticeStepDef[] = [
     'scan-tilt',
     'checked_in',
     ['p7'],
-    { tone: 'yellow', reason: 'check_required' },
+    verdict('check_required'),
     ['look_up', 'check_in'],
+    [
+      { action: 'look_up', exit: 'lookup_closed' },
+      { action: 'check_in', exit: 'checked_in' },
+    ],
   ),
   step(
     'scanner.manager',
@@ -51,12 +57,10 @@ export const SCANNER_BASE_AFTER: readonly PracticeStepDef[] = [
     'shield-user',
     'approved',
     ['p6', 'sam'],
-    { tone: 'yellow', reason: 'needs_approval' },
+    verdict('needs_approval'),
     ['scan', 'ask_manager', 'manager_pin'],
   ),
-  step('scanner.grey', 'read', 'verdict-hold', 'next', [], { tone: 'grey', reason: 'network' }, [
-    'read',
-  ]),
+  step('scanner.grey', 'read', 'verdict-hold', 'next', [], verdict('network'), ['read']),
   step('scanner.your_turn', 'turn', 'pointer', 'count_or_time', ['p1', 'p2', 'p4']),
 ];
 
@@ -77,56 +81,40 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
     'signpost',
     'next',
     [],
-    { tone: 'red', reason: 'not_accepted' },
+    verdict('not_accepted'),
     ['read'],
   ),
   groups: step('scanner.m_groups', 'guided', 'group-one-pass', 'checked_in', ['p5'], G, [
     'scan',
     'check_in_more',
   ]),
-  screenshots: step('scanner.m_screenshots', 'read', 'screenshot', 'next', [], STILL_IN, ['read']),
+  screenshots: step('scanner.m_screenshots', 'read', 'screenshot', 'next', [], DONE_ALREADY, [
+    'read',
+  ]),
   printed: step('scanner.m_printed', 'guided', 'card', 'verdict', ['p1'], STILL_IN),
-  capacity: step(
-    'scanner.m_capacity',
+  capacity: step('scanner.m_capacity', 'read', 'full-room', 'next', [], verdict('capacity_full'), [
     'read',
-    'full-room',
-    'next',
-    [],
-    { tone: 'yellow', reason: 'capacity_full' },
-    ['read'],
+  ]),
+  visitors: step(
+    'scanner.m_visitors',
+    'guided',
+    'desk',
+    'verdict',
+    ['p10'],
+    verdict('guest_expired'),
   ),
-  visitors: step('scanner.m_visitors', 'guided', 'desk', 'verdict', ['p10'], {
-    tone: 'red',
-    reason: 'guest_expired',
-  }),
-  tags: step(
-    'scanner.m_tags',
-    'read',
-    'lost-tag',
-    'next',
-    [],
-    { tone: 'red', reason: 'tag_lost' },
-    ['read'],
-  ),
+  tags: step('scanner.m_tags', 'read', 'lost-tag', 'next', [], verdict('tag_lost'), ['read']),
   badges: step(
     'scanner.m_badges',
     'read',
     'id-card-lanyard',
     'next',
     [],
-    { tone: 'red', reason: 'level_too_low' },
+    verdict('level_too_low'),
     ['read'],
   ),
-  counter: step(
-    'scanner.m_counter',
-    'read',
-    'hash',
-    'next',
-    [],
-    { tone: 'yellow', reason: 'no_balance' },
-    ['read'],
-  ),
-  pickup: step('scanner.m_pickup', 'read', 'user-round-search', 'next', [], STILL_IN, ['read']),
+  counter: step('scanner.m_counter', 'read', 'hash', 'next', [], verdict('no_balance'), ['read']),
+  pickup: step('scanner.m_pickup', 'read', 'user-round-search', 'next', [], DONE_ALREADY, ['read']),
 };
 
 export const SCANNER_ROUND_BASE = 11;

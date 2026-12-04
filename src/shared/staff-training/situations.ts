@@ -1,4 +1,9 @@
-import type { TrainingModuleId, TrainingRole } from '../contracts/scan-practice.ts';
+import {
+  POCKET_ROW_IDS,
+  type PocketRowId,
+  ROLE_CARD_ROW_IDS,
+  type TrainingModuleId,
+} from '../contracts/scan-practice.ts';
 
 /** The icon names staff training draws (§5.3). Custom names come from the pictogram registry; the rest are lucide. */
 export const TRAINING_ICONS = {
@@ -71,27 +76,7 @@ export const TRAINING_ICONS = {
 
 export const ALL_TRAINING_ICONS: readonly string[] = Object.values(TRAINING_ICONS).flat();
 
-export const POCKET_ROW_IDS = [
-  'no_phone',
-  'email_no_code',
-  'wont_scan',
-  'back_again',
-  'too_early',
-  'wrong_day',
-  'group',
-  'photo_not_them',
-  'screenshot',
-  'offline',
-  'printed_ticket',
-  'full',
-  'needs_manager',
-  'guest',
-  'tag',
-  'balance',
-  'pickup',
-  'id_first',
-] as const;
-export type PocketRowId = (typeof POCKET_ROW_IDS)[number];
+export { POCKET_ROW_IDS, type PocketRowId, ROLE_CARD_ROW_IDS };
 
 /** A Scanner pocket card back row: the module it belongs to (or `core`) and its situation icon. */
 export const POCKET_ROWS: Record<PocketRowId, { module: TrainingModuleId | 'core'; icon: string }> =
@@ -119,23 +104,9 @@ export const POCKET_ROWS: Record<PocketRowId, { module: TrainingModuleId | 'core
 /** The first core rows, used when a preset's row belongs to a module that is off. */
 export const CORE_POCKET_ROWS: readonly PocketRowId[] = ['no_phone', 'email_no_code', 'wont_scan'];
 
-export const ROLE_CARD_ROW_IDS = {
-  desk: [
-    'no_phone',
-    'family',
-    'wrong_person',
-    'undo',
-    'whos_in',
-    'mark_out',
-    'kiosk_sent',
-    'needs_manager',
-  ],
-  kiosk: ['open', 'close', 'lost_tablet'],
-  manager: ['far_away', 'asked_pin', 'voided_paid', 'full', 'too_late', 'before_doors'],
-} as const satisfies Partial<Record<TrainingRole, readonly string[]>>;
-
 /** Icons of the Desk, Kiosk and Manager pocket card back rows. */
-export const ROLE_CARD_ROW_ICONS: Record<string, string> = {
+export type RoleCardRowId = (typeof ROLE_CARD_ROW_IDS)[keyof typeof ROLE_CARD_ROW_IDS][number];
+export const ROLE_CARD_ROW_ICONS: Record<RoleCardRowId, string> = {
   no_phone: 'dead-phone',
   family: 'users-round',
   wrong_person: 'someone-elses-pass',
