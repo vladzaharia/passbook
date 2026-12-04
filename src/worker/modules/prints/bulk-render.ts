@@ -197,12 +197,3 @@ export async function reverseTickets(bytes: Uint8Array, perTicket: number[]): Pr
   for (const page of await doc.copyPages(source, order)) doc.addPage(page);
   return doc.save();
 }
-
-/** One part in one face: plans and draws. A job drawing several faces of a part plans once and calls `renderPlanned`. */
-export async function renderPart(
-  ctx: ServiceContext,
-  tickets: readonly Ticket[],
-  options: { face: PrintFace; zone: string },
-): Promise<RenderedPart> {
-  return renderPlanned(ctx, tickets, await planPart(ctx, tickets, options.zone), options.face);
-}
