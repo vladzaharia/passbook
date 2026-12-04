@@ -34,9 +34,9 @@ export type Next =
   | { next: 'probe' | 'script'; apdus: string[]; stopOn: '9100' }
   | { next: 'reauth'; apdus: string[] };
 
-/** What carried a program: the app's platform (or the API) and the reader transport. Audited with every program event. */
+/** What carried a program: a scanner credential (`device`) or the API and the reader transport. Audited with every program event. */
 export interface ProgramRelay {
-  platform: 'ios' | 'android' | 'api';
+  platform: 'device' | 'api';
   transport: string;
 }
 

@@ -90,8 +90,8 @@ export async function endHold(
 }
 
 /**
- * First keying hands key material to the relay: a device relay (the platform the authority names, anything but
- * `api`) never begins or continues it, whatever the routes checked. Only an API key relays `blank`.
+ * First keying hands key material to the relay: a scanner credential (anything but `api`) never begins or
+ * continues it, whatever the routes checked, its report says or its transport is. Only an API key relays `blank`.
  */
 export function refuseScannerBlank(
   ctx: ServiceContext,
