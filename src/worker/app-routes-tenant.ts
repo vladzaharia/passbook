@@ -16,6 +16,8 @@ import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
 import { linksRoutes } from './modules/connections/routes-links.ts';
+import { dataRequestRoutes } from './modules/data-requests/routes.ts';
+import { myDataRequestRoutes } from './modules/data-requests/routes-me.ts';
 import { deliveryRoutes } from './modules/delivery/routes.ts';
 import { developerOrgRoutes } from './modules/dev-access/routes-org.ts';
 import { developerRoutes } from './modules/developer/routes.ts';
@@ -96,6 +98,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
   [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
+    ['/api/v1/me/data-requests', myDataRequestRoutes],
     ['/api/v1/me', meRoutes],
     ['/api/v1/scanner-apps', scannerAppRoutes],
     ['/api/v1/developer', developerRoutes],
@@ -142,6 +145,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/message-rules', messageRulesRoutes],
     ['/api/v1/holders', holdersRoutes],
     ['/api/v1/offboard', offboardRoutes],
+    ['/api/v1/data-requests', dataRequestRoutes],
     ['/api/v1/delivery', deliveryRoutes],
     ['/api/v1/assistant', assistantRoutes],
     ['/api/v1/connections', connectionsRoutes],

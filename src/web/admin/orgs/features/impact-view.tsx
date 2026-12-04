@@ -2,12 +2,8 @@ import { ArrowRight } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { IMPACT_LABEL, IMPACT_ORDER, NO_FEATURE_CHANGE } from '@/shared/copy/entitlement-admin.ts';
 import type { EntitlementImpact, ImpactKind } from '@/shared/entitlement-impact.ts';
-import {
-  changedOptions,
-  featureLabel,
-  isOptionKey,
-  rawChange,
-} from '@/shared/entitlement-options.ts';
+import { featureLabel, isOptionKey } from '@/shared/entitlement-options.ts';
+import { changedOptions, rawChange } from '@/shared/entitlement-options-display.ts';
 import { Badge, Button } from '@/web/ui/index.ts';
 import { formatValue } from './values.ts';
 

@@ -23,6 +23,20 @@ describe('readPatchProblems', () => {
     expect(out.list[0]).toContain(`${name}: ${text}`);
   });
 
+  it('names a split feature as the other surfaces do', () => {
+    const out = readPatchProblems(
+      [
+        {
+          path: `/planValues/${plan}/templates.stylesBlocked`,
+          message: 'raw',
+          code: 'invalid_value',
+        },
+      ],
+      matrix,
+    );
+    expect(out.list[0]).toBe(`Pass styles, ${name}: Not a valid value.`);
+  });
+
   it('places a removeValues path on its cell', () => {
     const out = readPatchProblems(
       [{ path: `/removeValues/${plan}/templates`, message: 'raw', code: 'invalid_value' }],

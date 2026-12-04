@@ -149,6 +149,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_credits'),
   inOrg('billing_accounts'),
   inOrg('data_requests'),
+  inOrg('holder_suppressions'),
   inOrg('retention_floors'),
   // After the overrides: removing one writes an epoch.
   inOrg('retention_epochs'),
@@ -290,6 +291,7 @@ export const orgPrefixes = (orgId: string): string[] => [
   `templates/${orgId}/`,
   `uploads/pass-imports/${orgId}/`,
   `uploads/connection-files/${orgId}/`,
+  `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
   `assistant-images/${orgId}/`,

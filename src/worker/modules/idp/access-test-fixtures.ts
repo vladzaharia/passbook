@@ -77,7 +77,7 @@ export async function personalOrg(f: Fixtures, p: Person): Promise<string> {
   );
   await run(env.DB, 'INSERT INTO org_entitlements (org_id, preset, updated_at) VALUES (?, ?, ?)', [
     id,
-    'legacy',
+    'personal',
     now,
   ]);
   await membership(f, id, p, ['org_admin'], p.email);

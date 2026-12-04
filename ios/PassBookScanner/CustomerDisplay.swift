@@ -168,7 +168,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         let userContent = WKUserContentController()
         userContent.addUserScript(WKUserScript(source: CustomerDisplayModel.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
+        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
         configuration.userContentController = userContent
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
@@ -228,7 +228,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         titleLabel.accessibilityLabel = model.status.title
         symbol.image = UIImage(systemName: model.status.symbol)
         symbol.tintColor = model.status.color
-        guard webView.url?.host == trustedHost, webView.url?.scheme == "https",
+        guard NavigationPolicy.isScannerPage(webView.url),
               let data = try? JSONSerialization.data(
                 withJSONObject: model.bridgePayload
               ),
