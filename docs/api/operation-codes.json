@@ -9133,6 +9133,7 @@
   ],
   "scan post /approvals/override/{id}": [
     "BADGE_CHALLENGE_INVALID",
+    "BADGE_CODE_USED",
     "BADGE_NOT_ACCEPTED",
     "KIOSK_NOT_ALLOWED",
     "ORG_NOT_FOUND",
@@ -10160,6 +10161,7 @@
     "TEMPLATE_NOT_FOUND"
   ],
   "scan post /staff/badge": [
+    "BADGE_CODE_USED",
     "BADGE_NOT_ACCEPTED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -10263,6 +10265,7 @@
   ],
   "scan post /staff/step-up": [
     "BADGE_CHALLENGE_INVALID",
+    "BADGE_CODE_USED",
     "BADGE_NOT_ACCEPTED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
