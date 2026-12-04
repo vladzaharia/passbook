@@ -50,7 +50,29 @@ const choice = (v: KioskView, picked: string[] = []): KioskState => ({
 });
 
 /** Every K10a screen and K10b-1 panel state, from a core state. */
+const helpWait = (over: Record<string, unknown>): KioskState => ({
+  ...fresh(),
+  screen: {
+    s: 'help',
+    phase: 'waiting',
+    topic: 'kiosk_help',
+    requestId: 'h1',
+    onTheWay: false,
+    since: T0,
+    admit: null,
+    ...over,
+  } as never,
+});
+
 export const PANEL_CASES: Record<string, () => KioskState> = {
+  'help-coming': () => helpWait({ onTheWay: true }),
+  'help-nobody': () => helpWait({}),
+  'help-admit': () => helpWait({ topic: 'kiosk_admit' }),
+  'refused-ask': () => ({
+    ...fresh(),
+    lastRefusal: T0,
+    screen: { s: 'view', view: { screen: 'see_desk' }, since: T0, picked: [], via: 'pass' },
+  }),
   'lookup-entry': () => lookup(),
   'lookup-filled': () => lookup({ value: 'Alvarez 0142' }),
   'lookup-busy': () => lookup({ busy: true }),
@@ -137,10 +159,11 @@ const done = async () => undefined;
 const controller = {
   dispatch: noop,
   read: noop,
+  askAdmit: () => true,
   staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
 };
 
-const ALL = { lookup: true, code: true, walkin: false, help: false };
+const ALL = { lookup: true, code: true, walkin: false, help: true };
 /** `attract-none`, `-one` and `-three`: the home screen with fewer panels built. */
 const PANEL_SETS: Record<string, typeof ALL> = {
   none: { lookup: false, code: false, walkin: false, help: false },
