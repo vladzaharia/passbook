@@ -9,7 +9,8 @@ export const ScanBatchSealSchema = z.object({
     .max(128)
     .describe("The door's ephemeral P-256 public key, raw uncompressed (65 bytes)."),
   iv: z.string().min(1).max(32).describe('AES-GCM iv (12 bytes).'),
-  ct: z.string().min(1).max(1500).describe('AES-GCM ciphertext of the code, with its tag.'),
+  // 1024 characters of UTF-8 are at most 4096 bytes; with the tag and base64 that is under 5600.
+  ct: z.string().min(1).max(5600).describe('AES-GCM ciphertext of the code, with its tag.'),
 });
 
 /** The device's seal key while offline is on. */

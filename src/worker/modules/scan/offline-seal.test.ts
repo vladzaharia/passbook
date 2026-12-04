@@ -1,10 +1,15 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import vector from '../../../shared/scan-offline-seal-vector.json';
+import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { fromBase64, toBase64 } from '../../platform/ids.ts';
-import { kit, setupActionFixture } from './act-test-fixtures.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
+import type { ScanActor } from './actor.ts';
+import { openSealed } from './offline-seal.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
+import { insertSealKey } from './repo-offline-seal.ts';
 import { key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
@@ -149,14 +154,85 @@ describe('offline seal', () => {
     expect(res.items[0]).toMatchObject({ unreadable: true });
   });
 
-  it('keeps plain code items working, and takes no key when offline is off', async () => {
+  it('keeps plain code items working, and gives every paired door a key, stop mode included', async () => {
     const tpl = await ticketTemplate();
     const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const pass = await kit.scanPass(tpl);
     const res = await batchOf(await batch(scanner.headers, [item(pass.scanCode ?? '')]));
     expect(res.items[0]?.outcome.kind).toBe('ok');
     const off = await kit.scanner({ templateIds: [tpl] });
-    expect(await sessionSeal(off.headers)).toBeUndefined();
+    expect(await sessionSeal(off.headers)).toBeDefined();
+  });
+
+  it('records a seal for another key id as unreadable, with its own reason (refusal)', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    const wrongKid = {
+      idempotencyKey: k,
+      sealed: await seal(s.spki, 'other-kid', pass.scanCode ?? '', `${scanner.id}|${k}`),
+      method: 'camera' as const,
+      clientTs: kit.clock.now(),
+    };
+    const res = await batchOf(await batch(scanner.headers, [wrongKid]));
+    expect(res.items[0]).toMatchObject({ unreadable: true });
+    const [row] = await all<{ reason: string }>(
+      kit.env.DB,
+      'SELECT reason FROM scan_offline_reads WHERE idempotency_key = ?',
+      [k],
+    );
+    expect(row?.reason).toBe('unreadable');
+  });
+
+  it('answers a replayed unsure key with the first online answer and no second scan', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    const online = await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      {
+        idempotencyKey: k,
+      },
+    );
+    expect(online.status).toBe(200);
+    const res = await batchOf(
+      await batch(scanner.headers, [await sealed(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+    const scans = await all<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM scans WHERE pass_id = ?',
+      [pass.id],
+    );
+    expect(scans[0]?.n).toBe(1);
+  });
+
+  it('fails the batch, and keeps the queue on the device, when the stored key cannot be unwrapped', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    await run(
+      kit.env.DB,
+      'UPDATE scan_offline_seal_keys SET ciphertext = zeroblob(32) WHERE scanner_id = ?',
+      [scanner.id],
+    );
+    const k = key();
+    const res = await batch(scanner.headers, [await sealed(s, scanner.id, k, pass.scanCode ?? '')]);
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
   });
 
   it('refuses an item with both or neither of code and sealed', async () => {
@@ -167,44 +243,43 @@ describe('offline seal', () => {
     expect((await batch(scanner.headers, [none])).status).toBe(422);
   });
 
-  it('shared vector: the fixed seal opens to its code under its own key', async () => {
-    const priv = await crypto.subtle.importKey('jwk', vector.serverPrivateJwk, ECDH, false, [
-      'deriveBits',
-    ]);
-    const pub = await crypto.subtle.importKey(
-      'raw',
-      fromBase64(vector.epk) as BufferSource,
-      ECDH,
-      false,
-      [],
+  it('refuses a tag item that carries sealed and no code', async () => {
+    const scanner = await kit.scanner({ settings: LIST });
+    const { code: _code, ...plain } = item('X');
+    const tagged = {
+      ...plain,
+      sealed: { kid: 'k', epk: 'a', iv: 'b', ct: 'c' },
+      tag: { sealed: 'x', entryHash: null },
+    };
+    expect((await batch(scanner.headers, [tagged])).status).toBe(422);
+  });
+
+  it('shared vector: the server opens the fixed seal under its own stored key', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    await run(
+      kit.env.DB,
+      `INSERT INTO scanners (id, org_id, mode, kind, device_role, name, settings, time_zone, token_prefix, token_hash, csrf_secret, paired_at, created_at, updated_at)
+       SELECT ?, org_id, mode, kind, device_role, 'Vector', settings, time_zone, 'vector00', 'vector-hash', csrf_secret, paired_at, created_at, updated_at
+       FROM scanners WHERE id = ?`,
+      [vector.scannerId, scanner.id],
     );
-    const secret = await crypto.subtle.deriveBits(
-      { name: 'ECDH', public: pub } as unknown as SubtleCryptoDeriveKeyAlgorithm,
-      priv,
-      256,
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    const envelope = await encryptSecret(
+      await loadKekRing(kit.env),
+      JSON.stringify(vector.serverPrivateJwk),
+      credentialAad(vector.scannerId, kit.org.id, 'scan-offline-seal.v1'),
     );
-    const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
-    const aes = await crypto.subtle.deriveKey(
-      {
-        name: 'HKDF',
-        hash: 'SHA-256',
-        salt: new Uint8Array(0),
-        info: enc.encode(`scan-offline-seal.v1|${vector.kid}`),
-      },
-      base,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['decrypt'],
+    await insertSealKey(
+      kit.env.DB,
+      { id: vector.scannerId, orgId: kit.org.id, mode: 'live' },
+      { kid: vector.kid, spki: vector.spki, envelope, now: kit.clock.now() },
     );
-    const plain = await crypto.subtle.decrypt(
-      {
-        name: 'AES-GCM',
-        iv: fromBase64(vector.iv) as BufferSource,
-        additionalData: enc.encode(vector.aad),
-      },
-      aes,
-      fromBase64(vector.ct) as BufferSource,
-    );
-    expect(new TextDecoder().decode(plain)).toBe(vector.code);
+    const actor = {
+      orgId: kit.org.id,
+      scanner: { id: vector.scannerId, orgId: kit.org.id },
+    } as unknown as ScanActor;
+    expect(await openSealed(ctx, actor, vector.idempotencyKey, vector)).toBe(vector.code);
+    expect(await openSealed(ctx, actor, key(), vector)).toBeNull();
   });
 });

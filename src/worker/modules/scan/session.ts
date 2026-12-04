@@ -2,7 +2,6 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
-import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
@@ -198,10 +197,7 @@ async function sessionFor(
     ctx.log.warn('scan.roster_truncated', { orgId: actor.orgId, code: 'SCAN_ROSTER_TRUNCATED' });
   const event = actor.event;
   const offlineSeal =
-    actor.scanner?.kind === 'device' &&
-    actor.principal === 'scanner' &&
-    !actor.apiKeyId &&
-    offlineModeOf(actor.settings) !== 'stop'
+    actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? await sealKeyFor(ctx, { id: actor.scanner.id, orgId: actor.orgId, mode: actor.mode })
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;

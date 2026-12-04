@@ -33,7 +33,7 @@ const bytes = (v: unknown): Uint8Array =>
       : Uint8Array.from(v as number[]);
 
 /**
- * The device's public seal key, made on the first session read with offline on. A revoked scanner gets none,
+ * The device's public seal key, made on the first session read of a paired door, whatever its offline mode. A revoked scanner gets none,
  * so a read racing a revoke cannot bring the key back.
  */
 export async function sealKeyFor(
@@ -64,8 +64,7 @@ export async function sealKeyFor(
 }
 
 /** Derives the AES key a door sealed under, from the server's private key and the door's `epk`. */
-async function openingKey(privateJwk: JsonWebKey, kid: string, epk: Uint8Array) {
-  const priv = await crypto.subtle.importKey('jwk', privateJwk, ECDH, false, ['deriveBits']);
+async function openingKey(priv: CryptoKey, kid: string, epk: Uint8Array) {
   const pub = await crypto.subtle.importKey('raw', epk as BufferSource, ECDH, false, []);
   const secret = await crypto.subtle.deriveBits(
     { name: 'ECDH', public: pub } as unknown as SubtleCryptoDeriveKeyAlgorithm,
@@ -87,17 +86,16 @@ async function openingKey(privateJwk: JsonWebKey, kid: string, epk: Uint8Array) 
   );
 }
 
+export type SealOpener = (idempotencyKey: string, sealed: Sealed) => Promise<string | null>;
+
 /**
- * The code a sealed item carries, or null when it cannot be opened: no key (revoked or never made), a
- * different key id, another scanner's or item's AAD, or a tampered ciphertext. Nothing but the verdict
- * "unreadable" leaves: the log names no code, key or item.
+ * Opens a device's sealed items, loading its private key once on the first one. A code that cannot be opened
+ * is null: no key (revoked or never made), a different key id, another scanner's or item's AAD, a malformed
+ * or tampered seal. Nothing but that verdict leaves: the log names no code, key or item. A fault of the
+ * server's own (KEK ring, envelope, stored key) is logged as an error and thrown, so the batch fails and the
+ * device keeps its queue instead of taking an honest read for unreadable.
  */
-export async function openSealed(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  idempotencyKey: string,
-  sealed: Sealed,
-): Promise<string | null> {
+export function sealOpener(ctx: ServiceContext, actor: ScanActor): SealOpener {
   const scanner = actor.scanner;
   const unreadable = (why: string): null => {
     ctx.log.warn('scan.offline_seal.unreadable', {
@@ -107,33 +105,67 @@ export async function openSealed(
     });
     return null;
   };
-  if (!scanner) return unreadable('no_scanner');
-  const row = await getSealKey(ctx.env.DB, scanner.id);
-  if (!row || row.kid !== sealed.kid) return unreadable('no_key');
-  try {
-    const jwk = await decryptSecretText(
-      await loadKekRing(ctx.env),
-      {
-        kekVersion: row.kek_version,
-        iv: bytes(row.iv),
-        wrappedDek: bytes(row.wrapped_dek),
-        ciphertext: bytes(row.ciphertext),
-      },
-      credentialAad(scanner.id, scanner.orgId, KIND),
-    );
-    const key = await openingKey(JSON.parse(jwk) as JsonWebKey, row.kid, fromBase64(sealed.epk));
-    const plain = await crypto.subtle.decrypt(
-      {
-        name: 'AES-GCM',
-        iv: fromBase64(sealed.iv) as BufferSource,
-        additionalData: encoder.encode(`${scanner.id}|${idempotencyKey}`),
-      },
-      key,
-      fromBase64(sealed.ct) as BufferSource,
-    );
-    const code = new TextDecoder().decode(plain);
-    return code.length > 0 && code.length <= 1024 ? code : unreadable('size');
-  } catch {
-    return unreadable('open_failed');
-  }
+  let loaded: Promise<{ kid: string; priv: CryptoKey } | null> | undefined;
+  const load = async () => {
+    if (!scanner) return null;
+    const row = await getSealKey(ctx.env.DB, scanner.id);
+    if (!row) return null;
+    try {
+      const jwk = await decryptSecretText(
+        await loadKekRing(ctx.env),
+        {
+          kekVersion: row.kek_version,
+          iv: bytes(row.iv),
+          wrappedDek: bytes(row.wrapped_dek),
+          ciphertext: bytes(row.ciphertext),
+        },
+        credentialAad(scanner.id, scanner.orgId, KIND),
+      );
+      const priv = await crypto.subtle.importKey(
+        'jwk',
+        JSON.parse(jwk) as JsonWebKey,
+        ECDH,
+        false,
+        ['deriveBits'],
+      );
+      return { kid: row.kid, priv };
+    } catch (e) {
+      ctx.log.error('scan.offline_seal.key_unavailable', {
+        orgId: actor.orgId,
+        code: 'OFFLINE_SEAL_KEY_UNAVAILABLE',
+      });
+      throw e;
+    }
+  };
+  return async (idempotencyKey, sealed) => {
+    if (!scanner) return unreadable('no_scanner');
+    loaded ??= load();
+    const have = await loaded;
+    if (!have) return unreadable('no_key');
+    if (have.kid !== sealed.kid) return unreadable('kid_mismatch');
+    try {
+      const key = await openingKey(have.priv, have.kid, fromBase64(sealed.epk));
+      const plain = await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: fromBase64(sealed.iv) as BufferSource,
+          additionalData: encoder.encode(`${scanner.id}|${idempotencyKey}`),
+        },
+        key,
+        fromBase64(sealed.ct) as BufferSource,
+      );
+      const code = new TextDecoder().decode(plain);
+      return code.length > 0 && code.length <= 1024 ? code : unreadable('size');
+    } catch {
+      return unreadable('open_failed');
+    }
+  };
 }
+
+/** One item, opened on its own; `syncBatch` shares a `sealOpener` across the batch. */
+export const openSealed = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  idempotencyKey: string,
+  sealed: Sealed,
+): Promise<string | null> => sealOpener(ctx, actor)(idempotencyKey, sealed);

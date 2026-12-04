@@ -16,7 +16,7 @@ import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
-import { openSealed } from './offline-seal.ts';
+import { sealOpener } from './offline-seal.ts';
 import { unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
@@ -28,6 +28,7 @@ import {
   type SessionChange,
   sessionChanges,
 } from './repo-roster.ts';
+import { scanByKey } from './repo-scans.ts';
 import { rosterSig } from './roster.ts';
 import {
   captureObservedScanningSession,
@@ -180,6 +181,7 @@ export async function syncBatch(
     .map((item, index) => ({ item, index }))
     .sort((a, b) => a.item.clientTs - b.item.clientTs || a.index - b.index);
   const results: Result[] = [];
+  const openSealed = sealOpener(ctx, actor);
   const sessionId = scopeSessionId(actor);
   const changes = sessionId ? await sessionChanges(ctx.env.DB, sessionId) : [];
   // Both are kept by the server, none by the device: the last list it served, and the last contact (any
@@ -201,16 +203,18 @@ export async function syncBatch(
       door !== 'refused' && item.clientTs < (door === 'listed' ? floor : now) - ONLINE_SLACK_MS;
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
-    const code = item.sealed
-      ? await openSealed(ctx, actor, item.idempotencyKey, item.sealed)
-      : (item.code ?? null);
-    const unreadable = code === null;
+    const code =
+      item.sealed && door !== 'refused'
+        ? await openSealed(item.idempotencyKey, item.sealed)
+        : (item.code ?? null);
+    const unreadable = door !== 'refused' && item.sealed !== undefined && code === null;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
     const taken =
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
-      (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+      (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null ||
+      (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
     if (door === 'refused' || unreadable) outcome = bare(unknownOutcome().outcome);
     else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
@@ -259,7 +263,7 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: outcome.reason,
+      reason: unreadable ? 'unreadable' : outcome.reason,
       conflict,
       late,
       clientTs: item.clientTs,
