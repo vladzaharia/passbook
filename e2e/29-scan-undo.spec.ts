@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
@@ -8,7 +8,7 @@ import { readSeed } from './helpers/seed.ts';
 test('scanner undo reverses the check-in, frees the pass, and the next scan checks in again', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

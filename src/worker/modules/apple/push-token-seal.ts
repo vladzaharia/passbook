@@ -77,14 +77,14 @@ export const sealedColumns = (s: SealedPushToken) => [
   s.envelope.ciphertext,
 ];
 
-/** The envelope of a row, or null for a legacy row that holds a plain token. */
+/** The envelope of a row, or null for a legacy row that holds a plain token. A part-written one is never a plain token: it comes back with empty parts, so opening it fails as unsealable on that row alone. */
 export function envelopeOf(row: EnvelopeRow): Envelope | null {
-  if (row.kek_version === null || !row.iv || !row.wrapped_dek || !row.ciphertext) return null;
+  if (row.kek_version === null) return null;
   return {
     kekVersion: row.kek_version,
-    iv: new Uint8Array(row.iv),
-    wrappedDek: new Uint8Array(row.wrapped_dek),
-    ciphertext: new Uint8Array(row.ciphertext),
+    iv: new Uint8Array(row.iv ?? new ArrayBuffer(0)),
+    wrappedDek: new Uint8Array(row.wrapped_dek ?? new ArrayBuffer(0)),
+    ciphertext: new Uint8Array(row.ciphertext ?? new ArrayBuffer(0)),
   };
 }
 

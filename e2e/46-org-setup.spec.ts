@@ -216,7 +216,10 @@ test('blocking Mobile shows the counts and stops the /p code', async ({ page, br
   const code = `${new URL(detail.publicUrl, BASE).pathname}/barcode`;
   await api.dispose();
 
-  const anon = await browser.newContext({ userAgent: MAC_SAFARI });
+  const anon = await browser.newContext({
+    userAgent: MAC_SAFARI,
+    storageState: { cookies: [], origins: [] },
+  });
   expect((await anon.request.get(code)).status()).toBe(200);
 
   await page.goto(brandUrl(org.id));

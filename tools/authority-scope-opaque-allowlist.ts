@@ -95,6 +95,8 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/passes/repo-history-image.ts',
       'src/worker/modules/scan/scan-conjunction.ts',
       'src/worker/platform/race-tag.ts',
+      'src/worker/modules/kiosk/repo-signature-held.ts',
+      'src/worker/platform/crypto.ts',
     ],
   },
   'src/worker/modules/webhooks/repo-retention.ts': {

@@ -5849,7 +5849,7 @@
           "typedName": "Maya Okafor"
         }
       ],
-      "idempotencyKey": "walk-in-0193a1b2"
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
     },
     "response": {
       "screen": "choose",
@@ -7089,6 +7089,13 @@
           "id": "0193a1b2-7c00-7000-8000-0000000000e1"
         }
       ]
+    }
+  },
+  "scan.getScanDeviceType": {
+    "response": {
+      "type": "scanner",
+      "configEpoch": 3,
+      "suspended": false
     }
   }
 }
