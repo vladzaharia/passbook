@@ -7,7 +7,7 @@
       "operationId": "scan.postScanBatch",
       "op": "POST /api/v1/scan/batch",
       "change": "body.items[].staffId: optional input field added",
-      "note": ""
+      "note": "A queued read may carry `staffId`, the staff signed in at the door when it was read; the server keeps it as a claim."
     }
   ]
 }
