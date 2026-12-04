@@ -4,11 +4,11 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { resetPersonalization } from '../holders/service-reset.ts';
 import { actorFor, authOf, passScopeOf, svc } from './http.ts';
 import { newPassCode } from './new-code.ts';
 import { tenantPassForWrite } from './pass-access.ts';
 import { resendEmail } from './pass-service-delivery.ts';
-import { resetPersonalization } from '../holders/service-reset.ts';
 import { linkedPassStepUp, steppedUpNow } from './routes-bulk-step-up.ts';
 
 /** Holder email actions. */
