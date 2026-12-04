@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { DeviceType } from '../../../shared/scan-roles.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
+import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
 import { seedTypeChange } from './type-change-test-fixtures.ts';
 
@@ -10,7 +10,6 @@ beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
 
 const MIN = 60_000;
-void act;
 
 async function switched(from: DeviceType, to: DeviceType, at: number, contactBefore: number) {
   const tpl = await ticketTemplate();
@@ -88,5 +87,34 @@ describe('queued reads across a type switch', () => {
     const pass = await kit.scanPass(tpl);
     expect((await sync(scanner.headers, pass.scanCode ?? '', at + 2 * MIN)).kind).toBe('ok');
     expect(await refused(id)).toBe(0);
+  });
+
+  it('no answer ever: reads after the bounded window are judged normally', async () => {
+    const { tpl, scanner, id } = await switched('scanner', 'operator', TEST_NOW - 30 * 60 * MIN, 0);
+    const pass = await kit.scanPass(tpl);
+    expect((await sync(scanner.headers, pass.scanCode ?? '', TEST_NOW - 2 * 60 * MIN)).kind).toBe(
+      'ok',
+    );
+    expect(await refused(id)).toBe(0);
+  });
+
+  it('a superseded change closes at its successor', async () => {
+    const tplId = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tplId], settings: LIST });
+    const who = { id: scanner.id, orgId: kit.org.id };
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'scanner',
+      to: 'operator',
+      at: TEST_NOW - 50 * 60 * MIN,
+    });
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'operator',
+      to: 'scanner',
+      at: TEST_NOW - 30 * 60 * MIN,
+    });
+    const pass = await kit.scanPass(tplId);
+    expect((await sync(scanner.headers, pass.scanCode ?? '', TEST_NOW - 2 * 60 * MIN)).kind).toBe(
+      'ok',
+    );
   });
 });

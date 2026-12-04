@@ -25,6 +25,7 @@ async function commitFor(
     checks: [...scanActorChecks(actor, { now: ctx.clock.now() }), ...fence],
     target: scanner.id,
     codes: { lineage: STALE },
+    tables: ['scanner_type_changes'],
   });
   write(g, scanner.id);
   try {

@@ -1,7 +1,20 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { DeviceType } from '../../../shared/scan-roles.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors.ts';
 import { HISTORY, typeSwitchFixture } from '../scan/device-type-switch-test-fixtures.ts';
+
+const refuse = vi.hoisted(() => ({ code: null as string | null }));
+vi.mock('../scan/device-type-applied.ts', async (original) => {
+  const real = await original<typeof import('../scan/device-type-applied.ts')>();
+  return {
+    ...real,
+    recordApplied: (...args: Parameters<typeof real.recordApplied>) => {
+      if (refuse.code) return Promise.reject(new AppError(refuse.code, 403, 'refused'));
+      return real.recordApplied(...args);
+    },
+  };
+});
 
 const t = typeSwitchFixture();
 const { fx } = t;
@@ -92,5 +105,41 @@ describe.each([
     expect(res.status).toBeGreaterThanOrEqual(401);
     expect(res.status).toBeLessThan(404);
     expect(await d.row()).toMatchObject({ applied_at: null });
+  });
+});
+
+describe('a kiosk beat whose answer the grant refuses', () => {
+  it.each(['SCANNING_SESSION_PAUSED', 'SCANNING_SESSION_ENDED'])(
+    'answers 200 on %s',
+    async (code) => {
+      const d = await switched('kiosk', `beat-${code}`);
+      refuse.code = code;
+      try {
+        const res = await beat(d.headers, { type: 'kiosk', configEpoch: d.epoch, ok: true });
+        expect(res.status, await res.clone().text()).toBe(200);
+      } finally {
+        refuse.code = null;
+      }
+      expect(await d.row()).toMatchObject({ applied_at: null });
+    },
+  );
+});
+
+/** The trigger by name: the migration number is the integrator's to renumber. */
+const HISTORY_GUARD = 'scanner_type_change_history';
+describe('the history columns', () => {
+  it('refuse an update', async () => {
+    const d = await switched('kiosk', 'history');
+    const names = (
+      await fx.kit.env.DB.prepare(
+        "SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='scanner_type_changes'",
+      ).all()
+    ).results.map((r) => r.name);
+    expect(names).toContain('scanner_type_changes_history_fixed');
+    await expect(
+      run(fx.kit.env.DB, 'UPDATE scanner_type_changes SET at = at + 1 WHERE scanner_id = ?', [
+        d.id,
+      ]),
+    ).rejects.toThrow(HISTORY_GUARD);
   });
 });

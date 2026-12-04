@@ -40,8 +40,15 @@ export async function kioskHeartbeat(
     ipPrefix: ipRatePrefix(ip),
     at: now,
   });
-  if (body.applied) await recordApplied(ctx, actor, body.applied);
   await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
+  // The beat answers while paused or ended, where the grant refuses: the answer is then simply not stored.
+  if (body.applied)
+    await recordApplied(ctx, actor, body.applied).catch((error) =>
+      ctx.log.warn('kiosk.applied.not_stored', {
+        orgId: scanner.orgId,
+        code: error instanceof AppError ? error.code : 'KIOSK_APPLIED_FAILED',
+      }),
+    );
   const [paused, entitlements] = await Promise.all([
     pausedAtOf(ctx.env.DB, scanner.orgId, scanner.mode, scanner.id),
     entitlementsOf(ctx, scanner.orgId),

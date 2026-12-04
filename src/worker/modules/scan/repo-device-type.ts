@@ -205,16 +205,21 @@ export interface OpenTypeChange {
   contact_before: number | null;
   at: number;
   applied_at: number | null;
+  /** The next change of the same device: it supersedes this one. */
+  next_at: number | null;
 }
 
-/** Changes the device had not applied when its oldest queued read was taken, oldest first. */
-export const openTypeChanges = (db: D1Database, s: Scope, since: number) =>
+/** Changes of the device switched after `since - maxWindowMs`, oldest first; the caller closes each window. */
+export const openTypeChanges = (db: D1Database, s: Scope, since: number, maxWindowMs: number) =>
   all<OpenTypeChange>(
     db,
-    `SELECT id, from_type, to_type, contact_before, at, applied_at FROM scanner_type_changes
-     WHERE org_id = ? AND mode = ? AND scanner_id = ? AND (applied_at IS NULL OR applied_at > ?)
-     ORDER BY at, id`,
-    [s.orgId, s.mode, s.id, since],
+    `SELECT c.id, c.from_type, c.to_type, c.contact_before, c.at, c.applied_at,
+       (SELECT MIN(n.at) FROM scanner_type_changes n WHERE n.scanner_id = c.scanner_id
+          AND (n.at > c.at OR (n.at = c.at AND n.id > c.id))) AS next_at
+     FROM scanner_type_changes c
+     WHERE c.org_id = ? AND c.mode = ? AND c.scanner_id = ? AND c.at > ?
+     ORDER BY c.at, c.id`,
+    [s.orgId, s.mode, s.id, since - maxWindowMs],
   );
 
 /** One queued read refused for crossing the change. */

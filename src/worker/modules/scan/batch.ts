@@ -249,10 +249,7 @@ export async function syncBatch(
         gapMs: floor - item.clientTs,
       });
     const conflict = door !== 'refused' && outcome.kind !== 'ok';
-    const recorded = crossed
-      ? await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)
-      : true;
-    await recordOfflineRead(ctx.env.DB, {
+    const { changes: inserted } = await recordOfflineRead(ctx.env.DB, {
       id: ctx.ids.id(),
       actorKey: actor.actorKey,
       idempotencyKey: item.idempotencyKey,
@@ -270,7 +267,7 @@ export async function syncBatch(
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
     });
-    if (crossed && !recorded) await recordRefused(ctx, actor, crossed.id);
+    if (crossed && inserted > 0) await recordRefused(ctx, actor, crossed.id);
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
   return { items: results };
