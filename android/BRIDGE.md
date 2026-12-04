@@ -236,6 +236,8 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `
 
 Other exit reasons (user, update, signals) are not reported. No exception message, trace text, URL or page content is read; characters outside the contract's code set become `_`. The handler chains the previous default uncaught handler after writing `files/uncaught.rec`. Below API 30 only uncaught exceptions are reported.
 
+Deduplication differs from iOS: Android keeps an exit-timestamp watermark, iOS remembers the last 100 acknowledged ids. If `crash-queue.json` is lost, Android reads exits again from the start, so up to 20 old reports can arrive once more. The server does not deduplicate (`app-diagnostics.ts` logs and counts each report), so they count again in crash analytics.
+
 ### Shell behaviour
 
 - User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
