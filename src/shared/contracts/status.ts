@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, pageOf, TimestampSchema } from './common.ts';
+import { CursorQuerySchema, IdSchema, pageOf, TimestampSchema } from './common.ts';
 
 /** Honest vocabulary, sorted by severity in the UI. */
 export const ComponentStateSchema = z.enum([
@@ -105,7 +105,15 @@ export const AdminIncidentSchema = PublicIncidentSchema.extend({
   audience: z.enum(['all', 'orgs']),
   orgs: z.array(z.object({ id: IdSchema, name: z.string() })),
   withdrawnAt: TimestampSchema.nullable(),
-  updates: z.array(IncidentUpdateSchema.extend({ postedBy: z.string().nullable() })).max(51),
+  updates: z
+    .array(
+      IncidentUpdateSchema.extend({
+        postedBy: z.string().nullable(),
+        /** The author's name as an audit row shows it. Null for a removed author. */
+        postedByLabel: z.string().nullable(),
+      }),
+    )
+    .max(51),
 });
 export const IncidentAudienceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('all') }),
@@ -137,6 +145,16 @@ export const EditIncidentSchema = z
 export const EditIncidentUpdateSchema = z.object({ body: BodySchema });
 export const IncidentUpdateParamSchema = z.object({ id: IdSchema, updateId: IdSchema });
 export const IncidentListSchema = pageOf(AdminIncidentSchema);
+/** Every incident ever opened: open first, then newest. `component=all` is the whole service. */
+export const IncidentListQuerySchema = CursorQuerySchema.extend({
+  state: z.enum(['open', 'resolved', 'withdrawn']).optional(),
+  impact: IncidentImpactSchema.optional(),
+  component: z.enum([...IncidentComponentSchema.options, 'all']).optional(),
+  audience: z.enum(['all', 'orgs']).optional(),
+  /** Matches the title. */
+  q: z.string().trim().min(1).max(80).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(25),
+});
 export const PublicStatusSchema = z.object({
   overall: z.enum(['operational', 'degraded', 'outage']),
   components: z.array(
