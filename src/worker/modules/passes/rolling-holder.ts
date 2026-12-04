@@ -1,4 +1,4 @@
-import { all, chunk, placeholders } from '../../platform/db.ts';
+import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 
 type Db = D1Database;
@@ -7,17 +7,8 @@ type Db = D1Database;
 type BarcodeJson = { barcodes?: unknown; barcode?: unknown };
 
 /** The passes among `passIds` that carry a rolling seed: one batched read per 90 ids. */
-export async function isRollingPass(db: Db, passIds: readonly string[]): Promise<Set<string>> {
-  const rolling = new Set<string>();
-  for (const ids of chunk([...new Set(passIds)])) {
-    const rows = await all<{ pass_id: string }>(
-      db,
-      `SELECT pass_id FROM pass_rolling WHERE pass_id IN (${placeholders(ids.length)})`,
-      ids,
-    );
-    for (const row of rows) rolling.add(row.pass_id);
-  }
-  return rolling;
+export function isRollingPass(db: Db, passIds: readonly string[]): Promise<Set<string>> {
+  return rollingPassIds(db, passIds);
 }
 
 /** Every string that holds the code loses it, wherever it sits: field values, altText, nfc, userInfo, URLs. */

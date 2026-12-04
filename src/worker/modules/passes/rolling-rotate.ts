@@ -1,6 +1,6 @@
 import { loadKekRing } from '../../platform/crypto.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { rollingSeedHead } from './repo-rolling-reads.ts';
 import { reseedRolling } from './repo-rolling-reseed.ts';
 import { prepareRollingSeed } from './rolling-keys.ts';
 
@@ -16,11 +16,7 @@ export async function rotateRollingNow(
   pass: { id: string; orgId: string },
   reason: string,
 ): Promise<boolean> {
-  const row = await first<{ mode: string; handle_ref: string; key_version: number }>(
-    ctx.env.DB,
-    'SELECT mode, handle_ref, key_version FROM pass_rolling WHERE pass_id = ? AND org_id = ?',
-    [pass.id, pass.orgId],
-  );
+  const row = await rollingSeedHead(ctx.env.DB, pass.orgId, pass.id);
   if (!row) return false;
   const plan = await prepareRollingSeed(ctx, await loadKekRing(ctx.env), pass.orgId, pass.id);
   const applied = await reseedRolling(ctx.env.DB, plan, {

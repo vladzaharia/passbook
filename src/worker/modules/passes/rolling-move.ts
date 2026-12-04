@@ -1,11 +1,11 @@
 import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import { entitlementJson } from '../../../shared/contracts/entitlements.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from './builder.ts';
 import type { Pass } from './repo-map.ts';
 import { hasRolling } from './repo-rolling.ts';
+import { rollingEntitlementValue } from './repo-rolling-reads.ts';
 import { prepareRollingSeed, type RollingSeedPlan } from './rolling-keys.ts';
 
 export interface RollingSeed {
@@ -24,12 +24,8 @@ export async function rollingSeedForMove(
 ): Promise<RollingSeed | undefined> {
   if (!(await hasRolling(ctx.env.DB, old.orgId, old.id))) return undefined;
   // Read at the move, uncached (F8): an org that lost `passes.rolling` gets a static replacement, not a seed.
-  const flag = await first<{ value: string }>(
-    ctx.env.DB,
-    "SELECT value FROM org_entitlement_values WHERE org_id = ? AND key = 'passes.rolling'",
-    [made.orgId],
-  );
-  if (flag?.value !== entitlementJson(1)) {
+  const flag = await rollingEntitlementValue(ctx.env.DB, made.orgId);
+  if (flag !== entitlementJson(1)) {
     ctx.log.warn('passes.rolling_move_unentitled', {
       orgId: made.orgId,
       passId: made.id,
