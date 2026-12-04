@@ -2,7 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { TagLock, TagWriteTier } from '../../../shared/contracts/nfc-tag-writes.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Envelope } from '../../platform/crypto.ts';
-import { first } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import { type EnvelopeRaw, envelopeOf } from './keyset-seal.ts';
 
 export type WriteState = 'started' | 'completed' | 'aborted' | 'expired';
@@ -21,8 +21,8 @@ export interface WriteRow {
   hint: string;
   refHash: string | null;
   chip: string | null;
-  passId: string;
-  scope: 'pass' | 'user';
+  passId: string | null;
+  scope: 'pass' | 'user' | null;
   typeId: string | null;
   password: Envelope | null;
   tagId: string | null;
@@ -44,8 +44,8 @@ interface Raw {
   hint: string;
   ref_hash: string | null;
   chip: string | null;
-  pass_id: string;
-  scope: 'pass' | 'user';
+  pass_id: string | null;
+  scope: 'pass' | 'user' | null;
   type_id: string | null;
   kek_version: number | null;
   iv: EnvelopeRaw['iv'] | null;
@@ -136,12 +136,43 @@ export async function openWrite(
   return r && rowOf(r);
 }
 
+/** Rows of this tag that still hold a seal, newest first. */
+export async function sealedWrites(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  tagRef: string,
+): Promise<WriteRow[]> {
+  const rows = await all<Raw>(
+    db,
+    `SELECT ${COLUMNS} FROM nfc_tag_writes WHERE org_id = ? AND mode = ? AND tag_ref = ? AND kek_version IS NOT NULL
+     ORDER BY created_at DESC, id DESC`,
+    [orgId, mode, tagRef],
+  );
+  return rows.map(rowOf);
+}
+
+/** The lock the tag's row records, or null when the tag is not known. */
+export async function recordedLock(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  tagRef: string,
+): Promise<TagLock | null> {
+  const r = await first<{ lock: TagLock }>(
+    db,
+    'SELECT lock FROM nfc_tags WHERE org_id = ? AND mode = ? AND tag_ref = ?',
+    [orgId, mode, tagRef],
+  );
+  return r?.lock ?? null;
+}
+
 export interface NewWrite {
   id: string;
   tier: TagWriteTier;
   lock: TagLock;
   actorType: 'scanner' | 'api_key' | 'user';
-  actorId: string;
+  actorKey: string;
   scannerId: string | null;
   staffId: string | null;
   tagRef: string;
@@ -165,7 +196,7 @@ export function insertWrite(g: Grant, w: NewWrite): GrantedStatement {
     tier: w.tier,
     lock: w.lock,
     actor_type: w.actorType,
-    actor_key: `${w.actorType}:${w.actorId}`,
+    actor_key: w.actorKey,
     scanner_id: w.scannerId,
     staff_id: w.staffId,
     tag_ref: w.tagRef,

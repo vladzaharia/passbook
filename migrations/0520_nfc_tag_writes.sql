@@ -25,8 +25,7 @@ CREATE TABLE nfc_tag_writes (
   tier TEXT NOT NULL CHECK (tier IN ('secure', 'basic', 'link')),
   lock TEXT NOT NULL CHECK (lock IN ('none', 'password', 'permanent')),
   actor_type TEXT NOT NULL CHECK (actor_type IN ('scanner', 'api_key', 'user')),
-  -- `<type>:<id>`, for a scanner `scanner:<id>:<staff id>` when a staff member is signed in: only this actor
-  -- continues the hold.
+  -- `<type>:<id>`: only this actor continues the hold.
   actor_key TEXT NOT NULL,
   scanner_id TEXT,
   staff_id TEXT,
@@ -36,9 +35,13 @@ CREATE TABLE nfc_tag_writes (
   -- The keyed hash of the ref the tag will carry (Basic only).
   ref_hash TEXT CHECK (ref_hash IS NULL OR length(ref_hash) = 64),
   chip TEXT,
-  pass_id TEXT NOT NULL,
-  scope TEXT NOT NULL CHECK (scope IN ('pass', 'user')),
+  -- Null with a null scope for a write that targets no pass (a spare-tag batch from a Console job). Every start
+  -- route names a pass and a scope.
+  pass_id TEXT,
+  scope TEXT CHECK (scope IN ('pass', 'user')),
   type_id TEXT,
+  -- The Console job this write belongs to (a later package fills it; a job row has actor_type 'scanner').
+  job_id TEXT,
   idem_key TEXT NOT NULL,
   kek_version INTEGER,
   iv BLOB,
@@ -56,6 +59,7 @@ CREATE TABLE nfc_tag_writes (
   CHECK (kek_version IS NULL OR lock = 'password'),
   CHECK (state <> 'started' OR (lock = 'password') = (kek_version IS NOT NULL)),
   CHECK (state <> 'completed' OR tag_id IS NOT NULL),
+  CHECK ((pass_id IS NULL) = (scope IS NULL)),
   CHECK (expires_at > created_at)
 );
 -- One open row per tag: a second writer is busy.
@@ -69,7 +73,8 @@ CREATE TRIGGER nfc_tag_writes_insert BEFORE INSERT ON nfc_tag_writes
 BEGIN
   SELECT RAISE(ABORT, 'write_state') WHERE NEW.state <> 'started' OR NEW.tag_id IS NOT NULL OR NEW.binding_id IS NOT NULL
     OR NEW.refusal IS NOT NULL;
-  SELECT RAISE(ABORT, 'write_pass') WHERE NOT EXISTS (
+  -- Only the pass lookup is skipped for a write with no pass; every other check runs for every row.
+  SELECT RAISE(ABORT, 'write_pass') WHERE NEW.pass_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM passes p WHERE p.id = NEW.pass_id AND p.org_id = NEW.org_id AND p.mode = NEW.mode AND p.deleted_at IS NULL);
 END;
 
@@ -83,8 +88,8 @@ BEGIN
     OR NEW.actor_type IS NOT OLD.actor_type OR NEW.actor_key IS NOT OLD.actor_key
     OR NEW.scanner_id IS NOT OLD.scanner_id OR NEW.staff_id IS NOT OLD.staff_id OR NEW.tag_ref IS NOT OLD.tag_ref
     OR NEW.hint IS NOT OLD.hint OR NEW.ref_hash IS NOT OLD.ref_hash OR NEW.pass_id IS NOT OLD.pass_id
-    OR NEW.scope IS NOT OLD.scope OR NEW.idem_key IS NOT OLD.idem_key OR NEW.created_at IS NOT OLD.created_at
-    OR NEW.expires_at IS NOT OLD.expires_at;
+    OR NEW.scope IS NOT OLD.scope OR NEW.job_id IS NOT OLD.job_id OR NEW.idem_key IS NOT OLD.idem_key
+    OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at;
   SELECT RAISE(ABORT, 'write_state') WHERE NEW.state IS NOT OLD.state
     AND NOT (OLD.state = 'started' AND NEW.state IN ('completed', 'aborted', 'expired'));
   SELECT RAISE(ABORT, 'write_state') WHERE OLD.state <> 'started' AND NEW.state IS NOT OLD.state;
