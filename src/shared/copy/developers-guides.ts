@@ -66,6 +66,7 @@ export const DEV_GUIDES = [
     step: 'door',
   },
   { id: 'nfc', title: 'NFC', line: 'Tags and bindings', step: 'door' },
+  { id: 'tag-station', title: 'Tag station', line: 'Key tags on a USB reader', step: 'door' },
   { id: 'react-to-events', title: 'React to events', line: 'Webhooks or polling', step: 'connect' },
   {
     id: 'set-up-a-webhook-source',

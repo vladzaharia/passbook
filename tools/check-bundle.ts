@@ -64,8 +64,9 @@ export const WB_HOST_CHUNK = 'wb-host';
  * placeholder), counted once on top of the entry, the shell and the bench: the chunk the build names
  * `wb-kit`, the kit controls it imports and its stylesheet. The shared failure classifier
  * (ui/query-failed) is in it; its plan view loads lazily. 24,962 B measured in sweep 29.
+ * 30_000 since 2026-12-04: 27,245 B measured in sweep 33, with about 10% headroom.
  */
-export const WB_KIT_BUDGET_BYTES = 28_000;
+export const WB_KIT_BUDGET_BYTES = 30_000;
 /** The build names the kit's chunk after this. */
 export const WB_KIT_CHUNK = 'wb-kit';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */

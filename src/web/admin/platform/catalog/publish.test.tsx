@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { dismissStepUp, pendingStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, pendingStepUp, stepUpState } from '@/web/lib/step-up.ts';
 import { type FetchHandler, json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { BASE, detail, handlers, versionResponse } from './test-kit.ts';
 
@@ -129,6 +129,8 @@ describe('publish dialog', () => {
     await next(user);
     await user.click(publishBtn());
     await waitFor(() => expect(pendingStepUp()).not.toBeNull());
+    expect(stepUpState().label).toBe('Publishing the catalog');
+    expect(stepUpState().retry?.label).toBe('Publish');
     expect(
       within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {
         name: 'Publish',

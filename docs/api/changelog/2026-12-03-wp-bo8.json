@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/me/badges/{staffId}/not-me new operation",
+      "class": "additive",
+      "operationId": "me.postMeBadgesByStaffIdNotMe",
+      "op": "POST /api/v1/me/badges/{staffId}/not-me",
+      "change": "new operation",
+      "note": "Holder report that a badge PIN was not theirs; audits it and tells the org admins."
+    }
+  ]
+}

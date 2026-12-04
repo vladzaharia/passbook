@@ -22,6 +22,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
 import { staffFieldsOf } from './device-staff-fields.ts';
+import type { DeviceTypeFields } from './device-type-fields.ts';
 import { parseSettings } from './dto-console.ts';
 import { captureConsoleFeed } from './feed-console-page.ts';
 import { scannerHasTemplates } from './repo-device.ts';
@@ -30,10 +31,9 @@ import {
   type ScanReadAuthority,
   scanReadAuthority,
 } from './repo-read-authority.ts';
-import { getConsoleScanner } from './repo-scanners.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
-import { type EventScope, readScannerScope, type ScanEventRow } from './repo-scope.ts';
+import type { EventScope, ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
@@ -215,7 +215,12 @@ export function projectedDeviceSettings(
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
 }
 
-export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
+export const deviceDto = (
+  row: ScanningDeviceRow,
+  now: number,
+  settings: ScannerSettings | undefined,
+  typeFields: DeviceTypeFields,
+) =>
   ScanningDeviceSchema.parse({
     id: row.scanner_id,
     sessionId: row.session_id,
@@ -239,6 +244,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     signIn: row.admin_user_id ? 'admin' : 'paired',
     adminName: row.admin_user_id ? row.admin_name : null,
     ...staffFieldsOf(row),
+    ...typeFields,
   });
 export async function sessionDto(
   ctx: ServiceContext,
@@ -287,39 +293,6 @@ export async function sessionDto(
     onlineCount: stats.online,
     today: stats.today,
   });
-}
-
-/** The session's devices as the console shows them, each with its scope as it holds now. */
-export function sessionDeviceViews(
-  ctx: ServiceContext,
-  row: ScanningSessionRow,
-  session: { settings: { acceptAllTemplates?: boolean } },
-  scope: ResolvedSessionScope,
-  devices: readonly ScanningDeviceRow[],
-) {
-  return Promise.all(
-    devices.map(async (d) => {
-      const settings = effectiveSessionSettings(row, d);
-      const scanner = await getConsoleScanner(ctx.env.DB, d.scanner_id);
-      const invalidScannerScope =
-        !scanner ||
-        scanner.mode !== row.mode ||
-        !(await readScannerScope(ctx.env.DB, scanner, null)).valid;
-      const conflict =
-        !!scanner && !!settings && (await conflictsWithAllScope(ctx, scanner, scope, settings));
-      return deviceDto(
-        d,
-        ctx.clock.now(),
-        settings
-          ? {
-              ...settings,
-              acceptAllTemplates:
-                !invalidScannerScope && !conflict && session.settings.acceptAllTemplates === true,
-            }
-          : { ...parseSettings(d.settings), acceptAllTemplates: false, lookup: false },
-      );
-    }),
-  );
 }
 
 export { deviceConfigRevision };

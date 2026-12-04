@@ -75,7 +75,7 @@ register(
     body: PrintClaimBodySchema,
     response: PrintClaimSchema,
     public: true,
-    codes: ['PRINT_CLAIM_REFUSED'],
+    codes: ['PRINT_CLAIM_REFUSED', 'PRINT_CLAIM_USED'],
   },
   async (c) => {
     const ctx = svc(c);

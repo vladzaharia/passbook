@@ -23,6 +23,40 @@ export const CONFIG: KioskConfig = {
   readerEpoch: 0,
 };
 
+export const TERMS = {
+  agreementId: 'ag-terms',
+  versionId: 'v-terms',
+  kind: 'agreement',
+  title: 'Visitor terms',
+  body: 'Keep to the marked paths.\nWear your badge.',
+  minors: 'none',
+} as const;
+export const WAIVER = {
+  agreementId: 'ag-waiver',
+  versionId: 'v-waiver',
+  kind: 'waiver',
+  title: 'Liability waiver',
+  body: 'I accept the risks of the visit.',
+  minors: 'guardian',
+} as const;
+
+/** A kiosk that offers New here: phone and company, a visiting host, one agreement and one waiver. */
+export const WALKIN_CONFIG: KioskConfig = {
+  ...CONFIG,
+  walkIn: {
+    fields: [
+      { key: 'firstName', required: true },
+      { key: 'lastName', required: true },
+      { key: 'email', required: true },
+      { key: 'phone', required: false },
+      { key: 'visiting', required: false },
+      { key: 'news', required: false },
+    ],
+    handoff: 'qr',
+    agreements: [TERMS, WAIVER],
+  },
+};
+
 export const T0 = 1_000_000;
 
 export const fresh = (config: KioskConfig = CONFIG): KioskState => initialState(config, T0);

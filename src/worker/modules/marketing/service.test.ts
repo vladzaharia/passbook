@@ -5,6 +5,7 @@ import { createDetachedContext } from '../../platform/service-context.ts';
 import { submitAccessRequest } from './service.ts';
 
 const input = {
+  turnstileToken: 'token',
   name: 'Maya Lin',
   email: 'maya@studio.example',
   org: 'Studio <Lin>',

@@ -117,6 +117,11 @@ public class HardwareTest {
         assertFalse(Hardware.validBarcode("a\nb"));
         assertFalse(Hardware.validBarcode("a\u0000b"));
         assertFalse(Hardware.validBarcode("a\u001bb"));
+        assertFalse(Hardware.validBarcode("a\u202eb"));
+        assertFalse(Hardware.validBarcode("a\u200bb"));
+        assertFalse(Hardware.validBarcode("a\u2028b"));
+        assertFalse(Hardware.validBarcode("a\u2029b"));
+        assertFalse(Hardware.validBarcode("a\ufffdb"));
     }
 
     @Test public void unverifiedVendorsAreFlaggedAndOnlyZebraAndSunmiAreVerified() {

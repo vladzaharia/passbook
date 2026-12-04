@@ -32,7 +32,10 @@ export interface ClaimKit {
     extra?: Record<string, string>,
   ) => Response | Promise<Response>;
   get: (href: string, method?: string) => Response | Promise<Response>;
-  printed: (paper?: Record<string, unknown>) => Promise<{
+  printed: (
+    paper?: Record<string, unknown>,
+    holderEmail?: string,
+  ) => Promise<{
     pass: Awaited<ReturnType<ScanKit['scanPass']>>;
     print: { id: string; code: string };
   }>;
@@ -73,13 +76,13 @@ export async function claimKit(claimsOn = true): Promise<ClaimKit> {
       { method, headers: { 'cf-connecting-ip': `198.52.${seq++ % 250}.1` } },
       kit.env,
     );
-  const printed: ClaimKit['printed'] = async (paper = { ...BLOCK, add: true }) => {
+  const printed: ClaimKit['printed'] = async (paper = { ...BLOCK, add: true }, holderEmail) => {
     const tpl = await kit.scanTemplate(
       `Claims ${seq++}`,
       { actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }] },
       { paper },
     );
-    const pass = await kit.scanPass(tpl);
+    const pass = await kit.scanPass(tpl, {}, holderEmail ? { holderEmail } : {});
     expect(
       (await admin('PUT', `/passes/${pass.id}/channels`, { channels: { paper: 'on' } })).status,
     ).toBe(200);

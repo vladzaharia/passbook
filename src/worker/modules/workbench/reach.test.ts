@@ -40,7 +40,7 @@ describe('L4: keys under a token are Test keys', () => {
       name: 'CI',
       kind: 'personal',
       scopes: ['passes:read'],
-      expiresAt: t.kit.clock.now() + 30 * day,
+      expiresAt: t.kit.clock.now() + day / 2,
     };
     await expectProblem(
       await t.call('POST', '/api-keys', t.asClient(token), { ...body, mode: 'live' }),

@@ -20,9 +20,9 @@ go.type='button';go.className='btn';go.textContent=${JSON.stringify(PRINT_CLAIM_
 go.addEventListener('click',()=>{
 go.disabled=true;say(${JSON.stringify(PRINT_CLAIM_COPY.working)});
 fetch('/api/v1/public/print-claims',{method:'POST',credentials:'omit',referrerPolicy:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({code})})
-.then(r=>r.ok?r.json():Promise.reject())
+.then(r=>r.ok?r.json():Promise.reject(r.status))
 .then(d=>{out.textContent='';for(const b of d.buttons){const a=document.createElement('a');a.className='btn';a.href=b.href;a.textContent=L[b.provider]||b.provider;out.append(a)}})
-.catch(()=>say(${JSON.stringify(PRINT_CLAIM_COPY.refused)}));
+.catch(s=>say(s===409?${JSON.stringify(PRINT_CLAIM_COPY.used)}:${JSON.stringify(PRINT_CLAIM_COPY.refused)}));
 },{once:true});
 out.textContent='';out.append(go);
 })();`;

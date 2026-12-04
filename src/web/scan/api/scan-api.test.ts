@@ -327,6 +327,7 @@ describe('createScanApi', () => {
         'tagPending',
         'tagUndo',
         'undo',
+        'typeSwitch',
       ].sort(),
     );
   });

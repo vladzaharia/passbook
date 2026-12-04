@@ -72,7 +72,7 @@ describe('sign-in factors', () => {
     expect((await f.bound(d)).staff_id).toBeNull();
   });
 
-  it('refuses a rolling code on every credential channel while rolling is unavailable', async () => {
+  it('refuses a rolling code that names no pass on every credential channel', async () => {
     await f.policy('low');
     await f.person();
     const d = await f.device();

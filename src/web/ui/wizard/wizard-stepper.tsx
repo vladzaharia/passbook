@@ -1,4 +1,4 @@
-import { ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useId, useRef } from 'react';
 import { cn } from '../../lib/cn.ts';
 import {
@@ -8,8 +8,18 @@ import {
   DropdownMenuTrigger,
 } from '../dropdown-menu.tsx';
 import { StepMarker } from '../step-marker.tsx';
-import { Tooltip } from '../tooltip.tsx';
-import type { WizardRail } from './wizard-types.ts';
+import { WizardRailItem } from './wizard-rail.tsx';
+import type { WizardRail, WizardStepView } from './wizard-types.ts';
+
+/** Done and invalid steps go back; in edit mode every step but the current and a skipped one does. */
+function canGo(s: WizardRail['steps'][number], mode: WizardRail['mode']) {
+  if (s.locked && s.state !== 'current') return false;
+  return (
+    s.state === 'done' ||
+    s.state === 'invalid' ||
+    (mode === 'edit' && s.state !== 'current' && s.state !== 'skipped')
+  );
+}
 
 /**
  * The wizard's steps. A frame 43.5rem wide or more shows a rail: numbered markers down the side,
@@ -76,15 +86,20 @@ export function WizardStepper({
       <ol className="relative hidden flex-col @[43.5rem]:flex">
         {runs.map((run) => {
           const items = run.items.map((i) => (
-            <RailStep
+            <WizardRailItem
               key={steps[i]?.id}
-              step={steps[i] as RailStepDef}
-              i={i}
+              step={steps[i] as WizardStepView['steps'][number]}
               n={steps.slice(0, i + 1).filter((x) => !x.skip).length}
+              state={steps[i]?.state ?? 'todo'}
+              summary={steps[i]?.summary}
               last={i === steps.length - 1}
-              wizard={wizard}
               fresh={popped.current.has(steps[i]?.id ?? '')}
-              base={base}
+              lockedReason={wizard.lockedReason}
+              onGo={
+                steps[i] && canGo(steps[i], wizard.mode)
+                  ? () => wizard.go(steps[i]?.id ?? '')
+                  : undefined
+              }
             />
           ));
           return run.group ? (
@@ -111,114 +126,6 @@ export function WizardStepper({
         })}
       </ol>
     </nav>
-  );
-}
-
-type RailStepDef = WizardRail['steps'][number];
-
-/** One rail row: a button back to a done step, a locked row with its reason, or plain text. */
-function RailStep({
-  step: s,
-  i,
-  n,
-  last,
-  wizard,
-  fresh,
-  base,
-}: {
-  step: RailStepDef;
-  i: number;
-  n: number;
-  last: boolean;
-  wizard: WizardRail;
-  fresh: boolean;
-  base: string;
-}) {
-  const here = s.state === 'current';
-  const locked = Boolean(s.locked) && !here;
-  const jump =
-    !locked &&
-    (s.state === 'done' ||
-      s.state === 'invalid' ||
-      (wizard.mode === 'edit' && !here && s.state !== 'skipped'));
-  const summary = s.state === 'done' && s.summary ? s.summary : undefined;
-  const reason = wizard.lockedReason ?? 'Locked.';
-  const word = locked
-    ? 'done, locked'
-    : s.state === 'invalid'
-      ? 'needs attention'
-      : s.state === 'skipped'
-        ? 'skipped'
-        : '';
-  const ids = { title: `${base}-t${i}`, detail: `${base}-d${i}`, word: `${base}-w${i}` };
-  const described = [word && ids.word].filter(Boolean).join(' ');
-  const body = (
-    <>
-      <StepMarker state={s.state} n={n} fresh={fresh} />
-      <span className="flex min-w-0 flex-col pt-0.5 text-left">
-        <span
-          id={ids.title}
-          className={cn(
-            'flex items-center gap-1.5 text-sm',
-            here ? 'font-medium text-fg-strong' : s.state === 'done' ? 'text-fg' : 'text-fg-muted',
-            s.state === 'skipped' && 'line-through',
-            s.state === 'invalid' && 'text-fg-strong',
-            jump && 'group-hover:text-fg-strong',
-          )}
-        >
-          {s.title}
-          {locked ? <Lock aria-hidden className="size-3 shrink-0 text-fg-muted" /> : null}
-        </span>
-        {summary ? ' ' : null}
-        {summary ? (
-          <span id={ids.detail} title={summary} className="truncate text-xs text-fg-muted">
-            {summary}
-          </span>
-        ) : null}
-        {word ? (
-          <span id={ids.word} className="sr-only">
-            {word}
-            {locked ? `. ${reason}` : ''}
-          </span>
-        ) : null}
-      </span>
-    </>
-  );
-  return (
-    <li className={cn('relative', !last && 'pb-6')}>
-      {last ? null : (
-        <span
-          aria-hidden
-          className="absolute top-6 bottom-0 left-3 w-px -translate-x-1/2 bg-border"
-        >
-          <span
-            className="wl-fill absolute inset-0 origin-top bg-accent"
-            style={{ transform: `scaleY(${s.state === 'done' ? 1 : 0})` } as CSSProperties}
-          />
-        </span>
-      )}
-      {jump ? (
-        <button
-          type="button"
-          aria-labelledby={summary ? `${ids.title} ${ids.detail}` : ids.title}
-          aria-describedby={described || undefined}
-          onClick={() => wizard.go(s.id)}
-          className="group flex w-full items-start gap-3 rounded-md"
-        >
-          {body}
-        </button>
-      ) : locked ? (
-        <Tooltip content={reason} side="right">
-          <div data-locked="" className="flex items-start gap-3">
-            {body}
-          </div>
-        </Tooltip>
-      ) : (
-        <div aria-current={here ? 'step' : undefined} className="flex items-start gap-3">
-          {body}
-        </div>
-      )}
-    </li>
   );
 }
 

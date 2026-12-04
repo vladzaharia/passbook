@@ -34,7 +34,14 @@ function Harness({ reveal = true }: { reveal?: boolean }) {
         done
           ? reveal
             ? { title: 'Copy it', body: <p>The secret</p> }
-            : { title: 'Thing created', line: 'It is live.', onDone: () => undefined }
+            : {
+                title: 'Thing created',
+                line: 'It is live.',
+                next: [{ title: 'Share it' }],
+                secondary: { label: 'Create another', onSelect: () => undefined },
+                doneLabel: 'Finish',
+                onDone: () => undefined,
+              }
           : undefined
       }
     >
@@ -83,7 +90,9 @@ describe('finish beat', () => {
     expect(done.querySelector('[data-done-view]')).not.toBeNull();
     expect(done.querySelectorAll('.wl-buddy')).toHaveLength(1);
     expect(within(done).getByText('It is live.')).toBeInTheDocument();
-    expect(within(done).getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(within(done).getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+    expect(within(done).getByRole('button', { name: 'Create another' })).toBeInTheDocument();
+    expect(within(done).getByText('Share it')).toBeInTheDocument();
   });
 
   it('skips the beat under reduced motion', async () => {

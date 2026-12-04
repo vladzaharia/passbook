@@ -228,7 +228,7 @@
       "answers": {
         "2": "E5F6"
       },
-      "lockFlag": false,
+      "lockFlag": true,
       "readBack": {
         "reads": ["3029"],
         "expect": {
@@ -960,7 +960,7 @@
       "answers": {
         "2": "E5F6"
       },
-      "lockFlag": false,
+      "lockFlag": true,
       "readBack": {
         "reads": ["3083"],
         "expect": {
@@ -2340,7 +2340,7 @@
       "answers": {
         "2": "E5F6"
       },
-      "lockFlag": false,
+      "lockFlag": true,
       "readBack": {
         "reads": ["30E3"],
         "expect": {
@@ -3310,7 +3310,7 @@
       "answers": {
         "2": "E5F6"
       },
-      "lockFlag": false,
+      "lockFlag": true,
       "readBack": {
         "reads": ["3010"],
         "expect": {
@@ -3676,7 +3676,7 @@
       "answers": {
         "2": "E5F6"
       },
-      "lockFlag": false,
+      "lockFlag": true,
       "readBack": {
         "reads": ["3025"],
         "expect": {

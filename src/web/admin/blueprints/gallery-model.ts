@@ -35,7 +35,6 @@ export const ORDER = [
   'generic',
   'id-card',
   'credential',
-  'poster-generic',
   'pickup',
   'permit',
 ];

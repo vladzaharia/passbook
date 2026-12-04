@@ -34,7 +34,11 @@ export type EventName =
   | 'dev.change'
   | 'dev.home'
   | 'dev.fail'
-  | 'dev.ttfp';
+  | 'dev.ttfp'
+  // Console tour status changes; outcome is the tour id, value the step, no person.
+  | 'tour.started'
+  | 'tour.finished'
+  | 'tour.dismissed';
 
 export interface AnalyticsEvent {
   event: EventName;

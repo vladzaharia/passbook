@@ -1,4 +1,4 @@
-import { ShieldPlus } from 'lucide-react';
+import { Clock, ShieldPlus } from 'lucide-react';
 import { useState } from 'react';
 import { OptionTile, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import { type Slot, useStartPlatformSlot } from './platform-queries.ts';
@@ -103,7 +103,7 @@ export function PlatformSetupWizard({
               ],
             },
           ]}
-          note="Apple takes a few minutes."
+          consequences={[{ icon: Clock, text: 'Apple takes a few minutes.' }]}
         />
       ) : null}
     </WizardDialog>

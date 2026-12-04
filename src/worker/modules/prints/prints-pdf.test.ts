@@ -196,7 +196,9 @@ describe('holder PDF', () => {
     const { printPass, mint, holderPdf, staffPdf } = await pdfKit();
     const pass = await printPass({ schema: 1, size: 'a4', barcode: 'qr', holder: false });
     await mint(pass.id);
-    expect((await holderPdf(pass)).status).toBe(404);
+    const res = await holderPdf(pass);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('PRINT_STAFF_ONLY');
     expect((await staffPdf(pass.id)).status).toBe(200);
   });
 });
