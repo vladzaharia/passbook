@@ -137,6 +137,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   nfc_tag_sun: `UPDATE nfc_tag_sun SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
+  nfc_tag_writes: `UPDATE nfc_tag_writes SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   nfc_tag_programs: `UPDATE nfc_tag_programs SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   // The ciphertext is in R2: the row moves to a new object with its new key data (reseal-signatures.ts).

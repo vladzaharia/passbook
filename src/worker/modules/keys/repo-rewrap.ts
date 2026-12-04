@@ -80,6 +80,8 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
     WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
   nfc_tag_programs: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.mode AS x2, t.keyset_id AS x3, NULL AS x4
     FROM nfc_tag_programs t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
+  nfc_tag_writes: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.mode AS x2, NULL AS x3, NULL AS x4
+    FROM nfc_tag_writes t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   nfc_tag_admin_keys: `SELECT t.tag_id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, NULL AS x4
     FROM nfc_tag_admin_keys t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
     WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
@@ -289,6 +291,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE nfc_tag_programs SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
+  nfc_tag_writes: (db, m) =>
+    stmt(
+      db,
+      `UPDATE nfc_tag_writes SET kek_version = ?, wrapped_dek = ?
        WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),
