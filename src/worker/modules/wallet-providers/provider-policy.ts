@@ -91,6 +91,23 @@ export async function walletOrgDisabledReason(
   return walletEnrolmentIssues(row) ? null : 'not_enrolled';
 }
 
+/** An enrolment that exists and has a source but is switched Off: not revoked, not held. It reads Off, not "needs an account". */
+export async function walletEnrolmentIsOff(
+  db: D1Database,
+  provider: WalletProvider,
+  orgId: string,
+  mode: Mode,
+): Promise<boolean> {
+  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
+  return (
+    row !== null &&
+    row.revoked_at === null &&
+    (row.platform_hold_at ?? null) === null &&
+    (row.enabled_at ?? null) === null &&
+    (row.credential_source_id ?? row.credential_id ?? null) !== null
+  );
+}
+
 /**
  * Null when the provider may run for this org and mode, else the first failing layer. A caller that already
  * read the org's plan passes `entitled` and saves the read.

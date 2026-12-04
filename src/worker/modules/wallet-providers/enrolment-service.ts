@@ -97,7 +97,6 @@ async function orgStep(
   await commitEnrolmentStep(ctx, g, step(w));
   return enrolmentView(
     ctx,
-    orgId,
     auth.mode,
     provider,
     await findEnrolment(ctx.env.DB, orgId, auth.mode, provider, null),
@@ -158,8 +157,8 @@ export async function setEnrolmentSource(
 type EnableActor = EnrolmentStep['event']['actor'];
 
 /**
- * What turning the enrolment on needs: the plan, a source that is checked (and, in Live, a Test round trip),
- * no hold. Throws the refusal; `expectedRevision` is the revision the caller read, or the current one when absent.
+ * What turning the enrolment on needs: the plan, a source that is checked, no hold. A Test
+ * round trip that exists is recorded on the event; none is needed. Throws the refusal; `expectedRevision` is the revision the caller read, or the current one when absent.
  */
 export async function planEnable(
   ctx: ServiceContext,
@@ -189,7 +188,6 @@ export async function planEnable(
   const checkId = await freshCheckId(ctx.env.DB, source.id, source.current_version_id, now);
   if (checkId === null) missing.push('check');
   const roundTrip = mode === 'live' ? await testRoundTrip(ctx.env.DB, orgId, provider) : null;
-  if (mode === 'live' && roundTrip === null) missing.push('round_trip');
   if (missing.length > 0 || checkId === null) throw prerequisite(missing);
   return {
     feature,
