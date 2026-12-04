@@ -1,0 +1,94 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TourProgress } from '../../../shared/contracts/tours.ts';
+import { ApiError } from '../../lib/errors.ts';
+import { setPerson } from '../../lib/person.ts';
+import { mergeProgress, readLocal, useSetTourProgress, useTourProgress } from './progress.ts';
+
+const get = vi.fn();
+const put = vi.fn();
+vi.mock('../../lib/api.ts', () => ({
+  api: { get: (...a: unknown[]) => get(...a), put: (...a: unknown[]) => put(...a) },
+}));
+
+const row = (over: Partial<TourProgress> = {}): TourProgress => ({
+  tourId: 'console',
+  status: 'started',
+  step: 1,
+  version: 1,
+  updatedAt: 10,
+  ...over,
+});
+
+function wrapper() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  );
+}
+
+beforeEach(() => {
+  setPerson('u1');
+  localStorage.clear();
+  get.mockReset();
+  put.mockReset().mockResolvedValue(row());
+});
+afterEach(() => setPerson(undefined));
+
+describe('mergeProgress', () => {
+  it('keeps the newer row per tour', () => {
+    const local = { console: row({ status: 'dismissed', updatedAt: 20 }) };
+    expect(mergeProgress([row({ updatedAt: 5 })], local).console?.status).toBe('dismissed');
+    expect(mergeProgress([row({ status: 'done', updatedAt: 30 })], local).console?.status).toBe(
+      'done',
+    );
+  });
+});
+
+describe('useTourProgress', () => {
+  it('answers from the browser copy before the server and settles after it', async () => {
+    localStorage.setItem('wl-tours:u1', JSON.stringify({ console: row({ status: 'dismissed' }) }));
+    let answer: (v: unknown) => void = () => {};
+    get.mockReturnValue(new Promise((r) => (answer = r)));
+    const { result } = renderHook(() => useTourProgress(), { wrapper: wrapper() });
+    expect(result.current.progress.console?.status).toBe('dismissed');
+    expect(result.current.settled).toBe(false);
+    answer({ items: [] });
+    await waitFor(() => expect(result.current.settled).toBe(true));
+    expect(result.current.progress.console?.status).toBe('dismissed');
+  });
+
+  it('keeps each person apart', () => {
+    localStorage.setItem('wl-tours:u2', JSON.stringify({ console: row() }));
+    expect(readLocal()).toEqual({});
+  });
+
+  it('treats a missing route as no rows', async () => {
+    get.mockRejectedValue(new ApiError({ status: 404, code: 'not_found', title: 'Not found' }));
+    const { result } = renderHook(() => useTourProgress(), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.settled).toBe(true));
+    expect(result.current.progress).toEqual({});
+  });
+});
+
+describe('useSetTourProgress', () => {
+  it('writes the cache and the browser at once, then the server', async () => {
+    get.mockResolvedValue({ items: [] });
+    const { result } = renderHook(() => ({ read: useTourProgress(), set: useSetTourProgress() }), {
+      wrapper: wrapper(),
+    });
+    await waitFor(() => expect(result.current.read.settled).toBe(true));
+    act(() => result.current.set('console', { status: 'dismissed', step: 2, version: 1 }));
+    expect(readLocal().console?.step).toBe(2);
+    await waitFor(() => expect(result.current.read.progress.console?.status).toBe('dismissed'));
+    await waitFor(() =>
+      expect(put).toHaveBeenCalledWith('/api/v1/me/tours/console', expect.anything(), {
+        status: 'dismissed',
+        step: 2,
+        version: 1,
+      }),
+    );
+  });
+});

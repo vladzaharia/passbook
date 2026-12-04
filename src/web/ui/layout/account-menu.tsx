@@ -141,6 +141,7 @@ export function AccountMenu({
       <DropdownMenuTrigger asChild>
         <IconButton
           label="Account menu"
+          data-tour="account-menu"
           icon={<EntityAvatar kind="user" id={user.id} name={label} />}
         />
       </DropdownMenuTrigger>
