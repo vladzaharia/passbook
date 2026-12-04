@@ -7,10 +7,13 @@ import {
   BadgeReadSchema,
   BadgeSignInSchema,
   CreateStaffBadgeSchema,
+  DeviceNotMeSchema,
   isWeakBadgePin,
   OverrideChallengeSchema,
   OverrideConfirmSchema,
   OverrideStartSchema,
+  ScanApprovalReceiptListSchema,
+  ScanApprovalReceiptSchema,
   ScanCredentialSchema,
   SetBadgePinSchema,
   StaffStepUpSchema,
@@ -186,5 +189,40 @@ describe('additions to existing contracts are optional', () => {
     expect(s['scan.overrideBudgetPerHour']).toBe(20);
     expect(OrgSettingsSchema.safeParse({ 'scan.levels.access': 'high' }).success).toBe(false);
     expect(OrgSettingsSchema.safeParse({ 'scan.overrideBudgetPerHour': 61 }).success).toBe(false);
+  });
+});
+
+describe('approver receipts on devices', () => {
+  const receipt = {
+    id,
+    at: 1_900_000_000_000,
+    passLabel: 'Ana P. · Season Pass',
+    deviceName: 'Door 2',
+    outcome: 'granted',
+    level: 'high',
+  };
+
+  it('round-trips a receipt and a list', () => {
+    expect(ScanApprovalReceiptSchema.parse(receipt)).toEqual(receipt);
+    const list = { items: [receipt, { ...receipt, passLabel: null, outcome: 'used' }] };
+    expect(ScanApprovalReceiptListSchema.parse(list)).toEqual(list);
+  });
+
+  it('refuses unknown outcomes, levels and fields', () => {
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, outcome: 'open' }).success).toBe(
+      false,
+    );
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, level: 'root' }).success).toBe(false);
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, holderEmail: 'a@b.co' }).success).toBe(
+      false,
+    );
+    const many = { items: Array.from({ length: 101 }, () => receipt) };
+    expect(ScanApprovalReceiptListSchema.safeParse(many).success).toBe(false);
+  });
+
+  it('device Not me takes the personal PIN and nothing else', () => {
+    expect(DeviceNotMeSchema.parse({ pin: '482613' })).toEqual({ pin: '482613' });
+    expect(DeviceNotMeSchema.safeParse({}).success).toBe(false);
+    expect(DeviceNotMeSchema.safeParse({ pin: '482613', staffId: id }).success).toBe(false);
   });
 });

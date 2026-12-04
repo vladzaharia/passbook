@@ -244,6 +244,21 @@ export const ApprovalReceiptSchema = z.strictObject({
 export const ApprovalReceiptsSchema = z.strictObject({
   items: z.array(ApprovalReceiptSchema).max(100),
 });
+/** `GET /scan/approvals/receipts`: the bound staff member's own approvals, last 24 h, on their devices. */
+export const ScanApprovalReceiptSchema = z.strictObject({
+  id: IdSchema,
+  at: TimestampSchema,
+  passLabel: z.string().nullable(),
+  deviceName: z.string(),
+  /** `granted` until the requester spends it, then `used`. */
+  outcome: z.enum(['granted', 'used']),
+  level: AssuranceLevelSchema,
+});
+export const ScanApprovalReceiptListSchema = z.strictObject({
+  items: z.array(ScanApprovalReceiptSchema).max(100),
+});
+/** `POST /scan/approvals/{id}/not-me`: the personal PIN; same effect as the portal's Not me. */
+export const DeviceNotMeSchema = z.strictObject({ pin: ScanPinSchema });
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),

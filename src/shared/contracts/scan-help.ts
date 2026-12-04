@@ -3,6 +3,7 @@ import { AssuranceLevelSchema } from './assurance.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { StaffStepUpSchema } from './scan-badge-step-up.ts';
+import { OverrideSummarySchema } from './scan-badges.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [
@@ -206,6 +207,19 @@ export const ScanHelpRaiseResponseSchema = z.object({
   request: ScanHelpRequestSchema,
   /** Devices that were rung. */
   responders: z.number().int().nonnegative(),
+  /** The level the decision needs, and the online responders who can reach it. `0` shows "Needs a manager here". */
+  needsLevel: AssuranceLevelSchema.optional(),
+  reachable: z.number().int().nonnegative().optional(),
+});
+
+/** Requester doorbell states the server sends: the row's new state, or `coming` after `come_here`. */
+export const SCAN_HELP_DOORBELL_STATES = [...ScanHelpStateSchema.options, 'coming'] as const;
+/** `in_person` is retired (BL17): still parsed for one deploy, never sent. */
+export const ScanHelpDoorbellStateSchema = z.enum([...SCAN_HELP_DOORBELL_STATES, 'in_person']);
+export type ScanHelpDoorbellState = z.infer<typeof ScanHelpDoorbellStateSchema>;
+/** The requester's doorbell `{help: {id, state}}`: a nudge to read the request again. */
+export const ScanHelpDoorbellSchema = z.object({
+  help: z.object({ id: IdSchema, state: ScanHelpDoorbellStateSchema }),
 });
 
 /** `GET /scan/help`. */
@@ -229,6 +243,12 @@ export const ScanHelpDetailSchema = z.object({
     passLabel: z.string().nullable(),
     photoUrl: z.string().nullable(),
   }),
+  /** Responder view: the requester's first name and last initial, and the device's name. */
+  requesterName: z.string().nullable().optional(),
+  deviceName: z.string().nullable().optional(),
+  needsLevel: AssuranceLevelSchema.nullable().optional(),
+  /** What is being approved, rendered by the server as for an in-person override. */
+  summary: OverrideSummarySchema.nullable().optional(),
 });
 
 export const ScanHelpClaimSchema = z.strictObject({ version: z.number().int().nonnegative() });
