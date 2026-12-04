@@ -182211,8 +182211,10 @@
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -182488,8 +182490,10 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -182721,6 +182725,7 @@
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -182963,6 +182968,7 @@
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
