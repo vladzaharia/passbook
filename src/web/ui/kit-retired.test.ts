@@ -158,7 +158,6 @@ const RETIRED: readonly Retired[] = [
     symbols: ['Wizard', 'WizardBar'],
     replacement: 'WizardFrame (ui/wizard/wizard-frame.tsx) or WizardDialog',
     pending: [
-      'admin/blueprints/use-page.tsx',
       'admin/connections/create-wizard.tsx',
       'admin/connections/provider-wizard.tsx',
       'admin/connections/webhooks/outbound-flow.tsx',

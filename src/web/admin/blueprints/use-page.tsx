@@ -1,32 +1,34 @@
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router';
-import { Info, PenTool } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { PenTool } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { markMinted } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
+import { useDocumentTitle } from '../../lib/route-focus.tsx';
 import {
   detailError,
-  Form,
   FormField,
   Input,
   PageHeader,
   SkeletonDetail,
-  SwitchRow,
+  Switch,
   toast,
   UnsavedChangesDialog,
   useUnsavedChangesGuard,
   useWizard,
-  Wizard,
-  WizardReview,
+  WizardFrame,
 } from '../../ui/index.ts';
+import { Breadcrumbs } from '../../ui/page-header.tsx';
 import { usePassSetup } from '../brand/api.ts';
 import { brandingUrl } from '../orgs/queries.ts';
-import { parseColor, toHex } from '../templates/designer/contrast.ts';
+import { parseColor } from '../templates/designer/contrast.ts';
 import { useBlueprint, useBlueprintPreview, useBlueprintVersion, useUseBlueprint } from './api.ts';
+import { InfoTip } from './info-tip.tsx';
 import { saveOrgBrand, unbranded } from './org-brand.ts';
-import { QuickFields, useQuickFields } from './quick-fields.tsx';
+import { colourName, QuickFields, useQuickFields } from './quick-fields.tsx';
 import { choicesOf, docOfVersion } from './quick-setup.ts';
 import { useBlueprintRequest } from './use-request.ts';
+import { reviewParts } from './use-review.ts';
 import { UseStage } from './use-stage.tsx';
 
 const crumbs = (orgId: string, name?: string) => [
@@ -34,9 +36,12 @@ const crumbs = (orgId: string, name?: string) => [
   { label: name ?? 'Blueprint' },
 ];
 
+const DESIGNER_NOTE =
+  "Open designer starts from the blueprint. Your choices here won't carry over.";
+
 const STEPS = [
   { id: 'name', title: 'Name', heading: 'Name the template' },
-  { id: 'look', title: 'Look', heading: 'Logo and colour' },
+  { id: 'look', title: 'Look', heading: 'Pick the look' },
   { id: 'review', title: 'Review', heading: 'Check and create' },
 ] as const;
 type StepId = (typeof STEPS)[number]['id'];
@@ -110,17 +115,20 @@ function Loaded({
 
   const goal = choices.goal ? (quick.goal ?? choices.goal.value) : undefined;
   const currency = choices.currency ? (quick.currency ?? choices.currency.value) : undefined;
-  const looks = [
-    quick.logo ? 'Logo' : '',
-    quick.color ? 'Colour' : '',
-    quick.goal !== undefined ? 'Stamps' : '',
-    quick.currency !== undefined ? 'Currency' : '',
-  ].filter(Boolean);
+  const look =
+    [
+      quick.logo ? 'Logo' : '',
+      quick.color ? colourName(quick.color) : '',
+      quick.goal !== undefined ? `${quick.goal} stamps` : '',
+      quick.currency ?? '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Blueprint look';
   const w = useWizard<StepId>({
     steps: STEPS.map((s) => ({
       ...s,
       ...(s.id === 'name' ? { summary: name.trim() || undefined } : {}),
-      ...(s.id === 'look' ? { summary: looks.join(', ') || 'Blueprint look' } : {}),
+      ...(s.id === 'look' ? { summary: look } : {}),
     })),
     errors: { name: name.trim() ? {} : { name: 'Enter a name.' } },
     hints: { name: 'Name the template.' },
@@ -147,22 +155,30 @@ function Loaded({
       });
     },
   });
-  const designerNote =
-    quick.touched && !phone ? "Your choices here won't carry over to the designer." : undefined;
+  const designerNote = quick.touched && !phone ? DESIGNER_NOTE : undefined;
+  const switchId = useId();
   const stage = <UseStage preview={preview} quick={quick} orgName={orgName} />;
   const cancel = () =>
     canGoBack ? router.history.back() : void navigate({ to: '/admin/o/$orgId', params: { orgId } });
+  const brandLine =
+    toOrg.logo && toOrg.colors
+      ? 'The logo and colour also become the pass brand'
+      : toOrg.logo
+        ? 'The logo also becomes the pass brand'
+        : toOrg.colors
+          ? 'The colour also becomes the pass brand'
+          : undefined;
+  useDocumentTitle('Make it yours');
 
   return (
     <>
-      <PageHeader title="Make it yours" breadcrumbs={crumbs(orgId, b.name)} />
-      <Wizard
-        {...w.frame}
+      <Breadcrumbs items={crumbs(orgId, b.name)} className="-mb-2" />
+      <WizardFrame
+        title="Make it yours"
+        wizard={w}
+        finishLabel="Create template"
         onCancel={cancel}
-        nextLabel={
-          w.primary === 'finish' ? 'Create template' : w.primary === 'review' ? 'Review' : 'Next'
-        }
-        busy={w.finishing || create.isPending}
+        busy={create.isPending}
         aside={stage}
         asideLabel="Preview"
         asideQuiet
@@ -187,79 +203,70 @@ function Loaded({
                 },
               ]
         }
+        review={{
+          step: 'review',
+          onEdit: w.go,
+          preview: wide ? undefined : stage,
+          ...reviewParts({
+            name: name.trim(),
+            quick,
+            goal,
+            currency,
+            brandLine,
+            orgName,
+            switchRow: reaches ? brandAll : undefined,
+          }),
+        }}
       >
-        <Form {...w.form} className="flex min-w-0 flex-col gap-5">
-          {w.id === 'name' ? (
-            <FormField label="Name" required error={w.errors.name}>
-              {(c) => (
-                <Input
-                  {...c}
-                  {...(coarse ? {} : { 'data-autofocus': true })}
-                  value={name}
-                  maxLength={120}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              )}
-            </FormField>
-          ) : null}
-          {w.id === 'look' ? (
-            <>
-              {wide ? null : stage}
-              <QuickFields
-                state={quick}
-                choices={choices}
-                org={{
-                  logoUrl:
-                    orgSetsLogo && orgBrand?.logo.value
-                      ? brandingUrl(orgId, 'logo', orgBrand.logo.value.sha)
-                      : null,
-                  colors: orgSetsColors && bg ? (parseColor(bg) ?? null) : null,
-                  // The switch below is how a choice reaches the organization.
-                  canWrite: false,
-                }}
+        {w.id === 'name' ? (
+          <FormField label="Name" error={w.errors.name}>
+            {(c) => (
+              <Input
+                {...c}
+                {...(coarse ? {} : { 'data-autofocus': true })}
+                value={name}
+                maxLength={120}
+                onChange={(e) => setName(e.target.value)}
               />
-              {canBrand ? (
-                <SwitchRow
-                  label="Use for all passes"
-                  help="Also sets this logo and colour as your pass brand."
+            )}
+          </FormField>
+        ) : null}
+        {w.id === 'look' ? (
+          <div className="flex min-w-0 flex-col gap-5">
+            {wide ? null : stage}
+            <QuickFields
+              state={quick}
+              choices={choices}
+              org={{
+                logoUrl:
+                  orgSetsLogo && orgBrand?.logo.value
+                    ? brandingUrl(orgId, 'logo', orgBrand.logo.value.sha)
+                    : null,
+                colors: orgSetsColors && bg ? (parseColor(bg) ?? null) : null,
+              }}
+            />
+            {designerNote ? <p className="text-sm text-fg-muted">{designerNote}</p> : null}
+            {canBrand ? (
+              <div className="flex min-h-9 items-center justify-between gap-3 border-t border-border pt-4">
+                <span className="flex items-center gap-1 text-sm font-medium text-fg-strong">
+                  <label htmlFor={switchId} className="cursor-pointer">
+                    Use for all passes
+                  </label>
+                  <InfoTip label="About Use for all passes">
+                    Also sets this logo and colour as your pass brand.
+                  </InfoTip>
+                </span>
+                <Switch
+                  id={switchId}
+                  aria-label="Use for all passes"
                   checked={brandAll}
                   onCheckedChange={setForAll}
                 />
-              ) : null}
-              {designerNote ? <p className="text-xs text-fg-muted">{designerNote}</p> : null}
-            </>
-          ) : null}
-          {w.id === 'review' ? (
-            <WizardReview
-              level={3}
-              consequences={designerNote ? [{ icon: Info, text: designerNote }] : undefined}
-              onEdit={w.go}
-              preview={wide ? undefined : stage}
-              sections={[
-                { id: 'name', title: 'Name', items: [{ label: 'Name', value: name.trim() }] },
-                {
-                  id: 'look',
-                  title: 'Look',
-                  items: [
-                    { label: 'Logo', value: quick.logo?.name ?? 'From the blueprint' },
-                    {
-                      label: 'Colour',
-                      value: quick.color ? toHex(quick.color) : 'From the blueprint',
-                    },
-                    ...(goal !== undefined
-                      ? [{ label: 'Stamps for a reward', value: String(goal) }]
-                      : []),
-                    ...(currency !== undefined ? [{ label: 'Currency', value: currency }] : []),
-                    ...(reaches
-                      ? [{ label: 'Use for all passes', value: brandAll ? 'Yes' : 'No' }]
-                      : []),
-                  ],
-                },
-              ]}
-            />
-          ) : null}
-        </Form>
-      </Wizard>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </WizardFrame>
       <UnsavedChangesDialog blocker={guard} />
     </>
   );
