@@ -16,12 +16,12 @@ function ctxWith(apple: unknown) {
 }
 
 describe('dailyProvisionerBeat', () => {
-  it('calls calls() once with since = now - 1 day', async () => {
+  it('calls calls() once with since = now', async () => {
     const calls = vi.fn(async () => []);
     const { ctx, error } = ctxWith({ calls });
     await dailyProvisionerBeat(ctx);
     expect(calls).toHaveBeenCalledTimes(1);
-    expect(calls).toHaveBeenCalledWith(NOW - 86_400_000);
+    expect(calls).toHaveBeenCalledWith(NOW);
     expect(error).not.toHaveBeenCalled();
   });
 
@@ -40,6 +40,7 @@ describe('dailyProvisionerBeat', () => {
     await expect(dailyProvisionerBeat(ctx)).resolves.toBeUndefined();
     expect(error).toHaveBeenCalledWith('identities.provisioner_beat_failed', {
       code: 'PROVISIONER_BEAT_FAILED',
+      error: expect.any(Error),
     });
   });
 });
