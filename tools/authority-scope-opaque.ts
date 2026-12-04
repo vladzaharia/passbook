@@ -12,8 +12,6 @@ export interface OpaqueEntry {
   exprs: string[];
   /** Files that build a caller-supplied fragment without being imported here; the imports are read from the source. */
   via?: string[];
-  /** `opaqueHash` of the file, the files it imports, and `via`. */
-  hash: string;
 }
 
 /** Bind-marker lists carry no terms: `placeholders(n)`, `ids.map(() => '?')`, `IN_IDS(cls)`, `IN_ROWS(t)`. */
@@ -79,6 +77,7 @@ export function opaqueFindings(
   exprs: readonly string[],
   entry: OpaqueEntry | undefined,
   files?: ReadonlyMap<string, string>,
+  pinned?: string,
 ): string[] {
   const out: string[] = [];
   for (const expr of new Set(exprs.filter((e) => !isBindMarker(e))))
@@ -88,9 +87,9 @@ export function opaqueFindings(
       );
   if (entry && files) {
     const now = opaqueHash(rel, files, entry.via);
-    if (now !== entry.hash)
+    if (now !== pinned)
       out.push(
-        `the source behind its opaque interpolations changed (${now}, reviewed ${entry.hash}): review ${[rel, ...opaqueDeps(rel, files, entry.via)].join(', ')} and re-pin OPAQUE_ALLOWLIST`,
+        `the source behind its opaque interpolations changed (${now}, pinned ${pinned}): review ${[rel, ...opaqueDeps(rel, files, entry.via)].join(', ')}, run \`npm run gen\` and review the diff of authority-scope-pins.generated.json`,
       );
   }
   return out;
