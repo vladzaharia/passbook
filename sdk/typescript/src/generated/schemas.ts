@@ -15805,6 +15805,7 @@ export type PrintJobsRetrieveResponse = {
       ellipsized: number;
       overflow: number;
       moved: number;
+      omitted?: number;
       passes: Array<string>;
     };
   }>;

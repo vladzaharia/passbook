@@ -37231,7 +37231,7 @@
                       },
                       "event": {
                         "type": "string",
-                        "description": "shrunk, cut, moved, dropped, ellipsized, overflow, unmapped or demoted."
+                        "description": "shrunk, cut, moved, dropped, ellipsized, overflow, unmapped, demoted or omitted."
                       },
                       "face": {
                         "type": "string"
@@ -37253,7 +37253,7 @@
                       },
                       "region": {
                         "type": "string",
-                        "description": "For unmapped: the stored region no slot maps."
+                        "description": "For unmapped: the stored region no slot maps. For omitted: the region this size leaves out."
                       }
                     },
                     "required": [
@@ -79337,6 +79337,9 @@
                       "type": "integer"
                     },
                     "moved": {
+                      "type": "integer"
+                    },
+                    "omitted": {
                       "type": "integer"
                     },
                     "passes": {
@@ -185141,6 +185144,7 @@
                         "ellipsized": 24576,
                         "overflow": 8,
                         "moved": 37,
+                        "omitted": 3,
                         "passes": [
                           "passe"
                         ]

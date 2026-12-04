@@ -19472,6 +19472,7 @@ class PrintJobsRetrieveResponsePartsItemFit(_Model):
     ellipsized: int
     overflow: int
     moved: int
+    omitted: int | None = None
     passes: _List[str]
 
 class Problem(_Model):

@@ -19429,6 +19429,7 @@ type PrintJobsRetrieveResponsePartsItemFit struct {
 	Ellipsized int64    `json:"ellipsized"`
 	Overflow   int64    `json:"overflow"`
 	Moved      int64    `json:"moved"`
+	Omitted    *int64   `json:"omitted,omitempty"`
 	Passes     []string `json:"passes"`
 }
 
