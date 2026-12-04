@@ -99,7 +99,7 @@ export const BADGE_SETUP_COPY = {
   readyLine: '{name} set a badge PIN. Their badge is ready.',
   pinResetLine: 'An admin at {org} reset your badge PIN. Set a new one to sign in at High.',
   notMeBadge: 'Badge: {pass}.',
-  notMeSubject:'Staff badge PIN reported as not theirs at {org}',
+  notMeSubject: 'Staff badge PIN reported as not theirs at {org}',
   notMeLine: '{name} says the PIN set on their badge was not theirs. Review the badge.',
 } as const;
 

@@ -29,7 +29,8 @@ import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { loadManifests, manifestCacheKey } from '../scan/repo-template-manifests.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
-import { BadgeNoticePayloadSchema, deliverBadgeNotice } from './badge-notice.ts';
+import { deliverBadgeNotice } from './badge-notice.ts';
+import { BadgeNoticePayloadSchema } from './badge-notice-payload.ts';
 import { matchesPass, PassEmailIntentSchema } from './binding.ts';
 import { finishSent } from './email-finish.ts';
 import { orgFromName, passEmailOrgName } from './email-from.ts';
@@ -109,7 +110,8 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   if (row.payload.badgeNotice !== undefined) {
     const notice = BadgeNoticePayloadSchema.safeParse(row.payload.badgeNotice);
-    if (!notice.success) await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_UNBOUND');
+    if (!notice.success)
+      await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_UNBOUND');
     else await deliverBadgeNotice(ctx, { row, lease, pass, to, notice: notice.data, stillCurrent });
     return;
   }

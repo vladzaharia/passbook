@@ -17,6 +17,7 @@ import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
+import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
 import { handleCredentialCheck } from '../modules/wallet-providers/account-check-job.ts';
 import { handleCredentialMigrate } from '../modules/wallet-providers/credential-migrate-job.ts';
@@ -50,6 +51,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
+  'badge.notice_test': handleBadgeNoticeTest,
   'retention.notice': handleRetentionNotice,
   'pass.refresh': handlePassRefresh,
   'connection.webhook': handleConnectionWebhook,
@@ -92,6 +94,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'message_rule.check':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.holder_mail':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'badge.notice_test':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'retention.notice':
       return JOB_HANDLERS[job.kind](job, ctx);

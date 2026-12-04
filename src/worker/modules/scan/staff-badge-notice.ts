@@ -5,8 +5,7 @@ import {
 } from '../../email/staff-badge.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { BadgeNoticePayload } from '../delivery/badge-notice.ts';
-import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
+import type { BadgeNoticePayload } from '../delivery/badge-notice-payload.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
@@ -154,16 +153,16 @@ async function sendBadgeNotice(ctx: ServiceContext, input: NoticeInput): Promise
   });
 }
 
-/** Queues the message as a capture of its Test pass; false when there is no Test pass to file it under. */
+/** Sends the message to the queue to be filed as a capture of its Test pass; false when there is no Test pass to file it under. */
 async function captureForTestInbox(ctx: ServiceContext, message: Message): Promise<boolean> {
   const pass = message.passId ? await getPass(ctx.env.DB, message.passId) : null;
-  if (!pass || pass.mode !== 'test') return false;
-  await enqueuePassEmail(ctx, {
+  if (pass?.mode !== 'test') return false;
+  await ctx.env.JOBS.send({
+    kind: 'badge.notice_test',
+    orgId: pass.orgId,
     passId: pass.id,
     to: message.to,
-    attach: false,
-    expected: pass,
-    badgeNotice: message.notice,
+    notice: message.notice,
   });
   return true;
 }

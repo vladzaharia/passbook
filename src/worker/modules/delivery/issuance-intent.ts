@@ -12,7 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
-import type { BadgeNoticePayload } from './badge-notice.ts';
+import type { BadgeNoticePayload } from './badge-notice-payload.ts';
 import type { PassEmailNotice } from './binding.ts';
 import {
   bindPass,

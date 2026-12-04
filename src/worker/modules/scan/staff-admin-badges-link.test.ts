@@ -271,14 +271,20 @@ describe('BL7 M1: preview, visibility and notices', () => {
     expect(await linkCount()).toBe(1);
   });
 
-  it('a test-mode link mails the admins, not the holder (L3)', async () => {
+  it('a test-mode link mails nobody real: the notices go to the test inbox (L3)', async () => {
+    const jobs: { kind: string; passId?: string }[] = [];
+    b.kit.env.JOBS = {
+      send: async (job: { kind: string; passId?: string }) => void jobs.push(job),
+    } as unknown as AppEnv['JOBS'];
     const passId = (await b.pass({ mode: 'test', holderEmail: 'holder@org.test' })).id;
     const res = await call('POST', `${staffId}/badges`, session(adminId, 'test'), {
       passId,
       acceptedTags: [],
     });
     expect(res.status).toBe(201);
-    expect(mail.map((m) => m.to)).toContain(boss);
-    expect(mail.map((m) => m.to)).not.toContain('holder@org.test');
+    expect(mail).toHaveLength(0);
+    expect(
+      jobs.filter((j) => j.kind === 'badge.notice_test' && j.passId === passId).length,
+    ).toBeGreaterThan(0);
   });
 });

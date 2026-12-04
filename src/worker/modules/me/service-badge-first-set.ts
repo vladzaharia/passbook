@@ -52,6 +52,7 @@ export async function setFirstBadgePin(
   // One line per refusal: a stable event and reason, ids only.
   const refuse = <E extends Error>(reason: string, err: E): E => {
     ctx.log.warn('scan.badge_setup.refused', {
+      code: 'BADGE_SETUP_REFUSED',
       reason,
       orgId: badge.orgId,
       staffId,
