@@ -33,6 +33,39 @@ export const IMPORT_COPY = {
   recent: 'Recent imports',
   noRecent: 'No imports yet',
   chooseOrg: 'Choose an organization to import passes',
+  rail: {
+    matched: (n: number, m: number) => `${n} of ${m} matched`,
+    checked: (ok: number, bad: number) => `${ok} ok · ${bad} skipped`,
+    issued: (n: number) => `${n} ${n === 1 ? 'pass' : 'passes'}`,
+  },
+  issue: {
+    run: (n: number) => `Issue ${n} ${n === 1 ? 'pass' : 'passes'}`,
+    send: 'Email new holders',
+    sendWhen: 'Send',
+    heldLine: 'Undo before then and no one is emailed.',
+    noEmailable: 'No new holder has an email.',
+    noBudget: 'The mail limit for today is used.',
+    emailOff: 'No emails are sent.',
+    emailNow: 'Emails go out as each pass is ready.',
+    emailHeld: (when: string) => `Emails go out ${when.toLowerCase()}.`,
+    undoFact: 'Undo stays open for 24 hours after the run. It does not recall emails already sent.',
+    testMode: 'Test mode: passes are test passes and their email goes to the test inbox.',
+    nothing: 'Nothing to issue.',
+    matched: 'Matched',
+    skipped: 'Skipped',
+  },
+  done: {
+    title: (n: number) => `${n} ${n === 1 ? 'pass' : 'passes'} issued`,
+    line: (skipped: number, failed: number) =>
+      [skipped > 0 ? `${skipped} skipped` : '', failed > 0 ? `${failed} failed` : '']
+        .filter(Boolean)
+        .join(' · '),
+    emailsTitle: 'Emails go out',
+    emailsLine: 'As each pass is ready.',
+    emailsHeldLine: 'When the hold ends.',
+    undoTitle: 'Undo for 24 hours',
+    undoLine: 'From Imports.',
+  },
   match: {
     holderEmail: 'Holder email',
     externalId: 'External ID',
@@ -162,7 +195,7 @@ export const IMPORT_COPY = {
     window: 'Undo removes new passes and restores changed ones. Emails already sent stay sent.',
     title: 'Undo this import?',
     body: (holding: boolean) =>
-      `Removes the passes it created and restores the ones it changed. Passes edited or scanned since are kept.${holding ? ' Held emails are not sent.' : ''}`,
+      `Removes the passes it created and restores the ones it changed. Passes edited or scanned since are kept. ${holding ? 'Held emails are not sent. ' : ''}Emails already sent stay sent.`,
     confirm: 'Undo import',
     undone: 'Import undone',
     tally: (removed: number, restored: number, cancelled: number) =>
