@@ -7,9 +7,18 @@ export type AuditRow = Raw & {
   sealOrgId: string;
   sealMode: string;
   sealMac: string;
+  /** A quarantine row on a scan whose pass is quarantined (or gone). */
   quarantined: number;
+  /** A quarantine row nothing explains: the scan's pass is not quarantined. */
+  badQuarantine: number;
+  /** A pass move after the scan that names its pass. */
   moved: number;
+  /** The seal's org is closed and in purge: its scans are gone with it. */
+  orgPurged: number;
 };
+
+const QUARANTINE_ROW = 'EXISTS (SELECT 1 FROM scan_quarantine_exclusions q WHERE q.scan_id = z.scan_id)';
+const PASS_QUARANTINED = `(s.pass_id IS NULL OR EXISTS (SELECT 1 FROM passes p WHERE p.id = s.pass_id AND p.test_data_quarantined = 1))`;
 
 /** The newest sequence ever allocated: a deleted tail still shows as a gap against it. */
 export async function sealSequenceMax(db: D1Database): Promise<number> {
@@ -21,7 +30,7 @@ export async function sealSequenceMax(db: D1Database): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** Seals in (after, upTo] in order, each with its proof and current scan, and whether a quarantine or a pass move explains a latch. */
+/** Seals in (after, upTo] in order, each with its proof and current scan, and what explains a latch or a missing proof. */
 export function sealChunk(
   db: D1Database,
   after: number,
@@ -31,9 +40,11 @@ export function sealChunk(
   return all<AuditRow>(
     db,
     `SELECT z.seq, z.org_id AS sealOrgId, z.mode AS sealMode, z.proof_mac AS sealMac, ${PROOF_SCAN_COLUMNS},
-      EXISTS (SELECT 1 FROM scan_quarantine_exclusions q WHERE q.scan_id = z.scan_id) AS quarantined,
+      (${QUARANTINE_ROW} AND ${PASS_QUARANTINED}) AS quarantined,
+      (${QUARANTINE_ROW} AND NOT ${PASS_QUARANTINED}) AS badQuarantine,
       EXISTS (SELECT 1 FROM pass_moves m WHERE m.org_id = z.org_id AND m.mode = z.mode AND s.pass_id IS NOT NULL
-        AND (m.old_pass_id = s.pass_id OR m.new_pass_id = s.pass_id)) AS moved
+        AND m.created_at >= s.at AND (m.old_pass_id = s.pass_id OR m.new_pass_id = s.pass_id)) AS moved,
+      EXISTS (SELECT 1 FROM orgs o WHERE o.id = z.org_id AND o.status = 'deleted' AND o.purge_started_at IS NOT NULL) AS orgPurged
      FROM scan_retention_seals z
      LEFT JOIN scan_retention_proofs r ON r.scan_id = z.scan_id
      LEFT JOIN scans s ON s.id = z.scan_id
@@ -42,7 +53,9 @@ export function sealChunk(
   );
 }
 
+/** One purged sequence with the signed purge that names it. */
 export interface PurgeRow {
+  seq: number;
   id: string;
   org_id: string;
   mode: 'live' | 'test';
@@ -51,13 +64,14 @@ export interface PurgeRow {
   mac: string;
 }
 
-/** The purges that can name a sequence in (after, to]. */
-export function purgesIn(db: D1Database, after: number, to: number): Promise<PurgeRow[]> {
+/** The sequences in (after, to] that a purge claims, each with its purge: a point read per sequence. */
+export function purgedIn(db: D1Database, after: number, to: number): Promise<PurgeRow[]> {
   return all<PurgeRow>(
     db,
-    `SELECT id, org_id, mode, seqs, receipt_id, mac FROM scan_retention_purges
-     WHERE min_seq <= ? AND max_seq > ?`,
-    [to, after],
+    `SELECT d.seq, p.id, p.org_id, p.mode, p.seqs, p.receipt_id, p.mac
+     FROM scan_retention_purged d JOIN scan_retention_purges p ON p.id = d.purge_id
+     WHERE d.seq > ? AND d.seq <= ? ORDER BY d.seq`,
+    [after, to],
   );
 }
 
@@ -77,7 +91,7 @@ export async function retentionTotals(
   const row = await first<{ sealed: number; purged: number; latched: number }>(
     db,
     `SELECT (SELECT count(*) FROM scan_retention_seals) AS sealed,
-      COALESCE((SELECT sum(json_array_length(seqs)) FROM scan_retention_purges), 0) AS purged,
+      (SELECT count(*) FROM scan_retention_purged) AS purged,
       (SELECT count(*) FROM scan_retention_proofs WHERE excluded = 1 OR invalidated = 1) AS latched`,
   );
   return { sealed: row?.sealed ?? 0, purged: row?.purged ?? 0, latched: row?.latched ?? 0 };
@@ -99,10 +113,13 @@ export const latestCheckpoint = (db: D1Database): Promise<CheckpointRow | null> 
     'SELECT * FROM scan_retention_checkpoints ORDER BY at DESC, id DESC LIMIT 1',
   );
 
-export async function insertCheckpoint(db: D1Database, row: CheckpointRow): Promise<void> {
-  await run(
+/** False when the id already exists: the same pass delivered twice writes one checkpoint. */
+export async function insertCheckpoint(db: D1Database, row: CheckpointRow): Promise<boolean> {
+  const { changes } = await run(
     db,
-    'INSERT INTO scan_retention_checkpoints (id, at, max_seq, sealed, purged, latched, mac) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    `INSERT INTO scan_retention_checkpoints (id, at, max_seq, sealed, purged, latched, mac) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO NOTHING`,
     [row.id, row.at, row.max_seq, row.sealed, row.purged, row.latched, row.mac],
   );
+  return changes > 0;
 }

@@ -215,6 +215,10 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
     'an issuer claim is permanent: no reuse after a purge without proof of ownership',
   org_entitlements:
     'the stub keeps its plan row: a trigger refuses deleting it while the org exists',
+  scan_retention_seals:
+    'signed deletion evidence for the scan retention audit: ids, mode and a MAC, no content; a seal leaves only with a signed purge, and the audit takes a seal of a purged org as explained',
+  scan_retention_purges: 'the signed purge of a seal: sequence numbers and a MAC, no content',
+  scan_retention_purged: 'the sequence lookup of a signed purge: numbers only',
   developer_sandboxes:
     "the one-per-person record: ids and times only, so a closed sandbox is not made again; a trigger refuses deleting it until the org is closed, and a person's own delete then removes it",
 };
@@ -222,6 +226,7 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
+  scan_retention_checkpoints: 'platform audit checkpoints, no org_id',
   billing_linkage_findings: 'platform billing review across orgs, no org_id',
   catalog_versions: 'platform billing catalog, no org',
   entitlement_value_ranks: 'platform rank table, no org_id',

@@ -15,14 +15,17 @@ CREATE TABLE scan_retention_purges (
   org_id TEXT NOT NULL,
   mode TEXT NOT NULL CHECK (mode IN ('live', 'test')),
   seqs TEXT NOT NULL CHECK (json_valid(seqs)),
-  -- The bounds of `seqs`, so a lookup by sequence reads only the purges that can hold it.
-  min_seq INTEGER NOT NULL,
-  max_seq INTEGER NOT NULL,
   receipt_id TEXT NOT NULL,
   mac TEXT NOT NULL CHECK (length(mac) = 64 AND mac NOT GLOB '*[^0-9a-f]*')
 );
 
-CREATE INDEX scan_retention_purges_range ON scan_retention_purges (min_seq, max_seq);
+-- One row per sequence a purge names, so the lookup by sequence is a point read. The audit checks each row
+-- against the signed `seqs` of its purge.
+CREATE TABLE scan_retention_purged (
+  seq INTEGER PRIMARY KEY,
+  purge_id TEXT NOT NULL
+);
+CREATE INDEX scan_retention_purged_purge ON scan_retention_purged (purge_id);
 
 CREATE TABLE scan_retention_checkpoints (
   id TEXT PRIMARY KEY,
@@ -39,8 +42,8 @@ BEGIN
   SELECT RAISE(ABORT, 'scan retention seal is append only');
 END;
 CREATE TRIGGER scan_retention_seals_purge_only BEFORE DELETE ON scan_retention_seals
-WHEN NOT EXISTS (SELECT 1 FROM scan_retention_purges p WHERE p.org_id = OLD.org_id AND p.mode = OLD.mode
-  AND p.min_seq <= OLD.seq AND p.max_seq >= OLD.seq AND EXISTS (SELECT 1 FROM json_each(p.seqs) j WHERE j.value = OLD.seq))
+WHEN NOT EXISTS (SELECT 1 FROM scan_retention_purged d JOIN scan_retention_purges p ON p.id = d.purge_id
+  WHERE d.seq = OLD.seq AND p.org_id = OLD.org_id AND p.mode = OLD.mode)
 BEGIN
   SELECT RAISE(ABORT, 'scan retention seal leaves only with a signed purge');
 END;
@@ -52,7 +55,19 @@ CREATE TRIGGER scan_retention_purges_no_delete BEFORE DELETE ON scan_retention_p
 BEGIN
   SELECT RAISE(ABORT, 'scan retention purge is append only');
 END;
+CREATE TRIGGER scan_retention_purged_append_only BEFORE UPDATE ON scan_retention_purged
+BEGIN
+  SELECT RAISE(ABORT, 'scan retention purge is append only');
+END;
+CREATE TRIGGER scan_retention_purged_no_delete BEFORE DELETE ON scan_retention_purged
+BEGIN
+  SELECT RAISE(ABORT, 'scan retention purge is append only');
+END;
 CREATE TRIGGER scan_retention_checkpoints_append_only BEFORE UPDATE ON scan_retention_checkpoints
+BEGIN
+  SELECT RAISE(ABORT, 'scan retention checkpoint is append only');
+END;
+CREATE TRIGGER scan_retention_checkpoints_no_delete BEFORE DELETE ON scan_retention_checkpoints
 BEGIN
   SELECT RAISE(ABORT, 'scan retention checkpoint is append only');
 END;

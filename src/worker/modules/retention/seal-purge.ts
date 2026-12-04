@@ -1,44 +1,38 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { signPurge } from '../scan/retention-seal.ts';
+import {
+  deleteScansByIdStmt,
+  purgeStmts,
+  type SealRow,
+  sealsOf,
+  testScanIdsBefore,
+} from './repo-seal-purge.ts';
 
-interface SealRow {
-  seq: number;
-  scan_id: string;
-  org_id: string;
-  mode: Mode;
-}
+const TEST_SLICE = 1000;
+const TEST_MAX_SLICES = 50;
 
 /**
- * The statements that let the seals of the scans a sweep chunk deletes go: per org and mode, one signed purge
- * naming their sequences, then the seals. They follow the scan delete in its batch and land only while its
- * receipt exists and the scans are gone, so a lost race leaves seals and purge unwritten. A seal can't be
- * deleted without a purge (trigger), so a seal missing without one is a deletion the audit reports.
+ * The statements that let the seals of the scans a delete removes go: per org and mode, one signed purge
+ * naming their sequences, then the seals. They follow the scan delete in its batch. A seal can't be deleted
+ * without a purge (trigger), so a seal missing without one is a deletion the audit reports. A sweep names its
+ * receipt; the test-window delete has none (`needsReceipt: false`).
  */
 export async function sealPurgeStmts(
   ctx: ServiceContext,
   scanIds: readonly string[],
   receiptId: string,
+  needsReceipt = true,
 ): Promise<D1PreparedStatement[]> {
-  const seals = await all<SealRow>(
-    ctx.env.DB,
-    `SELECT seq, scan_id, org_id, mode FROM scan_retention_seals
-     WHERE scan_id IN (SELECT value FROM json_each(?)) ORDER BY seq`,
-    [JSON.stringify(scanIds)],
-  );
   const groups = new Map<string, SealRow[]>();
-  for (const s of seals) {
+  for (const s of await sealsOf(ctx.env.DB, scanIds)) {
     const key = `${s.org_id}\u0000${s.mode}`;
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   const out: D1PreparedStatement[] = [];
   for (const rows of groups.values()) {
     const first = rows[0];
-    const last = rows.at(-1);
-    if (!first || !last) continue;
+    if (!first) continue;
     const seqs = rows.map((r) => r.seq);
-    const id = ctx.ids.id();
     const mac = await signPurge(ctx.env, {
       orgId: first.org_id,
       mode: first.mode,
@@ -46,32 +40,31 @@ export async function sealPurgeStmts(
       receiptId,
     });
     out.push(
-      stmt(
-        ctx.env.DB,
-        `INSERT INTO scan_retention_purges (id, org_id, mode, seqs, min_seq, max_seq, receipt_id, mac)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?
-         WHERE EXISTS (SELECT 1 FROM retention_receipts WHERE id = ?)
-           AND NOT EXISTS (SELECT 1 FROM scans WHERE id IN (SELECT value FROM json_each(?)))`,
-        [
-          id,
-          first.org_id,
-          first.mode,
-          JSON.stringify(seqs),
-          first.seq,
-          last.seq,
-          receiptId,
-          mac,
-          receiptId,
-          JSON.stringify(rows.map((r) => r.scan_id)),
-        ],
-      ),
-      stmt(
-        ctx.env.DB,
-        `DELETE FROM scan_retention_seals
-         WHERE seq IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM scan_retention_purges WHERE id = ?)`,
-        [JSON.stringify(seqs), id],
-      ),
+      ...purgeStmts(ctx.env.DB, {
+        id: ctx.ids.id(),
+        orgId: first.org_id,
+        mode: first.mode,
+        seqs,
+        scanIds: rows.map((r) => r.scan_id),
+        receiptId,
+        mac,
+        needsReceipt,
+      }),
     );
   }
   return out;
+}
+
+/** The sandbox window: deletes finished test scans older than the cutoff with a signed purge of their seals in each batch. */
+export async function purgeTestScans(ctx: ServiceContext, before: number): Promise<number> {
+  let total = 0;
+  for (let i = 0; i < TEST_MAX_SLICES; i++) {
+    const ids = await testScanIdsBefore(ctx.env.DB, before, TEST_SLICE);
+    if (ids.length === 0) break;
+    const seals = await sealPurgeStmts(ctx, ids, `test-window:${ctx.ids.id()}`, false);
+    await ctx.env.DB.batch([deleteScansByIdStmt(ctx.env.DB, ids), ...seals]);
+    total += ids.length;
+    if (ids.length < TEST_SLICE) break;
+  }
+  return total;
 }

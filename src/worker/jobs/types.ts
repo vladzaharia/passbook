@@ -31,6 +31,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     kind: z.literal('scan.retention_audit'),
     after: z.number().int().nonnegative(),
     upTo: z.number().int().nonnegative().optional(),
+    /** Names the pass: its checkpoint takes this id, so a message delivered twice writes one. */
+    runId: z.string().min(1).optional(),
     tally: z
       .object({
         gaps: z.number().int().nonnegative(),

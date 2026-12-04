@@ -281,7 +281,3 @@ export const deleteHelpBefore = (db: Db, mode: Mode, before: number) =>
     "mode = ? AND state NOT IN ('open','claimed') AND raised_at < ?",
     [mode, before],
   );
-
-/** Deletes finished scans of one mode older than the cutoff (`scans_mode_at`), in batches. */
-export const deleteScansBefore = (db: Db, mode: Mode, before: number) =>
-  deleteInBatches(db, 'scans', 'mode = ? AND at < ?', [mode, before]);
