@@ -42,7 +42,7 @@ import {
 } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
-import { assertSessionAdmits } from './guard-session-admits.ts';
+import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
@@ -322,6 +322,6 @@ async function establish(
     await captureScanEpochs(ctx.env.DB, actor, scannerEpochs, pendingStaff?.pinHash, reads);
     if (actor.role === null && !options.staffOptional)
       throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
-    await assertSessionAdmits(c, ctx, actor);
+    await assertDeviceAdmits(c, ctx, actor);
   }
 }

@@ -3,6 +3,7 @@ import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
+import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
   | 'credentials'
@@ -35,7 +36,8 @@ export type PlaceTable =
   | 'devices'
   | 'registrations'
   | 'connection_file_keys'
-  | 'scan_agreement_acceptances';
+  | 'scan_agreement_acceptances'
+  | 'device_pass_devices';
 
 /** What a select returns: the key, the envelope's KEK and wrapped DEK, and up to four AAD inputs. */
 export interface Raw {
@@ -193,6 +195,11 @@ export const PLACES: readonly Place[] = [
   {
     table: 'scan_agreement_acceptances',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'agreement-signature'),
+  },
+  {
+    // Workbench phone push tokens (workbench/device-pass-push-seal.ts): x1 device pass, x2 device; the key is the rowid as text.
+    table: 'device_pass_devices',
+    aad: (r) => devicePassPushAad(String(r.x1), String(r.x2)),
   },
 ];
 

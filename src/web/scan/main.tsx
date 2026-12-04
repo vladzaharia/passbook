@@ -5,7 +5,10 @@ import { z } from 'zod';
 import { installChunkReload } from '../lib/chunk-reload.ts';
 import { CoreProviders } from '../lib/core-providers.tsx';
 import { installInputModality } from '../lib/input-modality.ts';
+import { setStepUpSession } from '../lib/step-up.ts';
+import { StepUpGate } from '../ui/step-up-gate.tsx';
 import '../styles/app.css';
+import { platformSessionQuery } from './boot/use-platform-session.ts';
 import { applyAppearance, bootAppearance, followAppearance } from './platform/appearance.ts';
 import { ScanApp } from './scan-app.tsx';
 
@@ -35,6 +38,11 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 });
 followAppearance(queryClient);
+// The admin's platform session: what "Confirm it's you" checks after a sign-in.
+setStepUpSession({
+  read: () => queryClient.getQueryData(platformSessionQuery.queryKey),
+  refetch: () => queryClient.fetchQuery({ ...platformSessionQuery, staleTime: 0 }),
+});
 createRoot(root).render(
   <StrictMode>
     <CoreProviders queryClient={queryClient}>
@@ -47,7 +55,10 @@ createRoot(root).render(
           <CustomerDisplayPage />
         </Suspense>
       ) : (
-        <ScanApp />
+        <>
+          <ScanApp />
+          <StepUpGate size="sheet" />
+        </>
       )}
     </CoreProviders>
   </StrictMode>,

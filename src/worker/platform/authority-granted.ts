@@ -13,6 +13,7 @@ import {
   type Principal,
   principalLabel,
 } from './authority-principal.ts';
+import { assertRequesterGrant } from './authority-requester.ts';
 import { assertBudget, type BuiltStatement, PARAM_BUDGET } from './authority-statements.ts';
 import type { DenialOptions, DenyReason } from './errors.ts';
 import { DENY_REASONS } from './errors.ts';
@@ -181,14 +182,15 @@ export function scopeOf(input: GrantInput): GrantScope {
     );
   if (
     scope === 'platform' &&
-    (p.kind === 'membership' || p.kind === 'scanner' || p.kind === 'join')
+    (p.kind === 'membership' || p.kind === 'scanner' || p.kind === 'join' || p.kind === 'requester')
   )
     throw new AuthorityError(
       'GRANT_BAD_PRINCIPAL',
-      'A membership, scanner or join link cannot hold a platform grant.',
+      'A membership, scanner, join link or requester cannot hold a platform grant.',
     );
   if (p.kind === 'holder') assertHolderGrant(scope, p, input);
   assertJoinGrant(scope, p, input);
+  assertRequesterGrant(scope, p, input);
   if (scope === 'platform' && p.kind === 'api_key' && p.orgId !== undefined)
     throw new AuthorityError('GRANT_BAD_PRINCIPAL', 'A platform grant names no org.');
   if (
@@ -197,6 +199,7 @@ export function scopeOf(input: GrantInput): GrantScope {
     p.kind !== 'scanner' &&
     p.kind !== 'holder' &&
     p.kind !== 'join' &&
+    p.kind !== 'requester' &&
     p.mode === undefined
   )
     throw new AuthorityError(

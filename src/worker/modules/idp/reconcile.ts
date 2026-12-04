@@ -253,7 +253,13 @@ export async function reconcile(
   }
 
   if (!over('admins'))
-    await retireAdmins(env, admins, snapshot.roles.platform_admin !== undefined, drifts);
+    await retireAdmins(
+      env,
+      admins,
+      snapshot.roles.platform_admin !== undefined,
+      drifts,
+      snapshot.roles.platform_admin?.name,
+    );
 
   if (!over('candidates')) {
     const fresh = await unobservedWanted(db, MARK_LIMIT);

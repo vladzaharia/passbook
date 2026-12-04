@@ -1,13 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
 import { readSeed } from './helpers/seed.ts';
 
 test('pair, Android barcode check-in, duplicate protection and undo', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const memberId = uid('SCAN').toUpperCase();
   const template = await cloneMemberBarcode(api, orgId, uid('Door template'));
@@ -189,7 +189,7 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
 
 test('camera decodes a real QR frame through the wasm worker', async ({ browser }) => {
   const { default: bwipjs } = await import('bwip-js/node');
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const memberId = uid('CAMERA').toUpperCase();
   const template = await cloneMemberBarcode(api, orgId, uid('Camera ticket'));

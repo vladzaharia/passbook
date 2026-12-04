@@ -186,6 +186,7 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
     ground: code?.type === 'code' ? (code.clear ? 'well' : 'plate') : null,
     dropped: events.filter((e) => e.event === 'dropped').length,
     moved: events.filter((e) => e.event === 'moved').length,
+    omitted: events.filter((e) => e.event === 'omitted').map((e) => e.block),
     clipped,
     changes: events
       .filter((e) => e.event === 'dropped' || e.event === 'moved' || e.block === 'typed')
