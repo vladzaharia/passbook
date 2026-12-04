@@ -208202,7 +208202,7 @@
                 },
                 "example": {
                   "verified": false,
-                  "reason": "BAD_RESPONSE"
+                  "reason": null
                 }
               }
             }
