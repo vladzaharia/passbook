@@ -221269,6 +221269,7 @@
           }
         ],
         "x-codes": [
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -222407,6 +222408,7 @@
         ],
         "x-codes": [
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -228732,6 +228734,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229178,6 +229181,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229627,6 +229631,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229997,6 +230002,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -230708,6 +230714,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -231085,6 +231092,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -238402,6 +238410,7 @@
         ],
         "x-codes": [
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "KIOSK_NOT_ALLOWED",
@@ -242018,6 +242027,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -242037,6 +242056,8 @@
                     }
                   },
                   "required": [
+                    "deviceId",
+                    "orgId",
                     "type",
                     "configEpoch",
                     "suspended"
@@ -242045,6 +242066,8 @@
                   "description": "Never requires x-scan-type and never answers DEVICE_TYPE_CHANGED: it returns the stored type whatever the header says."
                 },
                 "example": {
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "type": "scanner",
                   "configEpoch": 3,
                   "suspended": false
@@ -242303,6 +242326,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -242632,6 +242656,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -251835,6 +251860,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -252146,6 +252172,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -252457,6 +252484,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -257016,6 +257044,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -257308,6 +257337,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -260660,6 +260690,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -260952,6 +260983,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",

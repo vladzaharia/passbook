@@ -948,6 +948,15 @@
       ]
     },
     {
+      "code": "BADGE_CODE_USED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_HOLDER_MISMATCH",
       "statuses": [
         409

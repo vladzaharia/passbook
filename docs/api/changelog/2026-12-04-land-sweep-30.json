@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/device/type 200.deviceId: field added",
+      "class": "additive",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "200.deviceId: field added",
+      "note": "The device type response names the device."
+    },
+    {
+      "key": "GET /api/v1/scan/device/type 200.orgId: field added",
+      "class": "additive",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "200.orgId: field added",
+      "note": "The device type response names the org."
+    },
+    {
+      "key": "PUT /api/v1/me/badges/{staffId}/pin 200.dryRun: field added",
+      "class": "additive",
+      "operationId": "me.putMeBadgesByStaffIdPin",
+      "op": "PUT /api/v1/me/badges/{staffId}/pin",
+      "change": "200.dryRun: field added",
+      "note": "Setting a badge PIN accepts a dry run that checks the PIN without saving it."
+    }
+  ]
+}
