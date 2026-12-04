@@ -13,7 +13,6 @@ import {
   accessOf,
   accessState,
 } from '../inputs/access-state.ts';
-import { ResetPersonalization } from './reset-personalization.tsx';
 
 const KIND = {
   always: { label: '24/7', icon: InfinityIcon },
@@ -94,15 +93,7 @@ function Body({ state, checkedAt }: { state: AccessState; checkedAt: string[] })
 }
 
 /** A pass's plan, zones and whether the door opens for it now. Shown for access templates only. */
-export function AccessCard({
-  pass,
-  manifest,
-  readOnly = true,
-}: {
-  pass: PassDetailDto;
-  manifest: unknown;
-  readOnly?: boolean;
-}) {
+export function AccessCard({ pass, manifest }: { pass: PassDetailDto; manifest: unknown }) {
   const access = accessOf(manifest);
   const zones = useZones();
   const orgZone = useOrgTimeZone(pass.orgId);
@@ -129,9 +120,8 @@ export function AccessCard({
   return (
     <Card>
       <CardHeader title="Access" />
-      <CardBody className="flex flex-col items-start gap-4">
+      <CardBody>
         <Body state={state} checkedAt={checkedAt} />
-        {!readOnly && pass.holderEmail ? <ResetPersonalization passId={pass.id} /> : null}
       </CardBody>
     </Card>
   );

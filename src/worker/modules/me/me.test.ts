@@ -565,6 +565,11 @@ describe('bundle', () => {
     expect(first1.status).toBe(200);
     expect(first1.headers.get('content-type')).toBe('application/vnd.apple.pkpasses');
     expect(first1.headers.get('x-bundle-parts')).toBe('2');
+    expect(
+      await first(h.env.DB, 'SELECT 1 FROM pass_personalization_windows WHERE pass_id = ?', [
+        ids[0],
+      ]),
+    ).not.toBeNull();
     const names1 = entries(new Uint8Array(await first1.arrayBuffer()));
     expect(names1).toHaveLength(10);
     const second = await get('/api/v1/me/passes.pkpasses?part=2', session.headers);

@@ -151,3 +151,10 @@ export async function memberOfInactiveOrg(
   );
   return row !== null;
 }
+
+/** The holder personalized the pass in Wallet: a sealed personalization is stored. */
+export async function isPersonalized(db: D1Database, passId: string): Promise<boolean> {
+  return (
+    (await first(db, 'SELECT 1 FROM pass_personalizations WHERE pass_id = ?', [passId])) !== null
+  );
+}

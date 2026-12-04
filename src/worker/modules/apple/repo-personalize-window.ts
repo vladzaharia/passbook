@@ -1,17 +1,22 @@
 import { grant } from '../../platform/authority.ts';
 import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
 import { writePart } from '../../platform/authority-include.ts';
-import { first } from '../../platform/db.ts';
+import { classifyD1Error, first } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type AppleCredential, devicePrincipal } from './repo-credential.ts';
 
 /** How long after a delivery to the holder the pass may be personalized. */
 export const PERSONALIZE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
+/** An emailed attachment may be opened days later; a re-download or the admin reset reopens the window. */
+export const EMAIL_PERSONALIZE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** A delivery of the file to the holder (download, email, claim) opens the window for this credential generation. */
 export async function openPersonalizationWindow(
   ctx: ServiceContext,
   pass: AppleCredential,
+  windowMs: number = PERSONALIZE_WINDOW_MS,
 ): Promise<void> {
   const g = grant(ctx, {
     purpose: 'org_mode.pass.personalize',
@@ -34,15 +39,23 @@ export async function openPersonalizationWindow(
        SELECT {pass}, ?, ? WHERE {grant}
        ON CONFLICT(pass_id) DO UPDATE SET credential_generation = excluded.credential_generation, closes_at = excluded.closes_at
          WHERE pass_personalization_windows.pass_id = {pass}`,
-      [pass.credentialGeneration, ctx.clock.now() + PERSONALIZE_WINDOW_MS],
+      [pass.credentialGeneration, ctx.clock.now() + windowMs],
     ),
   );
   try {
     await g.commit();
   } catch (error) {
-    // Best effort: a stale credential has nothing to open, and the delivery already succeeded.
-    ctx.log.warn('apple.personalize_window_skipped', {
-      code: 'PERSONALIZATION_WINDOW_SKIPPED',
+    // Best effort: the delivery already succeeded. A refused grant means a stale credential: nothing to open.
+    if (error instanceof AppError || classifyD1Error(error)?.kind === 'abort') {
+      ctx.log.warn('apple.personalize_window_skipped', {
+        code: 'PERSONALIZATION_WINDOW_SKIPPED',
+        passId: pass.id,
+        error,
+      });
+      return;
+    }
+    ctx.log.error('apple.personalize_window_failed', {
+      code: 'PERSONALIZATION_WINDOW_FAILED',
       passId: pass.id,
       error,
     });
