@@ -166,6 +166,24 @@ describe('Automatic message editor', () => {
     expect(within(dialog).queryByText('Counting who is due')).toBeNull();
   });
 
+  it('counts again after Try again', async () => {
+    let calls = 0;
+    setup(undefined, () => {
+      calls += 1;
+      return calls === 1
+        ? json(
+            { type: 'about:blank', status: 500, code: 'internal', title: 'Error', detail: 'Down' },
+            500,
+          )
+        : json(PREVIEW);
+    });
+    const { user, dialog } = await openEditor();
+    await user.click(within(dialog).getByRole('button', { name: /^Review/ }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Try again' }));
+    expect(await within(dialog).findByText('4 passes due in 14 days')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Could not count who is due')).toBeNull();
+  });
+
   it('links Show to the days it opens', async () => {
     setup();
     const { user, dialog } = await openEditor();

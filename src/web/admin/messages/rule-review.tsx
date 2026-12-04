@@ -42,9 +42,25 @@ export function checkLine(state: RuleState): string {
   return `It checks daily at ${state.sendAt} ${zoneLabel(state.timeZone || DEFAULT_TIME_ZONE)}.`;
 }
 
+/** The calendar date ("2026-12-03") in the zone. */
+export const todayIn = (zone: string, now: Date): string =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+
 /** What the rule does once it is on. An edit says nothing about who gets it today. */
-export function consequencesOf(state: RuleState, due: Due, editing: boolean): ReviewConsequence[] {
-  const today = due.data?.days[0]?.count;
+export function consequencesOf(
+  state: RuleState,
+  due: Due,
+  editing: boolean,
+  now: Date = new Date(),
+): ReviewConsequence[] {
+  const date = todayIn(state.timeZone || DEFAULT_TIME_ZONE, now);
+  // No entry for today means nobody is due today.
+  const today = due.data ? (due.data.days.find((d) => d.date === date)?.count ?? 0) : undefined;
   const when = state.unit === 'hour' ? 'today' : `today at ${state.sendAt}`;
   const lines: ReviewConsequence[] = [];
   if (!editing)
