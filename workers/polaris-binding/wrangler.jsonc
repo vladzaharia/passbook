@@ -33,6 +33,10 @@
     "BREAKER_HOURLY_REMOVALS": "100",
     "BREAKER_HOURLY_DISABLES": "20",
     "BREAKER_HOURLY_DELETES": "60",
+    // Platform admin group changes within 10 minutes that trip breaker_admin and freeze (owner thaws). The count that trips: the third change.
+    "BREAKER_BURST_ADMIN_CHANGES": "3",
+    // Protected roles setProtectedMember may write (platform admin and users group membership). [] is the kill switch.
+    "MEMBER_WRITES": "[\"users\",\"platform_admin\"]",
     // Role registry by exact group name. placeRoleGroups finds or makes each group and records its id in D1; a protected role may list several names.
     "GROUPS": "{\"aliases\":[\"wallet_org_admins\"],\"console\":{\"name\":\"passbook_console\"},\"developer\":{\"name\":\"passbook_developers\"},\"personal\":{\"name\":\"passbook_personal\",\"friendlyName\":\"PassBook personal org\"},\"platform_admin\":[{\"name\":\"wallet_admins\",\"protected\":true},{\"name\":\"passbook_platform_admins\",\"protected\":true}],\"users\":[{\"name\":\"wallet_users\",\"protected\":true},{\"name\":\"passbook_users\",\"friendlyName\":\"PassBook users\",\"protected\":true}],\"renames\":{\"wallet_admins\":\"passbook_platform_admins\",\"wallet_users\":\"passbook_users\",\"wallet_org_admins\":\"passbook_console\"}}"
   },
