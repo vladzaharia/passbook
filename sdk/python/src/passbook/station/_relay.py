@@ -36,6 +36,8 @@ class StationError(PassBookError):
 class ProgramResult:
     #: The last four characters of the tag the server keyed: all the output shows of it.
     hint: str
+    #: The full UID, so the loop tells two tags with the same last four apart. Never printed.
+    uid: str
     #: The server picked up a program an earlier hold left behind.
     resumed: bool
 
@@ -167,13 +169,13 @@ def program_tag(card: Card, relay: Relay, *, keyset_id: str | None = None) -> Pr
     except BaseException as stop:
         # The program stays resumable: the server marks it interrupted and the next hold of the tag continues it.
         # The loop names the tag to hold again from this: the last four characters, all it ever shows.
-        stop.hint = uid[-4:].upper()  # type: ignore[attr-defined]
+        stop.uid = uid  # type: ignore[attr-defined]
         try:
             relay.abort(pid, held[:32], "lost" if isinstance(stop, CardLost) else "cancelled")
         except Exception:  # best effort: the server also expires an open program
             log.warning("program.abort_failed")
         raise
-    return ProgramResult(hint=result, resumed=bool(started.get("resume")))
+    return ProgramResult(hint=result, uid=uid, resumed=bool(started.get("resume")))
 
 
 def _drive(card: Card, relay: Relay, pid: str, first: list[str], held: list[str], uid: str) -> str:

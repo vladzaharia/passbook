@@ -32,7 +32,11 @@ def run(
     """Keys tags one after another until `count` are done or Ctrl-C. Returns the exit code."""
     done = failed = streak = 0
     lost = False
-    pending: set[str] = set()
+    pending: set[str] = set()  # full UIDs; shown as their last four
+
+    def unfinished() -> str:
+        return "Interrupted, not finished: " + " ".join(sorted(u[-4:].upper() for u in pending)) + ". Hold each again to resume."
+
     try:
         while count is None or done < count:
             out("Hold a tag on the reader." if not lost else "Hold the same tag again to resume.")
@@ -42,27 +46,31 @@ def run(
             except CardLost as gone:
                 lost = True
                 streak += 1
-                hint = getattr(gone, "hint", None)
-                if hint:
-                    pending.add(hint)
+                uid = getattr(gone, "uid", None)
+                hint = uid[-4:].upper() if uid else None
+                if uid:
+                    pending.add(uid)
                 log.info("tag.lost")
                 out(f"lost  {hint}  hold it again to resume" if hint else "lost  hold the tag again to resume")
             except KeyboardInterrupt as stop:
-                hint = getattr(stop, "hint", None)
-                if hint:
-                    pending.add(hint)
+                uid = getattr(stop, "uid", None)
+                hint = uid[-4:].upper() if uid else None
+                if uid:
+                    pending.add(uid)
                 out("Stopped." + (f" Hold {hint} again to resume it." if hint else ""))
                 return 1 if pending else 130
             except Exception as error:  # noqa: BLE001 - shown by class and code only
                 failed += 1
                 streak += 1
                 lost = False
+                if getattr(error, "uid", None):
+                    pending.add(error.uid)  # type: ignore[attr-defined]
                 log.info("tag.failed")
                 out(f"fail  {describe(error)}")
                 wait_gone(reader, sleep=sleep)
             else:
                 done += 1
-                pending.discard(result.hint)
+                pending.discard(result.uid)
                 streak = 0
                 lost = False
                 log.info("tag.programmed")
@@ -71,12 +79,14 @@ def run(
             if streak >= STOP_AFTER:
                 out("Stopped after repeated failures.")
                 if pending:
-                    out("Interrupted, not finished: " + " ".join(sorted(pending)) + ". Hold each again to resume.")
+                    out(unfinished())
                 return 1
     except KeyboardInterrupt:
         out("Stopped.")
+        if pending:
+            out(unfinished())
         return 1 if pending else 130
     if pending:
-        out("Interrupted, not finished: " + " ".join(sorted(pending)) + ". Hold each again to resume.")
+        out(unfinished())
         return 1
     return 1 if failed else 0

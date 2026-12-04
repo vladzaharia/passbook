@@ -283,3 +283,64 @@ def test_ndef_read_is_bounded() -> None:
 
     with pytest.raises(StationError):
         read_url(Empty())
+
+
+def test_failure_after_start_is_listed_as_unfinished() -> None:
+    t = Transcript("program-happy")
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/abort"):
+            return httpx.Response(200, json={"state": "interrupted"})
+        if request.url.path.endswith("tag-programs"):
+            return httpx.Response(200, json=t._next(("server",))["response"])
+        return problem(409, "TAG_PROGRAM_FAILED")
+
+    pb = PassBook(api_key="pb_live_key", http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+    class Reader(FakeReader):
+        def connect(self):
+            self.holds += 1
+            if self.holds > 1:
+                raise KeyboardInterrupt
+            return self.t.card()
+
+    lines: list[str] = []
+    assert run(Reader(t), Relay(pb), out=lines.append, sleep=lambda s: None) == 1
+    assert any(line.startswith("fail  TAG_PROGRAM_FAILED") for line in lines), lines
+    assert lines[-1].startswith("Interrupted, not finished: 6180")
+
+
+def test_unfinished_tags_with_the_same_last_four_do_not_collide() -> None:
+    uids = ["04aaaaaaaaaa6180", "04bbbbbbbbbb6180"]
+    held = iter(uids)
+
+    class Gone(CardLost):
+        pass
+
+    def fake_program(card, relay, keyset_id=None):
+        error = CardLost()
+        error.uid = next(held)  # type: ignore[attr-defined]
+        raise error
+
+    import passbook.station._loop as loop
+
+    original = loop.program_tag
+    loop.program_tag = fake_program
+    try:
+        class R:
+            name = "r"
+            n = 0
+
+            def connect(self):
+                self.n += 1
+                if self.n > 2:
+                    raise KeyboardInterrupt
+                return object()
+
+            def present(self):
+                return False
+
+        lines: list[str] = []
+        assert run(R(), None, out=lines.append, sleep=lambda s: None) == 1  # type: ignore[arg-type]
+    finally:
+        loop.program_tag = original
+    assert sum(line.startswith("lost  6180") for line in lines) == 2
