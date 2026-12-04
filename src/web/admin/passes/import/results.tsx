@@ -59,7 +59,7 @@ export function ImportResults({
   }
 
   const total = p ? p.created + p.updated + p.unchanged : 0;
-  const finish = () => void navigate({ to: '/admin/passes', search: { orgId, importId: imp.id } });
+  const finish = () => void navigate({ href: `${orgPath(orgId, '/passes')}?importId=${imp.id}` });
   const again = () => void navigate({ href: orgPath(orgId, '/passes/import') });
   const emails = imp.email;
   const next: { title: string; line?: string }[] = [
