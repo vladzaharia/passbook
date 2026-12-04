@@ -24,8 +24,8 @@ async function seal(spki: string, kid: string, code: string, aad: string) {
     [],
   );
   const secret = await crypto.subtle.deriveBits(
-    { name: 'ECDH', public: server },
-    eph.privateKey,
+    { name: 'ECDH', public: server } as unknown as SubtleCryptoDeriveKeyAlgorithm,
+    (eph as CryptoKeyPair).privateKey,
     256,
   );
   const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
@@ -49,7 +49,9 @@ async function seal(spki: string, kid: string, code: string, aad: string) {
       enc.encode(code),
     ),
   );
-  const epk = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const epk = new Uint8Array(
+    (await crypto.subtle.exportKey('raw', (eph as CryptoKeyPair).publicKey)) as ArrayBuffer,
+  );
   return { kid, epk: toBase64(epk), iv: toBase64(iv), ct: toBase64(ct) };
 }
 
@@ -176,7 +178,11 @@ describe('offline seal', () => {
       false,
       [],
     );
-    const secret = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+    const secret = await crypto.subtle.deriveBits(
+      { name: 'ECDH', public: pub } as unknown as SubtleCryptoDeriveKeyAlgorithm,
+      priv,
+      256,
+    );
     const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
     const aes = await crypto.subtle.deriveKey(
       {

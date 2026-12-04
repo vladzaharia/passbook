@@ -15720,10 +15720,12 @@
             "type": "object",
             "properties": {
               "kid": {
-                "type": "string"
+                "type": "string",
+                "description": "Id of the seal key."
               },
               "spki": {
-                "type": "string"
+                "type": "string",
+                "description": "The key, P-256 SPKI DER, base64."
               }
             },
             "required": [
@@ -219844,6 +219846,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -220355,6 +220361,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -220957,6 +220967,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -221442,6 +221456,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -222094,6 +222112,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -222708,6 +222730,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -223160,6 +223186,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -223622,6 +223652,10 @@
                         "signIn": "paired",
                         "adminName": "Sam Rivera"
                       }
+                    },
+                    "offlineSeal": {
+                      "kid": "k7Qm2xVd9LpA",
+                      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                     },
                     "principal": "scanner",
                     "state": "ready",
@@ -224097,6 +224131,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -231955,22 +231993,26 @@
                             "kid": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 64
+                              "maxLength": 64,
+                              "description": "Id of the seal key the code was sealed to."
                             },
                             "epk": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 128
+                              "maxLength": 128,
+                              "description": "The door's ephemeral P-256 public key, raw uncompressed (65 bytes)."
                             },
                             "iv": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 32
+                              "maxLength": 32,
+                              "description": "AES-GCM iv (12 bytes)."
                             },
                             "ct": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 1500
+                              "maxLength": 1500,
+                              "description": "AES-GCM ciphertext of the code, with its tag."
                             }
                           },
                           "required": [
@@ -232080,10 +232122,14 @@
                   {
                     "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
                     "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                    "sealed": {
+                      "kid": "k7Qm2xVd9LpA",
+                      "epk": "BKm3Yt8vQe1HxZc5UoPr7NdWj2LsAf9GbT4iVy6RhXk0CqMnE3zDwS8uJlO1aF5pBg7YtKc2HvNr9XeQmZ4sLd6TjW0iUoAyP3bGfCx8Vn1k=",
+                      "iv": "c2VhbGl2MTIzNDU2",
+                      "ct": "c2VhbGVkLWNvZGUtZXhhbXBsZS1jaXBoZXJ0ZXh0"
+                    },
                     "method": "camera",
-                    "clientTs": 18,
-                    "direction": "in",
-                    "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+                    "clientTs": 18
                   }
                 ],
                 "roster": {
@@ -232366,7 +232412,8 @@
                           }
                         }
                       },
-                      "conflict": false
+                      "conflict": false,
+                      "unreadable": false
                     }
                   ]
                 }

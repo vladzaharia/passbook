@@ -1071,8 +1071,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1440,8 +1440,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1830,8 +1830,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -2199,8 +2199,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -2570,8 +2570,8 @@
           }
         },
         "offlineSeal": {
-          "kid": "kid",
-          "spki": "spki"
+          "kid": "k7Qm2xVd9LpA",
+          "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
         },
         "principal": "scanner",
         "state": "ready",
@@ -3684,14 +3684,9 @@
         {
           "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
-          "sealed": {
-            "kid": "kid",
-            "epk": "epk",
-            "iv": "iv",
-            "ct": "ct"
-          },
           "method": "camera",
-          "clientTs": 18
+          "clientTs": 18,
+          "direction": "in"
         }
       ],
       "roster": {
@@ -5239,8 +5234,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -6169,8 +6164,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -6542,8 +6537,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -6914,8 +6909,8 @@
         }
       },
       "offlineSeal": {
-        "kid": "kid",
-        "spki": "spki"
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",

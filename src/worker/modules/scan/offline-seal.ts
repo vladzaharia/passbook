@@ -1,15 +1,15 @@
 import type { z } from 'zod';
-import type { ScanBatchSealSchema } from '../../../shared/contracts/scan-session.ts';
+import type { ScanBatchSealSchema } from '../../../shared/contracts/scan-batch-seal.ts';
 import {
   credentialAad,
   decryptSecretText,
   encryptSecret,
   loadKekRing,
 } from '../../platform/crypto.ts';
-import { first, run } from '../../platform/db.ts';
 import { fromBase64, toBase64 } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
+import { getSealKey, insertSealKey, type KeyScanner } from './repo-offline-seal.ts';
 
 /**
  * Offline queue seal (D13-04). Each paired device has a server-held P-256 key. The device derives an AES-GCM
@@ -24,7 +24,6 @@ const encoder = new TextEncoder();
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const;
 
 export type Sealed = z.infer<typeof ScanBatchSealSchema>;
-type KeyScanner = { id: string; orgId: string; mode: string };
 
 const bytes = (v: unknown): Uint8Array =>
   v instanceof Uint8Array
@@ -32,22 +31,6 @@ const bytes = (v: unknown): Uint8Array =>
     : v instanceof ArrayBuffer
       ? new Uint8Array(v)
       : Uint8Array.from(v as number[]);
-
-interface Row {
-  kid: string;
-  spki: string;
-  kek_version: number;
-  iv: unknown;
-  wrapped_dek: unknown;
-  ciphertext: unknown;
-}
-
-const rowOf = (ctx: ServiceContext, scannerId: string) =>
-  first<Row>(
-    ctx.env.DB,
-    'SELECT kid, spki, kek_version, iv, wrapped_dek, ciphertext FROM scan_offline_seal_keys WHERE scanner_id = ?1',
-    [scannerId],
-  );
 
 /**
  * The device's public seal key, made on the first session read with offline on. A revoked scanner gets none,
@@ -57,10 +40,12 @@ export async function sealKeyFor(
   ctx: ServiceContext,
   scanner: KeyScanner,
 ): Promise<{ kid: string; spki: string } | null> {
-  const have = await rowOf(ctx, scanner.id);
+  const have = await getSealKey(ctx.env.DB, scanner.id);
   if (have) return { kid: have.kid, spki: have.spki };
-  const pair = await crypto.subtle.generateKey(ECDH, true, ['deriveBits']);
-  const spki = toBase64(new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey)));
+  const pair = (await crypto.subtle.generateKey(ECDH, true, ['deriveBits'])) as CryptoKeyPair;
+  const spki = toBase64(
+    new Uint8Array((await crypto.subtle.exportKey('spki', pair.publicKey)) as ArrayBuffer),
+  );
   const jwk = JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey));
   const envelope = await encryptSecret(
     await loadKekRing(ctx.env),
@@ -68,26 +53,13 @@ export async function sealKeyFor(
     credentialAad(scanner.id, scanner.orgId, KIND),
   );
   const kid = ctx.ids.token(12);
-  await run(
-    ctx.env.DB,
-    `INSERT OR IGNORE INTO scan_offline_seal_keys
-       (scanner_id, org_id, mode, kid, kek_version, iv, wrapped_dek, ciphertext, spki, created_at)
-     SELECT id, org_id, mode, ?2, ?3, ?4, ?5, ?6, ?7, ?8 FROM scanners
-     WHERE id = ?1 AND org_id = ?9 AND mode = ?10 AND revoked_at IS NULL`,
-    [
-      scanner.id,
-      kid,
-      envelope.kekVersion,
-      envelope.iv,
-      envelope.wrappedDek,
-      envelope.ciphertext,
-      spki,
-      ctx.clock.now(),
-      scanner.orgId,
-      scanner.mode,
-    ],
-  );
-  const row = await rowOf(ctx, scanner.id);
+  await insertSealKey(ctx.env.DB, scanner, {
+    kid,
+    spki,
+    envelope,
+    now: ctx.clock.now(),
+  });
+  const row = await getSealKey(ctx.env.DB, scanner.id);
   return row ? { kid: row.kid, spki: row.spki } : null;
 }
 
@@ -95,7 +67,11 @@ export async function sealKeyFor(
 async function openingKey(privateJwk: JsonWebKey, kid: string, epk: Uint8Array) {
   const priv = await crypto.subtle.importKey('jwk', privateJwk, ECDH, false, ['deriveBits']);
   const pub = await crypto.subtle.importKey('raw', epk as BufferSource, ECDH, false, []);
-  const secret = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+  const secret = await crypto.subtle.deriveBits(
+    { name: 'ECDH', public: pub } as unknown as SubtleCryptoDeriveKeyAlgorithm,
+    priv,
+    256,
+  );
   const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     {
@@ -132,7 +108,7 @@ export async function openSealed(
     return null;
   };
   if (!scanner) return unreadable('no_scanner');
-  const row = await rowOf(ctx, scanner.id);
+  const row = await getSealKey(ctx.env.DB, scanner.id);
   if (!row || row.kid !== sealed.kid) return unreadable('no_key');
   try {
     const jwk = await decryptSecretText(
