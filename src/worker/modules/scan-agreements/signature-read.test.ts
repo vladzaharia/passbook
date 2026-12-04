@@ -151,6 +151,6 @@ describe('signature read', () => {
     const author = await makeUser(kit.fx);
     await grantScanMembership(kit.fx, orgId, author.id, ['template_author']);
     const member = fx.fake.session({ userId: author.id, roles: ['user'] });
-    await expectProblem(await read(pass.id, aid, member), 403, 'FORBIDDEN');
+    await expectProblem(await read(pass.id, aid, member), 404, 'PASS_NOT_FOUND');
   });
 });

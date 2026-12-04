@@ -1,15 +1,13 @@
 import { cleanup, render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { SIGNATURE } from '../../../passkit/print/layout-fixtures.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
+import { drawable } from '../../../worker/modules/prints/prints-scene-design.ts';
+import { remember } from '../../admin/templates/designer/print-design-load.ts';
 import type { PreviewSource } from '../../channel-previews/types.ts';
 import LivePaper from './live-paper.tsx';
 
-vi.mock('../../../generated/print-designs.ts', async (original) => {
-  const real = await original<typeof import('../../../generated/print-designs.ts')>();
-  const { SIGNATURE } = await import('../../../passkit/print/layout-fixtures.ts');
-  const { drawable } = await import('../../../worker/modules/prints/prints-scene-design.ts');
-  return { ...real, PRINT_DESIGNS: [drawable(SIGNATURE)] };
-});
+remember(drawable(SIGNATURE));
 afterEach(cleanup);
 
 const source = (paper: Record<string, unknown>): PreviewSource => ({

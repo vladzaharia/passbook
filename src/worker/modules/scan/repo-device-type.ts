@@ -9,19 +9,10 @@ import {
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 /** The `display` kind is only for a Customer or Monitor screen (the 0297 CHECK); any other role is a `device`. */
 const isScreenRole = (role: string) => isCustomerRole(role) || isMonitorRole(role);
-
-/** The columns the staff device keeps while signed in; a switch out of that class ends the binding. */
-const UNBOUND = {
-  staff_id: null,
-  staff_since: null,
-  staff_seen_at: null,
-  staff_confirmed_at: null,
-  staff_until: null,
-  staff_auth_epoch: 0,
-} as const;
 
 export interface TypeSwitchWrite {
   scannerId: string;
@@ -55,7 +46,7 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
     device_role: cols.deviceRole,
     kind: w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind,
     updated_at: maxNow(w.now),
-    ...(w.unbind ? UNBOUND : {}),
+    ...(w.unbind ? CLEAR_STAFF_BINDING : {}),
     ...(w.settings === undefined ? {} : { settings: w.settings }),
   };
   // The history row goes first: its trigger cancels the device's open help, and the feed names the
