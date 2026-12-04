@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.text.InputType;
+import android.view.Gravity;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -82,8 +83,8 @@ public final class SettingsDialog {
     private static TextView link(Activity activity, String label, String url) {
         TextView view = new TextView(activity);
         view.setText(label);
-        view.setTextColor(0xff1a73e8);
-        view.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        view.setTextColor(view.getLinkTextColors());
+        view.setGravity(Gravity.CENTER_VERTICAL);
         view.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
         view.setPadding(0, 0, (int) (24 * activity.getResources().getDisplayMetrics().density), 0);
         view.setContentDescription(label);

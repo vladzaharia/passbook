@@ -58,6 +58,7 @@ enum LoadErrorOverlay {
         button.titleLabel?.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .systemFont(ofSize: 13))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.accessibilityIdentifier = id
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         button.addAction(UIAction { _ in
             if let target = URL(string: url) { UIApplication.shared.open(target) }
         }, for: .touchUpInside)
