@@ -5,10 +5,13 @@ import type { Problem } from './problem.ts';
 /** An `ApiError` that also carries the `Retry-After` of a 429 or 409, in ms. */
 export class ScanApiError extends ApiError {
   readonly retryAfterMs: number | undefined;
-  constructor(init: ApiErrorInit, retryAfterMs?: number) {
+  /** Why a 401 SCANNER_REVOKED: `unpaired` or `removed`. */
+  readonly reason: string | undefined;
+  constructor(init: ApiErrorInit & { reason?: string }, retryAfterMs?: number) {
     super(init);
     this.name = 'ScanApiError';
     this.retryAfterMs = retryAfterMs;
+    this.reason = init.reason;
   }
 }
 
@@ -48,6 +51,7 @@ export function problemError(
       ...(problem.detail ? { detail: problem.detail } : {}),
       ...(problem.requestId ? { requestId: problem.requestId } : {}),
       ...(problem.fields ? { fields: problem.fields } : {}),
+      ...(problem.reason ? { reason: problem.reason } : {}),
     },
     retryAfterMs,
   );

@@ -3,7 +3,7 @@ import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type {
   DeviceAlertsSchema,
   DeviceOwnershipSchema,
-  ScanSurfaceChoice,
+  ScanSurface,
 } from '@/shared/contracts/scan-device.ts';
 import type {
   CreateScanningDeviceSchema,
@@ -16,7 +16,7 @@ export type ScreenKind = 'customer' | 'monitor';
 export interface AddDeviceDraft {
   kind: DeviceKind;
   name: string;
-  layout: ScanSurfaceChoice;
+  layout: ScanSurface;
   input: ScanInputPin;
   screen: ScreenKind;
   ownership: z.infer<typeof DeviceOwnershipSchema>;
@@ -31,7 +31,7 @@ export interface AddDeviceDraft {
 export const emptyAddDraft = (name = ''): AddDeviceDraft => ({
   kind: 'staff',
   name,
-  layout: 'auto',
+  layout: 'phone',
   input: 'auto',
   screen: 'customer',
   ownership: 'shared',

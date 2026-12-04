@@ -4,19 +4,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { dismissStepUp } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { renderMembers } from '../../orgs/org-access-fixtures.ts';
-import { created, handlers, next, open } from './provision-test-kit.tsx';
+import {
+  handlers,
+  next,
+  open,
+  pickRoles,
+  planOf,
+  sendOk,
+  toAccess,
+} from './provision-test-kit.tsx';
 
 afterEach(() => {
   dismissStepUp();
   sessionStorage.clear();
-});
-
-const sendOk = (bodies: unknown[], keys: (string | null)[] = []) => ({
-  '/api/v1/platform/invitations': (_u: URL, init?: RequestInit) => {
-    bodies.push(JSON.parse(String(init?.body)));
-    keys.push(new Headers(init?.headers).get('Idempotency-Key'));
-    return json({ ...created, link: 'https://wallet.test/invite#p_secret' }, 201);
-  },
 });
 
 describe('New user wizard bodies', () => {
@@ -26,6 +26,7 @@ describe('New user wizard bodies', () => {
       handlers: handlers(true, {
         ...sendOk(bodies),
         '/api/v1/orgs/o1/members': () => json({ items: [], nextCursor: null }),
+        '/api/v1/platform/orgs/o1/plan': () => json({ ...planOf(1, null), orgId: 'o1' }),
       }).handlers,
     });
     const ui = userEvent.setup();
@@ -33,6 +34,7 @@ describe('New user wizard bodies', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New user' });
     await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
     await next(ui, dialog);
+    expect(within(dialog).getByRole('checkbox', { name: 'Console Access' })).toBeChecked();
     await next(ui, dialog);
     expect(within(dialog).getByRole('radio', { name: 'Existing' })).toBeChecked();
     await next(ui, dialog);
@@ -44,7 +46,7 @@ describe('New user wizard bodies', () => {
         groups: [],
         developer: false,
         support: false,
-        personal: true,
+        personal: false,
         org: { mode: 'existing', orgId: 'o1', roles: ['pass_operator'] },
       },
     ]);
@@ -56,9 +58,8 @@ describe('New user wizard bodies', () => {
     await renderApp('/admin/users', handlers(true, sendOk(bodies, keys)));
     const send = async () => {
       const { ui, dialog } = await open();
-      await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
-      await next(ui, dialog);
-      await next(ui, dialog);
+      await toAccess(ui, dialog);
+      await pickRoles(ui, dialog, 'Console Access');
       await ui.click(within(dialog).getByRole('radio', { name: 'New' }));
       await ui.type(within(dialog).getByLabelText(/Name/), 'Rain City Fit');
       await next(ui, dialog);
@@ -77,6 +78,13 @@ describe('New user wizard bodies', () => {
   });
 
   it.each([
+    ['PROVISION_SUPPORT_ALONE', 422, 'Support needs developer access or an organization.'],
+    [
+      'PROVISION_ORG_INVITATION_ENDED',
+      409,
+      'The organization invitation ended. Send a new invitation.',
+    ],
+    ['PLATFORM_INVITE_PENDING', 409, 'This address already has a pending invitation.'],
     ['PROVISION_RATE', 429, 'Too many invitations. Try again later.'],
     ['PROVISION_ORG_NOT_FOUND', 404, 'Organization not found. Choose another.'],
     ['PROVISION_ORG_PERSONAL', 422, 'That is a personal organization. Choose another.'],
@@ -91,13 +99,30 @@ describe('New user wizard bodies', () => {
       }),
     );
     const { ui, dialog } = await open();
-    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
-    await next(ui, dialog);
-    await ui.click(within(dialog).getByRole('switch', { name: 'Developer' }));
-    await next(ui, dialog);
-    await next(ui, dialog);
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Developer Access');
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     expect((await within(dialog).findAllByText(text)).length).toBeGreaterThan(0);
+  });
+
+  it('returns to Organizations with the slug marked when it is reserved', async () => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/invitations': () => problem(400, 'ORG_SLUG_RESERVED', 'Reserved.'),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Console Access');
+    await ui.click(within(dialog).getByRole('radio', { name: 'New' }));
+    await ui.type(within(dialog).getByLabelText(/Name/), 'Personal Gym');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(
+      await within(dialog).findByText('That slug is reserved. Choose another.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Slug/)).toBeInvalid();
   });
 
   it('keeps the draft through a step-up and reopens at Review', async () => {
@@ -109,11 +134,8 @@ describe('New user wizard bodies', () => {
       }),
     );
     const { ui, dialog } = await open();
-    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
-    await next(ui, dialog);
-    await ui.click(within(dialog).getByRole('switch', { name: 'Developer' }));
-    await next(ui, dialog);
-    await next(ui, dialog);
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Developer Access');
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     expect(
       (await within(dialog).findAllByText('Confirm it is you, then send again.')).length,
@@ -128,7 +150,7 @@ describe('New user wizard bodies', () => {
     await userEvent.setup().click(within(back).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies).toEqual([
-      expect.objectContaining({ email: 'new@example.com', developer: true, personal: true }),
+      expect.objectContaining({ email: 'new@example.com', developer: true, personal: false }),
     ]);
     expect(sessionStorage.getItem('passbook:provision-user')).toBeNull();
   });
@@ -141,11 +163,8 @@ describe('New user wizard bodies', () => {
       }),
     );
     const { ui, dialog } = await open();
-    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
-    await next(ui, dialog);
-    await ui.click(within(dialog).getByRole('switch', { name: 'Developer' }));
-    await next(ui, dialog);
-    await next(ui, dialog);
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Developer Access');
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await within(dialog).findAllByText('Confirm it is you, then send again.');
     expect(sessionStorage.getItem('passbook:provision-user')).not.toBeNull();

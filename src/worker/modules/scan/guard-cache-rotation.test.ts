@@ -54,7 +54,7 @@ async function warm(h: Hdrs) {
 
 describe('a replaced credential never passes on a warm entry (H1)', () => {
   it.each(ROUTES)('after the token is replaced, the old token is 401 on %s', async (_n, call) => {
-    const p = await sessionWithDevice({ eventId }, 'auto');
+    const p = await sessionWithDevice({ eventId }, 'phone');
     await warm(p.headers);
     const id = await scannerOf(p);
     const token = `wls_${key()
@@ -79,7 +79,7 @@ describe('a replaced credential never passes on a warm entry (H1)', () => {
   it.each(ROUTES)(
     'after a revoke and a restarted pairing, the old token is 401 on %s',
     async (_n, call) => {
-      const p = await sessionWithDevice({ eventId }, 'auto');
+      const p = await sessionWithDevice({ eventId }, 'phone');
       await warm(p.headers);
       const id = await scannerOf(p);
       await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
@@ -97,7 +97,7 @@ describe('a replaced credential never passes on a warm entry (H1)', () => {
   );
 
   it('a new CSRF secret on the same token is the one the check uses', async () => {
-    const p = await sessionWithDevice({ eventId }, 'auto');
+    const p = await sessionWithDevice({ eventId }, 'phone');
     await warm(p.headers);
     await run(kit.env.DB, "UPDATE scanners SET csrf_secret = 'next-secret' WHERE id = ?", [
       await scannerOf(p),
@@ -157,7 +157,7 @@ describe('a session or event change within the TTL reads as a cold request (M1)'
   for (const [name, mutate] of mutations)
     it(`${name}: the next request answers as a cold one, never a run of 409s`, async () => {
       for (const [route, call] of READS) {
-        const p = await sessionWithDevice({ eventId }, 'auto');
+        const p = await sessionWithDevice({ eventId }, 'phone');
         await warm(p.headers);
         await mutate(p);
         const warmRes = await call(p.headers);

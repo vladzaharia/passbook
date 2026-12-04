@@ -2281,7 +2281,7 @@
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
     "resource": "scanStaff.badges",
-    "method": "newSetupCode",
+    "method": "createSetupCode",
     "sdk": false,
     "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
   },
@@ -2618,12 +2618,6 @@
   "scan.postScanResolve": {
     "resource": "terminal",
     "method": "resolve"
-  },
-  "scan.postScanRole": {
-    "resource": "terminal",
-    "method": "setRole",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanRollCall": {
     "resource": "terminal.rollCalls",
@@ -3834,5 +3828,43 @@
     "method": "setPin",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "resource": "passes.agreements",
+    "method": "downloadSignature"
+  },
+  "scan.postScanKioskWalkIn": {
+    "resource": "terminal.kiosk",
+    "method": "submitWalkIn",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanKioskLive": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveLive",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHandoffByIdRevoke": {
+    "resource": "terminal.kiosk",
+    "method": "revokeHandoff",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "public.getHByToken": {
+    "resource": "public.handoffs",
+    "method": "open",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.postHByToken": {
+    "resource": "public.handoffs",
+    "method": "consume",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "resource": "scanningSessions.devices",
+    "method": "setType"
   }
 }

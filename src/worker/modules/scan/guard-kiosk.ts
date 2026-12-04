@@ -14,6 +14,7 @@ import { reportDenied } from '../../platform/denied.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { ipAllowed } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { markNetworkRefusal, withKioskRefusal } from '../kiosk/network-refusal.ts';
 import type { ScanActor } from './actor.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
@@ -54,6 +55,8 @@ export function kioskRole(actor: ScanActor, gate: KioskGate): void {
     throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
 }
 
+export { withKioskRefusal };
+
 const report = (c: Context<AppBindings>, auth: ScannerAuth) => reportDenied(c, 'FORBIDDEN', auth);
 
 /**
@@ -93,7 +96,10 @@ export async function kioskGate(
       scannerId: row.id,
     });
     report(c, auth);
-    throw new ForbiddenError('This kiosk cannot be used from this network.', 'KIOSK_NETWORK');
+    throw markNetworkRefusal(
+      new ForbiddenError('This kiosk cannot be used from this network.', 'KIOSK_NETWORK'),
+      { scannerId: row.id, orgId: row.orgId, mode: row.mode },
+    );
   }
   // The router runs the first matching handler: every one of them must be allowed, not only the last.
   const patterns = patternsOf(c);

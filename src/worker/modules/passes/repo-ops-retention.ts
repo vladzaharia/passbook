@@ -1,4 +1,5 @@
 import { all, batch, chunk, stmt } from '../../platform/db.ts';
+import { signatureKey } from '../kiosk/signature-store.ts';
 import {
   clearScanRetentionDeleteStmt,
   stageScanRetentionDeleteStmt,
@@ -56,11 +57,18 @@ export async function deletePassRows(
   // The keyset row is an immutable singleton: once it matches, it matches for the statements below.
   if (!(await matchesCredentialRefKeyset(db, credentialKeysetCommitment)))
     return { deleted: false, objectKeys: [], deviceIds: [] };
-  const [versionRows, assetRows, deviceRows, photoRow] = await batch(db, [
+  const [versionRows, assetRows, deviceRows, photoRow, signatureRows] = await batch(db, [
     stmt(db, 'SELECT object_key, version FROM pass_versions WHERE pass_id = ?', [pass.id]),
     listAssetsStmt(db, pass.id),
     stmt(db, 'SELECT device_id, identity_id FROM registrations WHERE pass_id = ?', [pass.id]),
     memberPhotoStmt(db, pass.orgId, pass.id),
+    // The acceptances cascade with the pass (K-D10); their live signature objects go with it.
+    stmt(
+      db,
+      `SELECT id, signature_object FROM scan_agreement_acceptances
+        WHERE pass_id = ? AND signature_key IS NOT NULL AND signature_deleted_at IS NULL`,
+      [pass.id],
+    ),
   ]);
   const versions = (versionRows?.results ?? []) as { object_key: string | null; version: number }[];
   const assets = assetsFromResult(assetRows);
@@ -74,6 +82,11 @@ export async function deletePassRows(
     keys.add(voidedKey(pass.id, v.version));
   }
   for (const a of assets) keys.add(a.r2Key);
+  for (const r of (signatureRows?.results ?? []) as {
+    id: string;
+    signature_object: string | null;
+  }[])
+    if (r.signature_object) keys.add(signatureKey(pass.orgId, r.id, r.signature_object));
   const results = await batch(db, [
     stageScanRetentionDeleteStmt(db, pass.id, retention),
     stmt(

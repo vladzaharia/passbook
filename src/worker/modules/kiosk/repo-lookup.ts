@@ -194,3 +194,21 @@ export const passVersionStmt = (db: D1Database, orgId: string, id: string) =>
     id,
     orgId,
   ]);
+
+/** Passes among `ids` that carry a guardian acceptance: a walk-in with a minor. Find me never lists them (K-D12, spec §2). */
+export async function guardianPassIds(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  ids: readonly string[],
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await all<{ pass_id: string }>(
+    db,
+    `SELECT DISTINCT pass_id FROM scan_agreement_acceptances
+      WHERE org_id = ? AND mode = ? AND signer_role = 'guardian'
+        AND pass_id IN (SELECT value FROM json_each(?))`,
+    [orgId, mode, JSON.stringify(ids)],
+  );
+  return new Set(rows.map((r) => r.pass_id));
+}

@@ -150,7 +150,7 @@ describe('Set up scanning', () => {
             {
               ref: 'door-1-1',
               name: 'Doors 1',
-              surface: 'auto',
+              surface: 'phone',
               overrides: {},
               role: 'scan',
             },

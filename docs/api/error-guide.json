@@ -2207,12 +2207,6 @@
     "fix": "Wait a few seconds and send the request again.",
     "retryable": false
   },
-  "ROLE_NOT_ALLOWED": {
-    "title": "Scanner role not allowed",
-    "when": "This device cannot change its role.",
-    "fix": "Change the role from the scanner's setup in the admin console.",
-    "retryable": false
-  },
   "ROLL_CALL_ENDED": {
     "title": "Roll call ended",
     "when": "The roll call is closed and takes no more marks.",
@@ -3587,12 +3581,6 @@
     "fix": "Use template ids from GET /api/v1/templates.",
     "retryable": false
   },
-  "UNLOCK_REQUIRED": {
-    "title": "Staff PIN required",
-    "when": "Switching back from this role needs a staff PIN.",
-    "fix": "Enter a staff PIN.",
-    "retryable": false
-  },
   "UNSAFE_URL": {
     "title": "URL not allowed",
     "when": "The URL is invalid, not https, or points to a blocked host.",
@@ -4439,6 +4427,12 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
+  "SIGNATURE_NOT_FOUND": {
+    "title": "Signature not found",
+    "when": "The acceptance has no stored signature: none was captured, or it was deleted by retention.",
+    "fix": "List the pass's acceptances with GET /api/v1/passes/{id}/agreements and check the id.",
+    "retryable": false
+  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",
@@ -5073,6 +5067,18 @@
     "title": "Not for a kiosk",
     "when": "The update sets a field a kiosk does not have, such as a surface or staff input.",
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
+    "retryable": false
+  },
+  "DEVICE_TYPE_UNSUPPORTED": {
+    "title": "Type not supported by this device",
+    "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
+    "fix": "Pick a type the device supports, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_REQUIRED": {
+    "title": "Kiosk settings required",
+    "when": "The device has no stored kiosk settings and the request sends none.",
+    "fix": "Send kiosk settings with the switch, then repeat the request.",
     "retryable": false
   },
   "KIOSK_SETTINGS_INVALID": {

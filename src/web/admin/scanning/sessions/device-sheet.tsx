@@ -43,8 +43,10 @@ export function DeviceSheet({
   const formId = useId();
   const [discard, setDiscard] = useState(false);
   const [name, setName] = useState(device.name);
-  const stored: StoredSurface =
-    device.surface ?? (device.deviceRole === 'monitor' ? 'desk' : 'customer');
+  // A device still stored as `auto` shows the layout it resolved to; a save writes that.
+  const stored: Exclude<StoredSurface, 'auto'> =
+    (device.surface === 'auto' ? (device.effectiveSurface ?? 'phone') : device.surface) ??
+    (device.deviceRole === 'monitor' ? 'desk' : 'customer');
   const [surface, setSurface] = useState(stored);
   const storedInput: ScanInputPin = device.input ?? 'auto';
   const [input, setInput] = useState(storedInput);
