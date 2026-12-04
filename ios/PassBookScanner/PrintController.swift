@@ -11,6 +11,8 @@ final class PrintController: NSObject, WKScriptMessageHandler {
       """
 
     var present: (UIPrintInteractionController) -> Void = { _ in }
+    /// False under a locked profile: print is not on its allow-list. Read on every call.
+    var isPermitted: () -> Bool = { true }
     private weak var webView: WKWebView?
     private let makeController: () -> UIPrintInteractionController
     private(set) var requests = 0
@@ -60,6 +62,7 @@ final class PrintController: NSObject, WKScriptMessageHandler {
 
     /// The one entry point. No policy here: the profile check (I8) runs before it.
     func printPage() {
+        guard isPermitted() else { Log.bridge.info("print.refused"); return }
         guard let webView, NavigationPolicy.isBridgeURL(webView.url) else { return }
         guard admitRequest() else { return }
         requests += 1

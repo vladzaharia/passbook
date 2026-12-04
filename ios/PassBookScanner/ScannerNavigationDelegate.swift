@@ -13,6 +13,8 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     private let scanURL: () -> URL
     private let pageFinished: () -> Void
     private let openExternally: (URL) -> Void
+    /// The profile's navigation mode, read on every action so a type change applies at once.
+    var navigationMode: () -> DeviceModeProfile.Navigation = { .app }
     /// Set by the view controller; nil leaves every navigation to the policy, as before downloads.
     var downloads: DownloadHandler?
 
@@ -27,15 +29,47 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         self.openExternally = openExternally
     }
 
+    private var blanking: CheckedContinuation<Void, Never>?
+    private var blankingAllowed = false
+
+    /// Stops the page and loads `about:blank`, then returns once it committed (or after a short grace). The
+    /// release path wipes only after this, so nothing live can write its state back.
+    func blank() async {
+        guard let webView else { return }
+        webView.stopLoading()
+        blankingAllowed = true
+        defer { blankingAllowed = false }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            blanking = continuation
+            webView.load(URLRequest(url: URL(string: "about:blank")!))
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                self?.finishBlanking()
+            }
+        }
+    }
+
+    private func finishBlanking() {
+        let pending = blanking
+        blanking = nil
+        pending?.resume()
+    }
+
     /// The plan for an action, with the handlers' verdict applied.
     func plan(for action: WKNavigationAction) -> NavigationPolicy.Plan {
-        NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
+        if blankingAllowed, action.request.url?.absoluteString == "about:blank" { return .allow }
+        // A locked profile skips the handlers' verdicts and the sign-in intercept altogether.
+        if navigationMode() == .scanOnly { return ScanOnlyNavigation.plan(NavigationInfo(action)) }
+        return NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
     }
 
     private func perform(_ plan: NavigationPolicy.Plan, original: URLRequest?) {
         switch plan {
         case .allow: break
-        case .cancel: Log.bridge.info("nav.blocked")
+        case .cancel:
+            Log.bridge.info("nav.blocked")
+            if navigationMode() == .scanOnly,
+               ScanOnlyNavigation.showsErrorAfterCancel(currentURL: webView?.url, hasCover: load.hasCover) { load.showError() }
         case .refuse:
             Log.bridge.info("nav.blocked")
             if load.hasCover || !NavigationPolicy.isBridgeURL(webView?.url) { load.showError() }
@@ -50,7 +84,7 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        if let downloads {
+        if let downloads, navigationMode() != .scanOnly {
             let source = DownloadPolicy.Source(navigationAction.sourceFrame.securityOrigin)
             let isBlobOrData = ["blob", "data"].contains(navigationAction.request.url?.scheme?.lowercased())
             if navigationAction.shouldPerformDownload || isBlobOrData {
@@ -80,13 +114,26 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
-        let failed = ((navigationResponse.response as? HTTPURLResponse)?.statusCode ?? 200) >= 400
-        if let downloads, !failed {
-            let source = DownloadPolicy.Source(url: webView.url)
-            switch downloads.admit(response: navigationResponse.response, canShow: navigationResponse.canShowMIMEType, source: source) {
-            case .download: decisionHandler(.download); return
-            case .refuse: decisionHandler(.cancel); return
-            case .notADownload: break
+        if navigationMode() == .scanOnly {
+            // A locked profile never downloads: downloads and print stay out of reach.
+            if navigationResponse.isForMainFrame {
+                let http = navigationResponse.response as? HTTPURLResponse
+                let disposition = http?.value(forHTTPHeaderField: "Content-Disposition")
+                guard ScanOnlyNavigation.allowsResponse(canShowMIMEType: navigationResponse.canShowMIMEType, contentDisposition: disposition) else {
+                    Log.bridge.info("nav.blocked")
+                    decisionHandler(.cancel)
+                    return
+                }
+            }
+        } else {
+            let failed = ((navigationResponse.response as? HTTPURLResponse)?.statusCode ?? 200) >= 400
+            if let downloads, !failed {
+                let source = DownloadPolicy.Source(url: webView.url)
+                switch downloads.admit(response: navigationResponse.response, canShow: navigationResponse.canShowMIMEType, source: source) {
+                case .download: decisionHandler(.download); return
+                case .refuse: decisionHandler(.cancel); return
+                case .notADownload: break
+                }
             }
         }
         guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
@@ -116,6 +163,7 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if blanking != nil { finishBlanking(); return }
         pageFinished()
         load.pageFinished()
         router.pageLoaded()
@@ -140,6 +188,17 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         router.pageFailed(error)
         load.showError()
     }
+
+    // WebKit's own defaults for the page's dialogs, so none of them can block the web view or hang the app:
+    // alert is dismissed, confirm answers no, prompt answers nothing.
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable () -> Void) { completionHandler() }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) { completionHandler(false) }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable (String?) -> Void) { completionHandler(nil) }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
                  type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {

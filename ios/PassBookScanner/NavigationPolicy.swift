@@ -58,8 +58,11 @@ enum NavigationPolicy {
     /// A script message the bridge may read: main frame of a bridge-origin page. The op's own path rule is
     /// applied by the router through `trustsPage`.
     static func acceptsBridgeMessage(name: String, isMainFrame: Bool, pageURL: URL?,
-                                     debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
-        name == "passbookNative" && isMainFrame && isBridgeURL(pageURL, debugOrigin: debugOrigin)
+                                     frameOrigin: URL? = nil, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        guard name == "passbookNative", isMainFrame, isBridgeURL(pageURL, debugOrigin: debugOrigin) else { return false }
+        // The frame's own security origin must be a bridge origin too, not only the URL the web view reports.
+        guard let frameOrigin else { return true }
+        return isBridgeURL(frameOrigin, debugOrigin: debugOrigin)
     }
 
     /// Polaris ID. Its web pages never load here and never reach Safari: sign-in is the native flow.
