@@ -8450,6 +8450,7 @@ type PassDetail struct {
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
 	Personalization  map[string]any                   `json:"personalization"`
+	Personalized     bool                             `json:"personalized"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
 	AssetBaseURL     *string                          `json:"assetBaseUrl"`
@@ -11401,6 +11402,10 @@ type PassesMemberPhotoUploadResponse struct {
 }
 
 type PassesMemberPhotoUploadResult = PassesMemberPhotoUploadResponse
+
+type PassesPersonalizationResetResponse struct {
+	Ok bool `json:"ok"`
+}
 
 type PassesPrintsCreateResponse struct {
 	ID          string  `json:"id"`

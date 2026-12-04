@@ -2,6 +2,7 @@ import { PackageLimitError, packagePasses } from '../../../passkit/index.ts';
 import { MY_PASSES_BUNDLE_SIZE } from '../../../shared/contracts/me.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { holderChannelsMany, recordCopy } from '../channels/gate.ts';
 import { assertSignedObject } from '../developer/fence.ts';
 import { currentPassBytes, passRenders } from '../passes/timed-variant.ts';
@@ -124,6 +125,16 @@ export async function myPassesBundle(
     ),
   );
   if (rows.length === 0) throw new NotFoundError('No passes to bundle.', 'BUNDLE_EMPTY');
-  for (const row of rows) await recordCopy(ctx, toGate(row), 'apple');
+  for (const row of rows) {
+    await recordCopy(ctx, toGate(row), 'apple');
+    await openPersonalizationWindow(ctx, {
+      id: row.id,
+      orgId: row.org_id,
+      identityId: row.identity_id,
+      serial: row.serial,
+      authToken: row.auth_token,
+      credentialGeneration: row.credential_generation,
+    });
+  }
   return { body: await packageMyPasses(ctx, userId, rows), parts: starts.length };
 }

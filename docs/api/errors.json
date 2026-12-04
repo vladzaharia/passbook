@@ -2132,6 +2132,16 @@
       ]
     },
     {
+      "code": "CREDENTIAL_STALE",
+      "statuses": [
+        403,
+        409
+      ],
+      "modules": [
+        "apple"
+      ]
+    },
+    {
       "code": "CREDIT_CURRENCY",
       "statuses": [
         409

@@ -104,6 +104,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_bulk_locks: BOOKKEEPING,
   pass_views: 'saved list filters: settings of the console, not records',
   pass_issuance_deliveries: BOOKKEEPING,
+  pass_personalization_windows: BOOKKEEPING,
   pass_personalizations: SEALED,
   pass_link_uses: BOOKKEEPING,
   device_passes: 'Test passes on a developer phone: hashed codes, no org content',

@@ -432,6 +432,7 @@
   "passes.postPassesBulkRunsByIdStop",
   "passes.postPassesByIdGuestCode",
   "passes.postPassesByIdNewCode",
+  "passes.postPassesByIdPersonalizationReset",
   "passes.postPassesByIdPrintDrawn",
   "passes.postPassesByIdPrints",
   "passes.postPassesByIdPrintsByPrintIdVoid",

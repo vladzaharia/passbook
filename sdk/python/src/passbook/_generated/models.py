@@ -1527,6 +1527,7 @@ __all__ = [
     "PassesMemberPhotoUploadParams",
     "PassesMemberPhotoUploadResponse",
     "PassesMemberPhotoUploadResult",
+    "PassesPersonalizationResetResponse",
     "PassesPrintsCreateResponse",
     "PassesPrintsCreateResult",
     "PassesPrintsListResponse",
@@ -10523,6 +10524,7 @@ class PassDetail(_Model):
     ownerName: str | None
     ownerEmail: str | None
     personalization: _Dict[str, _Any]
+    personalized: bool
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
     assetBaseUrl: str | None
@@ -12974,6 +12976,9 @@ class PassesMemberPhotoUploadResponse(_Model):
     includeInPass: bool
     walletSupported: bool
     updatedAt: int | None
+
+class PassesPersonalizationResetResponse(_Model):
+    ok: _Literal[True]
 
 class PassesPrintsCreateResponse(_Model):
     id: str

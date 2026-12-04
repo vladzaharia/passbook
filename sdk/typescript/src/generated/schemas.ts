@@ -7136,6 +7136,7 @@ export type PassDetail = {
   ownerName: string | null;
   ownerEmail: string | null;
   personalization: Record<string, unknown>;
+  personalized: boolean;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
   assetBaseUrl: string | null;
@@ -9741,6 +9742,10 @@ export type PassesMemberPhotoUploadResponse = {
   includeInPass: boolean;
   walletSupported: boolean;
   updatedAt: number | null;
+};
+
+export type PassesPersonalizationResetResponse = {
+  ok: true;
 };
 
 export type PassesPrintsCreateResponse = {

@@ -11264,6 +11264,9 @@
             "type": "object",
             "additionalProperties": {}
           },
+          "personalized": {
+            "type": "boolean"
+          },
           "fieldSources": {
             "type": "object",
             "additionalProperties": {
@@ -11918,6 +11921,7 @@
           "ownerName",
           "ownerEmail",
           "personalization",
+          "personalized",
           "fieldSources",
           "passJson",
           "assetBaseUrl",
@@ -76585,6 +76589,20 @@
           "changes"
         ]
       },
+      "PassesPersonalizationResetResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PassesRotateCodeResponse": {
         "type": "object",
         "properties": {
@@ -139828,6 +139846,7 @@
           "BUNDLE_EMPTY",
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
+          "CREDENTIAL_STALE",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -186305,6 +186324,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -186630,6 +186650,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -186874,6 +186895,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187476,6 +187498,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187719,6 +187742,122 @@
           "VALIDATION",
           "VERSION_NOT_FOUND",
           "VERSION_PURGED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/personalization/reset": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Discard the Apple personalization and send the holder a new pass (Idempotency-Key supported)",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesPersonalizationResetResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.postPassesByIdPersonalizationReset",
+        "x-sdk": {
+          "resource": "passes.personalization",
+          "method": "reset"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -189704,6 +189843,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -189941,6 +190081,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -273723,6 +273864,7 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
+          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -274112,6 +274254,7 @@
           "BADGE_LINK_USED",
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
+          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -274180,6 +274323,7 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
+          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -275119,6 +275263,7 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
+          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

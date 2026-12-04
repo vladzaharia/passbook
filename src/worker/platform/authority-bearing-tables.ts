@@ -190,6 +190,7 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'registrations',
   'revisions',
   'pass_personalizations',
+  'pass_personalization_windows',
   'broadcast_items',
   'broadcast_targets',
   'template_rollout_failures',

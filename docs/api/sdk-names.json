@@ -1749,6 +1749,10 @@
     "resource": "passes",
     "method": "rotateCode"
   },
+  "passes.postPassesByIdPersonalizationReset": {
+    "resource": "passes.personalization",
+    "method": "reset"
+  },
   "passes.postPassesByIdPrintDrawn": {
     "resource": "passes.prints",
     "method": "markDrawn"
