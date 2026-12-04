@@ -93,4 +93,35 @@ describe('Add device without scanning:manage', () => {
     expect(await screen.findByRole('heading', { name: managedSession.name })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('opens no pair sheet for a member who cannot manage', async () => {
+    stubs();
+    await renderRouted(
+      <SessionDetail
+        session={managedSession}
+        deviceId={undefined}
+        addDevice={false}
+        pair
+        canManage={false}
+        onDuplicate={() => {}}
+      />,
+    );
+    expect(await screen.findByRole('heading', { name: managedSession.name })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Pair devices' })).toBeNull();
+  });
+
+  it('opens the pair sheet with ?pair=1 for a member who can manage', async () => {
+    stubs();
+    await renderRouted(
+      <SessionDetail
+        session={managedSession}
+        deviceId={undefined}
+        addDevice={false}
+        pair
+        canManage
+        onDuplicate={() => {}}
+      />,
+    );
+    expect(await screen.findByRole('dialog', { name: 'Pair devices' })).toBeInTheDocument();
+  });
 });

@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
 import { json } from '@/web/lib/test-utils.tsx';
 import { AXE_MATRIX, axeAt } from '../../../tags/test-fixtures.tsx';
 import { bodyOf, KEY, openKeys, posted, supplierFixture } from './test-fixtures.tsx';
@@ -29,10 +29,16 @@ function file(text = CSV) {
   return f;
 }
 
-async function openImport(answer: (dryRun: boolean) => Response = (d) => json(d ? dry : real)) {
+async function openImport(
+  answer: (dryRun: boolean, replace: boolean) => Response | Promise<Response> = (d) =>
+    json(d ? dry : real),
+) {
   const user = userEvent.setup();
   const rendered = await openKeys([supplierFixture()], {
-    '/api/v1/nfc/keysets/k2/import': (_u, init) => answer(JSON.parse(String(init?.body)).dryRun),
+    '/api/v1/nfc/keysets/k2/import': (_u, init) => {
+      const body = JSON.parse(String(init?.body)) as { dryRun: boolean; replace?: boolean };
+      return answer(body.dryRun, body.replace === true);
+    },
   });
   await user.click(await screen.findByRole('button', { name: 'Supplier tags' }));
   await user.click(await screen.findByRole('button', { name: 'Import tags' }));
@@ -42,12 +48,20 @@ async function openImport(answer: (dryRun: boolean) => Response = (d) => json(d 
   return { user, dialog, upload, ...rendered };
 }
 
-/** Next turns on once the dry run is back; it opens the Check step. */
+/** Check, then Review: Next turns on once the dry run is back. */
 async function toCheck(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
   const next = within(dialog).getByRole('button', { name: 'Next' });
   await waitFor(() => expect(next).not.toHaveAttribute('aria-disabled'));
   await user.click(next);
   await within(dialog).findByRole('heading', { name: 'Check the rows' });
+}
+async function toReview(
+  user: ReturnType<typeof userEvent.setup>,
+  dialog: HTMLElement,
+  name = 'Check and import',
+) {
+  await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+  await within(dialog).findByRole('heading', { name });
 }
 
 describe('Import tags', () => {
@@ -62,9 +76,15 @@ describe('Import tags', () => {
     expect(await within(dialog).findByText('2 of 3 rows ready')).toBeInTheDocument();
     const table = within(dialog).getByRole('table', { name: 'Rows that will be skipped' });
     expect(within(table).getByText("Isn't a 7-byte tag ID")).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Download skipped rows' })).toHaveAttribute(
+      'download',
+      'skipped-rows.csv',
+    );
     expect(posted(fetchMock, '/k2/import')).toHaveLength(1);
     expect(bodyOf(posted(fetchMock, '/k2/import')[0])).toEqual({ csv: CSV, dryRun: true });
-    await user.click(within(dialog).getByRole('button', { name: 'Import 2 tags' }));
+    await toReview(user, dialog);
+    expect(within(dialog).getByText('2 tags work at the next scanner sync.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Import tags' }));
     await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(2));
     expect(bodyOf(posted(fetchMock, '/k2/import')[1])).toEqual({ csv: CSV, dryRun: false });
     expect(await screen.findByText('2 tags imported')).toBeInTheDocument();
@@ -76,11 +96,7 @@ describe('Import tags', () => {
     const { user, dialog, upload, fetchMock } = await openImport();
     await upload();
     await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(1));
-    await user.click(
-      within(dialog).getByRole('checkbox', {
-        name: 'Replace keys for tags already on this keyset',
-      }),
-    );
+    await user.click(within(dialog).getByRole('radio', { name: /Replace keys/ }));
     await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(2));
     await toCheck(user, dialog);
     expect(await within(dialog).findByText('2 of 3 rows will re-key a tag')).toBeInTheDocument();
@@ -89,9 +105,10 @@ describe('Import tags', () => {
       dryRun: true,
       replace: true,
     });
+    await toReview(user, dialog, 'Check and re-key');
     // The danger finish says what it costs; there is no second confirm.
     expect(within(dialog).getByText(/Taps with the old keys stop working/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Re-key 2 tags' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Re-key tags' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(3));
     expect(bodyOf(posted(fetchMock, '/k2/import')[2])).toEqual({
@@ -100,6 +117,55 @@ describe('Import tags', () => {
       replace: true,
     });
     expect(await screen.findByText('2 tags re-keyed')).toBeInTheDocument();
+  });
+
+  it('checks as Replace keys when the choice comes while the file is still being checked', async () => {
+    // The file's own check is held open: its answer comes after the replace check's and is ignored.
+    let release: (answer: Response) => void = () => {};
+    const held = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    const { user, dialog, upload, fetchMock } = await openImport((dryRun, replace) =>
+      !dryRun ? json(real) : replace ? json(dry) : held,
+    );
+    await upload();
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(1));
+    await user.click(within(dialog).getByRole('radio', { name: /Replace keys/ }));
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(2));
+    expect(bodyOf(posted(fetchMock, '/k2/import')[1])).toEqual({
+      csv: CSV,
+      dryRun: true,
+      replace: true,
+    });
+    // The stale answer is taken in before anything is asserted.
+    await act(async () => {
+      release(json({ ...dry, ok: 1 }));
+      await held;
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await toCheck(user, dialog);
+    expect(await within(dialog).findByText('2 of 3 rows will re-key a tag')).toBeInTheDocument();
+    await toReview(user, dialog, 'Check and re-key');
+    expect(within(dialog).queryByText(/1 of 3 rows/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Re-key tags' }));
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(3));
+    expect(bodyOf(posted(fetchMock, '/k2/import')[2])).toEqual({
+      csv: CSV,
+      dryRun: false,
+      replace: true,
+    });
+  });
+
+  it('starts over from the done face with Import another', async () => {
+    const { user, dialog, upload } = await openImport();
+    await upload();
+    await toCheck(user, dialog);
+    await toReview(user, dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Import tags' }));
+    const done = await screen.findByRole('dialog', { name: /2 tags imported/ });
+    expect(within(done).getByText('Tags work within a minute.')).toBeInTheDocument();
+    await user.click(within(done).getByRole('button', { name: 'Import another' }));
+    expect(await screen.findByRole('heading', { name: 'Add the file' })).toBeInTheDocument();
   });
 
   it('shows the server’s refusal of a file and keeps Import off', async () => {
@@ -133,7 +199,8 @@ describe('Import tags', () => {
     await upload();
     await toCheck(user, dialog);
     expect(await within(dialog).findByText('1 of 1 row ready')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Import 1 tag' }));
+    await toReview(user, dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Import tags' }));
     expect(await screen.findByText('1 tag imported')).toBeInTheDocument();
   });
 
@@ -156,10 +223,13 @@ describe('Import tags', () => {
     await upload();
     await toCheck(user, dialog);
     await within(dialog).findByText('2 of 3 rows ready');
-    await user.click(within(dialog).getByRole('button', { name: 'Import 2 tags' }));
+    await toReview(user, dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Import tags' }));
     expect(
       await screen.findByRole('alertdialog', { name: "Confirm it's you" }),
     ).toBeInTheDocument();
+    expect(stepUpState().label).toBe('Importing tags');
+    expect(stepUpState().retry?.label).toBe('Import');
     expect(within(dialog).queryByRole('alert', { hidden: true })).toBeNull();
   });
 
@@ -170,7 +240,7 @@ describe('Import tags', () => {
     await upload();
     await toCheck(user, dialog);
     expect(await within(dialog).findByText('0 of 1 row ready')).toBeInTheDocument();
-    const go = within(dialog).getByRole('button', { name: 'Import 0 tags' });
+    const go = within(dialog).getByRole('button', { name: 'Next' });
     expect(go).toHaveAttribute('aria-disabled', 'true');
     await user.click(go);
     expect(within(dialog).getAllByText('No rows are ready.').length).toBeGreaterThan(0);
@@ -185,6 +255,8 @@ describe('Import tags', () => {
       await upload();
       await toCheck(user, dialog);
       await within(dialog).findByText('2 of 3 rows ready');
+      expect(await axeAt(document.body, width, theme)).toEqual([]);
+      await toReview(user, dialog);
       expect(await axeAt(document.body, width, theme)).toEqual([]);
     },
     20_000,

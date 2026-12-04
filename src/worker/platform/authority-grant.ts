@@ -51,8 +51,6 @@ import { buildUpsert, type UpsertOptions } from './authority-upsert.ts';
 import { exactStmt, type SqlValue } from './db.ts';
 import type { DenyReason, LimitHit } from './errors.ts';
 
-type Size = { params: number; bytes: number };
-type Done = { writes: D1Result[]; after: D1Result[] };
 export class Grant {
   readonly id: string;
   readonly scope: GrantScope;
@@ -207,13 +205,15 @@ export class Grant {
   /** Insert an org-less child under parents in the tenant; the parent rows supply its foreign keys. */
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
     requesterPassConds(this.#input, table, options, this);
+    // With `raise` it is an upsert: its update half is checked as a change.
+    if (options.raise) assertUpsertColumns(table, this.purpose, { update: options.raise.update });
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
       table,
       (t, pin, keyed) =>
         tagged(buildInsertJoined(this.id, this.scope, t, options, pin, keyed), options.tag),
-      'insert',
+      options.raise ? 'change' : 'insert',
     );
   }
 
@@ -281,8 +281,8 @@ export class Grant {
   }
 
   /** Bound-parameter and byte counts of the grant insert and each write, for the corpus test. */
-  inspect(): { grant: Size; writes: Size[] } {
-    const size = (b: BuiltStatement): Size => ({ params: b.params.length, bytes: b.sql.length });
+  inspect() {
+    const size = (b: BuiltStatement) => ({ params: b.params.length, bytes: b.sql.length });
     return { grant: size(this.#insert()), writes: this.#statements.map((s) => size(builtOf(s))) };
   }
 
@@ -323,7 +323,7 @@ export class Grant {
   }
 
   /** `commit()` plus reads (`afterRead`) after the release, in the same transaction: they see its writes. */
-  async commitWith(after: readonly AfterRead[]): Promise<Done> {
+  async commitWith(after: readonly AfterRead[]) {
     const r = await grantedBatchWith(this.#db, [this], after);
     return { writes: r.grants[0] ?? [], after: r.after };
   }

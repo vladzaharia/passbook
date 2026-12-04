@@ -459,16 +459,16 @@ describe('route guards in the app', () => {
         nextCursor: null,
       }),
     );
-    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Console' })).toBeNull();
   });
 
   it('offers Admin to admins in the account menu only', async () => {
     await renderApp('/', { session: 'admin' });
     await screen.findByRole('button', { name: 'Account menu' });
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Console' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    expect(await screen.findByRole('menuitem', { name: 'Admin' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitem', { name: 'Console' })).toHaveAttribute(
       'href',
       '/admin',
     );
@@ -487,7 +487,7 @@ describe('route guards in the app', () => {
       handlers: { '/api/v1/metrics/activity': () => json(orgActivity()) },
     });
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
-    const admin = await screen.findByRole('menuitem', { name: 'Admin' });
+    const admin = await screen.findByRole('menuitem', { name: 'Console' });
     expect(admin).toHaveAttribute('href', '/admin');
     // Crossing into the console is a full document load (its CSP differs); the destination is routed here.
     await router.navigate({ to: '/admin' });
@@ -510,7 +510,7 @@ describe('route guards in the app', () => {
       handlers: { '/api/v1/metrics/activity': () => json(orgActivity()) },
     });
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
-    const admin = await screen.findByRole('menuitem', { name: 'Admin' });
+    const admin = await screen.findByRole('menuitem', { name: 'Console' });
     expect(admin).toHaveAttribute('href', '/admin');
     await router.navigate({ to: '/admin' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
@@ -533,7 +533,7 @@ describe('route guards in the app', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }));
     await screen.findByRole('menuitem', { name: 'Account' });
-    expect(screen.queryByRole('menuitem', { name: 'Admin' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Console' })).toBeNull();
   });
 
   it('renders the holder not found page with the lost wallet', async () => {

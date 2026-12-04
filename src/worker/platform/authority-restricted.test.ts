@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
 import {
@@ -10,6 +11,7 @@ import {
   upsertColumnRefusal,
 } from './authority-restricted.ts';
 import { GUARDED_TABLES } from './authority-tables.ts';
+import { all } from './db.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
   (p) => `org_mode.nfc.keyset.${p}`,
@@ -132,8 +134,25 @@ describe('platform tables that take inserts and deletes', () => {
 describe('restricted columns', () => {
   it('only the publish purpose sets a catalog version status', () => {
     const publish = ['platform.catalog.publish'];
+    const applied = ['org_mode.scan.device.type_applied'];
+    const history = [
+      'id',
+      'scanner_id',
+      'session_id',
+      'from_type',
+      'to_type',
+      'at',
+      'actor_user_id',
+      'epoch_before',
+      'contact_before',
+    ];
+    const answer = ['applied_at', 'applied_ok', 'applied_reason', 'fallback', 'refused_offline'];
     expect(RESTRICTED_COLUMNS).toEqual({
       catalog_versions: { status: publish, published_at: publish },
+      scanner_type_changes: {
+        ...Object.fromEntries(history.map((c) => [c, []])),
+        ...Object.fromEntries(answer.map((c) => [c, applied])),
+      },
     });
     const refuse = (purpose: string, col: string) =>
       restrictedColumnRefusal('catalog_versions', purpose, [col]);
@@ -153,9 +172,18 @@ describe('column rules', () => {
     ).toEqual({ t: { a: ['p1', 'p2'], b: ['p1'], c: ['p3'] }, u: { x: ['p4'] } });
   });
 
-  it('only name columns the platform table lets a grant write', () => {
+  // A platform table lists what a grant may write; an org table's update may set any of its columns. An
+  // edge child is written through `g.joined`, which no column rule checks, so it gets no list.
+  it('only name columns the guarded table lets a grant write', async () => {
     for (const [table, cols] of Object.entries(RESTRICTED_COLUMNS)) {
-      const allowed = GUARDED_TABLES[table]?.platform?.columns ?? [];
+      const t = GUARDED_TABLES[table];
+      const allowed = t?.platform
+        ? t.platform.columns
+        : t?.org
+          ? (
+              await all<{ name: string }>(env.DB, `SELECT name FROM pragma_table_info('${table}')`)
+            ).map((c) => c.name)
+          : [];
       for (const column of Object.keys(cols))
         expect(allowed, `${table}.${column}`).toContain(column);
     }
@@ -176,5 +204,16 @@ describe('column rules', () => {
       expect(upsertColumnRefusal(t, only, o)).toBeNull();
     }
     expect(upsertColumnRefusal(t, 'other.purpose', { update: ['doc_json'] })).toBeNull();
+    const s = 'scanner_type_changes';
+    const applied = 'org_mode.scan.device.type_applied';
+    expect(
+      updateColumnRefusal(s, 'org_mode.scan.device.update', { inc: ['refused_offline'] }),
+    ).toContain(applied);
+    expect(
+      updateColumnRefusal(s, applied, { set: { applied_at: 1 }, inc: ['refused_offline'] }),
+    ).toBeNull();
+    expect(updateColumnRefusal(s, applied, { set: { to_type: 'kiosk' } })).toMatch(
+      /set only by \./,
+    );
   });
 });

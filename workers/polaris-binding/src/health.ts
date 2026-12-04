@@ -6,7 +6,7 @@ import { clientFacts, defaultClaimsManaged, setupBlockers, signupFacts } from '.
 import { readTargets, recordAdoptedNames, settlePending } from './health-groups.ts';
 import { alert, budgetUse, logRefusal, type Meta, meta } from './ledger.ts';
 import { type Deps, failure, ok, type Req } from './pocket-http.ts';
-import { configReasons, envReasons, HEALTH_TTL, UNSAFE_TTL } from './policy.ts';
+import { configReasons, envReasons, HEALTH_TTL, memberWrites, UNSAFE_TTL } from './policy.ts';
 import type { Registry, Settings } from './registry.ts';
 import type { Routes } from './routes.ts';
 import { type HealthCore, readHealth, writeHealth } from './store.ts';
@@ -311,6 +311,7 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
       mode: env.WRITE_MODE === 'live' ? 'live' : 'dry_run',
       frozen,
       budget: await budgetUse(db, deps.now()),
+      features: { protectedMembers: memberWrites(env).length > 0 },
     };
   }
 

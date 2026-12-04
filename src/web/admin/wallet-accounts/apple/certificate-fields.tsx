@@ -1,4 +1,5 @@
-import { FileDrop, FormField, Input, RadioGroup, Textarea } from '@/web/ui/index.ts';
+import { useEffect, useRef } from 'react';
+import { FileDrop, FormField, Input, SegmentedControl, Textarea } from '@/web/ui/index.ts';
 import { MAX_P12_BYTES, type UploadDraft, type UploadMode } from './upload-input.ts';
 
 /** Format switch plus the .p12 or PEM inputs, shared by upload and rotate. */
@@ -14,19 +15,25 @@ export function CertificateFields({
   /** The format choice takes focus when the dialog opens. */
   autoFocus?: boolean;
 }) {
+  const format = useRef<HTMLDivElement>(null);
+  // The kit control has no autoFocus: focus the chosen segment once on mount.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount only
+  useEffect(() => {
+    if (autoFocus) format.current?.querySelector<HTMLElement>('[aria-checked=true]')?.focus();
+  }, []);
   return (
     <>
-      <RadioGroup
-        legend="Format"
-        autoFocus={autoFocus}
-        orientation="horizontal"
-        value={draft.mode}
-        onValueChange={(v) => patch({ mode: v as UploadMode })}
-        options={[
-          { value: 'p12', label: '.p12 file' },
-          { value: 'pem', label: 'PEM certificate and key' },
-        ]}
-      />
+      <div ref={format}>
+        <SegmentedControl<UploadMode>
+          label="Format"
+          value={draft.mode}
+          onValueChange={(mode) => patch({ mode })}
+          options={[
+            { value: 'p12', label: '.p12 file' },
+            { value: 'pem', label: 'PEM', title: 'PEM certificate and key' },
+          ]}
+        />
+      </div>
       {draft.mode === 'p12' ? (
         <>
           <div>

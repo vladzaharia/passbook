@@ -36,11 +36,9 @@ export async function instanceMatches(
     return false;
   const originReleaseId = instance.identityProjectionReleaseId;
   if (!originReleaseId) return false;
-  const origin = await getProjectionRetirementMetadata(ctx.env.DB, originReleaseId);
+  const origin = await getProjectionRetirementMetadata(ctx.env.DB, pass, originReleaseId);
   return (
     !!origin &&
-    origin.orgId === pass.orgId &&
-    origin.mode === pass.mode &&
     origin.provider === instance.provider &&
     origin.templateId === pass.templateId &&
     origin.accountId === instance.accountId &&

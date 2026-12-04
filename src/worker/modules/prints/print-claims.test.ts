@@ -96,19 +96,35 @@ describe('claiming', () => {
     expect((await claim(typed)).status).toBe(200);
   });
 
-  it('claims once: the second answer is the refusal', async () => {
+  it('claims once: the second answer says it was already added to a phone', async () => {
     const { print } = await printed();
     expect((await claim(print.code)).status).toBe(200);
-    expect(await refusal(await claim(print.code))).toContain('PRINT_CLAIM_REFUSED');
+    const again = await claim(print.code);
+    expect(again.status).toBe(409);
+    const text = await again.text();
+    expect(text).toContain('PRINT_CLAIM_USED');
+    expect(text).toContain('Already added to a phone');
   });
 
-  it('answers every failure alike: unknown, malformed, empty, used, off, staff-only, voided', async () => {
+  it('mails the holder once when the claim succeeds, without the code or a link', async () => {
+    const { print } = await printed(undefined, 'holder@example.test');
+    const before = kit.mailer.sent.length;
+    expect((await claim(print.code)).status).toBe(200);
+    // The mail is handed to waitUntil, so the 200 never waits for it.
+    await vi.waitFor(() => expect(kit.mailer.sent.length).toBe(before + 1));
+    const sent = kit.mailer.sent.slice(before);
+    expect(sent[0]?.to).toBe('holder@example.test');
+    expect(sent[0]?.subject).toBe('Your pass was added to a phone');
+    expect(JSON.stringify(sent[0])).not.toContain(print.code);
+    await claim(print.code);
+    expect(kit.mailer.sent.length).toBe(before + 1);
+  });
+
+  it('answers every failure alike: unknown, malformed, empty, off, staff-only, voided', async () => {
     const off = await printed(BLOCK);
     const staffOnly = await printed({ ...BLOCK, add: true, holder: false });
     const voided = await printed();
     await admin('POST', `/passes/${voided.pass.id}/prints/${voided.print.id}/void`);
-    const used = await printed();
-    await claim(used.print.code);
     const payload = 'CFHJKMPRTVWX23456789CFHJKMPRTV';
     const unknown = payload + printCodeCheck(payload);
     const badCheck = `${unknown.slice(0, 31)}${unknown[31] === '2' ? '3' : '2'}`;
@@ -117,7 +133,6 @@ describe('claiming', () => {
         off.print.code,
         staffOnly.print.code,
         voided.print.code,
-        used.print.code,
         unknown,
         badCheck,
         'nope',

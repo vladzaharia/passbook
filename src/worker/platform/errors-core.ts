@@ -23,6 +23,9 @@ export interface AppErrorOptions {
   headVersion?: string;
   /** A SCANNER_REVOKED refusal: why the device was removed (`unpaired` or `removed`). */
   reason?: string;
+  /** A SCANNER_REVOKED refusal: the removed device and its organization. */
+  deviceId?: string;
+  orgId?: string;
   cause?: unknown;
 }
 
@@ -40,6 +43,8 @@ export class AppError extends Error {
   readonly operationId?: string;
   readonly headVersion?: string;
   readonly removedReason?: string;
+  readonly removedDeviceId?: string;
+  readonly removedOrgId?: string;
 
   constructor(code: string, status: number, message: string, options: AppErrorOptions = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
@@ -56,6 +61,8 @@ export class AppError extends Error {
     if (options.operationId) this.operationId = options.operationId;
     if (options.headVersion) this.headVersion = options.headVersion;
     if (options.reason) this.removedReason = options.reason;
+    if (options.deviceId) this.removedDeviceId = options.deviceId;
+    if (options.orgId) this.removedOrgId = options.orgId;
   }
 }
 

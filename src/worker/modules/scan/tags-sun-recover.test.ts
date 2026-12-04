@@ -87,6 +87,7 @@ describe('revoke a version, tags on it must be written again', () => {
     const made = await createKeyset(f.kit.ctx, admin, {
       name: 'Leaky',
       diversify: false,
+      confirmShared: true,
       metaKey: hex(m1),
       fileKey: hex(f1),
     });

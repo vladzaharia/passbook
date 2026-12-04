@@ -28,6 +28,8 @@ export const managedSession = ScanningSessionDetailSchema.parse({
       sessionId: 'session-1',
       name: 'Admin phone',
       deviceRole: 'scan',
+      type: 'operator',
+      view: { type: 'operator' },
       surface: 'operator',
       effectiveSurface: 'operator',
       overrides: {},

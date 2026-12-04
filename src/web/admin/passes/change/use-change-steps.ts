@@ -21,7 +21,7 @@ function reviewWait(w: ChangeWizard, p: Preview | undefined) {
 
 /**
  * The wizard's steps: Change, Holders (skipped for a void, which tells nobody and starts now) and
- * Review. `onFinish` is the run button; a void asks first, so it is the page's to decide.
+ * Review. `onFinish` is the run button; a void is a danger finish, with no confirm of its own.
  */
 export function useChangeSteps(
   w: ChangeWizard,
@@ -35,14 +35,19 @@ export function useChangeSteps(
       id: 'change',
       title: C.steps.change,
       heading: C.headings.change,
-      summary: w.kind === 'fields' ? `${C.kinds.fields}: ${w.rows.length}` : C.kinds[w.kind],
+      summary:
+        w.kind === 'fields'
+          ? w.rows.length
+            ? w.rows.map((r) => w.fields.find((f) => f.key === r.key)?.label ?? r.key).join(', ')
+            : undefined
+          : C.kinds[w.kind],
     },
     {
       id: 'holders',
       title: C.steps.holders,
       heading: C.headings.holders,
       skip: void_,
-      summary: w.notify && w.tellable ? 'Notify' : 'Silent',
+      summary: w.notify && w.tellable ? C.holders.tell : C.holders.quiet,
     },
     { id: 'review', title: C.steps.review, heading: C.headings.review },
   ];

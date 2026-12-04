@@ -25,7 +25,7 @@ export function registerManagedRoutes(identitiesRoutes: ReturnType<typeof create
     'identities',
     {
       method: 'post',
-      auth: { platform: 'platform:identities', key: true },
+      auth: { platform: 'platform:identities', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
       path: '/{id}/renew',
       summary: 'Get a new certificate now (managed identities)',
       params: IdParamSchema,

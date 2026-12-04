@@ -1,30 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
-import { GroupListSchema } from '@/shared/contracts/idp-access.ts';
-import { ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
-import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
-import { api } from '@/web/lib/api.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { EntityPicker } from '@/web/ui/entity-picker.tsx';
-import {
-  CheckboxField,
-  FormField,
-  Input,
-  SegmentedControl,
-  Select,
-  SkeletonRows,
-  SwitchRow,
-} from '@/web/ui/index.ts';
-import { usePresets } from '../../orgs/features/preset-queries.ts';
-import { RolePicker } from '../../orgs/role-picker.tsx';
-import { hasOrg, type OrgMode, type ProvisionDraft } from './provision-draft.ts';
+import { Checkbox, FormField, Input } from '@/web/ui/index.ts';
+import type { ProvisionDraft } from './provision-draft.ts';
+import { ROLE_GROUPS, type RoleDef, type RoleKey } from './provision-roles.ts';
 
-interface StepProps {
+export interface StepProps {
   d: ProvisionDraft;
-  patch: (next: Partial<ProvisionDraft>) => void;
   errors: Record<string, string | undefined>;
   clear: (field: string) => void;
 }
@@ -35,7 +17,7 @@ export function PersonStep({
   errors,
   clear,
   onNavigate,
-}: StepProps & { onNavigate: () => void }) {
+}: StepProps & { patch: (next: Partial<ProvisionDraft>) => void; onNavigate: () => void }) {
   return (
     <>
       <FormField label="Email" required error={errors.email}>
@@ -78,193 +60,102 @@ export function PersonStep({
   );
 }
 
-const GROUPS_ERROR = 'provision-groups-error';
-const NONE_ERROR = 'provision-none-error';
-
-function GroupsPicker({ d, patch, error }: Pick<StepProps, 'd' | 'patch'> & { error?: string }) {
-  const [open, setOpen] = useState(d.groups.length > 0);
-  const groups = useQuery({
-    queryKey: ['idp', 'invite-groups'],
-    retry: false,
-    queryFn: async ({ signal }) =>
-      (await api.get('/api/v1/platform/idp/groups', GroupListSchema, { signal })).items.filter(
-        (g) => g.kind !== 'role' && g.flags.length === 0,
-      ),
-  });
-  const choices = groups.data ?? [];
-  if (!groups.isPending && choices.length === 0) return null;
+function RoleRow({
+  role,
+  checked,
+  invalid,
+  onChange,
+}: {
+  role: RoleDef;
+  checked: boolean;
+  invalid: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const id = `provision-role-${role.key}`;
+  const Icon = role.icon;
   return (
-    <div className="border-t border-border pt-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-describedby={error ? GROUPS_ERROR : undefined}
-        onClick={() => setOpen(!open)}
-        className="flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 text-sm font-medium text-fg-strong"
+    <label
+      htmlFor={id}
+      data-checked={checked || undefined}
+      className={cn(
+        'flex min-h-14 cursor-pointer items-center gap-3 bg-surface-raised px-3 py-2.5 wl-colors',
+        'hover:bg-state-hover-tint has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus',
+        checked && 'bg-accent-subtle hover:bg-accent-subtle',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'grid size-9 shrink-0 place-items-center rounded-md border border-border bg-surface-sunken text-fg-muted wl-colors',
+          checked && 'border-accent bg-surface-raised text-accent-fg',
+        )}
       >
-        <span>{d.groups.length ? `Groups (${d.groups.length})` : 'Groups'}</span>
-        <ChevronDown aria-hidden className={cn('size-4 wl-colors', open && 'rotate-180')} />
-      </button>
-      {open ? (
-        <div className="mt-2 flex flex-col gap-2">
-          {groups.isPending ? <SkeletonRows rows={2} label="Loading groups" /> : null}
-          {choices.map((g) => (
-            <CheckboxField
-              key={g.key}
-              label={g.friendlyName ?? g.name}
-              checked={d.groups.includes(g.key)}
-              onCheckedChange={(on) =>
-                patch({
-                  groups: on === true ? [...d.groups, g.key] : d.groups.filter((k) => k !== g.key),
-                })
-              }
-            />
-          ))}
-          {error ? (
-            <p id={GROUPS_ERROR} role="alert" className="text-xs text-danger">
-              {error}
-            </p>
-          ) : null}
-        </div>
+        <Icon className="size-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span id={`${id}-name`} className="text-sm font-medium text-fg-strong">
+          {role.name}
+        </span>
+        <span id={`${id}-meaning`} className="text-xs text-fg-muted">
+          {role.meaning}
+        </span>
+        {role.tag && checked ? (
+          <span className="text-xs text-fg-muted sm:hidden">{role.tag}</span>
+        ) : null}
+      </span>
+      {role.tag && checked ? (
+        <span className="hidden shrink-0 text-xs text-fg-muted sm:block">{role.tag}</span>
       ) : null}
-    </div>
+      <Checkbox
+        id={id}
+        checked={checked}
+        aria-labelledby={`${id}-name`}
+        aria-describedby={`${id}-meaning`}
+        aria-invalid={invalid || undefined}
+        onCheckedChange={(value) => onChange(value === true)}
+      />
+    </label>
   );
 }
 
-export function AccessStep({ d, patch, errors }: StepProps) {
-  const canPersonal = d.developer || hasOrg(d);
-  return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <legend className="sr-only">Access</legend>
-      <SwitchRow
-        label={IDP_COPY.role.developer}
-        checked={d.developer}
-        onCheckedChange={(developer) => patch({ developer })}
-      />
-      <SwitchRow
-        label={IDP_COPY.role.support}
-        checked={d.support}
-        onCheckedChange={(support) => patch({ support })}
-      />
-      <SwitchRow
-        label={IDP_COPY.role.personal}
-        checked={canPersonal && d.personalWanted}
-        disabled={!canPersonal}
-        onCheckedChange={(personalWanted) => patch({ personalWanted })}
-      />
-      <GroupsPicker d={d} patch={patch} error={errors.groups} />
-    </fieldset>
-  );
-}
-
-export function OrgStep({
+export function AccessStep({
   d,
-  patch,
   errors,
-  clear,
-  setNewName,
-}: StepProps & { setNewName: (n: string) => void }) {
-  const presets = usePresets();
-  const plans = (presets.data?.presets ?? []).filter(
-    (p) => !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
-  );
+  onRole,
+}: Pick<StepProps, 'd' | 'errors'> & { onRole: (key: RoleKey, on: boolean) => void }) {
+  const error = errors.access;
   return (
-    <div className="flex flex-col gap-4">
-      <SegmentedControl<OrgMode>
-        label="Organization"
-        block
-        aria-describedby={errors.none ? NONE_ERROR : undefined}
-        value={d.orgMode}
-        onValueChange={(orgMode) => {
-          patch({ orgMode });
-          clear('none');
-        }}
-        options={(['none', 'existing', 'new'] as const).map((value) => ({
-          value,
-          label: COPY.org[value],
-        }))}
-      />
-      {errors.none ? (
-        <p id={NONE_ERROR} role="alert" className="text-xs text-danger">
-          {errors.none}
+    <fieldset
+      aria-describedby={error ? 'provision-access-error' : undefined}
+      className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+    >
+      <legend className="sr-only">Access</legend>
+      {ROLE_GROUPS.map((group) => (
+        <div key={group.label} className="flex flex-col gap-2">
+          <p className="text-xs font-medium text-fg-muted">{group.label}</p>
+          <div
+            className={cn(
+              'divide-y divide-border overflow-hidden rounded-md border',
+              error ? 'border-danger' : 'border-border-strong',
+            )}
+          >
+            {group.roles.map((role) => (
+              <RoleRow
+                key={role.key}
+                role={role}
+                checked={d.roles[role.key]}
+                invalid={Boolean(error)}
+                onChange={(on) => onRole(role.key, on)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      {error ? (
+        <p id="provision-access-error" role="alert" className="text-xs text-danger">
+          {error}
         </p>
       ) : null}
-      {d.orgMode === 'existing' ? (
-        <>
-          <FormField label="Organization" required error={errors.orgId}>
-            {(p) => (
-              <EntityPicker
-                kind="org"
-                excludePersonal
-                id={p.id}
-                aria-invalid={p['aria-invalid']}
-                aria-describedby={p['aria-describedby']}
-                value={d.orgId}
-                {...(d.orgLabel ? { valueLabel: d.orgLabel } : {})}
-                placeholder="Choose an organization"
-                onValueChange={(orgId) => {
-                  patch({ orgId, orgLabel: undefined });
-                  clear('orgId');
-                }}
-              />
-            )}
-          </FormField>
-          <RolePicker
-            roles={d.roles}
-            onChange={(roles) => {
-              patch({ roles });
-              clear('roles');
-            }}
-            error={errors.roles}
-            idPrefix="provision-role"
-          />
-        </>
-      ) : null}
-      {d.orgMode === 'new' ? (
-        <>
-          <FormField label="Name" required error={errors.name}>
-            {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                value={d.newName}
-                onChange={(e) => {
-                  setNewName(e.target.value);
-                  clear('name');
-                }}
-              />
-            )}
-          </FormField>
-          <FormField label="Slug" required error={errors.slug}>
-            {(p) => (
-              <Input
-                {...p}
-                className="font-mono"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                value={d.newSlug}
-                onChange={(e) => {
-                  patch({ newSlug: e.target.value, slugEdited: true });
-                  clear('slug');
-                }}
-              />
-            )}
-          </FormField>
-          {plans.length > 0 ? (
-            <FormField label="Plan" error={errors.preset}>
-              {(p) => (
-                <Select
-                  {...p}
-                  value={d.preset}
-                  onValueChange={(preset) => patch({ preset })}
-                  options={plans.map((x) => ({ value: x.preset, label: x.label }))}
-                />
-              )}
-            </FormField>
-          ) : null}
-        </>
-      ) : null}
-    </div>
+    </fieldset>
   );
 }

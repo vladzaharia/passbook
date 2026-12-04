@@ -50,7 +50,6 @@ describe('type selection (architecture 3.1)', () => {
     expect(await typeOf('starter-store-card')).toBe('loyalty');
     expect(await typeOf('starter-coupon')).toBe('offer');
     expect(await typeOf('starter-generic')).toBe('generic');
-    expect(await typeOf('starter-poster-generic')).toBe('generic');
     expect(await typeOf('starter-boarding-pass')).toBe('generic');
   });
 

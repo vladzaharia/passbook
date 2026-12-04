@@ -71,8 +71,12 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertFalse(page("https://passbook.mobile/login"))
         XCTAssertFalse(page("https://wallet.plrs.im/scan"))
         func accepts(name: String = "passbookNative", main: Bool = true, url: String? = "https://passbook.mobile/scan") -> Bool {
-            NavigationPolicy.acceptsBridgeMessage(name: name, isMainFrame: main, pageURL: url.flatMap(URL.init(string:)), debugOrigin: nil)
+            let page = url.flatMap(URL.init(string:))
+            let origin = page.flatMap { URL(string: "\($0.scheme ?? "")://\($0.host ?? "")") }
+            return NavigationPolicy.acceptsBridgeMessage(name: name, isMainFrame: main, pageURL: page, frameOrigin: origin, debugOrigin: nil)
         }
+        XCTAssertFalse(NavigationPolicy.acceptsBridgeMessage(name: "passbookNative", isMainFrame: true,
+                                                             pageURL: URL(string: "https://passbook.mobile/scan"), debugOrigin: nil))
         XCTAssertTrue(accepts())
         XCTAssertTrue(accepts(url: "https://passbook.mobile/admin/scanning"))
         XCTAssertFalse(accepts(name: "other"))
@@ -92,7 +96,7 @@ final class ShellNavigationTests: XCTestCase {
             XCTAssertFalse(trusts("https://wallet.plrs.im/admin", name), name)
             XCTAssertFalse(trusts("https://evil.example/admin", name), name)
         }
-        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "apdu", "haptic", "customerStatus", "capabilities", "scan", nil] {
+        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "tagCommand", "tagWrite", "apdu", "haptic", "customerStatus", "capabilities", "scan", nil] {
             XCTAssertFalse(trusts(admin, name), name ?? "nil")
             XCTAssertFalse(trusts("https://passbook.mobile/scanner", name), name ?? "nil")
             XCTAssertTrue(trusts("https://passbook.mobile/scan/pair", name), name ?? "nil")

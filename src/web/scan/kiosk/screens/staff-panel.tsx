@@ -161,11 +161,12 @@ export function StaffPanel({
   const locked = screen.error !== null && LOCKED_CODES.includes(screen.error);
   return (
     <StaffPin
-      title={S.pinTitle}
+      title={screen.challenge ? S.badgePinTitle : S.pinTitle}
       busy={screen.busy}
       locked={locked}
       error={screen.error ? staffErrorText(screen.error) : null}
       shake={screen.refusals}
+      hint={screen.challenge ? null : S.badgeScan}
       onPin={(pin) => dispatch({ type: 'staffPin', pin })}
       onCancel={() => dispatch({ type: 'done' })}
     />

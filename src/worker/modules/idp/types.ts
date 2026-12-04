@@ -19,7 +19,8 @@ export const IDP_CODES = [
 export type IdpCode = (typeof IDP_CODES)[number];
 
 export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
-export type WritableRole = (typeof WRITABLE_ROLES)[number];
+/** The binding also writes staff and beta (#1030); PassBook manages them from R4b, so the runtime list leaves them out. */
+export type WritableRole = (typeof WRITABLE_ROLES)[number] | 'staff' | 'beta';
 export type Role = WritableRole | 'platform_admin' | 'users';
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';
@@ -65,7 +66,10 @@ export interface IdpHealth {
   signup: SignupFacts | null;
   /** PassBook's sign-in app as the binding last read it; null when unread. */
   client: ClientFacts | null;
+  features: { protectedMembers: boolean };
 }
+
+export type ProtectedMemberRole = 'platform_admin' | 'users';
 
 export interface SignupFacts {
   allowUserSignups: 'disabled' | 'withToken' | 'open';
@@ -282,6 +286,12 @@ export interface IdpRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  setProtectedMember(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<{ result: 'added' | 'removed' | 'already'; dryRun: boolean }>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<IdpSnapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;

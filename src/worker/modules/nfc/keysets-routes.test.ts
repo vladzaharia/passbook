@@ -77,7 +77,7 @@ describe('keyset routes', () => {
     await made(t, 'test');
   });
 
-  it('lists for scanning:read, writes only for scanning:manage', async () => {
+  it('lists for scanning:read, writes only for org:manage', async () => {
     const t = await f.org();
     const created = await made(t);
     expect((await f.call(t.operator.headers, 'GET', `/keysets?orgId=${t.org.id}`)).status).toBe(

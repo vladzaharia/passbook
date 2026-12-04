@@ -1,0 +1,122 @@
+import UIKit
+
+/// What a profile touches in the app. The view controller fills these in; tests record them.
+struct DeviceModeEffects {
+    var apply: (DeviceModeProfile) -> Void = { _ in }
+    var teardown: (DeviceModeTeardownStep) -> Void = { _ in }
+    var wipe: (DeviceModeWipeStep) async -> Void = { _ in }
+    var returnToScan: () -> Void = {}
+    var unloadPage: () async -> Void = {}
+}
+
+/// At most one `power` event a minute, whatever the battery does.
+struct PowerThrottle {
+    let interval: TimeInterval
+    private var last: Date?
+
+    init(interval: TimeInterval = 60) { self.interval = interval }
+
+    mutating func allow(at now: Date) -> Bool {
+        if let last, now.timeIntervalSince(last) < interval { return false }
+        last = now
+        return true
+    }
+}
+
+/// Device modes (kiosk, Customer screen, Monitor). The shell reads the stored type itself and applies the
+/// profile; the page's one message, the `deviceMode` hint, only asks for another read.
+@MainActor
+final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
+    let ops: Set<String> = ["deviceMode"]
+    let features = ["deviceMode", "power"]
+
+    private let emitter: BridgeEmitter
+    /// Set by the view controller once it exists; the controller reads none of it before then.
+    var effects: DeviceModeEffects
+    private let clock: () -> Date
+    private var throttle = PowerThrottle()
+    private var timer: Timer?
+    private var observers: [NSObjectProtocol] = []
+    private(set) var controller: DeviceModeController!
+
+    init(store: DeviceModeStoring, reader: ModeReading, lock: DeviceLocking, effects: DeviceModeEffects,
+         emitter: BridgeEmitter, clock: @escaping () -> Date = Date.init) {
+        self.emitter = emitter
+        self.effects = effects
+        self.clock = clock
+        controller = DeviceModeController(store: store, reader: reader, lock: lock, platform: self)
+    }
+
+    var profile: DeviceModeProfile { controller.profile }
+
+    // MARK: BridgeHandler
+
+    /// The hint. Only `version`, `op` and a 1 to 100 character `id` are accepted; nothing in it names a type.
+    func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
+        guard Set(message.body.keys).isSubset(of: ["version", "op", "id"]),
+              let id = message.body["id"] as? String, (1...100).contains(id.count) else { return }
+        Task { await controller.refresh(id: id) }
+    }
+
+    func postHello(_ message: BridgeMessage) {
+        if let last = controller.lastEvent { send(last) }
+    }
+
+    func pageStarted() { controller.pageStarted() }
+    func pageLoaded() { Task { await controller.refresh() } }
+    func didBecomeActive() { Task { await controller.refresh() } }
+
+    /// Cold start, after the persisted profile is applied and the page is loading.
+    func start() {
+        Task { await controller.start() }
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.controller.refresh() }
+        }
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UIAccessibility.guidedAccessStatusDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.controller.lockChanged() }
+        })
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        for name in [UIDevice.batteryLevelDidChangeNotification, UIDevice.batteryStateDidChangeNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.sendPower() }
+            })
+        }
+    }
+
+    func teardown() {
+        timer?.invalidate()
+        timer = nil
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+    }
+
+    // MARK: DeviceModePlatform
+
+    func apply(_ profile: DeviceModeProfile) { effects.apply(profile) }
+
+    func teardownSteps() { DeviceModeTeardownStep.allCases.forEach(effects.teardown) }
+
+    func unloadPage() async { await effects.unloadPage() }
+
+    func wipe() async {
+        for step in DeviceModeWipeStep.allCases { await effects.wipe(step) }
+    }
+
+    func returnToScan() { effects.returnToScan() }
+
+    func send(_ event: DeviceModeEvent) { emitter.emit(event.fields) }
+
+    func sendLockChanged(lock: DeviceModeLock, support: DeviceModeLockSupport) {
+        emitter.emit(["event": "lockChanged", "lock": lock.rawValue, "lockSupport": support.rawValue])
+    }
+
+    private func sendPower() {
+        let device = UIDevice.current
+        guard device.batteryLevel >= 0, throttle.allow(at: clock()) else { return }
+        let charging = device.batteryState == .charging || device.batteryState == .full
+        emitter.emit(["event": "power", "pct": min(100, max(0, Int((device.batteryLevel * 100).rounded()))), "charging": charging])
+    }
+}

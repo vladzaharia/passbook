@@ -1,4 +1,5 @@
-import type { ScanApi, ScanApiDeps } from './scan-api.ts';
+import type { ScanApi } from './scan-api.ts';
+import type { ScanApiDeps } from './scan-api-support.ts';
 
 /** Pairing paints first; the typed client and its wire schemas load when the first call starts. */
 export function createLazyScanApi(deps: ScanApiDeps): ScanApi {

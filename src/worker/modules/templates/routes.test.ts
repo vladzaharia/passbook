@@ -1033,7 +1033,7 @@ describe('upload', () => {
 describe('template author capability', () => {
   it('permits authoring drafts while denying readers, publishers, and unauthorized destinations', async () => {
     const author = await member(org.id, ['template_author']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     const platformReader = await member(org.id, ['read_only'], true);
     const integrationOnly = await member(org.id, ['integration_admin']);
     const t = await seed(org.id, 'Author Manifest');
@@ -1359,7 +1359,7 @@ describe('activation route', () => {
 
   it('does not exist: a release is the only way to activate a version', async () => {
     const author = await member(org.id, ['template_author']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     const reader = await member(org.id, ['read_only']);
     const integrationOnly = await member(org.id, ['integration_admin']);
     const before = await first(env.DB, 'SELECT * FROM templates WHERE id = ?', [t.id]);
@@ -1397,7 +1397,7 @@ describe('activation route', () => {
   it('lets publishers archive and restore a template that was never released', async () => {
     const t = await seed(org.id, 'Scoped Archive');
     const author = await member(org.id, ['template_author']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     await expectProblem(await post(`/${t.id}/archive`, {}, author.headers), 403, 'FORBIDDEN');
     expect((await post(`/${t.id}/archive`, {}, publisher.headers)).status).toBe(200);
     await expectProblem(await post(`/${t.id}/restore`, {}, author.headers), 403, 'FORBIDDEN');
@@ -1417,7 +1417,7 @@ describe('archive authority at commit', () => {
     async (revoked) => {
       const t = await seed(org.id, `Archive race ${revoked}`);
       expect((await call('/baked:starter-generic')).status).toBe(200);
-      const publisher = await member(org.id, ['template_publisher']);
+      const publisher = await member(org.id, ['template_reviewer']);
       const before = await first(env.DB, 'SELECT * FROM templates WHERE id = ?', [t.id]);
       const audits = await all(env.DB, 'SELECT * FROM audit_log WHERE target_id = ?', [t.id]);
       let intervened = false;

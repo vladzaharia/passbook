@@ -119,7 +119,7 @@ beforeAll(async () => {
   orgId = (await makeOrg(kit.fx, { name: 'Legacy tenant' })).id;
   author = await member(['template_author']);
   reviewer = await member(['template_reviewer']);
-  publisher = await member(['template_publisher']);
+  publisher = await member(['template_reviewer']);
   operator = await member(['pass_operator']);
   viewer = await member(['org_admin']);
 });

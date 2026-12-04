@@ -337,9 +337,7 @@ describe('the new-pass picker', () => {
       handlers: handlers([eligibleTemplate()]),
     });
     expect(await screen.findByRole('radio', { name: /Copper card/ })).toBeInTheDocument();
-    expect(target(screen.getByRole('link', { name: 'Browse blueprints' }))).toBe(
-      '/admin/blueprints',
-    );
+    expect(target(screen.getByRole('link', { name: 'New template' }))).toBe('/admin/blueprints');
   });
 
   it('sends an organization without templates to blueprints', async () => {

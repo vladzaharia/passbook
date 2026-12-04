@@ -328,7 +328,7 @@ describe('review', () => {
   it('approves both modes as a peer and releases when asked', async () => {
     const org = await makeOrg(f);
     const owner = await member(org.id, ['org_admin']);
-    const reviewer = await member(org.id, ['template_reviewer', 'template_publisher']);
+    const reviewer = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Review Flow', org, owner);
     await request(t.templateId, org, t.version, owner);
     await expectProblem(
@@ -444,7 +444,7 @@ describe('review', () => {
   it('records the version and its number on each release audit row', async () => {
     const org = await makeOrg(f);
     const owner = await member(org.id, ['org_admin']);
-    const reviewer = await member(org.id, ['template_reviewer', 'template_publisher']);
+    const reviewer = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Audit Version', org, owner);
     await request(t.templateId, org, t.version, owner);
     await ok(
@@ -524,7 +524,7 @@ describe('review', () => {
   it('releases with release:true when the key also holds publish, and refuses it before approving when not', async () => {
     const org = await makeOrg(f);
     const owner = await member(org.id, ['org_admin']);
-    const reviewer = await member(org.id, ['template_reviewer', 'template_publisher']);
+    const reviewer = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Key Release Flow', org, owner);
     await request(t.templateId, org, t.version, owner);
     const body = { version: t.version, release: true };
@@ -551,7 +551,7 @@ describe('review', () => {
   it('refuses release:true for a key without write scope before approving', async () => {
     const org = await makeOrg(f);
     const owner = await member(org.id, ['org_admin']);
-    const reviewer = await member(org.id, ['template_reviewer', 'template_publisher']);
+    const reviewer = await member(org.id, ['template_reviewer']);
     const t = await uploaded('No Write Flow', org, owner);
     await request(t.templateId, org, t.version, owner);
     await expectProblem(
