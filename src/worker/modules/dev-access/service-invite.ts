@@ -21,6 +21,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { withdrawSetups } from '../idp/invitations/withdraw.ts';
+import { rolesWithinScopes } from '../orgs/actor.ts';
 import { membersLimit } from '../orgs/repo-member-writes.ts';
 import * as members from '../orgs/repo-members.ts';
 import { isPersonalOrg } from '../orgs/repo-personal.ts';
@@ -102,6 +103,11 @@ export async function inviteDeveloper(
     throw new ForbiddenError(
       'Invite an org or integration admin from the console.',
       'DEVELOPER_INVITE_ROLE_NEEDS_SESSION',
+    );
+  if (auth.kind === 'api_key' && !rolesWithinScopes(auth.scopes, roles))
+    throw new ForbiddenError(
+      'This key cannot give a role that holds more than its own scopes.',
+      'KEY_ROLE_EXCEEDS_SCOPES',
     );
   await assertRolesEntitled(ctx, orgId, roles);
   await assertIdpReady(ctx, roles.length ? ['developer', 'console'] : ['developer']);

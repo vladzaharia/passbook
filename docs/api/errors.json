@@ -4686,6 +4686,16 @@
       ]
     },
     {
+      "code": "KEY_ROLE_EXCEEDS_SCOPES",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "dev-access",
+        "orgs"
+      ]
+    },
+    {
       "code": "KEY_TEST_ONLY",
       "statuses": [
         403
@@ -5505,6 +5515,16 @@
       ],
       "modules": [
         "operations"
+      ]
+    },
+    {
+      "code": "OPERATION_STARTER_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints",
+        "wallet-providers"
       ]
     },
     {

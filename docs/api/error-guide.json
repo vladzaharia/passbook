@@ -5494,5 +5494,11 @@
     "when": "The console closed scanning, so the door cannot open it.",
     "fix": "Open it from the console.",
     "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
   }
 }
