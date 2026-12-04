@@ -96,7 +96,7 @@ final class ShellNavigationTests: XCTestCase {
             XCTAssertFalse(trusts("https://wallet.plrs.im/admin", name), name)
             XCTAssertFalse(trusts("https://evil.example/admin", name), name)
         }
-        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "apdu", "haptic", "customerStatus", "capabilities", "scan", nil] {
+        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "tagCommand", "tagWrite", "apdu", "haptic", "customerStatus", "capabilities", "scan", nil] {
             XCTAssertFalse(trusts(admin, name), name ?? "nil")
             XCTAssertFalse(trusts("https://passbook.mobile/scanner", name), name ?? "nil")
             XCTAssertTrue(trusts("https://passbook.mobile/scan/pair", name), name ?? "nil")
