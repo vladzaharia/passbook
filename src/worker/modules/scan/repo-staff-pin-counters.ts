@@ -14,7 +14,8 @@ interface PinCounterScope {
   allWindow: number;
   scannerCap: number;
   /** Wrong PINs for one named person across every paired device, in the window starting at `since`. */
-  staffAcrossDevices?: { staffId: string; since: number; cap: number };
+  /** Only devices of the same mode as `scannerId` count: Test misses never lock a Live person. */
+  staffAcrossDevices?: { staffId: string; scannerId: string; since: number; cap: number };
 }
 
 export function preparePinCounters(db: D1Database, scope: PinCounterScope) {
@@ -73,8 +74,14 @@ export function preparePinCounters(db: D1Database, scope: PinCounterScope) {
   const personGuess = staffAcrossDevices
     ? and(
         underPersonCap,
-        `COALESCE((SELECT SUM(count) FROM counters WHERE key LIKE 'scan:pin:%:' || ? AND window_start>=?),0) < ?`,
-        [staffAcrossDevices.staffId, staffAcrossDevices.since, staffAcrossDevices.cap],
+        `COALESCE((SELECT SUM(count) FROM counters WHERE key LIKE 'scan:pin:%:' || ? AND window_start>=?
+           AND substr(key, 10, 36) IN (SELECT id FROM scanners WHERE mode = (SELECT mode FROM scanners WHERE id = ?))),0) < ?`,
+        [
+          staffAcrossDevices.staffId,
+          staffAcrossDevices.since,
+          staffAcrossDevices.scannerId,
+          staffAcrossDevices.cap,
+        ],
       )
     : underPersonCap;
   const stmts = [

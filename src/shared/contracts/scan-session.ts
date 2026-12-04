@@ -41,7 +41,10 @@ const SignedInStaffSchema = SessionStaffSchema.extend({
 });
 
 /** `GET /scan/staff?q=`: people matching a name, when the sign-in roster was cut. */
-export const ScanStaffSearchSchema = pageOf(SessionStaffSchema);
+/** The role is left out before sign-in: a name search lists no one's duties. */
+export const ScanStaffSearchSchema = pageOf(
+  SessionStaffSchema.extend({ role: ScanRoleSchema.optional() }),
+);
 
 export const ScanBrandingSchema = z.strictObject({
   accent: OrgBrandingSchema.shape.accent.unwrap().nullable(),

@@ -336,7 +336,7 @@ describe('staff PIN tag', () => {
 });
 
 describe('staff daily PIN lock and untagged PINs', () => {
-  const lockKey = (id: string) => `scan:pinday:${id}`;
+  const lockKey = (id: string) => `scan:pinday:live:${id}`;
   const lock = (id: string) =>
     run(env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, 50)', [
       lockKey(id),

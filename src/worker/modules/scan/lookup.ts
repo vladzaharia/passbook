@@ -18,7 +18,7 @@ import { policyActor } from './dto.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
 import { type PageReads, readPage } from './lookup-fetch.ts';
-import { finalizeLookup } from './lookup-finalize.ts';
+import { finalizeLookup, lookupAuditDetail } from './lookup-finalize.ts';
 import { attachLookupHistory, type LookupEntry } from './lookup-history.ts';
 import { planHistoryProofsOfPage } from './lookup-history-plan.ts';
 import { knownPhotoUrl } from './member-photo.ts';
@@ -239,7 +239,12 @@ export async function lookup(
       // An empty page that is a miss has nothing to disclose: the miss's own grant holds the actor.
       // A wallet-expiry skip after the final batch can leave the count above what is shown: it only ever over-counts, which is conservative.
       const audit = audited
-        ? { orgId: actor.orgId, count: Math.min(entries.length, 10), written: false }
+        ? {
+            orgId: actor.orgId,
+            count: Math.min(entries.length, 10),
+            detail: lookupAuditDetail(q, email, Math.min(entries.length, 10)),
+            written: false,
+          }
         : undefined;
       const final = countMiss
         ? []
@@ -304,7 +309,7 @@ export async function lookup(
       actorType: actor.actor.type,
       actorId: actor.actor.id,
       action: 'scan.lookup',
-      detail: { count: Math.min(visible.length, 10) },
+      detail: lookupAuditDetail(q, email, Math.min(visible.length, 10)),
     }).run();
   return {
     items: visible.slice(0, 10).map(({ item }) => item),

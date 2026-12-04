@@ -24,7 +24,7 @@ function lockMsOf(cause: ApiError): number {
   return wait === undefined ? LOCK_MS : Math.max(1000, wait);
 }
 
-type Person = NonNullable<ScanSession['staffList']>[number];
+type Person = { id: string; name: string };
 
 /** "1 tries left" reads wrong, and a lockout needs a next step. */
 export const pinMessage = (text: string) =>
