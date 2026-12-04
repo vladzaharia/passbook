@@ -15,6 +15,7 @@ import {
   startAndRun,
 } from './identity-move-test-fixtures.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
+import { updatePass } from './service.ts';
 
 vi.mock('../identities/resolver.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('../identities/resolver.ts')>();
@@ -30,6 +31,22 @@ vi.mock('../../../passkit/template/scan-rolling.ts', async (importOriginal) => (
   ...(await importOriginal<typeof import('../../../passkit/template/scan-rolling.ts')>()),
   rollingOf: () => ({ interval: 1800 }),
 }));
+
+/** Runs between the move reading the seed and its commit: a publish of the replacement lands in that gap. */
+const race = vi.hoisted(() => ({
+  hook: undefined as ((madeId: string) => Promise<void>) | undefined,
+}));
+vi.mock('./rolling-move.ts', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./rolling-move.ts')>();
+  return {
+    ...original,
+    rollingSeedForMove: async (...a: Parameters<typeof original.rollingSeedForMove>) => {
+      const seed = await original.rollingSeedForMove(...a);
+      await race.hook?.(a[2].id);
+      return seed;
+    },
+  };
+});
 
 let kit: BroadcastKit;
 beforeAll(async () => {
@@ -75,5 +92,33 @@ describe('identity move and rolling seeds', () => {
     const made = await moveAndVoid(org.id, old);
     expect(await seedRows(made.id)).toBe(0);
     expect(await seedRows(old.id)).toBe(0);
+  });
+
+  it('keeps the seed when the replacement is published during the move (M2 fence)', async () => {
+    const { org, passes } = await orgWithPasses(kit, 1);
+    const [old] = passes;
+    if (!old) throw new Error('Missing seeded pass');
+    await startRolling(kit, old);
+    const version = (id: string) => rows(kit, 'SELECT version AS n FROM passes WHERE id = ?', id);
+    let before = 0;
+    race.hook = async (madeId) => {
+      race.hook = undefined;
+      before = await version(madeId);
+      await updatePass(
+        jobCtxOf(kit),
+        { type: 'system', id: null },
+        madeId,
+        { input: { memberName: 'Raced' } },
+        { scope: null },
+      );
+    };
+    const made = await moveAndVoid(org.id, old);
+    expect(race.hook).toBeUndefined();
+    expect(await version(made.id)).toBeGreaterThan(before);
+    expect(await seedRows(made.id)).toBe(1);
+    expect(await seedRows(old.id)).toBe(0);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM pass_rolling_state WHERE pass_id = ?', [made.id]),
+    ).not.toBeNull();
   });
 });
