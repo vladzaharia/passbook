@@ -164,7 +164,11 @@ const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
 ];
 
 /** The purposes a platform admin may run on a suspended org: offboarding ends what the user holds there. */
-const INACTIVE_OK_PLATFORM: readonly string[] = ['org.member.revoke', 'org.developer.remove'];
+const INACTIVE_OK_PLATFORM: readonly string[] = [
+  'org.member.revoke',
+  'org.developer.remove',
+  'platform.org.credentials_revoke',
+];
 
 /** The scope a purpose names, checked against the principal that may hold it. */
 export function scopeOf(input: GrantInput): GrantScope {
