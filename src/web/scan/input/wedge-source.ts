@@ -3,6 +3,7 @@
  * Characters come from `event.code` (US layout); the timing verdict comes from `WedgeDetector`.
  */
 import type { ClockPort } from '../machine/ports.ts';
+import { type KeyboardTagContext, parseKeyboardTag } from './reader/keyboard-tag.ts';
 import type { InputSource, RawRead } from './types.ts';
 import { charOf, fromKey, isAllowedChar } from './us-keymap.ts';
 import {
@@ -61,6 +62,8 @@ export interface WedgeSourceDeps {
   eventTime?: boolean;
   /** The running count of bursts typed through the `event.key` fallback outside the scan alphabet. */
   onBadLayout?: (count: number) => void;
+  /** The keyboard reader the device names, read fresh per code. Absent: a typed code stays a code. */
+  keyboardTag?: () => KeyboardTagContext;
   target?: Window;
 }
 
@@ -151,7 +154,10 @@ export function createWedgeSource(deps: WedgeSourceDeps): InputSource & { badLay
     }
     composed = false;
     win.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
-    emit({ method: 'wedge', code: verdict.code });
+    const ctx = deps.keyboardTag?.();
+    const tag = ctx ? parseKeyboardTag(verdict.code, ctx) : null;
+    if (tag === 'drop') return;
+    emit(tag ? { method: 'nfc', tag } : { method: 'wedge', code: verdict.code });
   }
 
   function start(emit: (read: RawRead) => void): () => void {

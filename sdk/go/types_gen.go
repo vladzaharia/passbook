@@ -4293,6 +4293,7 @@ type CreatedScanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -6931,16 +6932,18 @@ type NfcKeysetsCreateBody = NfcKeysetsCreateParams
 type NfcKeysetsCreateParams = any
 
 type NfcKeysetsCreateParams1 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	Generate  bool   `json:"generate"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	Generate      bool   `json:"generate"`
 }
 
 type NfcKeysetsCreateParams2 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	MetaKey   string `json:"metaKey"`
-	FileKey   string `json:"fileKey"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	MetaKey       string `json:"metaKey"`
+	FileKey       string `json:"fileKey"`
 }
 
 type NfcKeysetsCreateParams3 struct {
@@ -21479,6 +21482,7 @@ type ScanSetupsCreateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21520,6 +21524,7 @@ type ScanSetupsListItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21573,6 +21578,7 @@ type ScanSetupsListResponseItemsItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21613,6 +21619,7 @@ type ScanSetupsRetrieveResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21719,6 +21726,7 @@ type ScanSetupsUpdateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22323,6 +22331,7 @@ type Scanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22807,6 +22816,8 @@ type ScanningSession struct {
 	DeviceCount     int64                   `json:"deviceCount"`
 	OnlineCount     int64                   `json:"onlineCount"`
 	Today           int64                   `json:"today"`
+	ArchivedAt      *int64                  `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                  `json:"lastActivityAt,omitempty"`
 }
 
 type ScanningSessionAccepts1 struct {
@@ -22843,6 +22854,8 @@ type ScanningSessionDetail struct {
 	DeviceCount     int64                               `json:"deviceCount"`
 	OnlineCount     int64                               `json:"onlineCount"`
 	Today           int64                               `json:"today"`
+	ArchivedAt      *int64                              `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                              `json:"lastActivityAt,omitempty"`
 	Devices         []ScanningDevice                    `json:"devices"`
 	Activity        []ScanningSessionDetailActivityItem `json:"activity,omitempty"`
 }
@@ -22994,6 +23007,8 @@ type ScanningSessionWindow struct {
 	OpensAt  *int64 `json:"opensAt"`
 	ClosesAt *int64 `json:"closesAt"`
 }
+
+type ScanningSessionsArchiveResult = ScanningSessionDetail
 
 type ScanningSessionsCreateParams struct {
 	OrgID    string                                `json:"orgId"`
@@ -23691,8 +23706,10 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
 type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 type ScanningSessionsListQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
-	Limit  *int64  `json:"limit,omitempty"`
+	Cursor        *string `json:"cursor,omitempty"`
+	Limit         *int64  `json:"limit,omitempty"`
+	Archived      *string `json:"archived,omitempty"`
+	InactiveSince *int64  `json:"inactiveSince,omitempty"`
 }
 
 type ScanningSessionsListResponse struct {
@@ -23721,6 +23738,8 @@ type ScanningSessionsOverrideHoursParams3 struct {
 }
 
 type ScanningSessionsOverrideHoursResult = ScanningSessionDetail
+
+type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
 

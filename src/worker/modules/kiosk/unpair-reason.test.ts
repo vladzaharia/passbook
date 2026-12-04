@@ -68,7 +68,12 @@ describe('a removed kiosk says why', () => {
     expect(removed.status).toBe(200);
     const next = await api('GET', '/scan/kiosk/config', { cookie });
     expect(next.status).toBe(401);
-    expect(await next.json()).toMatchObject({ code: 'SCANNER_REVOKED', reason: 'removed' });
+    expect(await next.json()).toMatchObject({
+      code: 'SCANNER_REVOKED',
+      reason: 'removed',
+      deviceId: k.id,
+      orgId: m().kit.org.id,
+    });
     expect(await column()).toEqual({ revoked_reason: null });
   });
 });

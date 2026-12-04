@@ -9,7 +9,7 @@ import { managedDeps } from './google-managed-deps.ts';
 import { type PlatformAccess, platformAccess } from './google-platform-access.ts';
 import { claimIssuer } from './issuer-claims.ts';
 import { enqueue, GOOGLE, MODE, managedTargetId, runDto, TARGET } from './issuer-provision.ts';
-import { resumeRun } from './repo-google-managed.ts';
+import { systemResumeRun } from './repo-google-managed.ts';
 
 /** A platform admin finishes a parked run with an issuer made in the Console and shared with PassBook. */
 export async function completeManualIssuer(
@@ -49,7 +49,7 @@ export async function completeManualIssuer(
     owned: false,
   });
   await patchRunRef(db, open.id, { issuerId: input.issuerId, how: 'manual' }, ctx.clock.now());
-  if (await resumeRun(db, open.id, ctx.clock.now())) await enqueue(ctx, open.id);
+  if (await systemResumeRun(db, open.id, ctx.clock.now())) await enqueue(ctx, open.id);
   await recordAudit(ctx, {
     actorType: input.keyId ? 'api_key' : 'user',
     actorId: input.keyId ?? input.adminId,

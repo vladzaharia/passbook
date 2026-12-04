@@ -329,6 +329,22 @@ describe('a pass edited mid-move', () => {
   });
 });
 
+describe('the starter', () => {
+  it('stops a run whose admin is no longer a signed-in platform admin', async () => {
+    const { org } = await orgWithPasses(kit, 2);
+    const op = await startIdentityMove(job(), ADMIN, {
+      orgId: org.id,
+      fromIdentityId: 'platform',
+      toIdentityId: SECOND_ID,
+    });
+    const demoted = { ...op, startedBy: { type: 'user' as const, id: 'demoted-1' } };
+    await expect(runIdentityMove(job(), demoted, 'l')).rejects.toMatchObject({
+      code: 'IDP_ADMIN_ENDED',
+    });
+    expect(await onSecond(org.id)).toBe(0);
+  });
+});
+
 describe('cancelling', () => {
   it('stops new replacements and leaves the ones already issued working', async () => {
     const { org, passes } = await orgWithPasses(kit, 3);

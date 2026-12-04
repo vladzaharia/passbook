@@ -79,7 +79,7 @@ export async function inspectTag(
   await ensureCredentialRefKeyset(db, ctx.env);
   let identity: ReadIdentity;
   try {
-    identity = await identifyRead(ctx, actor, read);
+    identity = await identifyRead(ctx, actor, read, actor);
   } catch (error) {
     // An unreadable tag, or a Secure read that failed its check, is `invalid`; nothing says which.
     if (refusedRead(error)) return { ...BLANK, state: 'invalid' };

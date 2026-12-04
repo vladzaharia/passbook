@@ -143,8 +143,8 @@ export const ApiScopeSchema = z.enum([
   /** Starts a managed Apple ID or Google issuer, or retires an ID. Named on a Live key only. */
   'identities:write',
 ]);
-/** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. */
-export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal']);
+/** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. `beta` opens features before release and never signs in alone; platform admins have it implied. */
+export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal', 'beta']);
 
 /** Sandbox: test passes, keys and events never mix with live ones in lists or metrics. */
 export const ModeSchema = z.enum(['live', 'test']);

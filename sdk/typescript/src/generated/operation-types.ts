@@ -2375,6 +2375,8 @@ export type ScannersRotateTokenResult = ScannersRotateTokenResponse;
 export type ScanningSessionsListQuery = {
   cursor?: string;
   limit?: number;
+  archived?: "0" | "1" | "true" | "false";
+  inactiveSince?: number | null;
 };
 
 /** Response of `scanningSessions.list`. */
@@ -2399,6 +2401,9 @@ export type ScanningSessionsUpdateBody = ScanningSessionsUpdateParams;
 
 /** Response of `scanningSessions.update`. */
 export type ScanningSessionsUpdateResult = ScanningSessionDetail;
+
+/** Response of `scanningSessions.archive`. */
+export type ScanningSessionsArchiveResult = ScanningSessionDetail;
 
 /** Request body of `scanningSessions.devices.create`. */
 export type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams;
@@ -2444,6 +2449,9 @@ export type ScanningSessionsOverrideHoursBody = ScanningSessionsOverrideHoursPar
 
 /** Response of `scanningSessions.overrideHours`. */
 export type ScanningSessionsOverrideHoursResult = ScanningSessionDetail;
+
+/** Response of `scanningSessions.restore`. */
+export type ScanningSessionsRestoreResult = ScanningSessionDetail;
 
 /** Query of `scans.list`. */
 export type ScansListQuery = {

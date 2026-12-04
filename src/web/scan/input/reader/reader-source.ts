@@ -1,0 +1,113 @@
+import type { NfcReaderRole, NfcReaderSettings } from '../../../../shared/contracts/nfc-reader.ts';
+import { readerMayRead } from '../../../../shared/contracts/nfc-reader.ts';
+import type { ReaderErrorCode, ReaderState } from '../../../../shared/contracts/reader-bridge.ts';
+import type { ClockPort } from '../../machine/ports.ts';
+import type { InputSource, RawRead } from '../types.ts';
+import type { CardSession } from './card-link.ts';
+import { readTag } from './read-tag.ts';
+import { ReaderError } from './reader-error.ts';
+
+/** One external reader (design 3.1). Cards come one call per card; a card held still is one session. */
+export interface ReaderSlot {
+  readonly id: string;
+  state(): ReaderState;
+  onCard(cb: (card: CardSession) => void): () => void;
+  onState(cb: (state: ReaderState) => void): () => void;
+  /** `read` is every ready reader's default; `write` and `program` are for one reader at a time. */
+  arm(intent: 'read' | 'write' | 'program'): void;
+}
+
+export interface ReaderSourceDeps {
+  clock: Pick<ClockPort, 'now'>;
+  role: NfcReaderRole;
+  /** The device's reader setting, read per card. */
+  settings: () => Pick<NfcReaderSettings, 'use'>;
+  /** A failed read, by code: the hardware pill shows it. Nothing is emitted for it. */
+  onError?: (code: ReaderErrorCode, slot: ReaderSlot) => void;
+}
+
+/** A reconnect with the same card on the reader does not read it again inside this window. */
+export const RECONNECT_REREAD_MS = 2000;
+
+export interface ReaderSource extends InputSource {
+  /** Adds a reader; it reads while the source runs. Returns the removal. */
+  attach(slot: ReaderSlot): () => void;
+}
+
+/**
+ * Every ready reader reads (peers, D12): there is no active reader. `active` only says which reader is armed for a
+ * write or program. A reader the device may not use (setting off, kiosk reader not pinned in the staff menu) is
+ * ignored. The bus dedupes reads from every source on `t:<uid>`.
+ */
+export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
+  const slots = new Set<ReaderSlot>();
+  const stops = new Map<ReaderSlot, () => void>();
+  let emit: ((read: RawRead) => void) | null = null;
+
+  function watch(slot: ReaderSlot): () => void {
+    let last: { uid: string; at: number } | null = null;
+    let relinked = false;
+    const offState = slot.onState((s) => {
+      if (
+        s.state === 'connecting' ||
+        s.state === 'disconnected' ||
+        s.state === 'error' ||
+        s.state === 'standby'
+      )
+        relinked = true;
+    });
+    const offCard = slot.onCard((card) => {
+      if (
+        !emit ||
+        !readerMayRead({ role: deps.role, settings: deps.settings(), reader: slot.state() })
+      ) {
+        card.done();
+        return;
+      }
+      const out = emit;
+      void readTag(card)
+        .then((tag) => {
+          const uid = tag.uid?.toLowerCase();
+          const now = deps.clock.now();
+          const again =
+            uid !== undefined &&
+            relinked &&
+            last?.uid === uid &&
+            now - last.at < RECONNECT_REREAD_MS;
+          relinked = false;
+          if (again) return;
+          last = uid ? { uid, at: now } : null;
+          out({ method: 'nfc', tag });
+        })
+        .catch((e: unknown) => {
+          deps.onError?.(e instanceof ReaderError ? e.code : 'CARD_LOST', slot);
+        });
+    });
+    return () => {
+      offState();
+      offCard();
+    };
+  }
+
+  return {
+    method: 'nfc',
+    attach(slot) {
+      slots.add(slot);
+      if (emit) stops.set(slot, watch(slot));
+      return () => {
+        slots.delete(slot);
+        stops.get(slot)?.();
+        stops.delete(slot);
+      };
+    },
+    start(next) {
+      emit = next;
+      for (const slot of slots) stops.set(slot, watch(slot));
+      return () => {
+        for (const stop of stops.values()) stop();
+        stops.clear();
+        emit = null;
+      };
+    },
+  };
+}

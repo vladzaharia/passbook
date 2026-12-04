@@ -129,7 +129,7 @@ describe('requireScanActor: tenant session authority', () => {
 
   it('derives scanner roles from tenant capabilities, not platform roles', async () => {
     const operator = await makeUser(f);
-    await grantScanMembership(f, orgId, operator.id, ['read_only', 'pass_operator']);
+    await grantScanMembership(f, orgId, operator.id, ['pass_operator', 'template_author']);
     expect((await get(app, env, `/capture-read${scope()}`, fake.user(operator.id))).status).toBe(
       200,
     );

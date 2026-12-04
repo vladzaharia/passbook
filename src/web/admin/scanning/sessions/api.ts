@@ -1,6 +1,10 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
-import { DeviceTypeSwitchResultSchema } from '@/shared/contracts/scan-device-type-switch.ts';
+import {
+  type DeviceTypeBulkSwitch,
+  DeviceTypeBulkSwitchResultSchema,
+  DeviceTypeSwitchResultSchema,
+} from '@/shared/contracts/scan-device-type-switch.ts';
 import { ScannerSchema } from '@/shared/contracts/scanners.ts';
 import {
   CreatedScanningDeviceSchema,
@@ -11,8 +15,8 @@ import {
   ScanningSessionListSchema,
   type SessionHoldRequestSchema,
   type UpdateScanningDeviceSchema,
-  type UpdateScanningSessionSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '@/shared/contracts/scanning-sessions-lifecycle.ts';
 import { api } from '@/web/lib/api.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { scanningKeys } from '../queries.ts';
@@ -110,6 +114,22 @@ export function useSwitchDeviceType(sessionId: string, id: string) {
       ),
     onSuccess: () => {
       void refresh();
+    },
+  });
+}
+/** One or many devices to a type; `dryRun` checks and warns, and changes nothing. */
+export function useBulkSwitchType(sessionId: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: ({ body, key }: { body: DeviceTypeBulkSwitch; key?: string }) =>
+      api.post(
+        `/api/v1/scanning-sessions/${sessionId}/devices/type`,
+        DeviceTypeBulkSwitchResultSchema,
+        body,
+        key ? { headers: { 'Idempotency-Key': key } } : {},
+      ),
+    onSuccess: (done) => {
+      if (!done.dryRun) void refresh();
     },
   });
 }

@@ -185,7 +185,7 @@ describe('who may read', () => {
   });
 
   it('canChange follows the caller: Organization for an admin, Template for a publisher', async () => {
-    const publisher = await api.member(['template_publisher']);
+    const publisher = await api.member(['template_reviewer']);
     const { view } = await read(publisher);
     expect(level(view, 'mobile', 'org')?.canChange).toBe(false);
     expect(level(view, 'mobile', 'template')?.canChange).toBe(true);

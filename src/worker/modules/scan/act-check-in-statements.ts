@@ -54,6 +54,8 @@ interface CheckInStatementsInput {
   access: Omit<AccessGateWrite, 'passId' | 'scanId' | 'at'> | null;
   /** A check-in at a tracked zone: the in/out row decides, and the gate follows it. */
   occupancy: OccupancyCommit | null;
+  /** Extra rows that commit only if this scan won (an override's audit). */
+  onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   variants: { ok: CheckInVariant; held: HeldVariant[]; lost: CheckInVariant };
 }
 
@@ -98,6 +100,7 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
     ...(presence ? [holdsPresence(gate.passId, presence.scope, scanId)] : []),
     ...(overrideOf ? [overrideOpen(overrideOf)] : []),
   ];
+  i.onWin?.(g, scanId, won);
   // The grant that started a visit is closed first; the rest of the winners are inside one.
   const finalVisit = i.access
     ? finalizeScan(g, finalized('ok', null, true), [
