@@ -23,7 +23,7 @@ exports[`fidelity report > gives every template a status, none blocked 1`] = `
   "starter-staff-badge": "loyalty: Ready with omissions (2)",
   "starter-stamp-card": "loyalty: Ready with omissions (1)",
   "starter-store-card": "loyalty: Ready with omissions (1)",
-  "starter-timed-ticket": "ticket: Ready with omissions (1)",
+  "starter-timed-ticket": "ticket: Ready with omissions (3)",
   "starter-transit-ticket": "loyalty: Ready with omissions (1)",
   "starter-visitor-pass": "loyalty: Ready with omissions (2)",
 }
@@ -1255,9 +1255,12 @@ exports[`samsung compiler over every starter and baked template > starter-timed-
       "fontColor": "#fff8e7",
       "issueDate": "1794909600000",
       "logoImage": "https://img.example/logo@3x.png",
-      "mainImg": "https://img.example/strip@3x.png",
-      "noticeDesc": "Slot: 2:00 PM
-Venue: Northfield Museum
+      "mainImg": "https://img.example/artwork@3x.png",
+      "noticeDesc": "Venue: Northfield Museum
+Address: Northfield Museum, Northfield, MA
+Ticket holder: Sam Reed
+Member: Sam Reed
+Slot: 2:00 PM
 Until: 2:30 PM
 Party: Admits 3
 Entrance: B
@@ -1277,13 +1280,23 @@ Your slot is now 2:00 PM.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.venue",
-    "field.header | text | headerFields.slot",
+    "role.venueName | text | ",
+    "role.venueAddress | text | ",
+    "role.ticketHolder | text | ",
+    "role.memberName | text | ",
     "field.secondary | text | secondaryFields.venue",
+    "role.venueName | text | ",
+    "role.venueAddress | text | ",
+    "role.ticketHolder | text | ",
+    "role.memberName | text | ",
+    "field.header | text | headerFields.slot",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.party",
     "field.auxiliary | text | auxiliaryFields.entrance",
     "field.back | text | backFields.terms",
     "messaging.notify | difference | headerFields.slot",
+    "image.background | omitted | background",
+    "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
   ],
