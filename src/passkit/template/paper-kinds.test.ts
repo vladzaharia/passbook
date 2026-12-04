@@ -29,7 +29,6 @@ const DERIVED = [
   ['starter-credential', 'credential'],
   ['starter-multi-day-pass', 'admission'],
   ['starter-generic', 'membership'],
-  ['starter-poster-generic', 'membership'],
   ['starter-pack', 'coupon'],
 ] as const;
 

@@ -3,6 +3,7 @@ import { ChannelSchema } from '../../shared/contracts/channels.ts';
 import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
+import { BadgeNoticePayloadSchema } from '../modules/delivery/badge-notice-payload.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -70,6 +71,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     operationId: z.string().min(1).max(64).optional(),
     /** channel_off: the digital channels whose copies stopped working, for the mail's line. */
     channels: z.array(z.enum(['mobile', 'apple', 'google', 'samsung'])).optional(),
+  }),
+  /** Files a staff-badge notice of a Test pass in the Test inbox; names and ids only. */
+  z.object({
+    kind: z.literal('badge.notice_test'),
+    orgId: z.string(),
+    passId: z.string(),
+    notice: BadgeNoticePayloadSchema,
   }),
   /** Tells an org's admins that a retention class shortens. One job per org and class. */
   z.object({

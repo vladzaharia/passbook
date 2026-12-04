@@ -7,6 +7,7 @@ import {
   PALETTE_LIMIT,
   useConnectionOptions,
   useOrgOptions,
+  usePlatformOrgOptions,
   useRecentPassSearch,
   useTemplateOptions,
   useUserSearch,
@@ -26,6 +27,8 @@ export interface EntityPickerProps {
   valueLabel?: string;
   /** Orgs only: leave out personal orgs, which belong to one person and take no members. */
   excludePersonal?: boolean;
+  /** Orgs only: every org of the platform directory (platform administrators) instead of the caller's memberships. */
+  allOrgs?: boolean;
   id?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
@@ -44,13 +47,16 @@ export function EntityPicker({
   placeholder,
   valueLabel,
   excludePersonal,
+  allOrgs,
   ...rest
 }: EntityPickerProps) {
   const [query, setQuery] = useState('');
   const term = useDebounced(query.trim(), 200);
   const users = useUserSearch(kind === 'user' ? term : '');
   const passes = useRecentPassSearch(kind === 'pass' ? term : '');
-  const orgs = useOrgOptions(kind === 'org');
+  const memberOrgs = useOrgOptions(kind === 'org' && !allOrgs);
+  const platformOrgs = usePlatformOrgOptions(kind === 'org' && Boolean(allOrgs), term);
+  const orgs = allOrgs ? platformOrgs : memberOrgs;
   const templates = useTemplateOptions(kind === 'template', term);
   const connections = useConnectionOptions(kind === 'connection', term);
   const Icon = ENTITY[kind].icon;

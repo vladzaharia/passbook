@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { bakedTemplates } from '../src/generated/baked-templates.ts';
 import { buildAssistantPrefix, renderAssistantPrefix } from './gen-assistant-prefix.ts';
 
 describe('assistant prefix', () => {
@@ -27,7 +28,7 @@ describe('assistant prefix', () => {
     expect(text).not.toMatch(/\{\{\s*(?:org|run|thread|now|date|today|clock|id)\b/i);
   });
 
-  it('carries the seven strict tools and the 23-blueprint catalog', async () => {
+  it('carries the seven strict tools and the whole blueprint catalog', async () => {
     const { system, tools } = await buildAssistantPrefix();
     expect((tools as { name: string; strict: boolean }[]).map((t) => [t.name, t.strict])).toEqual([
       ['get_blueprint', true],
@@ -38,7 +39,8 @@ describe('assistant prefix', () => {
       ['check_pass_change', true],
       ['finish', true],
     ]);
-    expect(system).toContain('Blueprint catalog (23)');
-    expect(system.match(/^- starter-/gm)).toHaveLength(23);
+    const count = bakedTemplates.filter((t) => t.blueprint).length;
+    expect(system).toContain(`Blueprint catalog (${count})`);
+    expect(system.match(/^- starter-/gm)).toHaveLength(count);
   });
 });

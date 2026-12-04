@@ -35,4 +35,5 @@ export const ADMIN_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org.scan.staff.create',
   'org.scan.staff.update',
   'org.scan.staff.pin_reset',
+  'org_mode.scan.badge.invite',
 ]);

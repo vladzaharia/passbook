@@ -257,4 +257,28 @@ public final class HandlerRegistryTest {
         registry.nfc.tag(null);
         assertTrue(page.sent.isEmpty());
     }
+
+    @Test public void assignDisplaysIsAnsweredAndRefusedWithoutAnyDisplay() {
+        JSONObject assign = new JSONObject();
+        ReaderContext.put(assign, "external", "customer");
+        JSONObject message = op("assignDisplays");
+        ReaderContext.put(message, "id", "a1"); ReaderContext.put(message, "assign", assign);
+        router.dispatch(message, ctx);
+        assertEquals("displaysResult", page.last().optString("event"));
+        assertEquals("a1", page.last().optString("id"));
+        assertFalse(page.last().optBoolean("ok"));
+        assertEquals("REGION_UNAVAILABLE", page.last().optString("code"));
+        assertTrue(unclaimed.isEmpty());
+    }
+
+    @Test public void displayPostAndCustomerOpsAreClaimedAndDroppedWithoutASecondaryPage() {
+        JSONObject post = op("displayPost");
+        ReaderContext.put(post, "region", "external"); ReaderContext.put(post, "message", new JSONObject());
+        router.dispatch(post, ctx);
+        JSONObject status = op("customerStatus");
+        ReaderContext.put(status, "status", "accepted");
+        router.dispatch(status, ctx);
+        assertTrue(page.sent.isEmpty());
+        assertTrue(unclaimed.isEmpty());
+    }
 }

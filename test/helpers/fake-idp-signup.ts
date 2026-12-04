@@ -27,10 +27,11 @@ export const newFakeSignup = (): FakeSignup => ({
 /** The health facts the binding reports: `setupBlock` is empty, as the fake's health has nothing unsafe. */
 export const signupHealth = (
   setup: FakeSetup,
-): Pick<IdpHealth, 'setupBlock' | 'signup' | 'client'> => {
+): Pick<IdpHealth, 'setupBlock' | 'signup' | 'client' | 'features'> => {
   const { signup: s, client: c } = setup;
   return {
     setupBlock: [],
+    features: { protectedMembers: true },
     signup: {
       allowUserSignups: s.allowUserSignups,
       emailVerification: s.emailVerification,

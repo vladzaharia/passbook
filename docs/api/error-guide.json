@@ -5345,6 +5345,12 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5374,6 +5380,12 @@
     "when": "The manager has used the organization's hourly override budget.",
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
   },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",

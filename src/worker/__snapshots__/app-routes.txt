@@ -102,6 +102,10 @@ PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
 POST /api/v1/me/emails
 POST /api/v1/me/emails
 POST /api/v1/me/emails
@@ -1569,6 +1573,7 @@ DELETE /api/v1/message-rules/:id
 GET /api/v1/message-rules/:id/runs
 GET /api/v1/message-rules/:id/runs
 GET /api/v1/message-rules/:id/runs
+ALL /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
@@ -2753,6 +2758,14 @@ POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff/:id/badges

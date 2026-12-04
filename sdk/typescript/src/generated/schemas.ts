@@ -18618,6 +18618,10 @@ export type ScanStaffBadgesRetrieveResponse = {
   };
 };
 
+export type ScanStaffBadgesSendInviteResponse = {
+  invitedAt: number;
+};
+
 export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
