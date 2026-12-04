@@ -23,6 +23,7 @@ import {
   type PublishStepId,
   reviewSections,
   StepChanges,
+  StepImpact,
   StepPrices,
   word,
 } from './publish-steps.tsx';
@@ -152,6 +153,11 @@ export function PublishDialog({
         ...(diff.isError || refresh === 'failed' ? { diff: 'Could not load the changes.' } : {}),
         ...(errors.length ? { validate: errors[0]?.message } : {}),
       },
+      impact: impact.isError
+        ? { impact: 'Could not load the impact.' }
+        : impact.data
+          ? undefined
+          : { wait: 'Loading.' },
       prices: noticeOk ? undefined : { noticeDays: 'Enter 0 to 365 days.' },
       review: stale ? { stale: 'This draft changed elsewhere.' } : undefined,
     },
@@ -212,7 +218,14 @@ export function PublishDialog({
             failed={diff.isError || refresh === 'failed'}
             errors={errors}
             plans={plans}
+          />
+        ) : null}
+        {w.id === 'impact' ? (
+          <StepImpact
             impact={impact.data}
+            loading={impact.isPending}
+            failed={impact.isError}
+            plans={plans}
           />
         ) : null}
         {w.id === 'prices' ? (

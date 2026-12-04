@@ -13,16 +13,18 @@ import { groupChanges, PublishChanges } from './publish-changes.tsx';
 import { PublishImpact } from './publish-impact.tsx';
 import type { CatalogDiff } from './publish-queries.ts';
 
-export type PublishStepId = 'changes' | 'prices' | 'review';
+export type PublishStepId = 'changes' | 'impact' | 'prices' | 'review';
 
 export const PUBLISH_STEPS = [
   { id: 'changes', title: 'Changes', heading: 'Check the changes' },
+  { id: 'impact', title: 'Impact', heading: 'Check who is affected' },
   { id: 'prices', title: 'Prices', heading: 'Set prices' },
   { id: 'review', title: 'Review', heading: 'Check and publish' },
 ] as const;
 
 export const PUBLISH_HINTS: Partial<Record<PublishStepId, string>> = {
   changes: 'Fix the errors.',
+  impact: 'Reload the impact.',
   prices: 'Enter 0 to 365 days.',
   review: 'Reload the draft.',
 };
@@ -50,9 +52,7 @@ export function StepChanges({
   failed,
   errors,
   plans,
-  impact,
 }: {
-  impact?: CatalogImpact | undefined;
   diff: CatalogDiff | undefined;
   loading: boolean;
   failed: boolean;
@@ -77,13 +77,33 @@ export function StepChanges({
         <>
           <p className="text-sm text-fg-strong">{word(changes.length, 'change')}</p>
           <PublishChanges changes={changes} plans={plans} />
-          {impact ? <PublishImpact impact={impact} plans={plans} /> : null}
         </>
       ) : loading ? (
         <Skeleton className="h-24" />
       ) : null}
     </div>
   );
+}
+
+export function StepImpact({
+  impact,
+  loading,
+  failed,
+  plans,
+}: {
+  impact: CatalogImpact | undefined;
+  loading: boolean;
+  failed: boolean;
+  plans: readonly MatrixPlan[];
+}) {
+  if (failed)
+    return (
+      <p role="alert" className="text-sm text-danger">
+        Could not load the impact.
+      </p>
+    );
+  if (impact) return <PublishImpact impact={impact} plans={plans} />;
+  return loading ? <Skeleton className="h-24" /> : null;
 }
 
 export function StepPrices({

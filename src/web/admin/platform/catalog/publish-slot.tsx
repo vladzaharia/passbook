@@ -20,11 +20,16 @@ export function PublishSlot({
   dirty: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const { data: hold } = usePublishHold(version);
+  // A held publish has its own button; a second wizard would only end in a 409. The dialog stays mounted to show the hold it just made.
+  const held = hold && hold.cancelledAt === null && hold.startedAt === null;
   return (
     <>
-      <Button disabled={blocked || dirty} onClick={() => setOpen(true)}>
-        Publish
-      </Button>
+      {held ? null : (
+        <Button disabled={blocked || dirty} onClick={() => setOpen(true)}>
+          Publish
+        </Button>
+      )}
       <PublishDialog version={version} plans={plans} open={open} onOpenChange={setOpen} />
     </>
   );

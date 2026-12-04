@@ -158,12 +158,12 @@
       "title": "Catalog publish can answer with a hold",
       "reach": "everyone",
       "reason": "pre-ga",
-      "affects": "Clients of POST /platform/catalog/versions/{id}/publish.",
+      "affects": "Clients of POST /platform/catalog/versions/{id}/publish and /retire.",
       "before": "The call always answered with a run, and a platform key with the money scope could make it.",
-      "after": "A publish that turns a gate on or up answers with a hold (held, holdId, scheduledFor) and applies 24 h later unless an admin cancels. The call needs a signed-in admin, not a key.",
+      "after": "A publish that turns a gate on, up or to a changed value answers with a hold (held, holdId, scheduledFor) and applies 24 h later unless an admin cancels. Publish, retire and cancel need a signed-in admin, not a key.",
       "action": [
         "Read held on the answer.",
-        "Publish and cancel from the console; read progress with GET /platform/catalog/versions/{id}/publish-status."
+        "Publish, retire and cancel from the console; read progress with GET /platform/catalog/versions/{id}/publish-status."
       ]
     }
   ]

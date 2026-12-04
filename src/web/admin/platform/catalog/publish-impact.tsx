@@ -18,12 +18,12 @@ export function PublishImpact({
   plans: readonly MatrixPlan[];
 }) {
   const name = (id: string) => plans.find((p) => p.id === id)?.name ?? id;
-  const lines = impact.changes.filter((c) => c.kind !== 'changed');
+  const lines = impact.changes;
   return (
     <section aria-label="Impact" className="flex flex-col gap-2">
       <h3 className="text-sm font-medium text-fg-strong">Impact</h3>
       {lines.length === 0 ? (
-        <p className="text-sm text-fg-muted">No gate turns on, up, down or off.</p>
+        <p className="text-sm text-fg-muted">No gate changes.</p>
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {lines.map((c) => (

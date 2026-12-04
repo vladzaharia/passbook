@@ -129,6 +129,7 @@ describe('publish dialog', () => {
     expect(await within(dialog).findByText('1 change')).toBeInTheDocument();
     expect(within(dialog).getByRole('region', { name: 'Admit One' })).toBeInTheDocument();
     await next(user);
+    await next(user);
     expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
     await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
@@ -149,6 +150,7 @@ describe('publish dialog', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
     await screen.findByText('1 change');
+    await next(user);
     await next(user);
     await next(user);
     await user.click(publishBtn());
@@ -173,6 +175,7 @@ describe('publish dialog', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
     await screen.findByText('1 change');
+    await next(user);
     await next(user);
     await next(user);
     await user.click(publishBtn());
@@ -226,6 +229,7 @@ const next = async (user: User) => {
 /** Opens the dialog and walks to Review. */
 const toReview = async (user: User) => {
   await openDialog(user);
+  await next(user);
   await next(user);
   await next(user);
   return screen.findByRole('dialog');
@@ -362,7 +366,7 @@ describe('publish run', () => {
       ),
     );
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    if (!screen.queryByRole('button', { name: 'Publish' })) await next(user);
+    while (!screen.queryByRole('button', { name: 'Publish' })) await next(user);
     await user.click(publishBtn());
     await waitFor(() => expect(posts).toBe(1));
   });
@@ -390,6 +394,7 @@ describe('notice days', () => {
   it('stays empty while typing and blocks Publish outside 0 to 365', async () => {
     const user = await open();
     await openDialog(user);
+    await next(user);
     await next(user);
     const field = screen.getByRole('spinbutton');
     const nextBtn = () => screen.getByRole('button', { name: 'Next' });
@@ -489,6 +494,7 @@ describe('closing the dialog', () => {
     const user = await open();
     await openDialog(user);
     await next(user);
+    await next(user);
     await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
     const field = screen.getByRole('spinbutton');
     await user.clear(field);
@@ -497,6 +503,7 @@ describe('closing the dialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await openDialog(user);
     expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    await next(user);
     await next(user);
     expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
@@ -531,6 +538,7 @@ describe('plan icons', () => {
     expect(head.querySelector('[data-plan-icon="starter"]')).not.toBeNull();
     await next(user);
     await next(user);
+    await next(user);
     expect(dialog.querySelector('[data-plan-icon="starter"]')).not.toBeNull();
   });
 });
@@ -544,6 +552,7 @@ describe('publish hold', () => {
   it('lists the impact per gate and says a raise applies after 24 h', async () => {
     const user = await open({ [`${BASE}/2/impact`]: () => json(raising) });
     const dialog = await openDialog(user);
+    await next(user);
     expect(await within(dialog).findByText('Up, 3 organizations')).toBeInTheDocument();
     await next(user);
     await next(user);
@@ -571,5 +580,32 @@ describe('publish hold', () => {
     const user = await open({ [`${BASE}/2/publish-hold`]: () => json(hold()) });
     await user.click(await screen.findByRole('button', { name: 'Publish held' }));
     expect(await screen.findByRole('button', { name: 'Cancel publish' })).toBeInTheDocument();
+  });
+
+  it('lists a changed gate and holds the publish for it', async () => {
+    const changed = impact({
+      raises: 1,
+      changes: [{ key: 'templates', preset: 'starter', kind: 'changed', orgs: 1 }],
+    });
+    const user = await open({ [`${BASE}/2/impact`]: () => json(changed) });
+    const dialog = await openDialog(user);
+    await next(user);
+    expect(await within(dialog).findByText('Changed, 1 organization')).toBeInTheDocument();
+  });
+
+  it('stops on the impact step when the impact does not load', async () => {
+    const user = await open({
+      [`${BASE}/2/impact`]: () => problem(500, 'internal', 'Broken.'),
+    });
+    await openDialog(user);
+    await next(user);
+    expect(await screen.findByText('Could not load the impact.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('hides Publish while a hold is open', async () => {
+    await open({ [`${BASE}/2/publish-hold`]: () => json(hold()) });
+    await screen.findByRole('button', { name: 'Publish held' });
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 });
