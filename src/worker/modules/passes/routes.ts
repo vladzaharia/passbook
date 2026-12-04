@@ -36,6 +36,7 @@ import { registerActionRoutes } from './routes-actions.ts';
 import { registerAssetRoutes } from './routes-assets.ts';
 import { registerBulkRoutes } from './routes-bulk.ts';
 import { registerBulkRunRoutes } from './routes-bulk-runs.ts';
+import { linkedPassStepUp, steppedUpNow } from './routes-bulk-step-up.ts';
 import { registerCheckInRoutes } from './routes-check-in.ts';
 import { registerListRoute } from './routes-list.ts';
 import { registerMemberPhotoRoutes } from './routes-member-photo.ts';
@@ -192,13 +193,14 @@ register(
   },
 );
 
+passesRoutes.post('/:id/rotate-link', linkedPassStepUp);
 register(
   passesRoutes,
   'passes',
   {
     method: 'post',
     path: '/{id}/rotate-link',
-    summary: 'Rotate the download link',
+    summary: 'Rotate the download link and email it to the holder',
     params: IdParamSchema,
     response: RotateLinkResponseSchema,
   },
@@ -206,7 +208,7 @@ register(
     const ctx = svc(c);
     const id = c.req.valid('param').id;
     const { scope, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
-    return c.json(await rotateLink(ctx, actorFor(c), id, scope, authority));
+    return c.json(await rotateLink(ctx, actorFor(c), id, scope, authority, steppedUpNow(c)));
   },
 );
 

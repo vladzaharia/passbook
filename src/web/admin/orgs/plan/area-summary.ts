@@ -1,10 +1,12 @@
 import { entitlementDef } from '@/shared/contracts/entitlements.ts';
 import {
+  expandOptions,
   type InclusionItem,
-  isChanged,
   isIncluded,
   isKnownKey,
+  isLineChanged,
   isOffValue,
+  itemLabel,
   labelOf,
   span,
   valueText,
@@ -71,8 +73,10 @@ export interface AreaSummary {
 /** The collapsed line for one area, from its rows' effective values. Pure; unknown areas and keys are fine. */
 export function areaSummary(title: string, items: readonly InclusionItem[]): AreaSummary {
   const byKey = new Map(items.map((i) => [i.key as string, i]));
-  const dots = items.map((i) => isIncluded(i));
-  const changed = items.filter((i) => isChanged(i)).length;
+  // A feature shown a line per option counts each line.
+  const lines = expandOptions(items);
+  const dots = lines.map((i) => isIncluded(i));
+  const changed = lines.filter((i) => isLineChanged(i)).length;
   const leads = LEADS[title] ?? items.map((i) => [i.key] as const);
   const parts: string[] = [];
   if (title === 'Wallets and delivery') {
@@ -87,13 +91,15 @@ export function areaSummary(title: string, items: readonly InclusionItem[]): Are
     const text = i ? short(i, noun) : undefined;
     if (text) parts.push(text);
   }
+  // No lead is on but something is: name it rather than say Off.
+  if (parts.length === 0) parts.push(...lines.filter((i) => isIncluded(i)).map(itemLabel));
   const headline = parts.slice(0, title === 'Wallets and delivery' ? 2 : 3).join(' · ') || 'Off';
   return {
     changed,
     headline,
     text: changed > 0 ? `${changed} changed · ${headline}` : headline,
     on: dots.filter(Boolean).length,
-    total: items.length,
+    total: lines.length,
     dots,
   };
 }

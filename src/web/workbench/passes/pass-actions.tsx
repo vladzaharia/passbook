@@ -140,7 +140,7 @@ export function PassActions({
       </div>
       {phone ? (
         <PreviewQr
-          url={pass.downloadUrl}
+          url={pass.downloadUrl ?? ''}
           alt={WB_PASSES.phone.qrAlt(title)}
           open={WB_PASSES.phone.open}
         />

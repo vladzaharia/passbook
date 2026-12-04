@@ -38,6 +38,7 @@ async function keyRow(
     kind?: 'service' | 'personal';
     membershipId?: string;
     templateIds?: string[];
+    scopes?: string[];
   },
 ) {
   const id = kit.f.ids.id();
@@ -54,7 +55,7 @@ async function keyRow(
       orgId,
       prefix,
       await sha256Hex(secret),
-      JSON.stringify(SCOPES),
+      JSON.stringify(o.scopes ?? SCOPES),
       o.mode,
       o.createdBy ?? null,
       kit.clock.now(),
@@ -233,6 +234,59 @@ describe('who a key acts as on the release path', () => {
       }),
       403,
       'KEY_TEST_ONLY',
+    );
+  });
+});
+
+describe('designer ops with an API key', () => {
+  it('a templates:write key applies ops; a template-limited key is refused', async () => {
+    const t = await setup();
+    const id = t.template.id;
+    const base = t.template.versions[0]?.version ?? '';
+    const ops = { baseVersion: base, ops: [{ op: 'paper', patch: { size: 'cr80' } }] };
+    const res = await send('POST', `/templates/${id}/ops?dryRun=true`, t.service, ops);
+    expect(res.status, await res.clone().text()).toBe(200);
+    const limited = await keyRow(t.org.id, {
+      mode: 'test',
+      createdBy: t.owner.userId,
+      templateIds: [id],
+    });
+    await expectProblem(await send('POST', `/templates/${id}/ops`, limited, ops), 403, [
+      'API_KEY_RESTRICTED_ROUTE',
+    ]);
+  });
+  it('refuses a key of another org, a live key, a read-only key and a creator who left', async () => {
+    const t = await setup();
+    const id = t.template.id;
+    const ops = {
+      baseVersion: t.template.versions[0]?.version ?? '',
+      ops: [{ op: 'paper', patch: { size: 'cr80' } }],
+    };
+    const other = await makeOrg(kit.f);
+    const otherOwner = await kit.member(other.id, ['org_admin']);
+    const foreign = await keyRow(other.id, { mode: 'test', createdBy: otherOwner.userId });
+    const denied = await send('POST', `/templates/${id}/ops?dryRun=true`, foreign, ops);
+    // The same status as the sibling write route that loads the template by id.
+    const sibling = await send('POST', `/templates/${id}/preview`, foreign, {});
+    expect(denied.status).toBe(sibling.status);
+    expect(denied.status).toBe(404);
+    const live = await keyRow(t.org.id, { mode: 'live', createdBy: t.owner.userId });
+    await expectProblem(
+      await send('POST', `/templates/${id}/ops`, live, ops),
+      403,
+      'KEY_TEST_ONLY',
+    );
+    const reader = await keyRow(t.org.id, {
+      mode: 'test',
+      createdBy: t.owner.userId,
+      scopes: ['templates:read'],
+    });
+    expect((await send('POST', `/templates/${id}/ops`, reader, ops)).status).toBe(403);
+    const gone = await keyRow(t.org.id, { mode: 'test', createdBy: otherOwner.userId });
+    await expectProblem(
+      await send('POST', `/templates/${id}/ops`, gone, ops),
+      403,
+      'KEY_CREATOR_NOT_MEMBER',
     );
   });
 });

@@ -51,6 +51,8 @@ export function deliveryReason(entry: Pick<Entry, 'id' | 'kind'>): string | null
 const captured = (e: Entry) => e.state === 'sent' && e.errorCode === 'TEST_MODE';
 
 /** A push with no registered device reached nothing: neutral, never "Sent". */
+const suppressed = (e: Entry) => e.errorCode === 'RECIPIENT_SUPPRESSED';
+
 const noDevices = (e: Entry) => e.state === 'cancelled' && e.errorCode === 'NO_DEVICES';
 
 function SendEmailCard({
@@ -240,7 +242,9 @@ export function DeliveryTab({ pass, readOnly }: { pass: PassDetailDto; readOnly:
         header: 'Error',
         cell: ({ row }) =>
           row.original.errorCode && !noDevices(row.original) && !captured(row.original) ? (
-            <span className="font-mono text-xs text-fg-muted">{row.original.errorCode}</span>
+            <span className="font-mono text-xs text-fg-muted">
+              {suppressed(row.original) ? 'Unsubscribed or bounced' : row.original.errorCode}
+            </span>
           ) : (
             <span className="text-fg-subtle">—</span>
           ),

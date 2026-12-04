@@ -222,17 +222,23 @@ export async function deliverBundleEmail(
     return;
   }
   let messageId: string;
+  let suppressed: true | undefined;
   try {
-    ({ messageId } = await depsOf(ctx.env).mailer.send({
+    ({ messageId, suppressed } = await depsOf(ctx.env).mailer.send({
       to,
       subject: email.subject,
       html: email.html,
       text: email.text,
       fromName: email.fromName ?? platform['email.senderName'],
+      orgId: bundle.org_id,
       ...(replyTo ? { replyTo } : {}),
     }));
   } catch {
     await uncertainEmail(ctx, claimed, target);
+    return;
+  }
+  if (suppressed) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'RECIPIENT_SUPPRESSED');
     return;
   }
   await finishSent(ctx, row, lease, messageId);

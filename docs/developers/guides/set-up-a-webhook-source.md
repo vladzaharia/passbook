@@ -49,6 +49,12 @@ curl -X POST "$WEBHOOK_URL" \
 - A body is at most 256 KB. Send fewer records per request when it is larger.
 - A request holds at most 100 records.
 
+## Next
+
+- Tie a pass to the order or booking behind it: [Links and external IDs](/developers/guides/links-and-external-ids).
+- Send pass changes back to a vendor: [Two-way sync](/developers/guides/two-way-sync).
+- A vendor that signs in with OAuth: [Connect with OAuth](/developers/guides/connect-with-oauth).
+
 ## Result
 
 Connections also runs a live check that waits for the first request.

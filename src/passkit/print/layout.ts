@@ -4,8 +4,9 @@
  */
 import { BLOCK_REGIONS } from './blocks/schema.ts';
 import type { FitEvent } from './blocks/types.ts';
+import type { Rect } from './box.ts';
 import { stockClass } from './check-types.ts';
-import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
+import { above, frameFor, layoutPage, type Placed, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
 import { drawBack } from './layout-back.ts';
 import { drawBarcode } from './layout-barcode.ts';
@@ -85,15 +86,26 @@ const DRAW: Record<SlotType, Draw> = {
 export interface SlotOut {
   placed: Placed;
   drawn: Drawn;
+  /** A region slot: the block ids it drew, each with its box in page mm (before any turn). */
+  blocks: { id: string; rect: Rect }[];
+}
+
+/** A drawn block's box on its scene page, in the page's own millimetres (a turned sheet included). */
+export interface BlockBox {
+  id: string;
+  slot: string;
+  rect: Rect;
 }
 
 export interface FaceOut<D = unknown> {
   face: Face;
   page: ScenePage<D>;
   slots: SlotOut[];
+  /** Every drawn block of the face with its box on `page`. Extra output: no pen reads it. */
+  blocks: BlockBox[];
 }
 
-interface Faces<D> {
+export interface Faces<D> {
   faces: FaceOut<D>[];
   lossy: boolean;
   blanked: string[];
@@ -143,7 +155,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   // Frames are portrait pages. Ledger is Tabloid turned: its faces lay out on the Tabloid page and
   // are turned a quarter onto the landscape sheet, not stretched across it.
   const turn = input.size === 'ledger';
-  const page = pageRect(turn ? 'tabloid' : input.size);
+  const page = layoutPage(input.size);
   const blanked = new Set<string>();
   const undrawn = new Set<string>();
   const fit: FitEvent[] = [];
@@ -195,7 +207,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     for (const p of ordered) {
       const drawn = drawSlot(ctx as FaceCtx, p);
       if (!drawn) continue;
-      slots.push({ placed: p, drawn });
+      slots.push({ placed: p, drawn, blocks: drawn.blocks ?? [] });
       items.push(...drawn.items);
       if (drawn.top) top.push(...drawn.top);
     }
@@ -213,6 +225,16 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
         items: turn ? [{ type: 'group', x: page.h, y: 0, rotate: 90, items: drawn }] : drawn,
       },
       slots,
+      blocks: slots.flatMap((o) =>
+        o.blocks.map((b) => ({
+          id: b.id,
+          slot: o.placed.slot.id,
+          // The turned sheet carries its items in a group rotated a quarter about the page's top right.
+          rect: turn
+            ? { x: page.h - b.rect.y - b.rect.h, y: b.rect.x, w: b.rect.h, h: b.rect.w }
+            : b.rect,
+        })),
+      ),
     });
   }
   // A saved list for a region the frames do not map is not drawn; say so.
@@ -233,7 +255,11 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
 
 /** The Scene for one print: card `both` is front then back; card `front` and paper are one page. */
 export function layoutScene<D>(input: LayoutInput<D>): Scene<D> {
-  const { faces, lossy, blanked, undrawn, fit } = layoutFaces(input);
+  return sceneOf(layoutFaces(input));
+}
+
+/** The Scene of faces already laid out, for a caller that also wants their block boxes. */
+export function sceneOf<D>({ faces, lossy, blanked, undrawn, fit }: Faces<D>): Scene<D> {
   return {
     pages: faces.map((f) => f.page),
     lossy,

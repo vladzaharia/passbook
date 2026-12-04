@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].action: field added",
+      "class": "additive",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].action: field added",
+      "note": "Groups rows say what Set up does with each group: done, create, use, rename, keep or blocked."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].name: field added",
+      "class": "additive",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].name: field added",
+      "note": "Groups rows carry the real group name."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].reason: field added",
+      "class": "additive",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].reason: field added",
+      "note": "A blocked group row carries the stable reason word."
+    }
+  ]
+}

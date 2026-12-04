@@ -125,7 +125,7 @@ export function LoadedPassDetail({
   const showing = picked !== undefined && version.data ? picked : p.version;
   const channelSource = useMemo(
     () =>
-      previewSource(source, template.data, {
+      previewSource({ ...source, assetBaseUrl: source.assetBaseUrl ?? '' }, template.data, {
         input: p.personalization,
         version: p.templateVersion,
         testBand: p.testPreview,
@@ -147,8 +147,8 @@ export function LoadedPassDetail({
         apple={
           <PassPreviewPanel
             passJson={source.passJson}
-            assetBaseUrl={source.assetBaseUrl}
-            assetNames={source.assetNames}
+            assetBaseUrl={source.assetBaseUrl ?? ''}
+            assetNames={source.assetBaseUrl === null ? [] : source.assetNames}
             transitionName={size === 'sheet' ? undefined : `pass-${p.id}`}
             celebrate={size !== 'sheet' && created.mark?.first === true}
             enter={deal && picked === undefined && size !== 'sheet'}
@@ -284,8 +284,8 @@ export function LoadedPassDetail({
         still={
           <PassPreview
             passJson={p.passJson}
-            assetBaseUrl={p.assetBaseUrl}
-            assetNames={p.assetNames}
+            assetBaseUrl={p.assetBaseUrl ?? ''}
+            assetNames={p.assetBaseUrl === null ? [] : p.assetNames}
             still
             dim={voided}
             removed={removed}

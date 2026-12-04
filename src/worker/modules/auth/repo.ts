@@ -128,15 +128,22 @@ export async function adoptPrimaryEmail(
 }
 
 /** No-op when the primary email is already taken; callers re-select. */
-export async function insertUser(
+export function insertUserStmt(
   db: Db,
   user: { id: string; name: string | null; email: string; now: number },
-): Promise<void> {
-  await run(
+) {
+  return stmt(
     db,
     'INSERT OR IGNORE INTO users (id, name, primary_email, created_at) VALUES (?, ?, ?, ?)',
     [user.id, user.name, user.email, user.now],
   );
+}
+
+export async function insertUser(
+  db: Db,
+  user: { id: string; name: string | null; email: string; now: number },
+): Promise<void> {
+  await insertUserStmt(db, user).run();
 }
 
 export type EmailVia = 'magic_link' | 'oidc' | 'admin';

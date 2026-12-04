@@ -77,7 +77,14 @@ export function mergePassJson(cx: Cx, b: Json | undefined, o: Json, t: Json): Js
   if (!so || !st) return leaf({ ...cx, part: 'pass.meta' }, [], b, o, t) ?? o;
   const out: Record<string, Json> = {};
   const put = (v: V, into?: Record<string, Json>) => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) Object.assign(into ?? out, v);
+    if (v && typeof v === 'object' && !Array.isArray(v))
+      for (const [k, x] of Object.entries(v))
+        Object.defineProperty(into ?? out, k, {
+          value: x,
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
   };
   put(rules.meta(cx, [], sb?.meta, so.meta, st.meta));
   put(rules.relevance(cx, [], sb?.relevance, so.relevance, st.relevance));

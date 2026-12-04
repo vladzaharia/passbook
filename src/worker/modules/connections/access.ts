@@ -1,4 +1,4 @@
-import { type AuthContext, assertOrgAccess } from '../../platform/auth.ts';
+import { type AuthContext, assertOrgAccess, modeOf } from '../../platform/auth.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,6 +12,16 @@ type ConnectionCapability = 'integrations:read' | 'integrations:manage';
 export type ConnectionAuthority = TenantPassWrite;
 /** Trusted work with no tenant principal (seeding, fixtures, jobs) names itself instead of passing nothing. */
 export type ConnectionWriter = ConnectionAuthority | 'system';
+
+/**
+ * Connections have no Test environment: a Test-mode principal reads nothing and writes nothing here, and the
+ * refusal is the same 404 as a connection that does not exist. Call it first in every route that writes or
+ * drives a vendor, a sync, a hook or an outbound op.
+ */
+export function assertLive(auth: AuthContext | undefined, notFound?: () => Error): void {
+  if (modeOf(auth) === 'live') return;
+  throw notFound?.() ?? new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+}
 
 /** Check the stored resource's organization, never a caller-supplied replacement for it. */
 export async function authorizeConnection(

@@ -1,0 +1,86 @@
+{
+  "id": "baseline-commerce",
+  "regions": {
+    "lead": [
+      {
+        "id": "valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}",
+        "keep": true
+      },
+      {
+        "id": "holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}",
+        "keep": true
+      },
+      {
+        "id": "venue",
+        "kind": "field",
+        "label": "Where",
+        "text": "{{event.venue}}"
+      }
+    ],
+    "details": [
+      {
+        "id": "reward",
+        "kind": "field",
+        "label": "Reward",
+        "text": "{{fields.reward}}"
+      },
+      {
+        "id": "items",
+        "kind": "list",
+        "title": "Items",
+        "role": "items"
+      },
+      {
+        "id": "extras",
+        "kind": "list",
+        "title": "Extras",
+        "role": "extras"
+      },
+      {
+        "id": "fields",
+        "kind": "columns",
+        "source": "fields"
+      }
+    ],
+    "stub": [
+      {
+        "id": "stub-offer",
+        "kind": "field",
+        "label": "Offer",
+        "text": "{{fields.offer}}"
+      },
+      {
+        "id": "stub-valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}"
+      }
+    ],
+    "info": [
+      {
+        "id": "help",
+        "kind": "list",
+        "title": "How to use",
+        "role": "help"
+      },
+      {
+        "id": "contact",
+        "kind": "note",
+        "title": "Questions",
+        "text": "{{fields.contact}}"
+      }
+    ],
+    "foot": [
+      {
+        "id": "terms",
+        "kind": "terms"
+      }
+    ]
+  }
+}

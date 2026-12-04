@@ -19,7 +19,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-entitled.ts',
       'src/worker/platform/repo-entitlements.ts',
     ],
-    hash: 'f629a278acd7',
+    hash: '9f433ad05d90',
   },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:

@@ -4,7 +4,6 @@ import type { BindPassConnectionSchema } from '../../../shared/contracts/index.t
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { detailOf } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -64,6 +63,15 @@ export async function bindPassConnection(
     fieldSources = body.resetFieldSources === false ? { ...owned, ...pass.fieldSources } : owned;
   }
   const credentialKeysetCommitment = await ensureCredentialRefKeyset(db, ctx.env);
+  const audit = {
+    orgId: pass.orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: connectionId ? 'pass.bind' : 'pass.unbind',
+    targetType: 'pass',
+    targetId: pass.id,
+    detail: { connectionId, externalRef },
+  };
   try {
     if (
       !(await setBinding(
@@ -71,6 +79,7 @@ export async function bindPassConnection(
         pass,
         { connectionId, externalRef, fieldSources, generation, connectionMode },
         authority,
+        audit,
       ))
     )
       throw new ConflictError('The pass or connection changed. Retry.', 'PASS_CONFLICT');
@@ -79,15 +88,6 @@ export async function bindPassConnection(
     if (info?.kind === 'unique' && /passes\.external_ref/.test(info.detail)) throw refTaken();
     throw error;
   }
-  await recordAudit(ctx, {
-    orgId: pass.orgId,
-    actorType: actor.type,
-    actorId: actor.id,
-    action: connectionId ? 'pass.bind' : 'pass.unbind',
-    targetType: 'pass',
-    targetId: pass.id,
-    detail: { connectionId, externalRef },
-  });
   if (connectionId)
     await requestRefresh(
       ctx,

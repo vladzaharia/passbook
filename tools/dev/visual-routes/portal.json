@@ -23,5 +23,10 @@
     "role": "holder",
     "path": "/passes/{myPassId}",
     "name": "portal-pass-detail"
+  },
+  {
+    "role": "holder",
+    "path": "/account/approvals/{approvalId}",
+    "name": "portal-approval-none"
   }
 ]

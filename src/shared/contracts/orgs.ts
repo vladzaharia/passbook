@@ -142,3 +142,19 @@ export const EmailPreviewQuerySchema = z.object({
     .optional(),
   supportUrl: z.union([z.literal(''), OrgSettingsSchema.shape['support.url'].unwrap()]).optional(),
 });
+
+/** A security notice to an org's admins, mailed as written. `sent` is the admins reached, `failed` those not. */
+export const SecurityNoticeSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1)
+    .max(150)
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: a subject is one line
+    .regex(/^[^\u0000-\u001f\u007f-\u009f\u2028\u2029]+$/, 'One line.'),
+  body: z.string().trim().min(1).max(5000),
+});
+export const SecurityNoticeResultSchema = z.object({
+  sent: z.number().int(),
+  failed: z.number().int(),
+});

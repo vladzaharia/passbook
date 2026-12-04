@@ -3,8 +3,12 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import * as repo from './repo-magic.ts';
 
-export const DEFAULT_DAILY_CAP = 2000;
+export const DEFAULT_DAILY_CAP = 20000;
+/** Per org, so one tenant's passes cannot spend the whole platform budget. */
+export const ORG_DAILY_CAP = 200;
 export const EMAIL_HOURLY_CAP = 5;
+/** Per address per day, so draining an org budget takes many addresses. */
+export const EMAIL_DAILY_CAP = 10;
 export const IP_DAILY_CAP = 30;
 export const VERIFY_USER_DAILY_CAP = 10;
 /** Identity-proof mails one Pocket ID subject may trigger per day. */
@@ -29,10 +33,27 @@ export async function withinCaps(ctx: ServiceContext, email: string): Promise<bo
   return perEmail <= EMAIL_HOURLY_CAP;
 }
 
+/** Per-address daily sends; the hourly cap alone would allow 120 a day. */
+export async function withinEmailDailyCap(ctx: ServiceContext, email: string): Promise<boolean> {
+  const key = await keyedDigest(ctx.env, 'counter.magic-email.v1', email);
+  const count = await repo.bumpCounter(
+    ctx.env.DB,
+    `magic:emaild:${key}`,
+    dayStart(ctx.clock.now()),
+  );
+  return count <= EMAIL_DAILY_CAP;
+}
+
 /** Counted only for addresses that would receive mail, so strangers cannot burn the cap. */
 export async function withinDailyCap(ctx: ServiceContext): Promise<boolean> {
   const now = ctx.clock.now();
   return (await repo.bumpCounter(ctx.env.DB, 'magic:daily', dayStart(now))) <= dailyCapOf(ctx.env);
+}
+
+/** The org-scoped share of the daily budget; same silent refusal as the global cap. */
+export async function withinOrgDailyCap(ctx: ServiceContext, orgId: string): Promise<boolean> {
+  const count = await repo.bumpCounter(ctx.env.DB, `magic:org:${orgId}`, dayStart(ctx.clock.now()));
+  return count <= ORG_DAILY_CAP;
 }
 
 /** Per-network sends for known addresses. Requests with no usable address are not capped. */

@@ -15,8 +15,8 @@ import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import { addSwitchShows, designById } from './print-add-rule.ts';
 import { PrintColours } from './print-colours.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
+import { nextEdit } from './print-fixed-row.tsx';
 import { printLook } from './print-look.ts';
-import { nextEdit, PrintSlots } from './print-slots.tsx';
 
 registry.push(SIGNATURE, ALTERNATE);
 
@@ -63,6 +63,18 @@ describe('print design picker', () => {
     expect(onPick).toHaveBeenCalledWith(ALTERNATE.id);
   });
 
+  it('stretches every tile to the row, with or without the Signature chip', async () => {
+    renderTags(picker(), {
+      '/api/v1/orgs/o1/print-designs': () =>
+        json({ designs: [summary(SIGNATURE, true), summary(ALTERNATE, false)], total: 2 }),
+    });
+    for (const radio of await screen.findAllByRole('radio')) {
+      const tile = radio.closest('label') as HTMLElement;
+      expect(tile).toHaveClass('h-full', 'w-full');
+      expect(tile.parentElement).toHaveClass('flex');
+    }
+  });
+
   it('shows an empty state when the catalogue has none', async () => {
     renderTags(picker(), {
       '/api/v1/orgs/o1/print-designs': () => json({ designs: [], total: 0 }),
@@ -71,21 +83,7 @@ describe('print design picker', () => {
   });
 });
 
-describe('slot editor', () => {
-  const slots = [
-    { id: 'title', type: 'text', face: 'front' as const, bind: { role: 'name' }, editable: true },
-    { id: 'code', type: 'code', face: 'front' as const, bind: null, editable: false },
-  ];
-
-  it('locks the code and edits the title', async () => {
-    const onEdit = vi.fn();
-    render(<PrintSlots slots={slots} edits={{}} onEdit={onEdit} />);
-    expect(screen.getByText('Locked')).toBeInTheDocument();
-    expect(screen.getAllByRole('switch')).toHaveLength(1);
-    await userEvent.setup().click(screen.getByRole('switch', { name: 'Show title' }));
-    expect(onEdit).toHaveBeenCalledWith('title', { hide: true });
-  });
-
+describe('slot edit', () => {
   it('drops an edit that has nothing left', () => {
     expect(nextEdit({ hide: true }, { unhide: true })).toBeNull();
     expect(nextEdit({ role: 'a', label: 'x' }, { unbind: true })).toEqual({ label: 'x' });

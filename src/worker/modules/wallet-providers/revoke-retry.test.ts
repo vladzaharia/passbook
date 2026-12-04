@@ -1,6 +1,7 @@
 // D10c-01: the real sweep against real rows. Nothing here mocks reconcile or picks a request key.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import {
@@ -107,6 +108,94 @@ async function stranded() {
 }
 
 describe('stranded revoke sweep', () => {
+  it.each([
+    [1, 'retry', 3_600_000],
+    [8, 'failed', null],
+  ] as const)('a rate-limited revoke at attempt %i ends %s', async (attempts, expected, wait) => {
+    const { f, db, instanceId } = await stranded();
+    const op = await first<{ id: string }>(
+      db,
+      "SELECT id FROM wallet_provider_instance_operations WHERE instance_id = ? AND kind = 'revoke' ORDER BY version DESC LIMIT 1",
+      [instanceId],
+    );
+    await run(
+      db,
+      "UPDATE wallet_provider_instance_operations SET state = 'retry', attempts = ?, completed_at = NULL WHERE id = ?",
+      [attempts - 1, op?.id ?? ''],
+    );
+    const target = { ...(await desired(f, instanceId)), claimHandle: newWalletClaimHandle() };
+    const ctx = jobCtxOf(f.kit);
+    const now = f.kit.clock.now();
+    expect(await claimWalletOperation(ctx, { ...target, now })).toBe('claimed');
+    expect(
+      await completeWalletOperation(ctx, {
+        ...target,
+        now,
+        result: {
+          kind: 'failure',
+          reason: 'rate_limited',
+          retryable: true,
+          retryAfterMs: 3_600_000,
+        },
+      } as never),
+    ).toBe(expected);
+    const row = await first<{ state: string; next: number | null }>(
+      db,
+      'SELECT state, next_attempt_at AS next FROM wallet_provider_instance_operations WHERE id = ?',
+      [op?.id ?? ''],
+    );
+    expect(row).toEqual({ state: expected, next: wait === null ? null : now + wait });
+  });
+
+  it('skips a revoke while its credential is rate limited and spends no round', async () => {
+    const { f, db, instanceId, t0 } = await stranded();
+    const account = (await first<{ id: string; source: string | null }>(
+      db,
+      `SELECT a.id, a.credential_source_id AS source FROM wallet_provider_accounts a
+      JOIN wallet_provider_instances i ON i.account_id = a.id WHERE i.id = ?`,
+      [instanceId],
+    )) ?? { id: '', source: null };
+    for (const name of [
+      'wallet_enrolments_source_guard',
+      'wallet_enrolments_switch_off',
+      'wallet_enrolments_step',
+    ])
+      await run(db, `DROP TRIGGER IF EXISTS ${name}`);
+    await run(
+      db,
+      `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint,
+      created_at, updated_at) VALUES ('breaker-credential', 'org', ?, 'test', ?, ?, 'abcd', 1, 1)`,
+      [f.pass.orgId, f.scope.provider, await sha256Hex('breaker-credential')],
+    );
+    await run(
+      db,
+      `UPDATE wallet_provider_accounts SET credential_source_id = 'breaker-credential'
+      WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
+      [instanceId],
+    );
+    await run(db, 'UPDATE wallet_provider_instances SET rate_limited_until = ? WHERE id = ?', [
+      t0 + 2 * H,
+      instanceId,
+    ]);
+    const s = sweeper(f);
+    f.kit.clock.set(t0 + H);
+    expect(await listed(db, t0 + H, instanceId)).toHaveLength(0);
+    await s.sweep();
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
+
+    f.kit.clock.set(t0 + 2 * H);
+    expect(await listed(db, t0 + 2 * H, instanceId)).toHaveLength(1);
+    // The breaker has expired; put the account back on its fixture credential so the revoke can be built.
+    await run(db, 'UPDATE wallet_provider_accounts SET credential_source_id = ? WHERE id = ?', [
+      account.source,
+      account.id,
+    ]);
+    await s.sweep();
+    expect((await revokeOps(f, instanceId)).map((o) => o.state)).toEqual(['failed', 'pending']);
+    // The held sweep did not burn the first daily round.
+    expect(s.logs).toEqual([{ level: 'info', code: 'WALLET_REVOKE_RETRIED' }]);
+  });
+
   it('re-sends a failed revoke as a new operation when due, once per round', async () => {
     const { f, instanceId, t0 } = await stranded();
     const s = sweeper(f);

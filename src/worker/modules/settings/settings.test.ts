@@ -16,6 +16,7 @@ import {
   makeUser,
   type SessionFixture,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { createApp } from '../../app.ts';
@@ -193,7 +194,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await run(env.DB, 'DELETE FROM settings');
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   clearSettingsCache(env.DB);
   fx = fixtures(appEnv);
   const admin = await makeUser(fx);

@@ -2,7 +2,9 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../test/helpers/denial.ts';
 import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
+import { TURNSTILE_ACTION } from '../../shared/turnstile.ts';
 import { createApp } from '../app.ts';
+import { siteverifyPass } from '../modules/auth/turnstile-test-stub.ts';
 import type { AppEnv } from './env.ts';
 import { PERMISSIONS_POLICY } from './security-headers.ts';
 
@@ -271,7 +273,7 @@ describe('csrf', () => {
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
       if (url.hostname !== 'challenges.cloudflare.com') throw new Error(`Unexpected fetch ${url}`);
-      return Response.json({ success: true });
+      return siteverifyPass(TURNSTILE_ACTION);
     }) as typeof fetch;
     try {
       const ok = await call('/auth/magic/request', {

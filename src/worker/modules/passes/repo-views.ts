@@ -1,12 +1,15 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type PassView, PassViewListSchema } from '../../../shared/contracts/pass-views.ts';
 import { first, run } from '../../platform/db.ts';
+import { parseJsonValue } from '../../platform/json-column.ts';
+import type { Logger } from '../../platform/log.ts';
 
 /** The org's saved views for a mode, with the revision to send back; a stored value that no longer parses reads as none. */
 export async function readPassViews(
   db: D1Database,
   orgId: string,
   mode: Mode,
+  log?: Logger,
 ): Promise<{ items: PassView[]; revision: number }> {
   const row = await first<{ items: string; revision: number }>(
     db,
@@ -14,7 +17,9 @@ export async function readPassViews(
     [orgId, mode],
   );
   if (!row) return { items: [], revision: 0 };
-  const parsed = PassViewListSchema.shape.items.safeParse(JSON.parse(row.items));
+  const parsed = PassViewListSchema.shape.items.safeParse(
+    parseJsonValue(row.items, 'pass_views.items', log),
+  );
   return { items: parsed.success ? parsed.data : [], revision: row.revision };
 }
 

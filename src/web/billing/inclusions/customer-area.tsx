@@ -2,7 +2,7 @@ import { FOOTER_SAMPLE, PLAN_COPY } from '@/shared/copy/plans.ts';
 import type { FooterLevel } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
-import { type InclusionItem, isOffValue, labelOf, valueText } from './item.ts';
+import { type InclusionItem, itemId, itemIsOff, itemLabel, itemValueText } from './item.ts';
 import { includedText } from './meter-included.ts';
 import { GROUP_AREA, rowIconFor } from './row-icons.ts';
 
@@ -38,14 +38,14 @@ export function CustomerArea({
         className="grid grid-cols-1 gap-x-10 @[35rem]:grid-cols-2 [&>li:last-child]:border-b-0 @[35rem]:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0"
       >
         {rows.map((item) => {
-          const off = isOffValue(item.key, item.value);
+          const off = itemIsOff(item);
           const rowIcon = rowIconFor(item.key, title);
           const own = included?.[item.key];
           return (
-            <li key={item.key} data-row-id={item.key} className={rowClass}>
+            <li key={itemId(item)} data-row-id={itemId(item)} className={rowClass}>
               <span className={cn('flex min-w-0 items-center gap-2', off && 'text-fg-muted')}>
                 {rowIcon ? <RowIcon icon={rowIcon} /> : null}
-                <span className="min-w-0">{labelOf(item.key)}</span>
+                <span className="min-w-0">{itemLabel(item)}</span>
               </span>
               <span
                 className={cn(
@@ -53,9 +53,7 @@ export function CustomerArea({
                   off ? 'text-fg-muted' : 'font-semibold text-fg-strong',
                 )}
               >
-                {own !== undefined && item.value === null
-                  ? includedText(own)
-                  : valueText(item.key, item.value)}
+                {own !== undefined && item.value === null ? includedText(own) : itemValueText(item)}
               </span>
             </li>
           );

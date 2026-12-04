@@ -4,7 +4,7 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
-import { PRE_PAUSE_HOOKS } from './overage.ts';
+import { computeOverage, PRE_PAUSE_HOOKS } from './overage.ts';
 import { ALERT_SUPPRESSORS } from './overage-alerts.ts';
 import { readBillingProjection, readOverageCap, setOverageCap } from './service-overage.ts';
 
@@ -93,6 +93,25 @@ describe('overage cap api', () => {
       alerts: false,
     });
     expect(lowered).toMatchObject({ paused: true, alerts: false });
+  });
+
+  it('runs pre-pause hooks once on the pause, never on a read or a no-op save', async () => {
+    const orgId = await starterOrg();
+    const calls: number[] = [];
+    PRE_PAUSE_HOOKS.push(async (_c, input) => {
+      calls.push(input.capMinor);
+      return false;
+    });
+    mocks.issued = 5000 + 20_000;
+    await readOverageCap(ctx(), orgId);
+    await setOverageCap(ctx(), actor, authorityOf(orgId), { capMinor: null, alerts: true });
+    expect(calls).toEqual([]);
+    await computeOverage(ctx(), orgId);
+    expect(calls).toEqual([14_900]);
+    await readOverageCap(ctx(), orgId);
+    await setOverageCap(ctx(), actor, authorityOf(orgId), { capMinor: null, alerts: true });
+    await computeOverage(ctx(), orgId);
+    expect(calls).toEqual([14_900]);
   });
 
   it('projects the month on the plan', async () => {

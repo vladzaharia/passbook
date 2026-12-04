@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/idp/scim-token/revoke new operation",
+      "class": "additive",
+      "operationId": "polaris-setup.postPlatformIdpScimTokenRevoke",
+      "op": "POST /api/v1/platform/idp/scim-token/revoke",
+      "change": "new operation",
+      "note": "Emergency stop: retires the active and pending SCIM tokens at once (Polaris ID sign-in and step-up, no keys)."
+    }
+  ]
+}

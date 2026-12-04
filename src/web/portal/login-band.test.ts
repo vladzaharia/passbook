@@ -7,6 +7,9 @@ const ROOT = join(import.meta.dirname, '../../..');
 const squash = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, '');
 const spa = squash(readFileSync(join(ROOT, 'src/web/portal/login-scene.css'), 'utf8'));
 const ssrShell = squash(readFileSync(join(ROOT, 'src/web/ui/hosted-card.css'), 'utf8'));
+/** The page band only: the sheet and dialog sizes carry their own band (the step-up title row). */
+const pageRules = (css: string) =>
+  css.replace(/[^{}]*\[data-size="(?:sheet|dialog)"\][^{}]*\{[^}]*\}/g, '');
 const ssr = squash(readFileSync(join(ROOT, 'src/worker/ssr/hosted.ts'), 'utf8'));
 
 /** [padding-inline, brand height] at 640 and up, then under 640. */
@@ -39,7 +42,7 @@ describe('sign-in band', () => {
   });
 
   it('matches the worker pages: insets, the face line and the seat', () => {
-    expect(bandMetrics(ssrShell, '\\.band', '\\.brand')).toEqual(
+    expect(bandMetrics(pageRules(ssrShell), '\\.band', '\\.brand')).toEqual(
       bandMetrics(spa, '\\.wl-login-band', '\\.wl-login-brand'),
     );
     expect(spa).toMatch(

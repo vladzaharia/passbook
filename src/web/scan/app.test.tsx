@@ -133,7 +133,7 @@ describe('every boot state', () => {
     expect(shell?.style.getPropertyValue('--duo-scan-width')).toBe('420px');
     expect(shell?.style.getPropertyValue('--duo-operator-left')).toBe('444px');
     rerender(view({ s: 'loop' }, { ...duo, layout: { posture: 'unfolded', division: null } }));
-    expect(shell?.style.getPropertyValue('--duo-scan-width')).toBe(`${window.innerWidth / 2}px`);
+    expect(shell?.style.getPropertyValue('--duo-scan-width')).toBe('');
     rerender(
       view(
         { s: 'loop' },

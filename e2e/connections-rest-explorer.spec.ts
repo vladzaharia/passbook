@@ -1,6 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { recentAdminApi, stepUpAdmin, uid } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
 
@@ -80,7 +79,7 @@ async function answerProbe(page: Page, pattern: string, posts: Record<string, un
 test('connection page: fetch a sample, click through it, prove page 2, save', async ({ page }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',
@@ -134,7 +133,7 @@ test('connection page: fetch a sample, click through it, prove page 2, save', as
 test('connection page: the platform refusing an address is one line', async ({ page }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',
@@ -197,7 +196,7 @@ test('connection page: no list is a curious question, and a missing holder email
 }) => {
   const seed = readSeed();
   await stepUpAdmin(page);
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const created = await api.send('POST', '/api/v1/connections', {
     orgId: seed.org.id,
     connectorType: 'http-json',

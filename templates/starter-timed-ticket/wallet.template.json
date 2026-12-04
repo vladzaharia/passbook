@@ -275,6 +275,11 @@
       "orderRef"
     ],
     "group": "get-in",
+    "family": {
+      "id": "events",
+      "label": "Events"
+    },
+    "variant": "Timed",
     "aliases": [
       "time slot",
       "admission",

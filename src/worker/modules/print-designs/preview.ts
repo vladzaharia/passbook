@@ -1,7 +1,10 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
+import type { BlockLists } from '../../../passkit/print/blocks/schema.ts';
 import { facesOf, frameFor, hasFrame } from '../../../passkit/print/frames.ts';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
+import { SAMPLE_CODE, sampleContent } from '../../../passkit/print/sample-content.ts';
+import type { Scene } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf, isCard } from '../../../passkit/print/schema-base.ts';
 import type { PrintDesignPreview } from '../../../shared/contracts/print-designs.ts';
@@ -12,18 +15,16 @@ import type { AssetSource } from '../prints/pdf-fonts.ts';
 import { renderScene } from '../prints/pdf-scene.ts';
 import type { SceneDrawing } from '../prints/pdf-scene-code.ts';
 import { findDesign } from './catalogue.ts';
-import { SAMPLE_CODE, sampleContent } from './preview-sample.ts';
 
 /** The door code and its typed form: never edited. */
 const LOCKED = new Set(['code', 'typed']);
 const BLUE = { bg: '#1d3557', fg: '#ffffff', accent: '#e63946' };
 
-/** A sample print of a design as a PDF: made-up content, a made-up code, no pass behind it. */
-export async function previewPdf(
-  assets: AssetSource,
-  body: PrintDesignPreview,
+/** The sample scene of a design: made-up content, a made-up code, no pass behind it. */
+export function previewScene(
+  body: PrintDesignPreview & { blocks?: BlockLists },
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
-): Promise<Uint8Array> {
+): Scene<SceneDrawing> {
   const design = findDesign(body.design, designs);
   if (!hasFrame(design, body.size))
     throw new ValidationError(
@@ -57,19 +58,20 @@ export async function previewPdf(
       })),
       'PRINT_SLOT_LOCKED',
     );
-  const base = sampleContent();
+  const base = sampleContent(card ? 'card' : 'paper');
   const content = {
     ...base,
     ...(body.fields ? { fields: body.fields } : {}),
     ...(body.back?.length ? { roles: { ...base.roles, back: body.back } } : {}),
   };
   const colours = body.palette ?? BLUE;
-  const scene = layoutScene<SceneDrawing>({
+  return layoutScene<SceneDrawing>({
     design,
     size: body.size,
     faces: card ? (body.faces ?? 'both') : undefined,
     content,
     options: body.options,
+    ...(body.blocks ? { blocks: body.blocks } : {}),
     ...(body.edits ? { edits: new Map(Object.entries(body.edits)) } : {}),
     colours: { pass: { bg: colours.bg, fg: colours.fg, label: colours.accent } },
     mode: 'live',
@@ -86,5 +88,13 @@ export async function previewPdf(
     credentials: { printCode: SAMPLE_CODE },
     parts: printContext().parts,
   });
-  return renderScene(scene, { assets, face: body.face, mono: body.mono });
+}
+
+/** A sample print of a design as a PDF. */
+export async function previewPdf(
+  assets: AssetSource,
+  body: PrintDesignPreview,
+  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+): Promise<Uint8Array> {
+  return renderScene(previewScene(body, designs), { assets, face: body.face, mono: body.mono });
 }

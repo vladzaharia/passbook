@@ -1922,7 +1922,7 @@ describe('fan-out over passes (no listChanges)', () => {
     return createDemo(kit, {
       connectorType: 'http-json',
       config: { baseUrl: 'https://api.example.com/v1', recordPath: '/members/{ref}' },
-      secrets: { token: 'abc' },
+      secrets: { token: 'abc-token' },
       maxConcurrency: 2,
       requestsPerMinute: 60,
       ...over,

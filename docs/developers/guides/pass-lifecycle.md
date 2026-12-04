@@ -38,7 +38,7 @@ A removed pass is also `voided`: `removedAt` tells the two apart. Voiding a remo
 | `refresh` | Rebuilds the pass from its connection and pushes it again. | Replaced. |
 | `renew` | The pass's term. | Replaced. |
 | `new-code` | The scan code. Same serial and holder. | Stops scanning. Three a pass an hour. |
-| `rotate-link` | The download and public links. The pass itself is unchanged. | Stops working. |
+| `rotate-link` | The download and public links. The pass itself is unchanged. The holder is emailed the new link. | Stops working. |
 | `bulk-reissue` | Rebuilds every pass of a template. | Replaced. |
 
 ## A pass that was replaced

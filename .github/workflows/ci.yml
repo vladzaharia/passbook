@@ -2,21 +2,25 @@ name: ci
 on:
   push:
     branches: [main, platform, release]
+  # A pull request runs CI only while it carries the `ci` label, so the runners stay free for main and its deploy.
+  # Ask the integrator before adding it (AGENTS.md, Handing over a PR).
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A run that will skip every job (a PR without the `ci` label, or another label being added) gets its own group,
+  # so it cannot cancel a real run: a push and the label arriving together start one of each.
+  group: ci-${{ github.ref }}${{ github.event_name == 'pull_request' && (!contains(github.event.pull_request.labels.*.name, 'ci') || (github.event.action == 'labeled' && github.event.label.name != 'ci')) && '-skipped' || '' }}
   # Every main commit gets a full verdict (deploys pick a green one); PR pushes still cancel stale runs.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   secrets:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,8 +39,8 @@ jobs:
         run: ./gitleaks dir . --no-banner --redact
 
   check:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -65,7 +69,7 @@ jobs:
 
   sdk:
     # The Python and Go SDKs run their own tests; `npm run check` only proves their generated files are current.
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -101,8 +105,8 @@ jobs:
         run: (cd sdk/go && go vet ./... && go test ./...)
 
   e2e:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
     # 45 until the four balanced shards land: shard 3 ran 29.1 of 30 minutes on 2026-12-03 and was killed with no failed test.
@@ -140,8 +144,8 @@ jobs:
             test-results
 
   camera:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -174,8 +178,8 @@ jobs:
 
   wallets:
     # Google and Samsung against the mock wallets, on a server built with the e2e release
-    # (docs/design/wallet-providers/e2e-release.md). Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # (docs/design/wallet-providers/e2e-release.md). Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -209,11 +213,18 @@ jobs:
   # the merge job applies the thresholds, as for the worker suite.
   combined:
     # The cross-cutting tests (inventories, snapshots, budgets) on one runner, first verdict on a combined head. Does not gate the shards.
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Pushes (main, release) probe every migration; PRs probe only what differs from the base (test/setup/migration-prefix-from.ts).
+      CI_FULL: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The base tree only: the prefix probe diffs migrations/ against it, which needs no history.
+      - run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -226,8 +237,8 @@ jobs:
       - run: npm run check:combined
 
   coverage-node:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -274,8 +285,8 @@ jobs:
 
   # The worker suite runs once, here, under istanbul; the merge job applies the thresholds.
   coverage-worker:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

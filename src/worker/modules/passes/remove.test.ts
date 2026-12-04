@@ -223,7 +223,7 @@ describe('POST /passes/{id}/remove and /restore', () => {
     const pass = await kit.pass();
     const other = await makeOrg(kit.fx, { name: 'Elsewhere' });
     expect((await post(`/${pass.id}/remove`, {}, {})).status).toBe(401);
-    await expectProblem(await post(`/${pass.id}/remove`, {}, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(await post(`/${pass.id}/remove`, {}, auth.user()), 404, 'PASS_NOT_FOUND');
     expect(
       (
         await post(
@@ -256,8 +256,8 @@ describe('POST /passes/{id}/remove and /restore', () => {
     const other = await makeOrg(kit.fx, { name: 'Membership required' });
     const pass = await kit.pass({ orgId: other.id });
 
-    await expectProblem(await post(`/${pass.id}/remove`), 403, 'FORBIDDEN');
-    await expectProblem(await post(`/${pass.id}/restore`), 403, 'FORBIDDEN');
+    await expectProblem(await post(`/${pass.id}/remove`), 404, 'PASS_NOT_FOUND');
+    await expectProblem(await post(`/${pass.id}/restore`), 404, 'PASS_NOT_FOUND');
     expect((await getPass(kit.env.DB, pass.id))?.removedAt).toBeNull();
 
     await auth.addOrg(other.id);

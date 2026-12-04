@@ -1,4 +1,5 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
+import { optionLines } from '../entitlement-options.ts';
 import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
 import { creditWords, passbookCredit } from './passbook-credit.ts';
 import { PRINT_ANY } from './print-stock.ts';
@@ -64,12 +65,23 @@ export const PLAN_PLACES: ReadonlyArray<{
   { place: 'Scanner screen', by: { full: 'Never', quiet: 'Never', none: 'Never' } },
 ];
 
-export type CompareKind = 'limit' | 'flag' | 'nfc' | 'connectors' | 'footer';
+export type CompareKind = 'limit' | 'flag' | 'option' | 'footer';
 export interface CompareRow {
   key: EntitlementKey;
   label: string;
   kind: CompareKind;
+  /** An option row: the option's line id. */
+  option?: string;
 }
+
+/** One row per option of a split feature. */
+const optionRows = (key: EntitlementKey): CompareRow[] =>
+  (optionLines(key) ?? []).map((line) => ({
+    key,
+    label: line.label,
+    kind: 'option',
+    option: line.id,
+  }));
 
 /** Compare plans: the features that differ between plans and that something enforces, grouped. */
 export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly CompareRow[] }> = [
@@ -81,6 +93,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'passes.locations', label: 'Location alerts', kind: 'flag' },
       { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
+      ...optionRows('templates.stylesBlocked'),
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
       { key: 'bundles', label: 'Pass bundles', kind: 'flag' },
       { key: 'passes.issuedPerMonth', label: 'Passes issued per month', kind: 'limit' },
@@ -92,7 +105,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'wallet.google', label: 'Google Wallet', kind: 'flag' },
       { key: 'wallet.samsung', label: 'Samsung Wallet', kind: 'flag' },
       { key: 'print', label: PRINT_ANY, kind: 'flag' },
-      { key: 'nfc', label: 'NFC tags', kind: 'nfc' },
+      ...optionRows('nfc'),
       { key: 'nfc.tags', label: 'NFC tags in use', kind: 'limit' },
       { key: 'nfc.lending', label: 'Tag lending', kind: 'flag' },
       { key: 'nfc.wallet', label: 'NFC in wallet passes', kind: 'flag' },
@@ -101,6 +114,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   {
     group: 'Door',
     rows: [
+      ...optionRows('scanning.rules'),
       { key: 'scanning.devices', label: 'Scanners', kind: 'limit' },
       { key: 'scanning.staff', label: 'Staff accounts', kind: 'limit' },
       { key: 'scanning.zones', label: 'Zones', kind: 'limit' },
@@ -126,12 +140,13 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   {
     group: 'Integrations',
     rows: [
+      ...optionRows('api'),
       { key: 'api.keys', label: 'API keys', kind: 'limit' },
       { key: 'api.ipAllow', label: 'IP allow list', kind: 'flag' },
       { key: 'webhooks', label: 'Webhooks', kind: 'flag' },
       { key: 'webhooks.endpoints', label: 'Webhook endpoints', kind: 'limit' },
       { key: 'connections', label: 'Connections', kind: 'limit' },
-      { key: 'connectors', label: 'Connectors', kind: 'connectors' },
+      ...optionRows('connectors'),
     ],
   },
   {
@@ -162,17 +177,11 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
 
 /** Keys Compare leaves out, with why. Every registry key is here or in COMPARE_ROWS (a test holds it). */
 export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
-  api: 'same on every plan',
   'api.rateTier': 'a speed, not a count',
   'api.orgRate': 'a speed, not a count',
-  'templates.stylesBlocked': 'a list of styles, not a count',
   domains: 'not built',
-  'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',
   'ai.credits': 'not shown on plans yet',
   'passes.issuePaused': 'set by the overage cap, not a plan feature',
 };
-
-export const CONNECTORS_ALL = 'All';
-export const CONNECTORS_BASIC = 'CSV, webhook push and demo';

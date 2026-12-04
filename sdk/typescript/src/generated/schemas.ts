@@ -2550,6 +2550,15 @@ export type ConnectionsRetrieveSummaryResponse = {
   }>;
 };
 
+export type ConnectionsRetrieveZapierKeyResponse = {
+  id: string;
+  prefix: string;
+  secretPrefix?: string;
+  mode?: "live" | "test";
+  createdAt: number;
+  lastUsedAt: number | null;
+};
+
 export type ConnectionsRevokeOauthResponse = {
   revoked: true;
 };
@@ -2695,7 +2704,7 @@ export type ConnectionsSetHooksResponse = {
 
 export type ConnectionsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3110,6 +3119,8 @@ export type ConnectorsListResponse = {
         delta?: boolean;
         import?: boolean;
         upload?: boolean;
+        objects?: Array<string>;
+        window?: boolean;
       };
       write?: {
         objects: Record<string, Array<"create" | "update" | "delete">>;
@@ -3180,7 +3191,7 @@ export type ConnectorsObjectsListResponse = {
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3267,6 +3278,8 @@ export type ConnectorsRetrieveResponse = {
       delta?: boolean;
       import?: boolean;
       upload?: boolean;
+      objects?: Array<string>;
+      window?: boolean;
     };
     write?: {
       objects: Record<string, Array<"create" | "update" | "delete">>;
@@ -6891,7 +6904,7 @@ export type PassDetail = {
   personalization: Record<string, unknown>;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
-  assetBaseUrl: string;
+  assetBaseUrl: string | null;
   assetNames: Array<string>;
   stamps?: {
     input: string;
@@ -6909,8 +6922,8 @@ export type PassDetail = {
     id: string;
     name: string | null;
   }>;
-  downloadUrl: string;
-  publicUrl: string;
+  downloadUrl: string | null;
+  publicUrl: string | null;
   testPreview?: boolean;
   channels?: {
     mobile?: {
@@ -9684,6 +9697,10 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAlertsSendTestResponse = {
+  ok: true;
+};
+
 export type PlatformAppleCallsListResponse = {
   items: Array<{
     id: number;
@@ -11978,6 +11995,10 @@ export type PlatformIdpScimBreakerClearResponse = {
   };
 };
 
+export type PlatformIdpScimTokenRevokeResponse = {
+  revoked: boolean;
+};
+
 export type PlatformIdpScimTokenRotateParams = {
   dryRun?: boolean;
 };
@@ -12048,6 +12069,9 @@ export type PlatformIdpSetupRetrieveResponse = {
       state: "placed" | "allowed" | "needed";
       from?: string;
       to?: string;
+      name?: string;
+      action?: "done" | "create" | "use" | "rename" | "keep" | "blocked";
+      reason?: string;
     }>;
     note?: string;
   }>;
@@ -13064,6 +13088,16 @@ export type PlatformOrgsRetrieveResponse = {
     preset: string;
     label: string;
   } | null;
+};
+
+export type PlatformOrgsSecurityNoticeCreateParams = {
+  subject: string;
+  body: string;
+};
+
+export type PlatformOrgsSecurityNoticeCreateResponse = {
+  sent: number;
+  failed: number;
 };
 
 export type PlatformOrgsSetStatusParams = {
@@ -14187,6 +14221,746 @@ export type PlatformWalletReleaseRetrieveResponse = {
   }>;
 };
 
+export type PrintDesignsCheckFitParams = {
+  design: string;
+  size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
+  faces?: "both" | "front";
+  face?: "all" | "front" | "back";
+  options?: Record<string, string>;
+  palette?: {
+    bg: string;
+    fg: string;
+    accent: string;
+  };
+  mono?: boolean;
+  edits?: Record<string, {
+    hide?: true;
+    bind?: {
+      role: string;
+    } | {
+      field: string;
+    };
+    label?: string;
+  }>;
+  fields?: Record<string, string | Array<string>>;
+  back?: Array<string>;
+  blocks?: {
+    lead?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    details?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    stub?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    info?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    cutout?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    foot?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+  };
+};
+
+export type PrintDesignsCheckFitResponse = {
+  faces: Array<{
+    face: "front" | "back" | "solo";
+    fit: Array<{
+      slot: string;
+      block: string;
+      event: string;
+      face: string;
+      size: string;
+      pt?: number;
+      rows?: number;
+      to?: string;
+      region?: string;
+    }>;
+  }>;
+  issues: Array<{
+    severity: "error" | "warning" | "info";
+    code: string;
+    message: string;
+    path?: string;
+  }>;
+};
+
 export type PrintDesignsDownloadPreviewPdfParams = {
   design: string;
   size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
@@ -14262,6 +15036,10 @@ export type PrintDesignsRetrieveResponse = {
     type: string;
     face: "front" | "back" | "solo";
     bind: Record<string, unknown> | null;
+    label: string;
+    order: number;
+    locked: boolean;
+    hideable: boolean;
     editable: boolean;
   }>;
   baseline: {
@@ -14956,6 +15734,40 @@ export type PrintDesignsRetrieveResponse = {
       size?: "s" | "m";
     }>;
   };
+  regionFaces: {
+    lead?: "front" | "back" | "solo";
+    details?: "front" | "back" | "solo";
+    stub?: "front" | "back" | "solo";
+    info?: "front" | "back" | "solo";
+    cutout?: "front" | "back" | "solo";
+    foot?: "front" | "back" | "solo";
+  };
+  regionRules: {
+    lead?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    details?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    stub?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    info?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    cutout?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    foot?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+  };
 };
 
 export type PrintJobsCreateParams = {
@@ -14988,6 +15800,13 @@ export type PrintJobsRetrieveResponse = {
     face: "front" | "back" | "all";
     count: number;
     pages: number;
+    fit?: {
+      dropped: number;
+      ellipsized: number;
+      overflow: number;
+      moved: number;
+      passes: Array<string>;
+    };
   }>;
 };
 
@@ -19209,6 +20028,11 @@ export type TemplateDetail = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {
@@ -19425,6 +20249,11 @@ export type TemplateSummary = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {
@@ -20458,6 +21287,8 @@ export type TerminalActParams = {
   } | {
     requestId: string;
   } | {
+    overrideId: string;
+  } | {
     approveAs: string;
   };
 };
@@ -20518,6 +21349,8 @@ export type TerminalScansUndoParams = {
     pin: string;
   } | {
     requestId: string;
+  } | {
+    overrideId: string;
   } | {
     approveAs: string;
   };
@@ -21131,6 +21964,7 @@ export type WebhookEndpoint = {
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
+  disabledReason: "revoked" | "plan" | "failures" | null;
   createdAt: number;
 };
 
@@ -21191,7 +22025,7 @@ export type WebhookEndpointsSendTestParams = {
 
 export type WebhookEndpointsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {

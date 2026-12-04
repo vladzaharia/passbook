@@ -90,6 +90,10 @@ export function Stage({ phase, watch }: { phase: TryPhase; watch: Watch }) {
       </div>
     );
   return (
-    <Waiting publicUrl={phase.pass.publicUrl} downloadUrl={phase.pass.downloadUrl} watch={watch} />
+    <Waiting
+      publicUrl={phase.pass.publicUrl ?? ''}
+      downloadUrl={phase.pass.downloadUrl ?? ''}
+      watch={watch}
+    />
   );
 }

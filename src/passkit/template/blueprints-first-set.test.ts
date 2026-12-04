@@ -16,7 +16,7 @@ const SAMPLE = async (slug: string) =>
   (await loadBaked(slug, { strips: false })).template.manifest.sample;
 
 describe('first blueprint set', () => {
-  it('uses the scan code in every barcode but the ID card, which carries the real number', async () => {
+  it('uses the scan code in every barcode', async () => {
     for (const slug of [
       'starter-pack',
       'starter-timed-ticket',
@@ -25,6 +25,7 @@ describe('first blueprint set', () => {
       'starter-pickup',
       'starter-permit',
       'starter-generic',
+      'starter-id-card',
     ]) {
       const pass = (await buildBaked(slug, material)).passJson;
       expect(
@@ -32,11 +33,6 @@ describe('first blueprint set', () => {
         slug,
       ).toEqual(['SNAPSHOT-SCAN-CODE']);
     }
-    const id = (await buildBaked('starter-id-card', material)).passJson;
-    expect(id.barcodes?.map((b) => [b.format, b.message])).toEqual([
-      ['PKBarcodeFormatCode39', '290014'],
-      ['PKBarcodeFormatQR', '290014'],
-    ]);
   });
 
   it('shows Appointment and drops the staff name on a discreet booking', async () => {

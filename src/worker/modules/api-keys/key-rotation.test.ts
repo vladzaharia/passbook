@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
@@ -11,7 +12,7 @@ import { create, f, h, member, org, setup, teardown } from './test-kit.ts';
 beforeEach(async () => {
   await setup();
   await run(h.env.DB, 'DELETE FROM api_keys');
-  await run(h.env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(h.env.DB, 'DELETE FROM audit_log');
 });
 afterEach(teardown);
 

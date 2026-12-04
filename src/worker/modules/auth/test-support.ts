@@ -52,6 +52,10 @@ export interface TestHarness {
   oidc: MockOidc;
   clock: ManualClock;
   turnstileOk: { value: boolean };
+  /** Action the fake siteverify reports; only checked when the env has a non-test Turnstile secret. */
+  turnstileAction: { value: string };
+  /** Siteverify calls the fake has answered. */
+  turnstileCalls: { value: number };
   /** Sends a request through the real app and settles any waitUntil work before returning. */
   call(
     path: string,
@@ -92,6 +96,8 @@ export async function harness(
     now: () => clock.now(),
   });
   const turnstileOk = { value: true };
+  const turnstileAction = { value: 'magic_request' };
+  const turnstileCalls = { value: 0 };
   const env = await makeEnv({
     OIDC_ISSUER: ISSUER,
     OIDC_CLIENT_ID: CLIENT_ID,
@@ -117,11 +123,12 @@ export async function harness(
   const installed = oidc.install(async (input, init) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/')) {
+      turnstileCalls.value++;
       const body = new URLSearchParams(String((init as RequestInit | undefined)?.body ?? ''));
       return Response.json({
         success: turnstileOk.value && body.get('response') === 'ok',
         hostname: new URL(env.PUBLIC_BASE_URL).hostname,
-        action: 'magic_request',
+        action: turnstileAction.value,
       });
     }
     throw new Error(`unexpected fetch ${url}`);
@@ -141,6 +148,8 @@ export async function harness(
     oidc,
     clock,
     turnstileOk,
+    turnstileAction,
+    turnstileCalls,
     restore: () => installed.restore(),
     async call(path, init = {}) {
       const { cookies, json, bare, ...rest } = init;

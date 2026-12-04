@@ -57,22 +57,30 @@ const REGISTRY = new Set([
   'users',
 ]);
 
-/** `live`: act. `dry`: Polaris ID writes are in dry run, so the feed changes nothing in PassBook yet. `off`: not ready. */
-type Gate = 'live' | 'dry' | 'off';
+/**
+ * `live`: act. `held`: dry run: queueing the drain waits, but ending PassBook sessions after a lookup goes on
+ * (nothing here writes to Polaris ID). `frozen`: as `held`, except admin endings wait for the thaw (Polaris ID's
+ * answers are least trustworthy during an incident). `off`: unsafe or unreachable, nothing runs.
+ */
+type Gate = 'live' | 'held' | 'frozen' | 'off';
+/** What the drain, which has already read health once, passes the sweep: it never runs on `off`. */
+export type SweepGate = Exclude<Gate, 'off'>;
 /** `revoked`: sessions ended. `none`: nothing to end. `pending`: owed, recorded on the mirror row. */
 export type Outcome = 'revoked' | 'none' | 'pending';
 /** Inside, two more: `breaker` (open: a sweep stops) and `retry` (Polaris ID could not confirm: a sweep backs off). */
 type Step = Outcome | 'breaker' | 'retry';
 
 /**
- * One health read per push that has an effect to decide. Unreachable, frozen or unsafe is `off`, the same gate as
- * the drain.
+ * One health read per push that has an effect to decide. Unreachable or unsafe is `off`, ahead of frozen. Frozen is
+ * `frozen`; dry is `held`.
  */
 async function gateOf(ctx: ServiceContext): Promise<Gate> {
   try {
     const health = await idpClient(ctx.env, ctx.log).health();
-    if (health.frozen || !health.ok || health.unsafe.length > 0) return 'off';
-    return health.mode === 'live' ? 'live' : 'dry';
+    if (!health.ok && !health.frozen) return 'off';
+    if (health.unsafe.length > 0) return 'off';
+    if (health.frozen) return 'frozen';
+    return health.mode !== 'live' ? 'held' : 'live';
   } catch (error) {
     ctx.log.warn('idp.scim.not_ready', { code: codeOf(error) });
     return 'off';
@@ -111,12 +119,12 @@ interface Revoke {
 }
 
 /**
- * Ends one subject's Polaris ID sessions (email-link ones stay) when the gate is live, the subject has not been
+ * Ends one subject's Polaris ID sessions (email-link ones stay) unless the gate is off (unsafe or unreachable; a freeze or dry run still ends them after a lookup, but a freeze leaves an admin's for the thaw), the subject has not been
  * revoked this hour, the breaker is closed, and Polaris ID confirms the account is off, gone or out of the
  * client's groups. Anything that stops it for now is `pending`.
  */
 async function revoke(ctx: ServiceContext, gate: Gate, r: Revoke): Promise<Step> {
-  if (gate !== 'live') {
+  if (gate === 'off') {
     ctx.log.info('idp.scim.effect_skipped', { gate, reason: r.why });
     return 'pending';
   }
@@ -124,6 +132,10 @@ async function revoke(ctx: ServiceContext, gate: Gate, r: Revoke): Promise<Step>
   const now = ctx.clock.now();
   const identity = await identityOfSubject(db, r.subject);
   if (!identity) return 'none';
+  if (gate === 'frozen' && (await isAdmin(db, identity, now))) {
+    ctx.log.info('idp.scim.effect_skipped', { gate, reason: r.why, role: 'admin' });
+    return 'pending';
+  }
   if (r.lastRevokedAt !== null && now - r.lastRevokedAt < HOUR) return 'retry';
   if (await breakerOpen(db, BREAKER_KEY, now, BREAKER_LATCH_MS)) return 'breaker';
   const verdict = await confirmed(ctx, r.subject);
@@ -165,6 +177,18 @@ async function revoke(ctx: ServiceContext, gate: Gate, r: Revoke): Promise<Step>
   return 'revoked';
 }
 
+/** Someone who signed in as platform admin, or holds a live admin session: a freeze leaves their endings for the thaw. */
+async function isAdmin(
+  db: D1Database,
+  identity: { user_id: string; last_roles: string },
+  now: number,
+): Promise<boolean> {
+  if (identity.last_roles.includes('"admin"')) return true;
+  return (await listLiveSessions(db, identity.user_id, now)).some((s) =>
+    s.roles.includes('"admin"'),
+  );
+}
+
 /** Ends the user's live Polaris ID sessions started at or before `startedBy`, one by one. */
 async function endSessionsBy(db: D1Database, userId: string, startedBy: number, now: number) {
   let ended = 0;
@@ -193,14 +217,14 @@ export const revocationsOwed = async (ctx: ServiceContext): Promise<boolean> =>
 const retryAfter = (tries: number): number => 600_000 * 2 ** Math.min(tries, 5);
 
 /**
- * Carries out the revocations the receiver could not (live gate only, under the breaker and the caps). A row
+ * Carries out the revocations the receiver could not (not while unsafe, under the breaker and the caps). A row
  * whose user was switched back on has no flag; one that Polaris ID no longer confirms is settled without ending
  * anything.
  */
-export async function sweepRevocations(ctx: ServiceContext): Promise<void> {
+export async function sweepRevocations(ctx: ServiceContext, gate: SweepGate): Promise<void> {
   const db = ctx.env.DB;
   for (const row of await pendingRevocations(db, ctx.clock.now(), SWEEP_BATCH)) {
-    const step = await revoke(ctx, 'live', {
+    const step = await revoke(ctx, gate, {
       subject: row.subject,
       why: row.deleted_at === null ? 'inactive' : 'deleted',
       before: row.last_modified,
@@ -273,14 +297,17 @@ export async function membersRemoved(
   scimIds: readonly string[],
 ): Promise<void> {
   if (scimIds.length === 0) return;
-  if ((await gateOf(ctx)) !== 'live') return;
+  const gate = await gateOf(ctx);
+  if (gate === 'off') return;
   const db = ctx.env.DB;
   const subjects = [...(await subjectsOfScimIds(db, scimIds.slice(0, DROP_SCAN))).values()];
   const identities = await identitiesOfSubjects(db, subjects);
   const admins = new Map<string, string>();
   for (const [subject, i] of identities)
     if (i.last_roles.includes('"admin"') && i.status === 'active') admins.set(i.user_id, subject);
-  await adminsDropped(ctx, admins);
+  // A freeze leaves admin endings for the thaw; the daily reconcile finds them then.
+  if (gate !== 'frozen') await adminsDropped(ctx, admins);
+  if (gate !== 'live') return;
   const hour = Math.floor(ctx.clock.now() / HOUR) * HOUR;
   const room = SCIM_MARKS_PER_HOUR - (await read(db, 'idp:scim:marks', hour));
   const marked = [...identities.keys()].slice(0, Math.max(0, Math.min(SCIM_MARK_LIMIT, room)));

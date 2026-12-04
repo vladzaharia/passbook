@@ -145,7 +145,7 @@ export async function syncRunCurrent(
     runId: string;
     connectionId: string;
     orgId: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     generation: number;
     mode: ConnectionMode;
     credentialKeysetCommitment: string;
@@ -157,7 +157,8 @@ export async function syncRunCurrent(
     !expected.orgId ||
     (expected.trigger !== 'schedule' &&
       expected.trigger !== 'webhook' &&
-      expected.trigger !== 'admin') ||
+      expected.trigger !== 'admin' &&
+      expected.trigger !== 'backfill') ||
     !ConnectionModeSchema.options.includes(expected.mode) ||
     !Number.isSafeInteger(expected.generation) ||
     expected.generation < 1 ||
