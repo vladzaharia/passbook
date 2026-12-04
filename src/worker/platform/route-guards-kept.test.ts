@@ -148,13 +148,8 @@ it('refuses a signed-in person with no role on the platform-only routes', async 
   const open: string[] = [];
   for (const r of inventory()) {
     if (!/^\/api\/v1\/(platform|idp)\b/.test(r.path)) continue;
-    const res = await api.call(
-      r.method,
-      sample(r.path),
-      r.method === 'GET' ? undefined : {},
-      person,
-    );
-    if (!GUARDED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {}, person);
+    if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
@@ -191,13 +186,13 @@ it('refuses an admin of another org on every org route', async () => {
   const stranger = await api.member(['org_admin'], { orgId: other });
   const open: string[] = [];
   for (const r of orgRoutes()) {
-    const res = await api.call(
+    const st = await status(
       r.method,
       inOrg(r.path, api.rig.orgId),
       r.method === 'GET' ? undefined : {},
       stranger,
     );
-    if (!REFUSED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    if (!REFUSED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
