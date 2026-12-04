@@ -6824,6 +6824,15 @@
       ]
     },
     {
+      "code": "ROLLING_WALLET_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409

@@ -12,6 +12,7 @@ import { getApprovedProjection } from './projection-service.ts';
 import { renderGoogleProjection } from './render-projection.ts';
 import { getGoogleBindingClass, hadSucceededUpsert } from './repo-google-class.ts';
 import { readPassSnapshot } from './repo-instance.ts';
+import { googleRollingWrite, markGoogleRollingEmitted } from './rolling-google.ts';
 import {
   inactivateGoogleRuntimeObject,
   upsertGoogleRuntimeClass,
@@ -184,21 +185,25 @@ export async function runGoogleWalletProviderOperation(
             orgId: op.orgId,
           });
         await assertCurrent();
+        // PassBook owns the object's `messages` (decision 3): the delivered history, or the voided message.
+        // A message in doubt may be on the card: with it unresolved, `messages` is left out of the write.
+        const body =
+          prepared.blocked && (passJson as PassJson | null)?.voided !== true
+            ? compiled.objectBody
+            : (withMessageHistory(
+                compiled.objectBody as unknown as GoogleObjectCommon,
+                prepared.history,
+                (passJson as PassJson | null)?.voided === true,
+                ctx.clock.now(),
+              ) as unknown as GoogleGenericProjection);
+        const rolled = await googleRollingWrite(ctx, op, body);
         await upsertGoogleRuntimeObject(ctx, binding.scope, {
           ...identity,
           ...partition,
-          // PassBook owns the object's `messages` (decision 3): the delivered history, or the voided message.
-          // A message in doubt may be on the card: with it unresolved, `messages` is left out of the write.
-          projection:
-            prepared.blocked && (passJson as PassJson | null)?.voided !== true
-              ? compiled.objectBody
-              : (withMessageHistory(
-                  compiled.objectBody as unknown as GoogleObjectCommon,
-                  prepared.history,
-                  (passJson as PassJson | null)?.voided === true,
-                  ctx.clock.now(),
-                ) as unknown as GoogleGenericProjection),
+          projection: rolled.projection,
+          replaceCodes: rolled.replaceCodes,
         });
+        await markGoogleRollingEmitted(ctx, op.instanceId, rolled.rolling);
         // Object first, message second: a message failure never fails the write it describes.
         await sendGoogleMessage(execution, binding.scope, messageIdentity, prepared);
         const settled = await complete(ctx, claim, op, { kind: 'success' });
@@ -243,10 +248,13 @@ export async function runGoogleWalletProviderOperation(
         onProviderResponse,
       });
       await assertCurrent();
+      const rolled = await googleRollingWrite(ctx, op, rendered.objectProjection);
       await upsertGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
-        projection: rendered.objectProjection,
+        projection: rolled.projection,
+        replaceCodes: rolled.replaceCodes,
       });
+      await markGoogleRollingEmitted(ctx, op.instanceId, rolled.rolling);
     }
     return complete(
       ctx,

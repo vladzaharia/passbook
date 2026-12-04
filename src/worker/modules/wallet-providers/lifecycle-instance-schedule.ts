@@ -9,7 +9,7 @@ import { getApprovedProjection } from './projection-service.ts';
 import { getInstanceById, readAccountEpoch, type WalletPassSnapshot } from './repo-instance.ts';
 import { getProjectionRetirementMetadata } from './repo-projection.ts';
 import { samsungSyncCountryHints } from './repo-sync-targets.ts';
-
+import { googleRollingFingerprint } from './rolling-google.ts';
 export type ScheduleResult = 'scheduled' | 'blocked' | 'unchanged';
 
 /** Re-read and bind every dimension; no caller-supplied projection or account is trusted. */
@@ -108,6 +108,11 @@ export async function scheduleInstance(
       : [];
   const now = ctx.clock.now();
   const boundaries = kind === 'upsert' ? await walletBoundaries(ctx, pass.passId) : [];
+  // Only a rolling Google pass adds to the key (seed or interval change); every other key is unchanged.
+  const rolling =
+    kind === 'upsert' && instance.provider === 'google'
+      ? await googleRollingFingerprint(ctx.env.DB, pass.passId, instance.orgId)
+      : null;
   const requestKey = await sha256Hex(
     JSON.stringify([
       'wallet-lifecycle-v1',
@@ -127,6 +132,7 @@ export async function scheduleInstance(
       countryHints,
       boundaryPhase(boundaries, now),
       kind === 'upsert' ? (reissueId ?? null) : (revokeRetry ?? null),
+      ...(rolling ? [rolling] : []),
     ]),
   );
   const op = await queueWalletOperation(ctx, {

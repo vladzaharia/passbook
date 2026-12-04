@@ -34,12 +34,22 @@ async function samsungUpdateReady(
   return ensureSamsungCardState(ctx, candidate);
 }
 
+import { hasRolling } from '../passes/repo-rolling.ts';
+import { rollingWalletUnavailable } from './rolling-google.ts';
 export async function runSamsungWalletProviderOperation(
   execution: WalletSyncOperationExecution,
   binding: WalletSyncOperationBinding,
   retirement: WalletRetirementClaim,
 ): Promise<WalletSyncRunResult> {
   const { ctx, claim, op, assertCurrent, onProviderResponse, holdClaim } = execution;
+  // A rolling pass has no Samsung code: nothing is sent, and the failure is classified and not retried.
+  if (op.kind !== 'revoke' && (await hasRolling(ctx.env.DB, op.orgId, op.passId))) {
+    ctx.log.info('wallet.samsung_rolling_refused', {
+      orgId: op.orgId,
+      code: rollingWalletUnavailable().code,
+    });
+    return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
+  }
   const target = await getSamsungRefreshTarget(ctx, {
     instanceId: op.instanceId,
     orgId: op.orgId,
