@@ -39,11 +39,30 @@ export const INVENTORY_TESTS: string[] = [
   'src/worker/money-routes.test.ts',
   'src/web/lib/actions.test.ts',
   'src/web/lib/nav.test.ts',
+  'src/web/scan/api/scan-api.test.ts',
+  'src/worker/modules/feature-flags-coverage.test.ts',
+  'src/worker/modules/passes/linked-inventory.test.ts',
+  'src/worker/modules/scan/badge-flow-step-up.test.ts',
+  'src/worker/modules/scan/badge-flow-unbind.test.ts',
   'tools/step-up-producer.test.ts',
+  'tools/authority-scope-opaque.test.ts',
 ];
+
+// vitest routes by path (vitest.config.ts): src/worker and test -> worker (workerd), src/web -> web (jsdom),
+// src/passkit, src/shared and tools -> unit (node). One invocation per group keeps each far under 9 minutes.
+const projectOf = (f: string) =>
+  f.startsWith('src/web/') ? 'web' : f.startsWith('src/worker/') || f.startsWith('test/') ? 'worker' : 'unit';
 
 export function missingInventoryTests(files = INVENTORY_TESTS, cwd = root): string[] {
   return files.filter((f) => !existsSync(resolve(cwd, f)));
+}
+
+export function inventoryGroups(files = INVENTORY_TESTS): { project: string; files: string[] }[] {
+  const groups = ['worker', 'web', 'unit'].map((project) => ({
+    project,
+    files: files.filter((f) => projectOf(f) === project),
+  }));
+  return groups.filter((g) => g.files.length);
 }
 
 if (import.meta.main) {
@@ -52,29 +71,25 @@ if (import.meta.main) {
     console.error(`test:inventories lists files that do not exist:\n  ${missing.join('\n  ')}`);
     process.exit(1);
   }
-  const run = spawnSync(
-    'npx',
-    [
-      'vitest',
-      'run',
-      '--project',
-      'worker',
-      '--project',
-      'web',
-      '--project',
-      'unit',
-      '--maxWorkers=4',
-      // Loaded machines make the route-wide tests slow; a 30 s default reads as a failure.
-      '--testTimeout=120000',
-      '--hookTimeout=120000',
-      ...process.argv.slice(2),
-      ...INVENTORY_TESTS,
-    ],
-    {
+  const env = { ...process.env, NODE_OPTIONS: '--no-experimental-webstorage' };
+  let failed = false;
+  for (const { project, files } of inventoryGroups()) {
+    const run = spawnSync(
+      'npx',
+      ['vitest', 'run', '--project', project, '--maxWorkers=4', ...process.argv.slice(2), ...files],
+      { cwd: root, stdio: 'inherit', env },
+    );
+    if (run.status !== 0) failed = true;
+  }
+  // The secrets job also fails a PR; run it here where gitleaks is installed (CI installs it).
+  const probe = spawnSync('gitleaks', ['version'], { stdio: 'ignore' });
+  if (probe.error) console.log('test:inventories: gitleaks is not installed, skipping the secrets scan');
+  else {
+    const scan = spawnSync('gitleaks', ['dir', '.', '--no-banner', '--redact'], {
       cwd: root,
       stdio: 'inherit',
-      env: { ...process.env, NODE_OPTIONS: '--no-experimental-webstorage' },
-    },
-  );
-  process.exit(run.status ?? 1);
+    });
+    if (scan.status !== 0) failed = true;
+  }
+  process.exit(failed ? 1 : 0);
 }
