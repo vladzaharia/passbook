@@ -281,3 +281,26 @@ describe('every design pair leaves a customisation the save accepts', () => {
     }
   });
 });
+
+describe('a switch to the default design (none named) prunes options against that design', () => {
+  const dflt = PrintDesignSchema.parse({
+    ...optioned('opt-default', ['title'], [{ id: 'tone', values: ['dark'], default: 'dark' }]),
+    defaultFor: [{ kind: 'admission', format: 'card-landscape' }],
+  });
+  it('drops an option value the default lacks, so the save accepts the result', () => {
+    const designs = [dflt];
+    const before = withPaper({
+      size: 'cr80',
+      design: 'opt-default',
+      custom: { options: { tone: 'light' } },
+    });
+    const after = withPaper({ size: 'cr80', custom: { options: { tone: 'light' } } });
+    const out = pruneForDesign(before, after, designs);
+    expect((out.manifest.paper as { custom?: unknown }).custom).toBeUndefined();
+    const issues = paperManifestIssues(out.manifest as never, {
+      passJson: out.passJson as never,
+      designs,
+    }).filter((i) => i.code === 'PAPER_OPTION');
+    expect(issues).toEqual([]);
+  });
+});
