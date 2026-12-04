@@ -1,3 +1,4 @@
+import { getDomain } from 'tldts';
 import { ValidationError } from '../../platform/errors.ts';
 import { assertSafeUrl } from '../../platform/safe-fetch.ts';
 
@@ -18,6 +19,27 @@ export function normalizeEndpointUrl(raw: string, platformHosts: string[]): stri
 /** Logs and audit carry the host only: the path is a bearer secret for catch-hook URLs. */
 export function hostOf(url: string): string {
   return new URL(url).hostname.toLowerCase();
+}
+
+/** Receivers that give each customer a subdomain outside the public suffix list: they stay keyed by full host. */
+const MULTI_TENANT_SUFFIXES = [
+  'm.pipedream.net',
+  'n8n.cloud',
+  'make.com',
+  'webhook.office.com',
+  'inngest.com',
+];
+
+/**
+ * The key a destination's send budget is shared under: the registrable domain (eTLD+1), so every
+ * subdomain of one site draws on one budget. Private suffixes (`github.io`) and the multi-tenant
+ * receivers above stay separate hosts; IP literals, `localhost` and anything with no registrable
+ * domain key as themselves.
+ */
+export function budgetHostOf(url: string): string {
+  const host = hostOf(url);
+  if (MULTI_TENANT_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return host;
+  return getDomain(host, { allowPrivateDomains: true }) ?? host;
 }
 
 /** What a reader sees: the host, then `/…` when there is a path (it may hold a token). */

@@ -32,6 +32,9 @@ interface PendingCode {
   authTime: number;
 }
 
+/** How old auth_time is when the mock ignores max_age. */
+const STALE_AUTH_MS = 60 * 60 * 1000;
+
 function b64url(bytes: ArrayBuffer): string {
   return btoa(String.fromCharCode(...new Uint8Array(bytes)))
     .replaceAll('+', '-')
@@ -118,7 +121,8 @@ export async function createMockOidc(options: MockOidcOptions) {
         nonce: p.get('nonce'),
         challenge: p.get('code_challenge'),
         redirectUri: redirect,
-        authTime: now(),
+        // `mock_ignore_max_age=1`: answer without asking again, as an SSO cookie would, so auth_time stays old.
+        authTime: p.get('mock_ignore_max_age') === '1' ? now() - STALE_AUTH_MS : now(),
       });
       const target = new URL(redirect);
       target.searchParams.set('code', code);

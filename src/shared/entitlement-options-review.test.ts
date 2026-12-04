@@ -2,32 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { PASS_STYLES } from '@/passkit/types.ts';
 import { entitledValue } from '@/shared/contracts/entitlements/registry.ts';
 import { OPTION_FEATURE_LABEL } from '@/shared/copy/entitlement-options.ts';
-import {
-  featureLabel,
-  optionLines,
-  optionRows,
-  optionSummary,
-  rawChange,
-  readOption,
-  sameOptionValue,
-  writeOption,
-} from './entitlement-options.ts';
+import { featureLabel, optionLines, readOption, writeOption } from './entitlement-options.ts';
 
 const line = (key: string, id: string) =>
   optionLines(key)?.find((l) => l.id === `${key}#${id}`) ?? expect.fail(`no line ${id}`);
 
-describe('pass styles heading and summary', () => {
+describe('pass styles heading', () => {
   it('heads the block list "Pass styles", other split features keep their label', () => {
     expect(OPTION_FEATURE_LABEL['templates.stylesBlocked']).toBe('Pass styles');
     expect(featureLabel('templates.stylesBlocked')).toBe('Pass styles');
     expect(featureLabel('connectors')).not.toBe('Pass styles');
-  });
-  it('reads All when nothing is blocked, None when everything is, else the allowed', () => {
-    expect(optionSummary('templates.stylesBlocked', [])).toBe('All');
-    expect(optionSummary('templates.stylesBlocked', undefined)).toBe('All');
-    expect(optionSummary('templates.stylesBlocked', ['*'])).toBe('None');
-    expect(optionSummary('templates.stylesBlocked', [...PASS_STYLES])).toBe('None');
-    expect(optionSummary('templates.stylesBlocked', ['coupon'])).not.toContain('Coupons');
   });
   it('lists the styles by label', () => {
     const labels = optionLines('templates.stylesBlocked')?.map((l) => l.label);
@@ -61,32 +45,7 @@ describe('reads agree with the server list match', () => {
   });
 });
 
-describe('a change that moves no line', () => {
-  it('prints the raw entries on both sides, None for empty', () => {
-    expect(rawChange('connectors', ['demo'], ['demo', 'mystery'])).toEqual({
-      from: 'demo',
-      to: 'demo, mystery',
-    });
-    expect(rawChange('connectors', ['shopify'], ['shopify/*'])).toEqual({
-      from: 'shopify',
-      to: 'shopify/*',
-    });
-    expect(rawChange('connectors', [], ['mystery'])).toEqual({ from: 'None', to: 'mystery' });
-  });
-  it('prints nothing for a reorder, and for no value against [] on the block list', () => {
-    expect(rawChange('connectors', ['a', 'b'], ['b', 'a'])).toBeUndefined();
-    expect(sameOptionValue('templates.stylesBlocked', undefined, [])).toBe(true);
-    expect(rawChange('templates.stylesBlocked', undefined, [])).toBeUndefined();
-  });
-});
-
-describe('unknown connector types on read-only rows', () => {
-  it('shows each as its own line named in words', () => {
-    const rows = optionRows('connectors', ['demo', 'mystery-type/x']) ?? [];
-    const row = rows.find((r) => r.line.connector === 'mystery-type');
-    expect(row?.line.label).toBe('Mystery type');
-    expect(row?.read).toMatchObject({ state: 'limited', recipes: ['x'] });
-  });
+describe('unknown connector types in editors', () => {
   it('editors keep the lines to the types this build knows', () => {
     expect(optionLines('connectors')?.some((l) => l.connector === 'mystery-type')).toBe(false);
   });

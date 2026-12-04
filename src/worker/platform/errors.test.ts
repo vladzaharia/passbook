@@ -7,6 +7,7 @@ import {
   NotFoundError,
   problemResponse,
   RateLimitedError,
+  RequestInvalid,
   toProblem,
   UnauthenticatedError,
 } from './errors.ts';
@@ -44,9 +45,10 @@ describe('problem mapping', () => {
     const result = z.object({ a: z.string() }).safeParse({});
     expect(result.success).toBe(false);
     if (!result.success) {
-      const problem = toProblem(result.error);
+      const problem = toProblem(new RequestInvalid(result.error));
       expect(problem.status).toBe(422);
       expect(problem.issues?.[0]?.path).toBe('a');
+      expect(toProblem(result.error)).toMatchObject({ status: 500, code: 'INTERNAL' });
     }
   });
 

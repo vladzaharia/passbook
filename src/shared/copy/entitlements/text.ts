@@ -21,6 +21,7 @@ export const PRESET_LABEL: Record<EntitlementPreset, string> = {
   enterprise: 'Enterprise',
   legacy: 'Unlimited',
   developer: 'Developer sandbox',
+  personal: 'Personal',
 };
 
 export const featureNotIncluded = (key: EntitlementKey): string =>

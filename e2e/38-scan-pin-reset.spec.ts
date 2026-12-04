@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
+import { recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
@@ -34,7 +34,7 @@ const keys = async (page: Page, digits: string) => {
 test('a flagged PIN: name sign-in, a server PIN shown and typed back, then PIN-only works and the old PIN misses', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const template = await cloneMemberBarcode(api, orgId, uid('Reset template'));
   await publishTemplateVersion(api, orgId, template.id, template.versions[0].version);
@@ -91,5 +91,6 @@ test('a flagged PIN: name sign-in, a server PIN shown and typed back, then PIN-o
     await expect(second.page.getByTestId('scan-start')).toBeVisible();
   } finally {
     for (const context of contexts) await context.close();
+    await api.dispose();
   }
 });
