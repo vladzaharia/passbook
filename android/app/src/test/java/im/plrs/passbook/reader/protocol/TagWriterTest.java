@@ -234,4 +234,13 @@ public class TagWriterTest {
         assertEquals(List.of("open"), port.calls);
         assertEquals(Verdict.GONE, TagWriter.write(new FakePort(), records(), false, () -> Window.GONE).verdict());
     }
+
+    @Test public void ntag4xxGetVersionIsSecureTier() throws Exception {
+        assertTrue(TagWriter.isSecureVersion(bytes("04040230001105")));
+        assertTrue(!TagWriter.isSecureVersion(bytes("6A82")));
+        assertTrue(!TagWriter.isSecureVersion(null));
+        assertTrue(TagWriter.isSecureTier(f -> bytes("0404023000110591AF")));
+        assertTrue(!TagWriter.isSecureTier(f -> bytes("6D00")));
+        assertTrue(!TagWriter.isSecureTier(f -> { throw new IOException("gone"); }));
+    }
 }

@@ -76,7 +76,7 @@ public final class TagSession {
         Intent wanted = intentName == null ? Intent.READ : Intent.of(intentName);
         boolean windowed = wanted != null && wanted != Intent.READ;
         if (state != State.IDLE || wanted == null || timeout < 1
-            || (windowed && (hold == null || hold.isEmpty() || expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)))) {
+            || (windowed && (hold == null || hold.isEmpty() || hold.length() > 100 || expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)))) {
             out.lost(id);
             return false;
         }

@@ -22,6 +22,23 @@ public final class TagWriter {
 
     private TagWriter() {}
 
+    /** DESFire {@code GetVersion}, wrapped: answered by every NTAG 4xx, ignored (error status) by plain Type 4 tags. */
+    private static final byte[] GET_VERSION = {(byte) 0x90, 0x60, 0, 0, 0};
+
+    /** True when the tag answers {@code GetVersion} as an NXP NTAG 4xx (vendor 04, type 04), the Secure tier. */
+    public static boolean isSecureTier(TagSession.Link link) {
+        try {
+            byte[] answer = link.exchange(GET_VERSION);
+            return isSecureVersion(answer);
+        } catch (IOException | RuntimeException unreachable) {
+            return false;
+        }
+    }
+
+    static boolean isSecureVersion(byte[] answer) {
+        return answer != null && answer.length >= 3 && answer[0] == 0x04 && answer[1] == 0x04;
+    }
+
     /**
      * {@code tagCommand}: reads page 3 itself, then sends the frames in order. Each passes the {@code write} allow-list
      * for the chip the shell named; permanent-lock frames are refused (lock is never granted). Page 3 is one-time

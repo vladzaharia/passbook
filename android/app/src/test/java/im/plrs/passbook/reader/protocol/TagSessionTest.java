@@ -58,6 +58,11 @@ public class TagSessionTest {
         assertEquals("minted-1", minted);
     }
 
+    @Test public void holdOver100CharactersIsRefused() {
+        assertFalse(session.start("s1", "write", "h".repeat(101), WALL + 60_000, false, 20_000, WALL));
+        assertTrue(session.start("s2", "write", "h".repeat(100), WALL + 60_000, false, 20_000, WALL));
+    }
+
     @Test public void readNeedsNoHoldOrWindow() {
         assertTrue(session.start("s1", "read", null, null, false, 20_000, WALL));
         assertEquals(now + 20_000, deadline);

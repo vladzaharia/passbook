@@ -51,6 +51,12 @@ final class TagWriteHandler implements BridgeHandler {
         if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;
         String id = message.optString("id");
         if (!validId(id)) return;
+        if (!ctx.page.open()) {
+            // Only the scanner document may write: any other page of the origin gets the same refusal as a bad run.
+            String other = validId(message.optString("session")) ? message.optString("session") : id;
+            if (message.optString("op").equals("tagCommand")) sendCommand(id, other, List.of(), true); else sendFailed(id, other, "UNSUPPORTED");
+            return;
+        }
         String session = message.optString("session");
         if (!validId(session)) session = id;
         if (message.optString("op").equals("tagCommand")) command(id, session, message.optJSONArray("frames"));
@@ -112,6 +118,11 @@ final class TagWriteHandler implements BridgeHandler {
         run(() -> {
             AndroidNdefPort port = new AndroidNdefPort(held);
             TagWriter.WriteResult result;
+            // A Secure-tier tag (NTAG 424 DNA) keeps a SUN template in its NDEF file: a Basic write must never replace it.
+            if (held.link != null && TagWriter.isSecureTier(held.link)) {
+                ctx.handler.post(() -> { busy = false; sendFailed(id, session, "UNSUPPORTED"); });
+                return;
+            }
             try { result = TagWriter.write(port, parsed.records(), lock, () -> state.window(generation)); }
             finally { port.close(); }
             ctx.handler.post(() -> {

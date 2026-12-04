@@ -57,6 +57,7 @@ public final class TagSessionHandlerTest {
         ctx.windowSource("usb", () -> usbWindow[0]);
         long expires = System.currentTimeMillis() + 60_000;
         JSONObject program = new JSONObject().put("op", "tagSession").put("id", "t1").put("intent", "program").put("hold", "h").put("expiresAt", expires).put("timeoutMs", 30_000);
+        ctx.page.pageStarted("https://passbook.mobile/scan");
         tags.handle(program, ctx);
         assertEquals("tagLost", sent.get(0).getString("event"));
         verify(nfc, never()).hold(any());
@@ -66,5 +67,27 @@ public final class TagSessionHandlerTest {
         assertTrue("the built-in session now holds the window", ctx.windowBusy("usb"));
         assertFalse(ctx.windowBusy("tag"));
         tags.onDestroy();
+    }
+
+    @Test public void windowedSessionOutsideScanPageIsRefused() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return true; }
+            @Override public boolean isReady() { return true; }
+        };
+        NfcController nfc = mock(NfcController.class);
+        when(nfc.available()).thenReturn(true);
+        TagSessionHandler tags = new TagSessionHandler(ctx, nfc);
+        long expires = System.currentTimeMillis() + 60_000;
+        JSONObject write = new JSONObject().put("op", "tagSession").put("id", "t1").put("intent", "write").put("hold", "h").put("expiresAt", expires).put("timeoutMs", 30_000);
+        ctx.page.pageStarted("https://passbook.mobile/admin");
+        tags.handle(write, ctx);
+        assertEquals(1, sent.size());
+        assertEquals("tagLost", sent.get(0).getString("event"));
     }
 }
