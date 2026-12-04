@@ -13537,6 +13537,13 @@
               null
             ]
           },
+          "verifiedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13563,6 +13570,7 @@
           "previousSecretExpiresAt",
           "ownerConnectionId",
           "disabledReason",
+          "verifiedAt",
           "createdAt"
         ]
       },
@@ -204073,6 +204081,7 @@
                       "previousSecretExpiresAt": null,
                       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "disabledReason": "revoked",
+                      "verifiedAt": 1795570500000,
                       "createdAt": 1794362400000
                     }
                   ],
@@ -204200,6 +204209,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -204454,6 +204464,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -204574,6 +204585,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -204970,6 +204982,116 @@
         ]
       }
     },
+    "/api/v1/webhook-endpoints/{id}/verify": {
+      "post": {
+        "summary": "Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge)",
+        "tags": [
+          "webhooks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "UNREACHABLE",
+                        "BAD_STATUS",
+                        "BAD_RESPONSE",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "verified",
+                    "reason"
+                  ]
+                },
+                "example": {
+                  "verified": false,
+                  "reason": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "webhooks.postWebhookEndpointsByIdVerify",
+        "security": [
+          {
+            "apiKey": [
+              "webhooks:manage"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CAPTURE_DEVELOPER_ONLY",
+          "CAPTURE_NOT_STORED",
+          "CAPTURE_TOO_LARGE",
+          "CAPTURE_URL_FIXED",
+          "DELIVERY_PENDING",
+          "EVENT_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "INVALID_CURSOR",
+          "MISSING_SCOPE",
+          "NOT_A_CAPTURE_ENDPOINT",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "REPLAY_NOT_QUEUED",
+          "REPLAY_TOO_LARGE",
+          "RETENTION_RECEIPT_BUSY",
+          "SAMPLE_EVENT_LIVE",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SECRET_UNAVAILABLE",
+          "UNAUTHENTICATED",
+          "UNKNOWN_TEMPLATE",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WEBHOOK_CAPTURE_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED"
+        ]
+      }
+    },
     "/api/v1/webhook-endpoints/capture": {
       "post": {
         "summary": "Get the sandbox's capture endpoint, making it if it has none (secret shown once)",
@@ -205025,6 +205147,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"

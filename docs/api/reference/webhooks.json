@@ -29,6 +29,7 @@
         "previousSecretExpiresAt": null,
         "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
         "disabledReason": "revoked",
+        "verifiedAt": 1795570500000,
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"
@@ -72,6 +73,7 @@
           "previousSecretExpiresAt": null,
           "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
           "disabledReason": "revoked",
+          "verifiedAt": 1795570500000,
           "createdAt": 1794362400000
         }
       ],
@@ -101,6 +103,7 @@
       "previousSecretExpiresAt": null,
       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
       "disabledReason": "revoked",
+      "verifiedAt": 1795570500000,
       "createdAt": 1794362400000
     }
   },
@@ -130,6 +133,7 @@
       "previousSecretExpiresAt": null,
       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
       "disabledReason": "revoked",
+      "verifiedAt": 1795570500000,
       "createdAt": 1794362400000
     }
   },
@@ -259,6 +263,7 @@
         "previousSecretExpiresAt": null,
         "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
         "disabledReason": "revoked",
+        "verifiedAt": 1795570500000,
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"
@@ -406,6 +411,12 @@
       "troubleshooting": {
         "timeout": "No answer in time. Answer 2xx first, then do the work."
       }
+    }
+  },
+  "webhooks.postWebhookEndpointsByIdVerify": {
+    "response": {
+      "verified": false,
+      "reason": null
     }
   }
 }
