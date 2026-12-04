@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { grantScanMembership } from '../scan/test-kit.ts';
 import { captureMail, firstBody, putPin, setupFirstSet } from './first-set-fixtures.ts';
@@ -102,6 +103,10 @@ describe('review derivation', () => {
     await r.notMe(r.s.badgeId);
     await r.dismiss(r.s.badgeId);
     expect((await r.read('live', r.s.badgeId)).review).toBe(false);
+    // One report per badge per day is claimed; free the claim so the next one is a new report.
+    await run(h.env.DB, 'DELETE FROM counters WHERE instr(key, ?) = 1', [
+      `scan:bnotme:${r.s.org.id}:${r.s.badgeId}`,
+    ]);
     await r.notMe(r.s.badgeId);
     expect((await r.read('live', r.s.badgeId)).review).toBe(true);
   });
