@@ -34,12 +34,18 @@ export async function deletePhotoArt(
 
 /**
  * After the rows, receipt and queued deletes committed together: try each object now. A failure is logged;
- * the queue entry stays, so the daily transfer-asset job removes the object.
+ * the queue entry stays, so the daily transfer-asset job removes the object. The artwork goes again too:
+ * a build that read the photo before the commit may have stored it since.
  */
 export async function settlePhotoObjects(
   ctx: ServiceContext,
   keys: readonly { passId: string; key: string }[],
 ): Promise<void> {
+  try {
+    await deletePhotoArt(ctx, await photoArtKeys(ctx, keys));
+  } catch (error) {
+    ctx.log.error('retention.photo_art_failed', { code: 'RETENTION_PHOTO_ART', error });
+  }
   for (const { key } of keys) {
     try {
       await sweepOneTransferAssetGc(ctx, key);

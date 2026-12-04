@@ -87,7 +87,8 @@ export const focusSchema = z
     w: z.number().min(0.02).max(1),
     h: z.number().min(0.02).max(1),
   })
-  .strict();
+  .strict()
+  .refine((f) => f.x + f.w <= 1 && f.y + f.h <= 1, 'The focus box must sit inside the photo.');
 
 export type Focus = z.infer<typeof focusSchema>;
 export type ArtManifest = z.infer<typeof artManifestSchema>;

@@ -48,16 +48,22 @@ export async function artKey(req: ArtRender): Promise<string> {
  * images, the pass stays under Wallet's 400 KB.
  */
 export const ART_MAX_BYTES = 230_000;
+/** The photo thumbnail `ART_MAX_BYTES` leaves room for: a snapshot-like 270 px PNG. */
+export const ART_PHOTO_ALLOWANCE = 140_000;
+
+/** The art's byte limit for this request: a larger thumbnail takes its excess out of the art. */
+export const artByteLimit = (req: ArtRender): number =>
+  ART_MAX_BYTES - Math.max(0, (req.photo?.length ?? 0) - ART_PHOTO_ALLOWANCE);
 /** Error diffusion from smoothest to smallest; less of it bands gradients but compresses better. */
 const DAMPINGS = [0.8, 0.4, 0] as const;
 
 export class ArtBudgetError extends Error {}
 
-/** The artwork as a 256-colour paletted PNG within `ART_MAX_BYTES`, dithered as far as the budget allows. */
-export function encodeArt(img: Rgba): Uint8Array {
+/** The artwork as a 256-colour paletted PNG within `limit`, dithered as far as the budget allows. */
+export function encodeArt(img: Rgba, limit = ART_MAX_BYTES): Uint8Array {
   for (const damping of DAMPINGS) {
     const png = encodePalettePng(quantize(img, damping));
-    if (png.length <= ART_MAX_BYTES) return png;
+    if (png.length <= limit) return png;
   }
   throw new ArtBudgetError('The artwork is over its size budget.');
 }
@@ -86,5 +92,6 @@ export function renderArt(req: ArtRender, scale: 2 | 3, photo: Rgba | null): Uin
       colors: req.colors,
       initials: initialsOf(req.name),
     }),
+    artByteLimit(req),
   );
 }

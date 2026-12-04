@@ -2,7 +2,15 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseColor, type Rgb } from './compose.ts';
-import { ART_MAX_BYTES, type ArtRender, artScales, decodeArtPhoto, renderArt } from './render.ts';
+import {
+  ART_MAX_BYTES,
+  ART_PHOTO_ALLOWANCE,
+  type ArtRender,
+  artByteLimit,
+  artScales,
+  decodeArtPhoto,
+  renderArt,
+} from './render.ts';
 import type { ArtManifest } from './schema.ts';
 
 /** Wallet refuses a pass over 400 KB; manifest, signature and pass.json ride on top of the images. */
@@ -70,5 +78,11 @@ describe('the ID card pass with composed art', () => {
     const thumbs = read('thumbnail@2x.png').length + read('thumbnail@3x.png').length;
     const total = files.reduce((n, f) => n + f.length, 0) + thumbs + others();
     expect(total + OVERHEAD).toBeLessThan(PASS_LIMIT);
+  });
+  it('takes a thumbnail past its allowance out of the art', () => {
+    expect(photo.length).toBeLessThanOrEqual(ART_PHOTO_ALLOWANCE);
+    expect(artByteLimit(request(photo))).toBe(ART_MAX_BYTES);
+    const big = new Uint8Array(ART_PHOTO_ALLOWANCE + 30_000);
+    expect(artByteLimit(request(big))).toBe(ART_MAX_BYTES - 30_000);
   });
 });

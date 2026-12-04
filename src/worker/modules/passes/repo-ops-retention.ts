@@ -135,10 +135,15 @@ export async function deletePassRows(
   };
 }
 
-/** Deletes the objects; a key ending in `/` is a prefix, and every object under it goes. */
+/**
+ * Deletes the objects; a key ending in `/` is a prefix, and every object under it goes. A prefix needs
+ * three non-empty segments (`pass-art/<org>/<pass>/`), so a short one never empties a whole area.
+ */
 export async function deleteObjects(bucket: R2Bucket, keys: string[]): Promise<void> {
   const exact = keys.filter((k) => !k.endsWith('/'));
   for (const prefix of keys.filter((k) => k.endsWith('/'))) {
+    if (prefix.split('/').filter(Boolean).length < 3)
+      throw new Error(`Refusing to delete under a short prefix: ${prefix.split('/')[0]}/`);
     let cursor: string | undefined;
     do {
       const page = await bucket.list({ prefix, cursor });

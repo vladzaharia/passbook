@@ -17,11 +17,23 @@ import { passArtPrefix } from './pass-art-prefix.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
 /**
- * Fresh renders one context may pay for, about a second of CPU each: a request stays fast, a job's
- * longer CPU limit takes more. Past it the base art ships until the pass's next build.
+ * Fresh renders one context may pay for, about a second of CPU each, so a request stays fast and a job
+ * step stays well under its CPU limit. A bulk page resets it and ends early when it is spent
+ * (`artBudgetSpent`), so no pass of a bulk run ships without its art. Past it elsewhere, the pass keeps
+ * its earlier art of the same photo, or the base art, until its next build.
  */
-export const ART_MISS_BUDGET = { request: 2, job: 12 } as const;
+export const ART_MISS_BUDGET = { request: 2, job: 6 } as const;
 const misses = new WeakMap<ServiceContext, number>();
+
+const missLimit = (ctx: ServiceContext) =>
+  isJobContext(ctx) ? ART_MISS_BUDGET.job : ART_MISS_BUDGET.request;
+
+/** Starts a fresh miss budget, for a unit of work with its own CPU limit such as one bulk page. */
+export const resetArtBudget = (ctx: ServiceContext): void => void misses.delete(ctx);
+
+/** True once the context has paid for every fresh render it may. */
+export const artBudgetSpent = (ctx: ServiceContext): boolean =>
+  (misses.get(ctx) ?? 0) >= missLimit(ctx);
 
 interface Who {
   orgId: string;
@@ -80,23 +92,24 @@ export async function passArt(
       base: { 2: b2, 3: b3 },
       photo: object ? new Uint8Array(await object.arrayBuffer()) : null,
     };
+    // The photo's own hash leads the name, so a deferred build can keep art of the same photo only.
+    const generation = `${passArtPrefix(who.orgId, who.passId)}${photo?.sha1.slice(0, 16) ?? 'none'}-`;
     const key = await artKey(render);
-    const prefix = passArtPrefix(who.orgId, who.passId);
     const keys = artScales(render).map((scale) => ({
       scale,
-      r2Key: `${prefix}${key}@${scale}x.png`,
+      r2Key: `${generation}${key}@${scale}x.png`,
     }));
     const held = await Promise.all(keys.map((k) => ctx.env.BUCKET.get(k.r2Key)));
     let files: Uint8Array[];
     if (held.every((h) => h !== null))
       files = await Promise.all(held.map(async (h) => new Uint8Array(await h.arrayBuffer())));
     else {
-      const used = misses.get(ctx) ?? 0;
-      if (used >= (isJobContext(ctx) ? ART_MISS_BUDGET.job : ART_MISS_BUDGET.request)) {
+      if (artBudgetSpent(ctx)) {
         ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
-        return await clearPassArt(ctx, who);
+        const kept = await heldArt(ctx.env.BUCKET, generation);
+        return kept.length > 0 ? kept : await clearPassArt(ctx, who);
       }
-      misses.set(ctx, used + 1);
+      misses.set(ctx, (misses.get(ctx) ?? 0) + 1);
       stage = 'render';
       const pic = decodeArtPhoto(render);
       files = keys.map((k) => renderArt(render, k.scale, pic));
@@ -109,7 +122,11 @@ export async function passArt(
         ),
       );
       // A render replaced older ones: keep one generation per pass.
-      await deleteArtExcept(ctx.env.BUCKET, prefix, new Set(keys.map((k) => k.r2Key)));
+      await deleteArtExcept(
+        ctx.env.BUCKET,
+        passArtPrefix(who.orgId, who.passId),
+        new Set(keys.map((k) => k.r2Key)),
+      );
     }
     return await Promise.all(keys.map((k, i) => rowOf(k.scale, k.r2Key, files[i] as Uint8Array)));
   } catch (error) {
@@ -140,6 +157,20 @@ async function rowOf(scale: 2 | 3, r2Key: string, bytes: Uint8Array): Promise<As
   };
 }
 
+/** The pass's earlier art of the same photo, one generation, as rows; empty when there is none. */
+async function heldArt(bucket: R2Bucket, generation: string): Promise<AssetRow[]> {
+  const { objects } = await bucket.list({ prefix: generation });
+  const rows = await Promise.all(
+    objects.map(async ({ key }) => {
+      const scale = /@([23])x\.png$/.exec(key)?.[1];
+      const object = scale ? await bucket.get(key) : null;
+      if (!object) return null;
+      return rowOf(scale === '3' ? 3 : 2, key, new Uint8Array(await object.arrayBuffer()));
+    }),
+  );
+  return rows.filter((r): r is AssetRow => r !== null);
+}
+
 async function deleteArtExcept(bucket: R2Bucket, prefix: string, keep: Set<string>) {
   const { objects } = await bucket.list({ prefix });
   const stale = objects.map((o) => o.key).filter((k) => !keep.has(k));
@@ -150,8 +181,8 @@ async function deleteArtExcept(bucket: R2Bucket, prefix: string, keep: Set<strin
 async function clearPassArt(ctx: ServiceContext, who: Who): Promise<AssetRow[]> {
   try {
     await deletePassArt(ctx.env.BUCKET, who.orgId, who.passId);
-  } catch {
-    ctx.log.error('pass.art_clear_failed', { code: 'PASS_ART_CLEAR', orgId: who.orgId });
+  } catch (error) {
+    ctx.log.error('pass.art_clear_failed', { code: 'PASS_ART_CLEAR', orgId: who.orgId, error });
   }
   return [];
 }

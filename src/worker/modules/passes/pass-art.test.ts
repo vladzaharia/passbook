@@ -73,14 +73,15 @@ function setup(photoBytes: Uint8Array | null = portrait) {
   };
   const log = { error: vi.fn(), warn: vi.fn() };
   const ctx = { env: { BUCKET: bucket }, log } as unknown as ServiceContext;
-  const photo = { name: 'thumbnail@3x.png', r2Key: 'member-photos/o1/p1/x.png' } as AssetRow;
-  const run = (name: string, withPhoto = true) =>
+  const photoRow = (sha1: string) =>
+    ({ name: 'thumbnail@3x.png', r2Key: 'member-photos/o1/p1/x.png', sha1 }) as AssetRow;
+  const run = (name: string, withPhoto: boolean | string = true) =>
     passArt(
       ctx,
       { orgId: 'o1', passId: 'p1', personalization: { name } },
       template,
       registry,
-      withPhoto ? photo : null,
+      withPhoto === false ? null : photoRow(withPhoto === true ? 'a'.repeat(40) : withPhoto),
       [],
     );
   return { bucket, log, store, run };
@@ -139,15 +140,23 @@ describe('passArt', () => {
       expect.objectContaining({ code: 'PASS_ART_STORE' }),
     );
   });
-  it('defers renders past the budget of one request and ships the base art', async () => {
+  it('defers renders past the budget of one request and keeps the earlier art of the same photo', async () => {
     const t = setup();
-    for (const name of ['Ana Ruiz', 'Ben Ode']) expect(await t.run(name, false)).toHaveLength(2);
-    expect(await t.run('Cy Park', false)).toEqual([]);
-    expect(artKeys(t.store)).toEqual([]);
+    expect(await t.run('Ana Ruiz', false)).toHaveLength(2);
+    const ben = await t.run('Ben Ode', false);
+    expect(await t.run('Cy Park', false)).toEqual(ben);
+    expect(artKeys(t.store).sort()).toEqual(ben.map((r) => r.r2Key).sort());
     expect(t.log.warn).toHaveBeenCalledWith('pass.art_deferred', {
       code: 'PASS_ART_DEFERRED',
       orgId: 'o1',
     });
+  });
+  it('a deferred build never keeps art of another photo', async () => {
+    const t = setup();
+    await t.run('Ana Ruiz');
+    await t.run('Ana Ruiz', false);
+    expect(await t.run('Ana Ruiz', 'b'.repeat(40))).toEqual([]);
+    expect(artKeys(t.store)).toEqual([]);
   });
   it('makes no R2 call without an art block and clears the art when an artwork is uploaded', async () => {
     const t = setup();

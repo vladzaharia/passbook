@@ -6,7 +6,14 @@ import { busyPhoto } from './__fixtures__/busy-photo.ts';
 import { type ArtColors, composeArtwork, parseColor } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
 import { artIssues } from './issues.ts';
-import { artManifestSchema, type Focus, type PhotoLayer, POSTER, POSTER_ZONES } from './schema.ts';
+import {
+  artManifestSchema,
+  type Focus,
+  focusSchema,
+  type PhotoLayer,
+  POSTER,
+  POSTER_ZONES,
+} from './schema.ts';
 
 const colors: ArtColors = {
   background: [20, 20, 22],
@@ -238,5 +245,13 @@ describe('artIssues', () => {
     expect(artIssues(manifest(good), { generic: {} } as never).map((i) => i.code)).toEqual([
       'ART_STYLE',
     ]);
+  });
+});
+
+describe('focusSchema', () => {
+  it('keeps the focus box inside the photo', () => {
+    expect(focusSchema.safeParse({ x: 0.2, y: 0.1, w: 0.6, h: 0.5 }).success).toBe(true);
+    expect(focusSchema.safeParse({ x: 0.6, y: 0.1, w: 0.6, h: 0.5 }).success).toBe(false);
+    expect(focusSchema.safeParse({ x: 0.1, y: 0.7, w: 0.3, h: 0.5 }).success).toBe(false);
   });
 });
