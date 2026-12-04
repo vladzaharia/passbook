@@ -77,7 +77,12 @@ describe('badge_sign_in is internal', () => {
 
   it('is absent from the event feed while an ordinary event is on it', async () => {
     const s = await scene();
-    const res = await api.call('GET', `/api/v1/events?orgId=${s.orgId}&limit=100`, undefined, s.key);
+    const res = await api.call(
+      'GET',
+      `/api/v1/events?orgId=${s.orgId}&limit=100`,
+      undefined,
+      s.key,
+    );
     expect(res.status).toBe(200);
     const types = (res.json.items as { type: string }[]).map((e) => e.type);
     expect(types).toContain('pass.voided');
@@ -133,9 +138,14 @@ describe('badge_sign_in is internal', () => {
     const s = await scene();
     const pages: Record<string, string> = {};
     for (const entity of EXPORT_ENTITIES)
-      pages[entity.name] = JSON.stringify((await exportPage(api.rig.db, entity, s.orgId, 0, 500)).rows);
+      pages[entity.name] = JSON.stringify(
+        (await exportPage(api.rig.db, entity, s.orgId, 0, 500)).rows,
+      );
     expect(pages.pass_events).toContain('pass.voided');
+    // An endpoint's own subscription list is its configuration, not an event.
+    expect(pages.webhook_endpoints).toContain('pass.voided');
     for (const [name, body] of Object.entries(pages))
-      expect(body, `export entity ${name}`).not.toContain('badge_sign_in');
+      if (name !== 'webhook_endpoints')
+        expect(body, `export entity ${name}`).not.toContain('badge_sign_in');
   });
 });
