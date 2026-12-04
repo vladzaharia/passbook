@@ -44,7 +44,8 @@ export function NewUserWizard({
   const offered = useOfferedPlanIds();
   const plans = (presets.data?.presets ?? []).filter(
     (p) =>
-      offered.data?.includes(p.preset) && !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
+      offered.data?.includes(p.preset) &&
+      !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
   );
   const row = d.orgs[0];
   const firstPlan = plans[0]?.preset;
