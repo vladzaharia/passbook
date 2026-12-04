@@ -132,8 +132,8 @@ describe('Change wizard', () => {
     });
     const user = userEvent.setup();
     await fillFirstStep(user);
-    expect(await screen.findByRole('switch', { name: 'Notify holders' })).not.toBeChecked();
-    expect(screen.getByText(/Passes update quietly/)).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: /^Update quietly/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Tell holders/ })).not.toBeChecked();
     await user.click(next());
     await user.click(await screen.findByRole('button', { name: 'Change 2 passes' }));
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -189,7 +189,7 @@ describe('Change wizard', () => {
     });
     const user = userEvent.setup();
     await fillFirstStep(user);
-    await user.click(await screen.findByRole('switch', { name: 'Notify holders' }));
+    await user.click(await screen.findByRole('radio', { name: /^Tell holders/ }));
     expect(await screen.findByText('Estimated from the 200 newest passes.')).toBeInTheDocument();
     // Next says why it is off; the field's own error waits for the press.
     expect(screen.getAllByText('Write the message or turn Notify off.')).toHaveLength(1);
@@ -252,7 +252,7 @@ describe('Change wizard', () => {
     );
   });
 
-  it('voids behind a confirm, on a danger button that reads Void N passes', async () => {
+  it('voids from Review on a danger button that reads Void N passes, with no second confirm', async () => {
     const sent: Sent[] = [];
     setup((body, key) => {
       sent.push({ body, key });
@@ -262,9 +262,7 @@ describe('Change wizard', () => {
     await user.click(await screen.findByRole('radio', { name: /^Void/ }));
     await user.click(next());
     await user.click(await screen.findByRole('button', { name: 'Void 2 passes' }));
-    expect(sent).toHaveLength(0);
-    const ask = await screen.findByRole('alertdialog', { name: 'Void 2 passes?' });
-    await user.click(within(ask).getByRole('button', { name: 'Void' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]?.body).toMatchObject({ patch: { $void: true }, send: 'now' });
   });
@@ -276,6 +274,79 @@ describe('Change wizard', () => {
     await user.click(await screen.findByRole('radio', { name: 'Later' }));
     expect(next()).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Pick a start time.')).toBeInTheDocument();
+  });
+});
+
+describe('Change wizard design language', () => {
+  it('offers the three kinds the product has as tiles', async () => {
+    setup(() => json(run(), 201));
+    const group = await screen.findByRole('radiogroup', { name: 'Kind of change' });
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((r) => r.textContent),
+    ).toEqual([
+      expect.stringMatching(/^Set fields/),
+      expect.stringMatching(/^Latest design/),
+      expect.stringMatching(/^Void/),
+    ]);
+  });
+
+  it('adds a field as a numbered card and collapses to chips', async () => {
+    setup(() => json(run(), 201));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Add a field' }));
+    await user.type(await screen.findByRole('textbox', { name: /Value/ }), 'Sam');
+    const header = screen
+      .getAllByRole('button', { name: /Member name/ })
+      .find((b) => b.hasAttribute('aria-expanded'));
+    await user.click(header as HTMLElement);
+    expect(screen.getByText('set to Sam')).toBeInTheDocument();
+  });
+
+  it('shows chosen values in the rail, and Holders as Not needed for a void', async () => {
+    setup(() => json(run(), 201));
+    const user = userEvent.setup();
+    await fillFirstStep(user);
+    const rail = await screen.findByRole('button', { name: /Change/ });
+    expect(rail).toHaveTextContent('Member name');
+    await user.click(rail);
+    await user.click(await screen.findByRole('radio', { name: /^Void/ }));
+    await user.click(next());
+    expect(await screen.findByText('Not needed')).toBeInTheDocument();
+  });
+
+  it('reviews in bands with what happens, and offers the undo line for a field change', async () => {
+    setup(() => json(run(), 201));
+    const user = userEvent.setup();
+    await toReview(user);
+    for (const band of ['Passes', 'Change', 'Holders'])
+      expect(screen.getByRole('region', { name: band })).toBeInTheDocument();
+    expect(screen.getByText('2 passes update.')).toBeInTheDocument();
+    expect(screen.getByText('You can undo it for 24 hours.')).toBeInTheDocument();
+  });
+
+  it('leaves the undo line out when the change is a move to the latest design', async () => {
+    setup(() => json(run(), 201), {
+      path: '/admin/o/org1/passes/change?templateId=tpl1&kind=design',
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Next$/ }));
+    await user.click(await screen.findByRole('button', { name: /^Next$/ }));
+    await screen.findByRole('button', { name: /^Change 2 passes$/ });
+    expect(screen.getByText('2 passes move to the latest design.')).toBeInTheDocument();
+    expect(screen.queryByText('You can undo it for 24 hours.')).not.toBeInTheDocument();
+  });
+
+  it('reviews a void without a Holders band, in the danger tone, still undoable', async () => {
+    setup(() => json(run(), 201));
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('radio', { name: /^Void/ }));
+    await user.click(next());
+    await screen.findByRole('button', { name: 'Void 2 passes' });
+    expect(screen.queryByRole('region', { name: 'Holders' })).not.toBeInTheDocument();
+    expect(screen.getByText('2 passes are voided.')).toBeInTheDocument();
+    expect(screen.getByText('You can undo it for 24 hours.')).toBeInTheDocument();
   });
 });
 
@@ -404,7 +475,7 @@ describe('Change wizard selections', () => {
     expect(await screen.findByText('All active passes of Copper card')).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(next());
-    expect(await screen.findByRole('switch', { name: 'Notify holders' })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: /^Tell holders/ })).toBeChecked();
     await user.click(next());
     await user.click(await screen.findByRole('button', { name: 'Change 2 passes' }));
     await waitFor(() => expect(c.sent).toHaveLength(1));

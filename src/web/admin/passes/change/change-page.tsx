@@ -1,7 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
-import { voidConfirm } from '../../../lib/confirms.ts';
 import { selectionMovedConfirm } from '../../../lib/confirms-change.ts';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { orgPath } from '../../../lib/scope.ts';
@@ -9,11 +8,10 @@ import {
   Button,
   Callout,
   ConfirmDialog,
-  Form,
   PageHeader,
   Skeleton,
   StateView,
-  Wizard,
+  WizardFrame,
 } from '../../../ui/index.ts';
 import { ForbiddenPage } from '../../../ui/layout/error-pages.tsx';
 import { QueryFailed } from '../../../ui/query-failed.tsx';
@@ -23,7 +21,7 @@ import { ChangeStep } from './change-step.tsx';
 import { CHANGE_COPY as C } from './copy.ts';
 import { HoldersStep } from './holders-step.tsx';
 import type { ChangeKind } from './model.ts';
-import { ReviewStep } from './review-step.tsx';
+import { ReviewPreview, reviewConsequences, reviewSections } from './review-step.tsx';
 import { type ChangeSelection, canChangePasses, takeSelection, targetOf } from './selection.ts';
 import { useChangeSteps } from './use-change-steps.ts';
 import { useChangeWizard } from './use-change-wizard.ts';
@@ -59,7 +57,6 @@ function Wiz({
 }) {
   const navigate = useNavigate();
   const w = useChangeWizard(orgId, selection, initial, tell);
-  const [askVoid, setAskVoid] = useState(false);
   const { kind } = w;
   const p = w.preview.data;
   const targeted = p?.targeted ?? 0;
@@ -74,28 +71,31 @@ function Wiz({
     if (selection.kind === 'filter' && p.targeted > selection.count) w.setDrift(p.targeted);
     else await w.submit(p.targeted);
   };
-  const wiz = useChangeSteps(w, () => (kind === 'void' ? setAskVoid(true) : run()));
+  const wiz = useChangeSteps(w, run);
   const at = wiz.id;
 
   if (failed?.error)
     return <QueryFailed subject="template" error={failed.error} onRetry={() => failed.refetch()} />;
   if (loading) return <Skeleton className="h-64" />;
+  const review = {
+    step: 'review' as const,
+    sections: reviewSections(w, which),
+    onEdit: wiz.go,
+    preview: (
+      <ReviewPreview w={w} picked={selection.kind === 'filter' ? selection.count : undefined} />
+    ),
+    ...(p ? { consequences: reviewConsequences(w, p) } : {}),
+  };
   return (
     <>
-      <Wizard
-        {...wiz.frame}
+      <WizardFrame
+        title={C.title}
+        wizard={wiz}
+        finishLabel={kind === 'void' ? C.review.void(targeted) : C.review.run(targeted)}
+        {...(kind === 'void' ? { finishTone: 'danger' as const } : {})}
+        busy={w.submitting}
+        review={review}
         onCancel={toList}
-        nextLabel={
-          wiz.primary === 'finish'
-            ? kind === 'void'
-              ? C.review.void(targeted)
-              : C.review.run(targeted)
-            : wiz.primary === 'review'
-              ? 'Review'
-              : 'Next'
-        }
-        {...(wiz.primary === 'finish' && kind === 'void' ? { nextTone: 'danger' as const } : {})}
-        busy={wiz.finishing || w.submitting}
         asideLabel="Before and after"
         aside={
           at !== 'review' ? (
@@ -106,23 +106,8 @@ function Wiz({
             />
           ) : undefined
         }
-      >
-        <Form {...wiz.form} className="flex min-w-0 flex-col gap-6">
-          {at === 'change' ? (
-            <ChangeStep w={w} which={which} showErrors={Boolean(wiz.errors.fields)} />
-          ) : null}
-          {at === 'holders' ? (
-            <HoldersStep w={w} org={{ id: orgId, name: orgName }} error={wiz.errors.message} />
-          ) : null}
-          {at === 'review' ? (
-            <ReviewStep
-              w={w}
-              which={which}
-              picked={selection.kind === 'filter' ? selection.count : undefined}
-              onEdit={wiz.go}
-            />
-          ) : null}
-          {w.refusal ? (
+        notice={
+          w.refusal ? (
             <Callout
               tone="danger"
               actions={
@@ -133,9 +118,16 @@ function Wiz({
             >
               {w.refusal}
             </Callout>
-          ) : null}
-        </Form>
-      </Wizard>
+          ) : undefined
+        }
+      >
+        {at === 'change' ? (
+          <ChangeStep w={w} which={which} showErrors={Boolean(wiz.errors.fields)} />
+        ) : null}
+        {at === 'holders' ? (
+          <HoldersStep w={w} org={{ id: orgId, name: orgName }} error={wiz.errors.message} />
+        ) : null}
+      </WizardFrame>
       <ConfirmDialog
         open={w.drift !== null}
         onOpenChange={(open) => !open && w.setDrift(null)}
@@ -145,16 +137,6 @@ function Wiz({
           const now = w.drift ?? 0;
           w.setDrift(null);
           await w.submit(now);
-        }}
-      />
-      <ConfirmDialog
-        open={askVoid}
-        onOpenChange={setAskVoid}
-        {...voidConfirm(targeted)}
-        destructive
-        onConfirm={() => {
-          setAskVoid(false);
-          void run();
         }}
       />
     </>

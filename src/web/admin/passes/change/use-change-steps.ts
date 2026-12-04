@@ -35,7 +35,12 @@ export function useChangeSteps(
       id: 'change',
       title: C.steps.change,
       heading: C.headings.change,
-      summary: w.kind === 'fields' ? `${C.kinds.fields}: ${w.rows.length}` : C.kinds[w.kind],
+      summary:
+        w.kind === 'fields'
+          ? w.rows.length
+            ? w.rows.map((r) => w.fields.find((f) => f.key === r.key)?.label ?? r.key).join(', ')
+            : undefined
+          : C.kinds[w.kind],
     },
     {
       id: 'holders',
