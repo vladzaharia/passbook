@@ -70,8 +70,9 @@ async function endSessionUrl(c: Context<AppBindings>): Promise<string | null> {
 
 /**
  * POST /auth/logout[?all=1][&next=]. Revokes this session, or with all=1 every session of the
- * account (only the email-link ones for a caller who signed in by email; CSRF token required, as for any account change), then leaves via Pocket ID when it
- * supports it, a safe next kept in a short-lived cookie (its end-session drops query strings).
+ * account (only the email-link ones for a caller who signed in by email; CSRF token required, as for any
+ * account change), then leaves via Pocket ID when it supports it, a safe next kept in a short-lived cookie
+ * (its end-session drops query strings).
  * Without Pocket ID the sign-in URL carries next.
  */
 export async function logout(c: Context<AppBindings>) {
