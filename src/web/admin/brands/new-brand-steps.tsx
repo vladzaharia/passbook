@@ -1,4 +1,4 @@
-import { Paintbrush, Palette, Tag } from 'lucide-react';
+import { Hourglass, Paintbrush, Palette, Tag } from 'lucide-react';
 import { ENTITY } from '@/web/lib/entities.ts';
 import {
   ChoiceGroup,
@@ -48,7 +48,6 @@ export function StepLook({
           value={form.accent}
           fallback="#0f766e"
           empty="#RRGGBB"
-          error={errors.accent}
           onChange={form.setAccent}
         />
       ) : null}
@@ -79,8 +78,8 @@ export function StepLook({
 
 const Identity = ENTITY.identity.icon;
 const APPLE_CHOICES = [
-  { value: 'now', label: 'Create it now', icon: Identity },
-  { value: 'later', label: 'Not now', icon: Identity },
+  { value: 'now', label: 'Create now', icon: Identity, line: 'Apple starts setting it up.' },
+  { value: 'later', label: 'Not now', icon: Hourglass, line: 'No Apple ID yet.' },
 ] as const;
 
 export function StepIdentity({ form }: { form: NewBrandForm }) {
@@ -123,7 +122,7 @@ export function BrandReview({
   form: NewBrandForm;
   onEdit: (step: StepId) => void;
 }) {
-  const set = PASS_COLORS.filter(([k]) => form.colors[k]).map(([k, l]) => `${l} ${form.colors[k]}`);
+  const set = PASS_COLORS.filter(([k]) => form.colorsOn && form.colors[k]).map(([k, l]) => `${l} ${form.colors[k]}`);
   const swatch = (hex: string) => (
     <span
       aria-hidden
