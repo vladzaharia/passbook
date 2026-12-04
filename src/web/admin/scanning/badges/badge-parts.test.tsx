@@ -24,8 +24,14 @@ describe('badge parts', () => {
   it('shows a chip per state and none without a badge', () => {
     const { container, rerender } = render(<BadgeStateChip state="none" />);
     expect(container).toBeEmptyDOMElement();
-    rerender(<BadgeStateChip state="code_expired" />);
-    expect(container).not.toBeEmptyDOMElement();
+    for (const [state, label] of [
+      ['invited', 'Invited'],
+      ['code_expired', 'Code expired'],
+      ['review', 'Review'],
+    ] as const) {
+      rerender(<BadgeStateChip state={state} />);
+      expect(container.querySelector(`[data-badge-state="${state}"]`)?.textContent).toBe(label);
+    }
   });
 
   it('lists the steps in the org zone, with Not yet for open ones', () => {

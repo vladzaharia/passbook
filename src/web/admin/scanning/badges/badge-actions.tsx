@@ -21,7 +21,7 @@ import { SetupCodeDialog } from './setup-code-dialog.tsx';
 
 type Open =
   | { type: 'link' }
-  | { type: 'code'; badge: StaffBadge; issue: SetupIssue; linked: boolean }
+  | { type: 'code'; badge: StaffBadge; issue: SetupIssue; linked: boolean; reset?: boolean }
   | { type: 'reset' | 'dismiss' | 'unlink'; badge: StaffBadge };
 
 interface BadgeActionsTarget {
@@ -58,7 +58,7 @@ export function useBadgeActions(t: BadgeActionsTarget) {
   const newCode = (badge: StaffBadge) => {
     // A set PIN must be reset first; the reset issues the code for this link.
     if (badge.onboarding?.pinSetAt) return setOpen({ type: 'reset', badge });
-    return run(`code:${badge.id}`, 'Could not make a code', async () => {
+    return run(`code:${badge.id}`, C.codeFailed, async () => {
       try {
         const issue = await newSetupCode(t.orgId, t.staffId, badge.id);
         setOpen({ type: 'code', badge, issue, linked: false });
@@ -75,7 +75,7 @@ export function useBadgeActions(t: BadgeActionsTarget) {
   };
 
   const invite = (badge: StaffBadge) =>
-    run(`invite:${badge.id}`, 'Could not send the invite', async () => {
+    run(`invite:${badge.id}`, C.inviteFailed, async () => {
       try {
         await resendInvite(t.orgId, t.staffId, badge.id);
         toast.sent(badge.mode === 'test' ? C.inviteTest : C.inviteSent);
@@ -105,7 +105,12 @@ export function useBadgeActions(t: BadgeActionsTarget) {
               badge,
               issue: issue ?? { setupCode: null, setupExpiresAt: null },
               linked: false,
+              reset: true,
             });
+          } catch (cause) {
+            // The global step-up dialog takes over; the confirm closes rather than repeat it inline.
+            if (!isStepUp(cause)) throw cause;
+            setOpen(undefined);
           } finally {
             changed();
           }
@@ -154,6 +159,7 @@ export function useBadgeActions(t: BadgeActionsTarget) {
         org={t.org}
         timeZone={t.timeZone}
         linked={open.linked}
+        reset={open.reset ?? false}
         onClose={close}
       />
     );

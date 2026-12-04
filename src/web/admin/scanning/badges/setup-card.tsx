@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { SETUP_FRAGMENT_KEY, SETUP_ROUTE_PATH } from '@/web/lib/setup-code.ts';
@@ -10,6 +11,27 @@ export function setupCardUrl(origin: string, badgeId: string, code: string): str
   const query = new URLSearchParams({ badge: badgeId });
   const fragment = new URLSearchParams({ [SETUP_FRAGMENT_KEY]: code });
   return `${origin}${SETUP_ROUTE_PATH}?${query}#${fragment}`;
+}
+
+/** Marks the body while the card prints, so the print rules touch no other Console print. */
+export const PRINTING_CLASS = 'bo-printing';
+
+/** Prints the card: the body class goes on for this print only and comes off after it or on unmount. */
+export function usePrintCard(): () => void {
+  const done = useRef<(() => void) | null>(null);
+  useEffect(() => () => done.current?.(), []);
+  return useCallback(() => {
+    done.current?.();
+    const end = () => {
+      document.body.classList.remove(PRINTING_CLASS);
+      window.removeEventListener('afterprint', end);
+      done.current = null;
+    };
+    done.current = end;
+    document.body.classList.add(PRINTING_CLASS);
+    window.addEventListener('afterprint', end);
+    window.print();
+  }, []);
 }
 
 /** The first word of a name: the card names no surname, role or email. */
@@ -46,7 +68,7 @@ export function SetupCard({ badgeId, name, org, code, expires, test }: SetupCard
             <div className="bo-card__expires">
               {BADGE_SETUP_COPY.expires} {expires}
             </div>
-            {test ? <span className="bo-card__test">Test badge</span> : null}
+            {test ? <span className="bo-card__test">{C.cardTest}</span> : null}
           </div>
         </div>
         <ol className="bo-card__steps">

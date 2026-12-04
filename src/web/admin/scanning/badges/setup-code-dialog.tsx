@@ -3,7 +3,7 @@ import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { Buddy, Button, Callout, CopyButton, Dialog, DialogContent } from '@/web/ui/index.ts';
 import type { SetupIssue, StaffBadge } from './badge-api.ts';
 import { BADGE_ADMIN_COPY as C, orgTime } from './badge-copy.ts';
-import { SetupCard } from './setup-card.tsx';
+import { SetupCard, usePrintCard } from './setup-card.tsx';
 
 /**
  * The setup code, shown once from the issuing response. It lives in this component's props only:
@@ -16,6 +16,7 @@ export function SetupCodeDialog({
   org,
   timeZone,
   linked,
+  reset = false,
   onClose,
 }: {
   badge: StaffBadge;
@@ -25,11 +26,14 @@ export function SetupCodeDialog({
   timeZone: string;
   /** Opened from a new link: titled "Badge linked". */
   linked: boolean;
+  /** Opened from a PIN reset: a missing code means the PIN was cleared, not that one is set. */
+  reset?: boolean;
   onClose: () => void;
 }) {
   const { setupCode: code, setupExpiresAt } = issue;
   const expires = setupExpiresAt === null ? '' : orgTime(setupExpiresAt, timeZone);
   const test = badge.mode === 'test';
+  const print = usePrintCard();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -39,11 +43,7 @@ export function SetupCodeDialog({
         footer={
           <>
             {code ? (
-              <Button
-                variant="secondary"
-                iconStart={<Printer aria-hidden />}
-                onClick={() => window.print()}
-              >
+              <Button variant="secondary" iconStart={<Printer aria-hidden />} onClick={print}>
                 {BADGE_SETUP_COPY.printCard}
               </Button>
             ) : null}
@@ -87,7 +87,7 @@ export function SetupCodeDialog({
             />
           </div>
         ) : (
-          <Callout tone="success">{C.noCodeNeeded}</Callout>
+          <Callout tone="success">{reset ? C.resetNoCode : C.noCodeNeeded}</Callout>
         )}
       </DialogContent>
     </Dialog>

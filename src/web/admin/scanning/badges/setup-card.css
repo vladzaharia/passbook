@@ -168,14 +168,14 @@
 }
 
 @media print {
-  body * {
+  body.bo-printing * {
     visibility: hidden;
   }
-  .bo-print,
-  .bo-print * {
+  body.bo-printing .bo-print,
+  body.bo-printing .bo-print * {
     visibility: visible;
   }
-  .bo-print {
+  body.bo-printing .bo-print {
     page: bo-card;
     position: fixed;
     inset: 0;
@@ -186,7 +186,7 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .bo-card {
+  body.bo-printing .bo-card {
     border-color: transparent;
   }
 }

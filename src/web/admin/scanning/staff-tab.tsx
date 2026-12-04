@@ -1,8 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, CircleCheck, IdCard, LockOpen, Pencil, RotateCw } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { z } from 'zod';
-import { ScanStaffSchema } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -19,7 +17,8 @@ import {
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
-import { BadgePanel } from './badges/badge-panel.tsx';
+import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
+import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import { staffColumns } from './staff-columns.tsx';
 import {
@@ -33,12 +32,6 @@ import { pairPhoneAction, StaffPairPhone } from './staff-pair-phone.tsx';
 import { type PinToolDialog, StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 
-const StaffListSchema = z.object({
-  items: z.array(ScanStaffSchema),
-  pinOnlyOff: z.literal(true).optional(),
-  hasMore: z.boolean().optional(),
-  nextCursor: z.string().nullish(),
-});
 const PAGE = 50;
 type StaffDialog =
   | { type: 'create' }
@@ -60,13 +53,15 @@ export function StaffTab({
   const { orgId, membership } = useOrgScope();
   if (!orgId) return <OrgChooser inline />;
   // Changing organizations closes all dialogs, including any one-time PIN reveal.
-  const canManage = membership?.capabilities.includes('scanning:manage') ?? false;
+  const caps = membership?.capabilities ?? [];
+  const canManage = caps.includes('scanning:manage');
   return (
     <OrganizationStaff
       key={`${orgId}:${canManage}`}
       orgId={orgId}
       canManage={canManage}
-      canTurnOnPinOnly={membership?.capabilities.includes('org:manage') ?? false}
+      canRead={canManage || caps.includes('scanning:read')}
+      canTurnOnPinOnly={caps.includes('org:manage')}
       badgeFor={badgeFor}
       onBadge={onBadge}
     />
@@ -76,12 +71,15 @@ export function StaffTab({
 function OrganizationStaff({
   orgId,
   canManage,
+  canRead,
   canTurnOnPinOnly,
   badgeFor,
   onBadge,
 }: {
   orgId: string;
   canManage: boolean;
+  /** `scanning:read`: opens the badge panel read-only. */
+  canRead: boolean;
   /** `org:manage`: also links badges and issues setup codes. */
   canTurnOnPinOnly: boolean;
   badgeFor: string | undefined;
@@ -157,11 +155,10 @@ function OrganizationStaff({
     },
     [canManage, openBadge],
   );
-  const columns = staffColumns({ now, actionCell, onBadge: canManage ? openBadge : undefined });
+  const columns = staffColumns({ now, actionCell, onBadge: canRead ? openBadge : undefined });
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
-  const badgePerson = canManage && badgeFor ? rows.find((p) => p.id === badgeFor) : undefined;
   // No staff yet: the empty state and its Add button stand alone, without a banner or a search.
   const bare = !staff.isPending && !staff.isError && rows.length === 0 && !q;
   return (
@@ -275,11 +272,15 @@ function OrganizationStaff({
       {canManage && dialog?.type === 'pair' ? (
         <StaffPairPhone staff={dialog.staff} onClose={() => setDialog(undefined)} />
       ) : null}
-      {badgePerson ? (
-        <BadgePanel
+      {canRead && badgeFor ? (
+        <BadgeDeepLink
           orgId={orgId}
-          staff={badgePerson}
-          canLink={canTurnOnPinOnly}
+          mode={mode}
+          staffId={badgeFor}
+          loaded={rows}
+          ready={staff.isSuccess && !staff.isPlaceholderData}
+          canManage={canManage}
+          canLink={canManage && canTurnOnPinOnly}
           onClose={() => onBadge(undefined)}
           onChanged={refresh}
         />

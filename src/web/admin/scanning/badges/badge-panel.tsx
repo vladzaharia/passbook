@@ -1,10 +1,10 @@
 import { CircleAlert, IdCard, KeyRound, Mail, ScanLine, UserCheck, Wallet } from 'lucide-react';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import {
   Button,
+  QueryFailed,
   Sheet,
   SheetContent,
   Skeleton,
@@ -64,7 +64,13 @@ export function badgeSteps(badge: StaffBadge, timeZone: string): TimelineItem[] 
     step('first', BADGE_SETUP_COPY.firstSignIn, o.firstSignInAt, ScanLine, 'success'),
   ];
   if (o.review)
-    items.push({ id: 'review', title: 'Not me', time: '', icon: CircleAlert, tone: 'danger' });
+    items.push({
+      id: 'review',
+      title: C.notMe,
+      time: '',
+      icon: CircleAlert,
+      tone: 'danger',
+    });
   return items;
 }
 
@@ -72,12 +78,15 @@ export function badgeSteps(badge: StaffBadge, timeZone: string): TimelineItem[] 
 export function BadgePanel({
   orgId,
   staff,
+  canManage,
   canLink,
   onClose,
   onChanged,
 }: {
   orgId: string;
   staff: ScanStaff;
+  /** `scanning:manage`: resend and unlink. Without it the panel only reads. */
+  canManage: boolean;
   /** `org:manage`: link, new code and dismiss. */
   canLink: boolean;
   onClose: () => void;
@@ -113,13 +122,10 @@ export function BadgePanel({
             {badges.isPending ? (
               <Skeleton className="h-48" />
             ) : badges.isError ? (
-              <StateView
-                size="inline"
-                state="failed"
-                alert
-                art="people"
-                title="Could not load the badge"
-                line={errorMessage(badges.error)}
+              <QueryFailed
+                compact
+                subject={C.badge}
+                error={badges.error}
                 onRetry={() => badges.refetch()}
               />
             ) : items.length === 0 ? (
@@ -130,6 +136,7 @@ export function BadgePanel({
                   key={badge.id}
                   badge={badge}
                   timeZone={timeZone}
+                  canManage={canManage}
                   canLink={canLink}
                   actions={actions}
                 />
@@ -146,11 +153,13 @@ export function BadgePanel({
 function BadgeSection({
   badge,
   timeZone,
+  canManage,
   canLink,
   actions,
 }: {
   badge: StaffBadge;
   timeZone: string;
+  canManage: boolean;
   canLink: boolean;
   actions: ReturnType<typeof useBadgeActions>;
 }) {
@@ -176,7 +185,7 @@ function BadgeSection({
             {BADGE_SETUP_COPY.newCode}
           </Button>
         ) : null}
-        {state !== 'ready' && !expired ? (
+        {canManage && state !== 'ready' && !expired ? (
           <Button
             variant="secondary"
             loading={actions.busy === `invite:${badge.id}`}
@@ -190,9 +199,11 @@ function BadgeSection({
             {BADGE_SETUP_COPY.dismissReview}
           </Button>
         ) : null}
-        <Button variant="ghost" className="text-danger" onClick={() => actions.unlink(badge)}>
-          {C.unlink}
-        </Button>
+        {canManage ? (
+          <Button variant="ghost" className="text-danger" onClick={() => actions.unlink(badge)}>
+            {C.unlink}
+          </Button>
+        ) : null}
       </div>
     </section>
   );

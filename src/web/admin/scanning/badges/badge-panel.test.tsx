@@ -101,6 +101,30 @@ describe('Staff badge panel', () => {
     expect(body).toEqual({ badgeId: 'badge-1' });
   });
 
+  it('says the PIN was reset when the reset returns no code', async () => {
+    await open([staffBadge({ onboarding: onboarding({ state: 'ready', pinSetAt: 1 }) })], {
+      '/api/v1/scan-staff/staff-1/badge-pin/reset': () => json({ badgePinSet: false }),
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New code' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset and new code' }));
+    const dialog = await screen.findByRole('dialog', { name: /code/i });
+    expect(within(dialog).getByText('PIN reset. Use New code.')).toBeInTheDocument();
+    expect(within(dialog).queryByText('PIN already set. No code needed.')).toBeNull();
+  });
+
+  it('drops the code and the card when the page unmounts', async () => {
+    const { unmount } = await open([staffBadge()], {
+      [`${BADGE}/setup-code`]: () => json({ setupCode: CODE, setupExpiresAt: 1_800_600_000_000 }),
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New code' }));
+    expect(await screen.findByTestId('setup-card')).toBeInTheDocument();
+    unmount();
+    expect(document.body.textContent).not.toContain(CODE);
+    expect(screen.queryByTestId('setup-card')).toBeNull();
+  });
+
   it('says when the daily invite limit is reached', async () => {
     await open([staffBadge()], {
       [`${BADGE}/invite`]: () => problem(429, 'RATE_LIMITED', 'Too many invites.'),
