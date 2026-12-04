@@ -5,6 +5,7 @@ import {
   type MyDataRequestSchema,
 } from '../../../shared/contracts/data-requests.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
+import { ERASE_GRACE_MS } from '../../platform/authority-requester.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
@@ -28,7 +29,6 @@ type My = z.infer<typeof MyDataRequestSchema>;
 
 const DAY = 86_400_000;
 /** An auto-approved erasure waits this long before the job may start; the holder can withdraw meanwhile. */
-export const ERASE_GRACE_MS = 15 * 60_000;
 const duplicate = () =>
   new ConflictError('You already have this request open.', 'DATA_REQUEST_DUPLICATE');
 

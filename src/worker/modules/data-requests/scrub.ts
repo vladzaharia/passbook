@@ -151,7 +151,7 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
         await subjectExports(
           db,
           org,
-          [...subjects, ...(req.subject_key ? [req.subject_key] : [])],
+          [...subjects, ...(req.user_id === null && req.subject_key ? [req.subject_key] : [])],
           req.user_id,
         ),
       ),

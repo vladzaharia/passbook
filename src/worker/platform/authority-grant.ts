@@ -3,6 +3,7 @@ import type { AfterRead } from './authority-after.ts';
 import { type AuditRow, type AuditWhen, buildAudit, withVia } from './authority-audit.ts';
 import { grantedBatch, grantedBatchWith, registerPrepare } from './authority-batch.ts';
 import type { Check } from './authority-checks.ts';
+import { assertDistinctColumns } from './authority-checks.ts';
 import { buildAssert, type GrantCond } from './authority-cond.ts';
 import { assertOwnStatement, assertTableAllowed, translateDenial } from './authority-denial.ts';
 import { limitHitOf } from './authority-entitled.ts';
@@ -138,7 +139,7 @@ export class Grant {
 
   update(table: string, options: WriteOptions): GrantedStatement {
     this.#refuse(updateColumnRefusal(table, this.purpose, options));
-    requesterBind(this.#input, table, options.where, options.set, options.inc);
+    requesterBind(this.#input, table, options.where, this.#now, options);
     return this.#write('updating', keyMayRow(table), table, (t, pin, keyed) =>
       tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
     );
@@ -156,8 +157,10 @@ export class Grant {
     values: SqlValue[],
     options?: InsertOptions,
   ): GrantedStatement {
+    assertDistinctColumns(columns);
     joinLedgerRow(this.principal, table, columns, values);
-    requesterBind(this.#input, table, rowOf(columns, values));
+    const conds = requesterBind(this.#input, table, rowOf(columns, values), this.#now, options);
+    if (conds.length > 0) this.assert('lineage', conds);
     personalOrgInsert(this.#input, table, columns, values, options?.from !== undefined);
     return this.#write(
       null,
@@ -179,6 +182,7 @@ export class Grant {
     values: SqlValue[],
     options: UpsertOptions,
   ): GrantedStatement {
+    assertDistinctColumns(columns);
     this.#refuse(upsertColumnRefusal(table, this.purpose, options));
     return this.#write('upserting', keyMayRow(table, options.from), table, (t, pin, keyed) =>
       tagged(
