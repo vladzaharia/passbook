@@ -5476,5 +5476,11 @@
     "when": "A sync or backfill is already running on this connection; one runs at a time.",
     "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
+  },
+  "SESSION_HELD_BY_CONSOLE": {
+    "title": "Closed from the console",
+    "when": "The console closed scanning, so the door cannot open it.",
+    "fix": "Open it from the console.",
+    "retryable": false
   }
 }
