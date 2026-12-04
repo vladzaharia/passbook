@@ -15,12 +15,12 @@ export interface FallbackField {
 function monogram(layer: PhotoLayer, s: number, letters: string) {
   const { x, y, w, h } = layer.box;
   const run = layoutLetters(letters);
-  const unit = Math.min((h * 0.5 * s) / CAP_HEIGHT, (w * 0.56 * s) / run.advance);
+  const unit = Math.min((h * 0.4 * s) / CAP_HEIGHT, (w * 0.5 * s) / run.advance);
   const xs = run.contours.flatMap((c) => c.filter((_, i) => i % 2 === 0));
   const left = Math.min(...xs);
   const right = Math.max(...xs);
   const ox = (x + w / 2) * s - ((left + right) / 2) * unit;
-  const baseline = (y + h * 0.43) * s + (CAP_HEIGHT * unit) / 2;
+  const baseline = (y + h * 0.5) * s + (CAP_HEIGHT * unit) / 2;
   const polys = run.contours.map((c) =>
     c.map((v, i) => (i % 2 === 0 ? ox + v * unit : baseline - v * unit)),
   );
@@ -52,7 +52,7 @@ function silhouette(layer: PhotoLayer, s: number) {
 export function fallbackField(layer: PhotoLayer, s: number, letters: string): FallbackField {
   const { x, y, w, h } = layer.box;
   const cx = (x + w / 2) * s;
-  const cy = (y + h * 0.43) * s;
+  const cy = (y + h * 0.5) * s;
   const r = Math.max(w * 0.55, h * 0.7) * s;
   return {
     glow: (px, py) => 1 - ease(Math.hypot(px - cx, (py - cy) * 1.15) / r),

@@ -47,7 +47,7 @@ export const inkOf = (
       ? colors[ink as keyof ArtColors]
       : (parseColor(ink) ?? colors[fallback]);
 
-/** Source-over of one flat colour at alpha `a` onto an RGBA buffer. */
+/** Source-over of one flat colour at alpha `a` onto an RGBA buffer, quantised in 1/`steps`. */
 export function blend(data: Uint8Array, i: number, c: Rgb, alpha: number, steps = 32): void {
   // Coverage steps in 1/`steps`: neighbouring pixels move all three channels together, so smooth
   // gradients land as flat runs that deflate well instead of +-1 flicker per channel.

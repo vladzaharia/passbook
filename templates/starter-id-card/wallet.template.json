@@ -43,7 +43,7 @@
         },
         "treatment": "duotone",
         "ink": "label",
-        "levels": 8,
+        "levels": 10,
         "fallback": {
           "kind": "initials",
           "input": "name"

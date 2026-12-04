@@ -29,6 +29,19 @@ const TONE_GAMMA = 1.5;
 /** How strongly the base art's lines are redrawn over a layer, per unit of detail opacity. */
 const DETAIL_GAIN = 3;
 
+/** Mean luminance of the base art under the layer, from a sparse sample. */
+function baseLuma(base: Rgba, x0: number, y0: number, x1: number, y1: number): number {
+  let sum = 0;
+  let n = 0;
+  for (let y = y0; y < y1; y += 16)
+    for (let x = x0; x < x1; x += 16) {
+      const i = (y * base.width + x) * 4;
+      sum += luma([base.data[i] as number, base.data[i + 1] as number, base.data[i + 2] as number]);
+      n++;
+    }
+  return n ? sum / n : 0;
+}
+
 export function composeArtwork(input: ArtInput): Rgba {
   const { base, photo, layer, colors } = input;
   const s = base.width / POSTER.w;
@@ -46,14 +59,23 @@ export function composeArtwork(input: ArtInput): Rgba {
       : null;
   const light = inkOf(layer.ink, colors, 'label');
   const dark = colors.background;
-  const inverted = luma(dark) > 0.5; // a light brand: the photo becomes ink on paper
+  const inverted = baseLuma(base, x0, y0, x1, y1) > 0.55; // light art: the photo becomes ink on paper
   const levels = layer.levels ?? 10;
   const step = (t: number) => Math.round(clamp(t) * (levels - 1)) / (levels - 1);
-  const peak = inverted ? light : mix(light, WHITE, 0.3);
-  const duo = (t: number): Rgb => {
-    const u = inverted ? 1 - t : t;
-    return u < 0.6 ? mix(dark, light, u / 0.6) : mix(light, peak, (u - 0.6) / 0.4);
-  };
+  const peak = mix(light, WHITE, 0.3);
+  // On dark art tones climb from the shadows to the brand colour; on light art they run from a deep
+  // brand shade down to a tint that is always darker than the paper, so a face never turns into a hole.
+  const deep = mix(light, [0, 0, 0], 0.45);
+  const midTint = mix(dark, light, 0.6);
+  const highTint = mix(dark, light, 0.22);
+  const duo = (t: number): Rgb =>
+    inverted
+      ? t < 0.5
+        ? mix(deep, midTint, t / 0.5)
+        : mix(midTint, highTint, (t - 0.5) / 0.5)
+      : t < 0.6
+        ? mix(dark, light, t / 0.6)
+        : mix(light, peak, (t - 0.6) / 0.4);
   const sampled = photo ? photoSampler(photo, layer, s) : null;
   const field = photo ? null : fallbackField(layer, s, input.initials);
   const markInk = mix(dark, light, 0.72);
@@ -76,10 +98,10 @@ export function composeArtwork(input: ArtInput): Rgba {
               ? mix(dark, colors.foreground, inverted ? 1 - t : t)
               : duo(t);
         shown = cover * opacity;
-        blend(out.data, i, c, shown, 64);
+        blend(out.data, i, c, shown, 48);
       } else if (field) {
         const glow = field.glow(px + 0.5, py + 0.5) * 0.34 * cover;
-        blend(out.data, i, light, glow, 64);
+        blend(out.data, i, light, glow, 96);
         const mark = field.mark(px + 0.5, py + 0.5) * cover * opacity;
         blend(out.data, i, markInk, mark);
         shown = glow * 2; // lines run behind the monogram, so its letters stay readable

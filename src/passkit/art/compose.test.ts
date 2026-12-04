@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { sha1Hex } from '../sign/index.ts';
 import type { Rgba } from '../stamps/png.ts';
 import type { TemplateManifest } from '../types.ts';
+import { syntheticPortrait } from './__fixtures__/portrait.ts';
 import { type ArtColors, composeArtwork, parseColor } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
 import { artIssues } from './issues.ts';
-import { artManifestSchema, type PhotoLayer } from './schema.ts';
+import { artManifestSchema, type PhotoLayer, POSTER, POSTER_ZONES } from './schema.ts';
 
 const colors: ArtColors = {
   background: [20, 20, 22],
@@ -23,9 +24,12 @@ for (let y = 0; y < 50; y++)
   }
 const layer = (over: Partial<PhotoLayer>): PhotoLayer => ({
   kind: 'photo',
-  box: { x: 119, y: 92, w: 120, h: 150 },
-  mask: 'arch',
+  box: { x: 0, y: 0, w: 358, h: 304 },
+  mask: { kind: 'ellipse', fade: { bottom: 96 } },
+  anchor: { x: 0.5, y: 0.12 },
+  detail: { order: 'over', opacity: 0.45 },
   treatment: 'duotone',
+  levels: 10,
   fallback: { kind: 'initials', input: 'name' },
   ...over,
 });
@@ -33,25 +37,25 @@ const hash = async (img: Rgba) => sha1Hex(img.data);
 
 describe('composeArtwork', () => {
   const cases = [
-    ['arch duotone', { mask: 'arch', treatment: 'duotone' }, 'photo'],
-    ['rounded mono', { mask: 'rounded', treatment: 'mono', radius: 12 }, 'photo'],
+    ['ellipse duotone', {}, 'photo'],
     [
-      'circle natural ring',
-      { mask: 'circle', treatment: 'natural', ring: { ink: 'label', width: 2 } },
+      'rect mono',
+      { mask: { kind: 'rect', fade: { bottom: 60, left: 40 } }, treatment: 'mono' },
       'photo',
     ],
-    ['initials fallback', { mask: 'arch', treatment: 'duotone' }, 'initials'],
-    ['silhouette fallback', { mask: 'arch', treatment: 'duotone' }, 'silhouette'],
+    ['natural under', { treatment: 'natural', detail: { order: 'under', opacity: 0.5 } }, 'photo'],
+    ['initials fallback', {}, 'initials'],
+    ['silhouette fallback', {}, 'silhouette'],
   ] as const;
   const pinned: Record<string, string> = {};
   it.each(cases)(
-    '%s is deterministic and draws inside the frame only',
+    '%s is deterministic and leaves the lower poster alone',
     async (name, over, kind) => {
       const input = {
         base,
         photo: kind === 'photo' ? photo : null,
         layer: layer(over as Partial<PhotoLayer>),
-        scrim: true,
+        scrim: false,
         colors,
         initials: kind === 'initials' ? 'MC' : '',
       };
@@ -59,17 +63,17 @@ describe('composeArtwork', () => {
       expect(await hash(a)).toBe(await hash(composeArtwork(input)));
       expect(await hash(a)).not.toBe(await hash(base));
       pinned[name] = await hash(a);
-      expect(a.data[(500 * 716 + 20) * 4]).toBe(30); // far from scrim and frame: untouched
+      expect(a.data[(700 * 716 + 20) * 4]).toBe(30);
     },
   );
   it('pins the output', () => {
     expect(pinned).toMatchInlineSnapshot(`
       {
-        "arch duotone": "c454841f95afbf99ff2fb63b58ea12fa483e793b",
-        "circle natural ring": "fd1a1cb4c2472633e124253acd67be846c818514",
-        "initials fallback": "b8ed6b08b568bbdaf280bcedf7a61aed5f9dc8df",
-        "rounded mono": "f89b4f6945958d4cb1b2fcf1d5893338f7511cf2",
-        "silhouette fallback": "b0312d22c47754617b985ee6666d59dca7fd2527",
+        "ellipse duotone": "4832331c325f1fc47707931e677b0790c6042c73",
+        "initials fallback": "80acf3d5c47d11b72424ba736059037c2b1901e7",
+        "natural under": "1729a2f81ece8dba47d420ff42fbb4393d4e59fe",
+        "rect mono": "fc918f33aa346f0eb6ce89ac48cac18a1cceeca8",
+        "silhouette fallback": "3986e6bd35adb9ecb4fca20c686f68b8b2c21bf7",
       }
     `);
   });
@@ -116,6 +120,45 @@ describe('composeArtwork', () => {
     expect(on.data[foot] as number).toBeLessThan(80);
     expect(off.data[foot]).toBe(200);
   });
+  const lum = (c: readonly number[]) => {
+    const f = (v: number) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(c[0] as number) + 0.7152 * f(c[1] as number) + 0.0722 * f(c[2] as number);
+  };
+  const palettes: [string, ArtColors][] = [
+    ['dark', colors],
+    ['light', { background: [241, 237, 229], foreground: [28, 28, 32], label: [178, 36, 80] }],
+  ];
+  it.each(palettes)('keeps text legible over a bright portrait on %s colours', (_n, pal) => {
+    const s = 716 / POSTER.w;
+    const art: Rgba = { ...base, data: new Uint8Array(base.data) };
+    for (let i = 0; i < art.data.length; i += 4) art.data.set([...pal.background, 255], i);
+    const out = composeArtwork({
+      base: art,
+      photo: syntheticPortrait(true),
+      layer: layer({}),
+      scrim: true,
+      colors: pal,
+      initials: '',
+    });
+    const fg = lum(pal.foreground);
+    for (const z of Object.values(POSTER_ZONES)) {
+      let worst = Number.POSITIVE_INFINITY;
+      for (let y = Math.floor(z.y * s); y < Math.min(896, Math.ceil((z.y + z.h) * s)); y += 3)
+        for (let x = Math.floor(z.x * s); x < Math.min(716, Math.ceil((z.x + z.w) * s)); x += 3) {
+          const at = (y * 716 + x) * 4;
+          const l = lum([
+            out.data[at] as number,
+            out.data[at + 1] as number,
+            out.data[at + 2] as number,
+          ]);
+          worst = Math.min(worst, (Math.max(fg, l) + 0.05) / (Math.min(fg, l) + 0.05));
+        }
+      expect(worst).toBeGreaterThanOrEqual(4.5);
+    }
+  });
   it('reads colours and initials', () => {
     expect(parseColor('rgb(20, 20,22)')).toEqual([20, 20, 22]);
     expect(parseColor('#f2677f')).toEqual([242, 103, 127]);
@@ -145,20 +188,14 @@ describe('artIssues', () => {
   it.each([
     ['an unknown key', { ...good, extra: 1 }, 'ART_BLOCK'],
     ['two layers', { v: 1, layers: [layer({}), layer({})] }, 'ART_BLOCK'],
-    ['an unknown mask', { v: 1, layers: [layer({ mask: 'star' as never })] }, 'ART_BLOCK'],
     [
-      'a box over the header',
-      { v: 1, layers: [layer({ box: { x: 119, y: 20, w: 120, h: 150 } })] },
-      'ART_BOX',
+      'an unknown mask',
+      { v: 1, layers: [layer({ mask: { kind: 'star' } as never })] },
+      'ART_BLOCK',
     ],
     [
-      'a box into the footer',
-      { v: 1, layers: [layer({ box: { x: 119, y: 200, w: 120, h: 150 } })] },
-      'ART_BOX',
-    ],
-    [
-      'a box past the size cap',
-      { v: 1, layers: [layer({ box: { x: 20, y: 70, w: 200, h: 200 } })] },
+      'a box off the poster',
+      { v: 1, layers: [layer({ box: { x: 100, y: 0, w: 300, h: 304 } })] },
       'ART_BOX',
     ],
     [
