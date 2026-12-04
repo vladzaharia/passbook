@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('New user wizard bodies', () => {
-  it('sends the preselected organization from the Members page', async () => {
+  it('sends the fixed organization from the Members page', async () => {
     const bodies: unknown[] = [];
     await renderMembers({
       handlers: handlers(true, {
@@ -30,13 +30,13 @@ describe('New user wizard bodies', () => {
       }).handlers,
     });
     const ui = userEvent.setup();
-    await ui.click(await screen.findByRole('button', { name: 'New user' }));
-    const dialog = await screen.findByRole('dialog', { name: 'New user' });
+    await ui.click(await screen.findByRole('button', { name: 'Invite member' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Invite member' });
     await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
     await next(ui, dialog);
     expect(within(dialog).getByRole('checkbox', { name: 'Console Access' })).toBeChecked();
     await next(ui, dialog);
-    expect(within(dialog).getByRole('radio', { name: 'Existing' })).toBeChecked();
+    expect(within(dialog).queryByRole('radio', { name: 'Existing' })).toBeNull();
     await next(ui, dialog);
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
