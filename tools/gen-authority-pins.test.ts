@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RAW_WRITE_ALLOWLIST } from './authority-scope-allowlists.ts';
 import { OPAQUE_ALLOWLIST } from './authority-scope-opaque-allowlist.ts';
-import { computePins } from './gen-authority-pins.ts';
+import { computePins, pinsStale } from './gen-authority-pins.ts';
 
 describe('computePins', () => {
   it('covers only files with a hand-written entry, and never adds one', () => {
@@ -22,5 +22,18 @@ describe('computePins', () => {
     expect(text.endsWith('}\n')).toBe(true);
     const keys = Object.keys((JSON.parse(text) as { writes: object }).writes);
     expect(keys).toEqual([...keys].sort());
+  });
+});
+
+describe('pinsStale', () => {
+  const text = (writes: Record<string, string[]>) =>
+    `${JSON.stringify({ writes, opaque: {} }, null, 2)}\n`;
+  const next = text({ a: ['t:1'], b: ['t:2'] });
+  it('is false only when the text is equal', () => {
+    expect(pinsStale(next, next)).toBe(false);
+    expect(pinsStale('', next)).toBe(true);
+    expect(pinsStale(text({ a: ['t:1'] }), next)).toBe(true);
+    expect(pinsStale(text({ a: ['t:1'], b: ['t:2'], c: [] }), next)).toBe(true);
+    expect(pinsStale(text({ a: ['t:1'], b: ['t:3'] }), next)).toBe(true);
   });
 });

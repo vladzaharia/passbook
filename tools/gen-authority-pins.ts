@@ -21,6 +21,9 @@ export function computePins(files: ReadonlyMap<string, string>): Pins {
   return { writes: sorted(writes), opaque: sorted(opaque) };
 }
 
+/** True when the file on disk differs from what the generator would write. */
+export const pinsStale = (current: string, next: string): boolean => current !== next;
+
 if (import.meta.main) {
   const files = new Map<string, string>();
   for (const file of sources(join(root, 'src/worker')))
@@ -33,7 +36,7 @@ if (import.meta.main) {
     } catch {
       // a missing file is stale
     }
-    if (current !== next) {
+    if (pinsStale(current, next)) {
       process.stderr.write(
         'tools/authority-scope-pins.generated.json is stale: run `npm run gen` and review the diff\n',
       );

@@ -12,6 +12,14 @@ export interface Pins {
 
 export const PINS_FILE = join(import.meta.dirname, 'authority-scope-pins.generated.json');
 
-export const PINS: Pins = existsSync(PINS_FILE)
-  ? (JSON.parse(readFileSync(PINS_FILE, 'utf8')) as Pins)
-  : { writes: {}, opaque: {} };
+// A missing or unparseable file (merge-conflict markers) reads as empty so `npm run gen` can rewrite it; strict then fails on the missing pins.
+function load(): Pins {
+  if (!existsSync(PINS_FILE)) return { writes: {}, opaque: {} };
+  try {
+    return JSON.parse(readFileSync(PINS_FILE, 'utf8')) as Pins;
+  } catch {
+    return { writes: {}, opaque: {} };
+  }
+}
+
+export const PINS: Pins = load();

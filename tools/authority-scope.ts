@@ -247,7 +247,7 @@ const skipFile = (rel: string) => notProduction(rel) || rel.startsWith(WALLET_MO
  */
 const WALLET_GUARDED = new Set(Object.keys(GUARDED_TABLES).filter((t) => t.startsWith('wallet_')));
 function scanWalletModule(rel: string, text: string): Finding[] {
-  const pinned = [...(PINS.writes[rel] ?? [])];
+  const pinned = rel in RAW_WRITE_ALLOWLIST ? [...(PINS.writes[rel] ?? [])] : [];
   const found: Finding[] = [];
   for (const id of rawWriteStatements(text)) {
     const table = id.slice(0, id.indexOf(':'));
@@ -433,7 +433,7 @@ export function scanFile(
   if (UPDATED_AT_PREDICATE.test(text))
     add('updated-at-predicate', 'updated_at = ? in a WHERE clause (a timestamp is not an epoch)');
   // An allowlisted file may hold exactly the reviewed statements: a new one, or a changed one, is a finding.
-  const pinned = [...(PINS.writes[rel] ?? [])];
+  const pinned = rel in RAW_WRITE_ALLOWLIST ? [...(PINS.writes[rel] ?? [])] : [];
   if (rel in RAW_WRITE_ALLOWLIST)
     for (const detail of opaqueFindings(
       rel,

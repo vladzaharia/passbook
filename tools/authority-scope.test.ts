@@ -489,6 +489,18 @@ describe('authority-scope', () => {
     );
   });
 
+  it('ignores a pin key for a file with no hand-written entry', () => {
+    const rel = `${MOD}/users/other.ts`;
+    const write = 'run(db, "UPDATE users SET status = ? WHERE id = ?")';
+    const id = rawWriteStatements(write)[0] ?? '';
+    PINS.writes[rel] = [id];
+    try {
+      expect(scanFile(rel, write, owners).map((f) => f.rule)).toContain('raw-guarded-write');
+    } finally {
+      delete PINS.writes[rel];
+    }
+  });
+
   it('flags a module that constructs a GrantedStatement', () => {
     const text = 'g.add(new GrantedStatement(g.id, { sql, params }));';
     expect(scanBrandImport(`${MOD}/x/repo.ts`, text).map((f) => f.rule)).toEqual([
