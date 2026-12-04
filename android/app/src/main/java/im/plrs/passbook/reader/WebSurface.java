@@ -68,6 +68,8 @@ public final class WebSurface implements BridgeEmitter {
         public volatile DownloadListener download;
         public volatile CreateWindow createWindow;
         public volatile JsDialogs dialogs;
+        /** The main-frame URL of each document as it starts loading. */
+        public volatile java.util.function.Consumer<String> pageStarted;
     }
     public final WebView view;
     private final Hooks hooks;
@@ -116,6 +118,8 @@ public final class WebSurface implements BridgeEmitter {
             @Override public void onPageStarted(WebView web, String url, android.graphics.Bitmap icon) {
                 // A hello that beat this callback keeps its session, and the handlers keep what it set up.
                 if (!session.pageStarted(trusted(url))) listener.reset();
+                java.util.function.Consumer<String> started = hooks.pageStarted;
+                if (started != null) started.accept(url);
                 allowAutoplay(url);
                 listener.loadStarted();
             }

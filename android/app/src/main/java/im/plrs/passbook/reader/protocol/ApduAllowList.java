@@ -184,8 +184,8 @@ public final class ApduAllowList {
         int cla = a[0], ins = a[1], p1 = a[2];
         if (cla != 0x00 || (ins != 0xa4 && ins != 0xb0 && ins != 0xd6)) return g;
         if (ins == 0xb0) {
-            if (!ok) return Gate.fresh();
-            if (g.selected() == Gate.CC) {
+            if (!ok || (p1 & 0x80) != 0) return Gate.fresh();
+            if (g.selected() == Gate.CC && p1 == 0 && a[3] == 0) {
                 Gate.Cc parsed = parseCc(slice(r, 0, r.length - 2));
                 return new Gate(g.aid(), g.selected(), parsed != null ? parsed : g.cc());
             }
