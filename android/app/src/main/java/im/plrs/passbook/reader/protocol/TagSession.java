@@ -56,6 +56,7 @@ public final class TagSession {
     private String chip = "unknown";
     private Integer ccSize;
     private Gate gate = Gate.fresh();
+    private boolean gateProbed;
 
     public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
 
@@ -81,7 +82,7 @@ public final class TagSession {
             return false;
         }
         state = State.WAITING; session = id; opId = id; intent = wanted; generation++;
-        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh();
+        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh(); gateProbed = false;
         long wait = windowed ? Math.min(timeout, expires - wallNow) : timeout;
         deadline = clock.now() + wait;
         windowEnd = windowed ? clock.now() + (expires - wallNow) : 0;
@@ -120,6 +121,7 @@ public final class TagSession {
             if (state != State.HELD || !forSession.equals(session) || link == null) { out.apdu(id, forSession, responses, true); return; }
             mine = generation;
         }
+        probeType4(mine);
         for (String apdu : apdus) {
             byte[] frame;
             Link use;
@@ -153,6 +155,25 @@ public final class TagSession {
         synchronized (this) {
             if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
             out.apdu(id, forSession, responses, false);
+        }
+    }
+
+    /**
+     * Once per held tag, before the first write or program APDU: DESFire {@code GetVersion}, answered by the NXP family and
+     * ignored by other Type 4 tags. A probe that throws leaves the gate secure, so a Basic write is refused.
+     */
+    private void probeType4(long mine) {
+        Link use;
+        synchronized (this) {
+            if (generation != mine || state != State.HELD || intent == Intent.READ || gateProbed || link == null) return;
+            gateProbed = true;
+            use = link;
+        }
+        String version;
+        try { version = ApduAllowList.hex(use.exchange(new byte[] {(byte) 0x90, 0x60, 0, 0, 0})); }
+        catch (IOException | RuntimeException unanswered) { version = ""; }
+        synchronized (this) {
+            if (generation == mine && state == State.HELD) gate = ApduAllowList.probe(gate, version);
         }
     }
 
@@ -195,7 +216,7 @@ public final class TagSession {
 
     private void finish(boolean notify) {
         String ended = session;
-        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); generation++;
+        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); gateProbed = false; generation++;
         out.deadline(-1);
         out.reader(false);
         if (notify) out.lost(ended);

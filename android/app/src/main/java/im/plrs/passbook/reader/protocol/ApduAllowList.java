@@ -28,10 +28,23 @@ public final class ApduAllowList {
     }
 
     /** The Type 4 gate: one per card session, replaced after every exchange by {@link #observe}. */
-    public record Gate(boolean aid, int selected, Cc cc) {
+    public record Gate(boolean aid, int selected, Cc cc, boolean secure) {
         public static final int NONE = 0, CC = 1, NDEF = 2;
         public record Cc(int mlc, int fileId, int max, int write) {}
-        public static Gate fresh() { return new Gate(false, NONE, null); }
+        /** Secure until {@link #probe} cleared the card, so a gate that never saw the probe refuses every Type 4 write. */
+        public static Gate fresh() { return new Gate(false, NONE, null, true); }
+        Gate reset() { return new Gate(false, NONE, null, secure); }
+    }
+
+    /**
+     * The gate after the card start {@code GetVersion} ({@code 90 60 00 00 00}); {@code resp} is the answer with its status
+     * word, or empty when the exchange failed or timed out. Vendor 04 (any NXP DESFire family type) or no usable answer is
+     * secure; any other answer clears it.
+     */
+    public static Gate probe(Gate g, String resp) {
+        int[] r = toBytes(resp);
+        boolean secure = r == null || r.length < 2 || (r.length >= 3 && r[0] == 0x04);
+        return new Gate(g.aid(), g.selected(), g.cc(), secure);
     }
 
     private record Row(int userLast, int lock, int[] dynLock, int format, int cfg0, int cfg1, int pwd, int pack) {
@@ -184,29 +197,29 @@ public final class ApduAllowList {
         int cla = a[0], ins = a[1], p1 = a[2];
         if (cla != 0x00 || (ins != 0xa4 && ins != 0xb0 && ins != 0xd6)) return g;
         if (ins == 0xb0) {
-            if (!ok || (p1 & 0x80) != 0) return Gate.fresh();
+            if (!ok || (p1 & 0x80) != 0) return g.reset();
             if (g.selected() == Gate.CC && p1 == 0 && a[3] == 0) {
                 Gate.Cc parsed = parseCc(slice(r, 0, r.length - 2));
-                return new Gate(g.aid(), g.selected(), parsed != null ? parsed : g.cc());
+                return new Gate(g.aid(), g.selected(), parsed != null ? parsed : g.cc(), g.secure());
             }
             return g;
         }
-        if (!ok || ins == 0xd6) return ok ? g : Gate.fresh();
+        if (!ok || ins == 0xd6) return ok ? g : g.reset();
         int lc = a.length > 4 ? a[4] : 0;
         int[] data = slice(a, Math.min(5, a.length), Math.min(5 + lc, a.length));
         StringBuilder hexData = new StringBuilder();
         for (int x : data) hexData.append(String.format("%02X", x));
-        if (p1 == 0x04 && hexData.toString().equals(NDEF_AID)) return new Gate(true, Gate.NONE, null);
+        if (p1 == 0x04 && hexData.toString().equals(NDEF_AID)) return new Gate(true, Gate.NONE, null, g.secure());
         if (p1 == 0x00 && g.aid() && data.length == 2) {
             int id = word(data, 0);
-            if (id == CC_FILE) return new Gate(g.aid(), Gate.CC, g.cc());
-            if (g.cc() != null && id == g.cc().fileId()) return new Gate(g.aid(), Gate.NDEF, g.cc());
+            if (id == CC_FILE) return new Gate(g.aid(), Gate.CC, g.cc(), g.secure());
+            if (g.cc() != null && id == g.cc().fileId()) return new Gate(g.aid(), Gate.NDEF, g.cc(), g.secure());
         }
-        return Gate.fresh();
+        return g.reset();
     }
 
     private static boolean type4WriteOk(Gate g, int[] b) {
-        if (b[0] != 0x00 || b[1] != 0xd6 || g.selected() != Gate.NDEF || g.cc() == null || g.cc().write() != 0) return false;
+        if (g.secure() || b[0] != 0x00 || b[1] != 0xd6 || g.selected() != Gate.NDEF || g.cc() == null || g.cc().write() != 0) return false;
         int p1 = b[2], p2 = b[3];
         if ((p1 & 0x80) != 0 || b.length < 5 || b[4] == 0 || b.length != 5 + b[4]) return false;
         int lc = b[4];

@@ -22,21 +22,24 @@ public final class TagWriter {
 
     private TagWriter() {}
 
-    /** DESFire {@code GetVersion}, wrapped: answered by every NTAG 4xx, ignored (error status) by plain Type 4 tags. */
+    /** DESFire {@code GetVersion}, wrapped: answered by the NXP DESFire family, ignored (error status) by other Type 4 tags. */
     private static final byte[] GET_VERSION = {(byte) 0x90, 0x60, 0, 0, 0};
 
-    /** True when the tag answers {@code GetVersion} as an NXP NTAG 4xx (vendor 04, type 04), the Secure tier. */
+    /**
+     * True when a Basic write must be refused: the tag answers {@code GetVersion} with vendor 04 (NTAG 424 DNA and every
+     * DESFire type, which can hold an SDM NDEF app), or the probe throws or times out (fail closed: a lost tag fails the
+     * write anyway). Only called for an ISO 7816 tag; Type 2 tags have no {@link TagSession.Link}.
+     */
     public static boolean isSecureTier(TagSession.Link link) {
         try {
-            byte[] answer = link.exchange(GET_VERSION);
-            return isSecureVersion(answer);
+            return isSecureVersion(link.exchange(GET_VERSION));
         } catch (IOException | RuntimeException unreachable) {
-            return false;
+            return true;
         }
     }
 
     static boolean isSecureVersion(byte[] answer) {
-        return answer != null && answer.length >= 3 && answer[0] == 0x04 && answer[1] == 0x04;
+        return answer != null && answer.length >= 3 && answer[0] == 0x04;
     }
 
     /**
