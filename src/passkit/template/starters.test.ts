@@ -40,7 +40,7 @@ const STYLE_OF: Record<string, string> = {
   'starter-visitor-pass': 'posterGeneric',
 };
 
-const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass']);
+const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass', 'starter-timed-ticket']);
 
 const SCAN_CODED = new Set([
   'starter-id-card',

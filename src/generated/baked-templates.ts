@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "6a865136a429d6d2f3964546f33cc10b1a4ee122";
+export const BAKED_BUILD_HASH = "9c3bb15a4baa9af8cddea81a6f7b5bacab1dbc3a";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -16213,7 +16213,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-timed-ticket",
     "slug": "starter-timed-ticket",
-    "version": "efc7bf33bbd49f76",
+    "version": "ab18a78bbdee6042",
     "name": "Timed ticket",
     "description": "A time slot for a party, no seat.",
     "org": null,
@@ -16268,6 +16268,13 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "x-order": 20,
             "maxLength": 80,
             "minLength": 1
+          },
+          "venueRegion": {
+            "type": "string",
+            "x-label": "City",
+            "x-group": "Visit",
+            "x-order": 25,
+            "maxLength": 80
           },
           "startsAt": {
             "type": "string",
@@ -16395,7 +16402,8 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "entrance": "B",
         "orderRef": "ORD-0001",
         "slotKey": "ocean-light-2030-11-21-1400",
-        "admits": 3
+        "admits": 3,
+        "venueRegion": "Northfield, MA"
       },
       "bindings": [
         {
@@ -16485,6 +16493,49 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "pointer": "/expirationDate"
           },
           "value": "{{endsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventName"
+          },
+          "value": "{{eventName}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueName"
+          },
+          "value": "{{venueName}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueRegionName"
+          },
+          "value": "{{venueRegion}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueRoom"
+          },
+          "value": "{{venueName}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventStartDate"
+          },
+          "value": "{{startsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventEndDate"
+          },
+          "value": "{{endsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/attendeeName"
+          },
+          "value": "{{name}}"
         }
       ],
       "display": {
@@ -16601,6 +16652,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "foregroundColor": "rgb(255,248,231)",
       "labelColor": "rgb(196,226,124)",
       "logoText": "Organization",
+      "eventLogoText": "Organization",
+      "preferredStyleSchemes": [
+        "posterEventTicket",
+        "eventTicket"
+      ],
       "sharingProhibited": true,
       "expirationDate": "2030-11-21T14:30:00-05:00",
       "barcodes": [
@@ -16690,9 +16746,75 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "value": ""
           }
         ]
+      },
+      "semantics": {
+        "eventType": "PKEventTypeGeneric",
+        "eventName": "Ocean Light",
+        "venueName": "Northfield Museum",
+        "venueRegionName": "Northfield, MA",
+        "venueRoom": "Northfield Museum",
+        "eventStartDate": "2030-11-21T14:00:00-05:00",
+        "eventEndDate": "2030-11-21T14:30:00-05:00",
+        "attendeeName": "Sam Reed"
       }
     },
     "assets": [
+      {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 51879,
+        "sha1": "37560461bea12c22d1c22c6e950caab6ae0db7fb",
+        "crc32": 4144657548,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 80649,
+        "sha1": "cc6275e0c1a2396f4031093eff0b8a2f63e757ee",
+        "crc32": 2509261281,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/artwork@3x.png"
+        }
+      },
+      {
+        "name": "background@2x.png",
+        "slot": "background",
+        "scale": 2,
+        "size": 47749,
+        "sha1": "b9f01c3d83772d8c0ce851a988f8cf2d7546786a",
+        "crc32": 2979266188,
+        "width": 686,
+        "height": 1006,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/background@2x.png"
+        }
+      },
+      {
+        "name": "background@3x.png",
+        "slot": "background",
+        "scale": 3,
+        "size": 75208,
+        "sha1": "4efd35c22981de3aa8e94dd923871086148e1f69",
+        "crc32": 1307173063,
+        "width": 1029,
+        "height": 1509,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/background@3x.png"
+        }
+      },
       {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
@@ -16703,7 +16825,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 2918919439,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/en.lproj/pass.strings"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/en.lproj/pass.strings"
         }
       },
       {
@@ -16717,7 +16839,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/icon@2x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/icon@2x.png"
         }
       },
       {
@@ -16731,7 +16853,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/icon@3x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/icon@3x.png"
         }
       },
       {
@@ -16745,7 +16867,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/logo@2x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/logo@2x.png"
         }
       },
       {
@@ -16759,35 +16881,91 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/logo@3x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/logo@3x.png"
         }
       },
       {
-        "name": "strip@2x.png",
-        "slot": "strip",
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
         "scale": 2,
-        "size": 8344,
-        "sha1": "50b225df330d5b29a4451190fafb1643d3df2999",
-        "crc32": 447303331,
-        "width": 750,
-        "height": 288,
+        "size": 692,
+        "sha1": "0443498e444f64114e2b4bcff899647854f0ff24",
+        "crc32": 1112435017,
+        "width": 60,
+        "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/strip@2x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/primaryLogo@2x.png"
         }
       },
       {
-        "name": "strip@3x.png",
-        "slot": "strip",
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
         "scale": 3,
-        "size": 14444,
-        "sha1": "b0ec080a451e630f7caec0cac26a42b4d7a30bef",
-        "crc32": 2715896296,
-        "width": 1125,
-        "height": 432,
+        "size": 1050,
+        "sha1": "8aa18d65d2f5a169da64c26b1a39887ea59ced58",
+        "crc32": 2006603435,
+        "width": 90,
+        "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/strip@3x.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/primaryLogo@3x.png"
+        }
+      },
+      {
+        "name": "secondaryLogo@2x.png",
+        "slot": "secondaryLogo",
+        "scale": 2,
+        "size": 331,
+        "sha1": "77131db423866a633d92ca8fe5aac7ca129caa4f",
+        "crc32": 4016184455,
+        "width": 24,
+        "height": 24,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/secondaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "secondaryLogo@3x.png",
+        "slot": "secondaryLogo",
+        "scale": 3,
+        "size": 434,
+        "sha1": "468bd8b74301d97877efd483056d24ded9b38353",
+        "crc32": 871893355,
+        "width": 36,
+        "height": 36,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/secondaryLogo@3x.png"
+        }
+      },
+      {
+        "name": "thumbnail@2x.png",
+        "slot": "thumbnail",
+        "scale": 2,
+        "size": 3645,
+        "sha1": "a7f780744bd7c57abafc89a1492931b81b9fa48d",
+        "crc32": 4004983467,
+        "width": 180,
+        "height": 180,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/thumbnail@2x.png"
+        }
+      },
+      {
+        "name": "thumbnail@3x.png",
+        "slot": "thumbnail",
+        "scale": 3,
+        "size": 5724,
+        "sha1": "d875c0e622b6b09042b886c003c7005814295cfc",
+        "crc32": 1181719683,
+        "width": 270,
+        "height": 270,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/thumbnail@3x.png"
         }
       },
       {
@@ -16801,7 +16979,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/efc7bf33bbd49f76/wallets/google/logo.png"
+          "path": "/templates/starter-timed-ticket/ab18a78bbdee6042/wallets/google/logo.png"
         }
       }
     ],

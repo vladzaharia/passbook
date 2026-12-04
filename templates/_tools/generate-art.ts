@@ -10,7 +10,7 @@ import { balanceStrip, couponStrip, genericThumb, routeFooter } from './painters
 import { accessThumb } from './painters-access.ts';
 import {
   BOOKING, ID, PACK, PERMIT, PICKUP, TIMED, TRANSIT,
-  bookingThumb, idThumb, packStrip, permitThumb, pickupThumb, timedStrip, transitFooter,
+  bookingThumb, idThumb, packStrip, permitThumb, pickupThumb, transitFooter,
 } from './painters-blueprints.ts';
 import { hex } from './math.ts';
 import {
@@ -18,6 +18,7 @@ import {
   credentialThumb, hotelThumb, multiArt, multiBackground, multiThumb, staffThumb, visitorThumb,
 } from './painters-blueprints2.ts';
 import { eventArt, eventBackground, eventThumb } from './painters-scenes.ts';
+import { timedArt, timedBackground, timedThumb } from './painters-timed-poster.ts';
 import { idCardArt } from './painters-id-card.ts';
 import { credentialArt, membershipArt, permitArt } from './painters-poster-prove.ts';
 import { dayArt, hotelArt, monthlyArt } from './painters-stays.ts';
@@ -80,7 +81,11 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
   'starter-timed-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(TIMED.bg, hex('#FFF8E7')) },
     { file: 'logo', w: 50, h: 50, paint: logo(hex('#FFF8E7')) },
-    { file: 'strip', w: 375, h: 144, paint: timedStrip },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(hex('#FFF8E7')) },
+    { file: 'secondaryLogo', w: 12, h: 12, paint: logo(hex('#FFF8E7')) },
+    { file: 'artwork', w: 358, h: 448, paint: timedArt },
+    { file: 'background', w: 343, h: 503, paint: timedBackground },
+    { file: 'thumbnail', w: 90, h: 90, paint: timedThumb },
   ],
   'starter-transit-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(TRANSIT.bg) },

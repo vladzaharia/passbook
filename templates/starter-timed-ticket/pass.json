@@ -6,6 +6,11 @@
   "foregroundColor": "rgb(255,248,231)",
   "labelColor": "rgb(196,226,124)",
   "logoText": "Organization",
+  "eventLogoText": "Organization",
+  "preferredStyleSchemes": [
+    "posterEventTicket",
+    "eventTicket"
+  ],
   "sharingProhibited": true,
   "expirationDate": "2030-11-21T14:30:00-05:00",
   "barcodes": [
@@ -95,5 +100,15 @@
         "value": ""
       }
     ]
+  },
+  "semantics": {
+    "eventType": "PKEventTypeGeneric",
+    "eventName": "Ocean Light",
+    "venueName": "Northfield Museum",
+    "venueRegionName": "Northfield, MA",
+    "venueRoom": "Northfield Museum",
+    "eventStartDate": "2030-11-21T14:00:00-05:00",
+    "eventEndDate": "2030-11-21T14:30:00-05:00",
+    "attendeeName": "Sam Reed"
   }
 }
