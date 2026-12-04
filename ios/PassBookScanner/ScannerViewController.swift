@@ -10,6 +10,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private let state = BridgeState()
     private let emitter: WebViewEmitter
     private let kit: BridgeKit
+    private let dataStore: WKWebsiteDataStore
+    private var deviceMode: DeviceModeHandler { kit.deviceMode! }
+    private var lockScriptInstalled = false
+    private var barsHidden = false
     private var router: BridgeRouter { kit.router }
     private var scan: ScanHandler { kit.scan }
     private var customerDisplay: CustomerDisplayHandler { kit.customerDisplay }
@@ -35,8 +39,18 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         self.hardware = hardware
         let emitter = WebViewEmitter(state: state)
         self.emitter = emitter
-        kit = BridgeFactory.make(hardware: hardware, state: state, context: BridgeContext(emitter: emitter))
+        let dataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
+        self.dataStore = dataStore
+        // The shell's own read: the app origin, the device cookie from this web view's store, no page involved.
+        let reader = URLModeReader(origin: { SignInEndpoints.active().origin },
+                                   cookies: { await dataStore.httpCookieStore.allCookies() })
+        let deviceMode = DeviceModeHandler(store: DeviceModeStore(), reader: reader, lock: GuidedAccessLock(),
+                                           effects: DeviceModeEffects(), emitter: emitter)
+        kit = BridgeFactory.make(hardware: hardware, state: state, context: BridgeContext(emitter: emitter), deviceMode: deviceMode)
         super.init(nibName: nil, bundle: nil)
+        deviceMode.effects = makeEffects()
+        navigation.navigationMode = { [weak self] in self?.deviceMode.profile.navigation ?? .scanOnly }
+        kit.router.profile = { [weak self] in self?.deviceMode.profile ?? DeviceModeProfile.profile(for: .kiosk) }
         state.inForeground = { UIApplication.shared.applicationState != .background }
         kit.router.context.viewController = self
         kit.router.trustsPage = { [weak self] name in NavigationPolicy.trustsPage(self?.webView?.url, name: name) }
@@ -53,12 +67,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     override func loadView() {
         let content = WKUserContentController()
         content.add(WeakScriptHandler(self), name: "passbookNative")
-        content.addUserScript(WKUserScript(source: """
-          (() => { const bridge={onmessage:null,postMessage(message){window.webkit.messageHandlers.passbookNative.postMessage(message)}}; Object.defineProperty(window,'PassBookNative',{value:bridge,configurable:false}); })();
-          """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        content.addUserScript(Self.bridgeShim)
         let config = WKWebViewConfiguration()
         config.userContentController = content
-        config.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
+        config.websiteDataStore = dataStore
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = NativeUserAgent.bundleApplicationName
@@ -108,7 +120,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
                 Task { @MainActor in self?.launch.applyManagedPair() }
             },
         ]
+        // The persisted profile is in force before the first load; the read and the lock follow it.
+        deviceMode.controller.applyPersisted()
         loadScanner()
+        deviceMode.start()
     }
 
     deinit {
@@ -119,6 +134,66 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         let fallback = DebugStartURL.current.map(DebugStartURL.startURL(from:)) ?? URL(string: "https://\(NavigationPolicy.trustedHost)/scan")!
         webView.load(launch.launchRequest(fallback: fallback))
     }
+
+    private static let bridgeShim = WKUserScript(source: """
+      (() => { const bridge={onmessage:null,postMessage(message){window.webkit.messageHandlers.passbookNative.postMessage(message)}}; Object.defineProperty(window,'PassBookNative',{value:bridge,configurable:false}); })();
+      """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+
+    /// Rebuilds the page scripts for the profile: the bridge shim, plus the lock script in every frame when locked.
+    private func installScripts(locked: Bool) {
+        guard locked != lockScriptInstalled, let content = webView?.configuration.userContentController else { return }
+        lockScriptInstalled = locked
+        content.removeAllUserScripts()
+        content.addUserScript(Self.bridgeShim)
+        if locked {
+            content.addUserScript(WKUserScript(source: ScanOnlyNavigation.lockScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        }
+    }
+
+    private func makeEffects() -> DeviceModeEffects {
+        var effects = DeviceModeEffects()
+        effects.apply = { [weak self] profile in
+            guard let self else { return }
+            scan.keepsAwake = profile.awake != .armed
+            barsHidden = profile.bars == .hidden
+            setNeedsStatusBarAppearanceUpdate()
+            setNeedsUpdateOfHomeIndicatorAutoHidden()
+            setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+            customerDisplay.setExternalDisplayAllowed(profile.secondaries == .preset)
+            installScripts(locked: profile.navigation == .scanOnly)
+            // Orientation `current` is the system's: there is no per-profile rotation to apply here.
+        }
+        effects.teardown = { [weak self] step in
+            guard let self else { return }
+            switch step {
+            case .disarmScan: scan.teardown()
+            case .endNfcSession: kit.tagMachine.reset()
+            case .stopReaders: break // SEAM: iOS has no external reader session yet (reader bridge is Android only).
+            case .dismissHelpAlert: break // SEAM: the help alert is a web page element on iOS.
+            case .dismissAuthSheet: kit.signIn.teardown()
+            case .closeSecondaryWebViews: customerDisplay.setStatus(.ready)
+            case .dropKeepAwake: scan.keepsAwake = false
+            }
+        }
+        effects.wipe = { [weak self] step in
+            guard let self else { return }
+            switch step {
+            case .cookie:
+                let store = dataStore.httpCookieStore
+                for cookie in await store.allCookies() { await store.deleteCookie(cookie) }
+            case .websiteData, .offlineQueue, .cachedRosters:
+                // The queue and the rosters live in web storage, which this removes with everything else.
+                await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
+            case .pushToken: break // SEAM: this build registers no push token.
+            }
+        }
+        effects.returnToScan = { [weak self] in self?.loadScanner() }
+        return effects
+    }
+
+    override var prefersStatusBarHidden: Bool { barsHidden }
+    override var prefersHomeIndicatorAutoHidden: Bool { barsHidden }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { barsHidden ? .all : [] }
 
     /// A link that opened the app (see `LaunchRouter`).
     func coldLink(_ url: URL) { launch.coldLink(url) }

@@ -7,12 +7,15 @@ struct BridgeKit {
     let ready: LoadReadyHandler
     let signIn: SignInHandler
     let links: LinkRouter
+    let tagMachine: TagSessionMachine
+    let deviceMode: DeviceModeHandler?
 }
 
 /// One place that builds the handler list, for the view controller and for tests.
 enum BridgeFactory {
     @MainActor
-    static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext) -> BridgeKit {
+    static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext,
+                     deviceMode: DeviceModeHandler? = nil) -> BridgeKit {
         let router = BridgeRouter(state: state, emitter: context.emitter, context: context)
         let scan = ScanHandler(hardware: hardware, state: state, emitter: context.emitter)
         let customerDisplay = CustomerDisplayHandler(isArmed: { [weak scan] in scan?.armed ?? false })
@@ -39,9 +42,11 @@ enum BridgeFactory {
         router.register(signIn)
         router.register(links)
         router.registerPlaceholders()
+        if let deviceMode { router.register(deviceMode) }
         router.register(capabilities)
         let ready = LoadReadyHandler()
         router.register(ready)
-        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready, signIn: signIn, links: links,
+                         tagMachine: tagMachine, deviceMode: deviceMode)
     }
 }

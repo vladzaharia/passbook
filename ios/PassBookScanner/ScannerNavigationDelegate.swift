@@ -13,6 +13,8 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     private let scanURL: () -> URL
     private let pageFinished: () -> Void
     private let openExternally: (URL) -> Void
+    /// The profile's navigation mode, read on every action so a type change applies at once.
+    var navigationMode: () -> DeviceModeProfile.Navigation = { .app }
 
     init(router: BridgeRouter, load: LoadStateController, camera: CameraPermissionController,
          scanURL: @escaping () -> URL, pageFinished: @escaping () -> Void,
@@ -27,7 +29,9 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     /// The plan for an action, with the handlers' verdict applied.
     func plan(for action: WKNavigationAction) -> NavigationPolicy.Plan {
-        NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
+        // A locked profile skips the handlers' verdicts and the sign-in intercept altogether.
+        if navigationMode() == .scanOnly { return ScanOnlyNavigation.plan(NavigationInfo(action)) }
+        return NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
     }
 
     private func perform(_ plan: NavigationPolicy.Plan, original: URLRequest?) {
@@ -66,6 +70,15 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+        if navigationMode() == .scanOnly, navigationResponse.isForMainFrame {
+            let http = navigationResponse.response as? HTTPURLResponse
+            let disposition = http?.value(forHTTPHeaderField: "Content-Disposition")
+            guard ScanOnlyNavigation.allowsResponse(canShowMIMEType: navigationResponse.canShowMIMEType, contentDisposition: disposition) else {
+                Log.bridge.info("nav.blocked")
+                decisionHandler(.cancel)
+                return
+            }
+        }
         guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
               ResponsePolicy.isFailure(statusCode: http.statusCode, path: http.url?.path) else { decisionHandler(.allow); return }
         Log.bridge.error("load.status")
@@ -109,6 +122,17 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         router.pageFailed(error)
         load.showError()
     }
+
+    // WebKit's own defaults for the page's dialogs, so none of them can block the web view or hang the app:
+    // alert is dismissed, confirm answers no, prompt answers nothing.
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable () -> Void) { completionHandler() }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) { completionHandler(false) }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable (String?) -> Void) { completionHandler(nil) }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
                  type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {

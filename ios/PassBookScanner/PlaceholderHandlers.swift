@@ -7,6 +7,6 @@ extension BridgeRouter {
         register(TagWriteHandler())
         register(DownloadHandler())
         register(DiagnosticsHandler())
-        register(LockTaskHandler())
+        
     }
 }
