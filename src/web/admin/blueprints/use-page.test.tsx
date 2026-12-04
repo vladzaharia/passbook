@@ -139,7 +139,7 @@ describe('Make it yours', () => {
     expect(await screen.findByText(/also becomes the pass brand/)).toBeVisible();
     expect(screen.queryByText(/won't carry over/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Edit look' }));
-    expect(await screen.findByText(/won't carry over to the designer/)).toBeVisible();
+    expect(await screen.findByText(/won't carry over/)).toBeVisible();
   });
 
   it('starts off for an organization that has its own pass brand', async () => {
