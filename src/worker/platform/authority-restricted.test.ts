@@ -10,7 +10,7 @@ import {
   updateColumnRefusal,
   upsertColumnRefusal,
 } from './authority-restricted.ts';
-import { GUARDED_TABLES } from './authority-tables.ts';
+import { epochColumns, GUARDED_TABLES, ownedColumns } from './authority-tables.ts';
 import { all } from './db.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
@@ -177,12 +177,16 @@ describe('column rules', () => {
   it('only name columns the guarded table lets a grant write', async () => {
     for (const [table, cols] of Object.entries(RESTRICTED_COLUMNS)) {
       const t = GUARDED_TABLES[table];
+      if (t?.org) expect(t.edges, `${table} is an edge child`).toBeUndefined();
+      const fixed = t?.org
+        ? new Set([...ownedColumns(t, 'org_mode'), ...epochColumns(table)])
+        : null;
       const allowed = t?.platform
         ? t.platform.columns
         : t?.org
-          ? (
-              await all<{ name: string }>(env.DB, `SELECT name FROM pragma_table_info('${table}')`)
-            ).map((c) => c.name)
+          ? (await all<{ name: string }>(env.DB, `SELECT name FROM pragma_table_info('${table}')`))
+              .map((c) => c.name)
+              .filter((c) => !fixed?.has(c))
           : [];
       for (const column of Object.keys(cols))
         expect(allowed, `${table}.${column}`).toContain(column);
