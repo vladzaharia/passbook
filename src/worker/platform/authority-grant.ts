@@ -208,8 +208,7 @@ export class Grant {
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
     requesterPassConds(this.#input, table, options, this);
     // With `raise` it is an upsert: its update half is checked as a change.
-    if (options.raise)
-      assertUpsertColumns(table, this.purpose, { update: options.raise.update });
+    if (options.raise) assertUpsertColumns(table, this.purpose, { update: options.raise.update });
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
