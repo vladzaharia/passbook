@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeOrg, makeScanner, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { AppError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { staffPinsOnRoot } from '../status/repo.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
@@ -390,7 +389,9 @@ describe('staff daily PIN lock and untagged PINs', () => {
           userId,
         ]),
       async () => {
-        await expect(unlockStaffPin(ctx, authority, observed)).rejects.toBeInstanceOf(AppError);
+        await expect(unlockStaffPin(ctx, authority, observed)).rejects.toMatchObject({
+          status: 403,
+        });
       },
     );
     expect(fired).toBe(true);

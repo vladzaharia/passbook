@@ -2,7 +2,7 @@ import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { adminGrant, audited } from './repo-admin-grant.ts';
-import { clearNamedDayPart } from './repo-pin-unlock.ts';
+import { clearNamedDayPart } from './repo-pin-tag.ts';
 import { untaggedCountStatement, untaggedFlagUpdate } from './repo-pin-untagged.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { STAFF_CODES } from './staff-statements.ts';
