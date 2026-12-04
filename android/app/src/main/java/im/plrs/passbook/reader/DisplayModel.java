@@ -135,6 +135,15 @@ final class DisplayModel {
         return actions;
     }
 
+    /** Closes every open region but keeps what is wanted: the next {@link #reconcile} reopens it (activity stopped). */
+    List<Action> suspend() {
+        List<Action> actions = new ArrayList<>();
+        for (String region : SECONDARY) {
+            if (open.remove(region) != null) actions.add(new Action(false, region));
+        }
+        return actions;
+    }
+
     /** Marks the page in {@code region} loaded or not; false when the region is not open. */
     boolean loaded(String region, boolean done) {
         if (!open.containsKey(region)) return false;

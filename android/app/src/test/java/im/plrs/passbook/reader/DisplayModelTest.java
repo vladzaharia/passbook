@@ -197,4 +197,20 @@ public final class DisplayModelTest {
         assertTrue(model.capability().getBoolean("active"));
         assertEquals("active", model.hardware().get(0).state());
     }
+
+    @Test public void suspendClosesEverythingButKeepsTheWishes() throws Exception {
+        DisplayModel model = new DisplayModel();
+        model.setExternal(size(HDMI));
+        assertTrue(model.assign(json("{\"external\":\"customer\"}")).ok());
+        model.reconcile();
+        assertTrue(model.isOpen("external"));
+        List<DisplayModel.Action> closed = model.suspend();
+        assertEquals(List.of(new DisplayModel.Action(false, "external")), closed);
+        assertFalse(model.isOpen("external"));
+        assertEquals(List.of(new DisplayModel.Action(true, "external")), model.reconcile());
+    }
+
+    @Test public void suspendWithNothingOpenDoesNothing() {
+        assertTrue(new DisplayModel().suspend().isEmpty());
+    }
 }

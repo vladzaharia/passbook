@@ -138,6 +138,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     @Override public void onStop() {
         if (displays != null) displays.unregisterDisplayListener(displayListener);
         if (area != null) { area.removeWindowAreaInfoListListener(areaListener); area = null; }
+        // Nothing may draw on a display the listeners no longer watch: close now, reopen from what is wanted in onStart.
+        rearToken = null;
+        model.setRear(DisplayModel.Rear.NONE, null);
+        apply(model.suspend());
     }
 
     /** A new page session, or a reload: every secondary closes and the page assigns again after its next {@code displays}. */
