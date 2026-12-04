@@ -281,8 +281,8 @@ describe('what the platform lets through', () => {
     const res = await call('GET', planPath(org?.id ?? ''), who);
     expect(res.status).toBe(200);
     const body = (await res.json()) as OrgPlanDto;
-    // Personal orgs are on Unlimited (`legacy`) and stay private: a members row would read as 1 of 1, full.
-    expect(body.preset).toBe('legacy');
+    // Personal orgs are on the Personal plan and stay private: a members row would read as 1 of 1, full.
+    expect(body.preset).toBe('personal');
     expect(limitOf(body, 'members')).toBeUndefined();
     expect(limitOf(body, 'templates')).toBeDefined();
   });

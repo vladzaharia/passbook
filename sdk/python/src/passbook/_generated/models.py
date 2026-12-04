@@ -7121,7 +7121,7 @@ class CreatedScanningDeviceAllowedTypesItem(_Model):
     fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
     reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
     addonId: str | None = None
 
 class CreatedScanningDeviceOverrides(_Model):
@@ -7184,7 +7184,7 @@ class CreatedScanningDeviceView(_Model):
 
 class CreatedScanningDeviceViewSuspended(_Model):
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
 
 class CurrentBulkRun(_Model):
     run: BulkRun | None = None
@@ -22237,7 +22237,7 @@ class ScanningDeviceAllowedTypesItem(_Model):
     fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
     reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
     addonId: str | None = None
 
 class ScanningDeviceOverrides(_Model):
@@ -22300,7 +22300,7 @@ class ScanningDeviceView(_Model):
 
 class ScanningDeviceViewSuspended(_Model):
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
 
 class ScanningSession(_Model):
     id: str

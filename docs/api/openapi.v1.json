@@ -15849,6 +15849,7 @@
                           "enterprise",
                           "legacy",
                           "developer",
+                          "personal",
                           null
                         ]
                       }
@@ -16380,6 +16381,7 @@
                           "enterprise",
                           "legacy",
                           "developer",
+                          "personal",
                           null
                         ]
                       }
@@ -16455,6 +16457,7 @@
                         "enterprise",
                         "legacy",
                         "developer",
+                        "personal",
                         null
                       ]
                     },
@@ -27201,6 +27204,7 @@
                       "enterprise",
                       "legacy",
                       "developer",
+                      "personal",
                       null
                     ]
                   }
@@ -27276,6 +27280,7 @@
                     "enterprise",
                     "legacy",
                     "developer",
+                    "personal",
                     null
                   ]
                 },
@@ -27952,6 +27957,7 @@
                       "enterprise",
                       "legacy",
                       "developer",
+                      "personal",
                       null
                     ]
                   }
@@ -28027,6 +28033,7 @@
                     "enterprise",
                     "legacy",
                     "developer",
+                    "personal",
                     null
                   ]
                 },
@@ -238715,6 +238722,7 @@
                                 "enterprise",
                                 "legacy",
                                 "developer",
+                                "personal",
                                 null
                               ]
                             }
@@ -239245,6 +239253,7 @@
                                 "enterprise",
                                 "legacy",
                                 "developer",
+                                "personal",
                                 null
                               ]
                             }

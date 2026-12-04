@@ -25,6 +25,7 @@ import {
   orgEntitlementsRow,
   orgExists,
   orgIsDeveloper,
+  orgIsPersonal,
   presetRows,
   presetValueRows,
   standingOverrides,
@@ -68,13 +69,16 @@ async function stateOf(ctx: ServiceContext, orgId: string): Promise<State> {
   const db = ctx.env.DB;
   if (!(await orgExists(db, orgId))) throw notFound();
   const row = await orgEntitlementsRow(db, orgId);
-  const [allPresets, developer, values, stored] = await Promise.all([
+  const [allPresets, developer, personal, values, stored] = await Promise.all([
     presetRows(db),
     orgIsDeveloper(db, orgId),
+    orgIsPersonal(db, orgId),
     presetValueRows(db),
     standingOverrides(db, orgId, ctx.clock.now()),
   ]);
-  const presets = allPresets.filter((p) => (p.preset === 'developer') === developer);
+  const presets = allPresets.filter(
+    (p) => (p.preset === 'developer') === developer && (p.preset === 'personal') === personal,
+  );
   const byPreset = new Map<string, EntitlementValues>();
   for (const v of values) {
     const known = ENTITLEMENT_KEYS.find((k) => k === v.key);

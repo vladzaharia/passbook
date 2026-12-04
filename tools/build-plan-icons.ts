@@ -18,6 +18,7 @@ export const PLAN_FILES = {
   'all-access': 'premium',
   enterprise: 'enterprise',
   unlimited: 'legacy',
+  personal: 'personal',
 } as const;
 export const AREAS = {
   use: '#F5A20B',
