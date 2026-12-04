@@ -5,6 +5,7 @@ import android.app.ApplicationExitInfo;
 import android.os.Build;
 import android.util.Log;
 import androidx.activity.ComponentActivity;
+import androidx.annotation.RequiresApi;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,7 @@ final class DiagnosticsHandler implements BridgeHandler {
             Thread.getDefaultUncaughtExceptionHandler(), System::currentTimeMillis));
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     private void collectExits(ComponentActivity activity, String version, String os) {
         ActivityManager manager = activity.getSystemService(ActivityManager.class);
         if (manager == null) return;
