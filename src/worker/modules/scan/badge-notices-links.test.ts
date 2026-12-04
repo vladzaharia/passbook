@@ -35,7 +35,6 @@ beforeAll(async () => {
   await putPin(h, n.s.staff.id, n.s.session.headers, firstBody(n.s.badgeId));
   h.clock.advance(1000);
   await putPin(h, n.s.staff.id, n.s.session.headers, {
-    badgeId: n.s.badgeId,
     current: NEW_PIN,
     pin: CHANGED_PIN,
   });
@@ -78,7 +77,8 @@ describe('every Live badge notice', () => {
     const base = baseUrl(h.env);
     const orgId = n.s.org.id;
     const staffId = n.s.staff.id;
-    const links = all.flatMap(linksOf);
+    // Buddy images are assets, not links.
+    const links = all.flatMap(linksOf).filter((l) => !new URL(l).pathname.startsWith('/email/'));
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) {
       const url = new URL(link);
