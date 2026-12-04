@@ -11,6 +11,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { pausedAtOf } from '../scan/repo-device-pause.ts';
+import { markApplied } from '../scan/repo-device-type.ts';
 import { upsertKioskStatus } from './repo-status-write.ts';
 import { kioskBeat } from './status-events.ts';
 
@@ -19,7 +20,7 @@ type HeartbeatResult = z.infer<typeof KioskHeartbeatResultSchema>;
 
 /**
  * The kiosk reports itself and learns whether to reload or stop. It answers while paused, and it is a
- * guest call: it never touches a staff binding. `applied` is accepted and not stored yet.
+ * guest call: it never touches a staff binding. `applied` answers the latest type change.
  */
 export async function kioskHeartbeat(
   ctx: ServiceContext,
@@ -39,6 +40,7 @@ export async function kioskHeartbeat(
     ipPrefix: ipRatePrefix(ip),
     at: now,
   });
+  if (body.applied) await markApplied(ctx.env.DB, scanner, body.applied, now);
   await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
   const [paused, entitlements] = await Promise.all([
     pausedAtOf(ctx.env.DB, scanner.orgId, scanner.mode, scanner.id),

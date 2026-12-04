@@ -1,3 +1,4 @@
+import type { AppliedType } from '../../../shared/contracts/scan-device-type.ts';
 import type { ReportedScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { reportedCapabilities } from '../../../shared/scan-surfaces.ts';
 import type { AuthContext } from '../../platform/auth.ts';
@@ -16,6 +17,7 @@ import type { ScanActor } from './actor.ts';
 import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { scannerHasTemplates } from './repo-device.ts';
+import { markApplied } from './repo-device-type.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -244,10 +246,12 @@ export async function reportScanDevice(
   context: ServiceContext,
   sourceActor: ScanActor,
   raw: ReportedScanDeviceCapabilities,
+  applied?: AppliedType,
 ) {
   const ctx = { ...context, env: snapshotCredentialEnv(context.env) };
   const actor = cloneObservedScanActor(sourceActor);
   if (!actor.scanner) return null;
+  if (applied) await markApplied(ctx.env.DB, actor.scanner, applied, ctx.clock.now());
   const observed = observedScanningSession(actor);
   if (!observed) {
     const device = await scanningDeviceRow(ctx.env.DB, actor.orgId, actor.scanner.id);

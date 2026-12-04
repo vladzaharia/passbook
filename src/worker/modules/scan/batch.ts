@@ -13,11 +13,13 @@ import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { loadTypeWindow } from './batch-type-window.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
+import { addRefused } from './repo-device-type.ts';
 import {
   offlineReadRecorded,
   offlineReadScan,
@@ -188,6 +190,12 @@ export async function syncBatch(
   const floor = actor.scanner
     ? Math.max(await rosterAtOf(ctx.env.DB, actor.scanner.id), contactFloorOf(actor.scanner, now))
     : 0;
+  const typeWindow = await loadTypeWindow(
+    ctx.env.DB,
+    actor,
+    order[0]?.item.clientTs ?? now,
+    ONLINE_SLACK_MS,
+  );
   for (const { item, index } of order) {
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
@@ -198,12 +206,14 @@ export async function syncBatch(
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
+    // A read made under a type the device has since been switched out of, outside the rule for its change.
+    const crossed = door === 'refused' ? null : typeWindow(item.clientTs);
     const taken =
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
-    else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
       // The daily gate is the day the door read the code, not the day it synced.
@@ -239,6 +249,9 @@ export async function syncBatch(
         gapMs: floor - item.clientTs,
       });
     const conflict = door !== 'refused' && outcome.kind !== 'ok';
+    const recorded = crossed
+      ? await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)
+      : true;
     await recordOfflineRead(ctx.env.DB, {
       id: ctx.ids.id(),
       actorKey: actor.actorKey,
@@ -250,13 +263,14 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: outcome.reason,
+      reason: crossed ? 'DEVICE_TYPE_CHANGED' : outcome.reason,
       conflict,
       late,
       clientTs: item.clientTs,
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
     });
+    if (crossed && !recorded) await addRefused(ctx.env.DB, crossed.id, 1);
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
   return { items: results };

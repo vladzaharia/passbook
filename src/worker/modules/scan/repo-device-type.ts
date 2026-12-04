@@ -1,5 +1,8 @@
 import type { z } from 'zod';
-import type { DeviceTypeStatusSchema } from '../../../shared/contracts/scan-device-type.ts';
+import type {
+  AppliedType,
+  DeviceTypeStatusSchema,
+} from '../../../shared/contracts/scan-device-type.ts';
 import {
   columnsOf,
   type DeviceType,
@@ -8,7 +11,7 @@ import {
 } from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
-import { first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 
 /** The `display` kind is only for a Customer or Monitor screen (the 0297 CHECK); any other role is a `device`. */
 const isScreenRole = (role: string) => isCustomerRole(role) || isMonitorRole(role);
@@ -137,3 +140,57 @@ export async function latestTypeStatus(
     ...(row.refused_offline > 0 ? { refusedOffline: row.refused_offline } : {}),
   };
 }
+
+type Scope = { id: string; orgId: string; mode: string };
+
+/**
+ * The device's answer to its newest change: it counts only for that row, only for the type it moved to, and
+ * only from an epoch past the one before the switch (a stale report from before it is ignored). The first
+ * answer stands.
+ */
+export const markApplied = (db: D1Database, s: Scope, a: AppliedType, now: number) =>
+  run(
+    db,
+    `UPDATE scanner_type_changes
+     SET applied_at = ?, applied_ok = ?, applied_reason = ?, fallback = ?
+     WHERE applied_at IS NULL AND to_type = ? AND epoch_before < ?
+       AND id = (SELECT id FROM scanner_type_changes WHERE org_id = ? AND mode = ? AND scanner_id = ?
+                 ORDER BY at DESC, id DESC LIMIT 1)`,
+    [
+      now,
+      a.ok ? 1 : 0,
+      a.reason ?? null,
+      a.fallback ?? null,
+      a.type,
+      a.configEpoch,
+      s.orgId,
+      s.mode,
+      s.id,
+    ],
+  );
+
+export interface OpenTypeChange {
+  id: string;
+  from_type: DeviceType;
+  to_type: DeviceType;
+  contact_before: number | null;
+  at: number;
+  applied_at: number | null;
+}
+
+/** Changes the device had not applied when its oldest queued read was taken, oldest first. */
+export const openTypeChanges = (db: D1Database, s: Scope, since: number) =>
+  all<OpenTypeChange>(
+    db,
+    `SELECT id, from_type, to_type, contact_before, at, applied_at FROM scanner_type_changes
+     WHERE org_id = ? AND mode = ? AND scanner_id = ? AND (applied_at IS NULL OR applied_at > ?)
+     ORDER BY at, id`,
+    [s.orgId, s.mode, s.id, since],
+  );
+
+/** Queued reads of one change that were refused for crossing it. */
+export const addRefused = (db: D1Database, changeId: string, n: number) =>
+  run(db, 'UPDATE scanner_type_changes SET refused_offline = refused_offline + ? WHERE id = ?', [
+    n,
+    changeId,
+  ]);
