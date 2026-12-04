@@ -3,7 +3,7 @@ import { layoutScene } from '../../../passkit/print/layout.ts';
 import type { Scene } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { specDesignOf } from './pdf-spec.ts';
 import { specInput } from './pdf-spec-input.ts';

@@ -29751,6 +29751,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -29889,6 +29890,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -29977,6 +29979,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -66689,6 +66692,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -66989,6 +66993,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -67209,6 +67214,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -67297,6 +67303,7 @@
                     "print",
                     "passes.locations",
                     "passes.beacons",
+                    "passes.rolling",
                     "join.perDay",
                     "passes.changesPerDay",
                     "passes.live",
@@ -239634,7 +239641,7 @@
                     "typedName": "Maya Okafor"
                   }
                 ],
-                "idempotencyKey": "walk-in-0193a1b2"
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
               }
             }
           }

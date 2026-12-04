@@ -1204,7 +1204,7 @@ export const SEEDS: Record<string, unknown> = {
         typedName: 'Maya Okafor',
       },
     ],
-    idempotencyKey: 'walk-in-0193a1b2',
+    idempotencyKey: IDS.idem,
   },
   'message-rules.postMessageRulesByIdTest request': { passId: IDS.pass },
   'message-rules.postMessageRulesByIdTest response': {
