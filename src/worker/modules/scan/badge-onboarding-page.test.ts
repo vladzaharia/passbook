@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
 import { recordAudit } from '../audit/service.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { pageStaffBadgeStates, staffBadgeStates } from './badge-onboarding.ts';
@@ -104,6 +105,34 @@ describe('staff list badge states', () => {
     expect(full.states.get(ids.bob)).toBe('review');
     expect(full.states.get(ids.cy)).toBe('review');
     expect(full.states.get(ids.ann)).toBe('code_expired');
+  });
+
+  it('reads one person when the page names a staffId', async () => {
+    const { states, seen } = await read({ q: 'pagebound', limit: 5, staffId: ids.cy });
+    expect([...states.keys()]).toEqual([ids.cy]);
+    for (const s of seen)
+      expect(s.params.slice(0, 3)).toEqual([b.kit.org.id, ids.cy, '%pagebound%']);
+  });
+
+  it('puts disabled staff after active staff, as the roster does', async () => {
+    const zed = await makeScanStaff(b.kit.fx, {
+      orgId: b.kit.org.id,
+      name: 'pagebound Aaron',
+      role: 'door',
+    });
+    expect((await b.link(zed.id, (await b.pass()).id)).ok).toBe(true);
+    await run(b.db, 'UPDATE scan_staff SET disabled_at = ? WHERE id = ?', [
+      b.kit.clock.now(),
+      zed.id,
+    ]);
+    const first = await read({ q: 'pagebound', limit: 1 });
+    expect([...first.states.keys()].sort()).toEqual([ids.ann, ids.bob].sort());
+    const last = await read({
+      q: 'pagebound',
+      limit: 5,
+      cursor: { disabled: false, name: 'pagebound Dee', id: ids.dee },
+    });
+    expect([...last.states.keys()]).toEqual([zed.id]);
   });
 
   it("searches one org's badge audit rows through audit_org_target_action", async () => {
