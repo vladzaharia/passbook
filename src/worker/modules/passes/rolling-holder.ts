@@ -56,3 +56,14 @@ export function holderProjection<T extends BarcodeJson>(
   });
   return withheld ? ({} as T) : redacted;
 }
+
+/** `holderProjection` for one pass, reading whether it rolls. */
+export async function holderPassJson<T extends BarcodeJson>(
+  db: Db,
+  pass: { id: string; orgId: string; scanCode: string | null },
+  json: T,
+  log: HolderLog['log'],
+): Promise<T> {
+  const rolling = (await isRollingPass(db, [pass.id])).has(pass.id);
+  return holderProjection(json, pass.scanCode, rolling, { log, orgId: pass.orgId });
+}
