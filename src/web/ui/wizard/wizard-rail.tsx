@@ -24,7 +24,7 @@ export function WizardRailItem({
   step: WizardStepView['steps'][number];
   n: number;
   state: WizardStepState;
-  /** The value chosen; for an invalid step with no value, the first error's short text, else nothing. */
+  /** The value chosen, shown under a done or invalid step. */
   summary: string | undefined;
   fresh: boolean;
   last: boolean;

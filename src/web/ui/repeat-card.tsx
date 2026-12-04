@@ -1,5 +1,5 @@
 import { ChevronDown, Plus, X } from 'lucide-react';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 
 /** A repeatable block: numbered header (title, chips, chevron), Remove when there is more than one. */
@@ -123,4 +123,35 @@ export function AddRow({ label, onAdd }: { label: string; onAdd: () => void }) {
       {label}
     </button>
   );
+}
+
+/**
+ * Which card is open, for a list of RepeatCards (one open at a time). `keys` is the cards' keys in
+ * order. Call `added(key)` when a card is appended: the others collapse, the new one opens and is
+ * `fresh` (pass it as autoFocus). Call `removed(key)` before dropping a card: if it was open its
+ * neighbour opens.
+ */
+export function useRepeatCards<K extends string | number>(keys: readonly K[], initial?: K) {
+  const [state, setState] = useState<{ open: K | undefined; fresh: K | undefined }>({
+    open: initial ?? keys[0],
+    fresh: undefined,
+  });
+  const toggle = useCallback(
+    (key: K) => setState((s) => ({ open: s.open === key ? undefined : key, fresh: undefined })),
+    [],
+  );
+  const added = useCallback((key: K) => setState({ open: key, fresh: key }), []);
+  const removed = (key: K) =>
+    setState((s) => {
+      if (s.open !== key) return s;
+      const i = keys.indexOf(key);
+      return { open: keys[i + 1] ?? keys[i - 1], fresh: undefined };
+    });
+  return {
+    isOpen: (key: K) => state.open === key,
+    isFresh: (key: K) => state.fresh === key,
+    toggle,
+    added,
+    removed,
+  };
 }

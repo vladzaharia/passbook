@@ -1,6 +1,7 @@
 import { cn } from '../lib/cn.ts';
 import { formatCount } from '../lib/format.ts';
 import { buttonVariants } from './button-variants.ts';
+import { ErrorLine } from './error-line.tsx';
 import { PlanIcon } from './plan-icon.tsx';
 
 /** "4 of 10 console users" over a 4 px bar; full turns danger and offers Upgrade to those who can manage the plan. */
@@ -66,7 +67,7 @@ export function LimitMeter({
           />
         </div>
       </div>
-      {full && error ? <p className="text-sm text-danger">{error}</p> : null}
+      {full && error ? <ErrorLine>{error}</ErrorLine> : null}
     </div>
   );
 }
