@@ -13,10 +13,11 @@
  * PIN for a scan), keep the PIN in local state and clear it at `result`.
  */
 import type { z } from 'zod';
-import type {
-  BadgeRead,
-  OverrideStartSchema,
-  OverrideSummarySchema,
+import {
+  BADGE_LIMITS,
+  type BadgeRead,
+  type OverrideStartSchema,
+  type OverrideSummarySchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { ScanApiError } from '../api/errors.ts';
@@ -48,7 +49,8 @@ export type BadgeResult =
 export type BadgeNotice = 'not_badge' | 'busy';
 
 export interface BadgeUi {
-  step(step: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>): void;
+  /** `until`: on `pin`, when the server's challenge ends (clock ms), capped at `challengeMs`. */
+  step(step: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>, until?: number): void;
   /** The one end of the flow. The input is released and every read, challenge and PIN is gone. */
   result(result: BadgeResult): void;
   /** A claimed read was refused or swallowed: say so. The sheet stays open. */
@@ -121,9 +123,13 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
     if (timer !== undefined) clock.clearTimeout(timer);
     timer = clock.setTimeout(() => finish({ kind: 'timeout' }), Math.max(0, ms));
   };
-  const setStep = (next: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>) => {
+  const setStep = (
+    next: BadgeStep,
+    summary?: z.infer<typeof OverrideSummarySchema>,
+    until?: number,
+  ) => {
     step = next;
-    quietly(() => ui.step(next, summary), 'step');
+    quietly(() => ui.step(next, summary, until), 'step');
   };
   const call = { signal: ctl.signal };
 
@@ -176,8 +182,10 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       if (e instanceof BadgePinRequired && pin === undefined) {
         // Only the challenge survives; the read is already gone.
         pinChallenge = e.challenge;
-        expireIn(e.expiresAt - clock.now());
-        return setStep('pin');
+        const now = clock.now();
+        const until = now + Math.min(Math.max(0, e.expiresAt - now), BADGE_LIMITS.challengeMs);
+        expireIn(until - now);
+        return setStep('pin', undefined, until);
       }
       return finish(failed(e));
     }
