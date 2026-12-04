@@ -62,17 +62,6 @@ final class ReaderContext implements BridgeEmitter {
     /** Who may hold a windowed ({@code write} or {@code program}) arm, each answering whether it holds one now. */
     private final Map<String, BooleanSupplier> windows = new HashMap<>();
 
-    /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
-    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
-
-    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
-    boolean windowBusy(String requester) {
-        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
-            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
-        }
-        return false;
-    }
-
     ReaderContext(Activity activity, Handler handler, Ui ui) {
         this.activity = activity; this.handler = handler; this.ui = ui;
         webHooks.pageStarted = page;
@@ -103,6 +92,17 @@ final class ReaderContext implements BridgeEmitter {
         if (auxDone != null) throw new IllegalStateException("AuxActivity is already open");
         auxDone = done;
         auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
+    }
+
+    /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
+    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
+
+    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
+    boolean windowBusy(String requester) {
+        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
+            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
+        }
+        return false;
     }
 
     /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */

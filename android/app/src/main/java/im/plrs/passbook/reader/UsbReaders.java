@@ -395,7 +395,7 @@ final class UsbReaders {
             if (link != null) {
                 // A transfer in flight must end before the native connection goes: wait for both threads off the main thread.
                 Thread closer = new Thread(() -> {
-                    ReaderShutdown.awaitIdle(executor, watcher, MONITOR_MS + 100);
+                    ReaderShutdown.awaitIdle(executor, watcher, ReaderShutdown.boundMs(TRANSFER_MS, MONITOR_MS));
                     if (claimed != null) link.releaseInterface(claimed);
                     link.close();
                 }, "reader-close");
