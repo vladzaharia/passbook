@@ -51,6 +51,8 @@ export function TileFace({
   gated,
   invalid,
   extra,
+  mark = true,
+  className,
 }: {
   label: ReactNode;
   description?: ReactNode;
@@ -63,17 +65,23 @@ export function TileFace({
   invalid?: boolean | undefined;
   /** Under the text: a tag or a gate reason. */
   extra?: ReactNode;
+  /** False for a tile that acts as a button: no radio or check. */
+  mark?: boolean;
+  /** Merged last, so a consumer's layout wins. */
+  className?: string | undefined;
 }) {
   return (
     <span
       className={cn(
-        'relative flex min-h-16 items-start gap-3 rounded-lg border p-4 pr-10 pointer-coarse:min-h-11 wl-colors',
+        'relative flex min-h-16 items-start gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
+        mark && 'pr-10',
         checked
           ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
           : invalid
             ? 'border-danger bg-surface-raised'
             : 'border-border-strong bg-surface-raised',
         !gated && !checked && 'group-hover:border-fg-muted',
+        className,
       )}
     >
       <span className={cn('flex min-w-0 flex-1 items-start gap-3', gated && 'opacity-60')}>
@@ -97,7 +105,9 @@ export function TileFace({
           {extra}
         </span>
       </span>
-      <ChoiceMark checked={checked} kind={kind} className="absolute top-2.5 right-2.5" />
+      {mark ? (
+        <ChoiceMark checked={checked} kind={kind} className="absolute top-2.5 right-2.5" />
+      ) : null}
     </span>
   );
 }
