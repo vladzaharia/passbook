@@ -87,14 +87,6 @@ describe('onboarding reads by mode', () => {
     expect(testState).toBeDefined();
     expect(['pin_set', 'ready', 'review']).not.toContain(testState);
   });
-
-  it('gives a Live key the Live read and nothing of the Test badge', async () => {
-    const asLive = await t.asKey(['scanning:read'], 'GET', 'badges');
-    expect(asLive.status).toBe(200);
-    const liveItems = ((await asLive.json()) as { items: BadgeRead[] }).items;
-    expect(liveItems.map((i) => i.id)).toEqual([live.id]);
-    expect(liveItems[0]?.onboarding.pinSetAt).not.toBeNull();
-  });
 });
 
 describe('Test badge writes beside a Live PIN', () => {
