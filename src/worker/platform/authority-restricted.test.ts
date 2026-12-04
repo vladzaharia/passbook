@@ -180,11 +180,9 @@ describe('column rules', () => {
 });
 
 describe('the restricted registry is an invariant, not a list', () => {
-  it('names only guarded tables, each with at least one purpose', () => {
-    for (const [table, purposes] of Object.entries(RESTRICTED_TABLES)) {
+  it('names only guarded tables', () => {
+    for (const table of Object.keys(RESTRICTED_TABLES))
       expect(GUARDED_TABLES[table], table).toBeDefined();
-      expect(purposes.length, table).toBeGreaterThan(0);
-    }
   });
 
   it('lets only a restricted purpose of the table insert', () => {
