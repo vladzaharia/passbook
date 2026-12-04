@@ -117,11 +117,16 @@ export const TagProgramReauthSchema = z.strictObject({
 /** Auth part 2 for the new try; the device then answers to `/auth` again. */
 export const TagProgramReauthedSchema = z.object({ apdus: z.array(HexSchema).length(1) });
 
-/** `POST /scan/tag-programs/{id}/result`: every response, and the URL read back as a tap. */
+/**
+ * `POST /scan/tag-programs/{id}/result`: every response, and the URL read back as a tap. A rekey is proved
+ * before it commits: the first call is answered with a `reauth` step (an AuthenticateEV2First under the new K0),
+ * and the same call repeated with `prove`, the tag's auth part 3, commits it.
+ */
 export const TagProgramResultSchema = z.strictObject({
   ...scope,
   responses: z.array(HexSchema).min(1).max(32),
   readback: TagReadSchema,
+  prove: z.array(HexSchema).length(1).optional(),
   bind: z.strictObject({ passId: IdSchema, scope: TagScopeSchema }).optional(),
   enrollmentId: IdSchema.optional(),
 });
@@ -156,6 +161,9 @@ export const TagProgramDoneSchema = z.object({
   /** Why the tag was set up but not assigned. */
   refusal: TagProgramBindRefusalSchema.nullable(),
 });
+
+/** What `/result` answers: the program's end, or for a rekey the proof still owed. */
+export const TagProgramResultAnswerSchema = z.union([TagProgramDoneSchema, TagProgramStepSchema]);
 
 export const TagProgramAbortWhySchema = z.enum(['lost', 'cancelled', 'timeout']);
 

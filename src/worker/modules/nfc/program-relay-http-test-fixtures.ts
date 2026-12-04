@@ -41,6 +41,7 @@ export function httpPort(
       call(`${base}/${id}/result`, {
         responses: req.responses,
         readback: { tech: 'isodep', source: 'native', ndef: { type: 'U', value: req.url } },
+        ...(req.prove ? { prove: req.prove } : {}),
       }),
   };
 }

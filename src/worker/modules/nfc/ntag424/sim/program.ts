@@ -31,7 +31,7 @@ export interface RelayPort {
   auth(id: string, req: { responses: string[] }): Promise<unknown>;
   reauth(id: string, req: { responses: string[] }): Promise<unknown>;
   probe(id: string, req: { responses: string[] }): Promise<unknown>;
-  result(id: string, req: { responses: string[]; url: string }): Promise<unknown>;
+  result(id: string, req: { responses: string[]; url: string; prove?: string[] }): Promise<unknown>;
 }
 
 const hex = bytesToHex;
@@ -102,7 +102,17 @@ export async function programTag(
     responses,
     readback: { tech: 'isodep', source: 'native', ndef: { type: 'U', value: url } },
   });
-  await server.result(started.id, { responses: result.responses, url });
+  const answered = await server.result(started.id, { responses: result.responses, url });
+  const owed = TagProgramStepSchema.safeParse(answered);
+  if (owed.success && owed.data.next === 'reauth') {
+    // A rekey commits on the tag's proof of its new K0: a fresh authentication, then the same result with part 3.
+    const first = TagProgramReauthSchema.parse({
+      responses: await runBatch(send, owed.data.apdus),
+    });
+    const second = TagProgramReauthedSchema.parse(await server.reauth(started.id, first));
+    const proof = await runBatch(send, second.apdus);
+    await server.result(started.id, { responses: result.responses, url, prove: proof });
+  }
   return url;
 }
 

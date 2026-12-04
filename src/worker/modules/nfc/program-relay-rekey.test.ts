@@ -76,6 +76,7 @@ describe('a Manager device rekeys a keyed tag', () => {
     const d = await h.device();
     const port = () => httpPort(viaDevice(d.scanner.headers));
     await programTag(h.f.sendOf(sim), port(), 'rekey');
+    sim.reattach();
     await programTag(h.f.sendOf(sim), port(), 'rekey');
     expect(sim.tag.versions).toEqual([1, 1, 1, 1, 1]);
     await h.f.expectKeysMatch(sim);

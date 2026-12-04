@@ -32,13 +32,17 @@ describe('a call that names no relay', () => {
     const hold = { ...(await f.authority()) };
     const send = f.sendOf(sim);
     await expect(
-      programTag(send, {
-        ...half,
-        auth: async (id, req) => {
-          await half.auth(id, req);
-          return f.port(hold).auth(id, req);
+      programTag(
+        send,
+        {
+          ...half,
+          auth: async (id, req) => {
+            await half.auth(id, req);
+            return f.port(hold).auth(id, req);
+          },
         },
-      }, 'rekey'),
+        'rekey',
+      ),
     ).rejects.toMatchObject({ code: 'TAG_PROGRAM_RELAY' });
   });
 });

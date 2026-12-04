@@ -23,6 +23,7 @@ import {
   programAudit,
   scopeOf,
 } from './program-hold.ts';
+import { proveReauth } from './program-prove.ts';
 import {
   ATTEMPT_CAP,
   cloneSuspected,
@@ -154,6 +155,9 @@ export async function reauthProgram(
   const hold = await loadHold(ctx, a, id);
   const { row, session } = hold;
   const answer = (req.responses[0] as string).toLowerCase();
+  // A scripted rekey's proof of its new K0 is a reauth too, on the row that waits for its result.
+  if (row.purpose === 'rekey' && row.state === 'scripted' && row.step === 'result' && session.prove)
+    return proveReauth(ctx, a, hold, answer);
   if (session.candidate === 1 && row.step === 'auth' && session.auth1 === answer)
     return { apdus: [session.part2] };
   if (row.state !== 'started' || row.step !== 'reauth' || !row.intended)

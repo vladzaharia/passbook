@@ -119,23 +119,83 @@ describe('a rekey that lies about what the tag holds', () => {
     expect(bytesToHex(stored?.k2 as Uint8Array)).toBe(bytesToHex(before?.k2 as Uint8Array));
   });
 
-  it('a relay that answers ChangeKey 0 itself leaves the tag on the old K0 and goes unseen (G2: the answer is a bare 9100)', async () => {
+  it('a relay that answers ChangeKey 0 itself is caught: the tag cannot prove the new K0 and the old keys stay committed', async () => {
     const sim = newSim(uidOf(4), 'end');
     await f.finish(sim, f.port(await f.authority()));
+    const before = await f.stored(sim);
     const oldK0 = hexKeys(sim)[0];
     const port = f.port(await f.authority());
     const wire: Wire[] = [];
     const skip = (apdu: Uint8Array) =>
       apdu[1] === 0xc4 && apdu[5] === 0 ? Uint8Array.from([0x91, 0x00]) : null;
-    await programTag(recorded(sim, wire, skip), port, 'rekey');
-    // The response check cannot tell: ChangeKey 0 answers with no MAC. The read-back verifies K1 and K2, which did change.
-    expect(port.last).toMatchObject({ state: 'programmed', refusal: null });
+    // The response check cannot tell (ChangeKey 0 answers a bare 9100) and the read-back verifies K1 and K2, which did change.
+    await expect(programTag(recorded(sim, wire, skip), port, 'rekey')).rejects.toMatchObject({
+      code: 'TAG_PROGRAM_FAILED',
+    });
     expect(hexKeys(sim)[0]).toBe(oldK0);
-    // What it costs: the database holds a K0 the tag does not. Closing it needs the bridge to prove the new K0
-    // with an AuthenticateEV2First after the script.
     const stored = await f.stored(sim);
-    expect(bytesToHex(stored?.k2 as Uint8Array)).toBe(hexKeys(sim)[2]);
-    expect(bytesToHex(stored?.k0 as Uint8Array)).not.toBe(oldK0);
+    expect(bytesToHex(stored?.k0 as Uint8Array)).toBe(bytesToHex(before?.k0 as Uint8Array));
+    expect(bytesToHex(stored?.k2 as Uint8Array)).toBe(bytesToHex(before?.k2 as Uint8Array));
+    const rows = await f.rowsOf(sim);
+    const open = rows.find((r) => r.state === 'interrupted');
+    expect(open).toMatchObject({ error_code: 'TAG_PROGRAM_FAILED' });
+    expect(open?.kek_version).not.toBeNull();
+  });
+
+  it('a relay that forges the proof is refused: part 3 must verify under the new K0', async () => {
+    const sim = newSim(uidOf(7));
+    await f.finish(sim, f.port(await f.authority()));
+    const before = await f.stored(sim);
+    const port = f.port(await f.authority());
+    const forged: typeof port = {
+      ...port,
+      result: (id, req) =>
+        port.result(id, req.prove ? { ...req, prove: [`${'00'.repeat(32)}9100`] } : req),
+    };
+    await expect(programTag(f.sendOf(sim), forged, 'rekey')).rejects.toMatchObject({
+      code: 'TAG_PROGRAM_FAILED',
+    });
+    sim.reattach();
+    const stored = await f.stored(sim);
+    expect(bytesToHex(stored?.k0 as Uint8Array)).toBe(bytesToHex(before?.k0 as Uint8Array));
+    expect((await f.rowsOf(sim)).some((r) => r.state === 'interrupted')).toBe(true);
+    // The tag did take the new keys; the next hold resumes onto them and proves them.
+    await f.finish(sim, f.port(await f.authority()), 4, 'rekey');
+    await f.expectKeysMatch(sim);
+  });
+
+  it('a relay that skipped ChangeKey 0 is resumed by the next honest hold, which then proves it', async () => {
+    const sim = newSim(uidOf(8), 'end');
+    await f.finish(sim, f.port(await f.authority()));
+    const skip = (apdu: Uint8Array) =>
+      apdu[1] === 0xc4 && apdu[5] === 0 ? Uint8Array.from([0x91, 0x00]) : null;
+    await expect(
+      programTag(recorded(sim, [], skip), f.port(await f.authority()), 'rekey'),
+    ).rejects.toMatchObject({ code: 'TAG_PROGRAM_FAILED' });
+    await f.finish(sim, f.port(await f.authority()), 4, 'rekey');
+    await f.expectKeysMatch(sim);
+  });
+
+  it('commits only after the proof: the stored K0 is the old one when the proof is asked for', async () => {
+    const sim = newSim(uidOf(9));
+    await f.finish(sim, f.port(await f.authority()));
+    const before = await f.stored(sim);
+    const port = f.port(await f.authority());
+    const seen: string[] = [];
+    const watched: typeof port = {
+      ...port,
+      async result(id, req) {
+        const answer = await port.result(id, req);
+        const stored = await f.stored(sim);
+        seen.push(
+          `${req.prove ? 'proved' : 'asked'}:${bytesToHex(stored?.k0 as Uint8Array) === bytesToHex(before?.k0 as Uint8Array) ? 'old' : 'new'}`,
+        );
+        return answer;
+      },
+    };
+    await programTag(f.sendOf(sim), watched, 'rekey');
+    expect(seen).toEqual(['asked:old', 'proved:new']);
+    await f.expectKeysMatch(sim);
   });
 });
 

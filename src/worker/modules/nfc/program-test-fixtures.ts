@@ -137,12 +137,13 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
             source: 'native',
             ndef: { type: 'U', value: tamper.url ? tamper.url(req.url) : req.url },
           },
+          ...(req.prove ? { prove: req.prove } : {}),
           ...(bind ? { bind } : {}),
         });
         out.lastId = id;
         out.lastInput = input;
         const done = await resultProgram(ctx, a, id, input);
-        out.last = done;
+        if ('state' in done) out.last = done;
         return done;
       },
     };
@@ -163,7 +164,10 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
   ) {
     for (let holds = 1; holds <= limit; holds++) {
       try {
-        return { url: await programTag(sendOf(sim), relay, purpose), holds };
+        const url = await programTag(sendOf(sim), relay, purpose);
+        // A rekey's proof left the tag authenticated under its new K0: it leaves the field.
+        if (purpose === 'rekey') sim.reattach();
+        return { url, holds };
       } catch (error) {
         if (!(error instanceof TagLostError)) throw error;
         sim.reattach();

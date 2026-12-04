@@ -29,9 +29,10 @@ async function keyed(uid: Uint8Array) {
 describe('a rekey torn at each command, then holding the tag again', () => {
   it('is a hold of a known length', () => {
     expect(count).toBeGreaterThan(10);
+    expect(count).toBeLessThanOrEqual(32);
   });
 
-  for (let n = 1; n <= 24; n++) {
+  for (let n = 1; n <= 32; n++) {
     for (const phase of ['after', 'before'] as const) {
       it(`command ${n}, ${phase === 'after' ? 'answer lost' : 'command lost'}`, async () => {
         if (n > count) return;

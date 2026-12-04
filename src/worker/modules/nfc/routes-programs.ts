@@ -5,10 +5,10 @@ import {
   TagProgramAbortedSchema,
   TagProgramAbortSchema,
   TagProgramAuthSchema,
-  TagProgramDoneSchema,
   TagProgramProbeSchema,
   TagProgramReauthedSchema,
   TagProgramReauthSchema,
+  TagProgramResultAnswerSchema,
   TagProgramResultSchema,
   TagProgramStartedSchema,
   TagProgramStartSchema,
@@ -146,7 +146,7 @@ function registerProgramRoutes(
       summary: 'Finish setting up a Secure tag',
       params: IdParam,
       body: TagProgramResultSchema,
-      response: TagProgramDoneSchema,
+      response: TagProgramResultAnswerSchema,
     },
     async (c) => {
       const a = await authorityOf(c, null, { id: c.req.valid('param').id });
