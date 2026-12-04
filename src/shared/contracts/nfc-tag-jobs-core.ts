@@ -1,0 +1,145 @@
+import { z } from 'zod';
+import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
+import { TAG_ERROR_CODES } from './nfc-tag-errors.ts';
+import { TAG_WRITE_ERROR_CODES, TagLockSchema } from './nfc-tag-writes.ts';
+import { TagScopeSchema } from './nfc-tags.ts';
+
+/**
+ * Console-driven tag writes (design `native-apps/console-writes.md`, decision
+ * `2026-12-04-tag-writes-from-console`). A tag job is created in the Console or through the API, addressed to
+ * one paired device, and is the only source of target, binding scope, lock and count. The device sends only
+ * the tag it holds (`ScanTagJobStartSchema`). Frozen after CW-P0.
+ */
+
+export const TAG_JOB_KINDS = ['write', 'spares', 'rekey'] as const;
+/** `write`: one pass. `spares`: unbound tags. `rekey`: one Secure tag, live mode only. */
+export const TagJobKindSchema = z.enum(TAG_JOB_KINDS);
+export type TagJobKind = z.infer<typeof TagJobKindSchema>;
+
+/** `pending` until the device shows it, `active` while tags are written; the rest are final. */
+export const TAG_JOB_STATES = [
+  'pending',
+  'active',
+  'done',
+  'cancelled',
+  'expired',
+  'failed',
+] as const;
+export const TagJobStateSchema = z.enum(TAG_JOB_STATES);
+export type TagJobState = z.infer<typeof TagJobStateSchema>;
+export const isLiveTagJobState = (state: TagJobState): boolean =>
+  state === 'pending' || state === 'active';
+
+/** Who ended the job: the Console user or API key that made it, the device (Cancel), or the system (device change, expiry). */
+export const TagJobEndedBySchema = z.enum(['creator', 'device', 'system']);
+
+/** `spares` count bounds. */
+export const TAG_JOB_SPARES_MAX = 50;
+/** A job that has not been shown by the device in 90 s expires; the hard cap is 15 min (§1.1). */
+export const TAG_JOB_PENDING_MS = 90_000;
+export const TAG_JOB_IDLE_MS = 120_000;
+export const TAG_JOB_MAX_MS = 15 * 60_000;
+/** At most this many starts per tag in one job, so a landed seal stays inside the retention bound. */
+export const TAG_JOB_STARTS_PER_TAG = 3;
+
+/** Stable codes of the job service, beside `TAG_WRITE_ERROR_CODES` and `TAG_ERROR_CODES`. */
+export const TAG_JOB_ERROR_CODES = [
+  'TAG_JOB_REQUIRED',
+  'TAG_JOB_ENDED',
+  'TAG_JOB_REVOKED',
+  'TAG_JOB_MISMATCH',
+  'TAG_DEVICE_BUSY',
+  'TAG_DEVICE_UNREACHABLE',
+  'TAG_NOT_KEYED',
+  'TAG_PASSWORD_LOCKED',
+  'TAG_BOUND',
+  'TAG_REKEY_LIVE_ONLY',
+] as const;
+export const TagJobErrorCodeSchema = z.enum(TAG_JOB_ERROR_CODES);
+export type TagJobErrorCode = z.infer<typeof TagJobErrorCodeSchema>;
+/** Any code a job can end with. */
+export const TagJobAnyErrorCodeSchema = z.enum([
+  ...TAG_JOB_ERROR_CODES,
+  ...TAG_WRITE_ERROR_CODES,
+  ...TAG_ERROR_CODES,
+]);
+
+/**
+ * `POST /nfc/tag-jobs`. Per kind:
+ * - `write`: `passId` required; `binding` defaults to `pass`; no `count`, no `tagId`.
+ * - `spares`: `count` 1-50 required; no `passId`, `binding` or `tagId`.
+ * - `rekey`: `tagId` required; no `passId`, `binding` or `count`; `lock` must be `none`.
+ * `lock: permanent` is `org:manage` or platform admin, Console only (the service enforces it).
+ */
+export const CreateTagJobSchema = z
+  .strictObject({
+    deviceId: IdSchema,
+    kind: TagJobKindSchema,
+    passId: IdSchema.optional(),
+    binding: TagScopeSchema.optional(),
+    count: z.number().int().min(1).max(TAG_JOB_SPARES_MAX).optional(),
+    tagId: IdSchema.optional(),
+    lock: TagLockSchema.default('none'),
+  })
+  .superRefine((job, ctx) => {
+    const bad = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
+    if (job.kind === 'write') {
+      if (job.passId === undefined) bad('passId', 'A write job needs a pass.');
+      if (job.count !== undefined) bad('count', 'A write job writes one tag.');
+      if (job.tagId !== undefined) bad('tagId', 'A write job has no target tag.');
+    } else if (job.kind === 'spares') {
+      if (job.count === undefined) bad('count', 'A spares job needs a count.');
+      if (job.passId !== undefined) bad('passId', 'Spare tags are not bound to a pass.');
+      if (job.binding !== undefined) bad('binding', 'Spare tags are not bound.');
+      if (job.tagId !== undefined) bad('tagId', 'A spares job has no target tag.');
+    } else {
+      if (job.tagId === undefined) bad('tagId', 'A rekey job needs a tag.');
+      if (job.passId !== undefined) bad('passId', 'A rekey job has no pass.');
+      if (job.binding !== undefined) bad('binding', 'A rekey job has no binding.');
+      if (job.count !== undefined) bad('count', 'A rekey job handles one tag.');
+      if (job.lock !== 'none') bad('lock', 'A rekey job does not lock.');
+    }
+  });
+export type CreateTagJob = z.infer<typeof CreateTagJobSchema>;
+
+/** The Console's and API's view of a job. */
+export const TagJobSchema = z.object({
+  id: IdSchema,
+  kind: TagJobKindSchema,
+  state: TagJobStateSchema,
+  mode: ModeSchema,
+  deviceId: IdSchema,
+  deviceName: z.string(),
+  passId: IdSchema.nullable(),
+  passTitle: z.string().nullable(),
+  tagId: IdSchema.nullable(),
+  binding: TagScopeSchema.nullable(),
+  lock: TagLockSchema,
+  targetCount: z.number().int().min(1).max(TAG_JOB_SPARES_MAX),
+  doneCount: z.number().int().min(0).max(TAG_JOB_SPARES_MAX),
+  /** The last four hex digits of each tag finished so far, for the admin to check against the fobs. */
+  hints: z
+    .array(z.string().regex(/^[0-9A-F]{4}$/))
+    .max(TAG_JOB_SPARES_MAX)
+    .default([]),
+  createdAt: TimestampSchema,
+  expiresAt: TimestampSchema,
+  /** The device fetched the job and shows it. */
+  shownAt: TimestampSchema.nullable(),
+  /** The last call the device made for this job; the Console flags "isn't responding" after 15 s. */
+  lastDeviceAt: TimestampSchema.nullable(),
+  endedAt: TimestampSchema.nullable(),
+  endedBy: TagJobEndedBySchema.nullable(),
+  errorCode: TagJobAnyErrorCodeSchema.nullable(),
+  /** The Console asked the device to leave a busy scan. */
+  takeOver: z.boolean(),
+});
+export type TagJob = z.infer<typeof TagJobSchema>;
+
+/** Console and API paths (under `/api/v1`). */
+export const TAG_JOBS_PATH = '/nfc/tag-jobs';
+export const TAG_DEVICES_PATH = '/nfc/tag-devices';
+export const tagJobPath = (id: string): string => `${TAG_JOBS_PATH}/${encodeURIComponent(id)}`;
+export const tagJobCancelPath = (id: string): string => `${tagJobPath(id)}/cancel`;
+export const tagJobTakeOverPath = (id: string): string => `${tagJobPath(id)}/take-over`;

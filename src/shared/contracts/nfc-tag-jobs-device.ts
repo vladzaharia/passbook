@@ -1,0 +1,136 @@
+import { z } from 'zod';
+import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
+import { TAG_JOB_SPARES_MAX, TagJobKindSchema, TagJobStateSchema } from './nfc-tag-jobs-core.ts';
+import { TagReadSchema } from './nfc-tag-read.ts';
+import { TagLockSchema, TagWriteStartedSchema, TagWriteTierSchema } from './nfc-tag-writes.ts';
+import { TagScopeSchema } from './nfc-tags.ts';
+import { ReaderModelSchema } from './reader-bridge.ts';
+
+/** `PUT /scan/tag-devices/me`, scanner cookie. Stored outside the config revision (design D16). */
+export const SCAN_TAG_DEVICE_ME_PATH = '/scan/tag-devices/me';
+/** `GET /scan/tag-jobs/current`: the device's authority for what to do now. */
+export const SCAN_TAG_JOB_CURRENT_PATH = '/scan/tag-jobs/current';
+const scanJobPath = (id: string): string => `/scan/tag-jobs/${encodeURIComponent(id)}`;
+export const scanTagJobShownPath = (id: string): string => `${scanJobPath(id)}/shown`;
+export const scanTagJobTagsPath = (id: string): string => `${scanJobPath(id)}/tags`;
+export const scanTagJobCancelPath = (id: string): string => `${scanJobPath(id)}/cancel`;
+
+/** One way a device can write a tag (§2.1). */
+export const TagWriteSourceSchema = z.strictObject({
+  source: z.enum(['builtin', 'reader']),
+  transport: z.enum(['nfc', 'web-nfc', 'usb', 'bluetooth']),
+  model: ReaderModelSchema.optional(),
+  tiers: z.array(z.enum(['basic', 'link', 'secure'])).max(3),
+  /** PWD/PACK and lock bits under a hold. */
+  lockable: z.boolean(),
+  /** The P6 relay. */
+  program: z.boolean(),
+  /** The shell verifies holds. When false the server caps the source at lock `none` and refuses `rekey`. */
+  holdVerified: z.boolean(),
+});
+export type TagWriteSource = z.infer<typeof TagWriteSourceSchema>;
+export const TagWriteCapabilitySchema = z.strictObject({
+  sources: z.array(TagWriteSourceSchema).max(8),
+});
+export type TagWriteCapability = z.infer<typeof TagWriteCapabilitySchema>;
+/** The body of `PUT /scan/tag-devices/me`. */
+export const TagDeviceReportSchema = z.strictObject({ tagWrite: TagWriteCapabilitySchema });
+
+/** Why a device cannot take a job, in the order the server checks (§2.3). */
+export const TAG_DEVICE_UNAVAILABLE = [
+  'type',
+  'mode',
+  'offline',
+  'stale',
+  'no_write',
+  'requests_off',
+  'busy',
+] as const;
+export const TagDeviceUnavailableSchema = z.enum(TAG_DEVICE_UNAVAILABLE);
+
+/** `GET /nfc/tag-devices?kind=&lock=`. */
+export const TagDeviceQuerySchema = z.object({
+  kind: TagJobKindSchema.optional(),
+  lock: TagLockSchema.optional(),
+});
+export const TagDeviceSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  sessionName: z.string().nullable(),
+  mode: ModeSchema,
+  role: z.enum(['door', 'desk', 'manager']).nullable(),
+  /** A door Scanner: labelled "At a door". */
+  atDoor: z.boolean(),
+  online: z.boolean(),
+  /** Null when the device can take the job. */
+  unavailable: TagDeviceUnavailableSchema.nullable(),
+  sources: z.array(TagWriteSourceSchema).max(8),
+  reportedAt: TimestampSchema.nullable(),
+  lastUsedAt: TimestampSchema.nullable(),
+});
+export type TagDevice = z.infer<typeof TagDeviceSchema>;
+
+/** What the device shows for its job. The pass title and the holder's initials only (L12). */
+export const ScanTagJobSchema = z.object({
+  id: IdSchema,
+  kind: TagJobKindSchema,
+  state: TagJobStateSchema,
+  passTitle: z.string().nullable(),
+  holderInitials: z.string().max(4).nullable(),
+  binding: TagScopeSchema.nullable(),
+  lock: TagLockSchema,
+  targetCount: z.number().int().min(1).max(TAG_JOB_SPARES_MAX),
+  doneCount: z.number().int().min(0).max(TAG_JOB_SPARES_MAX),
+  requestedByName: z.string().nullable(),
+  expiresAt: TimestampSchema,
+  /** Leave a busy scan now. */
+  takeOver: z.boolean(),
+});
+export type ScanTagJob = z.infer<typeof ScanTagJobSchema>;
+/** `GET /scan/tag-jobs/current`. */
+export const ScanTagJobCurrentSchema = z.object({ job: ScanTagJobSchema.nullable() });
+
+/**
+ * `POST /scan/tag-jobs/{jobId}/tags`. The device sends only the tag: a `bind`, `lock`, `typeId`, `passId`
+ * or `count` is refused, because the server takes all of them from the job (D4).
+ */
+export const ScanTagJobStartSchema = z.strictObject({
+  idem: z.string().min(8).max(100),
+  read: TagReadSchema,
+});
+export type ScanTagJobStart = z.infer<typeof ScanTagJobStartSchema>;
+
+/** The program start variant for a `rekey` job: `POST /scan/tag-programs` with `{jobId, idem, read}` only. */
+export const TagJobProgramStartSchema = z.strictObject({
+  jobId: IdSchema,
+  idem: z.string().min(8).max(100),
+  read: TagReadSchema,
+});
+export type TagJobProgramStart = z.infer<typeof TagJobProgramStartSchema>;
+
+const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${bytes * 2}}$`));
+/** An earlier password this tag may carry, tried by the device in order (§4.1). Never logged. */
+export const TagPreviousPasswordSchema = z.strictObject({ pwd: Hex(4), pack: Hex(2) });
+export const TAG_PREVIOUS_PASSWORDS_MAX = 8;
+
+/** A started item: the NX9b start response, plus the candidates the device may try on a tag it did not seal. */
+export const ScanTagJobStartedSchema = TagWriteStartedSchema.extend({
+  /** Where `previousPasswords` came from: this job's own earlier attempt, or retained seals. */
+  passwordSource: z.enum(['own', 'retained']).optional(),
+  /** First start of a hold only; never on an idem replay. */
+  previousPasswords: z.array(TagPreviousPasswordSchema).max(TAG_PREVIOUS_PASSWORDS_MAX).optional(),
+});
+export type ScanTagJobStarted = z.infer<typeof ScanTagJobStartedSchema>;
+/** A prepared Secure spare, bound by the job's SUN bind: no write row, no hold (§1.4). */
+export const ScanTagJobLinkedSchema = z.object({
+  linked: z.literal(true),
+  tier: TagWriteTierSchema,
+  hint: z.string().regex(/^[0-9A-F]{4}$/),
+  scope: TagScopeSchema,
+  bindingId: IdSchema,
+});
+export const ScanTagJobStartResponseSchema = z.union([
+  ScanTagJobLinkedSchema,
+  ScanTagJobStartedSchema,
+]);
+export type ScanTagJobStartResponse = z.infer<typeof ScanTagJobStartResponseSchema>;
