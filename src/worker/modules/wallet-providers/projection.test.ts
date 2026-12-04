@@ -43,6 +43,7 @@ import { authorizeTemplateWrite } from '../templates/access.ts';
 import { basicPackage, passJson, zipOf } from '../templates/package/fixtures.ts';
 import { candidateHash } from '../templates/release-content.ts';
 import { approveCandidate, createCandidate, publishRelease } from '../templates/releases.ts';
+import { revokeRelease } from '../templates/releases-revoke.ts';
 import { getVersion } from '../templates/repo.ts';
 import { getApproval } from '../templates/repo-releases.ts';
 import { generatedSource, syncBakedTemplates } from '../templates/sync.ts';
@@ -1236,12 +1237,11 @@ describe('native projection approval', () => {
       });
     }
     const [one, two] = releases as [(typeof releases)[number], (typeof releases)[number]];
-    await run(
-      env.DB,
-      `INSERT INTO template_release_revocations (release_id, org_id, actor_id, reason, created_at)
-       VALUES (?, ?, 'reviewer', 'Withdrawn', 1)`,
-      [one.release.id, test.scope.orgId],
-    );
+    await revokeRelease(test.ctx, test.reviewer, test.templateId, {
+      ...test.scope,
+      releaseId: one.release.id,
+      reason: 'Withdrawn',
+    });
     const rollback = (r: typeof one) =>
       rollbackProjectionRelease(test.ctx, test.author, test.templateId, {
         ...test.scope,
