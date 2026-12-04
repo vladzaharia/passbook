@@ -7,7 +7,7 @@ import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import * as repo from './repo.ts';
 
-/** Mails every other verified address of the account; a failed send is logged and never fails the change. */
+/** Mails every other address of the account, and the removed one; a failed send is logged and never fails the change. */
 export async function announceEmailChange(
   ctx: ServiceContext,
   userId: string,
@@ -18,8 +18,11 @@ export async function announceEmailChange(
     const mailer = createEmailBindingMailer(ctx.env);
     const { 'email.senderName': fromName } = await getPlatformSettings(ctx);
     const mail = emailChangeEmail(baseUrl(ctx.env), change, address);
-    for (const { email, verified_at } of await repo.emailsOf(ctx.env.DB, userId)) {
-      if (email === address || verified_at === null || isUnverifiedEmail(email)) continue;
+    const others = (await repo.emailsOf(ctx.env.DB, userId)).map((e) => e.email);
+    // The removed address is told too: it may be the person's own, taken off by someone else.
+    const to = [...others.filter((e) => e !== address), ...(change === 'remove' ? [address] : [])];
+    for (const email of to) {
+      if (isUnverifiedEmail(email)) continue;
       try {
         await mailer.send({ to: email, fromName, ...mail });
       } catch (error) {

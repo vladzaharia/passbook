@@ -13,6 +13,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { withinCaps, withinDailyCap, withinIpCap } from '../auth/magic-caps.ts';
 import { issueMagicLink } from '../auth/magic-service.ts';
+import { revokeSessionsFor } from '../auth/sessions.ts';
 import { recipientEmailBudget } from '../delivery/repo-email-budget.ts';
 import { rotateOwnPassCredentials } from '../holders/service-rotate.ts';
 import { CredentialTransferReissueRequired } from '../passes/credential-transfer.ts';
@@ -21,7 +22,6 @@ import { FIRST_CHECK_S, sendWaitCheck, waitOnWallets } from './operations.ts';
 import { assertNoActiveHolderOperation, startHolderOperation } from './operations-start.ts';
 import * as repo from './repo.ts';
 import { sourceOf } from './service-actions.ts';
-import { revokeSessionsFor } from './session-revoke.ts';
 
 async function ownedActive(ctx: ServiceContext, userId: string, passId: string) {
   const row = await repo.getMyPass(ctx.env.DB, userId, passId);

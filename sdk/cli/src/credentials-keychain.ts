@@ -15,7 +15,10 @@ const decode = (text: string) => Buffer.from(text.trim(), 'base64url').toString(
 
 /**
  * The OS keychain through its own command: macOS `security` (the secret goes in on stdin through `security -i`, never
- * in the argument list; `-T ""` trusts no program, so every read other than ours prompts) and libsecret's `secret-tool`. Null on any other system: the caller uses the 0600 file.
+ * in the argument list) and libsecret's `secret-tool`. Null on any other system: the caller uses the 0600 file.
+ * `-T ""` trusts no app on the item. This CLI reads through `/usr/bin/security` like any other process, so its own
+ * reads prompt too, and "Always Allow" puts back a trusted app. Over SSH there is no prompt to answer: `get` fails
+ * and the CLI looks signed out. `-U` on an existing item may keep its old access list.
  */
 export function keychainStore(platform: string, exec: Exec): CredentialStore | null {
   if (platform === 'darwin') {

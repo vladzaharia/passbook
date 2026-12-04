@@ -246,7 +246,7 @@ Only when row `platform` is dormant or expired and no pass is registered on it: 
 The profile holds a live platform-admin cookie and CSRF token. End the session, then clear `PASSBOOK_SESSION` and `PASSBOOK_CSRF` from profile `passbook-owner`.
 
 ```sh name=sign-out confirm="Sign out the platform-admin session held in profile passbook-owner?"
-api -X POST "$BASE_URL/auth/logout" -o /dev/null && unset PASSBOOK_SESSION PASSBOOK_CSRF
+api -X POST "$BASE_URL/auth/logout" -o /dev/null; unset PASSBOOK_SESSION PASSBOOK_CSRF
 ```
 
 ## Not part of this procedure (O6)
