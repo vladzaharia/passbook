@@ -192,6 +192,37 @@ describe('session configuration flows', () => {
     });
   });
 
+  it('shows values on the rail and a banded Review with what happens', async () => {
+    const s = setup();
+    await renderApp('/admin/scanning?orgId=o1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: s.handlers,
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New session' }));
+    const dialog = screen.getByRole('dialog', { name: 'New session' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Session name' }), 'Evening entry');
+    await reachStep(user, dialog, 'Set check-in rules');
+    await user.click(within(dialog).getByRole('radio', { name: /^Once per day/ }));
+    await reachStep(user, dialog, 'Set the customer screen');
+    expect(within(dialog).getByRole('button', { name: /^Passes\s*Evening entry/ })).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: /^Admission\s*Once per day/ })).toBeVisible();
+    await user.click(within(dialog).getByRole('switch', { name: 'Customise the customer screen' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Welcome' }), 'Hello');
+    await reachStep(user, dialog, 'Check and create');
+    for (const band of ['Passes', 'Admission', 'Access', 'Screen', 'Devices']) {
+      expect(within(dialog).getByRole('region', { name: band })).toBeVisible();
+    }
+    expect(
+      within(dialog).getByText('Paired devices switch to it at their next sync.'),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Edit admission' }));
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Set check-in rules' }),
+    ).toBeVisible();
+  });
   it('creates shared admission and input defaults from the session form', async () => {
     const s = setup();
     await renderApp('/admin/scanning?orgId=o1', {

@@ -1,4 +1,4 @@
-import { Clock, DoorOpen, Layers, MapPin } from 'lucide-react';
+import { Clock, DoorOpen, Layers, MapPin, Users } from 'lucide-react';
 import type { ScanZone } from '@/shared/contracts/scan-access.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { zoneOptions } from '@/web/lib/timezones.ts';
