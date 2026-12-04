@@ -37,6 +37,12 @@ export const SCAN_BADGE_COPY = {
   wrongPin: 'Wrong PIN. Show your badge again.',
   pinLocked: 'Too many tries. Ask a manager.',
   notBadge: 'Not a staff badge.',
+  badgeRead: 'Badge read',
+  pinAction: 'Enter PIN',
+  amountOf: '{amount} of {max}',
+  isWaiting: '{name} is waiting',
+  approved: 'Approved',
+  summary: { amount: 'Amount', reason: 'Reason', holder: 'Holder', device: 'Device' },
 } as const;
 
 /** Verdict lines for the refused reasons badge sign-in adds; `copy/scan.ts` spreads them. */
