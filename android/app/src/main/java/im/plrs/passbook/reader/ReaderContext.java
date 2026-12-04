@@ -102,6 +102,17 @@ final class ReaderContext implements BridgeEmitter {
         auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
     }
 
+    /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
+    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
+
+    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
+    boolean windowBusy(String requester) {
+        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
+            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
+        }
+        return false;
+    }
+
     void notice(String text) { ui.notice(text); }
 
     JSONObject message(String event) {

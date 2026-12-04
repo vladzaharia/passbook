@@ -39,6 +39,11 @@ public final class ReaderShutdownTest {
         assertTrue((System.nanoTime() - began) / 1_000_000L < 1000);
     }
 
+    @Test public void boundCoversALongTransferAndOnePoll() {
+        org.junit.Assert.assertEquals(3250, ReaderShutdown.boundMs(3000, 250));
+        org.junit.Assert.assertEquals(500, ReaderShutdown.boundMs(100, 250));
+    }
+
     @Test public void nothingToWaitFor() {
         assertTrue(ReaderShutdown.awaitIdle(null, null, 100));
     }

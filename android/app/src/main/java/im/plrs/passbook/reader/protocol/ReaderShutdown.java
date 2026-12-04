@@ -7,6 +7,9 @@ import java.util.concurrent.TimeUnit;
 public final class ReaderShutdown {
     private ReaderShutdown() {}
 
+    /** A write may sit in bulkTransfer for the transfer timeout, then the monitor finishes one poll. */
+    public static long boundMs(long transferMs, long monitorMs) { return Math.max(transferMs, monitorMs) + monitorMs; }
+
     /**
      * Stops {@code io} and {@code monitor} and waits for both, {@code totalMs} at most in all. True when both are gone;
      * false when a transfer outlived the wait, and the caller closes anyway.
