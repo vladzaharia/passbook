@@ -42,7 +42,7 @@ describe('progress and results', () => {
     expect(bar.getAttribute('aria-valuenow')).toBe('120');
     done = true;
     await vi.advanceTimersByTimeAsync(2000);
-    expect(await screen.findByText('172 done')).toBeTruthy();
+    expect(await screen.findByText('172 passes issued')).toBeTruthy();
     const settled = calls;
     await vi.advanceTimersByTimeAsync(6000);
     expect(calls).toBe(settled);
@@ -97,7 +97,7 @@ describe('progress and results', () => {
   it('says what was skipped, offers the file, and links to the passes of this import', async () => {
     const user = userEvent.setup();
     const seen: string[] = [];
-    await open(finished({ counts: { ...COUNTS, errors: 1 }, errorFile: true }), {
+    const { router } = await open(finished({ counts: { ...COUNTS, errors: 1 }, errorFile: true }), {
       '/api/v1/pass-imports/imp1/errors.csv': (u) => {
         seen.push(u.pathname);
         return new Response('Row', { headers: { 'content-type': 'text/csv' } });
@@ -105,8 +105,8 @@ describe('progress and results', () => {
     });
     await user.click(await screen.findByRole('button', { name: '1 skipped row' }));
     await waitFor(() => expect(seen).toEqual(['/api/v1/pass-imports/imp1/errors.csv']));
-    const link = screen.getByRole('link', { name: 'View passes' });
-    expect(link.getAttribute('href')).toContain('importId=imp1');
+    await user.click(screen.getByRole('button', { name: 'View passes' }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ importId: 'imp1' }));
   });
 
   it('emails the rest through the server, page by page, and says how many were held back', async () => {
