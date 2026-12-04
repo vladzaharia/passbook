@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fixtures, makeOrg } from '../../../../test/helpers/index.ts';
+import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { countQueries } from '../../jobs/query-counter.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createLogger } from '../../platform/log.ts';
@@ -137,6 +137,48 @@ describe('preview authority', () => {
     expect((await previewAs(['messages:write'], { match })).status).toBe(200);
     expect((await previewAs(['messages:write'])).status).toBe(200);
     expect((await previewAs(['messages:write'], lastScan)).status).toBe(200);
+  });
+
+  describe('a member whose role reads messages but cannot manage them', () => {
+    const asReader = async (extra = {}) => {
+      const user = await makeUser(kit.fx);
+      const now = kit.clock.now();
+      const invitation = kit.fx.ids.id();
+      const roles = JSON.stringify(['read_only']);
+      await run(
+        kit.env.DB,
+        `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          invitation,
+          kit.org.id,
+          user.primaryEmail,
+          roles,
+          kit.fx.ids.token(),
+          now,
+          now + HOUR,
+          now,
+        ],
+      );
+      await run(
+        kit.env.DB,
+        `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [kit.fx.ids.id(), kit.org.id, user.id, invitation, roles, now],
+      );
+      const { headers } = await makeSession(kit.fx, { userId: user.id, roles: ['user'] });
+      return kit.api('/message-rules/preview', {
+        method: 'POST',
+        headers: { ...headers, origin: 'https://wallet.test', 'content-type': 'application/json' },
+        body: JSON.stringify(kit.ruleBody(extra)),
+      });
+    };
+
+    it('is refused a filter and an input anchor, and allowed a scan anchor alone', async () => {
+      expect((await asReader({ match })).status).toBe(403);
+      expect((await asReader()).status).toBe(403);
+      expect((await asReader(lastScan)).status).toBe(200);
+    });
   });
 });
 

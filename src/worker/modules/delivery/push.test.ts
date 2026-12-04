@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
 import { deviceToken, makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
@@ -758,7 +758,10 @@ describe('per-device APNs handling', () => {
     kit.apns.results.clear();
     kit.apns.sent.length = 0;
     kit.clock.advance(retryDelaySeconds(1) * 1000 - 1000);
+    const send = vi.spyOn(kit.env.JOBS, 'send').mockResolvedValue(undefined as never);
     await deliver(outboxId);
+    expect(send).toHaveBeenCalledWith({ kind: 'push.deliver', outboxId }, { delaySeconds: 1 });
+    send.mockRestore();
     expect(kit.apns.sent).toHaveLength(0);
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'enqueued', attempts: 1 });
     kit.clock.advance(1000);
