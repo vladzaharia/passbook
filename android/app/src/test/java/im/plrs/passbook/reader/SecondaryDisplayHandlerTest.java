@@ -17,9 +17,10 @@ import org.junit.Test;
 public final class SecondaryDisplayHandlerTest {
     private final List<JSONObject> sent = new ArrayList<>();
     private SecondaryDisplayHandler handler;
+    private ReaderContext ctx;
 
     @Before public void setUp() {
-        ReaderContext ctx = new ReaderContext(mock(Activity.class), mock(Handler.class), mock(ReaderContext.Ui.class));
+        ctx = new ReaderContext(mock(Activity.class), mock(Handler.class), mock(ReaderContext.Ui.class));
         ctx.out = new BridgeEmitter() {
             @Override public boolean send(JSONObject message) { sent.add(message); return true; }
             @Override public int version() { return 2; }
@@ -29,7 +30,7 @@ public final class SecondaryDisplayHandlerTest {
         handler = new SecondaryDisplayHandler(ctx);
     }
 
-    private void send(String text) throws Exception { handler.handle(new JSONObject(text), op -> sent.add(op) || true); }
+    private void send(String text) throws Exception { handler.handle(new JSONObject(text), ctx); }
 
     @Test public void assignWithoutAnIdGetsNoReply() throws Exception {
         send("{\"op\":\"assignDisplays\",\"assign\":{}}");
