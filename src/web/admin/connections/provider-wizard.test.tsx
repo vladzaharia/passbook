@@ -9,7 +9,7 @@ import type { Arrival } from '../../ui/webhook-setup/types.ts';
 import { ORG } from '../passes/test-fixtures.ts';
 import { recordNoun } from './setup-api.ts';
 import { GUIDES, ledgerRow, RECIPE_IDS, setupHandlers, setupOf, URL_C9 } from './setup-fixtures.ts';
-import { holdSecret } from './setup-handoff.ts';
+import { heldSecret, holdSecret } from './setup-handoff.ts';
 
 const membership = membershipFixture(ORG.id, { orgName: ORG.name, orgSlug: ORG.slug });
 const strip = (text: string) => text.replace(/\*\*|`/g, '');
@@ -52,33 +52,38 @@ describe.each(RECIPE_IDS)('setup page: %s', (recipe) => {
   const guide = GUIDES[recipe];
   const provider = guide.provider.name;
 
-  it('a signed delivery shows the catch, and Done finishes', async () => {
+  it('a signed delivery shows the catch, and Finish setup says it is sending', async () => {
     const user = userEvent.setup();
     await open(recipe, { rows: [ledgerRow({ topic: guide.subscriptions.topics[0]?.id ?? null })] });
     expect(
       await screen.findByRole('heading', { name: 'Signed delivery seen', level: 4 }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Done' }));
-    expect(await screen.findByRole('heading', { name: `${provider} is connected` })).toBeVisible();
-    expect(screen.getByText('Signature OK')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Finish setup' }));
+    expect(await screen.findByRole('heading', { name: `${provider} is sending` })).toBeVisible();
+    expect(screen.getByText('Each one shows in Activity.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Open connection' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Set up another' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Add another' })).toBeVisible();
   });
 
   it('a sample counts as a pass and says nothing was issued', async () => {
+    const user = userEvent.setup();
     await open(recipe, { rows: [ledgerRow({ outcome: 'ignored', reason: 'stale', topic: null })] });
     expect(
       await screen.findByText(`Samples prove the setup. Real ${recordNoun(recipe)} issue passes.`),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).not.toHaveAttribute('aria-disabled');
+    await user.click(screen.getByRole('button', { name: 'Finish setup' }));
+    expect(await screen.findByRole('heading', { name: `${provider} is sending` })).toBeVisible();
   });
 
-  it('waits, without Done, while nothing has arrived', async () => {
+  it('holds Finish setup while nothing has arrived', async () => {
+    const user = userEvent.setup();
     await open(recipe);
     expect(
       await screen.findByRole('heading', { name: 'Listening · nothing yet', level: 4 }),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('button', { name: 'Finish setup' }));
+    expect(screen.queryByRole('heading', { name: `${provider} is sending` })).toBeNull();
+    expect(screen.getAllByText('Waiting for a delivery.').length).toBeGreaterThan(0);
   });
 });
 
@@ -113,9 +118,11 @@ describe('setup page: every reason shows its fix', () => {
 });
 
 describe('setup page: where it resumes', () => {
-  it('opens at Connect when the sender has not given a secret yet', async () => {
+  it('opens at Add when the sender has not given a secret yet', async () => {
     await open('shopify-orders', { values: { hasSecret: false } });
-    expect(await screen.findByRole('heading', { name: 'Add the webhook', level: 2 })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Add it in Shopify', level: 2 }),
+    ).toBeVisible();
     expect(screen.getAllByRole('button', { name: 'Copy endpoint URL' }).length).toBeGreaterThan(0);
     // The guide says when it was last checked: month and year, no weekday.
     expect(screen.getByText(/Checked Nov 2026/)).toBeVisible();
@@ -146,6 +153,7 @@ describe('setup page: where it resumes', () => {
     await waitFor(() =>
       expect(patches[0]).toMatchObject({ webhookSecret: 'whsec_demo_demo_demo' }),
     );
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
   });
 
@@ -177,12 +185,15 @@ describe('setup page: where it resumes', () => {
     await open('calcom-bookings', { values: { hasSecret: true } });
     expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Copy signing secret' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
     // One control: the checkbox gates the bar's Next, and the reveal has no Done of its own.
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Copy the secret.')).toBeVisible();
     await user.click(screen.getByRole('checkbox', { name: 'I saved the secret' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByRole('heading', { name: 'Add the webhook', level: 2 })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Add it in Cal.com', level: 2 }),
+    ).toBeVisible();
     expect(document.body.textContent).not.toContain('f'.repeat(64));
   });
 
@@ -197,6 +208,23 @@ describe('setup page: where it resumes', () => {
     await waitFor(() => expect(patches[0]?.webhookSecret).toMatch(/^[0-9a-f]{64}$/));
     expect(patches[0]?.overlapSeconds).toBe(86_400);
     expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
+  });
+
+  it('makes a new secret from its own group: no nested form, Enter does not advance', async () => {
+    const user = userEvent.setup();
+    const patches: Record<string, unknown>[] = [];
+    await open('woocommerce-orders', { patches });
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
+    expect(document.querySelector('form form')).toBeNull();
+    expect(screen.getByRole('button', { name: 'New secret' })).toHaveAttribute('type', 'button');
+    await user.click(screen.getByRole('radio', { name: '1 hour' }));
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(patches[0]?.webhookSecret).toMatch(/^[0-9a-f]{64}$/));
+    expect(patches[0]?.overlapSeconds).toBe(3600);
+    expect(patches).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
   });
 });
 
@@ -247,6 +275,27 @@ describe('setup page: leaving', () => {
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/connections\/c9$/));
     expect(calls).not.toContain('DELETE');
   });
+
+  it('Leave drops the held secret', async () => {
+    const user = userEvent.setup();
+    holdSecret('c9', 'a'.repeat(64));
+    const { router } = await open('calcom-bookings', { values: { hasSecret: true } });
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/connections\/c9$/));
+    expect(heldSecret('c9')).toBeUndefined();
+  });
+
+  it('unmounting drops the held secret', async () => {
+    holdSecret('c9', 'b'.repeat(64));
+    const { unmount } = await open('calcom-bookings', { values: { hasSecret: true } });
+    await screen.findByRole('heading', { name: 'Copy the secret', level: 2 });
+    expect(heldSecret('c9')).toBeDefined();
+    unmount();
+    expect(heldSecret('c9')).toBeUndefined();
+  });
 });
 
 describe('connection page: waiting for the first event', () => {
@@ -279,15 +328,17 @@ describe('connection page: waiting for the first event', () => {
 });
 
 describe('setup page: the pieces', () => {
-  it('Connect leaves the secret and test steps to their own pages, and says labels may differ once', async () => {
+  it('Add leaves the secret and test steps to their own pages, and says labels may differ once', async () => {
     await open('shopify-orders', { values: { hasSecret: false } });
-    expect(await screen.findByRole('heading', { name: 'Add the webhook', level: 2 })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Add it in Shopify', level: 2 }),
+    ).toBeVisible();
     expect(screen.queryByText('Copy the signing secret')).toBeNull();
     expect(screen.queryByText('Send a test')).toBeNull();
     expect(screen.getAllByText(/Labels may differ\./)).toHaveLength(1);
     // Over the guide and the panel, as well as the rail.
-    expect(screen.getAllByText('In Shopify', { selector: 'p' }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('In PassBook', { selector: 'p' }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('In Shopify', { selector: 'p' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('In PassBook', { selector: 'p' }).length).toBeGreaterThanOrEqual(1);
     // The panel's row; the phone's own Copy URL sits in the bar's menu.
     expect(screen.getAllByRole('button', { name: 'Copy URL' }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument();

@@ -1,6 +1,8 @@
-import { Check } from 'lucide-react';
 import type { ConnectionSetup } from '@/shared/contracts/connection-setup.ts';
+import { Callout } from '../../ui/callout.tsx';
 import { Button } from '../../ui/index.ts';
+import { RadioGroup } from '../../ui/radio-group.tsx';
+import { SecretReveal } from '../../ui/secret-reveal.tsx';
 import {
   HeldSecret,
   OVERLAP_CHOICES,
@@ -29,6 +31,8 @@ export function SecretStep({
   saved,
   onSaved,
   onRotated,
+  onSave,
+  saving,
 }: {
   setup: ConnectionSetup;
   /** The secret PassBook made at Create, until it is copied. */
@@ -44,21 +48,18 @@ export function SecretStep({
   saved: boolean;
   onSaved: (saved: boolean) => void;
   onRotated: () => void;
+  /** A pasted secret is saved here, in the step, not by Next. */
+  onSave: () => void;
+  saving: boolean;
 }) {
   const { origin } = setup.secret;
   const where = setup.steps.find((s) => s.id === setup.secret.whereStep);
   if (origin === 'provider') {
     if (hasSecret && !replacing)
       return (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="inline-flex items-center gap-2 text-sm text-fg">
-            <Check aria-hidden className="size-4 text-success" />
-            Secret saved
-          </p>
-          <Button variant="outline" size="sm" onClick={onReplace}>
-            Replace secret
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" className="w-fit" onClick={onReplace}>
+          Replace secret
+        </Button>
       );
     return (
       <div className="flex min-w-0 flex-col gap-4">
@@ -80,17 +81,58 @@ export function SecretStep({
           onChange={onPaste}
           error={pasted ? pasteError : undefined}
         />
+        <Button className="w-fit" loading={saving} onClick={onSave}>
+          Save secret
+        </Button>
       </div>
     );
   }
+  if (held)
+    return (
+      <HeldSecret
+        held={held}
+        saved={saved}
+        onSaved={onSaved}
+        rotate={rotate}
+        onRotated={onRotated}
+        choices={INBOUND_CHOICES}
+      />
+    );
+  if (rotate.secret)
+    return (
+      <SecretReveal
+        fields={[
+          { label: 'Signing secret', value: rotate.secret, copyLabel: 'Copy signing secret' },
+        ]}
+        onDone={onRotated}
+      />
+    );
+  // Not a form: the wizard's own form wraps this step, and Enter here makes the secret, not the next step.
   return (
-    <HeldSecret
-      held={held}
-      saved={saved}
-      onSaved={onSaved}
-      rotate={rotate}
-      onRotated={onRotated}
-      choices={INBOUND_CHOICES}
-    />
+    <fieldset
+      aria-label="New secret"
+      className="m-0 flex max-w-md min-w-0 flex-col gap-4 border-0 p-0"
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || (e.target as HTMLElement).tagName === 'BUTTON') return;
+        e.preventDefault();
+        void rotate.submit();
+      }}
+    >
+      {rotate.error ? <Callout tone="danger">{rotate.error}</Callout> : null}
+      <RadioGroup
+        legend="Keep the old secret for"
+        orientation="horizontal"
+        options={INBOUND_CHOICES}
+        value={rotate.overlap}
+        onValueChange={(v) =>
+          rotate.setOverlap(INBOUND_CHOICES.find((o) => o.value === v)?.value ?? '24')
+        }
+      />
+      <div>
+        <Button type="button" loading={rotate.busy} onClick={() => void rotate.submit()}>
+          New secret
+        </Button>
+      </div>
+    </fieldset>
   );
 }
