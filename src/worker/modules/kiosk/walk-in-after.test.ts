@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
@@ -21,12 +21,19 @@ const spent = async () => (await rawSpent()) - base.spent;
 const state = async () => (await fx.state()).map((n, i) => n - (base.state[i] ?? 0));
 const SEE_DESK = { screen: 'see_desk' };
 
-beforeEach(async () => {
+// One setup for the file: every test reads its counters as a delta from `base`, and the one that needs a fresh
+// kiosk (the attempt cap) pairs its own.
+beforeAll(async () => {
   fx = await setupWalkIn();
   kiosk = await fx.pair();
+});
+beforeEach(async () => {
   base = { spent: await rawSpent(), state: await fx.state() };
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await run(fx.kit.env.DB, 'DROP TRIGGER IF EXISTS fail_after');
+});
 
 /** After the pass exists the answer is settled: see_desk is stored, the slot stays spent, a retry writes nothing. */
 describe.each([
@@ -211,10 +218,11 @@ describe('the real seams', () => {
 describe('the caps', () => {
   it('counts attempts that are refused and never gives them back', async () => {
     const { WALK_IN_ATTEMPTS_PER_10_MIN } = await import('./walk-in-caps.ts');
-    const bad = () => post({ ...fx.body(), acceptances: [] });
+    const fresh = await fx.pair();
+    const bad = () => post({ ...fx.body(), acceptances: [] }, fresh);
     for (let i = 0; i < WALK_IN_ATTEMPTS_PER_10_MIN; i++) expect((await bad()).status).toBe(422);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const over = await post(fx.body());
+    const over = await post(fx.body(), fresh);
     expect(over.status).toBe(200);
     expect(await over.json()).toEqual({ screen: 'see_desk' });
     const text = JSON.stringify(warn.mock.calls);
