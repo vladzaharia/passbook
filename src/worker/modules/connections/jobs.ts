@@ -143,8 +143,8 @@ async function step<T>(
   }
 }
 
-/** A page lives for the minutes between its fetch and its apply; a day-old one belongs to a dead run. */
-const SYNC_PAGE_TTL_MS = DAY_MS;
+/** A page lives from its fetch to its apply, hours at the slowest pace; a week-old one belongs to a dead run. */
+const SYNC_PAGE_TTL_MS = 7 * DAY_MS;
 
 export async function dailyConnections(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();

@@ -26,7 +26,7 @@ import {
   stopBackfill,
 } from './sync-chain.ts';
 import { type StepResult, validStep } from './sync-context.ts';
-import { applySlice, fetchListPage } from './sync-page.ts';
+import { applySlice, fetchListPage, pageScope } from './sync-page.ts';
 import { dropSyncPage } from './sync-page-store.ts';
 import { syncReport } from './sync-progress.ts';
 import { add, guardRun, RunSupersededError, type StepLike } from './sync-run-guard.ts';
@@ -165,12 +165,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
         const maxPages = p.maxPages ?? MAX_PAGES_PER_RUN;
         for (let page = 0; page < maxPages; page++) {
           const current = cursor;
-          const scope = {
-            orgId: p.orgId,
-            connectionId: p.connectionId,
-            runId: p.runId,
-            page,
-          };
+          const scope = pageScope(p, page);
           const fetched = await step.do(`page-${page}`, () =>
             fetchListPage(sctx, {
               ...scope,
@@ -184,6 +179,11 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
           );
           if (!fetched.ok) {
             take(fetched.result);
+            break;
+          }
+          if (!Array.isArray(fetched.requests)) {
+            // A page step cached by an older deploy has no slice plan; stop as stale.
+            stale = true;
             break;
           }
           let halted = false;

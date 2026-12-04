@@ -14,7 +14,13 @@ beforeEach(async () => {
 });
 afterEach(() => resetDeps());
 
-const scope = () => ({ orgId: kit.org.id, connectionId: 'c1', runId: 'r1', page: 0 });
+const scope = () => ({
+  orgId: kit.org.id,
+  connectionId: 'c1',
+  runId: 'r1',
+  instanceId: 'i1',
+  page: 0,
+});
 const keys = async () =>
   (await kit.env.BUCKET.list({ prefix: `uploads/connection-sync/${kit.org.id}/` })).objects;
 
@@ -27,7 +33,7 @@ describe('sync page store', () => {
     expect(raw).not.toContain('secret-ref-1');
     expect(await readSyncPage(kit.sctx, scope())).toEqual(changes);
     await kit.env.BUCKET.put(
-      `uploads/connection-sync/${kit.org.id}/c1/r2/page-0.json`,
+      `uploads/connection-sync/${kit.org.id}/c1/r2/i1/page-0.json`,
       raw as string,
     );
     await expect(readSyncPage(kit.sctx, { ...scope(), runId: 'r2' })).rejects.toThrow();
@@ -49,54 +55,107 @@ describe('sync page store', () => {
   });
 });
 
-describe('a sync run', () => {
-  it('keeps upstream records out of step state and leaves no page behind', async () => {
-    setDeps({
-      resolver: publicResolver,
-      fetchImpl: async () =>
-        new Response(JSON.stringify({ items: [{ id: 'r1', name: 'Zed Marker' }] }), {
-          headers: { 'content-type': 'application/json' },
-        }),
-    });
-    const dto = await service.create(kit.sctx, kit.actor, {
-      orgId: kit.org.id,
-      connectorType: 'http-json',
-      name: 'REST',
-      mode: 'poll',
-      config: {
-        baseUrl: 'https://api.example.com/v1',
-        list: { path: '/m', maxPages: 1, pagination: { style: 'offset', size: 2 } },
-      },
-    } as never);
-    const conn = await getConnection(kit.env.DB, dto.id);
-    const params: SyncRunParams = {
-      connectionId: dto.id,
-      orgId: kit.org.id,
-      generation: conn?.generation ?? 1,
-      credentialKeysetCommitment: kit.credentialKeysetCommitment,
-      trigger: 'schedule',
-      runId: 'run-page-state',
-      instanceId: 'run-page-state',
-    };
-    await seedConnectionWorkflow(kit.sctx, params);
-    const stored: string[] = [];
-    const step: StepLike = {
-      do: async (name, fn) => {
-        const value = await fn();
-        stored.push(JSON.stringify(value ?? null));
-        if (name === 'page-0') expect((await keys()).length).toBe(1);
-        return value === undefined ? value : JSON.parse(JSON.stringify(value));
-      },
-      sleep: async () => {},
-    };
-    await executeSync(kit.sctx, step, params);
-    expect(stored.join('')).not.toContain('Zed Marker');
-    expect(await keys()).toHaveLength(0);
-    const row = await first<{ outcome: string }>(
+type Hook = (name: string, value: unknown) => Promise<unknown> | unknown;
+
+async function setupRun(runId: string) {
+  setDeps({
+    resolver: publicResolver,
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ items: [{ id: 'r1', name: 'Zed Marker' }] }), {
+        headers: { 'content-type': 'application/json' },
+      }),
+  });
+  const dto = await service.create(kit.sctx, kit.actor, {
+    orgId: kit.org.id,
+    connectorType: 'http-json',
+    name: 'REST',
+    mode: 'poll',
+    config: {
+      baseUrl: 'https://api.example.com/v1',
+      list: { path: '/m', maxPages: 1, pagination: { style: 'offset', size: 2 } },
+    },
+  } as never);
+  const conn = await getConnection(kit.env.DB, dto.id);
+  const params: SyncRunParams = {
+    connectionId: dto.id,
+    orgId: kit.org.id,
+    generation: conn?.generation ?? 1,
+    credentialKeysetCommitment: kit.credentialKeysetCommitment,
+    trigger: 'schedule',
+    runId,
+    instanceId: runId,
+  };
+  await seedConnectionWorkflow(kit.sctx, params);
+  const stored: string[] = [];
+  const names: string[] = [];
+  const stepWith = (hook?: Hook): StepLike => ({
+    do: async (name, fn) => {
+      names.push(name);
+      let value: unknown = await fn();
+      stored.push(JSON.stringify(value ?? null));
+      if (hook) value = (await hook(name, value)) ?? value;
+      return value === undefined ? value : JSON.parse(JSON.stringify(value));
+    },
+    sleep: async () => {},
+  });
+  const runRow = () =>
+    first<{ outcome: string; records_seen: number | null; error_code: string | null }>(
       kit.env.DB,
-      'SELECT outcome FROM connection_runs WHERE id = ?',
-      ['run-page-state'],
+      'SELECT outcome, records_seen, error_code FROM connection_runs WHERE id = ?',
+      [runId],
     );
-    expect(row?.outcome).toBeTruthy();
+  return { params, stored, names, stepWith, runRow };
+}
+
+describe('a sync run', () => {
+  it('keeps upstream records out of step state, applies the page and leaves none behind', async () => {
+    const t = await setupRun('run-page-state');
+    const step = t.stepWith(async (name) => {
+      if (name === 'page-0') expect((await keys()).length).toBe(1);
+    });
+    await executeSync(kit.sctx, step, t.params);
+    expect(t.stored.join('')).not.toContain('Zed Marker');
+    expect(await keys()).toHaveLength(0);
+    const row = await t.runRow();
+    expect(row?.outcome).toBe('unchanged');
+    expect(row?.error_code).toBeNull();
+    expect(row?.records_seen).toBe(1);
+  });
+
+  it('fails INTERNAL and moves no cursor when the page object is missing', async () => {
+    const t = await setupRun('run-page-missing');
+    const step = t.stepWith(async (name) => {
+      if (name === 'page-0') await kit.env.BUCKET.delete((await keys())[0]?.key as string);
+    });
+    await executeSync(kit.sctx, step, t.params);
+    const row = await t.runRow();
+    expect(row?.outcome).toBe('error');
+    expect(row?.error_code).toBe('INTERNAL');
+    expect(t.names).not.toContain('page-0-cursor');
+  });
+
+  it('drops the page after a halted slice', async () => {
+    const t = await setupRun('run-page-halted');
+    const step = t.stepWith((name, value) =>
+      name === 'page-0-apply-0'
+        ? {
+            ...(value as object),
+            failure: { code: 'INTERNAL', httpStatus: null, retryAfterMs: null },
+          }
+        : undefined,
+    );
+    await executeSync(kit.sctx, step, t.params);
+    expect(await keys()).toHaveLength(0);
+    expect(t.names).toContain('page-0-drop');
+    expect(t.names).not.toContain('page-0-cursor');
+  });
+
+  it('stops as stale on a page step cached in the old shape', async () => {
+    const t = await setupRun('run-page-old');
+    const step = t.stepWith((name) =>
+      name === 'page-0' ? { ok: true, changes: [], cursor: null, hasMore: false } : undefined,
+    );
+    await executeSync(kit.sctx, step, t.params);
+    expect(t.names).not.toContain('page-0-apply-0');
   });
 });

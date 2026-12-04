@@ -38,6 +38,7 @@ export async function fetchListPage(
     credentialKeysetCommitment: string;
     window?: ListWindow;
     runId: string;
+    instanceId: string;
     page: number;
     slice: number;
   },
@@ -64,7 +65,7 @@ export async function fetchListPage(
       requests.push(
         page.changes.slice(i, i + p.slice).filter((c) => !c.deleted && !c.record).length,
       );
-    if (page.changes.length > 0) await putSyncPage(sctx, pageScope(p), page.changes);
+    if (page.changes.length > 0) await putSyncPage(sctx, p, page.changes);
     return {
       ok: true,
       count: page.changes.length,
@@ -78,16 +79,16 @@ export async function fetchListPage(
   }
 }
 
-const pageScope = (p: {
-  orgId: string;
-  connectionId: string;
-  runId: string;
-  page: number;
-}): PageScope => ({
+/** `instanceId` is in the key: hand-off children share a runId and restart at page 0. */
+export const pageScope = (
+  p: { orgId: string; connectionId: string; runId: string; instanceId: string },
+  page: number,
+): PageScope => ({
   orgId: p.orgId,
   connectionId: p.connectionId,
   runId: p.runId,
-  page: p.page,
+  instanceId: p.instanceId,
+  page,
 });
 
 /** Applies one slice of a page read back from R2; a retried slice reads the same page and range. */
@@ -99,6 +100,7 @@ export async function applySlice(
     generation: number;
     mode: ConnectionRow['mode'];
     runId: string;
+    instanceId: string;
     page: number;
     from: number;
     to: number;
@@ -113,7 +115,7 @@ export async function applySlice(
   const conn = context.conn;
   const prep = await tryPrepare(sctx, conn);
   if ('code' in prep) return stopped(prep, false, null);
-  const held = await readSyncPage(sctx, pageScope(p));
+  const held = await readSyncPage(sctx, p);
   if (!held)
     return stopped({ code: 'INTERNAL', httpStatus: null, retryAfterMs: null }, false, null);
   const { totals, failure, samples, stale, staleCode, releaseBlocked } = await applyChanges(

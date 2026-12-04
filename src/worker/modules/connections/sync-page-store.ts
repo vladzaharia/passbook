@@ -14,14 +14,19 @@ export interface PageScope {
   orgId: string;
   connectionId: string;
   runId: string;
+  instanceId: string;
   page: number;
 }
 
 export const syncPageKey = (s: PageScope): string =>
-  `${ROOT}${s.orgId}/${s.connectionId}/${s.runId}/page-${s.page}.json`;
+  `${ROOT}${s.orgId}/${s.connectionId}/${s.runId}/${s.instanceId}/page-${s.page}.json`;
 
 const aadOf = (s: PageScope): string =>
-  credentialAad(`${s.connectionId}:${s.runId}:${s.page}`, s.orgId, 'connection-sync-page');
+  credentialAad(
+    `${s.connectionId}:${s.runId}:${s.instanceId}:${s.page}`,
+    s.orgId,
+    'connection-sync-page',
+  );
 
 export async function putSyncPage(
   ctx: ServiceContext,
