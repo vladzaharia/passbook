@@ -159,7 +159,6 @@ export async function beginSamsungSyncTarget(
       claim.instanceId,
       claim.orgId,
       claim.mode,
-      claim.provider,
       claim.version,
       hash,
       now,
@@ -229,7 +228,6 @@ export async function finishSamsungSyncTarget(
       claim.instanceId,
       claim.orgId,
       claim.mode,
-      claim.provider,
       claim.version,
       hash,
     ],
@@ -238,29 +236,34 @@ export async function finishSamsungSyncTarget(
 }
 
 /**
- * After some targets succeeded and others failed, puts the failed ones back to retry at `retryAt`, so a
- * later claim of the same operation sends only to them. Bound to the exact claim holder.
+ * After some targets succeeded and others failed, puts the ones that failed for a transient reason and
+ * still have attempts left back to retry at `retryAt`, so a later claim sends only to them. Returns how
+ * many were requeued. Bound to the exact claim holder.
  */
 export async function requeueFailedSamsungTargets(
   ctx: ServiceContext,
   claim: WalletClaimRef,
   retryAt: number,
-): Promise<void> {
+  maxAttempts: number,
+): Promise<number> {
   const hash = await walletClaimHash(claim.claimHandle);
-  await run(
+  const rows = await all(
     ctx.env.DB,
     `UPDATE wallet_provider_sync_targets AS t
     SET state = 'retry', next_attempt_at = ?, updated_at = ?
-    WHERE t.state = 'failed'
+    WHERE t.state = 'failed' AND t.attempts < ?
+      AND t.reason_code IN ('rate_limited', 'unavailable', 'timeout', 'provider_error')
       AND t.operation_id = (SELECT op.id FROM wallet_provider_instance_operations op WHERE op.instance_id = ? AND op.version = ?)
       AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations o
         JOIN wallet_provider_instances i ON i.id = o.instance_id
         WHERE o.id = t.operation_id AND i.id = ? AND i.org_id = ? AND i.mode = ?
           AND i.provider = 'samsung' AND o.version = ?
-          AND o.state = 'claimed' AND o.claim_hash = ?)`,
+          AND o.state = 'claimed' AND o.claim_hash = ?)
+    RETURNING country_code`,
     [
       retryAt,
       ctx.clock.now(),
+      maxAttempts,
       claim.instanceId,
       claim.version,
       claim.instanceId,
@@ -270,6 +273,7 @@ export async function requeueFailedSamsungTargets(
       hash,
     ],
   );
+  return rows.length;
 }
 
 /** The state this operation's targets were made to send; null for an operation from before it was recorded. */

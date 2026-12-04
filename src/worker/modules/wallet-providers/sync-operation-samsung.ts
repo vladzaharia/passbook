@@ -12,7 +12,7 @@ import {
 import { sendSamsungRuntimeUpdate, type WalletRetirementClaim } from './runtime.ts';
 import { SamsungNotificationError } from './samsung.ts';
 import { ensureSamsungCardState } from './samsung-verification.ts';
-import { classifyWalletSyncFailure } from './sync-errors.ts';
+import { classifyWalletSyncFailure, MAX_SAMSUNG_SYNC_ATTEMPTS } from './sync-errors.ts';
 import type {
   WalletSyncOperationBinding,
   WalletSyncOperationExecution,
@@ -187,13 +187,19 @@ export async function runSamsungWalletProviderOperation(
     // Some markets took the update and others did not: try the failed ones again, since a
     // partial result must not end the operation with the other markets stale.
     if (results.some((target) => target.state === 'succeeded')) {
-      await requeueFailedSamsungTargets(ctx, claim, ctx.clock.now() + FAILED_TARGET_RETRY_MS);
-      return complete(ctx, claim, op, {
-        kind: 'failure',
-        reason: 'unavailable',
-        retryable: true,
-        retryAfterMs: FAILED_TARGET_RETRY_MS,
-      });
+      const requeued = await requeueFailedSamsungTargets(
+        ctx,
+        claim,
+        ctx.clock.now() + FAILED_TARGET_RETRY_MS,
+        MAX_SAMSUNG_SYNC_ATTEMPTS,
+      );
+      if (requeued > 0)
+        return complete(ctx, claim, op, {
+          kind: 'failure',
+          reason: 'unavailable',
+          retryable: true,
+          retryAfterMs: FAILED_TARGET_RETRY_MS,
+        });
     }
     return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
   }

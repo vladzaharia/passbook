@@ -295,7 +295,6 @@ export async function revokeCredential(
   w: CredentialWriter,
   input: { credentialId: string; expectedRevision: number; eventId: string },
 ): Promise<void> {
-  await warnUnretiredCredentialPins(ctx, input.credentialId);
   const g = grant(ctx, {
     purpose: w.purpose,
     principal: w.principal,
@@ -312,6 +311,7 @@ export async function revokeCredential(
   } catch (error) {
     throw mapWalletWriteError(error);
   }
+  await warnUnretiredCredentialPins(ctx, input.credentialId);
 }
 
 /** A source's row by id, for reading its scope and version; callers pass an id an enrolment names. */

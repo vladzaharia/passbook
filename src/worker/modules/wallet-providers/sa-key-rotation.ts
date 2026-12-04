@@ -20,7 +20,7 @@ import {
 import { managedDeps } from './google-managed-deps.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
 import { liveKeysOf, recordKey, setKeyState } from './repo-google-managed.ts';
-import { claimRun, leasedStepper, releaseRun } from './repo-google-run-lease.ts';
+import { claimRun, leasedStepper, releaseRun, renewRunLease } from './repo-google-run-lease.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { completeRollback, fanOut, retireOld, verifyNewKey } from './sa-key-stages.ts';
 
@@ -117,7 +117,7 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
       error instanceof GoogleWalletError &&
       !['network', 'timeout', 'rate_limited', 'server_error'].includes(error.code)
     )
-      return void (await fail(ctx, runId, `GOOGLE_${error.code.toUpperCase()}`, error));
+      return void (await fail(ctx, runId, lease, `GOOGLE_${error.code.toUpperCase()}`, error));
     throw error;
   }
   await releaseRun(db, runId, lease.attempt);
@@ -132,30 +132,33 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
   let ref = refOf(run);
   const patch = async (p: Partial<Ref>) => {
     ref = { ...ref, ...p };
-    await patchRunRef(db, runId, p, now());
+    await patchRunRef(db, runId, p, now(), undefined, lease.attempt);
+    // A fan-out over many credentials can outlast one lease: every recorded batch renews it.
+    if (!(await renewRunLease(db, runId, lease.attempt, now() + LEASE_MS)))
+      throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
   };
   let cred = await findCredential(db, run.target_id, null);
   if (!cred || cred.revoked_at !== null)
-    return void (await fail(ctx, runId, 'WALLET_CREDENTIAL_REVOKED'));
+    return void (await fail(ctx, runId, lease, 'WALLET_CREDENTIAL_REVOKED'));
 
   if (ref.stage === 'rolled_back') {
     await completeRollback(ctx, cred, ref);
-    return void (await fail(ctx, runId, 'WALLET_KEY_VERIFY_FAILED'));
+    return void (await fail(ctx, runId, lease, 'WALLET_KEY_VERIFY_FAILED'));
   }
   if (!ref.stage) {
     await step('switch');
     const switched = await switchKey(ctx, cred, ref, patch);
-    if (!switched) return void (await fail(ctx, runId, 'WALLET_KEY_UNKNOWN'));
+    if (!switched) return void (await fail(ctx, runId, lease, 'WALLET_KEY_UNKNOWN'));
     cred = switched;
   }
   if (ref.stage === 'switched') {
     await step('verify');
     const verdict = await verifyNewKey(ctx, cred, ref);
-    if (verdict === 'changed') return void (await fail(ctx, runId, 'WALLET_KEY_CHANGED'));
+    if (verdict === 'changed') return void (await fail(ctx, runId, lease, 'WALLET_KEY_CHANGED'));
     if (verdict === 'bad') {
       await patch({ stage: 'rolled_back' });
       await completeRollback(ctx, cred, ref);
-      return void (await fail(ctx, runId, 'WALLET_KEY_VERIFY_FAILED'));
+      return void (await fail(ctx, runId, lease, 'WALLET_KEY_VERIFY_FAILED'));
     }
     await patch({ stage: 'verified' });
   }
@@ -165,14 +168,14 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     await patch({ stage: 'fanned', deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
   }
   if (ref.deleteAfter !== undefined && now() < ref.deleteAfter) {
-    await parkRun(db, runId, 'old_key_cooldown', now());
+    await parkRun(db, runId, 'old_key_cooldown', now(), lease.attempt);
     return;
   }
   await step('retire');
   const outcome = await retireOld(ctx, cred, ref);
   if (outcome === 'held') {
     await patch({ deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
-    await parkRun(db, runId, 'old_key_held', now());
+    await parkRun(db, runId, 'old_key_held', now(), lease.attempt);
     await keyAlert(
       ctx,
       'WALLET_KEY_HELD',
@@ -181,8 +184,8 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     );
     return;
   }
-  if (outcome === 'refused') return void (await fail(ctx, runId, 'WALLET_KEY_NOT_RETIRING'));
-  await finishRun(db, runId, 'succeeded', null, now());
+  if (outcome === 'refused') return void (await fail(ctx, runId, lease, 'WALLET_KEY_NOT_RETIRING'));
+  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
   await recordAudit(ctx, {
     actorType: 'system',
     action: 'wallet.google_key_rotated',
@@ -193,8 +196,14 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
   ctx.log.info('wallet.google_key_rotated', { runId, credentialId: cred.id });
 }
 
-async function fail(ctx: ServiceContext, runId: string, code: string, error?: unknown) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now());
+async function fail(
+  ctx: ServiceContext,
+  runId: string,
+  lease: { attempt: number },
+  code: string,
+  error?: unknown,
+) {
+  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
   ctx.log.error('wallet.google_key_rotate_failed', { runId, code, ...(error ? { error } : {}) });
   await keyAlert(
     ctx,

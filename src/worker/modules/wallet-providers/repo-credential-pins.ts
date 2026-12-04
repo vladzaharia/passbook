@@ -15,7 +15,7 @@ export async function warnUnretiredCredentialPins(
     `SELECT COUNT(*) AS n FROM wallet_provider_instances i
     JOIN wallet_provider_instance_operations o ON o.id = i.desired_operation_id
     JOIN wallet_credential_versions v ON v.id = o.credential_version_id
-    WHERE v.credential_id = ? AND i.lifecycle <> 'retired'`,
+    WHERE v.credential_id = ? AND i.lifecycle NOT IN ('retired', 'revoked')`,
     [credentialId],
   );
   if (row && row.n > 0)
