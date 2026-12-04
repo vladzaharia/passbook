@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, fresh, run, seeDesk, T0, welcome } from './fixtures.test-support.ts';
+import {
+  CONFIG,
+  fresh,
+  run,
+  seeDesk,
+  T0,
+  WALKIN_CONFIG,
+  welcome,
+} from './fixtures.test-support.ts';
 import { entriesOf, heartbeatScreen, nextDeadline, offlineDesk } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 
@@ -91,9 +99,15 @@ describe('holds', () => {
     const s = run(fresh(), [
       [T0, scan],
       [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
-      [T0 + 5_000, { type: 'opened' }],
+      [T0 + 5_000, { type: 'opened', id: 'ho1' }],
     ]).state;
     expect(s.screen.s).toBe('opened');
+    const foreign = run(fresh(), [
+      [T0, scan],
+      [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
+      [T0 + 5_000, { type: 'opened', id: 'other' }],
+    ]).state;
+    expect(foreign.screen.s).toBe('view');
     expect(run(s, [[T0 + 8_100, { type: 'tick' }]]).state.screen.s).toBe('home');
   });
 });
@@ -109,7 +123,7 @@ describe('wipe', () => {
   });
 
   it('holds no guest detail after Done', () => {
-    const s = run(fresh(), [
+    const s = run(fresh(WALKIN_CONFIG), [
       [T0, { type: 'open', to: 'walkin' }],
       [T0 + 1, { type: 'walkInEdit', patch: { firstName: 'Zed', email: 'zed@example.com' } }],
       [T0 + 2, { type: 'done' }],
