@@ -10,11 +10,11 @@ describe('Quickstart signed out', () => {
   it('shows one Sign in: step 1 carries it, the shell adds none', async () => {
     await renderApp('/workbench/quickstart', { session: 'anon', handlers: handlers() });
     await screen.findByRole('heading', { name: 'Quickstart', level: 1 });
-    const link = await screen.findByRole('link', { name: 'Sign in with Polaris ID' });
+    const link = await screen.findByRole('link', { name: 'Sign in' });
     expect(link).toHaveAttribute(
       'href',
-      `/auth/oidc/start?next=${encodeURIComponent('/workbench/quickstart#sandbox')}`,
+      `/login?next=${encodeURIComponent('/workbench/quickstart#sandbox')}`,
     );
-    expect(screen.getAllByRole('link', { name: 'Sign in with Polaris ID' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(1);
   });
 });

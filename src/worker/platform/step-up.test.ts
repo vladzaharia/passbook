@@ -300,6 +300,7 @@ describe('step-up route inventory', () => {
   it('lists every route that asks', () => {
     expect(declared).toMatchInlineSnapshot(`
       [
+        "DELETE /api/v1/connections/:id/zapier-hooks/:hookId",
         "DELETE /api/v1/developer/sandbox",
         "DELETE /api/v1/identities/:id/push-key",
         "DELETE /api/v1/orgs/:id",
@@ -375,6 +376,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire",
         "POST /api/v1/orgs/:orgId/wallet-accounts/google/managed",
         "POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke",
+        "POST /api/v1/passes/:id/resend-email",
+        "POST /api/v1/passes/:id/rotate-link",
         "POST /api/v1/passes/bulk",
         "POST /api/v1/passes/bulk-runs",
         "POST /api/v1/platform/apple/identities",
@@ -408,6 +411,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start",
         "POST /api/v1/platform/orgs/:id/billing/overlay",
         "POST /api/v1/platform/orgs/:id/billing/plan",
+        "POST /api/v1/platform/orgs/:id/security-notice",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
         "POST /api/v1/scan-staff/:id/badge-pin/reset",

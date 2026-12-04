@@ -180,7 +180,7 @@ export function noAccessPage(nonce: string, next: string | null = null, theme?: 
     art: 'no-access',
     lede: escapeHtml(copy.message),
     footer: true,
-    body: `<div class="stack">${actionHtml({ label: COPY.emailInstead, href: loginPath(next, 'focus=email'), primary: true })}${actionHtml({ label: COPY.otherPolarisId, href: `/auth/oidc/start?prompt=login${keep}` })}</div>`,
+    body: `<div class="stack">${actionHtml({ label: COPY.emailInstead, href: loginPath(next, 'use=email'), primary: true })}${actionHtml({ label: COPY.otherPolarisId, href: `/auth/oidc/start?prompt=login${keep}` })}</div>`,
   });
 }
 
@@ -263,7 +263,7 @@ export function oidcFailurePage(
   next: string | null,
   theme?: PageTheme,
 ): string {
-  const action = backToSignIn(loginPath(next));
+  const action = backToSignIn(loginPath(next, 'use=email'));
   return messagePage(
     nonce,
     { ...OIDC_FAILURE_COPY[failure], action, art: OIDC_ART[failure] },

@@ -28,7 +28,31 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
   [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
+  [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
+  // A fit event names a block and a slot of the design, and what fitting did (passkit/print/blocks/fit-face.ts).
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.block$/, 'notes'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.event$/, 'shrunk'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.face$/, 'front'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.size$/, 'cr80'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.(to|region|rows)$/, OMIT],
+  // A save-time block issue carries a PAPER_BLOCK_* code (passkit/template/paper-block-issues.ts).
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.code$/,
+    'PAPER_BLOCK_KEEP',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.message$/,
+    'Terms did not fit and cannot be cut.',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.path$/,
+    'paper.blocks.regions.details.blocks[0]',
+  ],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
   [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],

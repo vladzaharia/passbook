@@ -243,22 +243,6 @@ export async function platformAdminEmails(db: D1Database): Promise<string[]> {
   return rows.map((r) => r.primary_email);
 }
 
-/** A passes reissue for the identity finished after `since`: installed passes carry the new signature. */
-export async function reissueDrained(
-  db: D1Database,
-  identityId: string,
-  since: number,
-): Promise<boolean> {
-  return (
-    (await first(
-      db,
-      `SELECT 1 AS x FROM workflow_runs
-       WHERE kind = 'bulk_reissue' AND target_id = ? AND status = 'complete' AND started_at >= ? LIMIT 1`,
-      [identityId, since],
-    )) !== null
-  );
-}
-
 /**
  * Managed identities of one provider the org holds: issued Apple Pass Type IDs, or Google issuers that are neither
  * retired nor revoked plus open issuer runs that have not produced one yet. `exceptBrandId` leaves out the open run

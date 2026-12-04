@@ -16,6 +16,7 @@ import {
 import { instanceCheck } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
+import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
 
 /**
@@ -136,6 +137,7 @@ export async function finishOperation(
         success,
         retryable,
         p.now,
+        reason === 'rate_limited' ? MAX_REVOKE_RATE_LIMIT_MS : 300_000,
         retryMs,
         reason,
         p.result.httpStatus ?? null,

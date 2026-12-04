@@ -1,7 +1,12 @@
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type HeldGateSnapshot, heldGateReads } from './act-gate-preflight.ts';
+import {
+  type HeldGateReadPlan,
+  type HeldGateSnapshot,
+  heldGateReads,
+} from './act-gate-preflight.ts';
 import { passRulesOf } from './admission.ts';
+import type { AdmissionPreread } from './admission-types.ts';
 import type { PendingDisplayHistorySource } from './display-history-pending.ts';
 import type { PreloadedDisplayHistory } from './display-history-plan.ts';
 import { gateScope } from './gate.ts';
@@ -12,6 +17,7 @@ import {
   prepareActionPassFence,
 } from './repo-act-pass-fence.ts';
 import type * as gates from './repo-gates.ts';
+import type { SpecHold } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
 import type { Found } from './resolve.ts';
 
@@ -23,6 +29,8 @@ export interface ActionPreflight {
   observed: snapshots.ObservedScanEffect;
   /** Holder and capacity, read with the pass and effect: the commit's compare-and-swap proves them current. */
   held: HeldGateSnapshot;
+  /** A read in the claim batch: the commit holds what that read saw (connection; check-in rules). */
+  specHold?: SpecHold;
 }
 
 export interface ActionHistoryPreflight {
@@ -30,10 +38,23 @@ export interface ActionHistoryPreflight {
   source: PendingDisplayHistorySource;
 }
 
+/** What a preflight reads and keys on: a speculative read is compared against it. */
+export interface PreflightKeys {
+  gate: gates.GateKey;
+  presenceScope: string;
+  /** The event whose admission and capacity the check-in reads (null for a value action). */
+  eventId: string | null;
+  prepared: PreparedActionPassFence;
+  held: HeldGateReadPlan;
+}
+
 export interface ActionPreflightReadPlan {
   stmts: D1PreparedStatement[];
   finish(results: readonly (D1Result | { success: false })[]): Promise<void>;
   current(): ActionPreflight | null;
+  keys: PreflightKeys;
+  /** History and presence the claim batch already read for the admission (a speculation hit). */
+  admission?: AdmissionPreread;
 }
 
 /** Prepare the original pass and effect reads to ride the admission transaction. */
@@ -42,8 +63,9 @@ export function prepareCheckInReads(
   actor: ScanActor,
   found: Found,
   action: ResolvedScanAction,
+  /** The clock of a speculative read (the claim's), so the gate scope and the fence use one. */
+  now: number = ctx.clock.now(),
 ): ActionPreflightReadPlan | null {
-  const now = ctx.clock.now();
   const prepared = prepareActionPassFence(
     ctx.env.DB,
     found.pass,
@@ -111,5 +133,6 @@ export function prepareCheckInReads(
         };
     },
     current: () => current,
+    keys: { gate, presenceScope, eventId, prepared, held: heldReads },
   };
 }

@@ -7,13 +7,11 @@ import {
   ConflictSchema,
   ResolveConflictSchema,
 } from '../../../shared/contracts/connections-conflicts.ts';
-import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import { listConnectionConflicts, resolveConnectionConflict } from './conflicts.ts';
 import { requireConnection } from './service-shared.ts';
 
@@ -31,8 +29,7 @@ export function registerConnectionConflictRoutes(router: OpenAPIHono<AppBindings
       response: ConflictListSchema,
     },
     async (c) => {
-      if (modeOf(c.var.auth) !== 'live')
-        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const id = c.req.valid('param').id;
       const conn = await requireConnection(ctx, id);
@@ -52,8 +49,7 @@ export function registerConnectionConflictRoutes(router: OpenAPIHono<AppBindings
       response: ConflictSchema,
     },
     async (c) => {
-      if (modeOf(c.var.auth) !== 'live')
-        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id, cid } = c.req.valid('param');
       const conn = await requireConnection(ctx, id);

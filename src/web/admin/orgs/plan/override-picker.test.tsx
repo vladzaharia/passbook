@@ -40,6 +40,26 @@ describe('OverridePicker', () => {
     expect(screen.getByRole('option', { name: /Google Wallet/ })).toBeTruthy();
   });
 
+  it('finds the parent feature by an option label', async () => {
+    const { input } = await open();
+    for (const [text, feature] of [
+      ['Secure NFC', /NFC/],
+      ['Check-out', /rules/i],
+      ['Shopify', /Connectors/],
+      ['Boarding passes', /pass styles|Blocked/i],
+    ] as const) {
+      await userEvent.clear(input);
+      await userEvent.type(input, text);
+      const names = screen.getAllByRole('option').map((o) => o.textContent ?? '');
+      expect(names.length, text).toBeGreaterThan(0);
+      expect(names.length, text).toBeLessThan(4);
+      expect(
+        names.some((n) => feature.test(n)),
+        text,
+      ).toBe(true);
+    }
+  });
+
   it('filters by area', async () => {
     const { input } = await open();
     await userEvent.type(input, 'Scanning');

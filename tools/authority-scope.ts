@@ -107,7 +107,7 @@ const DYNAMIC_WRITE = [
 const BUILDER_INTERNAL = /\b(?:BUILDER|newGrantedStatement|prepareOf|registerPrepare)\b/;
 /** Columns that may change outside a grant: session idle slide, scanner and key last-use stamps (`contact_at`: the server's stamp of a device's last request that is not an upload; `contact_prev_at`, `online_since`: its reconnect grace). */
 const STAMP_ONLY =
-  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
+  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|staff_step_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
 /** Files that name `mode` in a builder call on purpose. Each needs the reason. */
 const TENANT_KEY_ALLOWLIST: Record<string, string> = {
   'src/worker/modules/retention/repo-floors.ts':
@@ -160,7 +160,9 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // share the invitation secret as their authority): one file out, one in, so the limit stays.
 // 34: keys.reseal (D19b-03) adds repo-reseal.ts, the compromise reseal of every envelope under a fresh DEK.
 // 35: the print claim (design print-cards 4.3) marks a print claimed from its code alone; the holder link is never sent, so no holder grant exists.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 35;
+// 36: the provision accept (repo-provision-accept.ts, provision-user design 6) joins or makes an org for a platform invitee who
+// holds no membership yet, so no grant principal exists; the invitation secret and a strong session are the authority.
+export const RAW_WRITE_ALLOWLIST_LIMIT = 36;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([

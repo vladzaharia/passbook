@@ -64,10 +64,15 @@ function flagged(e: Entitlements, def: AnyConnector): z.infer<typeof ConnectorIn
   };
 }
 
+/** Connectors the list keeps below their plan, so the picker can say which plan includes them. */
+const PLAN_GATED: ReadonlySet<string> = new Set(['zapier']);
+
 /** The list shows only what the plan allows: entitled recipes, and a connector only when something of it is. */
 function listed(info: z.infer<typeof ConnectorInfoSchema>): z.infer<typeof ConnectorInfoSchema>[] {
   const recipes = info.recipes.filter((r) => r.entitled);
-  return info.entitled || recipes.length > 0 ? [{ ...info, recipes }] : [];
+  return info.entitled || recipes.length > 0 || PLAN_GATED.has(info.type)
+    ? [{ ...info, recipes }]
+    : [];
 }
 
 /** Platform catalog or a tenant-scoped integration catalog. */

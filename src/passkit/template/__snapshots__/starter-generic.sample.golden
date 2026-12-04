@@ -80,6 +80,67 @@
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "additionalInfoFields": [
+      {
+        "changeMessage": "Your status is now %@.",
+        "key": "status-poster",
+        "label": "Status",
+        "value": "Active"
+      },
+      {
+        "key": "guests-poster",
+        "label": "Guests left",
+        "value": 4
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Present the barcode when asked."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "dateStyle": "PKDateStyleMedium",
+        "ignoresTimeZone": true,
+        "key": "since-poster",
+        "label": "Since",
+        "timeStyle": "PKDateStyleNone",
+        "value": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "headerFields": [
+      {
+        "changeMessage": "Your tier is now %@.",
+        "key": "tier-poster",
+        "label": "Tier",
+        "value": "Plus"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Alex Morgan"
+      }
+    ]
+  },
   "semantics": {
     "wifiAccess": [
       {

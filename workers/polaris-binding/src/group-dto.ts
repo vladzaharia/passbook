@@ -1,3 +1,4 @@
+import { keyKind } from './claims.ts';
 import { ID } from './registry.ts';
 import { IdpError } from './types.ts';
 
@@ -44,4 +45,13 @@ export function parseGroup(body: unknown): GroupDto {
     claimKeys: claims.map((c) => strict((c as { key?: unknown })?.key)),
     ldap: typeof g.ldapId === 'string' && g.ldapId !== '',
   };
+}
+
+/** A writable role's existing group may be adopted only when no other app trusts it. */
+export function adoptable(g: GroupDto, clientId: string): boolean {
+  return (
+    g.clients.every((c) => c === clientId) &&
+    g.claimKeys.every((k) => keyKind(k, []) === 'ns') &&
+    !g.ldap
+  );
 }

@@ -13,7 +13,7 @@ export const QS_COPY = {
     signIn: {
       title: 'Sign in',
       line: 'Polaris ID, with your passkey.',
-      cta: 'Sign in with Polaris ID',
+      cta: 'Sign in',
     },
     sandbox: {
       title: 'Sandbox',

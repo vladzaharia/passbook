@@ -5,11 +5,14 @@ import { idpCodeOf } from './errors.ts';
 import { countGroups, countUsers } from './repo-scim.ts';
 import { activeToken } from './repo-scim-tokens.ts';
 import { bindingDown, itemsOf } from './setup-items.ts';
+import { needsPersonForRename, unsignedRenames } from './setup-renames.ts';
 import type { IdpRpc } from './types.ts';
 
 export interface SetupView {
   mode: 'dry_run' | 'live' | null;
   items: SetupItem[];
+  /** A group rename is planned: a person must run it. */
+  renaming?: boolean;
   /** A SCIM connection exists in Polaris ID (false when it could not be read). */
   scimExists: boolean;
 }
@@ -43,8 +46,14 @@ export async function readSetup(ctx: ServiceContext, rpc?: IdpRpc): Promise<Setu
     token: { active: active !== null, lastAuthAt: active?.last_auth_at ?? null },
     mirror: { users: await countUsers(db), groups: await countGroups(db) },
     now: ctx.clock.now(),
+    unsignedRenames: unsignedRenames(ctx.env, status.groupPlan),
   });
-  return { mode: health.mode, items, scimExists: status.scim.exists };
+  return {
+    mode: health.mode,
+    items,
+    scimExists: status.scim.exists,
+    renaming: needsPersonForRename(status.groupPlan),
+  };
 }
 
 /** Health first: a frozen binding is not asked for the setup read. */

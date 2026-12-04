@@ -1,3 +1,4 @@
+import type { IdpNeed } from '../../dev-access/availability.ts';
 import type { SignupSpec, Target, WriteCtx } from '../types.ts';
 import type { PlatformInvite } from './platform-resolve.ts';
 
@@ -14,8 +15,24 @@ export const ledgerOfPlatform = (invite: PlatformInvite, reason: string): WriteC
  */
 export const platformSignupSpec = (): SignupSpec => ({ kind: 'platform' });
 
+/** An existing org through its paired org invitation, or a new org made at accept. */
+export const platformHasOrg = (invite: PlatformInvite) =>
+  invite.row.org_invitation_id !== null || invite.row.new_org !== null;
+
+/**
+ * The roles that let the person into PassBook (and that Polaris ID must have ready), claimed once the address is proven: developer, and console for an org
+ * (the membership that explains it is written at the signed-in accept). Support is never claimed: it is a platform
+ * grant written only at that accept, so an invitation with support always carries one of these too. Empty for a
+ * groups-only invitation, which is accepted without a PassBook sign-in.
+ */
+export const platformNeeds = (invite: PlatformInvite): IdpNeed[] => [
+  ...(invite.developer ? (['developer'] as const) : []),
+  ...(platformHasOrg(invite) ? (['console'] as const) : []),
+];
+export const platformSignInRoles = (invite: PlatformInvite): Target[] => platformNeeds(invite);
+
 /** What an existing account is given at once when it claims the invitation. */
 export const platformTargets = (invite: PlatformInvite): Target[] => [
-  ...(invite.developer ? (['developer'] as const) : []),
+  ...platformSignInRoles(invite),
   ...invite.groups.map((key): Target => `g:${key}`),
 ];

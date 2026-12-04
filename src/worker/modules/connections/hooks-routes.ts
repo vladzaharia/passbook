@@ -6,12 +6,11 @@ import {
   HookStateSchema,
   IdParamSchema,
 } from '../../../shared/contracts/index.ts';
-import { modeOf } from '../../platform/auth.ts';
 import { type AppBindings, actorOf } from '../../platform/context.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import { backfill, registerHooks, unregisterHooks } from './hooks.ts';
 import { getConnection } from './repo.ts';
 
@@ -19,7 +18,7 @@ import { getConnection } from './repo.ts';
 async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
   const ctx = serviceContext(c);
   const notFound = () => new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-  if (modeOf(c.var.auth) !== 'live') throw notFound();
+  assertLive(c.var.auth);
   const conn = await getConnection(ctx.env.DB, id);
   if (!conn) throw notFound();
   const authority = await authorizeStoredConnection(

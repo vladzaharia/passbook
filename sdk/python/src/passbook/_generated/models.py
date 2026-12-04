@@ -436,6 +436,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRetrieveZapierKeyResponse",
+    "ConnectionsRetrieveZapierKeyResult",
     "ConnectionsRevokeOauthResponse",
     "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
@@ -1997,6 +1999,8 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
     "PlatformInvitationsCreateParams",
+    "PlatformInvitationsCreateParamsOrg1",
+    "PlatformInvitationsCreateParamsOrg2",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
     "PlatformInvitationsListItem",
@@ -2207,6 +2211,8 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsSecurityNoticeCreateParams",
+    "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
     "PlatformOrgsSetStatusParams",
     "PlatformOrgsSetStatusResponse",
@@ -2435,6 +2441,102 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResponseReleasesItemInstances",
     "PlatformWalletReleaseRetrieveResponseReleasesItemTemplates",
     "PlatformWalletReleaseRetrieveResult",
+    "PrintDesignsCheckFitBody",
+    "PrintDesignsCheckFitParams",
+    "PrintDesignsCheckFitParamsBlocks",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem1",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem10",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem11",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem12",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem2",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem3",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem4",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem5",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem6",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem7",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem8",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksCutoutItem9",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem1",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem10",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem11",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem12",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem2",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem3",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem4",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem5",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem6",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem7",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem8",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksDetailsItem9",
+    "PrintDesignsCheckFitParamsBlocksFootItem1",
+    "PrintDesignsCheckFitParamsBlocksFootItem10",
+    "PrintDesignsCheckFitParamsBlocksFootItem11",
+    "PrintDesignsCheckFitParamsBlocksFootItem12",
+    "PrintDesignsCheckFitParamsBlocksFootItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksFootItem2",
+    "PrintDesignsCheckFitParamsBlocksFootItem3",
+    "PrintDesignsCheckFitParamsBlocksFootItem4",
+    "PrintDesignsCheckFitParamsBlocksFootItem5",
+    "PrintDesignsCheckFitParamsBlocksFootItem6",
+    "PrintDesignsCheckFitParamsBlocksFootItem7",
+    "PrintDesignsCheckFitParamsBlocksFootItem8",
+    "PrintDesignsCheckFitParamsBlocksFootItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksFootItem9",
+    "PrintDesignsCheckFitParamsBlocksInfoItem1",
+    "PrintDesignsCheckFitParamsBlocksInfoItem10",
+    "PrintDesignsCheckFitParamsBlocksInfoItem11",
+    "PrintDesignsCheckFitParamsBlocksInfoItem12",
+    "PrintDesignsCheckFitParamsBlocksInfoItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksInfoItem2",
+    "PrintDesignsCheckFitParamsBlocksInfoItem3",
+    "PrintDesignsCheckFitParamsBlocksInfoItem4",
+    "PrintDesignsCheckFitParamsBlocksInfoItem5",
+    "PrintDesignsCheckFitParamsBlocksInfoItem6",
+    "PrintDesignsCheckFitParamsBlocksInfoItem7",
+    "PrintDesignsCheckFitParamsBlocksInfoItem8",
+    "PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksInfoItem9",
+    "PrintDesignsCheckFitParamsBlocksLeadItem1",
+    "PrintDesignsCheckFitParamsBlocksLeadItem10",
+    "PrintDesignsCheckFitParamsBlocksLeadItem11",
+    "PrintDesignsCheckFitParamsBlocksLeadItem12",
+    "PrintDesignsCheckFitParamsBlocksLeadItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksLeadItem2",
+    "PrintDesignsCheckFitParamsBlocksLeadItem3",
+    "PrintDesignsCheckFitParamsBlocksLeadItem4",
+    "PrintDesignsCheckFitParamsBlocksLeadItem5",
+    "PrintDesignsCheckFitParamsBlocksLeadItem6",
+    "PrintDesignsCheckFitParamsBlocksLeadItem7",
+    "PrintDesignsCheckFitParamsBlocksLeadItem8",
+    "PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksLeadItem9",
+    "PrintDesignsCheckFitParamsBlocksStubItem1",
+    "PrintDesignsCheckFitParamsBlocksStubItem10",
+    "PrintDesignsCheckFitParamsBlocksStubItem11",
+    "PrintDesignsCheckFitParamsBlocksStubItem12",
+    "PrintDesignsCheckFitParamsBlocksStubItem12Link2",
+    "PrintDesignsCheckFitParamsBlocksStubItem2",
+    "PrintDesignsCheckFitParamsBlocksStubItem3",
+    "PrintDesignsCheckFitParamsBlocksStubItem4",
+    "PrintDesignsCheckFitParamsBlocksStubItem5",
+    "PrintDesignsCheckFitParamsBlocksStubItem6",
+    "PrintDesignsCheckFitParamsBlocksStubItem7",
+    "PrintDesignsCheckFitParamsBlocksStubItem8",
+    "PrintDesignsCheckFitParamsBlocksStubItem8PairsItem",
+    "PrintDesignsCheckFitParamsBlocksStubItem9",
+    "PrintDesignsCheckFitParamsEditsValue",
+    "PrintDesignsCheckFitParamsEditsValueBind1",
+    "PrintDesignsCheckFitParamsEditsValueBind2",
+    "PrintDesignsCheckFitParamsPalette",
+    "PrintDesignsCheckFitResponse",
+    "PrintDesignsCheckFitResponseFacesItem",
+    "PrintDesignsCheckFitResponseFacesItemFitItem",
+    "PrintDesignsCheckFitResponseIssuesItem",
+    "PrintDesignsCheckFitResult",
     "PrintDesignsDownloadPreviewPdfBody",
     "PrintDesignsDownloadPreviewPdfParams",
     "PrintDesignsDownloadPreviewPdfParamsEditsValue",
@@ -2533,6 +2635,14 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
     "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseRegionFaces",
+    "PrintDesignsRetrieveResponseRegionRules",
+    "PrintDesignsRetrieveResponseRegionRulesCutout",
+    "PrintDesignsRetrieveResponseRegionRulesDetails",
+    "PrintDesignsRetrieveResponseRegionRulesFoot",
+    "PrintDesignsRetrieveResponseRegionRulesInfo",
+    "PrintDesignsRetrieveResponseRegionRulesLead",
+    "PrintDesignsRetrieveResponseRegionRulesStub",
     "PrintDesignsRetrieveResponseSlotsItem",
     "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
@@ -2542,6 +2652,7 @@ __all__ = [
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
     "PrintJobsRetrieveResponsePartsItem",
+    "PrintJobsRetrieveResponsePartsItemFit",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
@@ -2716,6 +2827,8 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
+    "ScanSessionOrKiosk",
+    "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -2828,6 +2941,8 @@ __all__ = [
     "ScanSummaryOverridesLatestItem",
     "ScanTemplateRef",
     "ScanWorkspace",
+    "ScanWorkspaceOrKiosk",
+    "ScanWorkspaceOrKiosk2",
     "ScanZonesArchiveResponse",
     "ScanZonesArchiveResponseCheckedAtItem",
     "ScanZonesArchiveResponsePlansItem",
@@ -2942,6 +3057,8 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsCheckIn",
     "ScanningSessionsCreateParamsSettingsCustomer",
     "ScanningSessionsCreateParamsSettingsTags",
+    "ScanningSessionsDevicesClearPinLockResponse",
+    "ScanningSessionsDevicesClearPinLockResult",
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
     "ScanningSessionsDevicesCreateParamsKiosk",
@@ -3045,6 +3162,7 @@ __all__ = [
     "SettingsUpdateResponseWarningsItem",
     "StagedBrandAsset",
     "TemplateDetail",
+    "TemplateDetailFamily",
     "TemplateDetailRelease",
     "TemplateDetailReleaseReview1",
     "TemplateDetailReleaseReview2",
@@ -3078,12 +3196,15 @@ __all__ = [
     "TemplateRolloutFailedItem",
     "TemplateRolloutUpdatingItem",
     "TemplateSummary",
+    "TemplateSummaryFamily",
+    "TemplatesApplyOpsBody",
     "TemplatesApplyOpsParams",
     "TemplatesApplyOpsResponse",
     "TemplatesApplyOpsResponseAssetsItem",
     "TemplatesApplyOpsResponseReport",
     "TemplatesApplyOpsResponseReportIssuesItem",
     "TemplatesApplyOpsResponseReportIssuesItemFix",
+    "TemplatesApplyOpsResult",
     "TemplatesBrandPreviewResponse",
     "TemplatesBrandPreviewResult",
     "TemplatesBrandSetBody",
@@ -3441,6 +3562,14 @@ __all__ = [
     "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
+    "ZapierHooksCreateBody",
+    "ZapierHooksCreateParams",
+    "ZapierHooksCreateResponse",
+    "ZapierHooksCreateResult",
+    "ZapierRetrieveCurrentResponse",
+    "ZapierRetrieveCurrentResult",
+    "ZapierSamplesRetrieveResponse",
+    "ZapierSamplesRetrieveResult",
 ]
 
 class ApiKeyActivity(_Model):
@@ -5884,6 +6013,14 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     lastErrorCode: str | None
     lastErrorAt: int | None
 
+class ConnectionsRetrieveZapierKeyResponse(_Model):
+    id: str
+    prefix: str
+    secretPrefix: str | None = None
+    mode: _Literal["live", "test"] | str | None = None
+    createdAt: int
+    lastUsedAt: int | None
+
 class ConnectionsRevokeOauthResponse(_Model):
     revoked: _Literal[True]
 
@@ -6045,7 +6182,7 @@ class ConnectionsSetHooksResponse(_Model):
 
 class ConnectionsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectionsSetupRetrieveResponseProvider
@@ -6523,6 +6660,8 @@ class ConnectorsListItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsListItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -6615,6 +6754,8 @@ class ConnectorsListResponseItemsItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsListResponseItemsItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -6673,7 +6814,7 @@ class ConnectorsObjectsListResponseItemsItem(_Model):
 
 class ConnectorsRecipeSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectorsRecipeSetupRetrieveResponseProvider
@@ -6794,6 +6935,8 @@ class ConnectorsRetrieveResponseCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
+    window: bool | None = None
 
 class ConnectorsRetrieveResponseCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -10091,13 +10234,13 @@ class PassDetail(_Model):
     personalization: _Dict[str, _Any]
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
-    assetBaseUrl: str
+    assetBaseUrl: str | None
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
-    downloadUrl: str
-    publicUrl: str
+    downloadUrl: str | None
+    publicUrl: str | None
     testPreview: bool | None = None
     channels: PassDetailChannels | None = None
     registrations: int
@@ -15177,6 +15320,9 @@ class PlatformIdpSetupRetrieveResponseItemsItemRowsItem(_Model):
     state: _Literal["placed", "allowed", "needed"] | str
     from_: str | None = _Field(default=None, alias="from")
     to: str | None = None
+    name: str | None = None
+    action: _Literal["done", "create", "use", "rename", "keep", "blocked"] | str | None = None
+    reason: str | None = None
 
 class PlatformIdpSetupStartParams(_Model):
     dryRun: bool | None = None
@@ -15229,16 +15375,33 @@ class PlatformIdpSetupStartResponseOperationStepsItem(_Model):
 
 class PlatformInvitationsCreateParams(_Model):
     email: str
+    name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
+    support: bool | None = None
     personal: bool | None = None
+    org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
+
+class PlatformInvitationsCreateParamsOrg1(_Model):
+    mode: _Literal["existing"] | str
+    orgId: str
+    roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
+
+class PlatformInvitationsCreateParamsOrg2(_Model):
+    mode: _Literal["new"] | str
+    name: str
+    slug: str
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15255,9 +15418,12 @@ class PlatformInvitationsCreateResponseCreatedBy(_Model):
 class PlatformInvitationsListItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15277,9 +15443,12 @@ class PlatformInvitationsListResponse(_Model):
 class PlatformInvitationsListResponseItemsItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15295,9 +15464,12 @@ class PlatformInvitationsListResponseItemsItemCreatedBy(_Model):
 class PlatformInvitationsResendResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -16308,6 +16480,14 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsSecurityNoticeCreateParams(_Model):
+    subject: str
+    body: str
+
+class PlatformOrgsSecurityNoticeCreateResponse(_Model):
+    sent: int
+    failed: int
 
 class PlatformOrgsSetStatusParams(_Model):
     status: _Literal["active", "suspended"] | str
@@ -17502,6 +17682,836 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
     awaitingReview: int
     none: int
 
+class PrintDesignsCheckFitParams(_Model):
+    design: str
+    size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
+    faces: _Literal["both", "front"] | str | None = None
+    face: _Literal["all", "front", "back"] | str | None = None
+    options: _Dict[str, str] | None = None
+    palette: PrintDesignsCheckFitParamsPalette | None = None
+    mono: bool | None = None
+    edits: _Dict[str, PrintDesignsCheckFitParamsEditsValue] | None = None
+    fields: _Dict[str, str | _List[str]] | None = None
+    back: _List[str] | None = None
+    blocks: PrintDesignsCheckFitParamsBlocks | None = None
+
+class PrintDesignsCheckFitParamsBlocks(_Model):
+    lead: _List[PrintDesignsCheckFitParamsBlocksLeadItem1 | PrintDesignsCheckFitParamsBlocksLeadItem2 | PrintDesignsCheckFitParamsBlocksLeadItem3 | PrintDesignsCheckFitParamsBlocksLeadItem4 | PrintDesignsCheckFitParamsBlocksLeadItem5 | PrintDesignsCheckFitParamsBlocksLeadItem6 | PrintDesignsCheckFitParamsBlocksLeadItem7 | PrintDesignsCheckFitParamsBlocksLeadItem8 | PrintDesignsCheckFitParamsBlocksLeadItem9 | PrintDesignsCheckFitParamsBlocksLeadItem10 | PrintDesignsCheckFitParamsBlocksLeadItem11 | PrintDesignsCheckFitParamsBlocksLeadItem12] | None = None
+    details: _List[PrintDesignsCheckFitParamsBlocksDetailsItem1 | PrintDesignsCheckFitParamsBlocksDetailsItem2 | PrintDesignsCheckFitParamsBlocksDetailsItem3 | PrintDesignsCheckFitParamsBlocksDetailsItem4 | PrintDesignsCheckFitParamsBlocksDetailsItem5 | PrintDesignsCheckFitParamsBlocksDetailsItem6 | PrintDesignsCheckFitParamsBlocksDetailsItem7 | PrintDesignsCheckFitParamsBlocksDetailsItem8 | PrintDesignsCheckFitParamsBlocksDetailsItem9 | PrintDesignsCheckFitParamsBlocksDetailsItem10 | PrintDesignsCheckFitParamsBlocksDetailsItem11 | PrintDesignsCheckFitParamsBlocksDetailsItem12] | None = None
+    stub: _List[PrintDesignsCheckFitParamsBlocksStubItem1 | PrintDesignsCheckFitParamsBlocksStubItem2 | PrintDesignsCheckFitParamsBlocksStubItem3 | PrintDesignsCheckFitParamsBlocksStubItem4 | PrintDesignsCheckFitParamsBlocksStubItem5 | PrintDesignsCheckFitParamsBlocksStubItem6 | PrintDesignsCheckFitParamsBlocksStubItem7 | PrintDesignsCheckFitParamsBlocksStubItem8 | PrintDesignsCheckFitParamsBlocksStubItem9 | PrintDesignsCheckFitParamsBlocksStubItem10 | PrintDesignsCheckFitParamsBlocksStubItem11 | PrintDesignsCheckFitParamsBlocksStubItem12] | None = None
+    info: _List[PrintDesignsCheckFitParamsBlocksInfoItem1 | PrintDesignsCheckFitParamsBlocksInfoItem2 | PrintDesignsCheckFitParamsBlocksInfoItem3 | PrintDesignsCheckFitParamsBlocksInfoItem4 | PrintDesignsCheckFitParamsBlocksInfoItem5 | PrintDesignsCheckFitParamsBlocksInfoItem6 | PrintDesignsCheckFitParamsBlocksInfoItem7 | PrintDesignsCheckFitParamsBlocksInfoItem8 | PrintDesignsCheckFitParamsBlocksInfoItem9 | PrintDesignsCheckFitParamsBlocksInfoItem10 | PrintDesignsCheckFitParamsBlocksInfoItem11 | PrintDesignsCheckFitParamsBlocksInfoItem12] | None = None
+    cutout: _List[PrintDesignsCheckFitParamsBlocksCutoutItem1 | PrintDesignsCheckFitParamsBlocksCutoutItem2 | PrintDesignsCheckFitParamsBlocksCutoutItem3 | PrintDesignsCheckFitParamsBlocksCutoutItem4 | PrintDesignsCheckFitParamsBlocksCutoutItem5 | PrintDesignsCheckFitParamsBlocksCutoutItem6 | PrintDesignsCheckFitParamsBlocksCutoutItem7 | PrintDesignsCheckFitParamsBlocksCutoutItem8 | PrintDesignsCheckFitParamsBlocksCutoutItem9 | PrintDesignsCheckFitParamsBlocksCutoutItem10 | PrintDesignsCheckFitParamsBlocksCutoutItem11 | PrintDesignsCheckFitParamsBlocksCutoutItem12] | None = None
+    foot: _List[PrintDesignsCheckFitParamsBlocksFootItem1 | PrintDesignsCheckFitParamsBlocksFootItem2 | PrintDesignsCheckFitParamsBlocksFootItem3 | PrintDesignsCheckFitParamsBlocksFootItem4 | PrintDesignsCheckFitParamsBlocksFootItem5 | PrintDesignsCheckFitParamsBlocksFootItem6 | PrintDesignsCheckFitParamsBlocksFootItem7 | PrintDesignsCheckFitParamsBlocksFootItem8 | PrintDesignsCheckFitParamsBlocksFootItem9 | PrintDesignsCheckFitParamsBlocksFootItem10 | PrintDesignsCheckFitParamsBlocksFootItem11 | PrintDesignsCheckFitParamsBlocksFootItem12] | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksCutoutItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksCutoutItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksDetailsItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksDetailsItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksFootItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksFootItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksFootItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksFootItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksFootItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksInfoItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksInfoItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksInfoItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksInfoItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksLeadItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksLeadItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksLeadItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksLeadItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem1(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["heading"] | str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem10(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["logo"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem11(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["image"] | str
+    slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
+    fit: _Literal["contain", "cover"] | str | None = None
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem12(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["code"] | str
+    link: _Literal["org-site"] | str | PrintDesignsCheckFitParamsBlocksStubItem12Link2
+    symbology: _Literal["qr"] | str | None = None
+    size: _Literal["s", "m"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem12Link2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsBlocksStubItem2(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["note"] | str
+    title: str | None = None
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+    align: _Literal["left", "center", "right"] | str | None = None
+    lines: int | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem3(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["field"] | str
+    label: str
+    text: str
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+    emphasis: _Literal["plain", "strong", "accent", "band"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem4(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["divider"] | str
+    weight: _Literal[1] | _Literal[2] | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem5(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["spacer"] | str
+    height: _Literal["s", "m", "l"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem6(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["list"] | str
+    title: str | None = None
+    role: _Literal["bring", "items", "help", "sessions", "stops", "extras"] | str | None = None
+    lines: _List[str] | None = None
+    style: _Literal["bullet", "check", "number", "plain"] | str | None = None
+    max: int | None = None
+    columns: _Literal[1] | _Literal[2] | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem7(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["chips"] | str
+    items: _List[str]
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem8(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["columns"] | str
+    title: str | None = None
+    pairs: _List[PrintDesignsCheckFitParamsBlocksStubItem8PairsItem] | None = None
+    source: _Literal["fields"] | str | None = None
+    columns: _Literal[1] | _Literal[2] | _Literal[3] | _Literal[4] | _Literal["auto"] | str | None = None
+    size: _Literal["xs", "s", "m", "l", "xl"] | str | None = None
+
+class PrintDesignsCheckFitParamsBlocksStubItem8PairsItem(_Model):
+    label: str
+    text: str
+
+class PrintDesignsCheckFitParamsBlocksStubItem9(_Model):
+    id: str
+    from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
+    keep: _Literal[True] | None = None
+    kind: _Literal["terms"] | str
+    text: str | None = None
+
+class PrintDesignsCheckFitParamsEditsValue(_Model):
+    hide: _Literal[True] | None = None
+    bind: PrintDesignsCheckFitParamsEditsValueBind1 | PrintDesignsCheckFitParamsEditsValueBind2 | None = None
+    label: str | None = None
+
+class PrintDesignsCheckFitParamsEditsValueBind1(_Model):
+    role: str
+
+class PrintDesignsCheckFitParamsEditsValueBind2(_Model):
+    field: str
+
+class PrintDesignsCheckFitParamsPalette(_Model):
+    bg: str
+    fg: str
+    accent: str
+
+class PrintDesignsCheckFitResponse(_Model):
+    faces: _List[PrintDesignsCheckFitResponseFacesItem]
+    issues: _List[PrintDesignsCheckFitResponseIssuesItem]
+
+class PrintDesignsCheckFitResponseFacesItem(_Model):
+    face: _Literal["front", "back", "solo"] | str
+    fit: _List[PrintDesignsCheckFitResponseFacesItemFitItem]
+
+class PrintDesignsCheckFitResponseFacesItemFitItem(_Model):
+    slot: str
+    block: str
+    event: str
+    face: str
+    size: str
+    pt: float | None = None
+    rows: float | None = None
+    to: str | None = None
+    region: str | None = None
+
+class PrintDesignsCheckFitResponseIssuesItem(_Model):
+    severity: _Literal["error", "warning", "info"] | str
+    code: str
+    message: str
+    path: str | None = None
+
 class PrintDesignsDownloadPreviewPdfParams(_Model):
     design: str
     size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
@@ -17571,6 +18581,8 @@ class PrintDesignsRetrieveResponse(_Model):
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
     baseline: PrintDesignsRetrieveResponseBaseline
+    regionFaces: PrintDesignsRetrieveResponseRegionFaces
+    regionRules: PrintDesignsRetrieveResponseRegionRules
 
 class PrintDesignsRetrieveResponseBaseline(_Model):
     lead: _List[PrintDesignsRetrieveResponseBaselineLeadItem1 | PrintDesignsRetrieveResponseBaselineLeadItem2 | PrintDesignsRetrieveResponseBaselineLeadItem3 | PrintDesignsRetrieveResponseBaselineLeadItem4 | PrintDesignsRetrieveResponseBaselineLeadItem5 | PrintDesignsRetrieveResponseBaselineLeadItem6 | PrintDesignsRetrieveResponseBaselineLeadItem7 | PrintDesignsRetrieveResponseBaselineLeadItem8 | PrintDesignsRetrieveResponseBaselineLeadItem9 | PrintDesignsRetrieveResponseBaselineLeadItem10 | PrintDesignsRetrieveResponseBaselineLeadItem11 | PrintDesignsRetrieveResponseBaselineLeadItem12] | None = None
@@ -17583,6 +18595,7 @@ class PrintDesignsRetrieveResponseBaseline(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -17592,6 +18605,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17599,6 +18613,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -17608,6 +18623,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineCutoutItem12Link2
@@ -17620,6 +18636,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -17632,6 +18649,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -17642,6 +18660,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -17649,6 +18668,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17656,6 +18676,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -17669,6 +18690,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -17677,6 +18699,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -17692,6 +18715,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineCutoutItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -17699,6 +18723,7 @@ class PrintDesignsRetrieveResponseBaselineCutoutItem9(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -17708,6 +18733,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17715,6 +18741,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -17724,6 +18751,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineDetailsItem12Link2
@@ -17736,6 +18764,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -17748,6 +18777,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -17758,6 +18788,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -17765,6 +18796,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17772,6 +18804,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -17785,6 +18818,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -17793,6 +18827,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -17808,6 +18843,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineDetailsItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -17815,6 +18851,7 @@ class PrintDesignsRetrieveResponseBaselineDetailsItem9(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -17824,6 +18861,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17831,6 +18869,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -17840,6 +18879,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineFootItem12Link2
@@ -17852,6 +18892,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -17864,6 +18905,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -17874,6 +18916,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -17881,6 +18924,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17888,6 +18932,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -17901,6 +18946,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -17909,6 +18955,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -17924,6 +18971,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineFootItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -17931,6 +18979,7 @@ class PrintDesignsRetrieveResponseBaselineFootItem9(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -17940,6 +18989,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -17947,6 +18997,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -17956,6 +19007,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineInfoItem12Link2
@@ -17968,6 +19020,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -17980,6 +19033,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -17990,6 +19044,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -17997,6 +19052,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -18004,6 +19060,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -18017,6 +19074,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -18025,6 +19083,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -18040,6 +19099,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineInfoItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -18047,6 +19107,7 @@ class PrintDesignsRetrieveResponseBaselineInfoItem9(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -18056,6 +19117,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -18063,6 +19125,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -18072,6 +19135,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineLeadItem12Link2
@@ -18084,6 +19148,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -18096,6 +19161,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -18106,6 +19172,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -18113,6 +19180,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -18120,6 +19188,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -18133,6 +19202,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -18141,6 +19211,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -18156,6 +19227,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineLeadItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -18163,6 +19235,7 @@ class PrintDesignsRetrieveResponseBaselineLeadItem9(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem1(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["heading"] | str
     text: str
@@ -18172,6 +19245,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem1(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem10(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["logo"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -18179,6 +19253,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem10(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem11(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["image"] | str
     slot: _Literal["print-image-1", "print-image-2", "print-image-3", "print-image-4"] | str
@@ -18188,6 +19263,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem11(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem12(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["code"] | str
     link: _Literal["org-site"] | str | PrintDesignsRetrieveResponseBaselineStubItem12Link2
@@ -18200,6 +19276,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem12Link2(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem2(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["note"] | str
     title: str | None = None
@@ -18212,6 +19289,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem2(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem3(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["field"] | str
     label: str
@@ -18222,6 +19300,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem3(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem4(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["divider"] | str
     weight: _Literal[1] | _Literal[2] | None = None
@@ -18229,6 +19308,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem4(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem5(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["spacer"] | str
     height: _Literal["s", "m", "l"] | str | None = None
@@ -18236,6 +19316,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem5(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem6(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["list"] | str
     title: str | None = None
@@ -18249,6 +19330,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem6(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem7(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["chips"] | str
     items: _List[str]
@@ -18257,6 +19339,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem7(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem8(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["columns"] | str
     title: str | None = None
@@ -18272,6 +19355,7 @@ class PrintDesignsRetrieveResponseBaselineStubItem8PairsItem(_Model):
 class PrintDesignsRetrieveResponseBaselineStubItem9(_Model):
     id: str
     from_: str | None = _Field(default=None, alias="from")
+    fromHash: str | None = None
     keep: _Literal[True] | None = None
     kind: _Literal["terms"] | str
     text: str | None = None
@@ -18285,11 +19369,55 @@ class PrintDesignsRetrieveResponseOptionsItem(_Model):
     values: _List[str]
     default: str
 
+class PrintDesignsRetrieveResponseRegionFaces(_Model):
+    lead: _Literal["front", "back", "solo"] | str | None = None
+    details: _Literal["front", "back", "solo"] | str | None = None
+    stub: _Literal["front", "back", "solo"] | str | None = None
+    info: _Literal["front", "back", "solo"] | str | None = None
+    cutout: _Literal["front", "back", "solo"] | str | None = None
+    foot: _Literal["front", "back", "solo"] | str | None = None
+
+class PrintDesignsRetrieveResponseRegionRules(_Model):
+    lead: PrintDesignsRetrieveResponseRegionRulesLead | None = None
+    details: PrintDesignsRetrieveResponseRegionRulesDetails | None = None
+    stub: PrintDesignsRetrieveResponseRegionRulesStub | None = None
+    info: PrintDesignsRetrieveResponseRegionRulesInfo | None = None
+    cutout: PrintDesignsRetrieveResponseRegionRulesCutout | None = None
+    foot: PrintDesignsRetrieveResponseRegionRulesFoot | None = None
+
+class PrintDesignsRetrieveResponseRegionRulesCutout(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesDetails(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesFoot(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesInfo(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesLead(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesStub(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
 class PrintDesignsRetrieveResponseSlotsItem(_Model):
     id: str
     type: str
     face: _Literal["front", "back", "solo"] | str
     bind: _Dict[str, _Any] | None
+    label: str
+    order: int
+    locked: bool
+    hideable: bool
     editable: bool
 
 class PrintJobsCreateParams(_Model):
@@ -18323,6 +19451,14 @@ class PrintJobsRetrieveResponsePartsItem(_Model):
     face: _Literal["front", "back", "all"] | str
     count: int
     pages: int
+    fit: PrintJobsRetrieveResponsePartsItemFit | None = None
+
+class PrintJobsRetrieveResponsePartsItemFit(_Model):
+    dropped: int
+    ellipsized: int
+    overflow: int
+    moved: int
+    passes: _List[str]
 
 class Problem(_Model):
     type: str
@@ -19474,6 +20610,10 @@ class ScanSessionLevels(_Model):
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
 
+class ScanSessionOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
+
 class ScanSessionStaffListItem(_Model):
     id: str
     name: str
@@ -20201,6 +21341,10 @@ class ScanSummaryOverridesLatestItem(_Model):
     staffName: str | None
     approvedBy: str | None
     reason: str | None
+
+class ScanWorkspaceOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
 
 class ScanZonesArchiveResponse(_Model):
     occupancy: _Literal["off", "track", "enforce"] | str
@@ -21069,6 +22213,11 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
+class ScanningSessionsDevicesClearPinLockResponse(_Model):
+    scannerId: str
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
+
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
@@ -21134,6 +22283,8 @@ class ScanningSessionsDevicesKioskStatusResponse(_Model):
     today: ScanningSessionsDevicesKioskStatusResponseToday
     help: ScanningSessionsDevicesKioskStatusResponseHelp
     misses: ScanningSessionsDevicesKioskStatusResponseMisses
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
 
 class ScanningSessionsDevicesKioskStatusResponseHelp(_Model):
     opened: int
@@ -21644,6 +22795,8 @@ class TemplateDetail(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateDetailFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -21660,6 +22813,10 @@ class TemplateDetail(_Model):
     passesBlocked: int | None = None
     restorable: bool | None = None
     release: TemplateDetailRelease | None = None
+
+class TemplateDetailFamily(_Model):
+    id: str
+    label: str
 
 class TemplateDetailRelease(_Model):
     live: _Dict[str, _Any] | None
@@ -21853,6 +23010,8 @@ class TemplateSummary(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateSummaryFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -21860,6 +23019,10 @@ class TemplateSummary(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+
+class TemplateSummaryFamily(_Model):
+    id: str
+    label: str
 
 class TemplatesApplyOpsParams(_Model):
     baseVersion: str
@@ -23636,6 +24799,8 @@ class WebhookEndpoint(_Model):
     lastStatus: int | None
     secretCreatedAt: int | None
     previousSecretExpiresAt: int | None
+    ownerConnectionId: str | None
+    disabledReason: _Literal["revoked", "plan", "failures", None] | str
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -23698,7 +24863,7 @@ class WebhookEndpointsSendTestParams(_Model):
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: WebhookEndpointsSetupRetrieveResponseProvider
@@ -23841,6 +25006,22 @@ class WebhookTestResult(_Model):
     durationMs: int
     errorCode: str | None
     captureId: str | None
+
+class ZapierHooksCreateParams(_Model):
+    hookUrl: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str
+    templateIds: _List[str] | None = None
+
+class ZapierHooksCreateResponse(_Model):
+    id: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str
+    createdAt: int
+
+class ZapierRetrieveCurrentResponse(_Model):
+    orgId: str
+    orgName: str
+    connectionId: str
+    mode: _Literal["live", "test"] | str
 
 class UnknownWebhookEvent(_Model):
     """An event this SDK has no type for; the fields it does not name are kept as attributes."""
@@ -24110,6 +25291,8 @@ ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
+
+ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
 
 ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
 
@@ -24847,6 +26030,10 @@ PlatformWalletReleaseEnableReadyResult = PlatformWalletReleaseEnableReadyRespons
 
 PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
 
+PrintDesignsCheckFitBody = PrintDesignsCheckFitParams
+
+PrintDesignsCheckFitResult = PrintDesignsCheckFitResponse
+
 PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
 
 PrintDesignsListResult = PrintDesignsListResponse
@@ -24939,6 +26126,8 @@ ScanHostsUpdateResult = ScanHostsUpdateResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 
+ScanSessionOrKiosk = ScanSession | ScanSessionOrKiosk2
+
 ScanSetupAnswer = ScanSetupAnswer1 | ScanSetupAnswer2
 
 ScanSetupsListResult = ScanSetupsListResponse
@@ -24960,6 +26149,8 @@ ScanStaffUpdateResult = ScanStaff
 ScanTemplateRef = _Dict[str, _Any] | None
 
 ScanWorkspace = _Dict[str, _Any] | None
+
+ScanWorkspaceOrKiosk = ScanWorkspace | ScanWorkspaceOrKiosk2 | None
 
 ScanZonesArchiveResult = ScanZonesArchiveResponse
 
@@ -24996,6 +26187,8 @@ ScannersSetModeResult = Scanner
 ScannersUpdateBody = ScannersUpdateParams
 
 ScannersUpdateResult = Scanner
+
+ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
 
 ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
@@ -25042,6 +26235,10 @@ TemplateImportsListResult = TemplateImportsListResponse
 TemplateImportsRetrieveResult = TemplateImportsRetrieveResponse
 
 TemplateInputSchema = _Dict[str, _Any]
+
+TemplatesApplyOpsBody = TemplatesApplyOpsParams
+
+TemplatesApplyOpsResult = TemplatesApplyOpsResponse
 
 TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
 
@@ -25198,3 +26395,13 @@ WebhookEndpointsTestsListResult = WebhookTestAttemptPage
 WebhookEndpointsUpdateBody = WebhookEndpointsUpdateParams
 
 WebhookEndpointsUpdateResult = WebhookEndpoint
+
+ZapierHooksCreateBody = ZapierHooksCreateParams
+
+ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+ZapierSamplesRetrieveResponse = _List[WebhookEvent]
+
+ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

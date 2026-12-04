@@ -9,6 +9,7 @@ import { declarationsOf, resolveRegion } from '../region-decl.ts';
 import { formatOf } from '../schema-base.ts';
 import type { SlotOf } from '../schema-slots.ts';
 import { admit } from './admit.ts';
+import { baselineForTemplate, contentScope } from './bind.ts';
 import {
   allowedKinds,
   blockCap,
@@ -109,7 +110,12 @@ export function compileFace(ctx: FaceCtx): RegionPlan[] {
       const r = resolveRegion(byRegion, region);
       const plan = r.ok ? plans.get(r.region) : undefined;
       if (!plan || (r.ok && r.region !== region) !== aliased) continue;
-      const list = ctx.input.blocks?.[region] ?? ctx.baseline?.[region] ?? [];
+      const saved = ctx.input.blocks?.[region];
+      const base = saved ? undefined : ctx.baseline?.[region];
+      // An untouched region draws the design's baseline, less the blocks this template cannot bind.
+      const list =
+        saved ??
+        (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
       plan.blocks.push(...admit(ctx, plan.slot, list));
     }
   return FIT_ORDER.flatMap((r) => plans.get(r) ?? []);

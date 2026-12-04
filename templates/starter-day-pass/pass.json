@@ -15,6 +15,60 @@
       "altText": "DAY-0001"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Pass",
+        "value": "Day pass"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Sam Reed"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "member-poster",
+        "label": "Pass ID",
+        "value": "DAY-0001"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "hours-poster",
+        "label": "Hours",
+        "value": "Until midnight on the day of the first visit."
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Good for one day, any number of entries. It's for you only."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {
@@ -27,7 +81,7 @@
       {
         "key": "holder",
         "label": "Name",
-        "value": "Alex Morgan"
+        "value": "Sam Reed"
       }
     ],
     "secondaryFields": [],

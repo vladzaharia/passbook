@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/templates 200.items[].family: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].variant: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.family: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.variant: field added",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand 200.template.family: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "200.template.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand 200.template.variant: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "200.template.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.family: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.family: field added",
+      "note": "Blueprints of one family (Access, Events, Travel) report family {id, label} and their variant label."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.variant: field added",
+      "class": "additive",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.variant: field added",
+      "note": "The variant label of a blueprint inside its family."
+    }
+  ]
+}
