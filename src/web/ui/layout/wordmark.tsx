@@ -76,6 +76,7 @@ export function Wordmark({
       PassBook
       {surface ? (
         <>
+          {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
           <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
           <span
             aria-hidden
