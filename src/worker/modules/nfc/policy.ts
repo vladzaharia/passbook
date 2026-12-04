@@ -100,10 +100,13 @@ export const doorConfirm = (
   type: Pick<TagTypeFacts, 'confirm'> | null,
   system: TagSystemId,
   confirmBasic: Confirm | undefined,
+  unattended: boolean,
 ): Confirm =>
   strongerConfirm(
     type?.confirm ?? 'none',
-    assuranceOfSystem(system) === 'basic' ? (confirmBasic ?? 'none') : 'none',
+    assuranceOfSystem(system) === 'basic'
+      ? (confirmBasic ?? (unattended ? 'staff' : 'none'))
+      : 'none',
   );
 
 /** A session at a level that takes no tag of this system refuses to bind one: it would never open this door. */

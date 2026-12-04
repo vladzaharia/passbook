@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { dismissStepUp, stepUpState } from '../../lib/step-up.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
 import {
   CHALLENGE,
@@ -144,5 +145,22 @@ describe('badge flow: timeout while listening', () => {
     expect(flow.held()).toEqual({ read: false, challenge: false, timer: false });
     // The next read reaches the door.
     expect(t.present()).toBe(false);
+  });
+});
+
+describe('badge flow: platform step-up', () => {
+  afterEach(dismissStepUp);
+
+  it('a STEP_UP_REQUIRED answer ends the flow as refused and opens the sheet without a retry', async () => {
+    const t = setup(() =>
+      problem(403, { code: 'STEP_UP_REQUIRED', signInUrl: '/auth/breakglass' }),
+    );
+    t.open({ kind: 'step_up' });
+    t.present();
+    await t.flush();
+    expect(t.results).toEqual([{ kind: 'refused', code: 'STEP_UP_REQUIRED', status: 403 }]);
+    expect(t.claims.held()).toBe(false);
+    expect(stepUpState()).toMatchObject({ phase: 'asked', signInUrl: '/auth/breakglass' });
+    expect(stepUpState().retry).toBeUndefined();
   });
 });

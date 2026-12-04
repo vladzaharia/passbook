@@ -12,6 +12,7 @@ import { limitBody } from '../../platform/body-limit.ts';
 import { appSessionScope } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
 import { signOutScanner } from './device-sign-out.ts';
 import { pairHere } from './pairing-token.ts';
@@ -82,6 +83,7 @@ register(
     method: 'post',
     path: '/{id}/pair-here',
     summary: 'Make this browser the scanner',
+    auth: { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     params: IdParamSchema,
     query: RestoreQuerySchema,
     response: ScannerSchema,

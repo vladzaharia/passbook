@@ -4,7 +4,7 @@ import { DEVICE_PASS_MAX_DEVICES, type DevicePassDto } from '@/shared/contracts/
 import type { PassSummaryDto } from '@/shared/contracts/passes.ts';
 import { WB_PASSES } from '@/shared/copy/workbench-passes.ts';
 import { ApiError } from '../../lib/errors.ts';
-import { isStepUp } from '../../lib/step-up.ts';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { Skeleton } from '../../ui/skeleton.tsx';
@@ -53,17 +53,28 @@ export function DevicePhoneView({ passes }: { passes: readonly PassSummaryDto[] 
   const full = active >= limit;
 
   function run(v: DeviceMake, title: string) {
-    make.mutate(v, {
-      onSuccess: (pass) => {
-        setBlocked(false);
-        setShown({ pass, title });
+    const key = v.key ?? crypto.randomUUID();
+    make.mutate(
+      { ...v, key },
+      {
+        onSuccess: (pass) => {
+          setBlocked(false);
+          setShown({ pass, title });
+        },
+        onError: (error) => {
+          if (isStepUp(error)) {
+            // The shared dialog asks for the sign-in; Confirmed makes the click again, with the same key.
+            requestStepUp({
+              signInUrl: (error as { signInUrl?: string }).signInUrl,
+              label: 'Making the pass',
+              retry: { label: 'Make pass', run: () => run({ ...v, key }, title) },
+            });
+          } else if (error instanceof ApiError && error.code === 'DEVICE_PASS_BLOCKED')
+            setBlocked(true);
+          else toast.error(error, D.makeFailed);
+        },
       },
-      onError: (error) => {
-        if (error instanceof ApiError && error.code === 'DEVICE_PASS_BLOCKED') setBlocked(true);
-        // A step-up opens its own dialog; the click is made again after it.
-        else if (!isStepUp(error)) toast.error(error, D.makeFailed);
-      },
-    });
+    );
   }
   function confirmVoid(id: string) {
     voidIt.mutate(id, {
@@ -71,7 +82,15 @@ export function DevicePhoneView({ passes }: { passes: readonly PassSummaryDto[] 
         setAsking(null);
         toast.success(D.voided);
       },
-      onError: (error) => !isStepUp(error) && toast.error(error, D.voidFailed),
+      onError: (error) => {
+        if (isStepUp(error)) {
+          requestStepUp({
+            signInUrl: (error as { signInUrl?: string }).signInUrl,
+            label: 'Voiding the pass',
+            retry: { label: 'Void', run: () => confirmVoid(id) },
+          });
+        } else toast.error(error, D.voidFailed);
+      },
     });
   }
 
