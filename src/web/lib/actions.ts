@@ -222,6 +222,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'nfc.tag_type.update': a('Tag type updated', Settings, 'info'),
   'nfc.tag_type.archive': a('Tag type archived', Archive, 'warning'),
   'tag.bind': a('Tag assigned', Link2, 'success'),
+  'tag.written': a('Tag written', Link2, 'success'),
   'tag.approve': a('Tag assignment approved', BadgeCheck, 'info'),
   'tag.rebind': a('Tag works with changed', ArrowRightLeft, 'info'),
   'tag.expire': a('Tag assignment ended', Clock, 'info'),

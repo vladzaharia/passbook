@@ -34,7 +34,11 @@ async function verifyReadback(
     const want = `${WRITE_PREFIX}${await writeRef(ctx.env, row.orgId, row.mode, row.id)}`;
     const got = req.readback.ndef;
     if (got?.type !== 'U' || got.value !== want) {
-      ctx.log.warn('nfc.tag_write.readback_mismatch', { orgId: a.orgId, writeId: row.id });
+      ctx.log.warn('nfc.tag_write.readback_mismatch', {
+        orgId: a.orgId,
+        writeId: row.id,
+        code: 'TAG_READBACK_MISMATCH',
+      });
       throw mismatch();
     }
   }

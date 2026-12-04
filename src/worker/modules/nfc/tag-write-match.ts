@@ -25,7 +25,7 @@ export async function assertLinkMatches(
     await refHash(ctx.env, who.orgId, who.mode, ref),
   );
   if (named && named !== (await tagRef(ctx.env, who.orgId, who.mode, uid)).ref) {
-    ctx.log.warn('nfc.tag_write.mismatch', { orgId: who.orgId });
+    ctx.log.warn('nfc.tag_write.mismatch', { orgId: who.orgId, code: 'TAG_MISMATCH' });
     throw new ConflictError('This tag does not match its link. Use another tag.', 'TAG_MISMATCH');
   }
 }
