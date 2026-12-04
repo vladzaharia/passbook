@@ -316,7 +316,7 @@ describe('a design detail offers every slot it draws at any size', () => {
     },
   });
   it('lists a slot drawn only on a page when the size is a card, or no size at all', () => {
-    const ids = (size?: string) =>
+    const ids = (size?: Parameters<typeof getDesign>[1]) =>
       getDesign('two-sizes', size, [twoSizes]).offered.map((s) => s.id);
     expect(ids('cr80')).toContain('letter-only');
     expect(ids()).toContain('letter-only');
