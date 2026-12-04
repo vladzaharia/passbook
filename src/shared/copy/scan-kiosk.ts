@@ -96,6 +96,9 @@ export const KIOSK_COPY = {
   help: {
     title: 'Help is on the way',
     coming: "Someone's coming.",
+    asking: 'One moment',
+    approval: 'Waiting for approval',
+    ask: 'Ask for approval',
     cancel: 'Cancel',
   },
   staff: {

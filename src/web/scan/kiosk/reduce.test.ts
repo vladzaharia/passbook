@@ -186,6 +186,31 @@ describe('admit redeem (K-D18)', () => {
     ]);
   });
 
+  it('keeps onTheWay once a view said so', () => {
+    const s = waiting();
+    const on = run(s, [
+      [
+        T0 + 20,
+        {
+          type: 'helpView',
+          epoch: s.epoch,
+          view: { ...approved, state: 'open', handle: undefined, onTheWay: true },
+        },
+      ],
+    ]).state;
+    const again = run(on, [
+      [
+        T0 + 30,
+        {
+          type: 'helpView',
+          epoch: s.epoch,
+          view: { ...approved, state: 'open', handle: undefined },
+        },
+      ],
+    ]).state;
+    expect(again.screen).toMatchObject({ s: 'help', onTheWay: true });
+  });
+
   it('ignores an approval after the screen is gone, and keeps no handle', () => {
     const s = waiting();
     const home = run(s, [[T0 + 10, { type: 'done' }]]);

@@ -7,6 +7,7 @@ import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Attract } from './attract.tsx';
 import { GuestPanel, panelOpen } from './guest-panel.tsx';
+import { HelpCard } from './help-card.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
@@ -53,7 +54,10 @@ export function KioskStage({
   panels = KIOSK_PANELS,
 }: {
   state: KioskState;
-  controller: Pick<KioskController, 'dispatch' | 'read'> & { staff?: KioskController['staff'] };
+  controller: Pick<KioskController, 'dispatch' | 'read'> & {
+    staff?: KioskController['staff'];
+    askAdmit?: KioskController['askAdmit'];
+  };
   brand: Brand;
   accent?: CSSProperties | undefined;
   panels?: KioskPanels;
@@ -108,6 +112,15 @@ export function KioskStage({
         />
       );
     if (scr.s === 'opened') return <OpenedCard brand={brand} />;
+    if (scr.s === 'help')
+      return (
+        <HelpCard
+          screen={scr}
+          brand={brand}
+          unstaffedText={cfg?.help.unstaffedText ?? ''}
+          dispatch={dispatch}
+        />
+      );
     if (scr.s === 'view') {
       const v = scr.view;
       if (v.screen === 'welcome' || v.screen === 'goodbye')
@@ -138,6 +151,14 @@ export function KioskStage({
             brand={brand}
             dispatch={dispatch}
             panels={panels}
+            onAsk={
+              v.screen === 'see_desk' &&
+              scr.via === 'pass' &&
+              state.lastRefusal !== null &&
+              state.net.online
+                ? controller.askAdmit
+                : undefined
+            }
           />
         );
     }

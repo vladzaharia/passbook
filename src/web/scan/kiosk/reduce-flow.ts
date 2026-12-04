@@ -144,7 +144,8 @@ function onHelpView(s: KioskState, e: Ev<'helpView'>): Step {
     ]);
   }
   if (v.state === 'open' || v.state === 'claimed')
-    return to(s, { ...sc, phase: 'waiting', onTheWay: v.onTheWay });
+    // Sticky: a poll never un-promises help the raise said was coming.
+    return to(s, { ...sc, phase: 'waiting', onTheWay: sc.onTheWay || v.onTheWay });
   // Denied, expired, cancelled, handled: nothing left to wait for. The request is over, so no cancel.
   return toHome({ ...s, screen: { ...sc, requestId: null } }, e.now);
 }
