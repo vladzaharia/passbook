@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { QrCode, ShieldCheck } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { admitsOf, admitsWire } from '@/shared/contracts/scanners.ts';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { errorMessage, isApiError, UserMessageError } from '@/web/lib/errors.ts';
@@ -27,7 +27,7 @@ import { KioskGated } from './kiosk-gated.tsx';
 import { KioskReview, waysIn } from './kiosk-review.tsx';
 import { CheckinStep, DoorStep, PresetStep, tileOf } from './kiosk-steps-a.tsx';
 import { ROLE_LABEL, ScreenStep, StaffStep, WalkinStep } from './kiosk-steps-b.tsx';
-import { hoursSummary } from './session-hours.ts';
+import { hoursSentence, hoursSummary } from './session-hours.ts';
 
 /** The server's issue paths (a kiosk settings error is relative to `kiosk`), by the step that fixes them. */
 const SERVER_FIELD_STEP: Record<string, KioskStepId> = {
@@ -52,6 +52,16 @@ for (const key of Object.keys(SERVER_FIELD_STEP)) {
 const KIOSK = 'scanning.selfCheckIn' as const;
 const WALKIN = 'scanning.kioskWalkIn' as const;
 
+/** "Pass, Find me +2": the first way in, then the count of the rest. */
+function checkinSummary(draft: KioskDraft) {
+  const ways = waysIn(draft);
+  const [first, ...rest] = ways;
+  if (!first) return undefined;
+  return rest.length
+    ? `${first}, ${rest[0]}${rest.length > 1 ? ` +${rest.length - 1}` : ''}`
+    : first;
+}
+
 /** Adds a kiosk to a session: preset, door, ways in, walk-in, screen, staff, review, then the pairing code. */
 export function KioskWizard({
   session,
@@ -71,8 +81,8 @@ export function KioskWizard({
   const walkInOk = useEntitled(session.orgId, WALKIN);
   const presets = useKioskPresets();
   const templates = useEligibleTemplates(session.orgId, true);
-  const agreements = useKioskAgreements('agreement', true);
-  const waivers = useKioskAgreements('waiver', true);
+  const agreements = useKioskAgreements(session.orgId, 'agreement');
+  const waivers = useKioskAgreements(session.orgId, 'waiver');
   const add = useAddKiosk(session.id);
   const update = useUpdateSession(session.id);
   const events = useScanEvents(session.orgId);
@@ -90,6 +100,13 @@ export function KioskWizard({
         walkInOk,
       ),
     );
+
+  // Enter or a double-click on a preset picks it and moves on; the pick lands in the next render.
+  const [commitPending, setCommitPending] = useState(false);
+  const commit = (choice: PresetChoice) => {
+    pick(choice);
+    setCommitPending(true);
+  };
 
   async function submit() {
     // The walk-in pass must be one the session accepts (K-D17): add it first, against the revision read.
@@ -135,27 +152,34 @@ export function KioskWizard({
   const summaries: Partial<Record<KioskStepId, string | undefined>> = {
     preset: presetLabel || undefined,
     door: draft.name.trim() || undefined,
-    checkin: waysIn(draft).join(', ') || undefined,
-    walkin: walkOn ? 'On' : 'Off',
-    screen: `Reset ${draft.idleReset} s`,
-    staff: `${ROLE_LABEL[draft.exitRole]} exits`,
+    checkin: checkinSummary(draft),
+    walkin: walkOn ? 'On' : undefined,
+    screen: `${draft.ownStaffed ? 'Own hours' : 'Same hours'} · ${draft.idleReset} s reset`,
+    staff: `${ROLE_LABEL[draft.exitRole]} exits · ${ROLE_LABEL[draft.overrideRole]} overrides`,
   };
   const w = useWizard<KioskStepId>({
     open: true,
     steps: KIOSK_STEPS.map((s) => ({
       ...s,
       skip: s.id === 'walkin' && !walkOn,
+      ...(s.id === 'walkin' ? { skipSummary: 'Off' } : {}),
       summary: summaries[s.id],
     })),
     errors: nonEmpty({
       ...kioskErrors(draft, presets.isSuccess),
-      ...(!kioskOk ? { preset: { wait: 'Not in your plan.' } } : {}),
-      ...(walkOn && !walkInOk ? { walkin: { wait: 'Not in your plan.' } } : {}),
+      ...(!kioskOk ? { preset: { wait: 'Not included in your plan.' } } : {}),
+      ...(walkOn && !walkInOk ? { walkin: { wait: 'Not included in your plan.' } } : {}),
     } as ReturnType<typeof kioskErrors>),
     hints: { preset: 'Choose a preset.' },
     fieldStep: SERVER_FIELD_STEP,
     onFinish: submit,
   });
+
+  useEffect(() => {
+    if (!commitPending) return;
+    setCommitPending(false);
+    if (w.id === 'preset' && draft.preset) w.next();
+  }, [commitPending, draft.preset, w]);
 
   const body = () => {
     switch (w.id) {
@@ -168,6 +192,7 @@ export function KioskWizard({
             presets={presets.data?.items}
             failed={presets.error}
             onPick={pick}
+            onCommit={commit}
           />
         );
       case 'door':
@@ -209,6 +234,7 @@ export function KioskWizard({
               .map((a) => a.title)}
             timeZone={session.timeZone}
             addsToSession={addsPass !== null}
+            sessionHours={hoursSentence(session.hours)}
             onEdit={w.go}
           />
         );
@@ -237,11 +263,7 @@ export function KioskWizard({
               title: `Pair ${made.name}`,
               icon: <QrCode aria-hidden />,
               kind: 'reveal',
-              next: [
-                { title: 'Open the kiosk link', line: 'On the tablet' },
-                { title: 'Guests check in.' },
-                { title: 'Staff get alerts.' },
-              ],
+              next: [{ title: 'Guests check in' }, { title: 'Staff get alerts' }],
               body: (
                 <PairingFace
                   scanner={{ ...made, mode: session.mode }}

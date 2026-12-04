@@ -18,6 +18,7 @@ import type { KioskPreset } from '@/shared/contracts/scan-kiosk-admin.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import {
   Callout,
+  ChoiceGroup,
   FormField,
   Input,
   QueryFailed,
@@ -65,29 +66,26 @@ const PRESET_ICON: Record<KioskPreset['id'], LucideIcon> = {
   box_office: Clapperboard,
 };
 
-const EXTRAS = ['code', 'walkIn', 'leaving'] as const;
 const FIND_SHORT: Record<FindMeKind, string> = {
   name_phone: 'Name and phone',
   email: 'Email',
   member: 'Member no.',
 };
 
-/** The tile's one-line form of the find-me kinds. */
-const FIND_TILE: Record<FindMeKind, string> = {
-  name_phone: 'Name, phone',
-  email: 'Email',
-  member: 'Member no.',
-};
-
-/** What a preset adds to the base (a pass and Find me), so each tile reads differently. */
+/** Every tile reads the same way: the ways in beyond the pass, then what Find me asks for. */
 export function tileOf(p: KioskPreset): PresetTile {
-  const extras = EXTRAS.filter((k) => p.settings.entries[k]).map((k) => ENTRY_LABEL[k]);
+  const ways: string[] = (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
+    .filter((k) => k !== 'pass' && p.settings.entries[k])
+    .map((k) => ENTRY_LABEL[k]);
+  if (p.settings.direction === 'both') ways.push('In and out');
   return {
     value: p.id,
     label: p.label,
     icon: PRESET_ICON[p.id],
-    line: extras.length ? extras.join(', ') : 'Pass and find me',
-    finds: p.settings.findMeKinds.map((k) => FIND_TILE[k]).join(' / '),
+    line: ways.length ? ways.join(' · ') : 'Pass only',
+    finds: p.settings.entries.findMe
+      ? `Asks for ${p.settings.findMeKinds.map((k) => FIND_SHORT[k].toLowerCase()).join(' or ')}`
+      : 'No find me',
   };
 }
 
@@ -96,14 +94,23 @@ export function PresetStep({
   presets,
   failed,
   onPick,
+  onCommit,
 }: {
   draft: KioskDraft;
   presets: readonly KioskPreset[] | undefined;
   failed: unknown;
   onPick: (choice: PresetChoice) => void;
+  onCommit: (choice: PresetChoice) => void;
 }) {
   if (failed) return <QueryFailed error={failed} subject="presets" />;
-  return <PresetPicker tiles={(presets ?? []).map(tileOf)} value={draft.preset} onPick={onPick} />;
+  return (
+    <PresetPicker
+      tiles={(presets ?? []).map(tileOf)}
+      value={draft.preset}
+      onPick={onPick}
+      onCommit={onCommit}
+    />
+  );
 }
 
 export function DoorStep({
@@ -236,18 +243,24 @@ export function CheckinStep({
       </ul>
       {errors.entries ? <Callout tone="warning">{errors.entries}</Callout> : null}
       {draft.entries.findMe ? (
-        <Titled title="Find me asks for">
-          <SegmentedControl
-            label="Find me asks for"
-            value={draft.findMeKinds[0] ?? 'name_phone'}
-            onValueChange={(v) => set({ findMeKinds: [v] })}
-            options={(Object.keys(KIND_LABEL) as FindMeKind[]).map((value) => ({
-              value,
-              label: FIND_SHORT[value],
-            }))}
-          />
-          {errors.findMeKinds ? <Callout tone="warning">{errors.findMeKinds}</Callout> : null}
-        </Titled>
+        <ChoiceGroup
+          multiple
+          label="Find me asks for"
+          idPrefix="kiosk-findme"
+          value={draft.findMeKinds}
+          onChange={(next) => {
+            if (next.length > 0 && next.length <= 3) set({ findMeKinds: next });
+          }}
+          error={errors.findMeKinds}
+          sections={[
+            {
+              options: (Object.keys(FIND_SHORT) as FindMeKind[]).map((value) => ({
+                value,
+                label: FIND_SHORT[value],
+              })),
+            },
+          ]}
+        />
       ) : null}
     </div>
   );

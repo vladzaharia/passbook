@@ -4,11 +4,11 @@ import { zoneLabel } from '@/web/lib/timezones.ts';
 import {
   Callout,
   CheckboxField,
+  Combobox,
   FormField,
   Input,
   QueryFailed,
   SegmentedControl,
-  Select,
   SwitchRow,
   WeekGrid,
 } from '@/web/ui/index.ts';
@@ -39,7 +39,7 @@ export const FIELD_LABEL = {
   phone: 'Phone',
   company: 'Company',
   visiting: 'Visiting',
-  news: 'News and offers',
+  news: 'News',
 } as const;
 export const ROLE_LABEL: Record<'door' | 'desk' | 'manager', string> = {
   door: 'Door',
@@ -64,22 +64,27 @@ export function WalkinStep({
   orgId: string;
 }) {
   const templates = useEligibleTemplates(orgId, true);
-  const agreements = useKioskAgreements('agreement', true);
-  const waivers = useKioskAgreements('waiver', true);
+  const agreements = useKioskAgreements(orgId, 'agreement');
+  const waivers = useKioskAgreements(orgId, 'waiver');
   const items = (templates.data?.pages ?? [])
     .flatMap((p) => p.items)
     .filter((t) => t.supportsCheckIn !== false);
   const forms = [...(agreements.data ?? []), ...(waivers.data ?? [])];
   if (templates.isError) return <QueryFailed error={templates.error} subject="passes" />;
+  const formsError = agreements.error ?? waivers.error;
   return (
     <div className="grid gap-5">
       <SectionHead icon={Ticket} title="Pass" id="kiosk-walkin-pass">
         <FormField label="Pass for new guests" required error={errors.templateId}>
           {(p) => (
-            <Select
-              {...p}
+            <Combobox
+              id={p.id}
+              aria-describedby={p['aria-describedby']}
+              aria-invalid={p['aria-invalid']}
               value={draft.templateId}
               placeholder="Choose a pass"
+              searchPlaceholder="Search passes"
+              emptyText="No passes"
               onValueChange={(templateId) => set({ templateId })}
               options={items.map((t) => ({ value: t.templateId, label: t.name }))}
             />
@@ -105,6 +110,29 @@ export function WalkinStep({
           ))}
         </ul>
         {errors.fields ? <Callout tone="warning">{errors.fields}</Callout> : null}
+        {forms.length ? (
+          <fieldset className="m-0 mt-1 grid gap-2 border-0 p-0">
+            <legend className="mb-1 text-sm font-medium text-fg-strong">
+              Agreements · up to 5
+            </legend>
+            {forms.map((a) => (
+              <CheckboxField
+                key={a.id}
+                label={a.title}
+                checked={draft.agreementIds.includes(a.id)}
+                disabled={!draft.agreementIds.includes(a.id) && draft.agreementIds.length >= 5}
+                onCheckedChange={(on) =>
+                  set({
+                    agreementIds: on
+                      ? [...draft.agreementIds, a.id]
+                      : draft.agreementIds.filter((id) => id !== a.id),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+        ) : null}
+        {formsError ? <QueryFailed error={formsError} subject="agreements" /> : null}
       </SectionHead>
       <SectionHead icon={Send} title="After sign-in" id="kiosk-walkin-after">
         <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised">
@@ -128,26 +156,6 @@ export function WalkinStep({
             />
           </div>
         </div>
-        {forms.length ? (
-          <fieldset className="m-0 mt-1 grid gap-2 border-0 p-0">
-            <legend className="mb-1 text-sm font-medium text-fg-strong">Agreements</legend>
-            {forms.map((a) => (
-              <CheckboxField
-                key={a.id}
-                label={a.title}
-                checked={draft.agreementIds.includes(a.id)}
-                disabled={!draft.agreementIds.includes(a.id) && draft.agreementIds.length >= 5}
-                onCheckedChange={(on) =>
-                  set({
-                    agreementIds: on
-                      ? [...draft.agreementIds, a.id]
-                      : draft.agreementIds.filter((id) => id !== a.id),
-                  })
-                }
-              />
-            ))}
-          </fieldset>
-        ) : null}
       </SectionHead>
     </div>
   );

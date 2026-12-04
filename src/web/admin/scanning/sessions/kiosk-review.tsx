@@ -1,5 +1,6 @@
 import {
   DoorOpen,
+  FileText,
   LayoutGrid,
   Mail,
   Monitor,
@@ -31,6 +32,7 @@ export function KioskReview({
   agreementNames,
   timeZone,
   addsToSession,
+  sessionHours,
   onEdit,
 }: {
   draft: KioskDraft;
@@ -40,6 +42,8 @@ export function KioskReview({
   agreementNames: string[];
   timeZone: string;
   addsToSession: boolean;
+  /** The session's hours in words, shown when the kiosk keeps them. */
+  sessionHours: string;
   onEdit: (id: KioskStepId) => void;
 }) {
   const own = (on: boolean, hours: KioskDraft['hours'], fallback: string) =>
@@ -67,7 +71,7 @@ export function KioskReview({
             {
               icon: DoorOpen,
               title: draft.name.trim(),
-              line: `${DIRECTION_LABEL[draft.direction]} · ${own(draft.ownHours, draft.hours, 'Session hours')}`,
+              line: `${DIRECTION_LABEL[draft.direction]} · ${own(draft.ownHours, draft.hours, `${sessionHours} (${zoneLabel(timeZone)})`)}`,
             },
           ],
         },
@@ -90,12 +94,19 @@ export function KioskReview({
                 id: 'walkin' as const,
                 title: 'Walk-in',
                 rows: [
-                  { icon: Ticket, title: templateName ?? '', line: `Asks for ${asks.join(', ')}` },
-                  { icon: Mail, title: 'Email the host', meta: draft.emailHost ? 'On' : 'Off' },
                   {
-                    icon: UserPlus,
-                    title: `Pass by ${HANDOFF_LABEL[draft.handoff]}`,
-                    line: agreementNames.length ? agreementNames.join(', ') : 'No agreements',
+                    icon: Ticket,
+                    title: templateName ?? 'Loading',
+                    line: `Asks for ${asks.join(', ')}`,
+                  },
+                  { icon: Mail, title: 'Email the host', meta: draft.emailHost ? 'On' : 'Off' },
+                  { icon: UserPlus, title: 'Pass handoff', meta: HANDOFF_LABEL[draft.handoff] },
+                  {
+                    icon: FileText,
+                    title: 'Agreements',
+                    ...(agreementNames.length
+                      ? { line: agreementNames.join(', ') }
+                      : { meta: 'None' }),
                   },
                 ],
               },
@@ -107,8 +118,8 @@ export function KioskReview({
           rows: [
             {
               icon: Monitor,
-              title: draft.unstaffedText.trim(),
-              line: `Staffed ${own(draft.ownStaffed, draft.staffedHours, 'same as hours')}`,
+              title: 'When unstaffed',
+              line: `"${draft.unstaffedText.trim()}" · Staffed ${own(draft.ownStaffed, draft.staffedHours, 'same as hours')}`,
               meta: `Reset ${draft.idleReset} s`,
             },
           ],
