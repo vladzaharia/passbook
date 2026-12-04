@@ -123,7 +123,7 @@ export function usePaperDesignSwitch({
       return {
         baselines: scoped(detail.baseline),
         offer: {
-          slots: detail.slots.map((s) => ({ id: s.id, type: s.type })),
+          slots: detail.offered,
           options: detail.options,
         },
       };

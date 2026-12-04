@@ -34,7 +34,8 @@ export function paperZoneFor(
 }
 
 /** A time written in UTC (`Z`). A bare date has no `Z`: the content builder keeps validity dates plain. */
-export const isUtcClock = (iso: string | undefined): boolean => Boolean(iso) && /Z$/.test(iso as string);
+export const isUtcClock = (iso: string | undefined): boolean =>
+  Boolean(iso) && /Z$/.test(iso as string);
 
 function zoneName(zone: string, at: Date, style: 'short' | 'longGeneric'): string | undefined {
   let fallback: string | undefined;

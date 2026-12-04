@@ -9,6 +9,7 @@ import { designsFor, printContext, resolveId } from '../../../passkit/print/regi
 import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf } from '../../../passkit/print/schema-base.ts';
 import { DECOR_SLOTS, LOCKED_SLOTS } from '../../../passkit/print/slot-rules.ts';
+import { slotsOf } from '../../../passkit/template/paper-design-issues.ts';
 import { PAPER_SIZES, type PaperSize, stockOf } from '../../../passkit/template/paper-sizes.ts';
 import type {
   PrintDesignDetail,
@@ -147,6 +148,7 @@ export function getDesign(
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
+    offered: [...slotsOf(d)].map(([id, type]) => ({ id, type })),
     baseline: bind ? baselinesForTemplate(baseline, bind) : baseline,
     regionFaces,
     regionRules,

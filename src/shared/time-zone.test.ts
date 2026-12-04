@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TIME_ZONE, isCalendarMidnight, isDateOnly, resolveOrgTimeZone } from './time-zone.ts';
+import {
+  DEFAULT_TIME_ZONE,
+  isCalendarMidnight,
+  isDateOnly,
+  resolveOrgTimeZone,
+} from './time-zone.ts';
 
 describe('resolveOrgTimeZone', () => {
   it('is Seattle time with no setting', () => {

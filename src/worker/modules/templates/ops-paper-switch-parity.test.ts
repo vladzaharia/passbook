@@ -304,3 +304,24 @@ describe('a switch to the default design (none named) prunes options against tha
     expect(issues).toEqual([]);
   });
 });
+
+describe('a design detail offers every slot it draws at any size', () => {
+  const twoSizes = PrintDesignSchema.parse({
+    id: 'two-sizes',
+    name: 'two-sizes',
+    fits: { kinds: ['admission'] },
+    formats: {
+      'card-landscape': { front: { slots: [textSlot('title')] } },
+      page: { front: { slots: [textSlot('title'), textSlot('letter-only')] } },
+    },
+  });
+  it('lists a slot drawn only on a page when the size is a card, or no size at all', () => {
+    const ids = (size?: string) =>
+      getDesign('two-sizes', size, [twoSizes]).offered.map((s) => s.id);
+    expect(ids('cr80')).toContain('letter-only');
+    expect(ids()).toContain('letter-only');
+    expect(getDesign('two-sizes', 'cr80', [twoSizes]).slots.map((s) => s.id)).not.toContain(
+      'letter-only',
+    );
+  });
+});

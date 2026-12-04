@@ -127,6 +127,8 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   defaultFor: z.array(z.object({ kind: z.enum(PAPER_KINDS), format: z.string() })),
   /** With `size`: what each face draws there, parts expanded. These are the ids `paper-slot` edits. */
   slots: z.array(PrintDesignSlotSchema),
+  /** Every slot the design draws at any size, parts expanded: what a design switch keeps edits for. Without `size` too. */
+  offered: z.array(z.object({ id: z.string(), type: z.string() })),
   /** With `size`: the design's own block list for each region it draws there (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block)),
   /** With `size`: the face each drawn region sits on as the template prints it; a block moves only within a face. */

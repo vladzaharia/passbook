@@ -69,7 +69,10 @@ export function gaugeSpans(
     return undefined;
   const tz = zone ?? DEFAULT_TIME_ZONE;
   const month = scale === 'month';
-  const [a, b] = [wall(from, tz, month && dateOnly.from === true), wall(to, tz, month && dateOnly.to === true)];
+  const [a, b] = [
+    wall(from, tz, month && dateOnly.from === true),
+    wall(to, tz, month && dateOnly.to === true),
+  ];
   if (!a || !b) return undefined;
   if (scale === 'clock') {
     if (to - from >= HALF_DAY * 60_000) return { spans: [[0, 1]], cells: 12 };
