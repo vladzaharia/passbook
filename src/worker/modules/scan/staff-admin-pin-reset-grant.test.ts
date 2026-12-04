@@ -51,7 +51,9 @@ describe('a PIN reset grant', () => {
     ]);
     const ctx = createServiceContext(env, { clock });
     const { authority } = await kit.serviceAuthority(ctx);
-    await expect(commitPinReset(ctx, authority.userId, authority, stale, true)).rejects.toMatchObject({
+    await expect(
+      commitPinReset(ctx, authority.userId, authority, stale, true),
+    ).rejects.toMatchObject({
       status: 409,
     });
     expect(await counter(person.id)).toEqual({ count: 2 });
