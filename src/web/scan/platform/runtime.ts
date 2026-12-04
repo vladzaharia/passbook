@@ -19,6 +19,7 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
+import { browserClock } from './browser-clock.ts';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { chipText } from './chip-text.ts';
@@ -43,11 +44,7 @@ export async function createRuntime(
   announce: (message: Announcement) => void,
   slot?: ClaimsSlot,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
+  const clock = browserClock();
   const {
     db,
     unsure,
