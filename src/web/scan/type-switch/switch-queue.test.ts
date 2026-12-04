@@ -6,7 +6,7 @@ import { believe } from './switch.ts';
 let errors: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   vi.useFakeTimers();
-  errors = vi.spyOn(globalThis['console'], 'error').mockImplementation(() => undefined);
+  errors = vi.spyOn(globalThis.console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => {
   vi.useRealTimers();
