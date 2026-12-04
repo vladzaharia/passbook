@@ -17,7 +17,10 @@ export interface OptionTileProps {
   /** Enter or double-click: pick and move on (wizards advance). */
   onCommit?: (value: string) => void;
   disabled?: boolean;
+  /** Merged into the card, after its defaults. */
   className?: string;
+  /** False when the tile acts as a button: no radio dot. */
+  mark?: boolean;
 }
 
 /**
@@ -36,6 +39,7 @@ export function OptionTile({
   onCommit,
   disabled,
   className,
+  mark,
 }: OptionTileProps) {
   const id = useId();
   return (
@@ -45,7 +49,6 @@ export function OptionTile({
       className={cn(
         'group block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-        className,
       )}
     >
       <input
@@ -72,6 +75,8 @@ export function OptionTile({
         media={media}
         checked={checked}
         gated={disabled}
+        {...(mark === undefined ? {} : { mark })}
+        className={className}
       />
     </label>
   );
