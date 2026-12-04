@@ -27,7 +27,7 @@ import {
   SegmentedControl,
   SkeletonTimeline,
 } from '../../../ui/index.ts';
-import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { useNow } from '../../../ui/rel-time.tsx';
 import { usePassEvents } from './sync-api.ts';
 import {
   eventCodes,
@@ -38,6 +38,7 @@ import {
   shortDevice,
 } from './sync-model.ts';
 import { TabCard } from './tab-card.tsx';
+import { At } from './zoned-time.tsx';
 
 type Filter = EventGroup | 'all';
 const FILTERS = [
@@ -75,7 +76,7 @@ const DOT = {
   danger: 'border-danger-border bg-danger-subtle text-danger',
 } as const;
 
-function Child({ e, now }: { e: PassEventDto; now: number }) {
+function Child({ e, now, zone }: { e: PassEventDto; now: number; zone: string | undefined }) {
   const detail = eventDetail(e);
   return (
     <li className="flex flex-wrap items-baseline gap-x-2 text-xs text-fg-muted">
@@ -84,7 +85,7 @@ function Child({ e, now }: { e: PassEventDto; now: number }) {
       {detail ? <span>{detail}</span> : null}
       {eventCodes(e) ? <span className="font-mono">{eventCodes(e)}</span> : null}
       <span className="ml-auto">
-        <RelTime at={e.at} now={now} />
+        <At at={e.at} now={now} zone={zone} />
       </span>
     </li>
   );
@@ -95,11 +96,13 @@ function Row({
   now,
   isNew,
   messageLinks,
+  zone,
 }: {
   row: SyncRow;
   now: number;
   isNew: boolean;
   messageLinks: boolean;
+  zone: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const Icon = iconOf(row);
@@ -132,7 +135,7 @@ function Row({
           ) : null}
           <span className="ml-auto text-xs text-fg-muted">
             {row.folded ? 'Last ' : null}
-            <RelTime at={row.at} now={now} />
+            <At at={row.at} now={now} zone={zone} />
           </span>
         </div>
         {detail ? <p className="line-clamp-2 text-xs break-words text-fg-muted">{detail}</p> : null}
@@ -177,7 +180,7 @@ function Row({
             {open ? (
               <ul className="mt-1 grid gap-1 border-l border-border pl-3">
                 {row.events.map((e) => (
-                  <Child key={e.id} e={e} now={now} />
+                  <Child key={e.id} e={e} now={now} zone={zone} />
                 ))}
               </ul>
             ) : null}
@@ -189,7 +192,17 @@ function Row({
 }
 
 /** The rows own their highlight, so a filter change starts from a clean baseline. */
-function Log({ rows, now, messageLinks }: { rows: SyncRow[]; now: number; messageLinks: boolean }) {
+function Log({
+  rows,
+  now,
+  messageLinks,
+  zone,
+}: {
+  rows: SyncRow[];
+  now: number;
+  messageLinks: boolean;
+  zone: string | undefined;
+}) {
   const fresh = useInsertHighlight(rows.map((r) => r.id));
   return (
     <ol aria-label="Sync log" className="flex flex-col">
@@ -200,6 +213,7 @@ function Log({ rows, now, messageLinks }: { rows: SyncRow[]; now: number; messag
           now={now}
           isNew={fresh.has(row.id)}
           messageLinks={messageLinks}
+          zone={zone}
         />
       ))}
     </ol>
@@ -212,6 +226,7 @@ export function SyncTab({
   active,
   flat,
   messageLinks = true,
+  timeZone,
 }: {
   pass: PassDetailDto;
   active: boolean;
@@ -219,6 +234,8 @@ export function SyncTab({
   flat?: boolean;
   /** Admin links a broadcast's row to its message; the Workbench has no messages. */
   messageLinks?: boolean;
+  /** Exact times read in this zone; the viewer's own when the host has no org zone. */
+  timeZone?: string;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const query = usePassEvents(pass.id, filter, active);
@@ -256,7 +273,13 @@ export function SyncTab({
             {rows.length === 0 ? (
               <EmptyState inline art="activity" title={EMPTY[busy ? shown.current : filter]} />
             ) : (
-              <Log key={shown.current} rows={rows} now={now} messageLinks={messageLinks} />
+              <Log
+                key={shown.current}
+                rows={rows}
+                now={now}
+                messageLinks={messageLinks}
+                zone={timeZone}
+              />
             )}
           </div>
           {query.hasNextPage ? (
