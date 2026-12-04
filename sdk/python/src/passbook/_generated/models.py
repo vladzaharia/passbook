@@ -7062,8 +7062,8 @@ class CreatedScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
-    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
-    view: CreatedScanningDeviceView | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    view: CreatedScanningDeviceView
     allowedTypes: _List[CreatedScanningDeviceAllowedTypesItem] | None = None
     typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
@@ -21988,8 +21988,8 @@ class ScanningDevice(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
-    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
-    view: ScanningDeviceView | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    view: ScanningDeviceView
     allowedTypes: _List[ScanningDeviceAllowedTypesItem] | None = None
     typeStatus: _Dict[str, _Any] | None = None
     input: _Literal["auto", "touch", "keys", None] | str = None
@@ -22498,8 +22498,8 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
-    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
-    view: ScanningSessionsDevicesSetTypeResponseView | None = None
+    type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
+    view: ScanningSessionsDevicesSetTypeResponseView
     allowedTypes: _List[ScanningSessionsDevicesSetTypeResponseAllowedTypesItem] | None = None
     typeStatus: _Dict[str, _Any] | None
     input: _Literal["auto", "touch", "keys", None] | str = None

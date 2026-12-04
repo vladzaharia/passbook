@@ -24,15 +24,14 @@ import { checkKioskReferences, validateKioskSettings } from '../kiosk/settings.t
 import type { TenantPassWrite } from '../passes/http.ts';
 import { commitTypeSwitch } from './device-type-grant.ts';
 import { switchNeeds } from './device-type-needs.ts';
+import { deviceView } from './device-view.ts';
 import { kickScreen } from './live.ts';
-import { latestTypeStatus } from './repo-device-type.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { readScannerScope } from './repo-scope.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 import {
   conflictsWithAllScope,
-  deviceDto,
   projectedDeviceSettings,
   resolveSessionScope,
 } from './scanning-session-dto.ts';
@@ -239,9 +238,9 @@ async function view(
   const settings = projectedDeviceSettings(parent, row, scope);
   const scannerScope = await readScannerScope(ctx.env.DB, scanner, null);
   const conflict = await conflictsWithAllScope(ctx, scanner, scope, settings);
-  const dto = deviceDto(
+  const dto = await deviceView(
+    ctx,
     row,
-    ctx.clock.now(),
     !scannerScope.valid || conflict ? { ...settings, acceptAllTemplates: false } : settings,
   );
   const reason = resolved.option?.reason;
@@ -250,7 +249,7 @@ async function view(
     warnings.push({ code: reason });
   return {
     ...dto,
-    typeStatus: await latestTypeStatus(ctx.env.DB, parent.org_id, parent.mode, id),
+    typeStatus: dto.typeStatus ?? null,
     resolved: {
       type: to,
       shows: resolved.option?.fallback ?? to,

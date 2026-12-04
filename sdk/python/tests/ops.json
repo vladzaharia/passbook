@@ -19016,6 +19016,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19113,6 +19117,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19176,6 +19184,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19247,6 +19259,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19499,6 +19515,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "typeStatus": {
     "state": "pending",
     "requestedAt": 0,
@@ -19615,6 +19635,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",

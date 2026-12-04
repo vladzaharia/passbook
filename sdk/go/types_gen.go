@@ -4327,8 +4327,8 @@ type CreatedScanningDevice struct {
 	Surface          *string                                 `json:"surface"`
 	EffectiveSurface *string                                 `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                `json:"allowedSurfaces,omitempty"`
-	Type             *string                                 `json:"type,omitempty"`
-	View             *CreatedScanningDeviceView              `json:"view,omitempty"`
+	Type             string                                  `json:"type"`
+	View             CreatedScanningDeviceView               `json:"view"`
 	AllowedTypes     []CreatedScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                          `json:"typeStatus,omitempty"`
 	Input            *string                                 `json:"input,omitempty"`
@@ -22448,8 +22448,8 @@ type ScanningDevice struct {
 	Surface          *string                          `json:"surface"`
 	EffectiveSurface *string                          `json:"effectiveSurface"`
 	AllowedSurfaces  []string                         `json:"allowedSurfaces,omitempty"`
-	Type             *string                          `json:"type,omitempty"`
-	View             *ScanningDeviceView              `json:"view,omitempty"`
+	Type             string                           `json:"type"`
+	View             ScanningDeviceView               `json:"view"`
 	AllowedTypes     []ScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                   `json:"typeStatus,omitempty"`
 	Input            *string                          `json:"input,omitempty"`
@@ -23032,8 +23032,8 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Surface          *string                                                  `json:"surface"`
 	EffectiveSurface *string                                                  `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                                 `json:"allowedSurfaces,omitempty"`
-	Type             *string                                                  `json:"type,omitempty"`
-	View             *ScanningSessionsDevicesSetTypeResponseView              `json:"view,omitempty"`
+	Type             string                                                   `json:"type"`
+	View             ScanningSessionsDevicesSetTypeResponseView               `json:"view"`
 	AllowedTypes     []ScanningSessionsDevicesSetTypeResponseAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                                           `json:"typeStatus"`
 	Input            *string                                                  `json:"input,omitempty"`

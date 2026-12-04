@@ -15,6 +15,7 @@ import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
 import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { deviceView } from './device-view.ts';
 import { scannerHasTemplates } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
@@ -25,7 +26,6 @@ import { readScannerScope, readValidEventScope } from './repo-scope.ts';
 import { scannerCredentialLost } from './scanner-credential-lost.ts';
 import {
   conflictsWithAllScope,
-  deviceDto,
   effectiveSessionSettings,
   resolveSessionScope,
   type SessionReadAuthority,
@@ -230,9 +230,9 @@ export async function scanWorkspace(
       : { ...session, accepts: null, settings: { ...session.settings, acceptAllTemplates: false } },
     device: {
       ...withoutFollows(
-        deviceDto(
+        await deviceView(
+          ctx,
           observed.device,
-          ctx.clock.now(),
           current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
         ),
       ),
