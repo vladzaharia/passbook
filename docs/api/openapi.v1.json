@@ -62724,7 +62724,8 @@
                   "type": "string",
                   "enum": [
                     "manual",
-                    "invitation"
+                    "invitation",
+                    "derived"
                   ]
                 },
                 "createdAt": {
@@ -62808,7 +62809,8 @@
             "type": "string",
             "enum": [
               "manual",
-              "invitation"
+              "invitation",
+              "derived"
             ]
           },
           "createdAt": {
@@ -109143,6 +109145,9 @@
                     "personal"
                   ]
                 }
+              },
+              "usersGroup": {
+                "type": "boolean"
               },
               "external": {
                 "type": "array",
@@ -213725,6 +213730,7 @@
                     "removes": [
                       "console"
                     ],
+                    "usersGroup": false,
                     "external": [
                       "console"
                     ],

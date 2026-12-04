@@ -16883,6 +16883,7 @@ type PlatformUsersOffboardResponsePlan struct {
 	Sessions     int64                                               `json:"sessions"`
 	SandboxOrgID *string                                             `json:"sandboxOrgId"`
 	Removes      []string                                            `json:"removes"`
+	UsersGroup   *bool                                               `json:"usersGroup,omitempty"`
 	External     []string                                            `json:"external"`
 	Blockers     []PlatformUsersOffboardResponsePlanBlockersItem     `json:"blockers"`
 }

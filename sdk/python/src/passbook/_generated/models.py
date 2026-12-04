@@ -15296,7 +15296,7 @@ class PlatformGroupsMembersCreateResponse(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsMembersDeleteResponse(_Model):
@@ -15306,7 +15306,7 @@ class PlatformGroupsMembersListItem(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsMembersListResponse(_Model):
@@ -15317,7 +15317,7 @@ class PlatformGroupsMembersListResponseItemsItem(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsRulesCreateParams(_Model):
@@ -17345,6 +17345,7 @@ class PlatformUsersOffboardResponsePlan(_Model):
     sessions: int
     sandboxOrgId: str | None
     removes: _List[_Literal["console", "developer", "support", "personal"] | str]
+    usersGroup: bool | None = None
     external: _List[_Literal["console", "developer", "support", "personal"] | str]
     blockers: _List[PlatformUsersOffboardResponsePlanBlockersItem]
 
