@@ -1,0 +1,62 @@
+import { grant } from '../../platform/authority.ts';
+import { rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { writePart } from '../../platform/authority-include.ts';
+import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { type AppleCredential, devicePrincipal } from './repo-credential.ts';
+
+/** How long after a delivery to the holder the pass may be personalized. */
+export const PERSONALIZE_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+/** A delivery of the file to the holder (download, email, claim) opens the window for this credential generation. */
+export async function openPersonalizationWindow(
+  ctx: ServiceContext,
+  pass: AppleCredential,
+): Promise<void> {
+  const g = grant(ctx, {
+    purpose: 'org_mode.pass.personalize',
+    principal: devicePrincipal(pass),
+    target: pass.id,
+    checks: [
+      rowIs('passes', pass.id, { deleted_at: null }, 'lineage'),
+      rawCheck(
+        'lineage',
+        "NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = ? AND t.state = 'pending')",
+        [pass.id],
+      ),
+    ],
+    codes: { actor: 'CREDENTIAL_STALE', org: 'CREDENTIAL_STALE', lineage: 'CREDENTIAL_STALE' },
+    tables: ['pass_personalization_windows'],
+  });
+  g.include(
+    writePart(
+      `INSERT OR REPLACE INTO pass_personalization_windows (pass_id, credential_generation, closes_at)
+       SELECT {pass}, ?, ? WHERE {grant}`,
+      [pass.credentialGeneration, ctx.clock.now() + PERSONALIZE_WINDOW_MS],
+    ),
+  );
+  try {
+    await g.commit();
+  } catch (error) {
+    // Best effort: a stale credential has nothing to open, and the delivery already succeeded.
+    ctx.log.warn('apple.personalize_window_skipped', {
+      code: 'PERSONALIZATION_WINDOW_SKIPPED',
+      passId: pass.id,
+      error,
+    });
+  }
+}
+
+export async function personalizationWindowOpen(
+  db: D1Database,
+  pass: AppleCredential,
+  now: number,
+): Promise<boolean> {
+  return (
+    (await first(
+      db,
+      'SELECT 1 FROM pass_personalization_windows WHERE pass_id = ? AND credential_generation = ? AND closes_at > ?',
+      [pass.id, pass.credentialGeneration, now],
+    )) !== null
+  );
+}

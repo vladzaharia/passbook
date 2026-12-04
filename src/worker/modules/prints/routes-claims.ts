@@ -8,6 +8,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
 import { CLAIM_PAGE_HEADERS, renderClaimPage } from '../../ssr/claim-page.ts';
 import { requestTheme } from '../../ssr/head.ts';
+import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { svc } from '../passes/http.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
@@ -114,6 +115,7 @@ register(
         throw error;
       }
       await recordCopy(ctx, pass, 'apple');
+      await openPersonalizationWindow(ctx, pass);
       return new Response(response.body, {
         status: 200,
         headers: new Headers([...response.headers, ...Object.entries(noStore)]),

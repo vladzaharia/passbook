@@ -55,7 +55,7 @@ export function PassTabs({
       >
         {pass.stamps ? <StampsCard pass={pass} stamps={pass.stamps} readOnly={readOnly} /> : null}
         {pass.term ? <TermCard pass={pass} term={pass.term} readOnly={readOnly} /> : null}
-        {template.data ? <AccessCard pass={pass} manifest={template.data.manifest} /> : null}
+        {template.data ? <AccessCard pass={pass} manifest={template.data.manifest} readOnly={readOnly} /> : null}
         {template.isError ? (
           <ErrorState inline error={template.error} onRetry={() => void template.refetch()} />
         ) : template.data ? (

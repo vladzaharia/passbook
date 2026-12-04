@@ -24,6 +24,7 @@ import {
   presentationHeaders,
   renderPresentationPage,
 } from '../../ssr/presentation-page.tsx';
+import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
@@ -205,6 +206,7 @@ register(
       if (response.status === 200) {
         await recordBundleEvents(ctx, bundle, 'bundle.downloaded', [pass.id]);
         await recordCopy(ctx, pass, 'apple');
+        await openPersonalizationWindow(ctx, pass);
       }
       await assertBundleMember(ctx, bundle, pass);
     } catch (error) {

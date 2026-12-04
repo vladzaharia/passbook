@@ -257,6 +257,30 @@ describe('update', () => {
   });
 });
 
+describe('personalization reset', () => {
+  it('is for a session only, and rotates the credential to the same holder', async () => {
+    const created = (await (
+      await create(auth.admin(), { holderEmail: 'holder@example.test' })
+    ).json()) as { id: string };
+    const key = await auth.apiKey({ orgId: kit.org.id, scopes: ['passes:write'] });
+    const path = `/passes/${created.id}/personalization/reset`;
+    expect((await api(path, { method: 'POST', headers: key })).status).toBe(403);
+    expect((await api(path, { method: 'POST', headers: auth.admin() })).status).toBe(200);
+    const transfer = await first<{ target_holder_email: string; state: string }>(
+      kit.env.DB,
+      'SELECT target_holder_email, state FROM pass_credential_transfers WHERE pass_id = ?',
+      [created.id],
+    );
+    expect(transfer?.target_holder_email).toBe('holder@example.test');
+    const audit = await first(
+      kit.env.DB,
+      "SELECT 1 FROM audit_log WHERE action = 'pass.personalization_reset' AND target_id = ?",
+      [created.id],
+    );
+    expect(audit).not.toBeNull();
+  });
+});
+
 describe('per-pass images', () => {
   const put = (id: string, name: string, body: BodyInit, headers: Headers = auth.admin()) =>
     api(`/passes/${id}/assets/${name}`, {

@@ -1,7 +1,7 @@
 import * as asn1 from 'asn1js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { deviceToken, fakeAuth, persistTemplate } from '../../../../test/helpers/index.ts';
+import { deviceToken, fakeAuth, linkToken, persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
@@ -16,6 +16,7 @@ import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { updatePass } from '../passes/service.ts';
 import { devicePrincipal } from './repo-credential.ts';
+import { openPersonalizationWindow, PERSONALIZE_WINDOW_MS } from './repo-personalize-window.ts';
 
 const ORIGIN = 'https://wallet.test';
 const TYPE = 'pass.im.plrs.wallet';
@@ -26,7 +27,7 @@ beforeAll(async () => {
   kit = await setupKit();
   // Publishing revalidates the keyset, and only an empty reference store may initialize it.
   await ensureCredentialRefKeyset(kit.env.DB, kit.env);
-  app = createApp({ stores: fakeAuth(ORIGIN).stores });
+  app = createApp({ stores: fakeAuth(ORIGIN).stores, clock: kit.clock });
 });
 
 const call = (path: string, init: RequestInit = {}, env: AppEnv = kit.env) =>
@@ -52,7 +53,7 @@ describe('personalize', () => {
       body: payload,
     });
 
-  async function personalizable(mode: 'live' | 'test' = 'live'): Promise<Pass> {
+  async function personalizable(mode: 'live' | 'test' = 'live', open = true): Promise<Pass> {
     const icon = new Uint8Array(
       await new Response(await kit.registry.openAsset(kit.template, 'icon.png')).arrayBuffer(),
     );
@@ -100,6 +101,7 @@ describe('personalize', () => {
     await run(kit.env.DB, 'UPDATE signing_identities SET nfc_enabled = 1 WHERE id = ?', [
       pass.identityId,
     ]);
+    if (open) await openPersonalizationWindow(kit.ctx, pass);
     return pass;
   }
 
@@ -117,6 +119,38 @@ describe('personalize', () => {
       body: body(),
     });
     await expectProblem(unknown, 404, 'PERSONALIZATION_UNAVAILABLE');
+  });
+
+  it('refuses the first personalization outside a window, and a download opens one', async () => {
+    const pass = await personalizable('live', false);
+    await expectProblem(await post(pass), 404, 'PERSONALIZATION_UNAVAILABLE');
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM pass_personalizations WHERE pass_id = ?', [pass.id]),
+    ).toBeNull();
+    const file = await app.request(
+      `${ORIGIN}/p/${await linkToken(kit.env, pass)}/pass.pkpass`,
+      {},
+      kit.env,
+    );
+    expect(file.status).toBe(200);
+    expect((await post(pass)).status).toBe(200);
+  });
+
+  it('closes the window after 48 hours, and a stored token still retries', async () => {
+    const pass = await personalizable('live', false);
+    await openPersonalizationWindow(kit.ctx, pass);
+    kit.clock.advance(PERSONALIZE_WINDOW_MS + 1);
+    await expectProblem(await post(pass), 404, 'PERSONALIZATION_UNAVAILABLE');
+    kit.clock.advance(-PERSONALIZE_WINDOW_MS);
+    expect((await post(pass)).status).toBe(200);
+    kit.clock.advance(PERSONALIZE_WINDOW_MS);
+    expect((await post(pass)).status).toBe(200);
+  });
+
+  it('does not honor a window of an earlier credential generation', async () => {
+    const pass = await personalizable();
+    await run(kit.env.DB, 'UPDATE passes SET credential_generation = credential_generation + 1 WHERE id = ?', [pass.id]);
+    await expectProblem(await post(pass), 404, 'PERSONALIZATION_UNAVAILABLE');
   });
 
   it('does not personalize a quarantined test pass', async () => {

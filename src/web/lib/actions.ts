@@ -145,6 +145,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.resend_email': a('Pass email resent', I.sendEmail, 'info'),
   'pass.new_code': a('New code made', I.rotate, 'info'),
   'pass.join_lookup_replaced': a('Lookup number replaced', I.rotate, 'info'),
+  'pass.personalization_reset': a('Apple personalization reset', I.rotate, 'warning'),
   'pass.rotate_link': a('Pass link rotated', I.rotate, 'info'),
   'pass.channels_change': a('Pass channels changed', I.edit, 'info'),
   'pass.print': a('Ticket printed', I.edit, 'info'),
