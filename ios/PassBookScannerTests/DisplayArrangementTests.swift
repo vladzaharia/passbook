@@ -185,6 +185,18 @@ final class DisplayArrangementTests: XCTestCase {
         XCTAssertEqual(results().last?["code"] as? String, "UNSUPPORTED")
     }
 
+    func testRefusalCodesFollowShapeThenRoleThenAvailability() {
+        hello()
+        for _ in 0..<20 {
+            send("assignDisplays", ["id": "a", "assign": ["outer": "scanner", "bogus": "off"]])
+            XCTAssertEqual(results().last?["code"] as? String, "UNSUPPORTED")
+            send("assignDisplays", ["id": "b", "assign": ["outer": "customer", "external": "operator"]])
+            XCTAssertEqual(results().last?["code"] as? String, "UNSUPPORTED_ROLE")
+            send("assignDisplays", ["id": "c", "assign": ["external": 3, "outer": "operator"]])
+            XCTAssertEqual(results().last?["code"] as? String, "UNSUPPORTED")
+        }
+    }
+
     func testARefusedMapAppliesNothing() {
         hello()
         let surface = FakeSurface(CGSize(width: 800, height: 600))

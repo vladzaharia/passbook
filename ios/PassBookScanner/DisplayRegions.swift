@@ -74,18 +74,23 @@ enum DisplayAssignment: Equatable {
     case accepted([SecondaryRegion: SecondaryRole])
     case refused(String)
 
-    /// Roles outside `SecondaryRole` (scanner, operator, auto, anything unknown) are `UNSUPPORTED_ROLE`; a region the
-    /// device does not list is `REGION_UNAVAILABLE`; a malformed map is `UNSUPPORTED`. All or nothing. A region the
-    /// map leaves out is Off.
+    /// Checked in a fixed order, as on Android: shape (every key a secondary region, every value a string), then roles
+    /// (anything outside `SecondaryRole`, such as scanner, operator, auto or unknown, is `UNSUPPORTED_ROLE`), then
+    /// availability (`REGION_UNAVAILABLE` for a region the device does not list). All or nothing. A region the map
+    /// leaves out is Off.
     static func resolve(_ assign: Any?, in snapshot: DisplaySnapshot) -> DisplayAssignment {
         guard let map = assign as? [String: Any] else { return .refused("UNSUPPORTED") }
-        var wanted: [SecondaryRegion: SecondaryRole] = [:]
+        var names: [SecondaryRegion: String] = [:]
         for (key, value) in map {
-            guard let region = SecondaryRegion(rawValue: key) else { return .refused("UNSUPPORTED") }
-            guard let name = value as? String, let role = SecondaryRole(rawValue: name) else { return .refused("UNSUPPORTED_ROLE") }
-            if role != .off, !snapshot.accepts(region) { return .refused("REGION_UNAVAILABLE") }
+            guard let region = SecondaryRegion(rawValue: key), let name = value as? String else { return .refused("UNSUPPORTED") }
+            names[region] = name
+        }
+        var wanted: [SecondaryRegion: SecondaryRole] = [:]
+        for (region, name) in names {
+            guard let role = SecondaryRole(rawValue: name) else { return .refused("UNSUPPORTED_ROLE") }
             wanted[region] = role
         }
+        for (region, role) in wanted where role != .off && !snapshot.accepts(region) { return .refused("REGION_UNAVAILABLE") }
         return .accepted(wanted)
     }
 }
