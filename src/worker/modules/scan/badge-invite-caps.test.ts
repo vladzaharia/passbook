@@ -21,8 +21,8 @@ const invite = (id = badge.id, mode: 'live' | 'test' = 'live') =>
 const counters = () =>
   all<{ key: string; count: number }>(
     t.db,
-    "SELECT key, count FROM counters WHERE key LIKE 'scan:binvite:' || ? || ':%'",
-    [t.orgId],
+    'SELECT key, count FROM counters WHERE instr(key, ?) = 1',
+    [`scan:binvite:${t.orgId}:`],
   );
 const inviteAudits = async () =>
   (
@@ -53,10 +53,10 @@ describe('invite cap', () => {
   });
 
   it('counts each badge on its own', async () => {
-    const other = await t.k.link();
+    const other = await t.liveBadge();
     for (let i = 0; i < 3; i += 1) expect((await invite()).status).toBe(200);
     expect((await invite()).status).toBe(429);
-    expect((await invite(other.body.id)).status).toBe(200);
+    expect((await invite(other.id)).status).toBe(200);
   });
 
   it('starts again on a new day', async () => {
