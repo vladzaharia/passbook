@@ -20,7 +20,6 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-staff-badge', 'badge', 'cr80p'],
   ['starter-credential', 'credential', 'cr80'],
   ['starter-generic', 'membership', 'cr80'],
-  ['starter-poster-generic', 'membership', 'cr80'],
   ['starter-pack', 'coupon', 'half'],
   ['starter-booking', 'booking', 'half-letter'],
   ['starter-boarding-pass', 'journey', 'atb'],

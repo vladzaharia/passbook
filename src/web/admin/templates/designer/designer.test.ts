@@ -295,7 +295,6 @@ describe('starters stay valid after edits', () => {
     'event-ticket',
     'store-card',
     'boarding-pass',
-    'poster-generic',
   ]) {
     it(`starter-${slug}`, () => {
       const dir = join(process.cwd(), 'templates', `starter-${slug}`);

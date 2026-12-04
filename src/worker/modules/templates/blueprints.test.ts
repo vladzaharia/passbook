@@ -258,6 +258,28 @@ describe('use a blueprint', () => {
     );
   });
 
+  it('uses the blueprint a retired id folded into, and still refuses an unknown one', async () => {
+    const res = await kit.post('/baked:starter-poster-generic/use', {
+      orgId: kit.org.id,
+      name: 'Folded Card',
+    });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as Detail).fromBlueprint).toMatchObject({
+      id: 'baked:starter-generic',
+      name: 'Membership',
+    });
+    const check = await kit.post('/baked:starter-poster-generic/use/check', {
+      orgId: kit.org.id,
+      name: 'Folded Check',
+      version: await draftOf('baked:starter-generic'),
+    });
+    expect(check.status).toBe(200);
+    expect(
+      (await kit.post('/baked:starter-poster-nope/use', { orgId: kit.org.id, name: 'X Card' }))
+        .status,
+    ).toBe(404);
+  });
+
   it('refuses a blueprint that is no longer offered, with its own code', async () => {
     // A blueprint that left the build is archived by the sync; one still in the build is reactivated.
     const id = 'baked:retired-blueprint';

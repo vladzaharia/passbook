@@ -131,7 +131,7 @@ export const ROWS_V1_A: readonly PricingRow[] = [
   brand('Send email from your own domain', [F, F, F, T, T, T], F),
 
   templates('Templates', [2, 5, 10, 100, 500, null]),
-  templates('All 23 blueprints', all(T)),
+  templates('All 22 blueprints', all(T)),
   templates('Visual designer', all(T)),
   templates('Boarding pass and transit ticket style', [F, T, T, T, T, T]),
   templates('Upload your own template files', [F, F, T, T, T, T]),
