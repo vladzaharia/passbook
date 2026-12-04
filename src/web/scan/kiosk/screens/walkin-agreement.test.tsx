@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { TERMS, WAIVER } from '../fixtures.test-support.ts';
 import { emptyDraft } from '../reduce-walkin.ts';
 import { WalkinAgreement } from './walkin-agreement.tsx';
@@ -13,7 +14,10 @@ describe('WalkinAgreement', () => {
     expect(screen.getByTestId('kiosk-walkin-text')).toHaveTextContent('Wear your badge.');
     expect(screen.queryByTestId('kiosk-signature')).toBeNull();
     expect(screen.queryByTestId('kiosk-walkin-minor')).toBeNull();
-    fireEvent.click(screen.getByTestId('kiosk-walkin-agree'));
+    const agree = screen.getByRole('checkbox', { name: KIOSK_COPY.walkIn.agree });
+    expect(agree).toBe(screen.getByTestId('kiosk-walkin-agree'));
+    expect(agree).not.toBeChecked();
+    fireEvent.click(agree);
     expect(dispatch).toHaveBeenCalledWith({
       type: 'walkInSign',
       versionId: 'v-terms',

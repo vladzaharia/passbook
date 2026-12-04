@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { KioskAgreementText } from '../../../../shared/contracts/scan-agreements.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { Checkbox } from '../../../ui/checkbox.tsx';
 import { FormField } from '../../../ui/field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { WalkInDraft } from '../types.ts';
@@ -12,7 +13,8 @@ import { SignaturePad } from './signature-pad.tsx';
 
 type Typing = 'name' | 'minor' | null;
 
-function Check({
+/** A kiosk-sized row: the whole label toggles the kit checkbox. */
+export function WalkinCheck({
   checked,
   onChange,
   testId,
@@ -23,13 +25,15 @@ function Check({
   testId: string;
   children: string;
 }) {
+  const id = useId();
   return (
-    <label className="kwalk-check">
-      <input
-        type="checkbox"
+    <label className="kwalk-check" htmlFor={id}>
+      <Checkbox
+        id={id}
+        className="pointer-coarse:-mx-3"
         checked={checked}
         data-testid={testId}
-        onChange={(e) => onChange(e.target.checked)}
+        onCheckedChange={(v) => onChange(v === true)}
       />
       <span>{children}</span>
     </label>
@@ -76,13 +80,13 @@ export function WalkinAgreement({
         ))}
       </section>
       {guardian ? (
-        <Check
+        <WalkinCheck
           checked={draft.minor.on}
           testId="kiosk-walkin-minor"
           onChange={(on) => dispatch({ type: 'walkInMinor', patch: { on } })}
         >
           {KIOSK_COPY.walkIn.forMinor}
-        </Check>
+        </WalkinCheck>
       ) : null}
       {(guardian && draft.minor.on) || waiver ? (
         <div className="kwalk-pair">
@@ -142,13 +146,13 @@ export function WalkinAgreement({
           onChange={(signature) => patch({ signature })}
         />
       ) : (
-        <Check
+        <WalkinCheck
           checked={sign?.agreed === true}
           testId="kiosk-walkin-agree"
           onChange={(agreed) => patch({ agreed })}
         >
           {KIOSK_COPY.walkIn.agree}
-        </Check>
+        </WalkinCheck>
       )}
       {typing ? (
         <KeysPortal slot={slot}>
