@@ -92,6 +92,7 @@ export function NewKeysetDialog({
           ? {
               title: `Keys of ${made.name}`,
               icon: <KeyRound aria-hidden />,
+              kind: 'reveal',
               body: (
                 <SecretReveal
                   savedLabel="I saved the keys"
@@ -131,7 +132,13 @@ export function NewKeysetDialog({
       {w.id === 'review' ? (
         <WizardReview
           onEdit={w.go}
-          {...(generate ? { note: 'The keys are shown once, after you create it.' } : {})}
+          {...(generate
+            ? {
+                consequences: [
+                  { icon: KeyRound, text: 'The keys are shown once, after you create it.' },
+                ],
+              }
+            : {})}
           sections={[
             {
               id: 'keyset',
