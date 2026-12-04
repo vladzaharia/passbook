@@ -17,7 +17,7 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
-import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
+import { orgIsDeveloper, orgIsPersonal } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { accountRow, activeSubscription } from './repo-accounts.ts';
 import { latestPublishedVersion, loadCatalog } from './repo-catalog.ts';
@@ -101,7 +101,7 @@ export async function prepareOverlay(
   ]);
   if (!account || !sub) throw notFound();
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
-  if (await orgIsDeveloper(db, orgId))
+  if ((await orgIsDeveloper(db, orgId)) || (await orgIsPersonal(db, orgId)))
     throw new ValidationError(
       'That plan does not fit this organization type. Choose another plan.',
       [{ path: 'terms', message: 'Not available for this organization.' }],

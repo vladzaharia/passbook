@@ -17,6 +17,7 @@ describe('the presets list', () => {
       'enterprise',
       'legacy',
       'developer',
+      'personal',
     ]);
   });
 });

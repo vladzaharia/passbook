@@ -4,6 +4,7 @@ import type { ProbeDetectionsSchema } from '@/shared/contracts/connection-probe.
 import { resolvePointer } from '@/shared/records/fields.ts';
 import type { FormValues } from '../../passes/schema-form/index.ts';
 import {
+  askStepUp,
   hostOf,
   type ProbeFailure,
   type ProbeResult,
@@ -94,6 +95,7 @@ export function useExplorer(a: ExplorerArgs) {
         }
       }
     } catch (error) {
+      if (askStepUp(error, () => run(v, auto))) return;
       setFirst(undefined);
       setSecond(undefined);
       setFailure(requestFailure(error));
@@ -115,6 +117,7 @@ export function useExplorer(a: ExplorerArgs) {
         2,
       );
     } catch (error) {
+      if (askStepUp(error, fetchNext)) return;
       setFailure(requestFailure(error));
     }
   }
@@ -141,6 +144,10 @@ export function useExplorer(a: ExplorerArgs) {
       const base = String(cur.value.recordPointer ?? '');
       setEmail({ state: resolvePointer(res.body, `${base}${pointer}`).found ? 'ok' : 'missing' });
     } catch (error) {
+      if (askStepUp(error, () => checkEmail(pointer, ref))) {
+        setEmail({ state: 'idle' });
+        return;
+      }
       setEmail({ state: 'failed', failure: requestFailure(error) });
     }
   }

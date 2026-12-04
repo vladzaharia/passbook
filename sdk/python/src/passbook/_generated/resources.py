@@ -2192,6 +2192,79 @@ class ConnectorsResource:
         return self._core.request("GET", f"/api/v1/connectors/{_p(type)}", result=m.ConnectorsRetrieveResult, **opts)
 
 
+class DataRequestsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def approve(
+        self,
+        id: str,
+        body: m.DataRequestsApproveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsApproveResult:
+        """Approve a data request: erasure starts, an export is written `POST /api/v1/data-requests/{id}/approve`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/approve", body=body, result=m.DataRequestsApproveResult, **opts)
+
+    def create(
+        self,
+        body: m.DataRequestsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsCreateResult:
+        """File a data request for a person `POST /api/v1/data-requests`"""
+        return self._core.request("POST", "/api/v1/data-requests", body=body, result=m.DataRequestsCreateResult, **opts)
+
+    def decline(
+        self,
+        id: str,
+        body: m.DataRequestsDeclineBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsDeclineResult:
+        """Decline an open data request with a reason `POST /api/v1/data-requests/{id}/decline`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/decline", body=body, result=m.DataRequestsDeclineResult, **opts)
+
+    def extend(
+        self,
+        id: str,
+        body: m.DataRequestsExtendBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsExtendResult:
+        """Extend the due date, once `POST /api/v1/data-requests/{id}/extend`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/extend", body=body, result=m.DataRequestsExtendResult, **opts)
+
+    def list(
+        self,
+        *,
+        state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsListResult:
+        """List data requests `GET /api/v1/data-requests`"""
+        return self._core.request("GET", "/api/v1/data-requests", query={"state": state}, result=m.DataRequestsListResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsRetrieveResult:
+        """Read a data request `GET /api/v1/data-requests/{id}`"""
+        return self._core.request("GET", f"/api/v1/data-requests/{_p(id)}", result=m.DataRequestsRetrieveResult, **opts)
+
+    def retrieve_receipt(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsRetrieveReceiptResult:
+        """The retention receipt of an erased request `GET /api/v1/data-requests/{id}/receipt`"""
+        return self._core.request("GET", f"/api/v1/data-requests/{_p(id)}/receipt", result=m.DataRequestsRetrieveReceiptResult, **opts)
+
+    def withdraw(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsWithdrawResult:
+        """Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/withdraw", result=m.DataRequestsWithdrawResult, **opts)
+
+
 class DeliveriesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -5437,6 +5510,14 @@ class WebhookEndpointsResource:
         """Update, pause or resume a webhook endpoint `PATCH /api/v1/webhook-endpoints/{id}`"""
         return self._core.request("PATCH", f"/api/v1/webhook-endpoints/{_p(id)}", body=body, result=m.WebhookEndpointsUpdateResult, **opts)
 
+    def verify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WebhookEndpointsVerifyResult:
+        """Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`"""
+        return self._core.request("POST", f"/api/v1/webhook-endpoints/{_p(id)}/verify", result=m.WebhookEndpointsVerifyResult, **opts)
+
 
 class ZapierHooksResource:
     def __init__(self, core: Core) -> None:
@@ -5501,6 +5582,7 @@ class Resources:
         self.bundles = BundlesResource(core)
         self.connections = ConnectionsResource(core)
         self.connectors = ConnectorsResource(core)
+        self.data_requests = DataRequestsResource(core)
         self.deliveries = DeliveriesResource(core)
         self.events = EventsResource(core)
         self.holders = HoldersResource(core)

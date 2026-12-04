@@ -20,6 +20,8 @@ export function allowedStartUrl(signInUrl: string | undefined): string | null {
 /** The sign-in URL, returning to `here` instead of the surface it guessed. Not an allowed start: the default. */
 export function stepUpHref(signInUrl: string | undefined, here: string): string {
   const url = new URL(allowedStartUrl(signInUrl) ?? DEFAULT_START, 'http://step-up.invalid');
+  // The server's same-person check rides on a fresh sign-in: never leave max_age off.
+  if (url.pathname === '/auth/oidc/start') url.searchParams.set('max_age', '0');
   url.searchParams.set('next', safeNext(here, '/'));
   return `${url.pathname}${url.search}`;
 }

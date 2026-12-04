@@ -4438,6 +4438,238 @@ type CurrentBulkRun struct {
 	Run *BulkRun `json:"run,omitempty"`
 }
 
+type DataRequestsApproveBody = DataRequestsApproveParams
+
+type DataRequestsApproveParams struct {
+	RowVersion int64 `json:"rowVersion"`
+}
+
+type DataRequestsApproveResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsApproveResult = DataRequestsApproveResponse
+
+type DataRequestsCreateBody = DataRequestsCreateParams
+
+type DataRequestsCreateParams struct {
+	Kind         string   `json:"kind"`
+	ContactEmail *string  `json:"contactEmail,omitempty"`
+	PassIds      []string `json:"passIds,omitempty"`
+	ExternalIds  []string `json:"externalIds,omitempty"`
+	VerifiedBy   string   `json:"verifiedBy"`
+	Note         *string  `json:"note,omitempty"`
+}
+
+type DataRequestsCreateResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsCreateResult = DataRequestsCreateResponse
+
+type DataRequestsDeclineBody = DataRequestsDeclineParams
+
+type DataRequestsDeclineParams struct {
+	Reason  string `json:"reason"`
+	Message string `json:"message"`
+}
+
+type DataRequestsDeclineResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsDeclineResult = DataRequestsDeclineResponse
+
+type DataRequestsExtendBody = DataRequestsExtendParams
+
+type DataRequestsExtendParams struct {
+	Message string `json:"message"`
+	Days    *int64 `json:"days,omitempty"`
+}
+
+type DataRequestsExtendResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsExtendResult = DataRequestsExtendResponse
+
+type DataRequestsListQuery struct {
+	State *string `json:"state,omitempty"`
+}
+
+type DataRequestsListResponse struct {
+	Items      []DataRequestsListResponseItemsItem `json:"items"`
+	NextCursor *string                             `json:"nextCursor"`
+}
+
+type DataRequestsListResponseItemsItem struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsListResult = DataRequestsListResponse
+
+type DataRequestsRetrieveReceiptResponse struct {
+	Receipt DataRequestsRetrieveReceiptResponseReceipt `json:"receipt"`
+}
+
+type DataRequestsRetrieveReceiptResponseReceipt struct {
+	ID         string  `json:"id"`
+	Cls        string  `json:"cls"`
+	Kind       string  `json:"kind"`
+	RanAt      int64   `json:"ranAt"`
+	CutoffAt   *int64  `json:"cutoffAt"`
+	PolicyDays *int64  `json:"policyDays"`
+	Deleted    int64   `json:"deleted"`
+	Anonymised int64   `json:"anonymised"`
+	Verified   bool    `json:"verified"`
+	OrgID      *string `json:"orgId"`
+	Seq        int64   `json:"seq"`
+	PrevMac    *string `json:"prevMac"`
+	Mac        string  `json:"mac"`
+	RefsDigest *string `json:"refsDigest"`
+	RequestID  *string `json:"requestId"`
+}
+
+type DataRequestsRetrieveReceiptResult = DataRequestsRetrieveReceiptResponse
+
+type DataRequestsRetrieveResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsRetrieveResult = DataRequestsRetrieveResponse
+
+type DataRequestsWithdrawResponse struct {
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"`
+	State         string         `json:"state"`
+	CreatedAt     int64          `json:"createdAt"`
+	DueAt         int64          `json:"dueAt"`
+	Overdue       bool           `json:"overdue"`
+	Extended      bool           `json:"extended"`
+	PassCount     int64          `json:"passCount"`
+	ContactEmail  *string        `json:"contactEmail"`
+	Note          *string        `json:"note"`
+	Response      *string        `json:"response"`
+	DeclineReason *string        `json:"declineReason"`
+	ClosedAt      *int64         `json:"closedAt"`
+	RowVersion    int64          `json:"rowVersion"`
+	VerifiedBy    *string        `json:"verifiedBy"`
+	Phase         *string        `json:"phase"`
+	ErasedCounts  map[string]any `json:"erasedCounts"`
+	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
+}
+
+type DataRequestsWithdrawResult = DataRequestsWithdrawResponse
+
 type DeliveriesListQuery struct {
 	PassID string `json:"passId"`
 }
@@ -19436,6 +19668,7 @@ type PrintJobsRetrieveResponsePartsItemFit struct {
 	Ellipsized int64    `json:"ellipsized"`
 	Overflow   int64    `json:"overflow"`
 	Moved      int64    `json:"moved"`
+	Omitted    *int64   `json:"omitted,omitempty"`
 	Passes     []string `json:"passes"`
 }
 
@@ -26248,6 +26481,7 @@ type WebhookEndpoint struct {
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
 	OwnerConnectionID       *string  `json:"ownerConnectionId"`
 	DisabledReason          *string  `json:"disabledReason"`
+	VerifiedAt              *int64   `json:"verifiedAt"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -26495,6 +26729,8 @@ type WebhookEndpointsUpdateParams struct {
 
 type WebhookEndpointsUpdateResult = WebhookEndpoint
 
+type WebhookEndpointsVerifyResult = WebhookVerifyResult
+
 type WebhookEvent = any
 
 type WebhookPassRef struct {
@@ -26558,6 +26794,11 @@ type WebhookTestResult struct {
 	DurationMs int64   `json:"durationMs"`
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
+}
+
+type WebhookVerifyResult struct {
+	Verified bool    `json:"verified"`
+	Reason   *string `json:"reason"`
 }
 
 type ZapierHooksCreateBody = ZapierHooksCreateParams
