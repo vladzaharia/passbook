@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOf } from './publish-changes.tsx';
+import { linesOf, lowersLimit } from './publish-changes.tsx';
 
 const cell = (key: string, before: unknown, after: unknown) =>
   ({ path: `planValues.p1.${key}`, before, after }) as never;
@@ -29,5 +29,18 @@ describe('linesOf', () => {
 
   it('heads the block list Pass styles', () => {
     expect(linesOf(cell('templates.stylesBlocked', [], ['coupon']))[0]?.label).toBe('Coupons');
+  });
+});
+
+describe('lowersLimit', () => {
+  it('is true when a limit goes down or loses its unlimited value', () => {
+    expect(lowersLimit([cell('passes.live', 100, 50)])).toBe(true);
+    expect(lowersLimit([cell('passes.live', null, 50)])).toBe(true);
+  });
+
+  it('is false for a raise, a new value or a non-limit change', () => {
+    expect(lowersLimit([cell('passes.live', 50, 100)])).toBe(false);
+    expect(lowersLimit([cell('passes.live', undefined, 50)])).toBe(false);
+    expect(lowersLimit([cell('nfc', 'secure', 'basic')])).toBe(false);
   });
 });

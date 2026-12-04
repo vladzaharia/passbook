@@ -1,7 +1,21 @@
+import { Link } from '@tanstack/react-router';
 import type { CatalogPublishStatus } from '@/shared/contracts/catalog-publish.ts';
-import { Dialog, DialogContent, QueryFailed, Skeleton } from '@/web/ui/index.ts';
+import {
+  Dialog,
+  DialogContent,
+  DoneView,
+  QueryFailed,
+  Skeleton,
+  StepList,
+} from '@/web/ui/index.ts';
 import { OperationProgress } from '@/web/ui/operation/index.ts';
+import { stepItems } from '@/web/ui/operation/steps.ts';
 import { publishOperation } from './publish-queries.ts';
+
+const NEXT = [
+  { title: 'Pricing updates', line: 'The marketing page shows the new prices.' },
+  { title: 'Quotes use it', line: 'New quotes use this version.' },
+] as const;
 
 /** The run: progress until it is done, failed or the status read gave up. */
 export function PublishProgress({
@@ -29,7 +43,24 @@ export function PublishProgress({
   return (
     <Dialog open={open} onOpenChange={(o) => (o || locked ? undefined : onClose())}>
       <DialogContent title={`Publish version ${version}`} footer={null}>
-        {run ? (
+        {run?.status === 'done' ? (
+          <DoneView title="Catalog published" next={NEXT} onDone={onClose}>
+            <div className="flex flex-col gap-3">
+              <StepList
+                label="Publish steps"
+                items={stepItems(publishOperation(run), Date.now())}
+                size="sm"
+              />
+              <Link
+                to="/admin/platform/catalog"
+                onClick={onClose}
+                className="text-sm font-medium text-accent hover:underline"
+              >
+                View catalog →
+              </Link>
+            </div>
+          </DoneView>
+        ) : run ? (
           <div className="flex flex-col gap-3">
             {error ? (
               <QueryFailed error={error} subject="the progress" onRetry={onReloadStatus} compact />

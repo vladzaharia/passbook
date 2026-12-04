@@ -69,6 +69,17 @@ export function linesOf(c: Change): Line[] {
   ];
 }
 
+/** True when a limit in the version drops: a smaller number, or a cap where there was none. */
+export function lowersLimit(changes: readonly Change[]): boolean {
+  return changes.some((c) => {
+    const key = keyOf(c.path);
+    if (!key || entitlementDef(key).kind !== 'limit') return false;
+    const { before, after } = c;
+    if (typeof after !== 'number' || before === undefined) return false;
+    return before === null || (typeof before === 'number' && after < before);
+  });
+}
+
 /** Changes under their plan; what is not about one plan goes last. */
 export function groupChanges(changes: readonly Change[], plans: readonly MatrixPlan[]) {
   return [

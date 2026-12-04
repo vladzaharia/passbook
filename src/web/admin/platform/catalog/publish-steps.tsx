@@ -1,20 +1,22 @@
+import { CalendarClock, Globe, Lock, TrendingDown } from 'lucide-react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
 import {
+  ChoiceGroup,
   FormField,
   NumberField,
-  RadioGroup,
+  type ReviewConsequence,
   Skeleton,
   type WizardReviewSection,
 } from '@/web/ui/index.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import type { MatrixPlan } from './matrix-model.ts';
-import { groupChanges, PublishChanges } from './publish-changes.tsx';
+import { groupChanges, lowersLimit, PublishChanges } from './publish-changes.tsx';
 import type { CatalogDiff } from './publish-queries.ts';
 
 export type PublishStepId = 'changes' | 'prices' | 'review';
 
 export const PUBLISH_STEPS = [
-  { id: 'changes', title: 'Changes', heading: 'Check the changes' },
+  { id: 'changes', title: 'Changes', heading: 'What changed' },
   { id: 'prices', title: 'Prices', heading: 'Set prices' },
   { id: 'review', title: 'Review', heading: 'Check and publish' },
 ] as const;
@@ -31,8 +33,8 @@ export interface PublishOptions {
 }
 
 const MOVE = [
-  { value: 'none', label: 'Keep current prices' },
-  { value: 'next_period', label: 'Move at next period' },
+  { value: 'none', label: 'Keep current prices', icon: Lock },
+  { value: 'next_period', label: 'Move at next period', icon: CalendarClock },
 ] as const;
 
 export const MOVE_LABEL: Record<PublishCatalog['movePrices'], string> = {
@@ -92,13 +94,12 @@ export function StepPrices({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <RadioGroup
-        legend="Prices"
-        options={MOVE}
+      <ChoiceGroup
+        label="Prices"
+        idPrefix="publish-move"
+        sections={[{ options: MOVE }]}
         value={options.movePrices}
-        onValueChange={(v) =>
-          onChange({ ...options, movePrices: v as PublishCatalog['movePrices'] })
-        }
+        onChange={(v) => onChange({ ...options, movePrices: v })}
       />
       <FormField label="Notice" error={noticeError}>
         {(c) => (
@@ -116,7 +117,7 @@ export function StepPrices({
   );
 }
 
-/** One section per step: the count per plan, then the price choice and notice. */
+/** Review: the counts per plan, the price choice, then what it does to organizations. */
 export function reviewSections(
   changes: readonly CatalogDiff['changes'][number][],
   plans: readonly MatrixPlan[],
@@ -126,14 +127,11 @@ export function reviewSections(
     {
       id: 'changes',
       title: 'Changes',
-      items: groupChanges(changes, plans).map((g) => ({
-        label: g.name,
-        value: (
-          <span className="inline-flex items-center gap-2">
-            {g.icon ? <PlanIcon id={g.icon} className="size-5" /> : null}
-            {word(g.items.length, 'change')}
-          </span>
-        ),
+      rows: groupChanges(changes, plans).map((g) => ({
+        icon: g.icon ? undefined : Globe,
+        avatar: g.icon ? <PlanIcon id={g.icon} className="size-6" /> : undefined,
+        title: g.name,
+        meta: word(g.items.length, 'change'),
       })),
     },
     {
@@ -144,5 +142,20 @@ export function reviewSections(
         { label: 'Notice', value: word(options.noticeDays ?? 0, 'day') },
       ],
     },
+  ];
+}
+
+/** Follows the choice, and the limits this version lowers. */
+export function reviewConsequences(
+  changes: readonly CatalogDiff['changes'][number][],
+  options: PublishOptions,
+): ReviewConsequence[] {
+  return [
+    options.movePrices === 'none'
+      ? { icon: Lock, text: 'Current subscriptions keep their prices.' }
+      : { icon: CalendarClock, text: "Prices move at each organization's next period." },
+    ...(lowersLimit(changes)
+      ? [{ icon: TrendingDown, text: "Lower limits apply at each organization's next period." }]
+      : []),
   ];
 }

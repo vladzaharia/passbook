@@ -14,10 +14,12 @@ import {
   usePublishStatus,
 } from './publish-queries.ts';
 import {
+  MOVE_LABEL,
   PUBLISH_HINTS,
   PUBLISH_STEPS,
   type PublishOptions,
   type PublishStepId,
+  reviewConsequences,
   reviewSections,
   StepChanges,
   StepPrices,
@@ -144,7 +146,7 @@ export function PublishDialog({
         s.id === 'changes' && diff.data
           ? word(changes.length, 'change')
           : s.id === 'prices' && noticeOk
-            ? `${word(options.noticeDays ?? 0, 'day')} notice`
+            ? MOVE_LABEL[options.movePrices]
             : undefined,
     })),
     errors: {
@@ -222,7 +224,11 @@ export function PublishDialog({
           />
         ) : null}
         {w.id === 'review' ? (
-          <WizardReview onEdit={w.go} sections={reviewSections(changes, plans, options)} />
+          <WizardReview
+            onEdit={w.go}
+            sections={reviewSections(changes, plans, options)}
+            consequences={reviewConsequences(changes, options)}
+          />
         ) : null}
       </WizardDialog>
       <PublishProgress

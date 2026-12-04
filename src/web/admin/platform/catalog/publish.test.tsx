@@ -109,12 +109,16 @@ describe('publish dialog', () => {
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
     await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
     await next(user);
-    expect(screen.getByText('Move at next period')).toBeInTheDocument();
+    expect(screen.getAllByText('Move at next period').length).toBeGreaterThan(0);
+    expect(screen.getByText("Prices move at each organization's next period.")).toBeInTheDocument();
     expect(screen.getByText('30 days')).toBeInTheDocument();
     await user.click(publishBtn());
     await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 30 }]));
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(2), { timeout: 5000 });
-    await user.click(await screen.findByRole('button', { name: 'Close' }, { timeout: 5000 }));
+    expect(await screen.findByText('Catalog published', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Quotes use it')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View catalog →' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.getByText('Published')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   }, 15000);
@@ -326,12 +330,12 @@ describe('publish run', () => {
     etag = '"v3"';
     await user.click(publishBtn());
     expect(await screen.findByText('This draft changed. Review it again.')).toBeVisible();
-    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    expect(screen.getByText('What changed')).toBeInTheDocument();
     expect(screen.queryByText('1 change')).toBeNull();
     const forward = screen.getByRole('button', { name: /^(Next|Review)$/ });
     expect(forward).toHaveAttribute('aria-disabled', 'true');
     await user.click(forward);
-    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    expect(screen.getByText('What changed')).toBeInTheDocument();
     release?.();
     expect(await screen.findByText('2 changes')).toBeInTheDocument();
     await waitFor(() =>
@@ -474,7 +478,7 @@ describe('closing the dialog', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await openDialog(user);
-    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    expect(screen.getByText('What changed')).toBeInTheDocument();
     await next(user);
     expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
