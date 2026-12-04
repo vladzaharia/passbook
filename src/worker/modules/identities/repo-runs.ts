@@ -1,4 +1,4 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
 
 export type RunKind = 'provision' | 'rotate' | 'revoke';
 export type RunState = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
@@ -80,11 +80,13 @@ export interface NewRun {
   createdBy: string | null;
   ref: Record<string, unknown>;
   now: number;
+  /** Statements committed in the same batch as the insert, so an audit row cannot outlive or miss its run. */
+  alongside?: D1PreparedStatement[];
 }
 
 /** False when an open run for the same target and kind already holds the unique index. */
 export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
-  const { changes } = await run(
+  const insert = stmt(
     db,
     `INSERT OR IGNORE INTO identity_runs
        (id, org_id, brand_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
@@ -103,7 +105,8 @@ export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
       r.now,
     ],
   );
-  return changes === 1;
+  const results = await batch(db, [insert, ...(r.alongside ?? [])]);
+  return (results[0]?.meta.changes ?? 0) === 1;
 }
 
 /** Enters a step. False when the run is no longer open (cancelled or finished elsewhere). */

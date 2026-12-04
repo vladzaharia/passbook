@@ -125,6 +125,29 @@ describe('brand slots of identity.managed', () => {
 describe('brand lifecycle', () => {
   beforeEach(() => setLimit(env.DB, orgA, 'identity.managed', null));
 
+  it('asks for a fresh sign-in to rename a brand with a live managed identity', async () => {
+    const brand = (await (await create(orgA, ownerA)).json()) as { id: string; revision: number };
+    const path = `/api/v1/orgs/${orgA}/brands/${brand.id}`;
+    await run(
+      env.DB,
+      `INSERT INTO signing_identities
+         (id, org_id, brand_id, label, pass_type_identifier, team_identifier, source, env_prefix, is_default, created_at, provenance, rotation, cert_pem)
+       VALUES ('sid-b', ?, ?, 'm', 'pass.test.brand.a', 'TEAM123456', 'env', 'BRANDA', 0, 1, 'managed', 'auto', 'PEM')`,
+      [orgA, brand.id],
+    );
+    const stale = (await makeSession(fx, { userId: ownerA.userId, authTime: null })).headers;
+    const res = await call(path, stale, {
+      method: 'PATCH',
+      body: { name: 'Renamed', expectedRevision: brand.revision },
+    });
+    expect(res.status).toBe(403);
+    const same = await call(path, stale, {
+      method: 'PATCH',
+      body: { branding: { accent: '#112233' }, expectedRevision: brand.revision },
+    });
+    expect(same.status).toBe(200);
+  });
+
   it('edits with a revision and refuses a stale one', async () => {
     const brand = (await (await create(orgA, ownerA)).json()) as { id: string; revision: number };
     const path = `/api/v1/orgs/${orgA}/brands/${brand.id}`;
@@ -151,7 +174,7 @@ describe('brand lifecycle', () => {
     )
       .bind(orgA, brand.id)
       .all<{ action: string }>();
-    expect(audit.results.map((r) => r.action)).toEqual(['brand.created', 'brand.updated']);
+    expect(audit.results.map((r) => r.action)).toEqual(['brand.created', 'brand.renamed']);
   });
 
   it('archives an unused brand and frees its slot, and refuses one a template uses', async () => {

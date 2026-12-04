@@ -10,15 +10,23 @@ import {
 } from '../../../shared/contracts/brands.ts';
 import { OrgIdParamSchema } from '../../../shared/contracts/identities.ts';
 import { UploadBrandingImageSchema } from '../../../shared/contracts/orgs.ts';
+import { PersonRequiredError } from '../../platform/errors-denial.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { assertStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
 import { assertOrgBoundKey } from '../orgs/pass-setup-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { deleteBrandImage, getBrandImage, putBrandImage } from './images.ts';
-import { createBrand, listOrgBrands, patchBrand, readBrand, removeBrand } from './service.ts';
+import {
+  createBrand,
+  listOrgBrands,
+  patchBrand,
+  readBrand,
+  removeBrand,
+  renameNeedsStepUp,
+} from './service.ts';
 
 /** Mount at /api/v1/orgs, ahead of `orgsRoutes`. A key reads with `org:read` and writes with `brand:manage`. */
 export const brandsRoutes = createRouter();
@@ -114,8 +122,15 @@ register(
   async (c) => {
     const { orgId, brandId } = c.req.valid('param');
     const ctx = serviceContext(c);
-    assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
-    return c.json(await patchBrand(ctx, requestActor(c), orgId, brandId, c.req.valid('json')));
+    const auth = authOf(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, auth, orgId, 'org:manage'));
+    const body = c.req.valid('json');
+    // Renaming a brand that has a live identity changes what Apple and Google show: a fresh sign-in, by a person.
+    if (await renameNeedsStepUp(ctx, orgId, brandId, body.name)) {
+      if (auth.kind !== 'session') throw new PersonRequiredError();
+      assertStepUp(c, auth, STEP_UP_SECONDS);
+    }
+    return c.json(await patchBrand(ctx, requestActor(c), orgId, brandId, body));
   },
 );
 

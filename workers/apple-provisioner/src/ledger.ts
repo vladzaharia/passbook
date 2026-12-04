@@ -3,6 +3,8 @@ import { AscError, type CallRow } from './types.ts';
 export const LIMITS = {
   perMinute: 30,
   perDay: 200,
+  /** Across every method: the per-method day budgets cannot add up past this. */
+  perDayTotal: 400,
   revokePerHour: 1,
   ordersPerTypePer30Days: 2,
   revokesPerTypePerWeek: 1,
@@ -75,6 +77,7 @@ export async function reserve(
        SELECT ?1, 'start', ?2, ?3, ?4, ?5, ?6
        WHERE ${counted(MINUTE)} < ${LIMITS.perMinute}
          AND ${counted(DAY)} < ${LIMITS.perDay}
+         AND (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND at > ?5 - ${DAY}) < ${LIMITS.perDayTotal}
          AND (?2 <> 'revokeCertificate' OR ${counted(HOUR)} < ${LIMITS.revokePerHour})
          AND (?2 <> 'revokeCertificate' OR ${counted(DAY)} < ${LIMITS.revokesPerDay})
          AND (?2 <> 'createCertificate' OR (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND method = ?2 AND target = ?3 AND at > ?5 - ${MONTH}) < ${LIMITS.ordersPerTypePer30Days})`,
