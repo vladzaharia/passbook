@@ -17,11 +17,13 @@ export async function revokeCredentialsSince(
   ctx: ServiceContext,
   actor: Actor,
   orgId: string,
-  since: number,
+  requestedSince: number,
   admin: OrgAdmin,
 ) {
   const now = ctx.clock.now();
-  if (since > now || since < now - REVOKE_LOOKBACK_MS)
+  const since = Math.min(requestedSince, now);
+  // The server's clock bounds the window: a browser a few minutes fast must not fail the call.
+  if (since < now - REVOKE_LOOKBACK_MS)
     throw new ValidationError('Pick a time within the last 90 days.');
   const org = await requireOrg(ctx, orgId);
   if (org.status !== 'suspended')

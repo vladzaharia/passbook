@@ -6,7 +6,7 @@ import { ACTION_ICON } from '@/web/lib/action-icons.ts';
 import { deleteConfirm } from '@/web/lib/confirms.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { isApiError } from '@/web/lib/errors.ts';
-import { formatDateTime } from '@/web/lib/format.ts';
+import { formatDateTime, pluralize } from '@/web/lib/format.ts';
 import {
   Badge,
   Button,
@@ -271,9 +271,19 @@ export function OrgDetailPage({
         onConfirm={async () => {
           if (revokeDays === null) return;
           const done = await revokeRecent.mutateAsync(Date.now() - revokeDays * DAY_MS);
-          toast.success(
-            `Revoked ${done.keys} keys, ${done.scanners} scanners, ${done.memberships} members`,
-          );
+          const ended = [
+            pluralize(done.keys, 'key'),
+            pluralize(done.scanners, 'scanner'),
+            pluralize(done.memberships, 'member'),
+            pluralize(done.invitations + done.developerInvitations, 'invitation'),
+            `${done.staff} staff`,
+            pluralize(done.sessions, 'session'),
+            pluralize(done.endpoints, 'webhook'),
+          ].join(', ');
+          const rotate = done.connections.length
+            ? ` Rotate by hand: ${done.connections.map((c) => c.name).join(', ')}.`
+            : '';
+          toast.success(`Revoked ${ended}.${rotate}`);
         }}
       />
       <TypedConfirmDialog

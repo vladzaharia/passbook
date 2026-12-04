@@ -80,6 +80,7 @@ export async function revokeOrgCredentialsSince(
       'developer_invitations',
       'org_memberships',
       'scan_staff',
+      'scan_staff_badges',
       'webhook_endpoints',
     ],
   });
@@ -91,7 +92,8 @@ export async function revokeOrgCredentialsSince(
     returning: ['id'],
   });
   for (const s of scanners) {
-    addScannerRevoke(g, s.id, now, 'credentials_revoked');
+    // Idempotent: a scanner revoked since the read is not a reason to fail the batch.
+    addScannerRevoke(g, s.id, now, 'credentials_revoked', { require: false });
     addAdminDeviceRelease(g, s.id);
   }
   // A pending pair code on a scanner that stays open is no foothold either.
@@ -125,6 +127,16 @@ export async function revokeOrgCredentialsSince(
     where: { disabled_at: null, pin_set_at: gte(since) },
     returning: ['id'],
   });
+  // A badge linked since, or a PIN set since on a badge, would sign in as a staff member from before the time.
+  const staffBadgePin = g.update('scan_staff', {
+    set: { disabled_at: now, updated_at: now },
+    where: { disabled_at: null, badge_pin_set_at: gte(since) },
+    returning: ['id'],
+  });
+  g.update('scan_staff_badges', {
+    set: { ended_at: now, end_cause: 'unlinked' },
+    where: { ended_at: null, created_at: gte(since) },
+  });
   const endpoints = g.update('webhook_endpoints', {
     set: { status: 'paused', updated_at: now },
     where: { status: 'active', updated_at: gte(since) },
@@ -138,7 +150,7 @@ export async function revokeOrgCredentialsSince(
     invitations: n(invitations),
     developerInvitations: n(developerInvitations),
     memberships: n(memberships),
-    staff: n(staffAdded) + n(staffPin),
+    staff: n(staffAdded) + n(staffPin) + n(staffBadgePin),
     endpoints: n(endpoints),
   };
 }

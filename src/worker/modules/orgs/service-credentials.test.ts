@@ -4,8 +4,11 @@ import {
   fixtures,
   makeApiKey,
   makeOrg,
+  makePass,
   makeScanner,
+  makeScanStaff,
   makeSession,
+  makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
@@ -222,16 +225,74 @@ describe('revoke what a suspended org gained since a time', () => {
     await expectProblem(await revoke(org.id, who.headers, h.clock.now()), 409, 'ORG_NOT_SUSPENDED');
   });
 
-  it('refuses a time in the future or older than 90 days', async () => {
+  it('refuses a time older than 90 days and treats a future time as now', async () => {
     const org = await makeOrg(f());
     const who = await admin();
     await suspend(org.id, who.headers);
-    await expectProblem(await revoke(org.id, who.headers, h.clock.now() + HOUR), 422, 'VALIDATION');
     await expectProblem(
       await revoke(org.id, who.headers, h.clock.now() - 91 * DAY),
       422,
       'VALIDATION',
     );
+    expect((await revoke(org.id, who.headers, h.clock.now() + HOUR)).status).toBe(200);
+  });
+
+  it('ends badge links, badge PINs and developer invitations made since, in this org only', async () => {
+    const org = await makeOrg(f());
+    const other = await makeOrg(f());
+    const user = await makeUser(f());
+    const template = makeTemplate();
+    const oldStaff = await makeScanStaff(f(), { orgId: org.id, role: 'manager' });
+    const otherStaff = await makeScanStaff(f(), { orgId: other.id, role: 'manager' });
+    h.clock.advance(DAY);
+    const since = h.clock.now();
+    const link = async (orgId: string, staffId: string) => {
+      const pass = await makePass(f(), { orgId, template: template.resolved });
+      await run(
+        h.env.DB,
+        `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_at)
+         VALUES (?, ?, ?, ?, 'live', ?)`,
+        [f().ids.id(), orgId, staffId, pass.id, since + 1],
+      );
+    };
+    await link(org.id, oldStaff.id);
+    await link(other.id, otherStaff.id);
+    await run(h.env.DB, 'UPDATE scan_staff SET badge_pin_set_at = ? WHERE id IN (?, ?)', [
+      since + 1,
+      oldStaff.id,
+      otherStaff.id,
+    ]);
+    const invite = (orgId: string) =>
+      run(
+        h.env.DB,
+        `INSERT INTO developer_invitations (id, org_id, email, token_hash, created_by_user, created_at, expires_at, claim_until)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          f().ids.id(),
+          orgId,
+          `d${f().ids.token(6)}@example.test`,
+          f().ids.token(),
+          user.id,
+          since + 1,
+          since + HOUR,
+          since + HOUR,
+        ],
+      );
+    await invite(org.id);
+    await invite(other.id);
+    const who = await admin();
+    await suspend(org.id, who.headers);
+
+    const res = await revoke(org.id, who.headers, since);
+    expect(await res.json()).toMatchObject({ staff: 1, developerInvitations: 1 });
+    const q = (table: string, cond: string, orgId: string) =>
+      count(`SELECT count(*) n FROM ${table} WHERE org_id = ? AND ${cond}`, orgId);
+    expect(await q('scan_staff_badges', 'ended_at IS NOT NULL', org.id)).toBe(1);
+    expect(await q('scan_staff', 'disabled_at IS NOT NULL', org.id)).toBe(1);
+    expect(await q('developer_invitations', 'revoked_at IS NOT NULL', org.id)).toBe(1);
+    expect(await q('scan_staff_badges', 'ended_at IS NOT NULL', other.id)).toBe(0);
+    expect(await q('scan_staff', 'disabled_at IS NOT NULL', other.id)).toBe(0);
+    expect(await q('developer_invitations', 'revoked_at IS NOT NULL', other.id)).toBe(0);
   });
 
   it('is refused to a key and to a member without platform access', async () => {
