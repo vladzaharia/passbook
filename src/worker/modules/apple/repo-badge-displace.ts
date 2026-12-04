@@ -54,7 +54,7 @@ export async function registerDisplacing(
   r: NewRegistration,
   statements: readonly D1PreparedStatement[],
   displaced: readonly Displaced[],
-): Promise<{ created: boolean; superseded: string[] }> {
+): Promise<{ created: boolean; superseded: string[]; raced?: boolean }> {
   const { pass } = r;
   const g = grant(ctx, {
     purpose: 'org_mode.pass.badge_takeover',
@@ -91,7 +91,11 @@ export async function registerDisplacing(
   } catch (error) {
     if (error instanceof AppError && error.code === STALE) {
       ctx.log.info('apple.badge_register_refused', { orgId: pass.orgId, code: STALE });
-      return { created: false, superseded: [] };
+      // Another device registered since the read: a lost race, not a bad token.
+      const now = await badgeDevicesToDisplace(ctx.env.DB, pass.id, r.deviceId);
+      const known = new Set(displaced.map((d) => d.deviceId));
+      const raced = now.held && now.displaced.some((d) => !known.has(d.deviceId));
+      return { created: false, superseded: [], raced };
     }
     throw error;
   }
