@@ -283,3 +283,50 @@ describe('ChoiceGroup multiple', () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 });
+
+describe('ChoiceGroup disabled option', () => {
+  const opts: ChoiceSection<'keep' | 'replace'>[] = [
+    {
+      options: [
+        { value: 'keep', label: 'Keep', tag: { text: 'Default' } },
+        { value: 'replace', label: 'Replace', tag: { text: 'Hidden' }, disabled: 'Checking the file' },
+      ],
+    },
+  ];
+
+  it('shows its reason in place of the tag, is aria-disabled and cannot be picked', async () => {
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Existing tags"
+        idPrefix="d"
+        sections={opts}
+        value="keep"
+        onChange={onChange}
+        onCommit={onCommit}
+      />,
+    );
+    const off = screen.getByRole('radio', { name: /Replace/ });
+    expect(off).toHaveAttribute('aria-disabled', 'true');
+    expect(off).toHaveAccessibleDescription('Checking the file');
+    expect(screen.queryByText('Hidden')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Upgrade' })).toBeNull();
+    await userEvent.click(off);
+    await userEvent.dblClick(off);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onCommit).not.toHaveBeenCalled();
+    screen.getByRole('radio', { name: /Keep/ }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveFocus();
+  });
+
+  it('cannot be toggled in a multiple group', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup multiple label="Pick" idPrefix="m" sections={opts} value={[]} onChange={onChange} />,
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: /Replace/ }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

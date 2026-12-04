@@ -14,6 +14,8 @@ export interface ChoiceOption<V extends string> {
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
   /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
   gate?: { plan: { id: string; name: string }; href: string; canManage: boolean };
+  /** Why it cannot be chosen now ("Checking the file"): shown in place of the tag, aria-disabled. */
+  disabled?: string;
 }
 
 export interface ChoiceSection<V extends string> {
@@ -53,8 +55,8 @@ const TAG_TONE = { muted: 'text-fg-muted', warn: 'text-warning' } as const;
 
 /**
  * Rows or tiles for a closed set of two to about eight options. Single choice is a radio group
- * (arrows move and pick, one tab stop); multiple is a set of checkboxes. A gated option stays in
- * the list, aria-disabled, with its plan in view.
+ * (arrows move and pick, one tab stop); multiple is a set of checkboxes. A gated or disabled option
+ * stays in the list, aria-disabled, with its plan or reason in view.
  */
 export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const {
@@ -77,7 +79,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const kind = props.multiple ? 'check' : 'radio';
   const flat = sections.flatMap((s) => s.options);
   const isOn = (v: V) => (props.multiple ? props.value.includes(v) : props.value === v);
-  const open = (o: ChoiceOption<V>) => !o.gate;
+  const open = (o: ChoiceOption<V>) => !o.gate && !o.disabled;
   const tabStop = props.multiple
     ? undefined
     : (flat.find((o) => open(o) && o.value === props.value) ?? flat.find(open))?.value;
@@ -161,7 +163,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                 const on = isOn(o.value);
                 const gated = !open(o);
                 const id = `${idPrefix}-${o.value}`;
-                const tagId = o.tag || o.gate ? `${id}-tag` : undefined;
+                const tagId = o.tag || o.gate || o.disabled ? `${id}-tag` : undefined;
                 const Icon = o.icon;
                 const TagIcon = o.tag?.icon;
                 const tag = tagId ? (
@@ -169,7 +171,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                     id={tagId}
                     className={cn(
                       'inline-flex items-center gap-1 text-xs whitespace-nowrap',
-                      o.gate ? 'text-fg-muted' : TAG_TONE[o.tag?.tone ?? 'muted'],
+                      o.gate || o.disabled ? 'text-fg-muted' : TAG_TONE[o.tag?.tone ?? 'muted'],
                       tiles
                         ? 'mt-1'
                         : 'order-last @max-[28rem]:basis-full @max-[28rem]:pl-12 @min-[28rem]:order-none',
@@ -180,6 +182,8 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                         <PlanIcon id={o.gate.plan.id} className="size-4" />
                         Included from {o.gate.plan.name}
                       </>
+                    ) : o.disabled ? (
+                      o.disabled
                     ) : (
                       <>
                         {TagIcon ? <TagIcon aria-hidden className="size-3" /> : null}
