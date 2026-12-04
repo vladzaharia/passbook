@@ -1,5 +1,20 @@
 {
   "date": "2026-12-04",
+  "breaking": [
+    {
+      "id": "template-publisher-role-removed",
+      "title": "Org role template_publisher folded into template_reviewer",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that send or read the template_publisher role on memberships, invitations, API keys or group rules.",
+      "before": "template_publisher was an org role of its own.",
+      "after": "template_publisher is gone; template_reviewer covers it, and stored values were rewritten to it.",
+      "action": [
+        "Send template_reviewer where you sent template_publisher.",
+        "Stop expecting template_publisher in role lists."
+      ]
+    }
+  ],
   "changes": [
     {
       "key": "GET /api/v1/api-keys 200.items[].roles[]: enum value \"billing\" added",
@@ -23,7 +38,8 @@
       "operationId": "api-keys.getApiKeys",
       "op": "GET /api/v1/api-keys",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/api-keys/{id} 200.roles[]: enum value \"billing\" added",
@@ -47,7 +63,8 @@
       "operationId": "api-keys.getApiKeysById",
       "op": "GET /api/v1/api-keys/{id}",
       "change": "200.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/api-keys/me 200.roles[]: enum value \"billing\" added",
@@ -71,7 +88,8 @@
       "operationId": "api-keys.getApiKeysMe",
       "op": "GET /api/v1/api-keys/me",
       "change": "200.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/developer/home 200.liveOrgs[].roles[]: enum value \"billing\" added",
@@ -95,7 +113,8 @@
       "operationId": "developer.getHome",
       "op": "GET /api/v1/developer/home",
       "change": "200.liveOrgs[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/orgs/{id}/developer-invitations 200.items[].roles[]: enum value \"billing\" added",
@@ -119,7 +138,8 @@
       "operationId": "developer-invitations.getOrgsByIdDeveloperInvitations",
       "op": "GET /api/v1/orgs/{id}/developer-invitations",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/orgs/{id}/developers 200.items[].roles[]: enum value \"billing\" added",
@@ -143,7 +163,8 @@
       "operationId": "developer-invitations.getOrgsByIdDevelopers",
       "op": "GET /api/v1/orgs/{id}/developers",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/orgs/{id}/invitations 200.items[].roles[]: enum value \"billing\" added",
@@ -167,7 +188,8 @@
       "operationId": "organization-memberships.getOrgsByIdInvitations",
       "op": "GET /api/v1/orgs/{id}/invitations",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/orgs/{id}/memberships 200.items[].roles[]: enum value \"billing\" added",
@@ -191,7 +213,8 @@
       "operationId": "organization-memberships.getOrgsByIdMemberships",
       "op": "GET /api/v1/orgs/{id}/memberships",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/orgs/memberships/me 200.items[].roles[]: enum value \"billing\" added",
@@ -215,7 +238,8 @@
       "operationId": "organization-memberships.getOrgsMembershipsMe",
       "op": "GET /api/v1/orgs/memberships/me",
       "change": "200.items[].roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/platform/idp/groups/{key}/rules 200.items[].orgRoles[]: enum value \"billing\" added",
@@ -239,7 +263,8 @@
       "operationId": "polaris-groups.getPlatformIdpGroupsByKeyRules",
       "op": "GET /api/v1/platform/idp/groups/{key}/rules",
       "change": "200.items[].orgRoles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "GET /api/v1/platform/invitations 200.items[].org.roles[]: enum value \"billing\" added",
@@ -263,7 +288,8 @@
       "operationId": "platform-invitations.getPlatformInvitations",
       "op": "GET /api/v1/platform/invitations",
       "change": "200.items[].org.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.roles[]: enum value \"billing\" added",
@@ -287,7 +313,8 @@
       "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
       "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
       "change": "200.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} body.roles[]: enum value \"billing\" added",
@@ -311,7 +338,8 @@
       "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
       "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
       "change": "body.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys 201.roles[]: enum value \"billing\" added",
@@ -335,7 +363,8 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "201.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys body.roles[]: enum value \"billing\" added",
@@ -359,7 +388,8 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "body.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.roles[]: enum value \"billing\" added",
@@ -383,7 +413,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|0.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.roles[]: enum value \"billing\" added",
@@ -407,7 +438,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|1.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.roles[]: enum value \"billing\" added",
@@ -431,7 +463,8 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.previous.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|0.roles[]: enum value \"billing\" added",
@@ -455,7 +488,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|0.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|1.roles[]: enum value \"billing\" added",
@@ -479,7 +513,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|1.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.previous.roles[]: enum value \"billing\" added",
@@ -503,7 +538,8 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.previous.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/connections/{id}/zapier-key 201.roles[]: enum value \"billing\" added",
@@ -527,7 +563,8 @@
       "operationId": "connections.postConnectionsByIdZapierKey",
       "op": "POST /api/v1/connections/{id}/zapier-key",
       "change": "201.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/invitations/accept 200.membership.roles[]: enum value \"billing\" added",
@@ -551,7 +588,8 @@
       "operationId": "invitations.postInvitationsAccept",
       "op": "POST /api/v1/invitations/accept",
       "change": "200.membership.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/invitations/preview 200.roles[]: enum value \"billing\" added",
@@ -575,7 +613,8 @@
       "operationId": "invitations.postInvitationsPreview",
       "op": "POST /api/v1/invitations/preview",
       "change": "200.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/{id}/developer-invitations 201.roles[]: enum value \"billing\" added",
@@ -599,7 +638,8 @@
       "operationId": "developer-invitations.postOrgsByIdDeveloperInvitations",
       "op": "POST /api/v1/orgs/{id}/developer-invitations",
       "change": "201.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/{id}/developer-invitations body.roles[]: enum value \"billing\" added",
@@ -623,7 +663,8 @@
       "operationId": "developer-invitations.postOrgsByIdDeveloperInvitations",
       "op": "POST /api/v1/orgs/{id}/developer-invitations",
       "change": "body.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/{id}/invitations 201.roles[]: enum value \"billing\" added",
@@ -647,7 +688,8 @@
       "operationId": "organization-memberships.postOrgsByIdInvitations",
       "op": "POST /api/v1/orgs/{id}/invitations",
       "change": "201.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/{id}/invitations body.roles[]: enum value \"billing\" added",
@@ -671,7 +713,8 @@
       "operationId": "organization-memberships.postOrgsByIdInvitations",
       "op": "POST /api/v1/orgs/{id}/invitations",
       "change": "body.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/{id}/invitations/{invitationId}/resend 201.roles[]: enum value \"billing\" added",
@@ -695,7 +738,8 @@
       "operationId": "organization-memberships.postOrgsByIdInvitationsByInvitationIdResend",
       "op": "POST /api/v1/orgs/{id}/invitations/{invitationId}/resend",
       "change": "201.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/orgs/invitations/accept 200.roles[]: enum value \"billing\" added",
@@ -719,7 +763,8 @@
       "operationId": "organization-memberships.postOrgsInvitationsAccept",
       "op": "POST /api/v1/orgs/invitations/accept",
       "change": "200.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/idp/groups body.rules[].orgRoles[]: enum value \"billing\" added",
@@ -743,7 +788,8 @@
       "operationId": "polaris-groups.postPlatformIdpGroups",
       "op": "POST /api/v1/platform/idp/groups",
       "change": "body.rules[].orgRoles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/idp/groups/{key}/rules 201.orgRoles[]: enum value \"billing\" added",
@@ -767,7 +813,8 @@
       "operationId": "polaris-groups.postPlatformIdpGroupsByKeyRules",
       "op": "POST /api/v1/platform/idp/groups/{key}/rules",
       "change": "201.orgRoles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/idp/groups/{key}/rules body.orgRoles[]: enum value \"billing\" added",
@@ -791,7 +838,8 @@
       "operationId": "polaris-groups.postPlatformIdpGroupsByKeyRules",
       "op": "POST /api/v1/platform/idp/groups/{key}/rules",
       "change": "body.orgRoles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/invitations 201.org.roles[]: enum value \"billing\" added",
@@ -815,7 +863,8 @@
       "operationId": "platform-invitations.postPlatformInvitations",
       "op": "POST /api/v1/platform/invitations",
       "change": "201.org.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/invitations body.org|0.roles[]: enum value \"billing\" added",
@@ -839,7 +888,8 @@
       "operationId": "platform-invitations.postPlatformInvitations",
       "op": "POST /api/v1/platform/invitations",
       "change": "body.org|0.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     },
     {
       "key": "POST /api/v1/platform/invitations/{id}/resend 201.org.roles[]: enum value \"billing\" added",
@@ -863,7 +913,8 @@
       "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
       "op": "POST /api/v1/platform/invitations/{id}/resend",
       "change": "201.org.roles[]: enum value \"template_publisher\" removed",
-      "note": "Folded into template_reviewer; stored values are rewritten."
+      "note": "Folded into template_reviewer; stored values are rewritten.",
+      "notice": "template-publisher-role-removed"
     }
   ]
 }
