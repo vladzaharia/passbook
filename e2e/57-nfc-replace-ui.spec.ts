@@ -108,6 +108,8 @@ test('the console replaces tag keys: dry run, confirm, step-up, re-key, then the
 
   // A stale session: the confirm goes through, the server asks for a recent sign-in.
   let dialog = await openReplace();
+  // The review step fades in: axe reads a blended colour until it has settled.
+  await page.waitForTimeout(400);
   await shots(page, 'nfc-replace-dialog');
   await axeBothThemes(page);
   await expect(dialog.getByText(/Taps with the old keys stop working/)).toBeVisible();
