@@ -12,7 +12,7 @@ import { treatmentOf } from './treat.ts';
 
 export { type ArtColors, parseColor, type Rgb } from './color.ts';
 
-export const ART_COMPOSITOR_VERSION = 4;
+export const ART_COMPOSITOR_VERSION = 5;
 
 export interface ArtInput {
   base: Rgba;

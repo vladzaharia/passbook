@@ -30,9 +30,7 @@
         "mask": {
           "kind": "rect",
           "fade": {
-            "left": 64,
-            "right": 64,
-            "bottom": 110
+            "bottom": 120
           }
         },
         "anchor": {

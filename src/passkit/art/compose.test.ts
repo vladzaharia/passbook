@@ -68,11 +68,11 @@ describe('composeArtwork', () => {
   it('pins the output', () => {
     expect(pinned).toMatchInlineSnapshot(`
       {
-        "ellipse natural": "53bd1de4453a9938465ea01cc822f272d46b51b7",
+        "ellipse natural": "693225a84182b7a71135858acaf5c13af3f793bc",
         "initials fallback": "f4e558fd619edaa609ffe0c29df3307d17242cc6",
-        "rect tint": "d10141b0b9fe46c646e16e26a0e3dbe56e66ad10",
+        "rect tint": "78d22da78a4952d1e93f1f6f136c88c7ad6783ce",
         "silhouette fallback": "e387ec425391987b9a8bac0c37ff84fa04a71822",
-        "warm under": "01a51c7f11e1435e621d398c8cdcd73b1bfa5458",
+        "warm under": "ecb8b223f2d85cf11d248287e99d59fbaccbadd0",
       }
     `);
   });

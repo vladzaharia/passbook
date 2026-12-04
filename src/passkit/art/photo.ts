@@ -8,8 +8,11 @@ const DEFAULT_HEAD = { w: 0.5, h: 0.56 } as const;
 /** The head fills this share of the layer's height, centred at `HEAD_Y` of it. */
 const HEAD_SHARE = 0.42;
 const HEAD_Y = 0.42;
-/** Never zoom past this multiple of a plain cover fit: a small face would turn to mush. */
-const MAX_ZOOM = 2.5;
+/**
+ * A photo pixel never spans more than this many poster points (4 device pixels at @3x). A photo that
+ * can cover the box within it fills the box edge to edge; a smaller one sits inside it, edges faded.
+ */
+const MAX_PT_PER_PX = 4 / 3;
 /** The photo's own edges fade out over this share of its short side. */
 const EDGE_FADE = 0.16;
 /** Auto-levels apply at this strength, so a dull or dark snapshot lifts without looking processed. */
@@ -89,14 +92,25 @@ function toneRange(photo: Rgba, ox: number, oy: number, vw: number, vh: number):
   return hi - lo < 0.1 ? [0, 1] : [lo, hi];
 }
 
+/** Catmull-Rom weights for the four taps around a sample: crisper than bilinear when enlarged. */
+const cubic = (t: number): [number, number, number, number] => {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return [
+    (-t3 + 2 * t2 - t) / 2,
+    (3 * t3 - 5 * t2 + 2) / 2,
+    (-3 * t3 + 4 * t2 + t) / 2,
+    (t3 - t2) / 2,
+  ];
+};
+
 /** The offset range that keeps the face centred: inside the photo, or the photo inside the box. */
 const centred = (v: number, room: number) => clamp(v, Math.min(0, room), Math.max(0, room));
 
 /**
- * Frames the photo in the layer's box with the head scaled and centred. The head comes from `focus`;
- * without one it is assumed centred on the layer's anchor. A photo too small to cover the box sits in it
- * with its edges faded, so a tight crop never forces a giant face. `blur` is the surroundings' blur
- * radius as a share of the photo's short side.
+ * Frames the photo in the layer's box with the head scaled and placed upper-middle. The head comes
+ * from `focus`; without one it is assumed centred on the layer's anchor. `blur` is the surroundings'
+ * blur radius as a share of the photo's short side.
  */
 export function photoView(
   photo: Rgba,
@@ -112,7 +126,10 @@ export function photoView(
   const H = photo.height;
   const anchor = layer.anchor ?? DEFAULT_ANCHOR;
   const head = focus ?? { ...DEFAULT_HEAD, x: anchor.x - DEFAULT_HEAD.w / 2, y: anchor.y };
-  const k = Math.min((HEAD_SHARE * bh) / (head.h * H), Math.max(bw / W, bh / H) * MAX_ZOOM);
+  const cover = Math.max(bw / W, bh / H);
+  const most = s * MAX_PT_PER_PX;
+  const fill = Math.min((HEAD_SHARE * bh) / (head.h * H), most);
+  const k = cover <= most ? Math.max(cover, fill) : fill;
   const fx = (head.x + head.w / 2) * W;
   const fy = (head.y + head.h / 2) * H;
   const ox = centred(fx - bw / 2 / k, W - bw / k);
@@ -135,16 +152,20 @@ export function photoView(
       const v = clamp((py - box.y * s + 0.5) / k + oy - 0.5, 0, H - 1);
       const x0 = Math.floor(u);
       const y0 = Math.floor(v);
-      const x1 = Math.min(x0 + 1, W - 1);
-      const y1 = Math.min(y0 + 1, H - 1);
-      const fx = u - x0;
-      const fy = v - y0;
-      const at = (x: number, y: number, c: number) => img.data[(y * W + x) * 4 + c] as number;
-      const ch = (c: number) =>
-        level(
-          (at(x0, y0, c) * (1 - fx) + at(x1, y0, c) * fx) * (1 - fy) +
-            (at(x0, y1, c) * (1 - fx) + at(x1, y1, c) * fx) * fy,
-        );
+      const wx = cubic(u - x0);
+      const wy = cubic(v - y0);
+      const ch = (c: number) => {
+        let sum = 0;
+        for (let j = 0; j < 4; j++) {
+          const row = Math.min(Math.max(y0 + j - 1, 0), H - 1) * W;
+          for (let i = 0; i < 4; i++)
+            sum +=
+              (wy[j] as number) *
+              (wx[i] as number) *
+              (img.data[(row + Math.min(Math.max(x0 + i - 1, 0), W - 1)) * 4 + c] as number);
+        }
+        return level(sum);
+      };
       return [ch(0), ch(1), ch(2)];
     };
   return {
