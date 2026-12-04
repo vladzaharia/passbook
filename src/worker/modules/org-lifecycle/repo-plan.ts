@@ -275,6 +275,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   status_incidents: 'platform incident notes for the public status page',
   template_version_tombstones: 'retired ids, never reused',
   user_emails: 'user accounts',
+  user_tours: 'per-person console tour progress, no org; removed with the user',
   users: 'user accounts',
   wallet_logs: 'platform device log posts',
   wallet_samsung_auth_replays: 'replay guard of the platform callback',

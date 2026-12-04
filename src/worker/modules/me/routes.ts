@@ -28,6 +28,7 @@ import { PRESENTATION_HEADERS, renderPresentationPage } from '../../ssr/presenta
 import { clearSessionCookie } from '../auth/cookies.ts';
 import { recordCopy } from '../channels/gate.ts';
 import { assertPassSnapshot } from '../public/snapshot.ts';
+import { registerMyTours } from '../tours/routes.ts';
 import { myPassesBundle } from './bundle.ts';
 import { assertOwnerPass, presentationForOwner } from './presentation.ts';
 import { registerMyApprovals } from './routes-approvals.ts';
@@ -183,6 +184,7 @@ meRoutes.openapi(
 );
 registerMyPassHelp(meRoutes);
 registerMyApprovals(meRoutes);
+registerMyTours(meRoutes);
 register(
   meRoutes,
   'me',

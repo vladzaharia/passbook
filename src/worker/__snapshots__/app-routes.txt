@@ -91,6 +91,13 @@ POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me
+GET /api/v1/me/tours
+GET /api/v1/me/tours
+PUT /api/v1/me/tours/:tourId
+PUT /api/v1/me/tours/:tourId
+PUT /api/v1/me/tours/:tourId
+PUT /api/v1/me/tours/:tourId
+PUT /api/v1/me/tours/:tourId
 GET /api/v1/me/pass-removals/:id
 GET /api/v1/me/pass-removals/:id
 POST /api/v1/me/tags/:id/lost
