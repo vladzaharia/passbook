@@ -2,10 +2,12 @@ import { batch } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { idpClient } from './client.ts';
-import type { Desired } from './desired.ts';
+import { type Desired, desiredState, type Reason } from './desired.ts';
 import { idpCodeOf } from './errors.ts';
 import { endRuleStmt, liveRuleGroupKeys, liveRulesOfGroup } from './repo-group-rules.ts';
 import { groupByKey } from './repo-groups.ts';
+import type { RunEnv } from './run-env.ts';
+import type { Target } from './types.ts';
 
 /**
  * Ends every live org rule on a group org rules may no longer feed: an adopted group the owner does not list as
@@ -61,19 +63,44 @@ export async function endUndelegatedRules(
   return ended;
 }
 
+const ruleDerived = (r: Reason) =>
+  r.kind === 'org_rule' || (r.kind === 'claim' && r.via === 'org_rule');
+
 /**
- * Group targets the drain may only add once the delegable sweep has run: adopted groups wanted by live org rules
- * alone. Custom groups and groups with a member, claim or other reason are never held.
+ * Adopted group targets the drain may only add once the delegable sweep has run: those wanted by live org rules,
+ * directly or through an invitation's roles, and nothing else. Custom groups and groups with a member, platform
+ * invitation or other reason are never held. The sweep runs once per drain run (memoised on `env`); while it
+ * fails, `held` lists the targets to skip. A sweep that ended rules returns a fresh `desired`.
  */
-export async function ruleOnlyAdoptedTargets(
-  db: D1Database,
+export async function heldRuleTargets(
+  env: RunEnv,
+  subject: string,
   desired: Desired,
-): Promise<`g:${string}`[]> {
-  const held: `g:${string}`[] = [];
+): Promise<{ desired: Desired; held: Target[] }> {
+  const { ctx } = env;
+  if (env.dry) return { desired, held: [] };
+  const db = ctx.env.DB;
+  const pending: Target[] = [];
   for (const [target, reasons] of desired.targets) {
-    if (!target.startsWith('g:') || !reasons.every((r) => r.kind === 'org_rule')) continue;
-    if ((await groupByKey(db, target.slice(2)))?.kind === 'adopted')
-      held.push(target as `g:${string}`);
+    if (!target.startsWith('g:') || !reasons.every(ruleDerived)) continue;
+    if ((await groupByKey(db, target.slice(2)))?.kind === 'adopted') pending.push(target);
   }
-  return held;
+  if (pending.length === 0) return { desired, held: [] };
+  env.sweep ??= endUndelegatedRules(ctx, { lenient: true });
+  const ended = await env.sweep;
+  if (ended === null) {
+    if (!env.heldLogged) {
+      env.heldLogged = true;
+      ctx.log.error('idp.drain.adds_held', {
+        code: 'IDP_RULES_SWEEP_FAILED',
+        held: pending.length,
+        cause: 'listing_unavailable',
+      });
+    }
+    return { desired, held: pending };
+  }
+  return {
+    desired: ended > 0 ? await desiredState(db, subject, ctx.clock.now()) : desired,
+    held: [],
+  };
 }
