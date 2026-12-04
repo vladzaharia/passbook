@@ -26,7 +26,7 @@ export interface IdempotencyScope {
   operation: string;
   key: string;
   /** Method, path, query, body and principal are hashed; pass the parsed body. */
-  request: { method: string; path: string; query?: string; body: unknown };
+  request: { method: string; path: string; query: string; body: unknown };
 }
 
 export interface StoredResponse {

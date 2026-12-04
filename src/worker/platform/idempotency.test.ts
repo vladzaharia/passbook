@@ -9,6 +9,7 @@ import {
   IDEMPOTENCY_TTL_MS,
   type IdempotencyScope,
   idempotentJson,
+  sortedQuery,
   sweepIdempotency,
   withIdempotency,
 } from './idempotency.ts';
@@ -28,7 +29,7 @@ function setup() {
     principal: 'key:k1',
     operation: 'POST /passes',
     key: 'default',
-    request: { method: 'POST', path: '/passes', body },
+    request: { method: 'POST', path: '/passes', query: '', body },
     ...over,
   });
   return { clock, ctx, scope };
@@ -82,6 +83,26 @@ describe('withIdempotency', () => {
     await expect(
       withIdempotency(ctx, at('dry=0'), async () => ({ status: 200, body: 2 })),
     ).rejects.toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
+  it('replays when the same query pairs arrive in another order', async () => {
+    const { ctx, scope } = setup();
+    const at = (url: string) =>
+      scope({
+        key: 'query-order',
+        request: { method: 'POST', path: '/passes', query: sortedQuery(url), body: { a: 1 } },
+      });
+    let runs = 0;
+    const exec = async () => ({ status: 200, body: ++runs });
+    await withIdempotency(ctx, at('https://x.test/passes?a=1&b=2'), exec);
+    const again = await withIdempotency(ctx, at('https://x.test/passes?b=2&a=1'), exec);
+    expect(again.replayed).toBe(true);
+    expect(runs).toBe(1);
+  });
+
+  it('sortedQuery orders pairs and drops the path', () => {
+    expect(sortedQuery('https://x.test/p?b=2&a=1&a=0')).toBe('a=1&a=0&b=2');
+    expect(sortedQuery('https://x.test/p')).toBe('');
   });
 
   it('never shares a key between principals, orgs, modes or operations', async () => {
