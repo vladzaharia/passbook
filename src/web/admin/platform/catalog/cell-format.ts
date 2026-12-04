@@ -1,6 +1,6 @@
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { connectorName } from '@/shared/copy/connectors.ts';
-import { words } from '@/shared/entitlement-options.ts';
+import { words } from '@/shared/entitlement-options-display.ts';
 import { formatValue } from '@/web/admin/orgs/features/values.ts';
 
 /** One `connectors` entry: a type, `*`, or `type/*` for every recipe of a type. */

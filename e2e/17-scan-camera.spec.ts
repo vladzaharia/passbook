@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs } from './helpers/api.ts';
+import { recentAdminApi } from './helpers/api.ts';
 import {
   cameraFixture,
   cameraFormats,
@@ -23,7 +23,7 @@ test.afterEach(async ({ page }, info) => {
 test('all eight camera barcode formats check in continuously across phone, tablet and desktop', async ({
   page,
 }, testInfo) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   try {
     const { scanner, items } = await cameraFixture(api, orgId);
@@ -83,7 +83,7 @@ test('all eight camera barcode formats check in continuously across phone, table
 test('decodes barcodes at all four corners and edges without moving them into the guide', async ({
   page,
 }, info) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   try {
     const { scanner, items } = await cameraFixture(api, readSeed().org.id);
     await installCamera(
@@ -136,7 +136,7 @@ test('decodes barcodes at all four corners and edges without moving them into th
 });
 
 test('camera permission denial and disconnect recover with Retry camera', async ({ page }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   try {
     const { scanner, items } = await cameraFixture(api, orgId, 'barcode');
@@ -192,7 +192,7 @@ test('camera permission denial and disconnect recover with Retry camera', async 
 test('a decoder download failure offers recovery and lookup pauses camera reads', async ({
   page,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   try {
     const { scanner, items } = await cameraFixture(api, orgId);

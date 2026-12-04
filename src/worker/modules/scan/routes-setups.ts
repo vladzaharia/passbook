@@ -13,6 +13,7 @@ import { currentUserId, methodScope, modeOf } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, requireTenantSessionOrApiKey, tenantAuthorityOf } from '../passes/http.ts';
 import { withoutNames } from './key-names.ts';
 import { loadScanner } from './scanner-views.ts';
@@ -59,7 +60,7 @@ register(
     method: 'post',
     path: '/',
     summary: 'Create a managed scanner or screen',
-    auth: { human: true },
+    auth: { human: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     body: CreateScannerSetupSchema,
     response: CreatedScannerSetupSchema,
     status: 201,

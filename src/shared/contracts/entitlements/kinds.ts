@@ -25,6 +25,7 @@ export type Row<V> = readonly [
   enterprise: V,
   unlimited: V,
   developer: V,
+  personal: V,
 ];
 export const col = <V>([
   trial,
@@ -35,6 +36,7 @@ export const col = <V>([
   enterprise,
   legacy,
   developer,
+  personal,
 ]: Row<V>): Column<V> => ({
   trial,
   starter,
@@ -44,6 +46,7 @@ export const col = <V>([
   enterprise,
   legacy,
   developer,
+  personal,
 });
 export const flag = (r: Row<FlagValue>): EntitlementDef => ({ kind: 'flag', presets: col(r) });
 export const level = (levels: readonly string[], r: Row<string>): EntitlementDef => ({

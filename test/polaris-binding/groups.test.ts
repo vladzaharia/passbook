@@ -347,6 +347,24 @@ describe('adopted groups', () => {
     );
   });
 
+  it('lists an adopted group as delegable only with delegable: true', async () => {
+    const s = setup('v2', {
+      ADOPT_GROUPS: JSON.stringify({ staff: 'g-other', crew: { id: 'g-extra', delegable: true } }),
+    });
+    s.pocket.addUser('u1', { groups: [] });
+    await s.api.apply('u1', { add: ['g:staff', 'g:crew'] }, ctx());
+    const list = await s.api.groups();
+    expect(list.find((g) => g.key === 'staff')?.delegable).toBe(false);
+    expect(list.find((g) => g.key === 'crew')?.delegable).toBe(true);
+  });
+
+  it('refuses a malformed adopt entry', async () => {
+    const { api } = setup('v2', {
+      ADOPT_GROUPS: JSON.stringify({ staff: { id: 'g-other', delegable: 'yes' } }),
+    });
+    expect((await api.health()).unsafe).toContain('env_adopt');
+  });
+
   it.each([
     ['a protected id', JSON.stringify({ staff: 'g-admins' })],
     ['a registry id', JSON.stringify({ staff: 'g-dev' })],
