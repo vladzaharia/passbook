@@ -2,6 +2,7 @@ import { transportAllows } from '../../../shared/contracts/reader-bridge.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AuthContext } from '../../platform/auth-types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { keysetOf } from '../api-keys/repo-family.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from '../scan/actor.ts';
@@ -84,7 +85,7 @@ export async function scannerProgramAuthority(
 }
 
 /**
- * A live `nfc:keys` or `nfc:program` key of the org drives the org's own reader. It continues only its own holds and never
+ * A live `nfc:keys` or `nfc:program` key of the org drives the org's own reader; an `nfc:program` station key reaches only its keyset. It continues only its own holds and never
  * assigns a tag to a pass or person. Another org's key, a test-mode key and a platform key are refused alike.
  */
 export async function keyProgramAuthority(
@@ -98,9 +99,14 @@ export async function keyProgramAuthority(
     throw refuseRelay(ctx, auth.orgId, 'transport');
   if (!auth.scopes.some((s) => s === 'nfc:keys' || s === 'nfc:program'))
     throw refuseRelay(ctx, auth.orgId, 'key');
+  // A station key (`nfc:program` alone) is bound to one keyset at mint; without the binding it is refused.
+  const bound = auth.scopes.includes('nfc:keys') ? null : await keysetOf(ctx.env.DB, auth.keyId);
+  if (!auth.scopes.includes('nfc:keys') && bound === null)
+    throw refuseRelay(ctx, auth.orgId, 'key');
   const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'scanning:manage');
   const relay: ProgramRelay = { platform: 'api', transport: transport ?? '' };
   return {
+    ...(bound ? { keysetId: bound } : {}),
     orgId: auth.orgId,
     mode: auth.mode,
     principal: tenantPrincipal(authority),

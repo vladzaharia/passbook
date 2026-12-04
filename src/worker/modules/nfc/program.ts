@@ -148,8 +148,16 @@ export async function startProgram(
     const replayed = await replayOf(ring, open ?? used, by, req);
     if (replayed) return replayed;
     if (used) throw programError('TAG_PROGRAM_FAILED');
+    // A station key names no other keyset than its own, and a body without one gets it.
+    if (a.keysetId && (req.keysetId ?? a.keysetId) !== a.keysetId)
+      throw programError('KEYSET_NOT_PROGRAMMABLE');
+    if (a.keysetId && open && open.keysetId !== a.keysetId)
+      throw programError('KEYSET_NOT_PROGRAMMABLE');
     const keysetId =
-      open?.keysetId ?? req.keysetId ?? (await onlyProgrammableKeyset(db, a.orgId, a.mode));
+      open?.keysetId ??
+      req.keysetId ??
+      a.keysetId ??
+      (await onlyProgrammableKeyset(db, a.orgId, a.mode));
     const keyset = keysetId ? await programKeyset(db, a.orgId, a.mode, keysetId) : null;
     if (!keyset?.perTag || !keyset.programmable || keyset.disabled)
       throw programError('KEYSET_NOT_PROGRAMMABLE');

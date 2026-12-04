@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeApiKey } from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
+import { sunKeyset } from '../scan/sun-test-fixtures.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
@@ -72,6 +74,12 @@ describe('first keying (blank) by caller', () => {
       mode: 'live',
       expiresAt: h.f.kit.clock.now() + 86_400_000,
     });
+    const theirs = await sunKeyset(h.f.kit, other.org.id, { perTag: true });
+    await run(
+      h.f.kit.env.DB,
+      'INSERT INTO api_key_keysets (key_id, keyset_id, created_at) VALUES (?, ?, ?)',
+      [foreign.id, theirs.id, h.f.kit.clock.now()],
+    );
     const r = await h.call(foreign.headers, `/tag-programs/${id}/auth`, {
       responses: ['00'.repeat(16)],
     });
@@ -84,5 +92,53 @@ describe('first keying (blank) by caller', () => {
       await h.call(test.headers, '/tag-programs', await h.hello(h.sim(), 'usb')),
       'key',
     );
+  });
+});
+
+describe('a station key reaches one keyset', () => {
+  async function otherKeyset() {
+    const other = await sunKeyset(h.f.kit, h.f.kit.org.id, { perTag: true });
+    await run(h.f.kit.env.DB, 'UPDATE nfc_tag_keysets SET programmable = 1 WHERE id = ?', [
+      other.id,
+    ]);
+    return other.id;
+  }
+
+  it('an nfc:program key refuses another keyset with a stable code', async () => {
+    const station = await h.key(['nfc:program']);
+    const before = await h.programCount();
+    const r = await h.call(station.headers, '/tag-programs', {
+      ...(await h.hello(h.sim(), 'usb')),
+      keysetId: await otherKeyset(),
+    });
+    expect(r.status).toBe(409);
+    expect((await h.problem(r)).code).toBe('KEYSET_NOT_PROGRAMMABLE');
+    expect(await h.programCount()).toBe(before);
+  });
+
+  it('an nfc:program key with no keysetId programs on its own keyset', async () => {
+    await otherKeyset();
+    const r = await h.call(
+      (await h.key(['nfc:program'])).headers,
+      '/tag-programs',
+      await h.hello(h.sim(), 'usb'),
+    );
+    expect(r.status, await r.clone().text()).toBe(200);
+  });
+
+  it('an nfc:program key with no binding is refused', async () => {
+    const unbound = await h.key(['nfc:program'], {}, null);
+    await h.refuses(
+      await h.call(unbound.headers, '/tag-programs', await h.hello(h.sim(), 'usb')),
+      'key',
+    );
+  });
+
+  it('an nfc:keys key stays unbound', async () => {
+    const r = await h.call((await h.key(['nfc:keys'])).headers, '/tag-programs', {
+      ...(await h.hello(h.sim(), 'usb')),
+      keysetId: await otherKeyset(),
+    });
+    expect(r.status, await r.clone().text()).toBe(200);
   });
 });
