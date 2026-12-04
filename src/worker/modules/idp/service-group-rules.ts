@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { requireOrg } from '../orgs/service.ts';
 import { auditActorOf, byUserOf } from './actor.ts';
+import { idpClient } from './client.ts';
 import { toRule } from './dto-groups.ts';
 import { endRuleStmt, insertRuleStmt, liveRulesOfGroup, ruleById } from './repo-group-rules.ts';
 import { groupByKey } from './repo-groups.ts';
@@ -16,6 +17,17 @@ export async function requireLiveGroup(db: D1Database, key: string) {
   if (!group || group.deleted_at !== null)
     throw new NotFoundError('Group not found.', 'GROUP_NOT_FOUND');
   return group;
+}
+
+/** An adopted group is someone else's access: org rules need the owner's `delegable: true` in the binding's `ADOPT_GROUPS`. */
+async function requireDelegable(ctx: ServiceContext, key: string): Promise<void> {
+  if ((await groupByKey(ctx.env.DB, key))?.kind !== 'adopted') return;
+  const listed = (await idpClient(ctx.env, ctx.log).groups()).find((g) => g.key === key);
+  if (listed?.delegable !== true)
+    throw new ConflictError(
+      "This group is adopted and isn't open to org rules. Ask the Polaris ID owner.",
+      'IDP_GROUP_NOT_DELEGABLE',
+    );
 }
 
 /** Personal orgs, developer sandboxes and closed orgs never feed a group. */
@@ -40,6 +52,7 @@ export async function ruleStatements(
   inputs: readonly GroupRuleInput[],
 ): Promise<D1PreparedStatement[]> {
   const db = ctx.env.DB;
+  await requireDelegable(ctx, groupKey);
   const live = await liveRulesOfGroup(db, groupKey);
   const seen = new Set(live.map((r) => r.org_id));
   if (live.length + inputs.length > 5)

@@ -270,6 +270,50 @@ describe('groups', () => {
     await expectProblem(await send('DELETE', `${BASE}/nope`, headers), 404, 'GROUP_NOT_FOUND');
   });
 
+  it('refuses a rule on an adopted group unless the owner marked it delegable', async () => {
+    const { headers } = await person();
+    const org = await makeOrg(f());
+    const key = `a${crew}`.slice(0, 40);
+    await run(
+      h.env.DB,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
+      [key, h.clock.now()],
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+    });
+    await expectProblem(
+      await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id }),
+      409,
+      'IDP_GROUP_NOT_DELEGABLE',
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+      delegable: false,
+    });
+    await expectProblem(
+      await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id }),
+      409,
+      'IDP_GROUP_NOT_DELEGABLE',
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+      delegable: true,
+    });
+    expect((await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id })).status).toBe(
+      201,
+    );
+  });
+
   it('creates rules with the group and refuses a personal org or sandbox', async () => {
     const { headers } = await person();
     const org = await makeOrg(f());
