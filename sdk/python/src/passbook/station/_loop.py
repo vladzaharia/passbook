@@ -32,17 +32,27 @@ def run(
     """Keys tags one after another until `count` are done or Ctrl-C. Returns the exit code."""
     done = failed = streak = 0
     lost = False
+    pending: set[str] = set()
     try:
         while count is None or done < count:
             out("Hold a tag on the reader." if not lost else "Hold the same tag again to resume.")
             card = wait_for(reader, sleep=sleep)
             try:
                 result = program_tag(card, relay, keyset_id=keyset_id)
-            except CardLost:
+            except CardLost as gone:
                 lost = True
                 streak += 1
+                hint = getattr(gone, "hint", None)
+                if hint:
+                    pending.add(hint)
                 log.info("tag.lost")
-                out("lost  the tag left the reader")
+                out(f"lost  {hint}  hold it again to resume" if hint else "lost  hold the tag again to resume")
+            except KeyboardInterrupt as stop:
+                hint = getattr(stop, "hint", None)
+                if hint:
+                    pending.add(hint)
+                out("Stopped." + (f" Hold {hint} again to resume it." if hint else ""))
+                return 1 if pending else 130
             except Exception as error:  # noqa: BLE001 - shown by class and code only
                 failed += 1
                 streak += 1
@@ -52,6 +62,7 @@ def run(
                 wait_gone(reader, sleep=sleep)
             else:
                 done += 1
+                pending.discard(result.hint)
                 streak = 0
                 lost = False
                 log.info("tag.programmed")
@@ -59,8 +70,13 @@ def run(
                 wait_gone(reader, sleep=sleep)
             if streak >= STOP_AFTER:
                 out("Stopped after repeated failures.")
+                if pending:
+                    out("Interrupted, not finished: " + " ".join(sorted(pending)) + ". Hold each again to resume.")
                 return 1
     except KeyboardInterrupt:
-        out("Stopped." + (" Hold the interrupted tag again to resume it." if lost else ""))
-        return 130
+        out("Stopped.")
+        return 1 if pending else 130
+    if pending:
+        out("Interrupted, not finished: " + " ".join(sorted(pending)) + ". Hold each again to resume.")
+        return 1
     return 1 if failed else 0

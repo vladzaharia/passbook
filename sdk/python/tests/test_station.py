@@ -11,6 +11,7 @@ import httpx
 import pytest
 
 from passbook import PassBook
+from passbook import cli
 from passbook.station import CardLost, Relay, StationError, program_tag
 from passbook.station._loop import run
 from passbook.station._safe import scrub
@@ -197,3 +198,88 @@ def test_malformed_relay_answer_never_echoes_bytes(caplog) -> None:
         program_tag(t.card(), Relay(pb))
     assert not HEX.search(str(caught.value))
     assert secret not in "\n".join(r.getMessage() for r in caplog.records)
+
+
+@pytest.mark.parametrize("url", ["http://example.com", "http://localhost.evil.com", "ftp://localhost", "https://u:p@x.com", "https://x.com/?a=1"])
+def test_base_url_refused(url: str) -> None:
+    with pytest.raises(Exception):
+        cli.base_url(url)
+
+
+@pytest.mark.parametrize("url", ["https://passbook.mobile", "http://localhost:5173", "http://127.0.0.1:8787/", "http://[::1]:8787"])
+def test_base_url_allowed(url: str) -> None:
+    assert cli.base_url(url) == url.rstrip("/")
+
+
+def test_main_refuses_plain_http_before_any_request(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cli, "pick_reader", lambda s: pytest.fail("reader picked"))
+    assert cli.main(["station", "program", "--base-url", "http://example.com"]) == 1
+    assert "https" in capsys.readouterr().err
+
+
+def test_pulled_tag_never_held_again_exits_nonzero_and_names_it() -> None:
+    t = Transcript("program-tear")
+    relay = relay_for(t)
+
+    class Once(FakeReader):
+        def connect(self):
+            self.holds += 1
+            if self.holds > 1:
+                raise KeyboardInterrupt
+            return self.t.card()
+
+    lines: list[str] = []
+    code = run(Once(t), relay, out=lines.append, sleep=lambda s: None)
+    assert code == 1
+    assert any(line.startswith("lost  6180") for line in lines)
+    assert lines[-1] == "Stopped."
+
+
+def test_ctrl_c_mid_program_names_the_tag() -> None:
+    t = Transcript("program-happy")
+
+    class Interrupt:
+        def __init__(self) -> None:
+            self.n = 0
+
+        def transmit(self, apdu: bytes) -> bytes:
+            self.n += 1
+            if self.n > 6:
+                raise KeyboardInterrupt
+            return FakeCard(t).transmit(apdu)
+
+    class R(FakeReader):
+        def connect(self):
+            return Interrupt()
+
+    lines: list[str] = []
+    assert run(R(t), relay_for(t), out=lines.append, sleep=lambda s: None) == 1
+    assert any("Hold 6180 again" in line for line in lines)
+
+
+def test_bad_hint_and_oversize_are_refused() -> None:
+    from passbook.station._relay import _hexes
+
+    with pytest.raises(StationError):
+        _hexes(["aa" * 262], "x")
+    t = Transcript("program-happy")
+    done = json.loads(json.dumps(t.events[-1]["response"]))
+    done["tag"]["hint"] = "\x1b[31m"
+    t.events[-1]["response"] = done
+    with pytest.raises(StationError):
+        program_tag(t.card(), relay_for(t))
+
+
+def test_ndef_read_is_bounded() -> None:
+    from passbook.station._relay import read_url
+
+    class Empty:
+        def __init__(self) -> None:
+            self.n = 0
+
+        def transmit(self, apdu: bytes) -> bytes:
+            self.n += 1
+            return bytes.fromhex("9000") if self.n == 1 else (bytes.fromhex("0040") + b"\x00" * 2 + bytes.fromhex("9000") if self.n == 2 else bytes.fromhex("9000"))
+
+    with pytest.raises(StationError):
+        read_url(Empty())

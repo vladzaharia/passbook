@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -21,6 +22,10 @@ _AUTH_FIRST_KEY0 = bytes.fromhex("9071000002000000")
 _SELECT_NDEF_FILE = bytes.fromhex("00A4000C02E10400")
 _URI_PREFIXES = {0x00: "", 0x01: "http://www.", 0x02: "https://www.", 0x03: "http://", 0x04: "https://"}
 _OK = (0x9100, 0x9000)
+_HINT = re.compile(r"[0-9A-F]{4}")
+_MAX_NDEF = 256
+_MAX_APDU_HEX = 522
+_MAX_ANSWER = 258
 
 
 class StationError(PassBookError):
@@ -54,9 +59,14 @@ def read_url(card: Card) -> str:
     if len(file) < 2:
         raise StationError("The NDEF file is empty.")
     total = 2 + ((file[0] << 8) | file[1])
+    if total > _MAX_NDEF:
+        raise StationError("The NDEF file is too long.")
     while len(file) < total:
         offset = len(file)
-        file += _expect(card.transmit(bytes([0x00, 0xB0, (offset >> 8) & 0x7F, offset & 0xFF, 0x00])), "the NDEF read", 0x9000)
+        chunk = _expect(card.transmit(bytes([0x00, 0xB0, (offset >> 8) & 0x7F, offset & 0xFF, 0x00])), "the NDEF read", 0x9000)
+        if not chunk:
+            raise StationError("The NDEF read stopped.")
+        file += chunk
     record = file[2:total]
     if len(record) < 5 or record[0] & 0x07 != 0x01 or not record[0] & 0x10:
         raise StationError("The NDEF record is not a short URI record.")
@@ -73,6 +83,8 @@ def _hexes(value: Any, step: str, *, low: int = 1, high: int = 32) -> list[str]:
         try:
             for item in value:
                 bytes.fromhex(item)
+                if len(item) > _MAX_APDU_HEX:
+                    ok = False
         except (TypeError, ValueError):
             ok = False
     if not ok:
@@ -119,6 +131,8 @@ def _run_batch(card: Card, apdus: list[str], sink: list[str]) -> list[str]:
     sink.clear()
     for apdu in apdus:
         answer = card.transmit(bytes.fromhex(apdu))
+        if len(answer) > _MAX_ANSWER:
+            raise StationError("The tag answer was too long.")
         sink.append(answer.hex())
         if _sw(answer) not in _OK:
             break
@@ -152,6 +166,8 @@ def program_tag(card: Card, relay: Relay, *, keyset_id: str | None = None) -> Pr
         result = _drive(card, relay, pid, started["apdus"], held, uid)
     except BaseException as stop:
         # The program stays resumable: the server marks it interrupted and the next hold of the tag continues it.
+        # The loop names the tag to hold again from this: the last four characters, all it ever shows.
+        stop.hint = uid[-4:].upper()  # type: ignore[attr-defined]
         try:
             relay.abort(pid, held[:32], "lost" if isinstance(stop, CardLost) else "cancelled")
         except Exception:  # best effort: the server also expires an open program
@@ -179,6 +195,11 @@ def _drive(card: Card, relay: Relay, pid: str, first: list[str], held: list[str]
     readback = {"tech": "isodep", "source": "reader", "uid": uid, "ndef": {"type": "U", "value": read_url(card)}}
     done = relay.result(pid, script, readback)
     tag = done.get("tag")
-    if done.get("state") != "programmed" or not isinstance(tag, dict) or not isinstance(tag.get("hint"), str):
+    if (
+        done.get("state") != "programmed"
+        or not isinstance(tag, dict)
+        or not isinstance(tag.get("hint"), str)
+        or not _HINT.fullmatch(tag["hint"])
+    ):
         raise StationError("The relay did not confirm the tag.")
     return tag["hint"]
