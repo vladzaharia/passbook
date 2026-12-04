@@ -31,7 +31,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     buildFeatures { buildConfig true }
-    sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/notices')
     lint {
         warningsAsErrors true
         abortOnError true
@@ -42,12 +41,26 @@ android {
 }
 
 // Ships NOTICE and the upstream Apache-2.0 text, shown under Reader settings > Licenses.
-tasks.register('copyNotices', Copy) {
-    from(rootProject.file('NOTICE')) { rename { 'NOTICE.txt' } }
-    from(rootProject.file('third-party/kormax-LICENSE')) { rename { 'kormax-LICENSE.txt' } }
-    into layout.buildDirectory.dir('generated/notices')
+abstract class CopyNotices extends DefaultTask {
+    @InputFile abstract RegularFileProperty getNotice()
+    @InputFile abstract RegularFileProperty getUpstream()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @TaskAction void copy() {
+        def out = outputDir.get().asFile
+        out.mkdirs()
+        new File(out, 'NOTICE.txt').bytes = notice.get().asFile.bytes
+        new File(out, 'kormax-LICENSE.txt').bytes = upstream.get().asFile.bytes
+    }
 }
-tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach { dependsOn 'copyNotices' }
+def copyNotices = tasks.register('copyNotices', CopyNotices) {
+    notice = rootProject.file('NOTICE')
+    upstream = rootProject.file('third-party/kormax-LICENSE')
+}
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyNotices) { it.outputDir }
+    }
+}
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'

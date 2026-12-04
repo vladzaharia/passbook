@@ -56,7 +56,8 @@ public final class SettingsDialog {
         int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
         text.setPadding(padding, padding, padding, padding);
         text.setTextIsSelectable(true);
-        text.setText(asset(activity, "NOTICE.txt") + "\n\n" + asset(activity, "kormax-LICENSE.txt"));
+        String notices = asset(activity, "NOTICE.txt") + "\n\n" + asset(activity, "kormax-LICENSE.txt");
+        text.setText(notices);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(text);
         new AlertDialog.Builder(activity).setTitle("Licenses").setView(scroll).setPositiveButton("Close", null).show();
