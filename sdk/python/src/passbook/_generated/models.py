@@ -2240,6 +2240,9 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsRevokeCredentialsParams",
+    "PlatformOrgsRevokeCredentialsResponse",
+    "PlatformOrgsRevokeCredentialsResponseConnectionsItem",
     "PlatformOrgsSecurityNoticeCreateParams",
     "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
@@ -16745,6 +16748,22 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsRevokeCredentialsParams(_Model):
+    since: int
+
+class PlatformOrgsRevokeCredentialsResponse(_Model):
+    keys: int
+    scanners: int
+    invitations: int
+    memberships: int
+    sessions: int
+    endpoints: int
+    connections: _List[PlatformOrgsRevokeCredentialsResponseConnectionsItem]
+
+class PlatformOrgsRevokeCredentialsResponseConnectionsItem(_Model):
+    id: str
+    name: str
 
 class PlatformOrgsSecurityNoticeCreateParams(_Model):
     subject: str
