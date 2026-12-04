@@ -1155,6 +1155,16 @@ export const SEEDS: Record<string, unknown> = {
   'scan-zones.patchScanZonesById request': { capacity: 150 },
   'scan-zones.patchScanZonesById response': { ...ZONE, capacity: 150 },
   'scan-zones.postScanZonesByIdArchive response': { ...ZONE, archivedAt: T.now },
+  'scanners.postScanningSessionsByIdArchive response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: T.now,
+  },
+  'scanners.postScanningSessionsByIdRestore response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: null,
+  },
   'scanners.postScanningSessionsByIdHold request': { action: 'close', revision: 3 },
   'scanners.postScanningSessionsByIdHold response': {
     ...SESSION,

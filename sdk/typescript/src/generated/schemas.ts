@@ -19287,6 +19287,8 @@ export type ScanningSession = {
   deviceCount: number;
   onlineCount: number;
   today: number;
+  archivedAt?: number | null;
+  lastActivityAt?: number;
 };
 
 export type ScanningSessionDetail = {
@@ -19378,6 +19380,8 @@ export type ScanningSessionDetail = {
   deviceCount: number;
   onlineCount: number;
   today: number;
+  archivedAt?: number | null;
+  lastActivityAt?: number;
   devices: Array<ScanningDevice>;
   activity?: Array<{
     id: string;

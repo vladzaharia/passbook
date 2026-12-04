@@ -3063,6 +3063,7 @@ __all__ = [
     "ScanningSessionSettingsCustomer",
     "ScanningSessionSettingsTags",
     "ScanningSessionWindow",
+    "ScanningSessionsArchiveResult",
     "ScanningSessionsCreateParams",
     "ScanningSessionsCreateParamsAccepts1",
     "ScanningSessionsCreateParamsAccepts2",
@@ -3139,6 +3140,7 @@ __all__ = [
     "ScanningSessionsOverrideHoursParams2",
     "ScanningSessionsOverrideHoursParams3",
     "ScanningSessionsOverrideHoursResult",
+    "ScanningSessionsRestoreResult",
     "ScanningSessionsRetrieveResult",
     "ScanningSessionsSetupBody",
     "ScanningSessionsSetupParams",
@@ -22106,6 +22108,8 @@ class ScanningSession(_Model):
     deviceCount: int
     onlineCount: int
     today: int
+    archivedAt: int | None = None
+    lastActivityAt: int | None = None
 
 class ScanningSessionAccepts1(_Model):
     templateIds: _List[str]
@@ -22138,6 +22142,8 @@ class ScanningSessionDetail(_Model):
     deviceCount: int
     onlineCount: int
     today: int
+    archivedAt: int | None = None
+    lastActivityAt: int | None = None
     devices: _List[ScanningDevice]
     activity: _List[ScanningSessionDetailActivityItem] | None = None
 
@@ -26488,6 +26494,8 @@ ScannersUpdateBody = ScannersUpdateParams
 
 ScannersUpdateResult = Scanner
 
+ScanningSessionsArchiveResult = ScanningSessionDetail
+
 ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
 
 ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
@@ -26519,6 +26527,8 @@ ScanningSessionsOverrideHoursParams = ScanningSessionsOverrideHoursParams1 | Sca
 ScanningSessionsOverrideHoursBody = ScanningSessionsOverrideHoursParams
 
 ScanningSessionsOverrideHoursResult = ScanningSessionDetail
+
+ScanningSessionsRestoreResult = ScanningSessionDetail
 
 ScanningSessionsRetrieveResult = ScanningSessionDetail
 
