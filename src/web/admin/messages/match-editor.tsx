@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AddRow,
   Button,
@@ -154,6 +154,14 @@ export function MatchEditor({
   const byKey = new Map(usable.map((f) => [f.key, f]));
   // The card being edited when there is more than one; a new condition opens at once.
   const [open, setOpen] = useState(0);
+  // An unfinished condition: no input, or nothing tested.
+  const unfinished = (c: Clause) => !c.input || chips(c).length === 0;
+  const firstBad = value.findIndex(unfinished);
+  // The wizard shows the error after Next: open the first condition that needs fixing.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new error matters
+  useEffect(() => {
+    if (error && firstBad >= 0) setOpen(firstBad);
+  }, [error]);
   const set = (i: number, patch: Partial<Clause>) =>
     onChange(value.map((c, j) => (j === i ? { ...c, ...patch } : c)));
   const remove = (i: number) => {
@@ -196,6 +204,7 @@ export function MatchEditor({
             placeholder={`Condition ${i + 1}`}
             summary={chips(clause)}
             open={open === i}
+            invalid={Boolean(error) && unfinished(clause)}
             onToggle={() => setOpen(open === i ? -1 : i)}
             onRemove={() => remove(i)}
             autoFocus={i === value.length - 1 && open === i}
