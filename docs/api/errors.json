@@ -8439,6 +8439,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
@@ -8536,6 +8537,25 @@
       ]
     },
     {
+      "code": "TAG_LOCK_FORBIDDEN",
+      "statuses": [
+        403,
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_NOT_ASSIGNED",
       "statuses": [
         409
@@ -8612,6 +8632,24 @@
       ]
     },
     {
+      "code": "TAG_READBACK_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_READ_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_REQUEST_BUSY",
       "statuses": [
         409
@@ -8635,7 +8673,17 @@
         403
       ],
       "modules": [
+        "nfc",
         "scan"
+      ]
+    },
+    {
+      "code": "TAG_SECURE_NEEDS_TAP",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
       ]
     },
     {
@@ -8667,6 +8715,15 @@
     },
     {
       "code": "TAG_SYSTEM_DISABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_TOO_SMALL",
       "statuses": [
         409
       ],
@@ -8788,6 +8845,7 @@
         422
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
@@ -8816,11 +8874,39 @@
         422
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
     {
+      "code": "TAG_UNSUPPORTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_USE_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_WRITE_BUSY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_WRITE_EXPIRED",
       "statuses": [
         409
       ],
