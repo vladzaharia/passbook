@@ -30,8 +30,7 @@ type Set = (patch: Partial<KioskDraft>) => void;
 type Errors = Partial<Record<string, string>>;
 
 /** A row of a walk-in card: the name left, the control right, wrapping on a narrow dialog. */
-const ROW =
-  'flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-1.5 [&>div]:flex-1';
+const ROW = 'flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-1.5';
 
 export const FIELD_LABEL = {
   firstName: 'First name',
@@ -121,7 +120,7 @@ export function WalkinStep({
               }))}
             />
           </div>
-          <div className={ROW}>
+          <div className={`${ROW} [&>div]:flex-1`}>
             <SwitchRow
               label="Email the host"
               checked={draft.emailHost}
