@@ -105,6 +105,12 @@ const cases: {
   { name: 'real-key-other-prefix', value: `pb_test_${rand(8)}_${rand(43)}`, reported: true },
   { name: 'rotation-type-with-tail', value: `ApiKeyRotationKey7${rand(24)}`, reported: true },
   { name: 'hex-with-tail', value: `00112233445566778899aabbccddeeff${rand(24)}`, reported: true },
+  { name: 'sim-auth1', value: '0390602b00116fa97e48aafcf2e50609', reported: false },
+  {
+    name: 'sim-auth1-with-tail',
+    value: `0390602b00116fa97e48aafcf2e50609${hex(8)}`,
+    reported: true,
+  },
   // Our own key formats are found by custom rules with no stopwords and no `key =` context.
   {
     name: 'key-demo-in-tail',

@@ -9,6 +9,8 @@
 #  - a public P-256 key (SPKI, 124 base64 characters ending ==), public by definition;
 #  - the NTAG 424 simulator's test-only originality scalar (src/worker/modules/nfc/ntag424/sim/tag.ts), a stand-in for
 #    NXP's key that signs nothing outside tests;
+#  - the first AuthenticateEV2First frame of the NTAG 424 simulator's fixed-random exchange, as the SDK program
+#    fixtures record it (sdk/python/tests/fixtures/program-*.json, `auth1`): test keys, authenticates nothing;
 #  - the demo print code and one test mint vector (rule passbook-print-code);
 #  - the sender private key and auth secret of the published RFC 8291 appendix A test vector (push-webpush.test.ts).
 # tools/check-gitleaks-allowlist.ts proves the boundary: CI runs it with the pinned binary.
@@ -85,5 +87,7 @@ regexes = [
   '''^(?:wallet-completion-v1|incompatible-v2)$''',
   '''^MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE[A-Za-z0-9+/]{86}==$''',
   '''^0x1d2c3b4a59687786950a1b2c3d4e5f60718293a4b5c6d7e8f9011223n$''',
+  # `auth1` in the SDK program fixtures: the simulator's first auth frame under its fixed test randomness.
+  '''^0390602b00116fa97e48aafcf2e50609$''',
   '''^(?:BTBZMqHH6r4Tts7J_aSIgg|yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw)$''',
 ]
