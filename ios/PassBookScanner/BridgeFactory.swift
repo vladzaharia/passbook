@@ -3,6 +3,7 @@ struct BridgeKit {
     let router: BridgeRouter
     let scan: ScanHandler
     let customerDisplay: CustomerDisplayHandler
+    let displays: SceneRoles
     let capabilities: CapabilitiesHandler
     let ready: LoadReadyHandler
     let signIn: SignInHandler
@@ -12,7 +13,8 @@ struct BridgeKit {
 /// One place that builds the handler list, for the view controller and for tests.
 enum BridgeFactory {
     @MainActor
-    static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext) -> BridgeKit {
+    static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext,
+                     displaySource: DisplaySource = SecondaryDisplayHosts.shared) -> BridgeKit {
         let router = BridgeRouter(state: state, emitter: context.emitter, context: context)
         let scan = ScanHandler(hardware: hardware, state: state, emitter: context.emitter)
         let customerDisplay = CustomerDisplayHandler(isArmed: { [weak scan] in scan?.armed ?? false })
@@ -42,6 +44,8 @@ enum BridgeFactory {
         router.register(capabilities)
         let ready = LoadReadyHandler()
         router.register(ready)
-        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
+        let displays = SceneRoles(source: displaySource, state: state, emitter: context.emitter, legacy: customerDisplay.model)
+        router.register(displays)
+        return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, displays: displays, capabilities: capabilities, ready: ready, signIn: signIn, links: links)
     }
 }

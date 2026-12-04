@@ -3,7 +3,6 @@ extension BridgeRouter {
     @MainActor
     func registerPlaceholders() {
         register(ShellHandler())
-        register(SceneRoles())
         register(TagWriteHandler())
         register(DownloadHandler())
         register(DiagnosticsHandler())
