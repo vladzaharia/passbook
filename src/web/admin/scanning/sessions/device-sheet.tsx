@@ -16,7 +16,7 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
-import { useUpdateSessionDevice } from './api.ts';
+import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
 import { DeviceRequests } from './device-requests.tsx';
@@ -54,6 +54,7 @@ export function DeviceSheet({
   const [revision, setRevision] = useState(device.configRevision);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
+  const switchType = useSwitchDeviceType(session.id, device.id);
   const orgZone = useOrgTimeZone(session.orgId);
   const sessionZone = session.timeZone || orgZone;
   const changed = device.configRevision !== revision;
@@ -72,13 +73,24 @@ export function DeviceSheet({
     try {
       // A scan surface leaves `follows` out: the server keeps the stored ids, inert, for a flip back.
       const { follows: _follows, ...scanOverrides } = overrides;
-      await save.mutateAsync({
-        name: name.trim(),
-        ...(choice ? { surface: choice } : {}),
+      let next = revision;
+      // A layout change is a type change: the type route, never the PATCH.
+      if (choice && surface !== stored) {
+        const switched = await switchType.mutateAsync({
+          type: choice === 'operator' ? 'operator' : 'scanner',
+          revision,
+        });
+        next = switched.configRevision;
+        setRevision(next);
+      }
+      const rest = {
+        ...(name.trim() !== device.name ? { name: name.trim() } : {}),
         ...(input !== storedInput ? { input } : {}),
-        overrides: layout === 'customer' ? overrides : scanOverrides,
-        revision,
-      });
+        ...(JSON.stringify(overrides) !== JSON.stringify(device.overrides)
+          ? { overrides: layout === 'customer' ? overrides : scanOverrides }
+          : {}),
+      };
+      if (Object.keys(rest).length > 0) await save.mutateAsync({ ...rest, revision: next });
       onClose();
       return 'saved' as const;
     } catch (cause) {
@@ -106,7 +118,7 @@ export function DeviceSheet({
                 <Button
                   type="submit"
                   form={formId}
-                  loading={save.isPending}
+                  loading={save.isPending || switchType.isPending}
                   disabled={!dirty || changed || device.revoked}
                 >
                   Save device
