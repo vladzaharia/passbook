@@ -1,0 +1,77 @@
+import { describe, expect, it, vi } from 'vitest';
+import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { createKioskController } from './controller.ts';
+import { CONFIG, fresh, run, T0 } from './fixtures.test-support.ts';
+import { nextDeadline } from './reduce.ts';
+import { staffErrorText } from './staff-errors.ts';
+import { fakeClock, fakeKioskServer } from './test-kit.ts';
+import { KIOSK_TIMING as T } from './timing.ts';
+
+const scan = { type: 'scan', code: 'ABC', method: 'camera' } as const;
+
+describe('a hung request', () => {
+  it('ends Checking at the desk after the timeout and drops the late answer', () => {
+    const checking = run(fresh(), [[T0, scan]]).state;
+    expect(checking.screen.s).toBe('checking');
+    expect(nextDeadline(checking)).toBe(T0 + T.CHECKING_DELAY);
+    const shown = run(checking, [[T0 + T.CHECKING_DELAY, { type: 'tick' }]]).state;
+    expect(nextDeadline(shown)).toBe(T0 + T.CHECK_TIMEOUT);
+    const out = run(shown, [[T0 + T.CHECK_TIMEOUT, { type: 'tick' }]]).state;
+    expect(out.screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
+    expect(out.epoch).toBeGreaterThan(checking.epoch);
+    const late = run(out, [
+      [
+        T0 + T.CHECK_TIMEOUT + 1,
+        { type: 'view', epoch: checking.epoch, source: 'pass', view: { screen: 'welcome' } },
+      ],
+    ]).state;
+    expect(late.screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
+  });
+});
+
+describe('staff codes', () => {
+  it('a shared PIN that asks for a name reads as a wrong PIN', () => {
+    expect(staffErrorText('STAFF_NAME_REQUIRED')).toBe(KIOSK_COPY.staff.pinWrong);
+  });
+});
+
+function setup() {
+  const clock = fakeClock(T0);
+  const server = fakeKioskServer({
+    'GET /scan/kiosk/config': () => CONFIG,
+    'POST /scan/kiosk/heartbeat': () => ({ configEpoch: 1, paused: false }),
+    'GET /scan/kiosk/live': () => ({ cursor: null, events: [] }),
+    'GET /scan/kiosk/roster': () => ({
+      entries: [],
+      cursor: null,
+      asOf: T0,
+      validUntil: T0 + 3_600_000,
+      sig: 's',
+    }),
+  });
+  const controller = createKioskController({
+    api: server.api,
+    clock,
+    scannerId: 'sc1',
+    onExit: vi.fn(),
+  });
+  return { clock, server, controller };
+}
+
+describe('stop', () => {
+  it('ends a staff sign-in the screen still holds', async () => {
+    const s = setup();
+    s.server.staff.staffSignIn.mockResolvedValue({
+      staff: { name: 'Dana', role: 'desk' },
+      expiresAt: T0 + 120_000,
+    });
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'staff' });
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    expect(s.controller.getState().screen).toMatchObject({ s: 'staff', phase: 'menu' });
+    s.controller.stop();
+    await s.clock.advance(10);
+    expect(s.server.staff.staffSignOut).toHaveBeenCalledTimes(1);
+  });
+});
