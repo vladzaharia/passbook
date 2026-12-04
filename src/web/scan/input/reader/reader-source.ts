@@ -48,7 +48,13 @@ export function createReaderSource(deps: ReaderSourceDeps): ReaderSource {
     let last: { uid: string; at: number } | null = null;
     let relinked = false;
     const offState = slot.onState((s) => {
-      if (s.state === 'connecting' || s.state === 'disconnected') relinked = true;
+      if (
+        s.state === 'connecting' ||
+        s.state === 'disconnected' ||
+        s.state === 'error' ||
+        s.state === 'standby'
+      )
+        relinked = true;
     });
     const offCard = slot.onCard((card) => {
       if (
