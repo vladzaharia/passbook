@@ -1,7 +1,7 @@
-# PassBook is private. Crawlers may read the home page and the site's six pages, the sign-in page, the developer portal and the images a
+# PassBook is private. Crawlers may read the home page and the site's eight pages, the sign-in page, the developer portal and the images a
 # search result or a link preview shows; pass links, sign-in links, the API and the signed-in pages
 # stay out. The portal answers noindex until it is linked (DEVELOPERS_INDEXABLE in
-# src/shared/developers.ts); crawling is open so the page can say so. The sitemap lists the site's six pages; the portal joins it then.
+# src/shared/developers.ts); crawling is open so the page can say so. The sitemap lists the site's eight pages; the portal joins it then.
 User-agent: *
 Allow: /$
 Allow: /login

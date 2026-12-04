@@ -63,7 +63,9 @@ export async function legalPage(c: Ctx, doc: LegalDoc, date?: string): Promise<R
     c,
     { html: rewritten.body ?? '', etag: null },
     {
-      'cache-control': 'public, max-age=300, no-transform',
+      'cache-control': date
+        ? 'public, max-age=31536000, immutable, no-transform'
+        : 'public, max-age=300, no-transform',
       // An earlier version stays readable at its address but is not what a search result should lead to.
       'x-robots-tag': isCurrent ? 'index, follow' : 'noindex, follow',
     },

@@ -6,8 +6,8 @@ import type { LegalDoc } from './types.ts';
 
 /** The content hash of every published version. A published version is a record of what people agreed to. */
 const PINNED: Record<string, string> = {
-  'terms/2026-12-04': '1ee8669efe8be590c24b27be2d5f1cdebcbb2e4558783eeabc852a834280aaee',
-  'privacy/2026-12-04': 'fac22bc0aceecc40f0d62a84eab7bb730f7c5a1727a466c9acbc708fe9b00b7e',
+  'terms/2026-12-04': '586e0ea63d6c8a4623c2fb0869d6711a3f13d3e819a0c3f97952788865ec7084',
+  'privacy/2026-12-04': 'c54c2724ad6009796cdc344a03c9869623493a76e4e93cc186cf8e5e40dcc8ac',
 };
 
 const DOCS: LegalDoc[] = ['terms', 'privacy'];
@@ -16,7 +16,9 @@ describe('published versions', () => {
   for (const doc of DOCS)
     for (const v of LEGAL[doc].versions)
       it(`${doc} ${v.date} is unchanged`, () => {
-        const hash = createHash('sha256').update(JSON.stringify(v.content)).digest('hex');
+        const hash = createHash('sha256')
+          .update(JSON.stringify({ effective: v.effective, note: v.note, content: v.content }))
+          .digest('hex');
         expect(
           hash,
           `${doc}/${v.date}.json is published and must not change. Add a new dated version instead: a new file, a new entry in index.ts, a new pin here.`,

@@ -2,7 +2,12 @@ import { ICONS } from './icons.ts';
 import type { LegalBlock, LegalSection } from './types.ts';
 
 export const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 export const ico = (name: string, cls = '') =>
   `<svg class="ic${cls ? ` ${cls}` : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ICONS.doc}</svg>`;

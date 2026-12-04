@@ -38,6 +38,11 @@ for (const path of [
     c.redirect(`${path}${new URL(c.req.url).search}`, 308),
   );
 }
+for (const path of [MARKETING_PATHS.terms, MARKETING_PATHS.privacy]) {
+  marketingPageRoutes.get(`${path}/:date/`, (c) =>
+    c.redirect(`${path}/${c.req.param('date')}${new URL(c.req.url).search}`, 308),
+  );
+}
 
 marketingPageRoutes.get('/sitemap.xml', (c) => {
   const base = c.env.PUBLIC_BASE_URL.replace(/\/$/, '');

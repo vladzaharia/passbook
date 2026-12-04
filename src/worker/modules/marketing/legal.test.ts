@@ -61,6 +61,17 @@ describe('legal pages', () => {
     expect(res.headers.get('location')).toBe('/terms?for=staff');
   });
 
+  it('a dated URL with a trailing slash redirects', async () => {
+    const res = await call('/terms/2026-12-04/?for=staff');
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('/terms/2026-12-04?for=staff');
+  });
+
+  it('dated versions cache long, current pages short', async () => {
+    expect((await call('/terms/2026-12-04')).headers.get('cache-control')).toContain('immutable');
+    expect((await call('/terms')).headers.get('cache-control')).not.toContain('immutable');
+  });
+
   it('?for= filters on the server; the canonical stays unfiltered', async () => {
     const all = ids(await (await call('/terms')).text());
     const res = await call('/terms?for=holders');

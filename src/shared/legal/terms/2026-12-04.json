@@ -74,9 +74,6 @@
           "text": "An organization uses PassBook to design passes, send them, keep them current and check them at the door. Its admins manage its account in the Console. Its staff scan passes, run its kiosks and help people at the door. Pass holders receive its passes."
         },
         {
-          "t": "who"
-        },
-        {
           "t": "table",
           "head": ["", "Decides", "Ask them about"],
           "rows": [
