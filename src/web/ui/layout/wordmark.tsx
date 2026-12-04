@@ -75,6 +75,7 @@ export function Wordmark({
   const className = cn(
     'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md font-semibold text-fg-strong pointer-coarse:min-h-11 pointer-coarse:min-w-11',
     SIZES[size].link,
+    tight && 'max-[26rem]:gap-1.5',
   );
   const body = (
     <>
