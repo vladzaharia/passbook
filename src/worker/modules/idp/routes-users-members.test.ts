@@ -3,7 +3,7 @@ import { createFakeIdp, installFakeIdp } from '../../../../test/helpers/fake-idp
 import { fixtures, makeApiKey, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
-import { recordUsersAdded } from './repo-users-member.ts';
+import { recordUsersPending, setUsersState } from './repo-users-member.ts';
 
 let h: TestHarness;
 const URL = '/api/v1/platform/idp/groups/users/members';
@@ -19,7 +19,8 @@ describe('users group members', () => {
   it('lists what PassBook added as derived, to an admin and to a groups key', async () => {
     const f = fixtures(h.env, h.clock);
     const user = await makeUser(f);
-    await recordUsersAdded(h.env.DB, 'sub-a', user.id, 5);
+    await recordUsersPending(h.env.DB, 'sub-a', user.id, 5);
+    await setUsersState(h.env.DB, 'sub-a', 'confirmed');
     const admin = await makeSession(f, { userId: user.id, roles: ['admin', 'user'] });
     const key = await makeApiKey(f, {
       orgId: null,

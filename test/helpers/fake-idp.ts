@@ -245,7 +245,9 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
         frozen: idp.frozen,
         budget: {},
         ...signupHealth(setup),
-        features: { protectedMembers: options.members ?? true },
+        ...(options.members === 'absent'
+          ? { features: undefined as never }
+          : { features: { protectedMembers: options.members ?? true } }),
       };
     },
     async createSignup(spec, ctx) {

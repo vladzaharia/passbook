@@ -9,7 +9,7 @@ import { membership, person, sponsor } from './access-test-fixtures.ts';
 import { admin, f, installOpsRig, opOf, read, rig, runNext, start } from './ops-test-fixtures.ts';
 import { insertGrant } from './repo-role-grants.ts';
 import { recordApplied, recordObserved } from './repo-state.ts';
-import { recordUsersAdded } from './repo-users-member.ts';
+import { recordUsersPending, setUsersState } from './repo-users-member.ts';
 
 installOpsRig();
 
@@ -97,7 +97,8 @@ describe('offboard', () => {
         await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
       ).plan;
     expect((await plan()).usersGroup).toBe(false);
-    await recordUsersAdded(rig.h.env.DB, t.p.subject, t.p.id, 1);
+    await recordUsersPending(rig.h.env.DB, t.p.subject, t.p.id, 1);
+    await setUsersState(rig.h.env.DB, t.p.subject, 'confirmed');
     expect((await plan()).usersGroup).toBe(true);
   });
 

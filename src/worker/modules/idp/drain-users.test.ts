@@ -5,7 +5,7 @@ import { rolesFromGroups } from '../auth/service.ts';
 import { claim, membership, orgInvitation, standardOrg } from './access-test-fixtures.ts';
 import { drainIdp } from './jobs.ts';
 import { markDirty } from './repo-dirty.ts';
-import { usersMemberOf } from './repo-users-member.ts';
+import { recordUsersPending, usersMemberOf } from './repo-users-member.ts';
 import {
   auditActions,
   calls,
@@ -107,5 +107,142 @@ describe('drain: the users group', () => {
     await drainIdp(r.ctx);
     expect(holds(r, p.subject)).toBe(false);
     expect(await usersMemberOf(env.DB, p.subject)).toBeNull();
+  });
+
+  it('a health without features still drains, with the users step off', async () => {
+    const r = await rig({ members: 'absent' });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(calls(r.fake, 'setProtectedMember')).toBe(0);
+    expect(holds(r, p.subject)).toBe(false);
+  });
+
+  it('makes no users write when the binding does not report members', async () => {
+    const r = await rig({ members: false });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(calls(r.fake, 'setProtectedMember')).toBe(0);
+  });
+
+  it('disables the account even when the users removal is frozen, and tries again later', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    r.fake.failNext('IDP_FROZEN', 'setProtectedMember');
+    await drainIdp(r.ctx);
+    expect(r.fake.accounts.get(p.subject)?.disabled).toBe(true);
+    expect(holds(r, p.subject)).toBe(true);
+    expect(await usersMemberOf(env.DB, p.subject)).not.toBeNull();
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(false);
+  });
+
+  it('counts a pending row whose member is present as ours, after a crash between add and record', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    r.fake.accounts.get(p.subject)?.roles.add('users');
+    await recordUsersPending(env.DB, p.subject, p.id, 1);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ state: 'confirmed' });
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(false);
+  });
+
+  it('adds again when a pending row has no member (the add never landed)', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await recordUsersPending(env.DB, p.subject, p.id, 1);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(true);
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ state: 'confirmed' });
+  });
+
+  it('fills in the user once the invited subject has one', async () => {
+    const r = await rig({ members: true });
+    const org = await standardOrg(r.f);
+    const p = await quietPerson(r, { link: false });
+    r.fake.addAccount(p.subject, { class: 'linked' });
+    const invitation = await orgInvitation(r.f, org.id, p.email);
+    await claim(r.f, { org: invitation }, p.subject, r.f.clock.now() + 3000);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect((await usersMemberOf(env.DB, p.subject))?.user_id).toBeNull();
+    await run(
+      env.DB,
+      "INSERT INTO auth_identities (provider, subject, user_id, created_at) VALUES ('pocketid', ?, ?, ?)",
+      [p.subject, p.id, r.f.clock.now()],
+    );
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect((await usersMemberOf(env.DB, p.subject))?.user_id).toBe(p.id);
+  });
+
+  it('removes the member when an unused claim expires', async () => {
+    const r = await rig({ members: true });
+    const org = await standardOrg(r.f);
+    const p = await quietPerson(r, { link: false });
+    r.fake.addAccount(p.subject, { class: 'linked' });
+    const invitation = await orgInvitation(r.f, org.id, p.email);
+    await claim(r.f, { org: invitation }, p.subject, r.f.clock.now() + 3000);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(true);
+    r.f.clock.advance(10_000);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(false);
+    expect(await usersMemberOf(env.DB, p.subject)).toBeNull();
+  });
+
+  it('after the owner takes our member out, a later re-add in Polaris ID is external', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    r.fake.accounts.get(p.subject)?.roles.delete('users');
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ state: 'declined' });
+    r.fake.accounts.get(p.subject)?.roles.add('users');
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(true);
+    expect(await usersMemberOf(env.DB, p.subject)).toBeNull();
+  });
+
+  it('does not retry a removal Polaris ID refused', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    r.fake.failNext('IDP_REFUSED', 'setProtectedMember');
+    await drainIdp(r.ctx);
+    const after = calls(r.fake, 'setProtectedMember');
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(calls(r.fake, 'setProtectedMember')).toBe(after);
+    expect(
+      r.logs.filter((l) => l.event === 'idp.users_refused' || l.msg === 'idp.users_refused'),
+    ).toHaveLength(1);
   });
 });
