@@ -131,6 +131,7 @@ export async function mintPrint(
       rosterHash: await printRosterHash(code),
       generation,
       passVersion: pass.version,
+      templateVersion: pass.templateVersion,
       paperHash: ticket ? await paperHash(ticket) : null,
     },
     replace,

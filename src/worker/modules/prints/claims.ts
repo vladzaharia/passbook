@@ -49,13 +49,16 @@ async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnaps
 }
 
 /** The kill switch on, and a pass whose template draws a claim code (see `claimEligible`) with the paper channel on. */
-async function mayClaim(ctx: ServiceContext, pass: Pass): Promise<boolean> {
+async function mayClaim(ctx: ServiceContext, pass: Pass, printId: string): Promise<boolean> {
   if (!(await claimsEnabled(ctx))) return false;
-  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
+  // The version the print was drawn under, not the pass's current one: a later template change does not make a printed code claimable or not.
+  const templateVersion =
+    (await claims.printTemplateVersion(ctx.env.DB, printId)) ?? pass.templateVersion;
+  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, templateVersion);
   const paper = resolvePaper(manifest?.paper);
   const eligible = await claimEligible(
     ctx,
-    pass,
+    { templateId: pass.templateId, templateVersion },
     { add: paper.add, holder: holderMayPrint(manifest) },
     specDesignOf(paper),
   );
@@ -85,7 +88,7 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
   const ref = await printCodeGlobalRef(ctx.env, code);
   const print = ref ? await claims.claimablePrint(ctx.env.DB, ref) : null;
   const pass = print ? (await offerable(ctx, print.passId))?.pass : undefined;
-  if (!print || !pass || !(await mayClaim(ctx, pass))) throw claimRefused();
+  if (!print || !pass || !(await mayClaim(ctx, pass, print.id))) throw claimRefused();
   const { effective } = await holderChannels(ctx, pass);
   const google = (await listWalletOffers(ctx, pass.id, effective)).some(
     (o) => o.provider === 'google',
@@ -155,7 +158,7 @@ export async function markDelivered(ctx: ServiceContext, grant: string): Promise
   if (await claims.markDelivered(ctx.env.DB, hash, now)) return;
   await claims.markDeliveredLate(ctx.env.DB, hash, now);
   const print = await claims.grantPrint(ctx.env.DB, hash);
-  if (print) await queueClaimedRotate(ctx, print.passId, print.printId);
+  if (print) await queueClaimedRotate(ctx, print.orgId, print.passId, print.printId);
   else ctx.log.error('prints.claim_late_unrotated', { code: 'PRINT_CLAIM_LATE_NO_PRINT' });
   throw claimRefused();
 }
