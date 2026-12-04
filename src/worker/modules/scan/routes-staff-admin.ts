@@ -12,14 +12,14 @@ import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platf
 import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
-import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
+import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
-import { getOrgAccess } from '../orgs/access.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce } from './credential-once.ts';
 import { charged, orgOf } from './key-credentials.ts';
 import { countBadgesEver } from './repo-staff-badges.ts';
 import { STAFF_PAGE_MAX } from './repo-staff-page.ts';
+import { authorizedStaff, membershipFor, staffAuthority } from './routes-staff-access.ts';
 import {
   committedStaffOf,
   createStaff,
@@ -40,7 +40,6 @@ import { BADGE_PIN_RESET_COPY } from './staff-admin-writes.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-export const OrgQuery = z.object({ orgId: IdSchema });
 const CreatedStaff = z.object({ staff: ScanStaffSchema, ...StaffPinSchema.shape });
 const StaffList = z.object({
   items: z.array(ScanStaffSchema),
@@ -60,38 +59,6 @@ const StaffListQuery = KeyOrgQuery.extend({
   limit: z.coerce.number().int().min(1).max(STAFF_PAGE_MAX).optional(),
   cursor: z.string().max(300).optional(),
 });
-
-type StaffCapability = 'scanning:read' | 'scanning:manage';
-
-export async function membershipFor(ctx: ServiceContext, auth: AuthContext, orgId: string) {
-  if (auth.kind !== 'session') throw new UnauthenticatedError();
-  return getOrgAccess(ctx, auth.userId, orgId);
-}
-
-export async function staffAuthority(
-  ctx: ServiceContext,
-  auth: AuthContext,
-  orgId: string,
-  capability: StaffCapability,
-): Promise<StaffAuthority> {
-  const authority = await tenantAuthorityOf(ctx, auth, orgId, capability);
-  if (authority.kind !== 'session') throw new ForbiddenError();
-  return authority;
-}
-
-/** Resolve the staff row in the selected organization before authorizing its actual organization. */
-export async function authorizedStaff(
-  ctx: ServiceContext,
-  auth: AuthContext,
-  orgId: string,
-  id: string,
-) {
-  const staff = await staffTarget(ctx, orgId, id);
-  if (!staff || !(await membershipFor(ctx, auth, staff.orgId)))
-    throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
-  const authority = await staffAuthority(ctx, auth, staff.orgId, 'scanning:manage');
-  return { staff, authority };
-}
 
 const ADMIN = { scope: 'scanning:admin', capability: 'scanning:manage' } as const;
 /** A PIN is revealed: a session signed in within ten minutes; a key is exempt as before. */
