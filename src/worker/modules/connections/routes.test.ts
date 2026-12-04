@@ -1403,6 +1403,7 @@ describe('ConnectionSync workflow class', () => {
       'limits',
       'page-0',
       'page-0-apply-0',
+      'page-0-drop',
       'page-0-cursor',
       'finish',
     ]);
