@@ -26,20 +26,27 @@ test.describe('signed out', () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test('no request leaves the origin on any page', async ({ page }) => {
+  test('no request leaves the origin on any page but the Turnstile widget on /access', async ({
+    page,
+  }) => {
     const base = new URL(test.info().project.use.baseURL ?? '').origin;
     const foreign: string[] = [];
+    let at = '';
+    await stubTurnstile(page);
     page.on('request', (r) => {
       const url = new URL(r.url());
-      if (url.protocol.startsWith('http') && url.origin !== base) foreign.push(r.url());
+      if (url.protocol.startsWith('http') && url.origin !== base) foreign.push(`${at} ${r.url()}`);
     });
     for (const path of PAGES) {
+      at = path;
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(200);
       await expect(page.getByRole('main')).toBeVisible();
       await page.waitForLoadState('networkidle');
     }
-    expect(foreign).toEqual([]);
+    expect(foreign).toEqual([
+      '/access https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+    ]);
   });
 
   test('the pages are indexable and /access/sent is not', async ({ request }) => {
