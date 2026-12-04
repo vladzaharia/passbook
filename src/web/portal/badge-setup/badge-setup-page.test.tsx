@@ -238,6 +238,23 @@ describe('Badge setup wizard', () => {
     expect(await screen.findByText(BADGE_SETUP_COPY.doneReady)).toBeVisible();
     expect(screen.getByText(BADGE_SETUP_COPY.claimed)).toBeVisible();
   });
+
+  it('keeps Skip, Back, Next in one order, so a phone stacks Next, Back, Skip', async () => {
+    mocks.take.mockReturnValue(null);
+    await renderApp(ROUTE, {
+      handlers: {
+        '/api/v1/me/badges': () => json(badge('wallet')),
+        [PASS]: () => json(passFixture({ inWallet: false })),
+      },
+    });
+    await screen.findByRole('button', { name: BADGE_WIZARD_COPY.skip });
+    const { skip, back, next } = BADGE_WIZARD_COPY;
+    const order = screen
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+      .filter((t) => t === skip || t === back || t === next);
+    expect(order).toEqual([skip, back, next]);
+  });
 });
 
 describe('Badge setup card and rows', () => {

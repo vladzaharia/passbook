@@ -3,7 +3,10 @@ import { BADGE_SETUP_COPY, SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts'
 import { Button } from '../../ui/index.ts';
 import type { StepId } from './derive.ts';
 
-/** Back, Not me, Skip and the step's forward button; Next is never hard-disabled. */
+/**
+ * Not me or Skip, Back, then the step's forward button; Next is never hard-disabled.
+ * A phone stacks them reversed, so every step reads forward, Back, then the quiet action.
+ */
 export function SetupBar({
   id,
   canNotMe,
@@ -35,14 +38,14 @@ export function SetupBar({
           {SCAN_BADGE_COPY.notMe}
         </Button>
       ) : null}
-      {canBack && id !== 'done' ? (
-        <Button variant="outline" onClick={onBack}>
-          {COPY.back}
-        </Button>
-      ) : null}
       {optional ? (
         <Button variant="ghost" onClick={onSkip}>
           {COPY.skip}
+        </Button>
+      ) : null}
+      {canBack && id !== 'done' ? (
+        <Button variant="outline" onClick={onBack}>
+          {COPY.back}
         </Button>
       ) : null}
       {id === 'pin' ? (
