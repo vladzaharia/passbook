@@ -54,7 +54,19 @@
     width: auto;
     max-width: none;
     border-radius: var(--pk-radius-lg, 12px) var(--pk-radius-lg, 12px) 0 0;
+    padding-top: 1.75rem;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  .wl-tour-card::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--pk-border-strong, currentColor);
   }
 }
 

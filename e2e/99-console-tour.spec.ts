@@ -59,6 +59,7 @@ test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {
   await expect(card(page).getByText('2 of 5')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tours' })).toBeFocused();
   await page.getByRole('button', { name: 'Tours' }).click();
   await page.getByRole('button', { name: /Continue/ }).click();
   await expect(card(page).getByText('2 of 5')).toBeVisible();

@@ -80,4 +80,27 @@ describe('TourEngine', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'First' })).toBeTruthy());
     expect(document.querySelector('.wl-tour-layer[data-hidden]')).toBeNull();
   });
+
+  it('Esc ends the tour and focuses the Tours button', async () => {
+    const button = document.createElement('button');
+    button.dataset.tour = 'tours-button';
+    document.body.append(button);
+    const onEnd = vi.fn();
+    render(
+      <TourEngine
+        request={{ tourId: 't' }}
+        root="/admin/o/1"
+        sandbox={false}
+        onStep={vi.fn()}
+        onEnd={onEnd}
+      />,
+    );
+    const heading = await screen.findByRole('heading', { name: 'First' });
+    await act(async () => {
+      heading.focus();
+      heading.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await waitFor(() => expect(onEnd).toHaveBeenCalledWith(expect.anything(), 'dismissed', 0));
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
 });

@@ -172,6 +172,11 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
     if (s.phase !== 'idle' || !s.outcome || !tour) return;
     onEnd(tour, s.outcome, last.current.index);
     setTour(null);
+    // An early end hands focus to the Tours button, where the tour resumes.
+    if (s.outcome === 'dismissed')
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[data-tour="tours-button"]')?.focus(),
+      );
   }, [s.phase, s.outcome, tour, onEnd]);
 
   const anchor = useMemo(
