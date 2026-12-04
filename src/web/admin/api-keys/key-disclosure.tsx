@@ -1,45 +1,69 @@
-import { formatDay } from '@/web/lib/format.ts';
-import { KeyValue, SecretReveal } from '@/web/ui/index.ts';
-import { ROLE_LABELS } from '../orgs/org-roles.ts';
-import { type ApiKey, SCOPE_LABEL } from './queries.ts';
+import { useQuery } from '@tanstack/react-query';
+import { type InstructionStep, Instructions, RevealPanel } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
+import { useKeyDetail } from './detail-queries.ts';
+import { testRoute } from './key-expiry.ts';
+import type { ApiKey } from './queries.ts';
 
-/** The one-time key on the kit's SecretReveal, with the credential it belongs to beneath. */
+/** The one-time key, and the two steps that put it to work, the last ticking on its first call. */
 export function KeyDisclosure({
   created,
-  organization,
-  onDone,
+  principal,
 }: {
   created: ApiKey & { secret: string };
-  organization: string;
-  onDone: () => void;
+  principal: string;
 }) {
+  const zone = useOrgTimeZone(created.orgId ?? undefined);
+  const detail = useKeyDetail(principal, created.orgId, created.id);
+  const usedAt = detail.data?.lastUsedAt ?? null;
+  // Poll until the first call lands; the query is cheap and stops when it does.
+  useQuery({
+    queryKey: ['key-first-call', created.id, usedAt !== null],
+    queryFn: async () => (await detail.refetch()).data?.lastUsedAt ?? null,
+    enabled: usedAt === null,
+    refetchInterval: 4000,
+  });
+  const steps: InstructionStep[] = [
+    {
+      id: 'store',
+      title: 'Store the key',
+      where: 'On your server',
+      parts: [{ t: 'copy', label: 'PASSBOOK_API_KEY', value: created.secret, secret: true }],
+    },
+    {
+      id: 'call',
+      title: 'Make a test call',
+      where: 'On your server',
+      parts: [
+        {
+          t: 'command',
+          label: 'Test call',
+          lang: 'curl',
+          code: `curl -H "Authorization: Bearer $PASSBOOK_API_KEY" ${location.origin}${testRoute(created.scopes)}`,
+        },
+      ],
+      check:
+        usedAt === null
+          ? { state: 'waiting', label: 'Waiting for the first call' }
+          : { state: 'ok', label: 'First call', at: usedAt },
+    },
+  ];
   return (
-    <SecretReveal
-      fields={[{ label: 'API key', value: created.secret, copyLabel: 'Copy API key' }]}
-      savedLabel="I saved the key"
-      onDone={onDone}
+    <RevealPanel
+      onceNote
+      zone={zone}
+      expiresAt={created.expiresAt ?? undefined}
+      values={[
+        {
+          kind: 'secret',
+          label: 'API key',
+          value: created.secret,
+          filename: `${created.name}.txt`,
+          copyLabel: 'Copy API key',
+        },
+      ]}
     >
-      <KeyValue
-        items={[
-          { label: 'Name', value: created.name },
-          { label: 'Organization', value: organization },
-          { label: 'Mode', value: created.mode === 'test' ? 'Test' : 'Live' },
-          ...(created.kind === 'service'
-            ? []
-            : [{ label: 'Type', value: created.kind === 'personal' ? 'Personal' : 'Platform' }]),
-          {
-            label: 'Permissions',
-            value: [
-              ...created.roles.map((r) => ROLE_LABELS[r]),
-              ...created.scopes.map((s) => SCOPE_LABEL[s] ?? s),
-            ].join(', '),
-          },
-          ...(created.ipAllow.length
-            ? [{ label: 'Allowed IPs', value: created.ipAllow.join(', ') }]
-            : []),
-          { label: 'Expiry', value: formatDay(created.expiresAt, 'No expiry') },
-        ]}
-      />
-    </SecretReveal>
+      <Instructions label="After creating the key" steps={steps} zone={zone} />
+    </RevealPanel>
   );
 }

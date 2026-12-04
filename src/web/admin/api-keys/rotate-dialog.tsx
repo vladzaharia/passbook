@@ -23,14 +23,12 @@ export function RotateDialog({
   open,
   onOpenChange,
   principal,
-  orgName,
   keyData,
   childCount,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   principal: string;
-  orgName: string;
   keyData: ApiKey;
   /** Open child keys: they stop when the old key does. */
   childCount: number;
@@ -73,13 +71,10 @@ export function RotateDialog({
                       ? 'The old key has stopped.'
                       : `The old key stops ${formatDateTime(made.stopsAt)}.`}
                   </p>
-                  <KeyDisclosure
-                    created={made.key}
-                    organization={orgName}
-                    onDone={() => onOpenChange(false)}
-                  />
+                  <KeyDisclosure created={made.key} principal={principal} />
                 </>
               ),
+              onDone: () => onOpenChange(false),
             }
           : undefined
       }
