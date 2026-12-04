@@ -5333,6 +5333,12 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
