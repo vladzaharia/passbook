@@ -10,9 +10,8 @@ import { PassCardStage } from '../pass-card/stage.tsx';
 import { Button, buttonVariants } from './button.tsx';
 import { Card, CardHeader } from './card.tsx';
 import { DataTable } from './data-table.tsx';
-import { FormField } from './field.tsx';
 import { IconButton } from './icon-button.tsx';
-import { CONTROL, Input } from './input.tsx';
+import { CONTROL } from './input.tsx';
 import { PassSideToggle } from './pass-toggles.tsx';
 import { SegmentedControl } from './segmented-control.tsx';
 import { TooltipProvider } from './tooltip.tsx';
@@ -149,19 +148,6 @@ describe('read-only fields', () => {
       '--wl-field-readonly: var(--pk-surface-sunken);',
       '--wl-field-readonly: var(--pk-surface-sunken);',
     ]);
-  });
-
-  it('hide the required mark when the control cannot be filled in', () => {
-    render(
-      <FormField label="Offer" required>
-        {(p) => <Input {...p} readOnly value="Retired offer" />}
-      </FormField>,
-    );
-    expect(document.querySelector('[data-field] [data-required-mark]')).not.toBeNull();
-    const css = readFileSync('src/web/styles/kit-controls.css', 'utf8');
-    expect(css).toMatch(
-      /\[data-field\]:has\([\s\S]*?:read-only[\s\S]*?\)\s*\[data-required-mark\]\s*\{\s*display: none;/,
-    );
   });
 });
 

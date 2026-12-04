@@ -13,29 +13,43 @@ export interface FormFieldProps {
   label: ReactNode;
   help?: ReactNode;
   error?: string | undefined;
+  /** Sets aria-required. Required fields carry no mark; optional ones say so. */
   required?: boolean;
+  /** A muted "Optional" at the right of the label. */
+  optional?: boolean;
+  /** Beside the label, outside it (an `InfoTip`), so the control keeps its plain name. */
+  info?: ReactNode;
   className?: string;
   /** Receives the id and aria props to spread on the control. */
   children: (control: FieldControlProps) => ReactNode;
 }
 
-export function FormField({ label, help, error, required, className, children }: FormFieldProps) {
+export function FormField({
+  label,
+  help,
+  error,
+  required,
+  optional,
+  info,
+  className,
+  children,
+}: FormFieldProps) {
   const id = useId();
   // The error replaces the help; the control points at whichever shows.
   const errorId = error ? `${id}-error` : undefined;
   const helpId = help && !error ? `${id}-help` : undefined;
   const describedBy = errorId ?? helpId;
   return (
-    // data-field: a read-only or disabled control hides the required mark (kit-controls.css).
     <div data-field="" className={cn('flex flex-col', className)}>
-      <Label htmlFor={id} className="mb-2">
-        {label}
-        {required ? (
-          <span aria-hidden data-required-mark="" className="ml-0.5 text-danger">
-            *
+      <div className="mb-2 flex min-w-0 items-center gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {info}
+        {optional ? (
+          <span data-optional="" className="ml-auto text-xs text-fg-muted">
+            Optional
           </span>
         ) : null}
-      </Label>
+      </div>
       {children({
         id,
         'aria-describedby': describedBy,
