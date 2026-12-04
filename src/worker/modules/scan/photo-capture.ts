@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ScanActor } from './actor.ts';
-import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
+import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import { ROLE_RANK } from './rules.ts';
 
 /**
@@ -42,7 +42,10 @@ export async function captureDeskPhoto(
   // Pairing, staff, role (their epochs) and the session are re-checked in the commit batch, not only here.
   const writer = {
     principal: scanPrincipal(actor),
-    checks: scanActorChecks(actor, { now: ctx.clock.now(), templateId: pass.templateId }),
+    checks: [
+      ...scanCapabilityChecks(actor),
+      ...scanActorChecks(actor, { now: ctx.clock.now(), templateId: pass.templateId }),
+    ],
   };
   return putMemberPhoto(
     ctx,

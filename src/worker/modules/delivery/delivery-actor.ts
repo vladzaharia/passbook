@@ -6,7 +6,7 @@ import type { DenialOptions } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { loadUserAccessRevision } from '../passes/repo-access-revision.ts';
-import { tenantOrgAccessRevision } from '../passes/repo-authority.ts';
+import { membershipCapability, tenantOrgAccessRevision } from '../passes/repo-authority.ts';
 import type { DeferredStarter } from '../passes/repo-bulk-principal.ts';
 
 /**
@@ -118,7 +118,10 @@ export function deliveryGrant(
   input: DeliveryGrantInput,
 ): Grant {
   const common = {
-    checks: input.checks,
+    checks:
+      actor.kind === 'membership'
+        ? [...input.checks, membershipCapability(actor.membershipId, 'passes:operate')]
+        : input.checks,
     codes: input.codes ?? DELIVERY_CODES,
     ...(input.tables ? { tables: input.tables } : {}),
     ...(input.target ? { target: input.target } : {}),
