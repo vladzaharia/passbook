@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { opaqueDeps, opaqueFindings, opaqueHash } from './authority-scope-opaque.ts';
 import { OPAQUE_ALLOWLIST } from './authority-scope-opaque-allowlist.ts';
+import { PINS } from './authority-scope-pins.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 const tree = (dir: string, out = new Map<string, string>()): Map<string, string> => {
@@ -38,10 +39,10 @@ describe('authority-scope opaque deps', () => {
     expect(opaqueHash('a/x.ts', new Map([...files, ['a/t.ts', 'export type T = 2;']]))).toBe(
       before,
     );
-    const entry = { reason: 'r', exprs: ['guard.sql'], hash: before };
-    expect(opaqueFindings('a/x.ts', ['guard.sql'], entry, files)).toEqual([]);
+    const entry = { reason: 'r', exprs: ['guard.sql'] };
+    expect(opaqueFindings('a/x.ts', ['guard.sql'], entry, files, before)).toEqual([]);
     const changed = new Map([...files, ['a/z.ts', 'export const g = 2;']]);
-    expect(opaqueFindings('a/x.ts', ['guard.sql'], entry, changed)).toEqual([
+    expect(opaqueFindings('a/x.ts', ['guard.sql'], entry, changed, before)).toEqual([
       expect.stringContaining('a/x.ts, a/y.ts, a/z.ts'),
     ]);
   });
@@ -51,10 +52,11 @@ describe('authority-scope opaque deps', () => {
     expect(opaqueHash('a/x.ts', files, ['a/t.ts'])).not.toBe(opaqueHash('a/x.ts', files));
   });
 
-  it('pins every opaque entry to the hash of its file and imports', () => {
+  it('pins every opaque entry to the hash of its file and imports, in the generated file', () => {
     const files = tree(join(root, 'src/worker'));
+    expect(Object.keys(PINS.opaque).sort()).toEqual(Object.keys(OPAQUE_ALLOWLIST).sort());
     for (const [rel, entry] of Object.entries(OPAQUE_ALLOWLIST))
-      expect(opaqueHash(rel, files, entry.via), rel).toBe(entry.hash);
+      expect(opaqueHash(rel, files, entry.via), rel).toBe(PINS.opaque[rel]);
   });
 
   it('names every depth-2 value import in via, or ignores it with a reason', () => {

@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { scopeExercises } from '../../platform/api-scopes.ts';
 import { type AuthContext, assertOrgAccess, modeOf } from '../../platform/auth.ts';
 import { assertWorkbenchOrg, workbenchPinOf } from '../../platform/auth-workbench.ts';
 import {
@@ -36,9 +37,10 @@ export async function authorizeWebhooks(
   assertOrgAccess(auth, orgId);
   const authority = await tenantAuthorityOf(sctx, auth, orgId, capability);
   const canManage =
-    authority.kind === 'api_key' ||
     capability === 'integrations:manage' ||
-    authority.roles.some((role) => rolesGranting('integrations:manage').includes(role));
+    (authority.kind === 'api_key'
+      ? scopeExercises(authority.scope, 'integrations:manage')
+      : authority.roles.some((role) => rolesGranting('integrations:manage').includes(role)));
   return { authority, canManage };
 }
 

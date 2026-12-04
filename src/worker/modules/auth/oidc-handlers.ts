@@ -37,8 +37,11 @@ import {
   redeemAuthorizationCode,
 } from './oidc-client.ts';
 import { signInOidc } from './oidc-sign-in.ts';
-import { noAccessPage, oidcFailurePage, signInErrorPage, stepUpNotFreshPage } from './pages.ts';
+import { noAccessPage, oidcFailurePage, signInErrorPage } from './pages.ts';
 import { saveOidcFlow, takeOidcFlow } from './service.ts';
+import { heldStepUpUser, stepUpWrongAccount } from './step-up.ts';
+import { stepUpAttemptOf } from './step-up-attempt.ts';
+import { stepUpNotFreshPage } from './step-up-pages.ts';
 
 const FLOW_TTL_MS = 10 * 60 * 1000;
 /** How far behind the flow's start the provider's clock may run and still count as fresh. */
@@ -95,6 +98,8 @@ export async function beginFlow(
     maxAge?: 0;
     retried?: boolean;
     stepUpStartedAt?: number;
+    /** Who was signed in when the step-up started, and how; the callback refuses another account. */
+    stepUpUser?: { userId: string; amr: string };
     /** The native app flow this round trip belongs to (kept across the passkey retry). */
     nativeId?: string;
   },
@@ -111,6 +116,9 @@ export async function beginFlow(
     expiresAt: ctx.clock.now() + FLOW_TTL_MS,
     ...(input.retried ? { retried: true } : {}),
     ...(input.stepUpStartedAt === undefined ? {} : { stepUpStartedAt: input.stepUpStartedAt }),
+    ...(input.stepUpUser
+      ? { stepUpUserId: input.stepUpUser.userId, stepUpAmr: input.stepUpUser.amr }
+      : {}),
     ...(input.nativeId ? { nativeId: input.nativeId } : {}),
   });
   setBindingCookie(c, OIDC_COOKIE, binding, FLOW_TTL_MS / 1000);
@@ -140,14 +148,16 @@ export async function startOidc(c: Context<AppBindings>) {
     ctx.log.error('auth.oidc_discovery_failed', { error });
     throw new UpstreamError('Sign-in provider is unreachable.', 'OIDC_UNREACHABLE');
   }
-  // "Use another Polaris ID" (/auth/no-access) and a step-up ask the provider to sign in again;
-  // max_age=0 makes it re-authenticate and put a new auth_time in the ID token.
+  // "Use another Polaris ID" (/auth/no-access) and a step-up re-authenticate with max_age=0 (fresh auth_time).
+  // A step-up (max_age=0, or `next` the done page) from a browser holding a session must return the same person.
+  const next = safeNext(c.req.query('next'));
+  const stepUp = c.req.query('max_age') === '0' || stepUpAttemptOf(next) !== null;
+  const stepUpUser = stepUp ? await heldStepUpUser(c, ctx) : undefined;
   return beginFlow(c, rp, discovered, {
-    next: safeNext(c.req.query('next')),
+    next,
     ...(c.req.query('prompt') === 'login' ? { prompt: 'login' as const } : {}),
-    ...(c.req.query('max_age') === '0'
-      ? { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() }
-      : {}),
+    ...(stepUp ? { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() } : {}),
+    ...(stepUpUser ? { stepUpUser } : {}),
   });
 }
 
@@ -235,6 +245,9 @@ async function runCallback(c: Context<AppBindings>) {
         ...(flow.step_up_started_at === null
           ? {}
           : { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() }),
+        ...(flow.step_up_user_id
+          ? { stepUpUser: { userId: flow.step_up_user_id, amr: flow.step_up_amr ?? '' } }
+          : {}),
       });
     if (flow.native_id) return nativeFail();
     const page = signInErrorPage(c.var.nonce, 'PASSKEY_REQUIRED', { next }, requestTheme(c));
@@ -266,6 +279,8 @@ async function runCallback(c: Context<AppBindings>) {
       ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
     });
   }
+  if (flow.step_up_user_id && (await heldStepUpUser(c, ctx))?.userId !== flow.step_up_user_id)
+    return stepUpWrongAccount(c, ctx, next); // another tab changed who is signed in
   const proofBinding = ctx.ids.token(32);
   try {
     const result = await signInOidc(
@@ -283,12 +298,18 @@ async function runCallback(c: Context<AppBindings>) {
         previousCookie: readCookie(c, SESSION_COOKIE),
         bindingHash: await sha256Hex(proofBinding),
         next,
+        ...(flow.step_up_user_id ? { stepUpUserId: flow.step_up_user_id } : {}),
         ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
       },
     );
     setSessionCookie(c, result.session.cookieValue, result.session.maxAgeSeconds);
+    if (flow.step_up_started_at !== null)
+      ctx.log.info('auth.step_up_confirmed', { code: 'STEP_UP_CONFIRMED', userId: result.userId });
     return c.redirect(await landingFor(ctx, result.userId, result.roles, next, true), 302);
   } catch (cause) {
+    if (cause instanceof AppError && cause.code === 'STEP_UP_WRONG_ACCOUNT') {
+      return stepUpWrongAccount(c, ctx, next);
+    }
     if (!(cause instanceof AppError) || !isSignInErrorCode(cause.code)) throw cause;
     ctx.log.info('auth.oidc_refused', { code: cause.code });
     if (cause.code === 'EMAIL_PROOF_SENT') {

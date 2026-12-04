@@ -8,12 +8,12 @@ import {
   type PassChannelState,
   type PutPassChannelsSchema,
 } from '../../../shared/contracts/channels.ts';
-import { bump, read } from '../../platform/counters.ts';
+import { bump } from '../../platform/counters.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordPassEvents } from '../events/record.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { assertNewCodeAllowed, countNewCode } from '../passes/new-code.ts';
+import { refundCounter, reserveNewCode } from '../passes/new-code.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { Actor } from '../passes/service.ts';
@@ -53,9 +53,39 @@ export async function putPassChannels(
   const now = ctx.clock.now();
   const window = now - (now % HOUR);
   const key = `channels:override:${pass.id}`;
-  if ((await read(ctx.env.DB, key, window)) >= OVERRIDE_CHANGES_PER_HOUR)
+  // Counted before the work, refunded on failure, so parallel requests cannot all pass the check.
+  if ((await bump(ctx.env.DB, key, window)) > OVERRIDE_CHANGES_PER_HOUR) {
+    await refundCounter(ctx, key, window);
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  }
+  const tx: WriteState = { committed: false, refundCode: null };
+  try {
+    return await applyPassChannels(ctx, actor, authority, pass, body, now, tx);
+  } catch (err) {
+    // After the write committed the counts stand: refunding would leave the change uncounted.
+    if (!tx.committed) {
+      await refundCounter(ctx, key, window);
+      await tx.refundCode?.();
+    }
+    throw err;
+  }
+}
 
+/** What the caller must undo if the write fails before it commits. */
+interface WriteState {
+  committed: boolean;
+  refundCode: (() => Promise<void>) | null;
+}
+
+async function applyPassChannels(
+  ctx: ServiceContext,
+  actor: Actor,
+  authority: TenantPassWrite,
+  pass: Pass,
+  body: PutPass,
+  now: number,
+  tx: WriteState,
+) {
   const { inputs, rows, before, after, overrides, actions, rotates, owed } = await planPass(
     ctx,
     pass,
@@ -71,7 +101,7 @@ export async function putPassChannels(
   if (owed) {
     if (!(await passReplaceable(ctx, pass))) refuseUnsupported();
     assertNoOpenWindow(await openWindows(ctx, pass.orgId, pass.mode, pass.templateId, now, 1));
-    await assertNewCodeAllowed(ctx, pass.id);
+    tx.refundCode = await reserveNewCode(ctx, pass.id);
   }
 
   const touched = new Set<Channel>(Object.keys(body.channels) as Channel[]);
@@ -126,6 +156,7 @@ export async function putPassChannels(
     })),
     audits,
   );
+  tx.committed = true;
   const printing = actions.some((a) => a.kind === 'void_prints')
     ? await activePrint(ctx.env.DB, pass.id)
     : null;
@@ -133,7 +164,6 @@ export async function putPassChannels(
     await writeVoid(ctx, adminWriter(authority, actor), pass.id, 'channel_off');
     await rotateIfDelivered(ctx, pass, printing.id, { authority, actor });
   }
-  await bump(ctx.env.DB, key, window);
   // A flip, or a row newer than the pass (an earlier bump was lost), queues the republish.
   const pending = (rows.setAt.apple ?? 0) > pass.modifiedAt;
   if (before.apple.on !== after.apple.on || pending) {
@@ -165,7 +195,7 @@ export async function putPassChannels(
       `channel_replace:${ctx.requestId ?? ctx.ids.id()}`,
       authority,
     );
-    if (done === 'rotated') await countNewCode(ctx, pass.id);
+    if (done !== 'rotated') await tx.refundCode?.();
   }
   // Queued for any pass whose code was replaced since its channel went off: the mail job sends it once,
   // so a retry after a crash between the rotation and this line still tells the holder.

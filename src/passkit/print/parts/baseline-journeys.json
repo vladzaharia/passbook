@@ -1,0 +1,104 @@
+{
+  "id": "baseline-journeys",
+  "regions": {
+    "lead": [
+      {
+        "id": "date",
+        "kind": "field",
+        "label": "Date",
+        "text": "{{event.start|date}}"
+      },
+      {
+        "id": "time",
+        "kind": "field",
+        "label": "Time",
+        "text": "{{event.start|time}}",
+        "keep": true
+      },
+      {
+        "id": "gate",
+        "kind": "field",
+        "label": "Gate",
+        "text": "{{fields.gate}}"
+      }
+    ],
+    "details": [
+      {
+        "id": "seat",
+        "kind": "field",
+        "label": "Seat",
+        "text": "{{pass.seat}}"
+      },
+      {
+        "id": "holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}",
+        "keep": true
+      },
+      {
+        "id": "arrives",
+        "kind": "field",
+        "label": "Arrives",
+        "text": "{{event.end|time}}"
+      },
+      {
+        "id": "party",
+        "kind": "field",
+        "label": "Party",
+        "text": "{{fields.party}}"
+      },
+      {
+        "id": "stops",
+        "kind": "list",
+        "title": "Stops",
+        "role": "stops"
+      },
+      {
+        "id": "fields",
+        "kind": "columns",
+        "source": "fields"
+      }
+    ],
+    "stub": [
+      {
+        "id": "stub-seat",
+        "kind": "field",
+        "label": "Seat",
+        "text": "{{pass.seat}}"
+      },
+      {
+        "id": "stub-time",
+        "kind": "field",
+        "label": "Time",
+        "text": "{{event.start|time}}"
+      }
+    ],
+    "info": [
+      {
+        "id": "address",
+        "kind": "note",
+        "title": "Location",
+        "text": "{{event.address}}"
+      },
+      {
+        "id": "bring",
+        "kind": "list",
+        "title": "Bring",
+        "role": "bring"
+      },
+      {
+        "id": "help",
+        "kind": "list",
+        "title": "Help",
+        "role": "help"
+      }
+    ],
+    "foot": [
+      {
+        "id": "terms",
+        "kind": "terms"
+      }
+    ]
+  }
+}

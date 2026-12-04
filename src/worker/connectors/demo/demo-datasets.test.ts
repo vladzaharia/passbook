@@ -54,12 +54,12 @@ describe('demo v2 shape', () => {
     if (dataset !== 'event-tickets') expect(new Set(emails).size).toBe(emails.length);
   });
 
-  it('refuses a real holder domain on v2 datasets but keeps it on classic', () => {
+  it('refuses a real holder domain on every dataset', () => {
     expect(() => demoCtx({ dataset: 'gym-members', holderDomain: 'gmail.com' })).toThrow();
     for (const ok of ['example.org', 'mail.example.net', 'corp.test', 'x.invalid', 'a.example']) {
       expect(() => demoCtx({ dataset: 'bookings', holderDomain: ok })).not.toThrow();
     }
-    expect(demoCtx({ holderDomain: 'acme.io' }).connection.config.holderDomain).toBe('acme.io');
+    expect(() => demoCtx({ holderDomain: 'acme.io' })).toThrow();
   });
 
   it('stamps the org-local date once, keeps a stored one, and never touches classic', () => {
@@ -269,7 +269,7 @@ describe('demo classic and v1 configs', () => {
       seed: 'golden',
       count: 12,
       revision: 2,
-      holderDomain: 'acme.io',
+      holderDomain: 'example.com',
     });
     await expect(`${JSON.stringify(rows, null, 1)}\n`).toMatchFileSnapshot(
       './__golden__/classic.golden',
@@ -277,7 +277,7 @@ describe('demo classic and v1 configs', () => {
   });
 
   it('migrates a v1 config to classic and keeps its holder domain', () => {
-    const v1 = { seed: 's1', count: 12, revision: 3, holderDomain: 'acme.io' };
+    const v1 = { seed: 's1', count: 12, revision: 3, holderDomain: 'example.com' };
     const migrated = connector.migrate?.(1, v1);
     expect(migrated).toMatchObject({ ...v1, dataset: 'classic', fail: 'none', missing: [] });
   });

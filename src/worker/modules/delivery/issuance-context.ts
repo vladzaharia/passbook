@@ -75,6 +75,11 @@ const ContextSchema = z.object({
       orgDailyCap: z.number().int().positive(),
     }),
     z.object({
+      kind: z.literal('kiosk'),
+      scannerId: z.string(),
+      credentialEpoch: z.number().int().nonnegative(),
+    }),
+    z.object({
       kind: z.literal('connection'),
       connectionId: z.string(),
       generation: z.number().int().positive(),

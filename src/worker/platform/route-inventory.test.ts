@@ -54,6 +54,9 @@ const PUBLIC = [
   'GET /auth/oidc/callback',
   'GET /auth/oidc/client-metadata.json',
   'GET /auth/oidc/start',
+  'GET /auth/sign-in/continue',
+  // The step-up window's last page: no session read, it reports an attempt id to its opener, which re-checks the session.
+  'GET /auth/step-up/done',
   'GET /b/:token',
   'GET /b/:token/:passId',
   'GET /b/:token/:passId/',
@@ -72,15 +75,20 @@ const PUBLIC = [
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
+  // Holder mail's unsubscribe page: the signed token is the credential; the GET only asks, the POST suppresses.
+  'GET /u/:token',
+  'POST /u/:token',
   'GET /p/:token',
   'GET /p/:token/',
   'GET /p/:token/assets/:name',
   'GET /p/:token/barcode',
   'GET /p/:token/pass.pkpass',
+  'POST /p/:token/pass.pkpass',
   'GET /p/:token/print',
   'GET /p/:token/print/pdf',
   'GET /p/:token/print/art/:name',
   'GET /p/:token/wallet/:provider',
+  'POST /p/:token/wallet/:provider',
   'GET /p/save.js',
   'GET /p/sw.js',
   'GET /p/wallet/samsung/:offer',
@@ -94,6 +102,7 @@ const PUBLIC = [
   'POST /auth/magic/consume',
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
+  'POST /auth/sign-in',
   'POST /hooks/billing/:provider',
   'POST /hooks/connections/:id',
   // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
@@ -132,6 +141,7 @@ const SCANNER = [
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
+  'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/push',
@@ -151,14 +161,18 @@ const SCANNER = [
   'GET /api/v1/scan/stats',
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
+  'GET /api/v1/scan/kiosk/live',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
+  'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
+  'POST /api/v1/scan/kiosk/walk-in',
   'POST /api/v1/scan/kiosk/heartbeat',
   'POST /api/v1/scan/kiosk/lookup',
   'POST /api/v1/scan/kiosk/staff/admit',
@@ -188,7 +202,6 @@ const SCANNER = [
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
   'POST /api/v1/scan/roll-call/:id/marks',
-  'POST /api/v1/scan/role',
   'POST /api/v1/scan/scans/:scanId/undo',
   'POST /api/v1/scan/session/open-now',
   'POST /api/v1/scan/sign-out',
@@ -289,6 +302,11 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'GET /api/v1/me/data-requests/:id/export',
+  'GET /api/v1/me/data-requests/orgs',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
@@ -551,6 +569,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/invitations/:id/resend',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
+  // Sends a test alert out; needs a signed-in platform admin with step-up.
+  'POST /api/v1/platform/alerts/test',
   // P3: PassBook's own Apple signing identities: adding one or choosing the default decides who signs passes.
   'POST /api/v1/platform/apple/identities',
   'POST /api/v1/platform/apple/identities/:id/default',
@@ -576,6 +596,10 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
   'POST /api/v1/platform/idp/scim-breaker/clear',
+  // P1: emergency revoke of the SCIM token; rotating gives Polaris ID the next one.
+  'POST /api/v1/platform/idp/scim-token/revoke',
+  // A notice to a tenant's admins goes out in PassBook's name.
+  'POST /api/v1/platform/orgs/:id/security-notice',
   // P3: releasing a legal hold lets a purge run.
   'POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release',
   // P2/P3: PLATFORM_ADMIN_PURPOSES, SQL-fenced to a platform session.

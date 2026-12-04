@@ -141,6 +141,23 @@ export async function passRowsByIds(
   return rows.map(rowOf);
 }
 
+/** The pass a scan was written for: a replay carries no card, so the stored row names it. */
+export async function passRowOfScan(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  scanId: string,
+): Promise<KioskPassRow | null> {
+  const rows = await all<RawPass>(
+    db,
+    `SELECT ${PASS_COLUMNS} FROM scans s JOIN passes p ON p.id = s.pass_id
+     WHERE s.id = ? AND s.org_id = ? AND s.mode = ? AND p.org_id = ? AND p.deleted_at IS NULL`,
+    [scanId, orgId, mode, orgId],
+  );
+  const row = rows[0];
+  return row ? rowOf(row) : null;
+}
+
 /** One page of an org's passes after `after`, for the backfill. */
 export async function passPageAfter(
   db: D1Database,
@@ -177,3 +194,21 @@ export const passVersionStmt = (db: D1Database, orgId: string, id: string) =>
     id,
     orgId,
   ]);
+
+/** Passes among `ids` that carry a guardian acceptance: a walk-in with a minor. Find me never lists them (K-D12, spec §2). */
+export async function guardianPassIds(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  ids: readonly string[],
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await all<{ pass_id: string }>(
+    db,
+    `SELECT DISTINCT pass_id FROM scan_agreement_acceptances
+      WHERE org_id = ? AND mode = ? AND signer_role = 'guardian'
+        AND pass_id IN (SELECT value FROM json_each(?))`,
+    [orgId, mode, JSON.stringify(ids)],
+  );
+  return new Set(rows.map((r) => r.pass_id));
+}

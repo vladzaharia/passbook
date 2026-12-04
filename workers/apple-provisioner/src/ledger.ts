@@ -6,12 +6,18 @@ export const LIMITS = {
   revokePerHour: 1,
   ordersPerTypePer30Days: 2,
   revokesPerTypePerWeek: 1,
+  /** Across all pass types. Successful revokes are held to 1 an hour and frozen at 2 in 7 days, so this cap only bounds
+   * refused attempts. An expired certificate's revoke counts like a live one: holders' installed passes keep working
+   * until the revoke, so it is as dangerous. */
+  revokesPerDay: 3,
+  /** This many revokes in 7 days freeze revoking until the owner clears `asc_freeze`. */
+  freezeAfterRevokes: 2,
 } as const;
-/** A superseded certificate may be revoked only after its replacement has been out this long and reported active. */
-export const REVOKE_COOL_OFF = 24 * 3_600_000;
 const MINUTE = 60_000;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
+/** A superseded certificate may be revoked only after its replacement has been ordered this long and reported active. */
+export const REVOKE_COOL_OFF = 7 * DAY;
 const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 
@@ -59,19 +65,21 @@ export async function reserve(
   target: string | null,
   caller: string | null,
   at: number,
+  expired = false,
 ): Promise<void> {
   const counted = (window: number) =>
     `(SELECT count(*) FROM asc_calls WHERE phase = 'start' AND method = ?2 AND at > ?5 - ${window})`;
   const res = await db
     .prepare(
-      `INSERT INTO asc_calls (call_id, phase, method, target, caller, at)
-       SELECT ?1, 'start', ?2, ?3, ?4, ?5
+      `INSERT INTO asc_calls (call_id, phase, method, target, caller, at, expired)
+       SELECT ?1, 'start', ?2, ?3, ?4, ?5, ?6
        WHERE ${counted(MINUTE)} < ${LIMITS.perMinute}
          AND ${counted(DAY)} < ${LIMITS.perDay}
          AND (?2 <> 'revokeCertificate' OR ${counted(HOUR)} < ${LIMITS.revokePerHour})
+         AND (?2 <> 'revokeCertificate' OR ${counted(DAY)} < ${LIMITS.revokesPerDay})
          AND (?2 <> 'createCertificate' OR (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND method = ?2 AND target = ?3 AND at > ?5 - ${MONTH}) < ${LIMITS.ordersPerTypePer30Days})`,
     )
-    .bind(callId, method, target, caller, at)
+    .bind(callId, method, target, caller, at, expired ? 1 : 0)
     .run();
   if (res.meta.changes === 1) {
     const day = await db
@@ -185,13 +193,15 @@ export async function markActive(db: D1Database, certId: string, at: number): Pr
     .run();
 }
 
-/** True when another certificate of the type, newer than `certId`, was ordered 24 hours ago or more and is active. */
+/** True when another certificate of the type, newer than `certId`, was ordered 7 days ago or more and is active. */
 export async function hasSettledReplacement(
   db: D1Database,
   passTypeAscId: string,
   certId: string,
   at: number,
 ): Promise<boolean> {
+  // An expired certificate needs the same settled replacement: passes it signed keep working on devices until the
+  // revoke, so the revoke is what breaks them.
   const row = await db
     .prepare(
       `SELECT 1 AS ok FROM asc_certificates n
@@ -205,20 +215,58 @@ export async function hasSettledReplacement(
   return row !== null;
 }
 
-/** Takes the pass type's weekly revoke slot in one statement. False when it is already used. */
+/** True while revoking is frozen. Only the owner clears it: `DELETE FROM asc_freeze` on the provisioner's D1. */
+export async function isFrozen(db: D1Database): Promise<boolean> {
+  return (await db.prepare('SELECT 1 AS ok FROM asc_freeze LIMIT 1').first()) !== null;
+}
+
+/**
+ * Takes the pass type's weekly revoke slot in one statement. False when it is already used or revoking is
+ * frozen. Taking the slot that reaches the 7 day limit freezes revoking. `expired` is only a label on the
+ * ledger row and the `cert_revoked` alert: an expired revoke uses the slot and counts toward the freeze like a live one.
+ */
 export async function takeRevokeSlot(
   db: D1Database,
   certId: string,
   passTypeAscId: string,
   at: number,
+  expired = false,
 ): Promise<boolean> {
   const res = await db
     .prepare(
-      `INSERT OR IGNORE INTO asc_revocations (cert_id, pass_type_asc_id, at)
-       SELECT ?1, ?2, ?3
-       WHERE (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
+      `INSERT OR IGNORE INTO asc_revocations (cert_id, pass_type_asc_id, at, expired)
+       SELECT ?1, ?2, ?3, ?4
+       WHERE NOT EXISTS (SELECT 1 FROM asc_freeze)
+         AND (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
     )
-    .bind(certId, passTypeAscId, at)
+    .bind(certId, passTypeAscId, at, expired ? 1 : 0)
     .run();
-  return res.meta.changes === 1;
+  if (res.meta.changes !== 1) return false;
+  alert('error', 'provisioner.cert_revoked', { passTypeAscId, expired });
+  const frozen = await db
+    .prepare(
+      `INSERT OR IGNORE INTO asc_freeze (id, at, reason)
+       SELECT 1, ?1, 'revokes_7d'
+       WHERE (SELECT count(*) FROM asc_revocations WHERE at > ?1 - ${WEEK}) >= ${LIMITS.freezeAfterRevokes}`,
+    )
+    .bind(at)
+    .run();
+  if (frozen.meta.changes === 1) alert('error', 'provisioner.revoke_frozen', { passTypeAscId });
+  return true;
+}
+
+/**
+ * Gives the slot back after Apple definitely refused the DELETE, and lifts a freeze that only that attempt caused.
+ * An ambiguous outcome (5xx, timeout) keeps the row.
+ */
+export async function releaseRevokeSlot(db: D1Database, certId: string, at: number): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM asc_revocations WHERE cert_id = ?1').bind(certId),
+    db
+      .prepare(
+        `DELETE FROM asc_freeze WHERE reason = 'revokes_7d'
+         AND (SELECT count(*) FROM asc_revocations WHERE at > ?1 - ${WEEK}) < ${LIMITS.freezeAfterRevokes}`,
+      )
+      .bind(at),
+  ]);
 }

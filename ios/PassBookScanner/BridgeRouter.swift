@@ -85,6 +85,8 @@ final class BridgeRouter {
     let state: BridgeState
     let emitter: BridgeEmitter
     let context: BridgeContext
+    /// Whether the current page may use this op. The app sets it from the web view's URL; tests leave it open.
+    var trustsPage: (String) -> Bool = { _ in true }
     private(set) var handlers: [BridgeHandler] = []
     private var byOp: [String: BridgeHandler] = [:]
 
@@ -119,7 +121,7 @@ final class BridgeRouter {
     func dispatch(_ request: [String: Any]) {
         guard let version = request["version"] as? Int, version == 1 || version == 2,
               let op = request["op"] as? String,
-              state.handshake.accepts(version: version, op: op) else { return }
+              trustsPage(op), state.handshake.accepts(version: version, op: op) else { return }
         #if DEBUG
         Log.bridge.debug("rx op=\(op, privacy: .public)")
         #endif

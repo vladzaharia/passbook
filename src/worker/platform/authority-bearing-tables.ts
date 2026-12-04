@@ -5,9 +5,11 @@
 export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'branding_gc_queue',
   'dlq_outcomes',
+  'holder_suppressions',
   'credentials',
   'signing_identities',
   'idempotency_keys',
+  'email_suppressions',
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',
@@ -57,6 +59,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_token_seals',
   'pass_auth_seals',
   'bundle_token_seals',
+  'connection_file_keys',
   'join_link_seals',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
@@ -107,6 +110,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreement_acceptances',
   // Kiosk Find me (0304): a keyed pass index and single-use handles, written by the kiosk module.
   'scan_kiosk_lookup_keys',
+  'scan_kiosk_handoffs',
   'scan_kiosk_handles',
   // Kiosk status (0303), guest codes and scan hosts (0305): per org and mode, written by the kiosk module.
   'scan_kiosk_status',
@@ -161,6 +165,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreement_versions',
   'scan_agreement_acceptances',
   'scan_kiosk_lookup_keys',
+  'scan_kiosk_handoffs',
   'scan_kiosk_handles',
   'scan_kiosk_status',
   'pass_guest_codes',
@@ -174,6 +179,8 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'connection_ops',
   'pass_event_pass',
   'pass_live_spans',
+  // Single-use save and download links of a linked badge pass (0464): written by the public link routes.
+  'pass_link_uses',
   'pass_usage',
   'pass_versions',
   'pass_attach_blocks',
@@ -203,6 +210,7 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreement_acceptances',
   // Find me keys and handles follow their pass and go with it.
   'scan_kiosk_lookup_keys',
+  'scan_kiosk_handoffs',
   'scan_kiosk_handles',
   // Guest codes follow their pass by id with no foreign key.
   'pass_guest_codes',

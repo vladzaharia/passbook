@@ -1,10 +1,12 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
 import { deviceToken, makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { retryDelaySeconds } from '../../jobs/retry.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { beginTransfer, interveneAtD1 } from '../apple/credential-transfer-test-fixtures.ts';
+import { pushTokenMac } from '../apple/push-token-seal.ts';
 import { create as createConnection } from '../connections/service.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { overrideDeps } from '../passes/deps.ts';
@@ -720,9 +722,23 @@ describe('per-device APNs handling', () => {
 
     kit.apns.sent.length = 0;
     kit.apns.results.delete(B);
+    kit.clock.advance(retryDelaySeconds(1) * 1000);
     await deliver(outboxId);
     expect(kit.apns.sent.map((s) => s.token)).toEqual([B]);
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'sent', attempts: 2 });
+  });
+
+  it('skips a token whose envelope will not open and still pushes the rest', async () => {
+    const { pass, outboxId } = await scenario();
+    await run(
+      kit.env.DB,
+      "UPDATE registrations SET ciphertext = x'00' WHERE pass_id = ? AND device_id = ?",
+      [pass.id, `dev-a-${pass.id}`],
+    );
+    kit.apns.sent.length = 0;
+    await deliver(outboxId);
+    expect(kit.apns.sent.map((s) => s.token).sort()).toEqual([B, C]);
+    expect(await registrations(pass.id)).toBe(3);
   });
 
   it('treats BadDeviceToken and DeviceTokenNotForTopic as dead registrations', async () => {
@@ -733,6 +749,39 @@ describe('per-device APNs handling', () => {
     expect(await registrations(pass.id)).toBe(1);
     expect((await getOutbox(kit.env.DB, outboxId))?.state).toBe('sent');
     kit.apns.results.clear();
+  });
+
+  it('does not claim a released row before its backoff ends', async () => {
+    const { outboxId } = await scenario();
+    kit.apns.results.set(B, { status: 429, reason: 'TooManyRequests' });
+    await expect(deliver(outboxId)).rejects.toBeInstanceOf(TransientDeliveryError);
+    kit.apns.results.clear();
+    kit.apns.sent.length = 0;
+    kit.clock.advance(retryDelaySeconds(1) * 1000 - 1000);
+    const send = vi.spyOn(kit.env.JOBS, 'send').mockResolvedValue(undefined as never);
+    await deliver(outboxId);
+    expect(send).toHaveBeenCalledWith({ kind: 'push.deliver', outboxId }, { delaySeconds: 1 });
+    send.mockRestore();
+    expect(kit.apns.sent).toHaveLength(0);
+    expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'enqueued', attempts: 1 });
+    kit.clock.advance(1000);
+    await deliver(outboxId);
+    expect(kit.apns.sent).toHaveLength(1);
+  });
+
+  it('keeps registrations while the hour shows a gone spike', async () => {
+    const { pass, outboxId } = await scenario();
+    const now = kit.clock.now();
+    const window = now - (now % 3_600_000);
+    await run(
+      kit.env.DB,
+      "INSERT INTO counters (key, window_start, count) VALUES ('push-results:' || ?2, ?1, 100), ('push-gone:' || ?2, ?1, 40) ON CONFLICT (key, window_start) DO UPDATE SET count = excluded.count",
+      [window, pass.identityId],
+    );
+    kit.apns.results.set(A, { status: 410, reason: 'Unregistered' });
+    await deliver(outboxId);
+    expect(await registrations(pass.id)).toBe(3);
+    await run(kit.env.DB, "DELETE FROM counters WHERE key LIKE 'push-%'");
   });
 
   it('marks the identity failing on certificate errors and healthy again after a success', async () => {
@@ -748,6 +797,7 @@ describe('per-device APNs handling', () => {
     expect((await health())?.apns_health).toBe('failing');
     expect(await registrations(pass.id)).toBe(3);
     kit.apns.results.clear();
+    kit.clock.advance(retryDelaySeconds(1) * 1000);
     await deliver(outboxId);
     expect((await health())?.apns_health).toBe('healthy');
   });
@@ -961,7 +1011,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: pass.credentialGeneration + 1, push_token: A });
+    ).toEqual({
+      credential_generation: pass.credentialGeneration + 1,
+      push_token: await pushTokenMac(kit.env, A),
+    });
   });
 
   it('rejects an old outbox if a previously claimed delivery is reclaimed after transfer', async () => {
@@ -988,7 +1041,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: pass.credentialGeneration + 1, push_token: A });
+    ).toEqual({
+      credential_generation: pass.credentialGeneration + 1,
+      push_token: await pushTokenMac(kit.env, A),
+    });
   });
 
   it('keeps the new registration after an in-flight bad-token response and rejects the old Apple credential', async () => {
@@ -1017,7 +1073,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: current.credentialGeneration, push_token: A });
+    ).toEqual({
+      credential_generation: current.credentialGeneration,
+      push_token: await pushTokenMac(kit.env, A),
+    });
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM push_results WHERE outbox_id = ?', [outboxId]),
     ).toBeNull();

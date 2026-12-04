@@ -56,6 +56,13 @@
         "default": "Standard",
         "x-widget": "select"
       },
+      "plan": {
+        "type": "string",
+        "x-label": "Plan",
+        "x-group": "Holder",
+        "x-order": 45,
+        "maxLength": 40
+      },
       "since": {
         "type": "string",
         "x-label": "Since",
@@ -213,52 +220,85 @@
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{holder}}"
     },
     {
       "to": {
-        "field": "tier"
+        "field": [
+          "tier-poster",
+          "tier"
+        ]
       },
       "value": "{{tier}}"
     },
     {
       "to": {
-        "field": "status"
+        "field": [
+          "status-poster",
+          "status"
+        ]
       },
       "value": "{{status}}"
     },
     {
       "to": {
-        "field": "guests"
+        "field": [
+          "guests-poster",
+          "guests"
+        ]
       },
       "value": "{{guests}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "renew"
+        "field": [
+          "renew-poster",
+          "renew"
+        ]
       },
       "value": "{{renewURL}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "since"
+        "field": [
+          "plan-poster"
+        ]
+      },
+      "value": "{{plan}}",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
+          "since-poster",
+          "since"
+        ]
       },
       "value": "{{since}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -268,14 +308,20 @@
     },
     {
       "to": {
-        "field": "site"
+        "field": [
+          "site-poster",
+          "site"
+        ]
       },
       "value": "{{website}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "site",
+        "field": [
+          "site-poster",
+          "site"
+        ],
         "prop": "attributedValue"
       },
       "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
@@ -373,7 +419,10 @@
     },
     {
       "to": {
-        "field": "phone"
+        "field": [
+          "phone-poster",
+          "phone"
+        ]
       },
       "value": "{{phone}}",
       "omitIfEmpty": true
@@ -411,7 +460,10 @@
       "loyalty",
       "library",
       "student",
-      "id"
+      "id",
+      "artwork",
+      "fan club",
+      "poster"
     ],
     "title": "{{holder}}",
     "subtitle": "{{tier}}",

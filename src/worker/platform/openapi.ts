@@ -8,7 +8,7 @@ import { authorityUnproven, type RouteAuth, requireCaller } from './auth.ts';
 import { defaultBodyLimit } from './body-limit.ts';
 import type { AppBindings } from './context.ts';
 import { checkDeprecation, deprecationMiddleware, type RouteDeprecation } from './deprecation.ts';
-import { AppError } from './errors.ts';
+import { AppError, RequestInvalid } from './errors.ts';
 import { innerOf } from './router-scope.ts';
 import './openapi-names.ts';
 import { checkFeatureRule, type FeatureRule, featureUnchecked } from './feature-guard.ts';
@@ -33,7 +33,7 @@ export interface RouteSpec {
   /** JSON success body. Omit for redirects, HTML and binary responses. */
   response?: ZodType;
   /** Media type of a binary success body (a PDF); documented as a binary string. Not with `response`. */
-  binary?: 'application/pdf';
+  binary?: 'application/pdf' | 'image/png';
   status?: 200 | 201 | 202 | 204 | 302 | 303;
   /**
    * Who may call: a session or a key with a scope, humans only, or platform admins only. When set,
@@ -97,11 +97,11 @@ function checkDeclaration(spec: RouteSpec): void {
   }
 }
 
-/** The router's hook for a failed validation: the ZodError reaches the error handler (422). */
+/** The router's hook for a failed validation: a tagged ZodError reaches the error handler (422). */
 const throwInvalid = (
   result: { success: true; data: unknown } | { success: false; error: ZodError },
 ): void => {
-  if (!result.success) throw result.error;
+  if (!result.success) throw new RequestInvalid(result.error);
 };
 
 /**

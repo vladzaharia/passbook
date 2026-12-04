@@ -1,5 +1,6 @@
 import { expect, request as playwrightRequest, test } from '@playwright/test';
 import { stubTurnstile } from './helpers/turnstile.ts';
+import { signInThroughCard } from './helpers/workbench.ts';
 
 const SHOTS = process.env.ISLAND_SHOTS;
 const shot = async (page: import('@playwright/test').Page, name: string) => {
@@ -11,17 +12,6 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
   page,
 }) => {
   await stubTurnstile(page);
-  await page.route('**/auth/oidc/start*', async (route) => {
-    const response = await route.fetch({ maxRedirects: 0 });
-    const target = response.headers().location;
-    if (!target) return route.fulfill({ response });
-    const location = new URL(target);
-    location.searchParams.set('login_hint', 'e2e-builder');
-    return route.fulfill({
-      response,
-      headers: { ...response.headers(), location: location.toString() },
-    });
-  });
   const failures: string[] = [];
   const errors: string[] = [];
   page.on('response', (r) => {
@@ -44,8 +34,8 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
     page.getByRole('heading', { level: 1, name: 'Sign in to use the Workbench' }),
   ).toBeVisible();
   await expect(
-    page.locator('main').getByRole('link', { name: 'Sign in with Polaris ID' }),
-  ).toBeVisible();
+    page.locator('main').getByRole('link', { name: 'Sign in', exact: true }),
+  ).toHaveAttribute('href', /^\/login\?next=/);
   await shot(page, 'console-signed-out');
   // The playground is the Workbench's Design area, public signed out.
   await page.goto('/developers/playground');
@@ -55,8 +45,8 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
   // Sign in and make sure there is a sandbox.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/workbench/quickstart');
-  await page.locator('main').getByRole('link', { name: 'Sign in with Polaris ID' }).click();
-  await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
+  await signInThroughCard(page);
+  await expect(page).toHaveURL((u) => u.pathname === '/workbench/quickstart');
   const create = page.getByRole('button', { name: 'Create sandbox' });
   // Polaris ID lands straight on the page, so wait for the island to pick a state.
   await create.or(page.getByRole('radio', { name: 'Run here' })).waitFor();

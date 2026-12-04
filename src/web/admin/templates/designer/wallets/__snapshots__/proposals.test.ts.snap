@@ -28,6 +28,7 @@ exports[`role suggestions > are the same for the same pass, over every baked tem
   "starter-coupon": [],
   "starter-credential": [
     "tier:{"field":"status"}",
+    "memberName:{"field":"holder-poster"}",
     "finePrint:{"field":"terms"}",
   ],
   "starter-day-pass": [
@@ -68,10 +69,6 @@ exports[`role suggestions > are the same for the same pass, over every baked tem
   "starter-pickup": [
     "tier:{"field":"status"}",
     "memberName:{"field":"holder"}",
-    "finePrint:{"field":"terms"}",
-  ],
-  "starter-poster-generic": [
-    "tier:{"field":"tier"}",
     "finePrint:{"field":"terms"}",
   ],
   "starter-staff-badge": [

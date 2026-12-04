@@ -27,6 +27,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { nullLogger } from '../../platform/log.ts';
 import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
+import { sealRegistrationTokens } from '../apple/push-token-seal.ts';
 import { addRegistration } from '../apple/repo.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
@@ -200,7 +201,7 @@ export async function setupKit(
       await addRegistration(env.DB, {
         deviceId,
         pass,
-        pushToken: token,
+        pushToken: await sealRegistrationTokens(env, deviceId, pass.identityId, pass.id, token),
         now: clock.now(),
       });
     },

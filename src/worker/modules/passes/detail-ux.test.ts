@@ -1,6 +1,12 @@
 import { beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg, orgManager, persistTemplate } from '../../../../test/helpers/index.ts';
+import {
+  makeOrg,
+  makeSession,
+  makeUser,
+  orgManager,
+  persistTemplate,
+} from '../../../../test/helpers/index.ts';
 import {
   BulkPassActionResponseSchema,
   PassDetailSchema,
@@ -129,6 +135,19 @@ describe('bulk actions', () => {
       404,
     );
     expect((await getPass(kit.env.DB, mine.id))?.status).toBe('active');
+    expect((await getPass(kit.env.DB, theirs.id))?.status).toBe('active');
+  });
+
+  it('answers a foreign first id exactly like an unknown one when no org is named', async () => {
+    const orgB = await makeOrg(kit.fx, { name: 'Hidden Org' });
+    await approveAppleRelease(kit, { orgId: orgB.id, mode: 'live' });
+    const theirs = await kit.pass({ memberName: 'Hidden', orgId: orgB.id });
+    const stranger = await makeSession(kit.fx, { userId: (await makeUser(kit.fx)).id });
+    const headers = { ...stranger.headers, origin: ORIGIN };
+    const foreign = await post('/passes/bulk', { action: 'void', ids: [theirs.id] }, headers);
+    const unknown = await post('/passes/bulk', { action: 'void', ids: ['no-such-pass'] }, headers);
+    await expectProblem(foreign, 404, 'PASS_NOT_FOUND');
+    await expectProblem(unknown, 404, 'PASS_NOT_FOUND');
     expect((await getPass(kit.env.DB, theirs.id))?.status).toBe('active');
   });
 
@@ -389,7 +408,7 @@ describe('tenant identity', () => {
     expect(branded.passJson.backgroundColor).toBe('rgb(10, 20, 30)');
     expect(branded.warnings.map((w) => w.code)).not.toContain('PLATFORM_BRANDING');
 
-    const res = await app.request(new URL(branded.downloadUrl).pathname, {}, kit.env);
+    const res = await app.request(new URL(branded.downloadUrl ?? '').pathname, {}, kit.env);
     expect(res.headers.get('content-disposition')).toBe(
       `attachment; filename="${kit.org.slug}-maya-chen.pkpass"`,
     );
@@ -411,6 +430,6 @@ describe('download link and the Apple channel', () => {
     const off = await detail(pass.id);
     expect(off.channels?.apple.on).toBe(false);
     expect(off.testPreview).toBe(false);
-    await expectProblem(await app.request(off.downloadUrl, {}, kit.env), 404, 'CHANNEL_OFF');
+    await expectProblem(await app.request(off.downloadUrl ?? '', {}, kit.env), 404, 'CHANNEL_OFF');
   });
 });

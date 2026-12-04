@@ -884,7 +884,7 @@ class PlatformIdpSetupResource:
         body: m.PlatformIdpSetupStartBody | _Dict[str, _Any] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformIdpSetupStartResult:
-        """Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`"""
+        """Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`; it never renames a group, so the `groups` step is left to a person while a rename is planned. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`"""
         return self._core.request("POST", "/api/v1/platform/idp/setup", body=body, result=m.PlatformIdpSetupStartResult, **opts)
 
 
@@ -1022,10 +1022,12 @@ class PlatformInvitationsResource:
         self,
         *,
         cursor: str | None = None,
+        limit: int | None = None,
+        state: _Literal["pending", "accepted", "expired", "revoked"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformInvitationsListItem]:
         """List platform invitations `GET /api/v1/platform/invitations`"""
-        return self._core.paginate("GET", "/api/v1/platform/invitations", query={"cursor": cursor}, result=m.PlatformInvitationsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/platform/invitations", query={"cursor": cursor, "limit": limit, "state": state}, result=m.PlatformInvitationsListResult, cursor_param="cursor", **opts)
 
 
 class PlatformWalletAccountsGoogleManagedResource:
@@ -2053,6 +2055,14 @@ class ConnectionsResource:
         """Connection health summary `GET /api/v1/connections/summary`"""
         return self._core.request("GET", "/api/v1/connections/summary", result=m.ConnectionsRetrieveSummaryResult, **opts)
 
+    def retrieve_zapier_key(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsRetrieveZapierKeyResult:
+        """A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`"""
+        return self._core.request("GET", f"/api/v1/connections/{_p(id)}/zapier-key", result=m.ConnectionsRetrieveZapierKeyResult, **opts)
+
     def revoke_oauth(
         self,
         id: str,
@@ -2180,6 +2190,79 @@ class ConnectorsResource:
     ) -> m.ConnectorsRetrieveResult:
         """Get a connector type `GET /api/v1/connectors/{type}`"""
         return self._core.request("GET", f"/api/v1/connectors/{_p(type)}", result=m.ConnectorsRetrieveResult, **opts)
+
+
+class DataRequestsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def approve(
+        self,
+        id: str,
+        body: m.DataRequestsApproveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsApproveResult:
+        """Approve a data request: erasure starts, an export is written `POST /api/v1/data-requests/{id}/approve`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/approve", body=body, result=m.DataRequestsApproveResult, **opts)
+
+    def create(
+        self,
+        body: m.DataRequestsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsCreateResult:
+        """File a data request for a person `POST /api/v1/data-requests`"""
+        return self._core.request("POST", "/api/v1/data-requests", body=body, result=m.DataRequestsCreateResult, **opts)
+
+    def decline(
+        self,
+        id: str,
+        body: m.DataRequestsDeclineBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsDeclineResult:
+        """Decline an open data request with a reason `POST /api/v1/data-requests/{id}/decline`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/decline", body=body, result=m.DataRequestsDeclineResult, **opts)
+
+    def extend(
+        self,
+        id: str,
+        body: m.DataRequestsExtendBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsExtendResult:
+        """Extend the due date, once `POST /api/v1/data-requests/{id}/extend`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/extend", body=body, result=m.DataRequestsExtendResult, **opts)
+
+    def list(
+        self,
+        *,
+        state: _Literal["open", "erasing", "on_hold", "done", "declined", "withdrawn"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsListResult:
+        """List data requests `GET /api/v1/data-requests`"""
+        return self._core.request("GET", "/api/v1/data-requests", query={"state": state}, result=m.DataRequestsListResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsRetrieveResult:
+        """Read a data request `GET /api/v1/data-requests/{id}`"""
+        return self._core.request("GET", f"/api/v1/data-requests/{_p(id)}", result=m.DataRequestsRetrieveResult, **opts)
+
+    def retrieve_receipt(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsRetrieveReceiptResult:
+        """The retention receipt of an erased request `GET /api/v1/data-requests/{id}/receipt`"""
+        return self._core.request("GET", f"/api/v1/data-requests/{_p(id)}/receipt", result=m.DataRequestsRetrieveReceiptResult, **opts)
+
+    def withdraw(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.DataRequestsWithdrawResult:
+        """Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`"""
+        return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/withdraw", result=m.DataRequestsWithdrawResult, **opts)
 
 
 class DeliveriesResource:
@@ -2451,6 +2534,16 @@ class ScanningSessionsDevicesResource:
     ) -> m.ScanningSessionsDevicesResumeResult:
         """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
+
+    def set_type(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesSetTypeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesSetTypeResult:
+        """Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/type", body=body, result=m.ScanningSessionsDevicesSetTypeResult, **opts)
 
     def update(
         self,
@@ -3415,6 +3508,15 @@ class PrintDesignsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def check_fit(
+        self,
+        org_id: str,
+        body: m.PrintDesignsCheckFitBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsCheckFitResult:
+        """What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/print-designs/fit", body=body, result=m.PrintDesignsCheckFitResult, **opts)
+
     def download_calibration_pdf(
         self,
         org_id: str,
@@ -3454,10 +3556,11 @@ class PrintDesignsResource:
         id: str,
         *,
         size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
+        faces: _Literal["both", "front"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size, "faces": faces}, result=m.PrintDesignsRetrieveResult, **opts)
 
 
 class WalletAccountsGoogleManagedResource:
@@ -3661,6 +3764,15 @@ class PassImportsResource:
 class PassesAgreementsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+
+    def download_signature(
+        self,
+        id: str,
+        aid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/agreements/{_p(aid)}/signature", raw=True, **opts)
 
     def list(
         self,
@@ -4120,7 +4232,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesRotateLinkResult:
-        """Rotate the download link `POST /api/v1/passes/{id}/rotate-link`"""
+        """Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rotate-link", result=m.PassesRotateLinkResult, **opts)
 
     def send_email(
@@ -5036,6 +5148,17 @@ class TemplatesResource:
         self.releases = TemplatesReleasesResource(core)
         self.versions = TemplatesVersionsResource(core)
 
+    def apply_ops(
+        self,
+        id: str,
+        body: m.TemplatesApplyOpsBody | _Dict[str, _Any],
+        *,
+        dry_run: _Literal["0", "1", "true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesApplyOpsResult:
+        """Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`"""
+        return self._core.request("POST", f"/api/v1/templates/{_p(id)}/ops", body=body, query={"dryRun": dry_run}, result=m.TemplatesApplyOpsResult, **opts)
+
     def download_package(
         self,
         id: str,
@@ -5228,7 +5351,7 @@ class WebhookEndpointsCapturesResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -5283,7 +5406,7 @@ class WebhookEndpointsDeliveriesResource:
         cursor: str | None = None,
         limit: int | None = None,
         state: _Literal["pending", "delivered", "failed", "cancelled"] | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -5430,7 +5553,7 @@ class ZapierSamplesResource:
 
     def retrieve(
         self,
-        event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"],
+        event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"],
         **opts: _Unpack[RequestOptions],
     ) -> m.ZapierSamplesRetrieveResult:
         """A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`"""
@@ -5466,6 +5589,7 @@ class Resources:
         self.bundles = BundlesResource(core)
         self.connections = ConnectionsResource(core)
         self.connectors = ConnectorsResource(core)
+        self.data_requests = DataRequestsResource(core)
         self.deliveries = DeliveriesResource(core)
         self.events = EventsResource(core)
         self.holders = HoldersResource(core)

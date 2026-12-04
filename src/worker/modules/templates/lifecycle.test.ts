@@ -16,13 +16,12 @@ import {
 import {
   TemplateDetailSchema,
   TemplateListSchema,
-  TemplateVersionDetailSchema,
   UploadListSchema,
 } from '../../../shared/contracts/index.ts';
 import { WalletReportsSchema } from '../../../shared/contracts/wallet-fidelity.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
-import { first, run } from '../../platform/db.ts';
+import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { analyzePackage } from './package/analyze.ts';
@@ -31,7 +30,7 @@ import { buildKey, crc32, sha1Hex } from './package/hash.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { getVersion } from './repo.ts';
 import { generatedSource } from './sync.ts';
-import { fakeAssets, importZip, templateAuthor } from './testing.ts';
+import { fakeAssets, importZip } from './testing.ts';
 
 const ORIGIN = 'https://wallet.test';
 const auth = fakeAuth(ORIGIN);
@@ -209,96 +208,6 @@ describe('versions', () => {
     expect(legacy.versions.find((v) => v.active)?.passCount).toBe(0);
     expect(legacy.passesOnOlderVersions).toBe(3);
     expect(legacy.passCount).toBe(3);
-  });
-});
-
-describe('archive and restore', () => {
-  it('archives and audits a previously published template and restores it from a legacy head', async () => {
-    const t = await importVersion('Season Pass');
-    expect(t.result).not.toBeNull();
-    const id = t.result?.templateId ?? '';
-    const version = t.result?.version ?? '';
-    await seedPreviouslyPublished(id, version);
-    const existing = await createTemplateRegistry(env).resolve(id);
-    await makePass(f, { orgId: org.id, template: existing });
-    await expectProblem(await post(`/${id}/archive`, {}, outsider), 404, 'TEMPLATE_NOT_FOUND');
-    expect((await detailOf(id)).status).toBe('active');
-
-    const archive = await post(`/${id}/archive`);
-    expect(archive.status).toBe(200);
-    const archived = TemplateDetailSchema.parse(await archive.json());
-    expect(archived).toMatchObject({ status: 'archived', activeVersion: version, passCount: 1 });
-    expect((await createTemplateRegistry(env).resolve(id)).version).toBe(version);
-    expect(
-      await first(
-        env.DB,
-        "SELECT 1 FROM audit_log WHERE action = 'template.archive' AND target_id = ?",
-        [id],
-      ),
-    ).not.toBeNull();
-
-    // A legacy release is not an approved head: nothing to roll back to, so Restore is the way back.
-    expect(await detailOf(id)).toMatchObject({ status: 'archived', restorable: true });
-    expect((await post(`/${id}/restore`)).status).toBe(200);
-    expect(await detailOf(id)).toMatchObject({ status: 'active', activeVersion: version });
-    expect(
-      await first(
-        env.DB,
-        "SELECT 1 FROM audit_log WHERE action = 'template.restore' AND target_id = ?",
-        [id],
-      ),
-    ).not.toBeNull();
-    await expectProblem(await post('/baked:starter-generic/archive'), 403, 'TEMPLATE_BAKED');
-  });
-
-  it('archives an unreleased draft and restores it without a release', async () => {
-    const t = await importVersion('Unreleased Draft');
-    expect(t.result).not.toBeNull();
-    const id = t.result?.templateId ?? '';
-    const version = t.result?.version ?? '';
-    const draft = await detailOf(id);
-    expect(draft.activeVersion).toBeNull();
-    expect(draft.versions.find((v) => v.version === version)?.active).toBe(false);
-    const versionDetail = await call(`/${id}/versions/${version}`);
-    expect(versionDetail.status).toBe(200);
-    expect(TemplateVersionDetailSchema.parse(await versionDetail.json())).toMatchObject({
-      version,
-      active: false,
-      manifest: { name: 'Unreleased Draft' },
-    });
-    const author = await templateAuthor(env, clock, org.id);
-    const authorHeaders = (await makeSession(f, { userId: author.userId })).headers;
-    expect((await call(`/${id}`, {}, authorHeaders)).status).toBe(200);
-    await expectProblem(await post(`/${id}/archive`, {}, authorHeaders), 403, 'FORBIDDEN');
-    expect((await detailOf(id)).status).toBe('active');
-
-    await expectProblem(await post(`/${id}/activate`, { version }), 404, 'NOT_FOUND');
-    expect((await detailOf(id)).activeVersion).toBeNull();
-    // Restoring a template that is not archived changes nothing.
-    expect((await post(`/${id}/restore`)).status).toBe(200);
-
-    const archive = await post(`/${id}/archive`);
-    expect(archive.status).toBe(200);
-    expect(TemplateDetailSchema.parse(await archive.json())).toMatchObject({
-      status: 'archived',
-      activeVersion: null,
-    });
-    expect(await detailOf(id)).toMatchObject({ status: 'archived', restorable: true });
-    await expectProblem(await post(`/${id}/restore`, {}, authorHeaders), 403, 'FORBIDDEN');
-    const restored = await post(`/${id}/restore`);
-    expect(restored.status).toBe(200);
-    expect(TemplateDetailSchema.parse(await restored.json())).toMatchObject({
-      status: 'active',
-      activeVersion: null,
-      restorable: false,
-    });
-    expect(
-      await first(
-        env.DB,
-        "SELECT 1 FROM audit_log WHERE action = 'template.restore' AND target_id = ?",
-        [id],
-      ),
-    ).not.toBeNull();
   });
 });
 

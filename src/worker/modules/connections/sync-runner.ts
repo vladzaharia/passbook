@@ -1,34 +1,37 @@
 import { connectors } from '../../connectors/registry.ts';
+import type { ListWindow } from '../../connectors/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { closeRun } from './health.ts';
 import { emptyTotals, type ReleaseBlockCode } from './records.ts';
 import { getConnection } from './repo.ts';
 import { type Failure, paceMs } from './runtime.ts';
 import {
   advanceCursor,
-  applySlice,
   dueRefs,
-  fetchListPage,
   MAX_PAGES_PER_RUN,
   MAX_RECORDS_PER_STEP,
   startRun,
   WRITE_BUDGET_PER_INSTANCE,
 } from './sync.ts';
-import { type Change, runRefs } from './sync-apply.ts';
+import { runRefs } from './sync-apply.ts';
 import {
   assertSyncChain,
+  assertSyncWindow,
   handOff,
   MAX_HANDOFFS,
   noteCapped,
   noteListing,
   type SyncChain,
   spent,
+  stopBackfill,
 } from './sync-chain.ts';
-import type { StepResult } from './sync-context.ts';
+import { type StepResult, validStep } from './sync-context.ts';
+import { applySlice, fetchListPage, pageScope } from './sync-page.ts';
+import { dropSyncPage } from './sync-page-store.ts';
 import { syncReport } from './sync-progress.ts';
 import { add, guardRun, RunSupersededError, type StepLike } from './sync-run-guard.ts';
 import { markGone, recordAbort } from './sync-runner-abort.ts';
+import { closeSyncRun } from './sync-runner-finish.ts';
 import { assertSyncAuthority, assertSyncStart } from './sync-runner-validation.ts';
 
 export type { StepLike } from './sync-run-guard.ts';
@@ -38,7 +41,7 @@ export interface SyncRunParams {
   orgId: string;
   generation: number;
   credentialKeysetCommitment: string;
-  trigger: 'schedule' | 'webhook' | 'admin';
+  trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
   /** Connection_runs id and tracking row; continuation instances share the first instance's. */
   runId: string;
   instanceId: string;
@@ -49,6 +52,10 @@ export interface SyncRunParams {
   /** The operation that shows this run (a user's Sync now); a continuation carries it on. */
   operationId?: string;
   operationAttempt?: number;
+  /** A backfill's range: pulls are limited to it and the connection's cursor is not read or moved. */
+  window?: ListWindow;
+  /** Pages per instance before a windowed run hands off; defaults to the production cap. */
+  maxPages?: number;
 }
 
 const MAX_SAMPLES = 5;
@@ -92,6 +99,7 @@ export async function executeSync(
 
 async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): Promise<void> {
   assertSyncChain(p.chain);
+  assertSyncWindow(p.window);
   const seq = p.chain?.seq ?? 0;
   const budget = p.writeBudget ?? WRITE_BUDGET_PER_INSTANCE;
   const [report, start] = [syncReport(sctx, p), await step.do('start', () => startRun(sctx, p))];
@@ -133,25 +141,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
       };
     });
     const take = (r: StepResult): boolean => {
-      if (
-        !r ||
-        typeof r !== 'object' ||
-        typeof r.stale !== 'boolean' ||
-        (r.failure !== null &&
-          (!r.failure || typeof r.failure !== 'object' || typeof r.failure.code !== 'string')) ||
-        !Array.isArray(r.samples) ||
-        !Number.isSafeInteger(r.seen) ||
-        r.seen < 0 ||
-        !Number.isSafeInteger(r.changed) ||
-        r.changed < 0 ||
-        !Number.isSafeInteger(r.created) ||
-        r.created < 0 ||
-        !Number.isSafeInteger(r.missing) ||
-        r.missing < 0 ||
-        !Number.isSafeInteger(r.errors) ||
-        r.errors < 0 ||
-        (!r.stale && r.staleCode !== undefined)
-      ) {
+      if (!validStep(r)) {
         stale = true;
         staleCode = 'STALE_CONTEXT';
         return false;
@@ -170,46 +160,61 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
     const slice = Math.min(MAX_RECORDS_PER_STEP, Math.max(limits.concurrency, limits.rpm, 1));
     try {
       if (start.useList) {
-        let cursor = start.cursor;
+        let cursor = p.window ? (p.chain?.cursor ?? null) : start.cursor;
         let settling = false;
-        pages: for (let page = 0; page < MAX_PAGES_PER_RUN; page++) {
+        const maxPages = p.maxPages ?? MAX_PAGES_PER_RUN;
+        for (let page = 0; page < maxPages; page++) {
           const current = cursor;
+          const scope = pageScope(p, page);
           const fetched = await step.do(`page-${page}`, () =>
             fetchListPage(sctx, {
-              connectionId: p.connectionId,
-              orgId: p.orgId,
+              ...scope,
               generation: p.generation,
               mode: start.mode,
               credentialKeysetCommitment: p.credentialKeysetCommitment,
               cursor: current,
+              slice,
+              ...(p.window ? { window: p.window } : {}),
             }),
           );
           if (!fetched.ok) {
             take(fetched.result);
             break;
           }
-          for (let i = 0; i < fetched.changes.length; i += slice) {
-            const changes: Change[] = fetched.changes.slice(i, i + slice);
+          if (!Array.isArray(fetched.requests)) {
+            // A page step cached by an older deploy has no slice plan; stop as stale.
+            stale = true;
+            break;
+          }
+          let halted = false;
+          for (let n = 0; n < fetched.requests.length; n++) {
+            const i = n * slice;
             const r = await step.do(`page-${page}-apply-${i}`, () =>
               applySlice(sctx, {
-                connectionId: p.connectionId,
-                orgId: p.orgId,
+                ...scope,
                 generation: p.generation,
                 mode: start.mode,
-                changes,
+                from: i,
+                to: i + slice,
                 credentialKeysetCommitment: p.credentialKeysetCommitment,
                 release: start.release,
               }),
             );
-            if (!take(r)) break pages;
-            const requests = changes.filter((c) => !c.deleted && !c.record).length;
-            if (requests > 0 && i + slice < fetched.changes.length) {
+            if (!take(r)) {
+              halted = true;
+              break;
+            }
+            const requests = fetched.requests[n] ?? 0;
+            if (requests > 0 && n + 1 < fetched.requests.length) {
               await step.sleep(`page-${page}-pace-${i}`, paceMs(requests, limits.rpm));
             }
           }
+          if (fetched.count > 0)
+            await step.do(`page-${page}-drop`, () => dropSyncPage(sctx, scope));
+          if (halted) break;
           if (fetched.note) noteListing(samples, fetched.note);
           // Continue updating existing passes, but never advance past blocked issuance.
-          if (!releaseBlocked) {
+          if (!releaseBlocked && !p.window) {
             const moved = await step.do(`page-${page}-cursor`, () =>
               advanceCursor(sctx, {
                 connectionId: p.connectionId,
@@ -228,14 +233,16 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
               break;
             }
           }
-          if (!fetched.hasMore && (!start.settle || (settling && fetched.changes.length === 0)))
-            break;
+          if (!fetched.hasMore && (!start.settle || (settling && fetched.count === 0))) break;
           settling = !fetched.hasMore;
           cursor = fetched.cursor;
-          const overBudget = spent(totals) - spentBefore >= budget;
+          // A window has no cursor to resume from but its own: a cut-off page run hands off like a full budget.
+          const overBudget =
+            spent(totals) - spentBefore >= budget || (!!p.window && page === maxPages - 1);
           // No hand-off while issuance is blocked (the cursor did not move) or past the chain cap.
           if (overBudget && (releaseBlocked || seq >= MAX_HANDOFFS)) {
-            noteCapped(sctx, p.connectionId, samples);
+            if (p.window) failure ??= stopBackfill(samples);
+            else noteCapped(sctx, p.connectionId, samples);
             break;
           }
           // The next listChanges call is a request too.
@@ -247,6 +254,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
               startedAt,
               totals: { ...totals },
               samples: [...samples],
+              ...(p.window ? { cursor: fetched.cursor } : {}),
             };
             const handed = await step.do(`handoff-${next.seq}`, () =>
               handOff(sctx, { ...p, mode: start.mode }, next),
@@ -258,6 +266,8 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
             break;
           }
         }
+      } else if (p.window) {
+        failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };
       } else {
         const due = await step.do('due', () =>
           dueRefs(sctx, {
@@ -301,30 +311,18 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
 
   await assertSyncAuthority(sctx, p);
   const saving = await report.saving();
-  await step.do('finish', async () => {
-    await assertSyncAuthority(sctx, p);
-    return closeRun(
-      sctx,
-      p.connectionId,
-      {
-        runId: p.runId,
-        instanceId: p.instanceId,
-        orgId: p.orgId,
-        generation: p.generation,
-        source: 'workflow',
-        credentialKeysetCommitment: p.credentialKeysetCommitment,
-        ...(start.mode !== undefined ? { connectionMode: start.mode } : {}),
-        totals,
-        failure,
-        stale,
-        staleCode,
-        ...(releaseBlocked ? { releaseBlocked } : {}),
-        startedAt,
-        errorDetail: samples.length ? samples.join('\n') : null,
-      },
-      { countsForBreaker: true },
-    );
-  });
+  await step.do('finish', () =>
+    closeSyncRun(sctx, p, {
+      ...(start.mode !== undefined ? { connectionMode: start.mode } : {}),
+      totals,
+      failure,
+      stale,
+      staleCode,
+      ...(releaseBlocked ? { releaseBlocked } : {}),
+      startedAt,
+      errorDetail: samples.length ? samples.join('\n') : null,
+    }),
+  );
   await saving.done();
   await report.ended({ failed: Boolean(failure), stale, totals });
 }

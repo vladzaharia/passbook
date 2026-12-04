@@ -20,6 +20,8 @@ export interface RetireInput {
   } | null;
   /** `MAC_ROOT_V<n>` derives the same keys as `KEK_V<n>` (Status computes it; the tool reads `keys.macRoots`). */
   rootVerified: boolean;
+  /** `pass_rolling` rows whose seed derives from root `n` (the reseed moves them). */
+  rolling?: number;
   now: number;
 }
 
@@ -57,6 +59,10 @@ export function retireProblems(input: RetireInput): string[] {
     if (now - startedAt < DAY)
       problems.push('Wait 24 hours from the first rewrap run: console cursors live that long.');
   }
+  if (input.rolling)
+    problems.push(
+      `${input.rolling} rolling pass seeds derive from root ${n}: run the reseed (ROLLING_RESEED=${n}) first.`,
+    );
   if (parseKekVersion(input.previous) === n)
     problems.push(`MAC_KEY_VERSION_PREVIOUS is ${n}: finish the MAC key rotation first.`);
   if (rootsInUse(input).includes(n)) {

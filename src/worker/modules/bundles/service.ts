@@ -145,8 +145,8 @@ export async function createBundle(
   if (input.sendEmail && !holderEmail)
     throw new ValidationError('Add an email to send the bundle.', [], 'NO_RECIPIENT');
   const passes = await checkPasses(ctx, input.orgId, mode, input.passIds);
-  // A key mails pass links only to their holder, as resendEmail does: here, every member's.
-  const holdersOnly = actor.type !== 'user';
+  // Only an org admin mails pass links to another address, as resendEmail does: others reach each member's holder only.
+  const holdersOnly = !mayMailElsewhere(actor, authority);
   if (input.sendEmail && holdersOnly && passes.some((p) => p.holderEmail !== holderEmail))
     throw new ValidationError(RECIPIENT_NOT_HOLDER, [], 'RECIPIENT_NOT_HOLDER');
   const id = ctx.ids.id();
@@ -176,8 +176,7 @@ export async function createBundle(
         { holdersOnly },
       );
     } catch (error) {
-      // The bundle exists and a retry would create a second live link: a failed email is resent
-      // on request, never a failed create.
+      // A retry would create a second live link: a failed email is resent on request, never a failed create.
       const code = error instanceof AppError ? error.code : 'BUNDLE_EMAIL_ENQUEUE';
       ctx.log.warn('bundles.email_not_queued', {
         code,
@@ -300,7 +299,7 @@ export async function sendBundleEmail(
       { token: row.token, holderEmail: row.holder_email },
       authority,
       actor,
-      { holdersOnly: actor.type !== 'user' },
+      { holdersOnly: !mayMailElsewhere(actor, authority) },
     );
   const auth = executionAuth(execution);
   if (idempotencyKey === undefined || !authority || !auth) {
@@ -318,6 +317,7 @@ export async function sendBundleEmail(
       request: {
         method: 'POST',
         path: `/bundles/${id}/send-email`,
+        query: '',
         body: { to: input.to?.toLowerCase() },
       },
     },

@@ -9,6 +9,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { spendOutstandingLinks } from '../passes/linked-delivery.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
 import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
@@ -189,6 +190,9 @@ export async function linkBadge(
     throw tagsChanged();
   const id = ctx.ids.id();
   const now = ctx.clock.now();
+  // The link the pass already has out (the issuance mail) is spent first: a grant cannot write this
+  // org-less table, and a spend that outlives a refused link is harmless on an unlinked pass.
+  await spendOutstandingLinks(ctx, passId);
   // A person who already has a badge PIN needs no code: none is made or stored (`setup: null`).
   // A Test link never reads the Live PIN: it always gets a code, so nothing about Live state shows.
   const hasPin =
@@ -233,6 +237,8 @@ export async function linkBadge(
   } catch (error) {
     linkRefused(error);
   }
+  // A link used between the first spend and the grant saw an unlinked pass: spend again, now linked.
+  await spendOutstandingLinks(ctx, passId);
   const row = await findStaffBadge(ctx.env.DB, orgId, id);
   // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
   if (!row)

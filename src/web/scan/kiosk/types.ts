@@ -93,6 +93,8 @@ export interface KioskState {
   lock: { misses: number; until: number | null };
   /** Offline pass scans can run from the roster. */
   rosterQualifies: boolean;
+  /** When the last pass scan was sent to the desk: staff may admit it for a while. */
+  lastRefusal: number | null;
 }
 
 export type KioskOpen =

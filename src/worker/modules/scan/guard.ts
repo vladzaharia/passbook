@@ -33,10 +33,16 @@ import { keyActor } from './guard-api-key.ts';
 import { cacheEvict, servedOf } from './guard-cache.ts';
 import { revalidateHit } from './guard-cache-hit.ts';
 import { type Credential, credentialOf, type GuardOptions } from './guard-credential.ts';
-import { assertDeviceRole, type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
+import {
+  assertDeviceRole,
+  type KioskGate,
+  kioskGate,
+  kioskRole,
+  withKioskRefusal,
+} from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
-import { assertSessionAdmits } from './guard-session-admits.ts';
+import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
@@ -75,7 +81,8 @@ const unauthenticated = () =>
  * the checks that need no rows have passed: the scanner row comes from the store's own read, and
  * the event, templates and staff share one batch.
  */
-export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<AppBindings> {
+export const requireScanActor = (o: GuardOptions = {}) => withKioskRefusal(scanGuard(o));
+function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
     await establishActor(c, options);
     // Establishing is read-only (a redo re-runs it); the step-up idle stamp is written here, on hits and misses alike.
@@ -256,6 +263,7 @@ async function establish(
       c.set('auth', sessionAuth);
       actor.platformSessionId = session.sessionId;
       actor.authTime = session.authTime ?? null;
+      actor.amr = session.amr;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
       await admit(
@@ -314,6 +322,6 @@ async function establish(
     await captureScanEpochs(ctx.env.DB, actor, scannerEpochs, pendingStaff?.pinHash, reads);
     if (actor.role === null && !options.staffOptional)
       throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
-    await assertSessionAdmits(c, ctx, actor);
+    await assertDeviceAdmits(c, ctx, actor);
   }
 }

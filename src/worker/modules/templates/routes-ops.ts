@@ -19,6 +19,7 @@ export function registerTemplateOps(router: Router): void {
       method: 'post',
       path: '/{id}/ops',
       summary: 'Apply designer ops to the newest version; dryRun only validates and builds',
+      auth: { scope: 'templates:write', capability: 'templates:author' },
       params: IdParamSchema,
       query: ApplyOpsQuerySchema,
       body: ApplyOpsSchema,

@@ -23,7 +23,7 @@ const save = (values: Record<string, unknown>) =>
   saveOrgSettings(kit.ctx.env.DB, kit.org.id, values, kit.ctx.clock.now());
 
 let n = 0;
-async function send(to = `holder-${++n}@example.com`) {
+async function send(to = `holder-${++n}@example.com`, joined = false) {
   const source = await kit.pass();
   const pass = await getPass(kit.env.DB, source.id);
   if (!pass) throw new Error('pass missing');
@@ -32,6 +32,7 @@ async function send(to = `holder-${++n}@example.com`) {
     to,
     attach: false,
     expected: pass,
+    ...(joined ? { joined: true } : {}),
   });
   await handleEmailSend({ kind: 'email.send', outboxId }, job());
   const sent = kit.mailer.sent.at(-1);
@@ -74,6 +75,13 @@ describe('template subject', () => {
     const sent = await send();
     expect(sent.subject).toMatch(/^Welcome, .+/);
     expect(sent.subject).not.toContain('Your Test Gym pass');
+  });
+});
+
+describe('join card subject', () => {
+  it("ignores the template subject, which carries the visitor's input", async () => {
+    const sent = await send(undefined, true);
+    expect(sent.subject).toBe('Your Test Gym pass');
   });
 });
 

@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { HEAD, type ImportHarness, plan, setupImportHarness } from './import-test-fixtures.ts';
 import { makeTenantTestApiKey } from './repo-tenant-test-fixtures.ts';
@@ -51,6 +52,31 @@ describe('results.csv', () => {
       [d.id],
     );
     expect(stored[0]?.n).toBe(0);
+  });
+
+  it('leaves the link columns empty for a linked badge pass', async () => {
+    const d = await h.draft([HEAD, 'Lnk,1,lnk@x.co,RL-1', 'Plain,2,pl@x.co,RL-2'].join('\n'));
+    await h.commit(d.id);
+    await h.runWorkflow(d.id);
+    const rowsOf = async () =>
+      new TextDecoder()
+        .decode(await (await results(d.id)).arrayBuffer())
+        .split('\r\n')
+        .slice(1)
+        .filter(Boolean)
+        .map((l) => l.split(','));
+    const before = await rowsOf();
+    expect(before[0]?.[5]).toMatch(/\/p\//);
+    const staff = await makeScanStaff(h.kit.fx, { orgId: h.kit.org.id, role: 'desk' });
+    await run(
+      h.kit.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+      [h.kit.fx.ids.id(), h.kit.org.id, staff.id, before[0]?.[2], h.kit.clock.now()],
+    );
+    const after = await rowsOf();
+    expect(after[0]?.slice(5, 7)).toEqual(['', '']);
+    expect(after[1]?.[5]).toMatch(/\/p\//);
   });
 
   it('audits each export without tokens or addresses', async () => {

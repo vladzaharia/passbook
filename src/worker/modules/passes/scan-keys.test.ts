@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makePass, persistTemplate, withoutTrigger } from '../../../../test/helpers/index.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { normalizeLookup } from '../../../shared/scan-lookup.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
@@ -292,5 +293,29 @@ describe('backfillScanKeys', () => {
         [pass.id],
       ),
     ).toEqual({ scan_code: null, barcode_hash: null, lookup_hash: null });
+  });
+
+  it('logs JSON_COLUMN_CORRUPT for a corrupt pass_json and leaves barcode_hash empty', async () => {
+    const pass = await legacy('Corrupt 1');
+    await run(kit.env.DB, 'UPDATE pass_versions SET pass_json = ? WHERE pass_id = ?', [
+      '{oops',
+      pass.id,
+    ]);
+    const warn = vi.fn();
+    const log = { warn, debug: vi.fn(), info: vi.fn(), error: vi.fn(), child: () => log };
+    const ctx = { ...jobCtxOf(kit), log: log as unknown as ServiceContext['log'] };
+    let n = 0;
+    await backfillScanKeys(ctx, 1000, () => `CORRUPT${n++}`.padEnd(26, 'C'));
+    expect(warn).toHaveBeenCalledWith('json_column.corrupt', {
+      column: 'pass_versions.pass_json',
+      code: 'JSON_COLUMN_CORRUPT',
+    });
+    expect(
+      await first<{ b: string | null }>(
+        kit.env.DB,
+        'SELECT barcode_hash b FROM passes WHERE id = ?',
+        [pass.id],
+      ),
+    ).toEqual({ b: null });
   });
 });

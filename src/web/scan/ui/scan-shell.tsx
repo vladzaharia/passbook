@@ -8,43 +8,23 @@ import '../display/display-rows.css';
 import './scan.css';
 import './scan-capsule.css';
 import './scan-dock.css';
+import './scan-dock-tail.css';
 import './scan-duo.css';
 import './scan-phone.css';
 import './scan-landscape.css';
 import './scan-sun.css';
+import { duoDivision, panesOf } from '../platform/duo-division.ts';
 import { type Tint, VerdictRing, VerdictWash } from '../result/verdict-ring.tsx';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
-type PaneBox = { x: number; y: number; width: number; height: number };
-type DuoStyle = CSSProperties & {
-  '--duo-scan-left': string;
-  '--duo-scan-top': string;
-  '--duo-scan-width': string;
-  '--duo-scan-height': string;
-  '--duo-scan-bottom': string;
-  '--duo-operator-left': string;
-  '--duo-operator-top': string;
-  '--duo-operator-width': string;
-  '--duo-operator-height': string;
-  '--duo-operator-bottom': string;
-};
+type DuoStyle = CSSProperties & Record<`--duo-${string}`, string>;
 
 function duoStyle(layout?: NativeScannerCapabilities['layout']): DuoStyle {
   const width = Math.max(1, window.innerWidth);
   const height = Math.max(1, window.innerHeight);
-  const duoPosture = layout?.posture === 'half-folded' || layout?.posture === 'unfolded';
-  const division = duoPosture ? layout.division : null;
-  let scan: PaneBox = { x: 0, y: 0, width: width / 2, height };
-  let operatorPane: PaneBox = { x: width / 2, y: 0, width: width / 2, height };
-  if (division && division.height >= division.width) {
-    const operatorX = division.x + division.width;
-    scan = { x: 0, y: 0, width: division.x, height };
-    operatorPane = { x: operatorX, y: 0, width: Math.max(1, width - operatorX), height };
-  } else if (division) {
-    const operatorY = division.y + division.height;
-    scan = { x: 0, y: 0, width, height: division.y };
-    operatorPane = { x: 0, y: operatorY, width, height: Math.max(1, height - operatorY) };
-  }
+  const division = duoDivision(layout);
+  if (!division) return {};
+  const [scan, operatorPane] = panesOf(division, width, height);
   return {
     '--duo-scan-left': `${scan.x}px`,
     '--duo-scan-top': `${scan.y}px`,

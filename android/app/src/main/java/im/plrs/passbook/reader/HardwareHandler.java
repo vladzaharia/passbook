@@ -120,6 +120,9 @@ final class HardwareHandler implements BridgeHandler {
         JSONObject snapshot = capabilitySnapshot(BuildConfig.VERSION_NAME, cameraAvailable, permission,
             nfc.controller.supported(), nfc.controller.available(), nfc.controller.isReading(), ctx.version() == 2);
         ReaderContext.put(snapshot, "hardware", hardware(permission));
+        ReaderContext.put(snapshot, "customerDisplay", ctx.customerDisplay.get());
+        JSONObject layout = ctx.layout.get();
+        if (layout != null) ReaderContext.put(snapshot, "layout", layout);
         return snapshot;
     }
 
@@ -133,7 +136,9 @@ final class HardwareHandler implements BridgeHandler {
         return salt;
     }
 
-    List<Hardware.Vendor> vendorsPresent() { return Hardware.present(installedVendorPackages()); }
+    List<Hardware.Vendor> vendorsPresent() {
+        return Hardware.present(installedVendorPackages(), Build.MANUFACTURER, ctx.config.unverifiedScanners());
+    }
 
     private Set<String> installedVendorPackages() {
         Set<String> found = new HashSet<>();
@@ -163,7 +168,7 @@ final class HardwareHandler implements BridgeHandler {
         }
         List<Hardware.Input> inputs = new ArrayList<>();
         Set<String> installed = installedVendorPackages();
-        List<Hardware.Vendor> vendors = Hardware.present(installed);
+        List<Hardware.Vendor> vendors = vendorsPresent();
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice device = InputDevice.getDevice(id);
             if (device == null || (device.getSources() & InputDevice.SOURCE_KEYBOARD) != InputDevice.SOURCE_KEYBOARD
@@ -185,9 +190,11 @@ final class HardwareHandler implements BridgeHandler {
         }
         PackageManager packages = ctx.activity.getPackageManager();
         Vibrator vibrator = ctx.activity.getSystemService(Vibrator.class);
-        return toJson(Hardware.build(new Hardware.Snapshot(facings, cameraPermission, nfc.controller.supported(),
+        List<Hardware.Entry> entries = new ArrayList<>(Hardware.build(new Hardware.Snapshot(facings, cameraPermission, nfc.controller.supported(),
             nfc.controller.available(), nfc.controller.isReading(), inputs, installed, usb, bluetoothInputs(inputs),
             vibrator != null && vibrator.hasVibrator(), packages.hasSystemFeature(PackageManager.FEATURE_AUDIO_OUTPUT))));
+        for (Hardware.Entry display : ctx.displayHardware.get()) if (entries.size() < Hardware.MAX_ENTRIES) entries.add(display);
+        return toJson(entries);
     }
 
     /** Bonded Bluetooth keyboards and HID peripherals. Never asks for BLUETOOTH_CONNECT; empty when it is not granted. */

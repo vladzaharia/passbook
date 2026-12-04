@@ -1,5 +1,4 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
-import type { Context } from 'hono';
 import { z } from 'zod';
 import {
   CursorQuerySchema,
@@ -8,13 +7,11 @@ import {
   OkSchema,
   ResolveWebhookFailureResponseSchema,
 } from '../../../shared/contracts/index.ts';
-import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import * as service from './service.ts';
 import { listRetainedWebhooks, replayRetainedWebhook } from './webhook-replay.ts';
 import { resolveUncertainWebhook } from './webhook-resolve.ts';
@@ -38,12 +35,6 @@ const RetainedWebhookListSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
-function assertLive(c: Context<AppBindings>): void {
-  if (modeOf(c.var.auth) !== 'live') {
-    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-  }
-}
-
 export function registerWebhookRetentionRoutes(router: OpenAPIHono<AppBindings>): void {
   register(
     router,
@@ -57,7 +48,7 @@ export function registerWebhookRetentionRoutes(router: OpenAPIHono<AppBindings>)
       response: RetainedWebhookListSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id } = c.req.valid('param');
       const connection = await service.requireConnection(ctx, id);
@@ -104,7 +95,7 @@ export function registerWebhookRetentionRoutes(router: OpenAPIHono<AppBindings>)
       response: OkSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id, retentionId } = c.req.valid('param');
       const connection = await service.requireConnection(ctx, id);
@@ -130,7 +121,7 @@ export function registerWebhookRetentionRoutes(router: OpenAPIHono<AppBindings>)
       response: ResolveWebhookFailureResponseSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id, retentionId } = c.req.valid('param');
       const connection = await service.requireConnection(ctx, id);

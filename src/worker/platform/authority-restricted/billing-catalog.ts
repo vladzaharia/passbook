@@ -19,7 +19,11 @@ export const CATALOG_TABLES = [
 export const CATALOG_PUBLISH_JOB_PURPOSE = 'platform.job.catalog_publish';
 export const CATALOG_NOTICE_PURPOSE = 'org.job.catalog_notice';
 
+/** A save may edit a draft's document; only the publish step sets the status that makes it live. */
+const PUBLISH_ONLY = ['platform.catalog.publish'] as const;
+
 export const billingCatalogRestricted: RestrictedEntries = {
+  columns: { catalog_versions: { status: PUBLISH_ONLY, published_at: PUBLISH_ONLY } },
   restricted: {
     ...Object.fromEntries(CATALOG_TABLES.map((t) => [t, CATALOG_PURPOSES])),
     catalog_publish_runs: ['platform.catalog.publish', CATALOG_PUBLISH_JOB_PURPOSE],

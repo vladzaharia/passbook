@@ -52,9 +52,9 @@ export async function ownedBadge(
          credential: 'p.credential_generation',
          lifecycle: 'p.lifecycle_generation',
        })}
-       AND s.disabled_at IS NULL AND o.status = 'active' AND (? IS NULL OR b.id = ?)
+       AND s.disabled_at IS NULL AND o.status = 'active'${badgeId !== undefined ? ' AND b.id = ?' : ''}
      ORDER BY (b.mode = 'live') DESC, b.created_at DESC, b.id DESC LIMIT 1`,
-    [sessionId, userId, staffId, userId, badgeId ?? null, badgeId ?? null],
+    [sessionId, userId, staffId, userId, ...(badgeId !== undefined ? [badgeId] : [])],
   );
   if (!row) return null;
   return {

@@ -43,6 +43,24 @@ describe('applyChangeMessages', () => {
     applyChangeMessages(next, pass([field()]), false);
     expect(messageOf(next)).toBeUndefined();
   });
+
+  it('puts the message on the broadcast field and never on its poster twin', () => {
+    const msg = (key: string, value: string, extra = {}) =>
+      field({ key, label: 'Message', value, ...extra });
+    const before = pass([msg('message', ''), msg('message-poster', '')]);
+    const run = (text?: string) => {
+      const next = pass([
+        msg('message', 'Doors open', { changeMessage: '%@' }),
+        msg('message-poster', 'Doors open', { changeMessage: '%@' }),
+      ]);
+      applyChangeMessages(next, before, true, text);
+      return (
+        next as unknown as { generic: { backFields: { changeMessage?: string }[] } }
+      ).generic.backFields.map((f) => f.changeMessage);
+    };
+    expect(run()).toEqual(['%@', undefined]);
+    expect(run('Doors are open')).toEqual(['Doors are open', undefined]);
+  });
 });
 
 describe('notifiesHolder', () => {

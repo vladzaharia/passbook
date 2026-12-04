@@ -16,34 +16,34 @@ beforeAll(async () => {
 }, 120_000); // PNG composition and decoding under v8 coverage in coverage-node runs far slower than locally (about 10x)
 
 const STYLE_OF: Record<string, string> = {
-  'starter-generic': 'generic',
-  'starter-poster-generic': 'posterGeneric',
+  'starter-generic': 'posterGeneric',
   'starter-store-card': 'storeCard',
   'starter-stamp-card': 'storeCard',
   'starter-coupon': 'coupon',
   'starter-event-ticket': 'eventTicket',
   'starter-boarding-pass': 'boardingPass',
-  'starter-access-card': 'generic',
+  'starter-access-card': 'posterGeneric',
   'starter-pack': 'coupon',
   'starter-timed-ticket': 'eventTicket',
   'starter-transit-ticket': 'boardingPass',
   'starter-booking': 'generic',
   'starter-pickup': 'generic',
-  'starter-permit': 'generic',
-  'starter-id-card': 'generic',
+  'starter-permit': 'posterGeneric',
+  'starter-id-card': 'posterGeneric',
   'starter-monthly-pass': 'generic',
   'starter-day-pass': 'generic',
-  'starter-guest-pass': 'generic',
+  'starter-guest-pass': 'posterGeneric',
   'starter-multi-day-pass': 'eventTicket',
   'starter-hotel-stay': 'generic',
-  'starter-credential': 'generic',
-  'starter-staff-badge': 'generic',
-  'starter-visitor-pass': 'generic',
+  'starter-credential': 'posterGeneric',
+  'starter-staff-badge': 'posterGeneric',
+  'starter-visitor-pass': 'posterGeneric',
 };
 
 const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass']);
 
 const SCAN_CODED = new Set([
+  'starter-id-card',
   'starter-coupon',
   'starter-access-card',
   'starter-generic',
@@ -61,10 +61,9 @@ const SCAN_CODED = new Set([
   'starter-credential',
   'starter-staff-badge',
   'starter-visitor-pass',
-  // PS-28: every blueprint's barcode is the scan code (the ID card keeps its number, PS-19).
+  // PS-28: every blueprint's barcode is the scan code.
   'starter-event-ticket',
   'starter-boarding-pass',
-  'starter-poster-generic',
   'starter-stamp-card',
   'starter-store-card',
 ]);
@@ -152,10 +151,9 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
   it('keeps change messages to time-critical fields and never repeats free text', async () => {
     const { template } = await loadBaked(slug);
     // "%@" shows the whole new value: only the broadcast message field may do that.
-    const text = JSON.stringify(template.passJson).replace(
-      '{"key":"message","label":"Message","value":"","changeMessage":"%@"}',
-      '',
-    );
+    const text = JSON.stringify(template.passJson)
+      .replaceAll('{"key":"message","label":"Message","value":"","changeMessage":"%@"}', '')
+      .replaceAll('{"key":"message-poster","label":"Message","value":"","changeMessage":"%@"}', '');
     expect(text).not.toContain('"changeMessage":"%@"');
     const keys = Object.values((template.passJson[style] as object) ?? {})
       .flat()
@@ -207,13 +205,12 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
 });
 
 describe('field coverage', () => {
-  it('generic and poster use every group their style allows', async () => {
+  it('membership uses every group its classic and poster layouts allow', async () => {
     const generic = (await build('starter-generic', material)).passJson;
     expect(groups(generic, 'generic')).toEqual(
       expect.arrayContaining(['headerFields', 'primaryFields', 'secondaryFields', 'backFields']),
     );
-    const poster = (await build('starter-poster-generic', material)).passJson;
-    expect(groups(poster, 'posterGeneric')).toEqual(
+    expect(groups(generic, 'posterGeneric')).toEqual(
       expect.arrayContaining([
         'headerFields',
         'primaryFields',
@@ -222,9 +219,19 @@ describe('field coverage', () => {
         'backFields',
       ]),
     );
-    expect(poster.preferredStyleSchemes).toBeUndefined();
-    expect(groups(poster, 'generic').length).toBeGreaterThan(0);
+    expect(generic.preferredStyleSchemes).toBeUndefined();
   });
+
+  it.each(['starter-monthly-pass', 'starter-day-pass', 'starter-hotel-stay'])(
+    '%s has a poster layout over its classic one',
+    async (slug) => {
+      const pass = (await build(slug, material)).passJson;
+      const poster = pass.posterGeneric as Record<string, PassField[]>;
+      expect(poster.primaryFields?.[0]?.label).toBeUndefined();
+      expect(groups(pass, 'generic').length).toBeGreaterThan(0);
+      expect(pass.preferredStyleSchemes).toBeUndefined();
+    },
+  );
 
   it('keeps field keys unique across the whole pass', async () => {
     for (const slug of Object.keys(STYLE_OF)) {
@@ -324,7 +331,6 @@ describe('relevance locations', () => {
     ['starter-coupon', 'storeLat', 'storeLng'],
     ['starter-store-card', 'storeLat', 'storeLng'],
     ['starter-generic', 'officeLat', 'officeLng'],
-    ['starter-poster-generic', 'officeLat', 'officeLng'],
     ['starter-event-ticket', 'venueLat', 'venueLng'],
   ];
 

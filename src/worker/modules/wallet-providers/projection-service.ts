@@ -15,6 +15,7 @@ import { authorizeTemplateWrite } from '../templates/access.ts';
 import type { ApprovalRow } from '../templates/repo-releases.ts';
 import { approvalKind, soleAuditDetail } from '../templates/sole-reviewer.ts';
 import { buildProjectionCandidate } from './projection-candidate-build.ts';
+import { assertWalletOpen } from './projection-release-service.ts';
 import { currentReview } from './projection-review-current.ts';
 import {
   candidateDto,
@@ -131,6 +132,7 @@ export async function approveProjectionCandidate(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:review');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
+  await assertWalletOpen(ctx.env.DB, scope);
   const candidate = await scopedCandidate(ctx, scope, candidateId, body.candidateHash);
   // The version author is a genuine second party to a system candidate (its author is the platform), so their
   // approval is `peer`, as for Google: only a person's own candidate or version counts as self-authored.

@@ -11,6 +11,7 @@ import {
 import { BLOCK_REGIONS, type BlockKind } from './blocks/schema.ts';
 import type { DoorCode } from './check-code.ts';
 import { checkRegionBoxes } from './check-region-boxes.ts';
+import { checkOmit } from './check-region-omit.ts';
 import { checkPrintBaseline, checkSizes } from './check-region-print.ts';
 import { at, type PlacedFace, type PrintIssue, TEXT_RANGE } from './check-types.ts';
 import { type Declared, declarationsOf, fingerprint, resolveRegion } from './region-decl.ts';
@@ -33,6 +34,7 @@ function checkCell(face: PlacedFace, d: Declared, add: Add): void {
     const cell = cells[r];
     const got = fingerprint(decl);
     const ok =
+      decl.kind === 'omit' || // judged by checkOmit
       cell === 'optional' ||
       (cell === 'box' && decl.kind === 'box') ||
       (cell === 'none' && decl.kind === 'none') ||
@@ -90,6 +92,7 @@ function checkBaseline(face: PlacedFace, d: Declared, add: Add): void {
     const list = face.ref.frame.baseline?.[r];
     if (!list) continue;
     const decl = d.byRegion.get(r);
+    if (decl?.kind === 'omit') continue;
     const slot = decl?.kind === 'box' ? (decl.placed.slot as SlotOf<'region'>) : undefined;
     if (!slot) {
       add('PRINT_REGION_BASELINE', r, `a baseline for ${r}, which has no boxes of its own`);
@@ -132,6 +135,9 @@ export function checkRegions(
     checkAliases(d, add);
     for (const p of face.placed) if (p.slot.type === 'region') checkSlot(face, p.slot, add);
     checkBaseline(face, d, add);
+    checkOmit(face, issues);
+    if (face.ref.frame.baselineFrom)
+      add('PRINT_REGION_BASELINE', undefined, 'baselineFrom is not resolved: run npm run gen');
     checkRegionBoxes(face, doors.get(face), issues);
     checkFixedText(face, issues);
   }

@@ -1811,7 +1811,15 @@
           "size": "cr80",
           "face": "front",
           "count": 12,
-          "pages": 16
+          "pages": 16,
+          "fit": {
+            "dropped": 18,
+            "ellipsized": 24576,
+            "overflow": 8,
+            "moved": 37,
+            "omitted": 3,
+            "passes": ["passe"]
+          }
         }
       ]
     }
@@ -1971,6 +1979,9 @@
       "code": "NW7K2Q",
       "expiresAt": 1798790399999
     }
+  },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "description": "The signature of one accepted agreement as a PNG, never cached. Needs `scanning:admin`. The read is audited. 404 once retention deleted it."
   },
   "passes.getPassesByIdAgreements": {
     "description": "The agreements the pass has accepted, newest first, at most 100. `current` is false once a later published version requires re-acceptance. Needs `scans:read`; `passes:read` is not required.",

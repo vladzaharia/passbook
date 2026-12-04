@@ -1,5 +1,7 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
 import { type SqlValue, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
@@ -22,6 +24,7 @@ import {
   byIdStmt,
   byLookupHashStmt,
   byPrintHashStmt,
+  byRollingRefsStmt,
   byScanCodeStmt,
   bySerialStmt,
   type Candidate,
@@ -29,6 +32,8 @@ import {
 } from './repo-lookup.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
+import { rollingRowStmt } from './repo-rolling-marks.ts';
+import { type RollingParsed, rollingRefs } from './rolling-verify.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { walletIdentityMatches } from './wallet-snapshot.ts';
 
@@ -37,11 +42,22 @@ export interface TemplateRef {
   style: string;
 }
 
+/** A rolling code at the door: the sealed row is the last statement of the plan, verified after the batch. */
+export interface RollingDoorRead {
+  read: RollingParsed;
+  rowIndex: number;
+}
+
 export interface CandidateReadPlan {
   now: number;
   stmts: D1PreparedStatement[];
   /** Conservative same-mode history counts, batched by the action caller when needed. */
   capacityStmt: D1PreparedStatement | null;
+  /** The credential alternatives the reads match (a speculative read picks its pass by them). */
+  matchInput: CandidateMatchInput | null;
+  /** Where the tombstone clear sits among `stmts`: a keyset write or its placeholder may precede it. */
+  clearIndex: number;
+  rolling?: RollingDoorRead;
   finish(results: readonly D1Result[]): Candidate[] | null;
 }
 
@@ -62,7 +78,14 @@ export async function planCandidateReads(
   ctx = { ...ctx, env: snapshotCredentialEnv(ctx.env) };
   const db = ctx.env.DB;
   if (!credentialInputValid(input, refs))
-    return { now: ctx.clock.now(), stmts: [], capacityStmt: null, finish: () => null };
+    return {
+      now: ctx.clock.now(),
+      stmts: [],
+      capacityStmt: null,
+      matchInput: null,
+      clearIndex: 0,
+      finish: () => null,
+    };
   refs = captureCredentialTombstoneSnapshot(refs);
   const initialize = initGuard !== null;
   const stmts: D1PreparedStatement[] = [
@@ -75,6 +98,7 @@ export async function planCandidateReads(
     ),
   ];
   const matchKinds: NonNullable<Candidate['matchedBy']>[] = [];
+  let rollingRead: RollingParsed | null = null;
   let capacityInput: CandidateMatchInput | null = null;
   if ('passId' in input) {
     stmts.push(byIdStmt(db, actor.orgId, input.passId));
@@ -119,6 +143,15 @@ export async function planCandidateReads(
           matchKinds.push('print');
         }
       }
+      const rolled = classifyRollingRead(input.code);
+      if (rolled.kind === 'rolling') {
+        rollingRead = rolled;
+        const refs = await rollingRefs(ctx.env, await loadKekRing(ctx.env), rolled.handle);
+        stmts.push(byRollingRefsStmt(db, actor.orgId, actor.mode, refs));
+        matchKinds.push('scan_code');
+        // The sealed row is read in the same batch and is no candidate: it is always the last statement.
+        stmts.push(rollingRowStmt(db, actor.orgId, actor.mode, refs, rolled.channel));
+      }
     }
   }
   const now = ctx.clock.now();
@@ -126,21 +159,33 @@ export async function planCandidateReads(
     initGuard === undefined
       ? scanReadFence(scanReadAuthority(actor, { now }))
       : (initGuard?.(now) ?? null);
-  if (initialize && !guard) return { now, stmts: [], capacityStmt: null, finish: () => null };
+  if (initialize && !guard)
+    return {
+      now,
+      stmts: [],
+      capacityStmt: null,
+      matchInput: null,
+      clearIndex: 0,
+      finish: () => null,
+    };
   // On a grant, the keyset write is the grant's part: a placeholder keeps the result positions.
   if (guard && keysetOnGrant) stmts.unshift(stmt(db, 'SELECT 1 AS keyset_on_grant'));
   else if (guard)
     stmts.unshift(credentialRefKeysetInitializeStmt(db, refs.credentialKeysetCommitment, guard));
   const capacityStmt = candidateCapacityStmt(db, actor, capacityInput);
+  const clearIndex = initialize ? 1 : 0;
   return {
     now,
     stmts,
     capacityStmt,
+    matchInput: capacityInput,
+    clearIndex,
+    ...(rollingRead ? { rolling: { read: rollingRead, rowIndex: stmts.length - 1 } } : {}),
     finish(results) {
-      const clearIndex = initialize ? 1 : 0;
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
-      for (const [i, result] of results.slice(clearIndex + 1).entries()) {
+      const reads = results.slice(clearIndex + 1, rollingRead ? stmts.length - 1 : undefined);
+      for (const [i, result] of reads.entries()) {
         const matchedBy = matchKinds[i];
         const hit = candidatesOf(result);
         if (

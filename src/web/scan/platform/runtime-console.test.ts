@@ -153,7 +153,7 @@ describe('the Console camera opens on its tap only', () => {
 
   const layout = (posture: 'folded' | 'unfolded') => ({
     ...managedSession.devices[0]!.capabilities!.native!,
-    layout: { posture, division: null },
+    layout: { posture, division: { x: 420, y: 0, width: 24, height: 800 } },
   });
 
   it('closes a running camera when a Duo folds into the Console', async () => {

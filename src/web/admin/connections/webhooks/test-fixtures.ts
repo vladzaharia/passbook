@@ -32,6 +32,7 @@ export function endpoint(over: Partial<WebhookEndpointDto> = {}): WebhookEndpoin
     secretCreatedAt: NOW - 24 * HOUR,
     previousSecretExpiresAt: null,
     ownerConnectionId: null,
+    disabledReason: null,
     createdAt: NOW - 24 * HOUR,
     ...over,
   };
@@ -120,7 +121,11 @@ export function hooks(
         return url.searchParams.get('validate')
           ? json({ ok: true })
           : json({ endpoint: endpoint({ id: 'we-new' }), secret: 'whsec_shown_once' }, 201);
-      return json({ items: state.endpoints, nextCursor: null });
+      const owner = url.searchParams.get('owner') ?? 'none';
+      const items = state.endpoints.filter((e) =>
+        owner === 'none' ? e.ownerConnectionId === null : e.ownerConnectionId === owner,
+      );
+      return json({ items, nextCursor: null });
     },
     '/api/v1/webhook-endpoints/we1': (url, init) => {
       log(url, init);

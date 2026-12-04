@@ -3,7 +3,9 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import {
+  cancelOpenAdmits,
   type HandlePurpose,
+  insertAdmitOnce,
   insertHandleStmt,
   purgeLapsedStmt,
   spendHandle,
@@ -79,4 +81,44 @@ export async function spendHandles(
     used.push(handle);
   }
   return used;
+}
+
+/** The request's single `admit` handle, or null when it was issued already (K-D18). */
+export async function issueAdmitHandle(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  item: { passId: string; helpRequestId: string; ttlMs: number },
+): Promise<string | null> {
+  const now = ctx.clock.now();
+  const token = ctx.ids.token(24);
+  const made = await insertAdmitOnce(ctx.env.DB, {
+    tokenHash: await sha256Hex(token),
+    orgId: actor.orgId,
+    mode: actor.mode,
+    scannerId: scannerIdOf(actor),
+    passId: item.passId,
+    purpose: 'admit',
+    helpRequestId: item.helpRequestId,
+    createdAt: now,
+    expiresAt: now + item.ttlMs,
+  });
+  return made ? token : null;
+}
+
+/**
+ * Any other act of a kiosk ends its open `kiosk_admit`, so a grant never greets the next guest (K-D18).
+ * `except` is the request a confirm is redeeming.
+ */
+export async function cancelAdmitOnAct(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  except: string | null = null,
+): Promise<void> {
+  const ended = await cancelOpenAdmits(
+    ctx.env.DB,
+    { orgId: actor.orgId, mode: actor.mode, scannerId: scannerIdOf(actor) },
+    except,
+  );
+  if (ended.length > 0)
+    ctx.log.info('scan.help.cancelled', { orgId: actor.orgId, code: 'kiosk_admit' });
 }

@@ -151,7 +151,7 @@ export async function syncWorkflowKeysetMatches(
     runId: string;
     orgId: string;
     connectionId: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     credentialKeysetCommitment: string;
   },
 ): Promise<boolean> {

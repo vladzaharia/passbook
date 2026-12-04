@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fixtures, makeOrg } from '../../../../test/helpers/index.ts';
+import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { countQueries } from '../../jobs/query-counter.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createLogger } from '../../platform/log.ts';
@@ -109,6 +109,76 @@ describe('preview', () => {
     const body = (await res.json()) as { days: { count: number }[] };
     expect(body.days[0]?.count).toBe(1);
     expect(body.days.slice(1).every((d) => d.count === 0)).toBe(true);
+  });
+});
+
+describe('preview authority', () => {
+  const previewAs = async (scopes: ('messages:read' | 'messages:write')[], extra = {}) =>
+    kit.api('/message-rules/preview', {
+      method: 'POST',
+      headers: {
+        ...(await kit.auth.apiKey({ orgId: kit.org.id, scopes })),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(kit.ruleBody(extra)),
+    });
+  const match = [{ input: 'memberName', values: ['Alex'] }];
+  const lastScan = {
+    anchor: { kind: 'lastScan' },
+    offset: { amount: 3, unit: 'day', when: 'after' },
+  };
+
+  it('refuses a key without the manage scope a filter, however it anchors', async () => {
+    expect((await previewAs(['messages:read'], { match })).status).toBe(403);
+    expect((await previewAs(['messages:read'], lastScan)).status).toBe(403);
+  });
+
+  it('lets a manage key preview a filter, an input anchor and a scan anchor', async () => {
+    expect((await previewAs(['messages:write'], { match })).status).toBe(200);
+    expect((await previewAs(['messages:write'])).status).toBe(200);
+    expect((await previewAs(['messages:write'], lastScan)).status).toBe(200);
+  });
+
+  describe('a member whose role reads messages but cannot manage them', () => {
+    const asReader = async (extra = {}) => {
+      const user = await makeUser(kit.fx);
+      const now = kit.clock.now();
+      const invitation = kit.fx.ids.id();
+      const roles = JSON.stringify(['read_only']);
+      await run(
+        kit.env.DB,
+        `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          invitation,
+          kit.org.id,
+          user.primaryEmail,
+          roles,
+          kit.fx.ids.token(),
+          now,
+          now + HOUR,
+          now,
+        ],
+      );
+      await run(
+        kit.env.DB,
+        `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [kit.fx.ids.id(), kit.org.id, user.id, invitation, roles, now],
+      );
+      const { headers } = await makeSession(kit.fx, { userId: user.id, roles: ['user'] });
+      return kit.api('/message-rules/preview', {
+        method: 'POST',
+        headers: { ...headers, origin: 'https://wallet.test', 'content-type': 'application/json' },
+        body: JSON.stringify(kit.ruleBody(extra)),
+      });
+    };
+
+    it('is refused a filter and an input anchor, and allowed a scan anchor alone', async () => {
+      expect((await asReader({ match })).status).toBe(403);
+      expect((await asReader()).status).toBe(403);
+      expect((await asReader(lastScan)).status).toBe(200);
+    });
   });
 });
 

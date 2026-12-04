@@ -125,7 +125,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'PUT /api/v1/scan/push',
   'DELETE /api/v1/scan/push',
   'POST /api/v1/scan/resolve',
-  'POST /api/v1/scan/role',
   'GET /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call',
   'GET /api/v1/scan/roll-call/:id',
@@ -249,6 +248,7 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scan-staff/reset-untagged',
   'POST /api/v1/scanners',
   'POST /api/v1/scanning-sessions/:id/devices',
+  'POST /api/v1/scanning-sessions/:id/devices/:deviceId/type',
   'POST /api/v1/scanning-sessions/setup',
   'POST /api/v1/nfc/tags/:id/restore',
 ];

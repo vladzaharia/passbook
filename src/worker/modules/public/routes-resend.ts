@@ -12,6 +12,7 @@ import { isPreviewOnlyOrg } from '../developer/fence.ts';
 
 import { assertRecipientBudget } from '../me/service-help.ts';
 import { svc } from '../passes/http.ts';
+import { hasActiveBadgeLink } from '../passes/linked-delivery.ts';
 import { isTokenShape, passForToken } from './service.ts';
 
 /** /p/:token/resend: the pass page's Send it again. Mails the pass to its own holder email only. */
@@ -33,6 +34,8 @@ resendRoutes.post('/:token/resend', async (c) => {
   const pass = await passForToken(ctx, token).catch(() => null);
   if (!pass?.holderEmail || pass.status === 'voided' || pass.removedAt !== null)
     return back('sent');
+  // A staff badge pass is resent by an admin only; the answer is the same as for any other token.
+  if (await hasActiveBadgeLink(ctx.env.DB, pass.id)) return back('sent');
   try {
     await assertRecipientBudget(ctx, pass.mode, pass.holderEmail);
   } catch {

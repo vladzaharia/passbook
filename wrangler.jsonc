@@ -78,9 +78,10 @@
     // Native staff apps need a passkey whatever the web setting is; falls back to OIDC_REQUIRE_AMR when empty.
     "OIDC_NATIVE_REQUIRE_AMR": "phr",
     // Native staff apps: iOS app ids (comma list) for /.well-known/apple-app-site-association, and the Android
-    // signing SHA-256 fingerprints (comma list; release and Play) for /.well-known/assetlinks.json. Empty: 404.
+    // signing SHA-256 fingerprints (comma list) for /.well-known/assetlinks.json. Empty: 404. The release key
+    // signs the GitHub, Obtainium and F-Droid builds; add Play's app-signing key only if Play distribution starts.
     "APP_LINK_IOS_APP_IDS": "48H7CLBV8Y.mobile.passbook.scanner",
-    "APP_LINK_ANDROID": "",
+    "APP_LINK_ANDROID": "63:26:E9:3C:1B:A6:AE:73:39:D9:BE:F3:E0:F4:4C:64:5C:C6:29:3E:9A:3C:1D:7F:B0:A6:3C:FD:10:87:1D:8A",
     "PLATFORM_PASS_TYPE_ID": "pass.im.plrs.wallet",
     "PLATFORM_TEAM_ID": "48H7CLBV8Y",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFujM8ev6K0ns9wy",
@@ -171,7 +172,10 @@
     { "name": "wallet-org-purge", "binding": "ORG_PURGE", "class_name": "OrgPurge" }
   ],
 
+  // Every Worker's log lines reach the alerts Worker, which mails the codes in src/shared/alert-codes.ts.
+  "tail_consumers": [{ "service": "alerts" }],
   "services": [
+    { "binding": "ALERTS", "service": "alerts", "entrypoint": "Alerts" },
     { "binding": "APPLE", "service": "apple-provisioner", "entrypoint": "AppleProvisioner" },
     { "binding": "IDP", "service": "polaris-binding", "entrypoint": "PolarisBinding" }
   ],
@@ -208,9 +212,9 @@
       "namespace_id": "1014",
       "simple": { "limit": 6000, "period": 60 }
     },
-    // Outbound webhooks: POSTs per destination host (key host:<name>), across every org.
+    // Outbound webhooks: POSTs per destination site, its registrable domain (key host:<site>), across every org, and per org across hosts (key org:<id>).
     { "name": "RL_WEBHOOK_HOST", "namespace_id": "1015", "simple": { "limit": 600, "period": 60 } },
-    // Webhook sends per destination host and org (key host:<name>:<org>): one tenant's backlog cannot use the host's whole budget.
+    // Webhook sends per destination site and org (key host:<site>:<org>): one tenant's backlog cannot use the host's whole budget.
     {
       "name": "RL_WEBHOOK_HOST_ORG",
       "namespace_id": "1018",
@@ -299,7 +303,9 @@
     // Pass assistant runs: keys user:<id> and org:<id>.
     { "name": "RL_AI_RUN", "namespace_id": "1036", "simple": { "limit": 10, "period": 60 } },
     // Add-to-phone claims by printed code (key: client address; 120 a minute fits one venue's Wi-Fi).
-    { "name": "RL_PRINT_CLAIM", "namespace_id": "1047", "simple": { "limit": 120, "period": 60 } }
+    { "name": "RL_PRINT_CLAIM", "namespace_id": "1047", "simple": { "limit": 120, "period": 60 } },
+    // Polaris ID operation starts and retries, per actor: Check, dry run and Preview in one sitting.
+    { "name": "RL_IDP_OPS", "namespace_id": "1048", "simple": { "limit": 20, "period": 60 } }
   ],
 
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_events" }],

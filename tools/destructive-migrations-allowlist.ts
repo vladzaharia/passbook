@@ -48,6 +48,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
   {
+    file: '0497_idp_platform_admin.sql',
+    kind: 'table-rebuild',
+    table: 'platform_role_grants',
+    reason: 'Rebuild keeps rows via a _keep_ copy: widens the role check to platform_admin.',
+  },
+  {
     file: '0356_idp_personal.sql',
     kind: 'table-rebuild',
     table: 'idp_target_state',
@@ -58,6 +64,19 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     kind: 'table-rebuild',
     table: 'idp_drift',
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
+  },
+  {
+    file: '0473_idp_provision.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason:
+      'Rebuild keeps rows via _keep_ copies: adds name, support and an org to platform invitations.',
+  },
+  {
+    file: '0483_personal_alone.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may carry personal alone.',
   },
   {
     file: '0421_identities_brands.sql',
@@ -80,7 +99,7 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       "Backfill copies each version's signer_ref from its credential; every row is the target.",
   },
   {
-    file: '0481_authority_holder_badge_pin.sql',
+    file: '0484_authority_holder_badge_pin.sql',
     kind: 'table-rebuild',
     table: 'authority_grants',
     reason:

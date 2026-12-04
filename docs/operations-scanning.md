@@ -121,7 +121,7 @@ iOS lets anyone add a barcode to Wallet. A copy shows the same code, so the scan
 - Repeat scans say **Check ID.** Compare the photo and the person.
 - New sessions show the member photo. Turn it off per session if you don't use photos.
 - **New code** on the pass page (More menu) makes a new scan code, signs the pass again and sends it to the holder. The old code then reads as Not found at every scanner. Offline scanners check codes when they reconnect, so a copy fails there too. Three per pass per hour; each is in the audit log.
-- Every blueprint uses the scan code as its barcode. A template that prints its own number as the barcode cannot get a new code.
+- Every blueprint uses the scan code as its barcode, except Credential, which carries the issuer's verify link when one is given. A template that prints its own number as the barcode cannot get a new code.
 
 ## Android
 

@@ -78,25 +78,34 @@ function Body({ invite }: { invite: ReturnType<typeof useInvite> }) {
           {copy.accepting}
         </p>
       ) : view.kind === 'joined' ? (
-        <Button asChild>
-          <a
-            href={
-              preview.kind === 'developer' && !view.accepted.membership ? '/developers' : '/admin'
-            }
-          >
-            {preview.kind === 'developer' && !view.accepted.membership
-              ? copy.openDevelopers
-              : copy.openAdmin}
-          </a>
-        </Button>
+        // A groups-only platform invitation gives no PassBook role: nothing to open.
+        preview.kind === 'platform' && !preview.developer && !preview.orgName ? null : (
+          <Button asChild>
+            <a
+              href={
+                preview.kind === 'developer' && !view.accepted.membership ? '/developers' : '/admin'
+              }
+            >
+              {preview.kind === 'developer' && !view.accepted.membership
+                ? copy.openDevelopers
+                : copy.openAdmin}
+            </a>
+          </Button>
+        )
       ) : view.kind === 'made' ? (
         <>
           <p role="status" className="text-sm text-fg-muted">
             {copy.afterSetup}
           </p>
-          <Button asChild>
-            <a href={SIGN_IN_HREF}>{copy.signIn}</a>
-          </Button>
+          {preview.kind === 'platform' ? (
+            <Button disabled={invite.working !== null} onClick={() => void invite.afterSetup()}>
+              {copy.signIn}
+            </Button>
+          ) : (
+            <Button asChild>
+              <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+            </Button>
+          )}
         </>
       ) : (
         <Choices

@@ -9,7 +9,7 @@ import { releaseLease, rowById } from '../operations/repo.ts';
 import { idpClient } from './client.ts';
 import { desiredState } from './desired.ts';
 import { drainSubject } from './drain.ts';
-import { openGate, RECONCILE_QUERY_CAP } from './jobs.ts';
+import { type GateResult, openGate, RECONCILE_QUERY_CAP } from './jobs.ts';
 import { reconcile } from './reconcile.ts';
 import { clearDirty, dirtyOf, failDirty, markDirty } from './repo-dirty.ts';
 import { dropLease, renewLease, SYNC_LEASE, takeLease } from './repo-lease.ts';
@@ -102,7 +102,26 @@ export async function takeSync(
 }
 
 export const notReady = () =>
-  new AppError('IDP_NOT_READY', 503, 'Polaris ID is paused or not reachable.');
+  new AppError('IDP_NOT_READY', 503, 'Polaris ID did not answer. Retry in a few minutes.');
+
+/** The stop for a gate that did not open: each reason says what is wrong and what fixes it. */
+export function gateStop(gate: Exclude<GateResult, { ok: true }>): AppError {
+  if (gate.why === 'frozen' || (gate.why === 'unsafe' && gate.frozen))
+    return new AppError(
+      'IDP_FROZEN',
+      503,
+      'Polaris ID changes are paused. Ask the PassBook owner.',
+    );
+  if (gate.why === 'unsafe')
+    return gate.setupBlock.length > 0
+      ? new AppError(
+          'IDP_SETUP_BLOCKED',
+          409,
+          'Set up is blocked. Fix the blocked item on the Set up tab.',
+        )
+      : new AppError('IDP_SETUP_REQUIRED', 409, 'Polaris ID needs Set up. Run Set up, then retry.');
+  return notReady();
+}
 
 /** Check now and the dry run: one reconcile under the sync lease. `forceDry` records differences and changes nothing. */
 export async function checkRun(
@@ -121,7 +140,7 @@ export async function checkRun(
   try {
     const rpc = idpClient(counter.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.check');
-    if (!gate) throw notReady();
+    if (!gate.ok) throw gateStop(gate);
     // The snapshot budget (per day) is shared with the daily reconcile: a manual check leaves it its share.
     const snapshot = (await rpc.health()).budget.snapshot;
     const left = snapshot ? snapshot.limit - snapshot.day : null;
@@ -199,7 +218,7 @@ export async function restoreRun(
   try {
     const rpc = idpClient(ctx.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.restore');
-    if (!gate) throw notReady();
+    if (!gate.ok) throw gateStop(gate);
     if (gate.dry) {
       await progress.step('apply').skip();
       await progress.step('confirm').skip();

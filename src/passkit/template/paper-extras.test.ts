@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { PrintDesign, PrintDesignInput } from '../print/schema.ts';
 import { PrintDesignSchema } from '../print/schema.ts';
 import type { TemplateManifest } from '../types.ts';
-import { paperManifestIssues, resolvePaper } from './paper.ts';
+import { resolvePaper } from './paper.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const BASE = { schema: 1, size: 'a4', barcode: 'qr' };
 const withPaper = (paper: unknown): TemplateManifest =>
@@ -121,14 +122,24 @@ describe('paper extras', () => {
       design: 'test-card',
       custom: { slots: { [slot]: edit } },
     });
-    expect(codes(paper('code', { hide: true }), [d])).toContain('PAPER_SLOT');
+    expect(codes(paper('code', { hide: true }), [d])).toContain('PAPER_SLOT_LOCKED');
     expect(codes(paper('nope', { hide: true }), [d])).toContain('PAPER_SLOT');
+    expect(codes(paper('bg', { hide: true }), [d])).toContain('PAPER_SLOT_DECOR');
+    expect(codes(paper('bg', { hide: true }), [d])).not.toContain('PAPER_SLOT_LOCKED');
     expect(codes(paper('extra', { expr: 'pass.serialNumber' }), [d])).toContain(
       'PAPER_SECOND_CODE',
     );
     expect(codes(paper('title', { role: 'nope' }), [d])).toContain('PAPER_BIND');
     expect(codes(paper('title', { text: '{{pass.scanCode}}' }), [d])).toContain('PAPER_SCAN_CODE');
     expect(codes(paper('title', { role: 'venue' }), [d])).toEqual([]);
+  });
+
+  it('refuses to hide the footer', () => {
+    const footer = { id: 'foot', type: 'meta', size: 6, box: { l: 4, b: 3, w: 40, h: 4 } };
+    const custom = { slots: { foot: { hide: true } } };
+    expect(codes({ ...CARD, design: 'test-card', custom }, [design([footer])])).toContain(
+      'PAPER_SLOT_LOCKED',
+    );
   });
 
   it('warns for a palette under contrast, not for the forced mono', () => {

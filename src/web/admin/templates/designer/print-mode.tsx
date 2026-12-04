@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { Block, BlockLists, BlockRegion } from '@/passkit/print/blocks/schema.ts';
+import { baselineForTemplate, paperBindScope } from '@/passkit/print/blocks/bind.ts';
+import { BLOCK_REGIONS, type BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { textProblem } from '@/passkit/print/blocks/scope.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { stockOf } from '@/passkit/template/paper-sizes.ts';
@@ -7,15 +8,22 @@ import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { applyOpWith } from '@/shared/designer-ops/apply.ts';
 import { BlockOpError, regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
+import { detailError } from '../../../ui/detail-error.tsx';
 import { Callout, toast } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
-import { PrintBlocks } from './print-blocks.tsx';
 import { usePrintDesign } from './print-design-api.ts';
-import { PrintIssues } from './print-issues.tsx';
+import { useDesign } from './print-design-load.ts';
+import { blockIssues, PrintIssues, useIssueDesigns } from './print-issues.tsx';
+import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
-import { PrintScene } from './print-scene.tsx';
+import { usePrintTop } from './print-mode-top.tsx';
+import { PrintOutline } from './print-outline.tsx';
+import { type FitNote, fitNotes } from './print-outline-fit.ts';
+import { type FaceName, nameOf } from './print-outline-model.ts';
+import { useRemovalUndo } from './print-removal.ts';
+import { blockOf, PrintStage } from './print-stage.tsx';
 import { type Manifest, scanBindingOptions } from './scan/scan-fields.tsx';
 
 type Dict = Record<string, unknown>;
@@ -23,29 +31,7 @@ type Dict = Record<string, unknown>;
 const dict = (v: unknown): Dict =>
   v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Dict) : {};
 
-/** The region this slice edits on each stock: the card back's details, the paper page's info. */
-export const regionOf = (card: boolean): 'details' | 'info' => (card ? 'details' : 'info');
-
-function FitIssues({
-  events,
-  labels,
-}: {
-  events: readonly FitEvent[];
-  labels: Map<string, string>;
-}) {
-  if (events.length === 0) return null;
-  return (
-    <div className="grid gap-2" data-testid="print-fit-issues">
-      {events.map((e) => (
-        <Callout key={`${e.block}:${e.event}:${e.face}`} tone="warning">
-          {labels.get(e.block) ?? e.block}: {COPY.fit[e.event]}
-        </Callout>
-      ))}
-    </div>
-  );
-}
-
-/** The designer's Card or Paper mode: the blocks of the face's region beside a live preview. */
+/** The designer's Card or Paper mode: the blocks of every region of a face beside a live preview. */
 export function PrintMode({
   templateId,
   orgId,
@@ -55,31 +41,41 @@ export function PrintMode({
   orgId: string | undefined;
   issues: React.ReactNode;
 }) {
-  const { doc, dispatch, readOnly } = useDesigner();
+  const { doc, dispatch, readOnly, state, select } = useDesigner();
+  const removal = useRemovalUndo(doc, dispatch);
   const brand = useOrgBrand(orgId);
-  const [error, setError] = useState<string | null>(null);
-  const [fit, setFit] = useState<readonly FitEvent[]>([]);
+  const [face, setFace] = useState<FaceName>('front');
+  const [tick, setTick] = useState(0);
+  const [hover, setHover] = useState<string | null>(null);
   const paper = useMemo(() => dict(doc.manifest.paper), [doc.manifest.paper]);
   const size = (typeof paper.size === 'string' ? paper.size : 'letter') as Parameters<
     typeof stockOf
   >[0];
   const designId = typeof paper.design === 'string' ? paper.design : undefined;
   const card = stockOf(size) === 'card';
-  const region: BlockRegion = regionOf(card);
-  const detail = usePrintDesign(orgId, designId, size);
-  const baselines = detail.data?.baseline;
-  const known = useMemo(() => baselines ?? {}, [baselines]);
-  const view = regionView(paper, region, known);
-  const stored = dict(dict(paper.blocks).regions) as Record<
-    string,
-    { blocks: Block[] } | undefined
-  >;
-  // Lists for regions this design does not draw stay saved but do not count.
-  const lists = Object.entries(stored).flatMap(([r, l]) =>
-    baselines && !(r in known) ? [] : (l?.blocks ?? []),
+  const detail = usePrintDesign(
+    orgId,
+    designId,
+    size,
+    paper.faces === 'front' || paper.faces === 'both' ? paper.faces : undefined,
   );
-  const printTotal = lists.length + (stored[region] ? 0 : view.blocks.length);
-  const keepUsed = (stored[region] ? lists : view.blocks).filter((b) => b.keep).length;
+  const faces = detail.data?.regionFaces;
+  const rules = detail.data?.regionRules;
+  const fetched = detail.data?.baseline;
+  // The same filter the draw path and the server's ops use, over the document being edited.
+  const scope = useMemo(
+    () => paperBindScope(doc.manifest.paper, doc.passJson),
+    [doc.manifest.paper, doc.passJson],
+  );
+  const baselines = useMemo(
+    () =>
+      fetched &&
+      (Object.fromEntries(
+        Object.entries(fetched).map(([r, list]) => [r, baselineForTemplate(list ?? [], scope)]),
+      ) as typeof fetched),
+    [fetched, scope],
+  );
+  const known = useMemo(() => baselines ?? {}, [baselines]);
   const look = useMemo(
     () => printLook(paper, doc.passJson, brand.colors, dict(doc.manifest.lookups)),
     [paper, doc.passJson, doc.manifest.lookups, brand.colors],
@@ -91,72 +87,181 @@ export function PrintMode({
       ),
     [doc.manifest, doc.passJson],
   );
-  const run = useCallback(
-    (op: PaperBlockOp, merge?: string): boolean => {
+  const apply = useCallback(
+    (ops: PaperBlockOp[], merge?: string): boolean => {
       if (readOnly) return false;
       try {
-        applyOpWith(doc, op, { baselines: known });
+        let next = doc;
+        for (const op of ops) next = applyOpWith(next, op, { baselines: known, faces, rules });
       } catch (e) {
         if (!(e instanceof BlockOpError)) throw e;
-        setError(COPY.blockError[e.code]);
+        toast.error(COPY.blockError[e.code], COPY.blockFailed);
         return false;
       }
-      setError(null);
-      dispatch({ type: 'edit', op, at: Date.now(), baselines: known, ...(merge ? { merge } : {}) });
+      for (const op of ops)
+        dispatch({
+          type: 'edit',
+          op,
+          at: Date.now(),
+          baselines: known,
+          faces,
+          rules,
+          ...(merge ? { merge } : {}),
+        });
       return true;
     },
-    [doc, dispatch, known, readOnly],
+    [doc, dispatch, known, faces, rules, readOnly],
   );
-  const remove = (id: string) => {
-    if (run({ op: 'paper-block-remove', id }))
-      toast.undo('Removed', () => dispatch({ type: 'undo' }));
-  };
-  const drawn: BlockLists | undefined = baselines ? { [region]: view.blocks } : undefined;
-  const labels = new Map(view.blocks.map((b, i) => [b.id, `${COPY.addKind[b.kind]} ${i + 1}`]));
-  const ready = detail.data !== undefined;
-  const editable = ready && region in known;
+  const actions = useMemo(
+    () => ({
+      run: (op: PaperBlockOp, merge?: string) => apply([op], merge),
+      remove: (id: string) => {
+        removal.arm();
+        if (apply([{ op: 'paper-block-remove', id }])) toast.undo(COPY.removedToast, removal.undo);
+        else removal.disarm();
+      },
+    }),
+    [apply, removal],
+  );
+
+  const drawn: BlockLists | undefined = baselines
+    ? Object.fromEntries(
+        BLOCK_REGIONS.filter((r) => faces && r in faces).map((r) => [
+          r,
+          regionView(paper, r, known).blocks,
+        ]),
+      )
+    : undefined;
+  const labels = useMemo(
+    () =>
+      new Map(
+        BLOCK_REGIONS.flatMap((r) => regionView(paper, r, known).blocks).map((b) => [
+          b.id,
+          nameOf(b),
+        ]),
+      ),
+    [paper, known],
+  );
+  const selected = state.select.section === 'print-blocks' ? (state.select.key ?? null) : null;
+  const pick = useCallback(
+    (id: string | null) => select({ section: 'print-blocks', ...(id ? { key: id } : {}) }),
+    [select],
+  );
+  const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
+  const stageLook = useMemo(
+    () => ({ ...look, faces: solo ? ('front' as const) : ('both' as const) }),
+    [look, solo],
+  );
+  // Badges always describe the longest data; the stage and its left-out list follow the toggle.
+  const { design: loaded } = useDesign(designId);
+  const issueDesigns = useIssueDesigns(doc.manifest as Dict);
+  const worstFit = useMemo<readonly FitEvent[]>(() => {
+    if (!designId) return [];
+    const r = layoutPrint({ designId, size, look: stageLook, blocks: drawn, design: loaded }, true);
+    return r && !(r instanceof Error) ? r.fit : [];
+  }, [designId, size, stageLook, drawn, loaded]);
+  const flagged = useMemo<FitNote[]>(
+    () => [
+      ...blockIssues(doc.manifest as Dict, doc.passJson as Dict, issueDesigns).map((i) => ({
+        block: String(i.params?.name),
+        text: i.message,
+        tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
+      })),
+      ...fitNotes(worstFit, drawn),
+    ],
+    [doc.manifest, doc.passJson, issueDesigns, worstFit, drawn],
+  );
+  const parts = usePrintTop({
+    orgId,
+    templateId,
+    detail: detail.data,
+    designId,
+    size,
+    paper,
+    look,
+    card,
+    tick,
+    bump: () => setTick((t) => t + 1),
+  });
+  const pageFace = card && face === 'back' ? 1 : 0;
+  if (designId && detail.isError)
+    return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
+  const editable = !designId || (detail.data && Object.keys(detail.data.regionFaces).length === 0);
   return (
     <DesignerLayout
       templateId={templateId}
       readOnly={readOnly}
       wideStage
       structure={
-        !designId || (ready && !editable) ? (
+        editable ? (
           <Callout tone="info">{COPY.noRegion}</Callout>
-        ) : editable ? (
-          <PrintBlocks
-            region={region}
-            view={view}
-            baseline={known[region] ?? []}
-            printTotal={printTotal}
-            keepUsed={keepUsed}
-            options={options}
-            manifest={doc.manifest as unknown as Manifest}
-            error={error}
-            run={run}
-            onRemove={remove}
-          />
-        ) : null
+        ) : (
+          // biome-ignore lint/a11y/noStaticElementInteractions: delegates the rows' own hover and focus; it adds no control
+          <div
+            className="contents"
+            onPointerOver={(e) => {
+              const id = blockOf(e.target);
+              if (id) setHover(id);
+            }}
+            onPointerLeave={() => setHover(null)}
+            onFocus={(e) => setHover(blockOf(e.target))}
+            onBlur={() => setHover(null)}
+          >
+            <PrintOutline
+              paper={paper}
+              size={size}
+              baselines={known}
+              regionFaces={faces}
+              regionRules={rules}
+              options={options}
+              manifest={doc.manifest as unknown as Manifest}
+              notes={flagged}
+              face={face}
+              onFace={setFace}
+              actions={actions}
+              selected={selected}
+              onSelect={pick}
+              revealTick={tick}
+              top={parts.top}
+              fixed={parts.fixed}
+            />
+          </div>
+        )
       }
       preview={
         designId ? (
-          <div className="w-full overflow-hidden rounded-md border border-border bg-white [&_svg]:mx-auto [&_svg]:block [&_svg]:max-h-[calc(100dvh-9rem)] [&_svg]:w-full">
-            <PrintScene
-              designId={designId}
-              size={size}
-              look={{ ...look, faces: 'both' }}
-              face={card ? 1 : 0}
-              label={`${COPY.preview}: ${COPY.region[region as 'details' | 'info']}`}
-              {...(drawn ? { blocks: drawn } : {})}
-              onFit={setFit}
-            />
-          </div>
+          <PrintStage
+            designId={designId}
+            size={size}
+            look={stageLook}
+            face={pageFace}
+            blocks={drawn}
+            paper={paper}
+            orgId={orgId}
+            names={labels}
+            hover={hover}
+            selected={selected}
+            onHover={setHover}
+            onPick={(id) => {
+              pick(id);
+              setTick((t) => t + 1);
+            }}
+          />
         ) : null
       }
       issues={
         <div className="grid gap-3">
-          <FitIssues events={fit} labels={labels} />
-          <PrintIssues manifest={doc.manifest as Dict} passJson={doc.passJson as Dict} />
+          <PrintIssues
+            manifest={doc.manifest as Dict}
+            passJson={doc.passJson as Dict}
+            labelOf={(id) => labels.get(id)}
+            onPick={(id) => {
+              pick(id);
+              setTick((t) => t + 1);
+            }}
+            onTarget={parts.reveal}
+          />
+          {parts.wizard}
           {issues}
         </div>
       }

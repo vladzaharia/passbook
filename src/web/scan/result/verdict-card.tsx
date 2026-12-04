@@ -11,6 +11,7 @@ import { DisplayPanels } from '../display/display-panels.tsx';
 import type { RequesterHelp } from '../help/requester.ts';
 import type { Draft, PinNote, ScanOutcome } from '../machine/types.ts';
 import { AddPhoto } from './add-photo.tsx';
+import { CredentialRow } from './credential-row.tsx';
 import { DeskApproval } from './desk-approval.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
@@ -141,7 +142,7 @@ function VerdictCardBase({
           Choose an action
         </h1>
       )}
-      {d || o.card || o.tag || notes.length || chip ? (
+      {d || o.card || o.tag || o.credential || notes.length || chip ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: the card's own button (below) is the keyboard path; this makes the scrolled body tappable too
         // biome-ignore lint/a11y/useKeyWithClickEvents: as above
         <div
@@ -165,6 +166,7 @@ function VerdictCardBase({
               onPass?.(o.card, o);
             }}
           />
+          <CredentialRow credential={o.credential} unverified={o.kind === 'queued'} />
           {ready && o.card && addPhoto && !d?.identity.photo?.url ? (
             <AddPhoto api={addPhoto} passId={o.card.passId} />
           ) : null}

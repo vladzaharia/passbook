@@ -24,7 +24,9 @@ export async function savePlan(
   templateId: string,
   plan: string,
   by: string,
-): Promise<void> {
+  /** The plan as read (null for none): the write lands only while the row still holds it. */
+  expected: string | null,
+): Promise<boolean> {
   const g = grant(ctx, {
     purpose: 'org.pass.import_mapping',
     principal: tenantPrincipal(authority),
@@ -36,7 +38,13 @@ export async function savePlan(
     'pass_import_mappings',
     ['template_id', 'plan', 'updated_by', 'updated_at'],
     [templateId, plan, by, ctx.clock.now()],
-    { update: ['plan', 'updated_by', 'updated_at'] },
+    {
+      update: ['plan', 'updated_by', 'updated_at'],
+      // A stored plan is valid JSON, so '' matches no row: an insert that lost to another one is a no-op.
+      where: { plan: expected ?? '' },
+      returning: ['template_id'],
+    },
   );
-  await g.commit();
+  const [result] = await g.commit();
+  return (result?.results.length ?? 0) === 1;
 }

@@ -19,6 +19,8 @@ interface World {
   staff: number;
   /** Unexpired badge setup codes on the root. */
   setup?: number;
+  /** `pass_rolling` rows on the version. */
+  rolling: number;
   vars: RetireDeps['vars'];
 }
 
@@ -28,6 +30,7 @@ const world = (patch: Partial<World> = {}): World => ({
   roots: { '1': 'match', at: NOW - 60_000 },
   counts: {},
   staff: 0,
+  rolling: 0,
   vars: {},
   ...patch,
 });
@@ -62,10 +65,13 @@ function deps(w: World): RetireDeps & { sql: string[] } {
           ].filter(Boolean),
         );
       if (text.includes('FROM scan_staff_badges')) return out([{ n: w.setup ?? 0 }]);
+      if (text.includes('FROM pass_rolling WHERE key_version')) return out([{ n: w.rolling }]);
       if (text.includes('FROM scan_staff'))
         return w.staffRaw === undefined ? out([{ n: w.staff }]) : (w.staffRaw as string);
       return w.countsRaw === undefined
-        ? out(ENVELOPE_TABLES.map((t) => ({ t, n: w.counts[t] ?? 0 })))
+        ? out(
+            [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => ({ t, n: w.counts[t] ?? 0 })),
+          )
         : (w.countsRaw as string);
     },
     vars: w.vars,
@@ -89,6 +95,18 @@ describe('keys:retire checks', () => {
     expect(check(1, { counts: { pass_token_seals: 3, captured_emails: 1 } })).toEqual([
       '3 rows in pass_token_seals still use KEK_V1.',
       '1 rows in captured_emails still use KEK_V1.',
+    ]);
+  });
+
+  it('refuses while tag programming sessions still use the KEK', () => {
+    expect(check(1, { counts: { 'nfc_tag_programs.sess': 1 } })).toEqual([
+      '1 tag programming sessions still use KEK_V1: wait for them to end (the daily sweep clears lapsed ones).',
+    ]);
+  });
+
+  it('refuses while rolling pass seeds still derive from the version', () => {
+    expect(check(1, { rolling: 4 })).toEqual([
+      '4 rolling pass seeds derive from root 1: run the reseed (ROLLING_RESEED=1) first.',
     ]);
   });
 
@@ -243,7 +261,7 @@ describe('keys:retire checks', () => {
   it('refuses a result of an unexpected shape or length', () => {
     const refused = ['A production query returned an unexpected result: nothing was checked.'];
     const row = (t: string, n: unknown) => ({ t, n });
-    const ok = ENVELOPE_TABLES.map((t) => row(t, 0));
+    const ok = [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => row(t, 0));
     const wrap = (results: unknown[]) => JSON.stringify([{ results }]);
     expect(check(1, { countsRaw: wrap(ok.slice(1)) })).toEqual(refused);
     expect(check(1, { countsRaw: wrap([...ok, row('extra', 0)]) })).toEqual(refused);

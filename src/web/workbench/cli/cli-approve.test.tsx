@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLI_MISMATCH_WARNING, CLI_PAGE } from '@/shared/copy/cli.ts';
 import { ApiError } from '../../lib/errors.ts';
+import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '../../lib/step-up.ts';
 import type { WbContext } from '../host/contexts.ts';
 import type { CliReview } from './cli-api.ts';
 
@@ -48,6 +49,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
   sessionStorage.clear();
+  dismissStepUp();
 });
 
 const type = async (code: string) => {
@@ -138,5 +140,26 @@ describe('the CLI approve page', () => {
     render(<CliApprovePage />);
     await waitFor(() => expect(api.lookup).toHaveBeenLastCalledWith('BCDFGHJK', 'csrf-1'));
     expect(sessionStorage.getItem('wb-cli-code')).toBeNull();
+  });
+
+  it('opens the shared dialog with a retry that approves once', async () => {
+    api.approve.mockRejectedValueOnce(
+      new ApiError({ status: 403, code: 'STEP_UP_REQUIRED', detail: 'Sign in again.' }),
+    );
+    render(<CliApprovePage />);
+    await type('BCDFGHJK');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ARM_MS + 500);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(stepUpState().retry?.label).toBe('Approve');
+    expect(api.approve).toHaveBeenCalledTimes(1);
+    setStepUpPhase('confirmed');
+    await act(async () => {
+      await runStepUpRetry();
+    });
+    expect(api.approve).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText(CLI_PAGE.approved)).toBeInTheDocument();
   });
 });

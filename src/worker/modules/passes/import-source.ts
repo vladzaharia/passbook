@@ -23,7 +23,12 @@ export const objectKeyOf = (orgId: string, id: string): string =>
 
 /** The file bytes: the uploaded text, or one fetch of the sheet link. Up to three redirect hops, each checked by safe-fetch. */
 export async function sourceBytes(ctx: ServiceContext, source: ImportSource): Promise<Uint8Array> {
-  if (source.kind === 'file') return new TextEncoder().encode(source.csv);
+  if (source.kind === 'file') {
+    const bytes = new TextEncoder().encode(source.csv);
+    if (bytes.byteLength > PASS_IMPORT_MAX_BYTES)
+      throw new ValidationError('The file is too large.', [], 'IMPORT_FILE_TOO_LARGE');
+    return bytes;
+  }
   const fetchSafe = createSafeFetch({
     platformHosts: platformHostsOf(ctx.env),
     maxBytes: PASS_IMPORT_MAX_BYTES,

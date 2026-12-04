@@ -153,6 +153,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthStepUpDone": {
+    "resource": "auth",
+    "method": "retrieveStepUpDonePage",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcCallback": {
     "resource": "auth.oidc",
     "method": "callback",
@@ -168,6 +174,12 @@
   "auth.getAuthOidcStart": {
     "resource": "auth.oidc",
     "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -204,6 +216,12 @@
   "auth.postAuthNativeExchange": {
     "resource": "auth.native",
     "method": "create",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -621,6 +639,38 @@
     "resource": "connectors.recipeSetup",
     "method": "retrieve"
   },
+  "data-requests.getDataRequests": {
+    "resource": "dataRequests",
+    "method": "list"
+  },
+  "data-requests.getDataRequestsById": {
+    "resource": "dataRequests",
+    "method": "retrieve"
+  },
+  "data-requests.getDataRequestsByIdReceipt": {
+    "resource": "dataRequests",
+    "method": "retrieveReceipt"
+  },
+  "data-requests.postDataRequests": {
+    "resource": "dataRequests",
+    "method": "create"
+  },
+  "data-requests.postDataRequestsByIdApprove": {
+    "resource": "dataRequests",
+    "method": "approve"
+  },
+  "data-requests.postDataRequestsByIdDecline": {
+    "resource": "dataRequests",
+    "method": "decline"
+  },
+  "data-requests.postDataRequestsByIdExtend": {
+    "resource": "dataRequests",
+    "method": "extend"
+  },
+  "data-requests.postDataRequestsByIdWithdraw": {
+    "resource": "dataRequests",
+    "method": "withdraw"
+  },
   "delivery.getDelivery": {
     "resource": "deliveries",
     "method": "list"
@@ -995,6 +1045,24 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsByIdExport": {
+    "resource": "me.dataRequests",
+    "method": "download",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsOrgs": {
+    "resource": "me.dataRequests",
+    "method": "listOrgs",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeApprovals": {
     "resource": "me.approvals",
     "method": "list",
@@ -1054,6 +1122,18 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "resource": "me.dataRequests",
+    "method": "withdraw",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeApprovalsByIdNotMe": {
     "resource": "me.approvals",
@@ -1420,6 +1500,10 @@
   "orgs.getPlatformPersonalOrgLabels": {
     "resource": "platform.orgs.personalLabels",
     "method": "list"
+  },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "resource": "platform.orgs.securityNotice",
+    "method": "create"
   },
   "orgs.patchOrgsById": {
     "resource": "orgs",
@@ -1871,6 +1955,10 @@
     "resource": "platform.idp.setup",
     "method": "retrieve"
   },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "resource": "platform.idp.scimToken",
+    "method": "revoke"
+  },
   "polaris-setup.postPlatformIdpScimTokenRotate": {
     "resource": "platform.idp.scimToken",
     "method": "rotate"
@@ -1890,6 +1978,10 @@
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "resource": "printDesigns",
+    "method": "checkFit"
   },
   "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
     "resource": "printDesigns",
@@ -2255,16 +2347,6 @@
     "sdk": false,
     "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
   },
-  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
-    "resource": "scanStaff.badges",
-    "method": "sendInvite"
-  },
-  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
-    "resource": "scanStaff.badges",
-    "method": "closeReview",
-    "sdk": false,
-    "reason": "Closing a Not me review is a person's call, never a key."
-  },
   "scan-staff.postScanStaffByIdBadgePinReset": {
     "resource": "scanStaff",
     "method": "resetBadgePin",
@@ -2354,6 +2436,12 @@
   "scan.getScanApprovers": {
     "resource": "terminal.approvers",
     "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanDeviceType": {
+    "resource": "terminal.devices",
+    "method": "retrieveType",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2598,12 +2686,6 @@
   "scan.postScanResolve": {
     "resource": "terminal",
     "method": "resolve"
-  },
-  "scan.postScanRole": {
-    "resource": "terminal",
-    "method": "setRole",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanRollCall": {
     "resource": "terminal.rollCalls",
@@ -2918,6 +3000,10 @@
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
+  },
+  "status.postPlatformAlertsTest": {
+    "resource": "platform.alerts",
+    "method": "sendTest"
   },
   "status.postStatusIncidents": {
     "resource": "platform.status",
@@ -3729,6 +3815,10 @@
     "resource": "connectors.objects",
     "method": "list"
   },
+  "connections.getConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "retrieveZapierKey"
+  },
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"
@@ -3752,6 +3842,12 @@
   "scan.getScanKioskConfig": {
     "resource": "terminal.kiosk",
     "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScan": {
+    "resource": "terminal.kiosk",
+    "method": "submitScan",
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },
@@ -3800,6 +3896,54 @@
     "method": "setPin",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "resource": "passes.agreements",
+    "method": "downloadSignature"
+  },
+  "scan.postScanKioskWalkIn": {
+    "resource": "terminal.kiosk",
+    "method": "submitWalkIn",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanKioskLive": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveLive",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHandoffByIdRevoke": {
+    "resource": "terminal.kiosk",
+    "method": "revokeHandoff",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "public.getHByToken": {
+    "resource": "public.handoffs",
+    "method": "open",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.postHByToken": {
+    "resource": "public.handoffs",
+    "method": "consume",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "resource": "scanningSessions.devices",
+    "method": "setType"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "resource": "scanStaff.badges",
+    "method": "sendInvite"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "resource": "scanStaff.badges",
+    "method": "closeReview",
+    "sdk": false,
+    "reason": "Closing a Not me review is a person's call, never a key."
   },
   "me.postMeBadgesByStaffIdNotMe": {
     "resource": "me.badges",

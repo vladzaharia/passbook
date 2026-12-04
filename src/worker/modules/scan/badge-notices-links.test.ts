@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { baseUrl } from '../../platform/env.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
-import { firstBody, GOOD, NEW_PIN, putPin } from '../me/first-set-fixtures.ts';
-import { noticeScene } from './badge-notices-fixtures.ts';
+import { firstBody, GOOD, NEW_PIN, putPin } from '../me/first-set-test-fixtures.ts';
+import { noticeScene } from './badge-notices-test-fixtures.ts';
 import { formatSetupCode } from './badge-setup.ts';
 
 const CHANGED_PIN = '715926';

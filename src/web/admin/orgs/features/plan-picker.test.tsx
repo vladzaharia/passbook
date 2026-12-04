@@ -39,6 +39,7 @@ describe('PlanPicker', () => {
       'premium',
       'enterprise',
       'legacy',
+      'personal',
     ]);
     expect(screen.queryByText('Developer sandbox')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Season Pass' })).toBeChecked();
@@ -76,7 +77,7 @@ describe('PlanPicker', () => {
       'Google',
       'Samsung',
       'Paper and card',
-      'NFC tags',
+      'Basic NFC tags',
     ]);
     expect(standard.getByText('Footer')).toBeVisible();
     expect(standard.getByText('PassBook logo')).toBeVisible();
@@ -89,7 +90,14 @@ describe('PlanPicker', () => {
       tile('Unlimited')
         .getAllByRole('listitem')
         .map((i) => i.textContent),
-    ).toEqual(['Apple', 'Google', 'Samsung', 'Paper and card', 'NFC tags', 'Copy-proof NFC']);
+    ).toEqual([
+      'Apple',
+      'Google',
+      'Samsung',
+      'Paper and card',
+      'Basic NFC tags',
+      'Secure NFC tags',
+    ]);
     expect(screen.queryByRole('button', { name: /Where PassBook shows/ })).toBeNull();
     expect(screen.queryByText(/organization/)).toBeNull();
   });

@@ -6,6 +6,7 @@ import { ScanStaffSchema, StaffPinSchema } from '@/shared/contracts/scanners.ts'
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { api } from '@/web/lib/api.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
 import { Badge, Button, Callout, Input, RadioGroup, Select, toast } from '@/web/ui/index.ts';
 import { issued } from '../scanner-api.ts';
 import { PinList, type PinRow, roleLabel } from '../setup/pin-list.tsx';
@@ -75,7 +76,9 @@ function AddPerson({
         if (name.trim()) submit();
       }}
     >
-      {create.isError ? <Callout tone="danger">{errorMessage(create.error)}</Callout> : null}
+      {create.isError && !isStepUp(create.error) ? (
+        <Callout tone="danger">{errorMessage(create.error)}</Callout>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Input
           aria-label="Name"

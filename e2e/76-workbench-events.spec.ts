@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { stepUpAdmin } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots as allShots } from './helpers/shots.ts';
 
@@ -179,6 +179,7 @@ const iso = (over: Record<string, unknown> = {}) => ({
   target: 'url',
   failingSince: null,
   disabledAt: null,
+  disabledReason: null,
   lastSuccessAt: NOW - 60_000,
   lastFailureAt: null,
   lastStatus: 200,
@@ -292,7 +293,8 @@ test('Events: the feed, an event with its deliveries, and a stored request (shot
   await expect(list.getByRole('option').first()).toContainText('pass.scanned');
   const table = page.getByLabel('Deliveries of this event');
   await expect(table.getByText('Capture endpoint')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open in Console' })).toHaveAttribute(
+  // Exact: the sidebar's "Open in console" leads to the Console app, this one to the Console tool.
+  await expect(page.getByRole('link', { name: 'Open in Console', exact: true })).toHaveAttribute(
     'href',
     /\/console\?op=events\.getEventsById&prefill=/,
   );

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import {
   isBarDrawing,
   type Scene,
@@ -12,7 +12,7 @@ import { SceneSvgImage } from './scene-svg-image.tsx';
 import { SceneSvgText } from './scene-svg-text.tsx';
 
 /** What the pen draws of a code: the PDF's scene drawing and the page's `PaperDrawing` both fit. */
-type SceneCodeDrawing = Pick<PaperDrawing, 'viewBox' | 'paths'>;
+export type SceneCodeDrawing = Pick<PaperDrawing, 'viewBox' | 'paths'>;
 
 interface Ctx {
   images: Record<string, string>;
@@ -103,13 +103,15 @@ function Item({ item, ctx }: { item: SceneItem; ctx: Ctx }) {
           aria-hidden="true"
           data-code-role={item.role}
         >
-          <rect
-            x={d.viewBox.split(' ')[0]}
-            y={d.viewBox.split(' ')[1]}
-            width={d.viewBox.split(' ')[2]}
-            height={d.viewBox.split(' ')[3]}
-            fill="#fff"
-          />
+          {item.clear ? null : (
+            <rect
+              x={d.viewBox.split(' ')[0]}
+              y={d.viewBox.split(' ')[1]}
+              width={d.viewBox.split(' ')[2]}
+              height={d.viewBox.split(' ')[3]}
+              fill="#fff"
+            />
+          )}
           {d.paths.map((p) => (
             <path
               key={p.d}
@@ -191,6 +193,7 @@ export function SceneSvg({
   images = {},
   embedFonts = false,
   label,
+  children,
 }: {
   scene: Scene<SceneCodeDrawing>;
   page?: number;
@@ -199,6 +202,8 @@ export function SceneSvg({
   embedFonts?: boolean;
   /** Accessible name for the drawing. */
   label: string;
+  /** Drawn over the page in its millimetre frame (the designer's block outlines). */
+  children?: ReactNode;
 }) {
   const prefix = `ps${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const p = scene.pages[page];
@@ -217,6 +222,7 @@ export function SceneSvg({
     >
       {embedFonts && <style>{PRINT_FONT_CSS}</style>}
       <Items items={p.items} ctx={ctx} />
+      {children}
     </svg>
   );
 }

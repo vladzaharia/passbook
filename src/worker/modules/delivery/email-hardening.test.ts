@@ -130,6 +130,42 @@ describe('reply-to confirmation', () => {
     });
   });
 
+  it('mails one address at most three links a day across orgs', async () => {
+    const before = kit.mailer.sent.length;
+    for (const name of ['One', 'Two', 'Three', 'Four']) {
+      const org = await makeOrg(kit.fx, { name: `Shared ${name}` });
+      await save(org.id, { 'support.email': 'shared@cap.test' });
+      clearSettingsCache(kit.env.DB);
+      await syncReplyTo(kit.ctx, org.id, 'shared@cap.test');
+    }
+    expect(kit.mailer.sent.slice(before).filter((m) => m.to === 'shared@cap.test')).toHaveLength(3);
+  });
+
+  it('leaves the mailed link working when the address is capped, and refuses a resend', async () => {
+    const mk = async (name: string, address: string) => {
+      const org = await makeOrg(kit.fx, { name });
+      await save(org.id, { 'support.email': address });
+      clearSettingsCache(kit.env.DB);
+      return org;
+    };
+    const first = await mk('Cap First', 'real@keep.test');
+    await syncReplyTo(kit.ctx, first.id, 'real@keep.test');
+    const token = tokenOf();
+    for (const alias of ['real+a@keep.test', 'real+b@keep.test']) {
+      const org = await mk(`Cap ${alias}`, alias);
+      await syncReplyTo(kit.ctx, org.id, alias);
+    }
+    const capped = await mk('Cap Fourth', 'real+c@keep.test');
+    const sent = kit.mailer.sent.length;
+    await syncReplyTo(kit.ctx, capped.id, 'real+c@keep.test');
+    expect(kit.mailer.sent).toHaveLength(sent);
+    await expect(resendReplyTo(kit.ctx, capped.id)).rejects.toMatchObject({
+      code: 'REPLY_TO_RESEND_LIMITED',
+    });
+    await confirmReplyTo(kit.ctx, first.id, token);
+    expect((await replyToStatus(kit.ctx, first.id)).state).toBe('confirmed');
+  });
+
   it('stores the token hashed and expires it after 24 hours', async () => {
     const org = await makeOrg(kit.fx, { name: 'Expiry Gym' });
     await save(org.id, { 'support.email': 'help@expiry.test' });

@@ -16,18 +16,20 @@ import {
   TestConnectionResponseSchema,
   UpdateConnectionSchema,
 } from '../../../shared/contracts/index.ts';
-import { methodScope, modeOf } from '../../platform/auth.ts';
+import { methodScope } from '../../platform/auth.ts';
 import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
-import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
-import { authorizeConnection, authorizeStoredConnection as authorizeStored } from './access.ts';
+import {
+  assertLive,
+  authorizeConnection,
+  authorizeStoredConnection as authorizeStored,
+} from './access.ts';
 import * as actions from './actions.ts';
 import { registerConnectorCatalogRoutes } from './catalog-routes.ts';
 import { registerConnectionFileRoutes } from './files-routes.ts';
@@ -40,6 +42,7 @@ import { registerConnectionLinkRoutes, registerConnectionOpRoutes } from './rout
 import * as service from './service.ts';
 import { registerConnectionSetupRoute } from './setup-routes.ts';
 import { testConfig } from './test-config.ts';
+import { registerConnectionTrustGuards } from './trust-guard.ts';
 import { registerWebhookArrivalRoutes } from './webhook-arrivals-routes.ts';
 import { registerConnectionWebhookRoutes } from './webhook-ingress-routes.ts';
 import { registerWebhookRetentionRoutes } from './webhook-retention-routes.ts';
@@ -56,13 +59,6 @@ async function authorizeStoredConnection(
 ) {
   const connection = await service.requireConnection(ctx, id);
   return authorizeStored(ctx, c.var.auth, connection.orgId, capability);
-}
-
-/** Stored connections have no Test environment; do not expose Live data in Test. */
-function assertLive(c: C): void {
-  if (modeOf(c.var.auth) !== 'live') {
-    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-  }
 }
 
 /** /api/v1/connections */
@@ -83,17 +79,7 @@ guard(
     { read: ['connections:read'], write: ['connections:write'], only: /^(?!.*\/preview$)/ },
   ),
 );
-// A new webhook secret is a credential: a recent sign-in, for a person (not a key).
-connectionsRoutes.post('/:id/webhook-secret', requireStepUp(STEP_UP_SECONDS));
-// Credentials, the webhook secret, the upstream config and the mode (webhook mode generates a secret) change
-// what a connection trusts and reaches; a name, mapping or schedule edit does not ask.
-const TRUST_FIELDS = ['secrets', 'webhookSecret', 'overlapSeconds', 'config', 'mode'];
-const touchesTrust = async (c: Parameters<typeof peekBody>[0]) => {
-  const body = await peekBody(c);
-  return TRUST_FIELDS.some((field) => field in body);
-};
-connectionsRoutes.post('/', requireStepUp(STEP_UP_SECONDS, touchesTrust));
-connectionsRoutes.patch('/:id', requireStepUp(STEP_UP_SECONDS, touchesTrust));
+registerConnectionTrustGuards(connectionsRoutes);
 registerWebhookRetentionRoutes(connectionsRoutes);
 registerWebhookArrivalRoutes(connectionsRoutes);
 registerConnectionListRoutes(connectionsRoutes);
@@ -102,8 +88,6 @@ registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);
 registerConnectionOpRoutes(connectionsRoutes);
-// A probe that brings its own config or secrets reads through the stored credential: it asks what PATCH asks.
-connectionsRoutes.post('/:id/probe', requireStepUp(STEP_UP_SECONDS, touchesTrust));
 registerConnectionProbeRoutes(connectionsRoutes);
 register(
   connectionsRoutes,
@@ -117,7 +101,7 @@ register(
     response: ConnectionCreatedSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const input = c.req.valid('json');
     const authority = await authorizeConnection(
@@ -140,7 +124,7 @@ register(
     response: ConnectionDetailSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     await authorizeStoredConnection(c, ctx, id, 'integrations:read');
@@ -159,7 +143,7 @@ register(
     response: ConnectionCreatedSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');
@@ -177,7 +161,7 @@ register(
     response: OkSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');
@@ -186,13 +170,13 @@ register(
   },
 );
 connectionsRoutes.use('/test-config', async (c, next) => {
-  assertLive(c);
+  assertLive(c.var.auth);
   await next();
 });
 // Test reaches outside hosts with user-supplied URLs: paced per user on top of safe fetch.
 connectionsRoutes.use(
   '/test-config',
-  rateLimit('RL_API_KEY', (c) => `test-config:${actor(c).id ?? clientIp(c)}`),
+  rateLimit('RL_API_KEY', (c) => `test-config:${actor(c).id ?? clientBucket(c)}`),
 );
 register(
   connectionsRoutes,
@@ -206,7 +190,7 @@ register(
     response: TestConfigResponseSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const input = c.req.valid('json');
     const authority = await authorizeConnection(
@@ -231,7 +215,7 @@ register(
     response: TestConnectionResponseSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');
@@ -250,7 +234,7 @@ register(
     response: SyncNowResponseSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');
@@ -269,7 +253,7 @@ register(
     response: ConnectionRunListSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     await authorizeStoredConnection(c, ctx, id, 'integrations:read');
@@ -288,7 +272,7 @@ register(
     response: ConnectionCreatedSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');
@@ -313,7 +297,7 @@ register(
     response: ConnectionSchema,
   },
   async (c) => {
-    assertLive(c);
+    assertLive(c.var.auth);
     const ctx = sctx(c);
     const id = c.req.valid('param').id;
     const authority = await authorizeStoredConnection(c, ctx, id, 'integrations:manage');

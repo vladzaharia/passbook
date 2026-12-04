@@ -80,7 +80,7 @@ test.describe('signed out', () => {
   test('a tool shows the one sign-in state', async ({ page }) => {
     await page.goto('/workbench/console');
     await expect(text(page, 'Sign in to use the Workbench')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Sign in with Polaris ID' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
     for (const link of await page.getByRole('link', { name: /^Sign in/ }).all()) {
       if (await link.isVisible())
         expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
@@ -324,7 +324,7 @@ test.describe('wide shots', () => {
   const org = () => readSeed().org;
   const tools = ['design', 'passes', 'console', 'logs', 'events', 'inbox', 'activity', 'keys'];
 
-  test('a tool the org has not got: Not available, the nearest tool and Open in admin', async ({
+  test('a tool the org has not got: Not available, the nearest tool and Open in console', async ({
     page,
   }) => {
     await page.route('**/api/v1/workbench/contexts', (route) =>
@@ -344,7 +344,7 @@ test.describe('wide shots', () => {
     );
     await page.goto(`/workbench/o/${encodeURIComponent(org().id)}/keys`);
     await expect(text(page, /Not available in .* Test mode/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Open in admin' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open in console' }).first()).toBeVisible();
     await shot(page, 'state-tool-not-allowed', 'all');
   });
 

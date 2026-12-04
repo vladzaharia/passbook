@@ -32,6 +32,8 @@ export const MyPassSchema = z.object({
   templateName: z.string(),
   /** The brand's name on a branded pass, else the org's. */
   orgName: z.string(),
+  /** The issuing organization, for requests that name it (data requests). */
+  orgId: IdSchema,
   /** The brand the pass was issued under; null shows the org. The logo is the org's until brands carry one. */
   brand: z
     .object({
@@ -126,6 +128,8 @@ export const MySessionSchema = z.object({
   lastSeenAt: TimestampSchema,
   userAgent: z.string().nullable(),
   current: z.boolean(),
+  /** False when the caller's sign-in cannot end it: email link against a Polaris ID session. */
+  revocable: z.boolean(),
 });
 export const MySessionListSchema = pageOf(MySessionSchema);
 

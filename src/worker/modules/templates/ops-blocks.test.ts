@@ -47,8 +47,17 @@ const send = (t: { id: string; base: string }, ops: unknown[]) =>
   kit.post(`/${t.id}/ops`, { baseVersion: t.base, ops, dryRun: true });
 const body = async (res: Response) => JSON.stringify(await res.json());
 
+/** The baseline's `sect` block binds `fields.section`, so the pass must have that field. */
+const withSection = () => {
+  const pass = structuredClone(EVENT_PASS) as unknown as {
+    eventTicket: { auxiliaryFields: unknown[] };
+  };
+  pass.eventTicket.auxiliaryFields.push({ key: 'section', label: 'Section', value: 'B' });
+  return pass as unknown as DesignDoc['passJson'];
+};
+
 const doc = (): DesignDoc => ({
-  passJson: structuredClone(EVENT_PASS) as unknown as DesignDoc['passJson'],
+  passJson: withSection(),
   manifest: {
     ...structuredClone(EVENT_MANIFEST),
     paper: { schema: 1, size: 'cr80', barcode: 'qr', design: 'fixture-every' },
@@ -61,6 +70,12 @@ const ids = (d: DesignDoc) =>
   ).blocks?.regions.details?.blocks.map((b) => b.id);
 
 describe('block ops apply with the design baseline', () => {
+  it('leaves a baseline block out when the pass has no field for it', () => {
+    const bare = doc();
+    bare.passJson = structuredClone(EVENT_PASS) as unknown as DesignDoc['passJson'];
+    expect(ids(applyAll(bare, [add('Hello.') as Op]))).toEqual(['rule', 'note', 'note-1']);
+  });
+
   it('keeps the baseline blocks when an add starts an empty region', () => {
     expect(ids(applyAll(doc(), [add('Hello.') as Op]))).toEqual(['rule', 'sect', 'note', 'note-1']);
   });
@@ -95,7 +110,6 @@ describe('block ops through POST /templates/{id}/ops', () => {
       paper('fixture-every'),
       add('Hello.'),
       { op: 'paper-block-remove', id: 'rule' },
-      { op: 'paper-block-remove', id: 'sect' },
     ]);
     expect(res.status).toBe(200);
   });

@@ -1,6 +1,7 @@
 import { Validator } from '@cfworker/json-schema';
 import { schemaFor } from '../../shared/safe-pattern.ts';
 import type { BehaviorRegistry } from '../behaviors/registry.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import type {
   Binding,
   Condition,
@@ -19,7 +20,7 @@ import { emailManifestIssues } from './email.ts';
 import { checkExpr, conditionInputs, evaluate, exprReferences, isEmpty } from './expr.ts';
 import { isRecord, scanSchema } from './manifest-schema.ts';
 import { messagingIssues } from './messaging.ts';
-import { paperManifestIssues } from './paper.ts';
+import { paperManifestIssues } from './paper-static.ts';
 import { BINDING_STYLE_GROUPS, isAllowedPointer } from './pointer.ts';
 import { validateRequires } from './requires.ts';
 import { reservedInputIssues, unknownPassValues } from './reserved.ts';
@@ -39,6 +40,10 @@ export interface ValidateManifestOptions {
   behaviors?: BehaviorRegistry;
   /** Asset names in the package, to check previewOnlyAssets. */
   assetNames?: string[];
+  /** The org's site for `link: org-site` codes: undefined skips the check, null means none. */
+  orgSite?: string | null;
+  /** The print designs a `paper.design` can name; required when the manifest has a print block. */
+  designs?: readonly PrintDesign[];
 }
 
 function targetOf(binding: Binding): Record<string, unknown> {

@@ -165,6 +165,53 @@ describe('offboard', () => {
     expect(audit).toHaveLength(1);
   });
 
+  it('disables the user and revokes sessions before any other write, and a retry finishes the plan', async () => {
+    const t = await target();
+    const a = await admin();
+    const db = rig.h.env.DB;
+    await run(
+      db,
+      "CREATE TRIGGER bt_offboard_key_fail BEFORE UPDATE ON api_keys BEGIN SELECT RAISE(ABORT, 'forced'); END",
+    );
+    try {
+      expect((await start(offboard(t.p.id), 'POST', a.headers, {})).status).toBeGreaterThanOrEqual(
+        500,
+      );
+    } finally {
+      await run(db, 'DROP TRIGGER bt_offboard_key_fail');
+    }
+    const count = async (sql: string, id: string) => (await first<{ n: number }>(db, sql, [id]))?.n;
+    expect(
+      await count("SELECT count(*) AS n FROM users WHERE id = ? AND status = 'disabled'", t.p.id),
+    ).toBe(1);
+    expect(
+      await count(
+        'SELECT count(*) AS n FROM sessions WHERE user_id = ? AND revoked_at IS NULL',
+        t.p.id,
+      ),
+    ).toBe(0);
+    expect(
+      await count(
+        'SELECT count(*) AS n FROM api_keys WHERE id = ? AND revoked_at IS NULL',
+        t.key.id,
+      ),
+    ).toBe(1);
+    const retry = await start(offboard(t.p.id), 'POST', a.headers, {});
+    expect(retry.status).toBe(202);
+    expect(
+      await count(
+        'SELECT count(*) AS n FROM api_keys WHERE id = ? AND revoked_at IS NULL',
+        t.key.id,
+      ),
+    ).toBe(0);
+    expect(
+      await count(
+        'SELECT count(*) AS n FROM org_memberships WHERE user_id = ? AND revoked_at IS NULL',
+        t.p.id,
+      ),
+    ).toBe(0);
+  });
+
   it('lists a role added in Polaris ID and leaves it', async () => {
     const t = await target();
     rig.idp.accounts.get(t.p.subject)?.grants.delete('developer');

@@ -3,6 +3,7 @@ import {
   fixtures,
   makeOrg,
   makePass,
+  makeScanStaff,
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
@@ -37,15 +38,32 @@ async function holder() {
     }
     return pass.id;
   };
+  const link = async (passId: string) => {
+    const staff = await makeScanStaff(f, { orgId: org.id, role: 'desk' });
+    await run(
+      h.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+      [f.ids.id(), org.id, staff.id, passId, h.clock.now()],
+    );
+  };
   const count = async () =>
     (await bundleSnapshot(createServiceContext(h.env, { clock: h.clock }), user.id))?.count ?? 0;
-  return { add, count };
+  return { add, count, link };
 }
 
 const DAY = 86_400_000;
 const iso = (offset: number) => new Date(h.clock.now() + offset).toISOString();
 
 describe('Add all scope', () => {
+  it('leaves a linked staff badge pass out of the multi-pass download', async () => {
+    const { add, count, link } = await holder();
+    const badge = await add();
+    await add();
+    await link(badge);
+    expect(await count()).toBe(1);
+  });
+
   it('counts live, unexpired passes and leaves out expired, voided-on-card and test ones', async () => {
     const { add, count } = await holder();
     await add();

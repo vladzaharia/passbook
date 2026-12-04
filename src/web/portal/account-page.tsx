@@ -9,6 +9,7 @@ import { Badge, Card, CardBody, EntityAvatar, PageHeader, toast } from '../ui/in
 import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
+import { MyRequestsCard } from './privacy/my-requests-card.tsx';
 import './portal.css';
 
 export interface AccountPageProps {
@@ -87,9 +88,10 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
           ) : null}
           <EmailsSection focusAdd={focusAdd} userId={authed?.user.id} />
         </div>
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <BadgesSection />
           <SessionsSection />
+          <MyRequestsCard />
         </div>
       </div>
     </>

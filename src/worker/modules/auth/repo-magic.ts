@@ -46,6 +46,29 @@ export async function isKnownAddress(db: Db, email: string, now: number): Promis
 }
 
 /**
+ * The org that made this address known: its oldest pass, else a live pending invitation, else an
+ * active membership of the account holding the address.
+ */
+export async function orgOfAddress(db: Db, email: string, now: number): Promise<string | null> {
+  const row = await first<{ org_id: string }>(
+    db,
+    `SELECT org_id FROM (
+       SELECT org_id, 1 AS rank, created_at, id FROM passes
+         WHERE holder_email = ?1 AND deleted_at IS NULL
+       UNION ALL
+       SELECT org_id, 2, created_at, id FROM org_invitations
+         WHERE email = ?1 AND revoked_at IS NULL AND accepted_at IS NULL AND expires_at > ?2
+       UNION ALL
+       SELECT m.org_id, 3, m.created_at, m.id FROM org_memberships m
+         JOIN user_emails e ON e.user_id = m.user_id
+         WHERE e.email = ?1 AND m.revoked_at IS NULL
+     ) ORDER BY rank, created_at, id LIMIT 1`,
+    [email, now],
+  );
+  return row?.org_id ?? null;
+}
+
+/**
  * A newer verify_email link replaces older ones. Sign-in links never invalidate each other, so a
  * stranger's request cannot kill a live link.
  */

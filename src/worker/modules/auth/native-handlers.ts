@@ -21,6 +21,7 @@ import { exchangeNativeCode, startNativeFlow } from './native-service.ts';
 import { discover } from './oidc-client.ts';
 import { beginFlow, type Discovered, nativeRequiredAmr, oidcConfig } from './oidc-handlers.ts';
 import { hashSessionCookie, revokeOne } from './sessions.ts';
+import { stepUpWrongAccount } from './step-up.ts';
 
 type Ctx = Context<AppBindings>;
 
@@ -118,6 +119,7 @@ export async function exchangeNative(c: Ctx) {
     // No cookie reaches the app on a failure, so a session made on the way would be an orphan.
     if (sessionHash) await revokeOne(ctx, sessionHash);
     if (!(cause instanceof AppError)) throw cause;
+    if (cause.code === 'STEP_UP_WRONG_ACCOUNT') return stepUpWrongAccount(c, ctx, null);
     if (isNativeRefusal(cause.code)) return refusalPage(c, cause.code);
     if (!isSignInErrorCode(cause.code)) throw cause;
     ctx.log.info('auth.native_sign_in_refused', { code: cause.code });

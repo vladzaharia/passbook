@@ -330,6 +330,7 @@ export const EPOCH_TABLES: EpochTable[] = [
     },
     volatile: [
       'updated_at',
+      'rate_limited_until',
       'retirement_next_attempt_at',
       'installation_state',
       'installation_observed_at',

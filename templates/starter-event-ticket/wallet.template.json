@@ -563,6 +563,11 @@
   "display": {
     "icon": "music",
     "group": "get-in",
+    "family": {
+      "id": "events",
+      "label": "Events"
+    },
+    "variant": "Event",
     "aliases": [
       "concert",
       "festival",

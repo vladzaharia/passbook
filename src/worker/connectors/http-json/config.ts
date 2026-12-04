@@ -275,6 +275,7 @@ export const config = object.transform((c) =>
 export const secrets = z.object({
   token: z
     .string()
+    .min(8)
     .max(4096)
     .optional()
     .meta({ 'x-label': 'Token', 'x-auth': ['bearer'] }),
@@ -290,11 +291,13 @@ export const secrets = z.object({
     .meta({ 'x-label': 'Password', 'x-auth': ['basic'] }),
   headerValue: z
     .string()
+    .min(8)
     .max(4096)
     .optional()
     .meta({ 'x-label': 'Header value', 'x-auth': ['header'] }),
   queryValue: z
     .string()
+    .min(8)
     .max(4096)
     .optional()
     .meta({ 'x-label': 'Parameter value', 'x-auth': ['query'] }),

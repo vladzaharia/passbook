@@ -6,7 +6,7 @@ import { createJobContext } from '../../platform/service-context.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { handleEmailSend } from '../delivery/jobs.ts';
 import { openBody } from '../sandbox/captured-body.ts';
-import { HOLDER, noticeScene } from './badge-notices-fixtures.ts';
+import { HOLDER, noticeScene } from './badge-notices-test-fixtures.ts';
 import { handleBadgeNoticeTest } from './staff-badge-notice-job.ts';
 
 let h: TestHarness;

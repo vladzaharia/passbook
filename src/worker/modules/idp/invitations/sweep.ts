@@ -5,6 +5,7 @@ import { idpCodeOf } from '../errors.ts';
 import { markDirty } from '../repo-dirty.ts';
 import type { IdpRpc } from '../types.ts';
 import { acceptPlatformSubject, grantPlatformGroups } from './platform-accept.ts';
+import { platformSignInRoles } from './platform-groups.ts';
 import { platformInviteOf } from './platform-resolve.ts';
 import { platformById } from './repo-platform.ts';
 import { setupsOf } from './repo-resolve.ts';
@@ -51,7 +52,7 @@ async function acceptSweptPlatform(
 ): Promise<void> {
   const row = await platformById(ctx.env.DB, invitationId, ctx.clock.now());
   const invite = row ? platformInviteOf(row, ctx.clock.now()) : null;
-  if (invite?.state !== 'pending' || invite.developer) return;
+  if (invite?.state !== 'pending' || platformSignInRoles(invite).length > 0) return;
   try {
     await grantPlatformGroups(ctx, invite, subject);
     await acceptPlatformSubject(ctx, invite, subject, null);

@@ -102,7 +102,7 @@
     }
   },
   "sample": {
-    "memberName": "Alex Morgan",
+    "memberName": "Kim Nakamura",
     "memberId": "MEMBER-0001",
     "plan": "member",
     "status": "Active",
@@ -112,19 +112,28 @@
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "member"
+        "field": [
+          "member-poster",
+          "member"
+        ]
       },
       "value": "{{memberId}}"
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
@@ -138,20 +147,29 @@
     },
     {
       "to": {
-        "field": "guests"
+        "field": [
+          "guests-poster",
+          "guests"
+        ]
       },
       "value": "{{guests}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -177,6 +195,11 @@
   "display": {
     "icon": "key",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Monthly",
     "aliases": [
       "monthly",
       "membership",

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { ConnectionFileColumnSchema } from '../../../shared/contracts/connection-files.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { dropFileKey, openFilePart, sealFilePart } from './file-crypto.ts';
 import { digestOf, type Entry, PAGE_SIZE } from './files-parse.ts';
 
 /** What a draft shows the admin, kept beside the source so a read never parses the file again. */
@@ -25,13 +26,49 @@ const rowsOf = (orgId: string, fileId: string, bindId: string) =>
 const pageKey = (orgId: string, fileId: string, bindId: string, n: number) =>
   `${rowsOf(orgId, fileId, bindId)}${n}.json`;
 
+/** Parts are sealed under the file's data key, bound to org, file and part so objects cannot be swapped. */
+async function put(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+  data: Uint8Array | string,
+): Promise<void> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  await ctx.env.BUCKET.put(key, await sealFilePart(ctx, orgId, fileId, part, bytes));
+}
+
+async function open(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+): Promise<Uint8Array | null> {
+  const object = await ctx.env.BUCKET.get(key);
+  if (!object) return null;
+  return openFilePart(ctx, orgId, fileId, part, new Uint8Array(await object.arrayBuffer()));
+}
+
+async function openJson<T>(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+): Promise<T | null> {
+  const bytes = await open(ctx, key, orgId, fileId, part);
+  return bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as T) : null;
+}
+
 export async function putSource(
   ctx: ServiceContext,
   orgId: string,
   fileId: string,
   bytes: Uint8Array,
 ): Promise<void> {
-  await ctx.env.BUCKET.put(`${prefixOf(orgId, fileId)}source`, bytes);
+  await put(ctx, `${prefixOf(orgId, fileId)}source`, orgId, fileId, 'source', bytes);
 }
 
 export async function putSummary(
@@ -40,7 +77,14 @@ export async function putSummary(
   fileId: string,
   summary: FileSummary,
 ): Promise<void> {
-  await ctx.env.BUCKET.put(`${prefixOf(orgId, fileId)}summary.json`, JSON.stringify(summary));
+  await put(
+    ctx,
+    `${prefixOf(orgId, fileId)}summary.json`,
+    orgId,
+    fileId,
+    'summary',
+    JSON.stringify(summary),
+  );
 }
 
 export async function readSource(
@@ -48,8 +92,7 @@ export async function readSource(
   orgId: string,
   fileId: string,
 ): Promise<Uint8Array | null> {
-  const object = await ctx.env.BUCKET.get(`${prefixOf(orgId, fileId)}source`);
-  return object ? new Uint8Array(await object.arrayBuffer()) : null;
+  return open(ctx, `${prefixOf(orgId, fileId)}source`, orgId, fileId, 'source');
 }
 
 export async function readSummary(
@@ -57,8 +100,13 @@ export async function readSummary(
   orgId: string,
   fileId: string,
 ): Promise<FileSummary | null> {
-  const object = await ctx.env.BUCKET.get(`${prefixOf(orgId, fileId)}summary.json`);
-  return object ? ((await object.json()) as FileSummary) : null;
+  return openJson<FileSummary>(
+    ctx,
+    `${prefixOf(orgId, fileId)}summary.json`,
+    orgId,
+    fileId,
+    'summary',
+  );
 }
 
 /** Writes the row pages and the sorted ref list; returns both so the caller can diff without reading back. */
@@ -73,12 +121,26 @@ export async function writeRows(
   let pages = 0;
   for (let at = 0; at < entries.length; at += PAGE_SIZE) {
     const chunk = entries.slice(at, at + PAGE_SIZE);
-    await ctx.env.BUCKET.put(pageKey(orgId, fileId, bindId, pages), JSON.stringify(chunk));
+    await put(
+      ctx,
+      pageKey(orgId, fileId, bindId, pages),
+      orgId,
+      fileId,
+      `page:${bindId}:${pages}`,
+      JSON.stringify(chunk),
+    );
     for (const e of chunk) refs.push({ ref: e.ref, digest: await digestOf(e.record), page: pages });
     pages++;
   }
   refs.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
-  await ctx.env.BUCKET.put(`${rowsOf(orgId, fileId, bindId)}refs.json`, JSON.stringify(refs));
+  await put(
+    ctx,
+    `${rowsOf(orgId, fileId, bindId)}refs.json`,
+    orgId,
+    fileId,
+    `refs:${bindId}`,
+    JSON.stringify(refs),
+  );
   return { pages, refs };
 }
 
@@ -89,8 +151,13 @@ export async function readPage(
   bindId: string,
   n: number,
 ): Promise<Entry[] | null> {
-  const object = await ctx.env.BUCKET.get(pageKey(orgId, fileId, bindId, n));
-  return object ? ((await object.json()) as Entry[]) : null;
+  return openJson<Entry[]>(
+    ctx,
+    pageKey(orgId, fileId, bindId, n),
+    orgId,
+    fileId,
+    `page:${bindId}:${n}`,
+  );
 }
 
 export async function readRefs(
@@ -99,8 +166,13 @@ export async function readRefs(
   fileId: string,
   bindId: string,
 ): Promise<StoredRef[] | null> {
-  const object = await ctx.env.BUCKET.get(`${rowsOf(orgId, fileId, bindId)}refs.json`);
-  return object ? ((await object.json()) as StoredRef[]) : null;
+  return openJson<StoredRef[]>(
+    ctx,
+    `${rowsOf(orgId, fileId, bindId)}refs.json`,
+    orgId,
+    fileId,
+    `refs:${bindId}`,
+  );
 }
 
 async function deleteUnder(ctx: ServiceContext, prefix: string): Promise<number> {
@@ -121,8 +193,15 @@ async function deleteUnder(ctx: ServiceContext, prefix: string): Promise<number>
 }
 
 /** Every object of one file: source, summary, pages and refs. Lists the prefix, so stray objects go too. */
-export const deleteFileObjects = (ctx: ServiceContext, orgId: string, fileId: string) =>
-  deleteUnder(ctx, prefixOf(orgId, fileId));
+export async function deleteFileObjects(
+  ctx: ServiceContext,
+  orgId: string,
+  fileId: string,
+): Promise<number> {
+  const removed = await deleteUnder(ctx, prefixOf(orgId, fileId));
+  await dropFileKey(ctx, orgId, fileId);
+  return removed;
+}
 
 /** One page of the files bucket: each file id seen, with its newest object's upload time. */
 export async function listFileIds(

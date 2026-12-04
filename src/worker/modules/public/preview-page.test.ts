@@ -5,7 +5,8 @@ import { createApp } from '../../app.ts';
 import { revealToken } from '../../platform/capability-token.ts';
 import { run } from '../../platform/db.ts';
 import { mintPreviewLink, PREVIEW_LINK_TTL_MS } from '../developer/preview-link.ts';
-import { detailOf, linksOf } from '../passes/detail.ts';
+import { detailOf } from '../passes/detail.ts';
+import { linksOf } from '../passes/pass-links-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
 

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dismissStepUp, stepUpState } from '../../lib/step-up.ts';
 import { json, renderApp } from '../../lib/test-utils.tsx';
 import {
   fixtureOperation,
@@ -19,6 +20,7 @@ import { handlers } from '../shell/test-fixtures.ts';
 vi.mock('../console/turnstile.ts', () => ({ verify: async () => 'tok' }));
 
 afterEach(() => {
+  dismissStepUp();
   forgetTokens();
   resetOperationCache();
   setSingleKeys(true);
@@ -95,6 +97,25 @@ describe('the Sandbox page', () => {
     // The operation is the page's progress: its steps, and the actions stay off while it runs.
     expect((await screen.findAllByText(/Revoking the old key/)).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+  });
+
+  it('a step-up answer opens the shared dialog and shows no second error', async () => {
+    updateSession(READY);
+    await renderApp('/workbench/o/sbx/sandbox', {
+      session: 'developer',
+      handlers: {
+        ...withQuotas(),
+        '/api/v1/developer/sandbox/reset': () =>
+          json({ code: 'STEP_UP_REQUIRED', detail: 'Sign in again to do this.' }, 403),
+        '/api/v1/operations': () => json({ items: [] }),
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Reset this sandbox?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Reset sandbox' }));
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    // The shared dialog is the only message: the confirm adds no error line of its own.
+    expect(document.body.textContent).not.toContain('Something went wrong');
   });
 });
 
@@ -173,7 +194,7 @@ describe("the switcher's Danger group", () => {
     const current = within(menu).getByRole('option', { name: /dev-4f8c673e/ });
     expect(current).toHaveTextContent('Sandbox · Test');
     expect(current.querySelector('svg.opacity-100')).not.toBeNull();
-    expect(within(menu).getByRole('option', { name: 'Open in admin' })).toBeInTheDocument();
+    expect(within(menu).getByRole('option', { name: 'Open in console' })).toBeInTheDocument();
     expect(within(menu).getByRole('option', { name: 'Docs' })).toBeInTheDocument();
   });
 

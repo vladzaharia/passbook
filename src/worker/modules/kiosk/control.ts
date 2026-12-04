@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { ScanDevicePauseSchema } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
@@ -31,7 +32,7 @@ export async function kioskOf(
     !device ||
     device.session_id !== sessionId ||
     device.revoked_at !== null ||
-    device.device_role !== 'kiosk'
+    !isKioskRole(device.device_role)
   )
     throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
   return { device, session };

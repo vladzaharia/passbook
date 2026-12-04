@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
+  [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
+  [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
+  [/^me\.postMeDataRequests$/, /(^|\.)note$/, 'I no longer use this venue.'],
   // A print design is named by its slug; an option's values and default are the design's own words (contracts/print-designs.ts).
   [/^print-designs\./, /(^|\.)options\[\d+\]\.id$/, 'band'],
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.id$/, 'title'],
@@ -31,6 +35,28 @@ const RULES: Rule[] = [
   // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
   [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
+  // A fit event names a block and a slot of the design, and what fitting did (passkit/print/blocks/fit-face.ts).
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.block$/, 'notes'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.event$/, 'shrunk'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.face$/, 'front'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.size$/, 'cr80'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.(to|region|rows)$/, OMIT],
+  // A save-time block issue carries a PAPER_BLOCK_* code (passkit/template/paper-block-issues.ts).
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.code$/,
+    'PAPER_BLOCK_KEEP',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.message$/,
+    'Terms did not fit and cannot be cut.',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.path$/,
+    'paper.blocks.regions.details.blocks[0]',
+  ],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
   [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],
