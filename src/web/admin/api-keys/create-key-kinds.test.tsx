@@ -56,7 +56,11 @@ describe('key type, role and expiry', () => {
       within(expiry)
         .getAllByRole('radio')
         .map((o) => o.getAttribute('aria-label') ?? o.textContent),
-    ).toEqual([expect.stringMatching(/^7 days/), expect.stringMatching(/^30 days/), expect.stringMatching(/^90 days/)]);
+    ).toEqual([
+      expect.stringMatching(/^7 days/),
+      expect.stringMatching(/^30 days/),
+      expect.stringMatching(/^90 days/),
+    ]);
     await user.click(within(expiry).getByRole('radio', { name: /^30 days/ }));
     await toReview(user, dialog);
     expect(within(dialog).getByText(/Personal/)).toBeInTheDocument();
