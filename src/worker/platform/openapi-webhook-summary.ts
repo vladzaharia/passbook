@@ -27,5 +27,6 @@ export const SUMMARY: Record<WebhookEventType, string> = {
   'help_request.resolved': 'A help request was approved, denied, handled or cancelled.',
   'help_request.expired': 'A help request or its approval lapsed.',
   'scanner.status_changed': 'A kiosk was paused or resumed.',
+  'scanner.type_changed': 'An admin switched a device to another type.',
   'webhook.test': 'Sent on request to test an endpoint.',
 };

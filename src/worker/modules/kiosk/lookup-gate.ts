@@ -2,6 +2,7 @@ import {
   type KioskDeviceSettings,
   KioskDeviceSettingsSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
@@ -11,8 +12,9 @@ export async function requireSelfCheckIn(ctx: ServiceContext, actor: ScanActor):
   if (actor.mode === 'live') await requireEntitled(ctx, actor.orgId, 'scanning.selfCheckIn');
 }
 
-/** The device's own kiosk settings; null when absent or unreadable, which opens nothing. */
+/** The device's own kiosk settings; null off a kiosk (stored ones are ignored), absent or unreadable, which opens nothing. */
 export function kioskSettingsOf(actor: ScanActor): KioskDeviceSettings | null {
+  if (!isKioskRole(actor.scanner?.deviceRole)) return null;
   try {
     const raw: unknown = JSON.parse(actor.scanner?.settings ?? 'null');
     const kiosk = raw && typeof raw === 'object' && 'kiosk' in raw ? raw.kiosk : null;

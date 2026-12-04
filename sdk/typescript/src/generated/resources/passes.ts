@@ -8,6 +8,11 @@ export class PassesAgreementsResource {
     this.core = core;
   }
 
+  /** The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature` */
+  downloadSignature(id: string, aid: string, options?: RequestOptions): Promise<Response> {
+    return this.core.request({ method: 'GET', path: `/api/v1/passes/${encodeURIComponent(id)}/agreements/${encodeURIComponent(aid)}/signature`, raw: true }, options);
+  }
+
   /** The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements` */
   list(id: string, options?: RequestOptions): Promise<PassesAgreementsListResult> {
     return this.core.request({ method: 'GET', path: `/api/v1/passes/${encodeURIComponent(id)}/agreements` }, options);

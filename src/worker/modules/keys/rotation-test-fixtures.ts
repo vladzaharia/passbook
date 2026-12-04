@@ -35,6 +35,7 @@ export interface Seeded {
   googleReceiptId: string;
   captureId: string;
   staff: { id: string; pin: string };
+  signatureId?: string;
   /** `id -> plaintext` for rows with no production reader: opened with decryptSecret and the writer's AAD. */
   plain: { table: string; id: string; org: string | null; kind: string; text: string }[];
 }
@@ -234,7 +235,6 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
     kind: googleKind,
     text: 'google-body',
   });
-
   plain.push(await seedWalletCredentialVersion(db, { orgId: org, now, id, seal }));
 
   const account = {

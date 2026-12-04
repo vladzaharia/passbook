@@ -14,6 +14,8 @@ export const KIOSK_TIMING = {
   OPENED_HOLD: 3000,
   /** The staff menu locks after this long without a tap. */
   MENU_LOCK: 20_000,
+  /** Hold the top-left corner this long to open the staff PIN pad. */
+  STAFF_HOLD: 2000,
   HEARTBEAT: 30_000,
   /** After this long offline the attract screen says "Please see the desk". */
   OFFLINE_AFTER: 10_000,

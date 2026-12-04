@@ -8,7 +8,7 @@ import type { KioskPanels } from './panels.ts';
 /** True while a guest panel stands over the attract screen: Find me, Leaving, the code, or what they found. */
 export function panelOpen(state: KioskState): boolean {
   const sc = state.screen;
-  if (sc.s === 'lookup' || sc.s === 'code') return true;
+  if (sc.s === 'lookup' || sc.s === 'code' || sc.s === 'staff') return true;
   return sc.s === 'view' && isChoice(sc.view);
 }
 

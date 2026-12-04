@@ -1,5 +1,5 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
-import { entriesOf, HOME, type Step, tick, toHome } from './reduce.ts';
+import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type {
   KioskEffect,
@@ -12,9 +12,13 @@ import type {
 
 type Ev<K extends KioskEvent['type']> = Extract<KioskEvent, { type: K }>;
 
+/** Leaving a staff screen that holds, or is getting, a server sign-in always ends it. */
+const leavesStaff = (from: KioskScreen, next: KioskScreen): boolean =>
+  from.s === 'staff' && (from.phase === 'menu' || from.busy) && next.s !== 'staff';
+
 const to = (state: KioskState, screen: KioskScreen, effects: KioskEffect[] = []): Step => ({
   state: { ...state, screen },
-  effects,
+  effects: leavesStaff(state.screen, screen) ? [...effects, { t: 'staffSignOut' }] : effects,
 });
 
 /** Server answers that mean "nobody found", so three of them lock find me. */
@@ -36,7 +40,8 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         ? { misses, until: e.now + T.LOOKUP_LOCK }
         : { misses, until: lock.until };
   }
-  const next = { ...s, lock, halt: s.halt === 'closed' ? null : s.halt };
+  const lastRefusal = e.source === 'pass' && e.view.screen === 'see_desk' ? e.now : null;
+  const next = { ...s, lock, lastRefusal, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   const sc = s.screen;
@@ -146,6 +151,9 @@ function onHelpView(s: KioskState, e: Ev<'helpView'>): Step {
 
 function onStaff(s: KioskState, e: KioskEvent): Step {
   const sc = s.screen;
+  // A sign-in answered after the screen moved on, or the guest wiped it: the server still holds it.
+  if (e.type === 'staffIn' && (sc.s !== 'staff' || sc.phase !== 'pin' || e.epoch !== s.epoch))
+    return { state: s, effects: [{ t: 'staffSignOut' }] };
   if (sc.s !== 'staff') return { state: s, effects: [] };
   if (e.type === 'staffPin' && sc.phase === 'pin' && !sc.busy)
     return to(
@@ -176,10 +184,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
       return { state: { ...s, rosterQualifies: e.qualifies }, effects: [] };
     case 'halt': {
       if (e.halt === s.halt) return { state: s, effects: [] };
-      if (!e.halt) return { state: { ...s, halt: null }, effects: [] };
-      if (sc.s === 'staff') return { state: { ...s, halt: e.halt }, effects: [] };
-      const home = toHome(s, e.now);
-      return { ...home, state: { ...home.state, halt: e.halt } };
+      const t = { ...s, halt: e.halt, lastRefusal: e.halt === 'paused' ? null : s.lastRefusal };
+      return !e.halt || sc.s === 'staff' ? { state: t, effects: [] } : toHome(t, e.now);
     }
     case 'view':
       return onView(s, e);
@@ -212,7 +218,9 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
 
 /** Everything a guest does. Each counts as input, so it restarts the idle clock. */
 function reduceInput(base: KioskState, e: KioskEvent): Step {
-  const s: KioskState = { ...base, idle: { lastInputAt: e.now, warning: false } };
+  // Only a new guest flow ends the chance to admit the last refusal; going home, help and touches do not.
+  const lastRefusal = startsFlow(e) ? null : base.lastRefusal;
+  const s: KioskState = { ...base, lastRefusal, idle: { lastInputAt: e.now, warning: false } };
   const sc = s.screen;
   const keep = { state: base, effects: [] as KioskEffect[] };
   switch (e.type) {

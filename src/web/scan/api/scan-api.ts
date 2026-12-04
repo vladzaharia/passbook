@@ -26,7 +26,6 @@ import {
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
-import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import {
   RollCallCurrentSchema,
   type RollCallMarksRequestSchema,
@@ -175,7 +174,6 @@ export function createScanApi(deps: ScanApiDeps) {
       }
       // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
-      // The hours closed the session: reload it, so the Closed screen shows.
       else if (code === 'SCANNING_SESSION_CLOSED') void deps.refreshConfig?.();
     }
     const { res, data } = attempt;
@@ -192,6 +190,7 @@ export function createScanApi(deps: ScanApiDeps) {
             ...(problem.detail ? { detail: problem.detail } : {}),
             ...(problem.requestId ? { requestId: problem.requestId } : {}),
             ...(problem.fields ? { fields: problem.fields } : {}),
+            ...(problem.reason ? { reason: problem.reason } : {}),
           },
           wait,
         );
@@ -259,7 +258,6 @@ export function createScanApi(deps: ScanApiDeps) {
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
       request('POST', '/staff', ScanSessionSchema, body),
     staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
-    setRole: (body: ScanRoleChange) => request('POST', '/role', ScanSessionSchema, body),
     staffSearch: (q: string, call?: Call) =>
       request('GET', `/staff?q=${encodeURIComponent(q)}`, ScanStaffSearchSchema, undefined, call),
     roster: (cursor?: string, since?: number, call?: Call) =>
