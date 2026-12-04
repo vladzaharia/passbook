@@ -119,7 +119,11 @@ describe('holder tenant access', () => {
     const foreign = await kit.pass({ orgId: other.id });
     expect((await request(`?orgId=${kit.org.id}`, reader.session.headers)).status).toBe(200);
     expect((await request(`/${own.id}`, reader.session.headers)).status).toBe(200);
-    await expectProblem(await request(`/${foreign.id}`, reader.session.headers), 403, 'FORBIDDEN');
+    await expectProblem(
+      await request(`/${foreign.id}`, reader.session.headers),
+      404,
+      'PASS_NOT_FOUND',
+    );
     expect(
       (
         await request('/assign', reader.session.headers, {

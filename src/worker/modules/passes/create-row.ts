@@ -149,7 +149,9 @@ export async function createPassRowWithRelease(
       fieldSources: Object.fromEntries(
         Object.keys(input).map((k) => [
           k,
-          p.connectionId ? 'connection' : (p.fieldSource ?? p.source),
+          p.connectionId
+            ? 'connection'
+            : (p.fieldSource ?? (p.source === 'kiosk' ? 'manual' : p.source)),
         ]),
       ),
       displayTitle: artifact.title,

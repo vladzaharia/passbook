@@ -2354,6 +2354,15 @@
       ]
     },
     {
+      "code": "DEVICE_TYPE_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "DNS_UNAVAILABLE",
       "statuses": [
         503
@@ -2969,6 +2978,15 @@
       "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "HANDOFF_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "kiosk"
@@ -4596,6 +4614,24 @@
       ]
     },
     {
+      "code": "KIOSK_AGREEMENT_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_AGREEMENT_STALE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -4692,13 +4728,32 @@
         422
       ],
       "modules": [
-        "kiosk"
+        "kiosk",
+        "scan"
       ]
     },
     {
       "code": "KIOSK_SETTINGS_NOT_KIOSK",
       "statuses": [
         422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_SIGNATURE_UNAVAILABLE",
+      "statuses": [
+        503
       ],
       "modules": [
         "kiosk"
@@ -4717,6 +4772,15 @@
       "code": "KIOSK_TOO_MANY_LOOKUPS",
       "statuses": [
         429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_WALK_IN_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "kiosk"
@@ -6742,15 +6806,6 @@
       ]
     },
     {
-      "code": "ROLE_NOT_ALLOWED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
-      ]
-    },
-    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409
@@ -8026,6 +8081,15 @@
       ]
     },
     {
+      "code": "SIGNATURE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "SIMULATE_DEVICE_NOT_FOUND",
       "statuses": [
         404
@@ -9290,15 +9354,6 @@
       "modules": [
         "nfc",
         "webhooks"
-      ]
-    },
-    {
-      "code": "UNLOCK_REQUIRED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
       ]
     },
     {

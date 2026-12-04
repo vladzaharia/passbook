@@ -158,3 +158,16 @@ export function joinLedgerRow(
 /** The pass a grant is pinned to: a holder's pass, or the pass a join link makes (its target). */
 export const pinOf = (p: Principal, target: string | undefined): string | undefined =>
   p.kind === 'holder' ? p.passId : p.kind === 'join' ? target : undefined;
+
+/** Whether this update is a holder's badge PIN write on `scan_staff`; when it is, it has passed `holderStaffUpdate`. */
+export function holderStaffPin(
+  principal: Principal,
+  purpose: string,
+  pin: string | undefined,
+  table: string,
+  options: Parameters<typeof holderStaffUpdate>[2],
+): boolean {
+  const staffPin = pin !== undefined && table === 'scan_staff';
+  if (staffPin) holderStaffUpdate(principal, purpose, options);
+  return staffPin;
+}

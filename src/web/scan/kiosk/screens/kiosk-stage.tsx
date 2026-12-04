@@ -12,6 +12,8 @@ import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { SlateCard } from './slate.tsx';
+import { StaffHotspot } from './staff-hotspot.tsx';
+import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
@@ -51,7 +53,7 @@ export function KioskStage({
   panels = KIOSK_PANELS,
 }: {
   state: KioskState;
-  controller: Pick<KioskController, 'dispatch' | 'read'>;
+  controller: Pick<KioskController, 'dispatch' | 'read'> & { staff?: KioskController['staff'] };
   brand: Brand;
   accent?: CSSProperties | undefined;
   panels?: KioskPanels;
@@ -169,7 +171,7 @@ export function KioskStage({
       className="kiosk"
       data-testid="kiosk-root"
       data-screen={scr.s}
-      data-panel={!state.halt && panelOpen(state) ? '' : undefined}
+      data-panel={(!state.halt || scr.s === 'staff') && panelOpen(state) ? '' : undefined}
       data-dim={dimmed(state) ? dimKind(state) : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
@@ -178,6 +180,10 @@ export function KioskStage({
         {body}
       </div>
       {!state.halt ? <GuestPanel state={state} dispatch={dispatch} panels={panels} /> : null}
+      {scr.s === 'staff' && controller.staff ? (
+        <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
+      ) : null}
+      {controller.staff && scr.s !== 'staff' ? <StaffHotspot dispatch={dispatch} /> : null}
       <div
         ref={(p) => {
           park.current = p;

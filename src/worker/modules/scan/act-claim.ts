@@ -25,6 +25,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   approveAs?: string | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
+  /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
+  hostId?: string | undefined;
 };
 /** As sent: a tag read becomes an `ActRequest` once it has chosen its pass. */
 export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | ScanCodeInput };

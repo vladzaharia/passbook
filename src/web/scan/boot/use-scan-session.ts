@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isApiError } from '../../lib/errors.ts';
-import type { ScanApi } from '../api/scan-api.ts';
+import { type ScanApi, ScanApiError } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { ScanState } from '../machine/types.ts';
 import { keepSession, keptSession } from '../offline/shell.ts';
@@ -152,6 +152,13 @@ export function useScanSession(
     const fail = toFail(query.error);
     if (isApiError(query.error) && query.error.code === 'SCAN_SCOPE_REQUIRED')
       phase = 'scope_required';
+    // A kiosk that left kiosk mode through the staff menu is simply unpaired: the pair screen, not an outage.
+    else if (
+      query.error instanceof ScanApiError &&
+      query.error.code === 'SCANNER_REVOKED' &&
+      query.error.reason === 'unpaired'
+    )
+      phase = 'unpaired';
     else if (
       isApiError(query.error) &&
       ['SCANNER_UNAUTHENTICATED', 'FORBIDDEN', 'IDP_SIGN_IN_REQUIRED'].includes(query.error.code)
