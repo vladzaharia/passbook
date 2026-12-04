@@ -1,0 +1,150 @@
+/* Networked approval (BL17b): the coming ring, the request card and the going card. */
+.scan-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-inline: auto;
+}
+.scan-ring > svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+.scan-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.scan-ring-track {
+  stroke: color-mix(in oklab, currentColor 18%, transparent);
+}
+.scan-ring-fill {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.scan-ring-time {
+  font: 700 22px / 1 var(--pk-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-ring-fill {
+    transition: none;
+  }
+}
+.scan-ask-coming,
+.scan-ask-here {
+  text-align: center;
+}
+.scan-ask-coming > p,
+.scan-ask-here > p {
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.scan-req {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--scan-card);
+  color: var(--sd-strong);
+  box-shadow: 0 10px 30px color-mix(in oklab, black 14%, transparent);
+  animation: scan-req-in 260ms var(--wl-ease-out) both;
+}
+.scan-req[data-needs] {
+  outline: 2px solid var(--sd-accent);
+}
+.scan-req-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scan-req-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sd-inset);
+  font: 700 13px / 1 var(--pk-font-sans);
+}
+.scan-req-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.scan-req-who > b {
+  font: 650 16px / 20px var(--pk-font-sans);
+}
+.scan-req-who > span,
+.scan-req-time {
+  color: var(--sd-muted);
+  font: 500 14px / 18px var(--pk-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.scan-req-title {
+  margin: 0;
+  font: 650 20px / 26px var(--pk-font-sans);
+}
+.scan-req-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.scan-going {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--scan-card);
+  color: var(--sd-strong);
+  animation: scan-req-in 260ms var(--wl-ease-out) both;
+}
+.scan-going-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sd-accent);
+  color: var(--scan-accent-on, #fff);
+}
+.scan-going-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.scan-going-text > b {
+  font: 650 16px / 20px var(--pk-font-sans);
+}
+.scan-going-text > span {
+  color: var(--sd-muted);
+  font: 500 14px / 18px var(--pk-font-sans);
+}
+@keyframes scan-req-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-req,
+  .scan-going {
+    animation: none;
+  }
+}
+.scan-req-stack {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  gap: 10px;
+  max-width: 480px;
+  margin-inline: auto;
+}

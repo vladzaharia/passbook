@@ -57,9 +57,8 @@ export function BadgeNote({ line }: { line: BadgeLine | null }) {
   );
 }
 
-/** The challenge's 60 s on the tray edge. It drains by CSS from `at`; the server keeps the time. */
-export function ChallengeBar({ at }: { at: number }) {
-  const ms = BADGE_LIMITS.challengeMs;
+/** The challenge's time on the tray edge (60 s unless `ms`). It drains by CSS from `at`; the server keeps the time. */
+export function ChallengeBar({ at, ms = BADGE_LIMITS.challengeMs }: { at: number; ms?: number }) {
   const [shown] = useState(() => Date.now());
   const left = Math.max(0, ms - Math.max(0, shown - at));
   return (
