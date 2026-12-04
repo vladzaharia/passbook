@@ -14,6 +14,7 @@ import {
   periodFor,
   type RollingChannel,
   rollingLeewaySteps,
+  rollingWorksUpToS,
   rosterHash,
   stepFor,
   totp,
@@ -101,18 +102,20 @@ describe('windows', () => {
     expect(rollingLeewaySteps(600)).toBe(1);
     expect(rollingLeewaySteps(1800)).toBe(1);
   });
-  describe.each([
-    [60, 2],
-    [300, 1],
-    [600, 1],
-    [1800, 1],
-  ])('native window at %i s', (interval, leeway) => {
+  describe.each(
+    ([60, 300, 600, 1800] as const).flatMap((i) => [
+      ['G', i, undefined],
+      ['W', i, undefined],
+      ['S', i, { samsungNative: true }],
+    ]) as [RollingChannel, number, { samsungNative: boolean } | undefined][],
+  )('native window on %s at %i s', (channel, interval, opts) => {
+    const leeway = rollingLeewaySteps(interval);
     const cur = stepFor(base, interval);
     const key = new Uint8Array(20).fill(7);
     const verify = async (delta: number) =>
-      verifyRollingValue(key, 'G', interval, base, await totp(key, cur + delta));
+      verifyRollingValue(key, channel, interval, base, await totp(key, cur + delta), opts);
     it('lists steps from -leeway to +leeway', () => {
-      const steps = acceptedSteps('G', interval, base);
+      const steps = acceptedSteps(channel, interval, base, opts);
       expect(steps[0]).toBe(cur - leeway);
       expect(steps.at(-1)).toBe(cur + leeway);
       expect(steps).toHaveLength(2 * leeway + 1);
@@ -126,11 +129,20 @@ describe('windows', () => {
       expect(await verify(leeway + 1)).toBeNull();
     });
     it('moves with the step, not the second', () => {
-      expect(acceptedSteps('G', interval, base + interval * 1000 - 1)).toEqual(
-        acceptedSteps('G', interval, base),
+      expect(acceptedSteps(channel, interval, base + interval * 1000 - 1, opts)).toEqual(
+        acceptedSteps(channel, interval, base, opts),
       );
-      expect(acceptedSteps('G', interval, base + interval * 1000)[0]).toBe(cur - leeway + 1);
+      expect(acceptedSteps(channel, interval, base + interval * 1000, opts)[0]).toBe(
+        cur - leeway + 1,
+      );
     });
+  });
+  it('keeps non-native S on the last 3 periods of 1800 s', () => {
+    const cur = stepFor(base, 1800);
+    expect(acceptedSteps('S', 60, base)).toEqual([cur, cur - 1, cur - 2]);
+  });
+  it('states how long a code works', () => {
+    expect([60, 300, 600, 1800].map(rollingWorksUpToS)).toEqual([180, 600, 1200, 3600]);
   });
   it('verifies Apple steps 0 to -2 and refuses -3, -4 and the future', async () => {
     const cur = stepFor(base, 1800);

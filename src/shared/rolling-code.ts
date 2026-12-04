@@ -202,6 +202,11 @@ export function rollingLeewaySteps(intervalSeconds: number): number {
   return Math.max(1, Math.ceil(ROLLING_LEEWAY_TARGET_S / intervalSeconds));
 }
 
+// Seconds from a code's step start to the end of the last step that still accepts it.
+export function rollingWorksUpToS(intervalSeconds: number): number {
+  return (rollingLeewaySteps(intervalSeconds) + 1) * intervalSeconds;
+}
+
 export function periodFor(
   channel: RollingChannel,
   intervalSeconds: number,
