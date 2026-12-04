@@ -7,11 +7,11 @@ import type { SessionResponse } from '@/shared/contracts/session.ts';
 import './pass-card/barcode-loader.ts';
 import { installChunkReload } from './lib/chunk-reload.ts';
 import { installInputModality } from './lib/input-modality.ts';
+import { isNativeApp } from './lib/native-app.ts';
 import { AppProviders } from './lib/providers.tsx';
 import { createQueryClient } from './lib/query-client.ts';
 import { sessionQuery } from './lib/session.ts';
 import { setStepUpSession } from './lib/step-up.ts';
-import { installNativeStepUp } from './lib/step-up-native.ts';
 import { createAppRouter } from './router.tsx';
 import './styles/app.css';
 
@@ -27,7 +27,8 @@ setStepUpSession({
   read: () => queryClient.getQueryData<SessionResponse>(sessionQuery.queryKey),
   refetch: () => queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 }),
 });
-installNativeStepUp();
+// Lazy: keeps step-up-window out of the entry chunk for browsers.
+if (isNativeApp()) void import('./lib/step-up-native.ts').then((m) => m.installNativeStepUp());
 const router = createAppRouter({ queryClient });
 
 // Dev and e2e builds only: `import.meta.env.DEV` is false in a production build, so each branch and
