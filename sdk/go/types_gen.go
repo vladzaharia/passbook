@@ -4328,8 +4328,8 @@ type CreatedScanningDevice struct {
 	Surface          *string                                 `json:"surface"`
 	EffectiveSurface *string                                 `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                `json:"allowedSurfaces,omitempty"`
-	Type             string                                  `json:"type"`
-	View             CreatedScanningDeviceView               `json:"view"`
+	Type             *string                                 `json:"type,omitempty"`
+	View             *CreatedScanningDeviceView              `json:"view,omitempty"`
 	AllowedTypes     []CreatedScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                          `json:"typeStatus,omitempty"`
 	Input            *string                                 `json:"input,omitempty"`
@@ -5525,6 +5525,8 @@ type IdentitiesRenewResponse struct {
 	UpdatedAt  int64   `json:"updatedAt"`
 	FinishedAt *int64  `json:"finishedAt"`
 }
+
+type IdentitiesRenewResult = IdentitiesRenewResponse
 
 type IdentitiesRetireBody = IdentitiesRetireParams
 
@@ -10053,7 +10055,8 @@ type PassSetupChannelsAppleAccountIssuance2 struct {
 }
 
 type PassSetupChannelsAppleAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsAppleLevelsItem struct {
@@ -10101,7 +10104,8 @@ type PassSetupChannelsGoogleAccountIssuance2 struct {
 }
 
 type PassSetupChannelsGoogleAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsGoogleLevelsItem struct {
@@ -10149,7 +10153,8 @@ type PassSetupChannelsMobileAccountIssuance2 struct {
 }
 
 type PassSetupChannelsMobileAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsMobileLevelsItem struct {
@@ -10197,7 +10202,8 @@ type PassSetupChannelsNfcAccountIssuance2 struct {
 }
 
 type PassSetupChannelsNfcAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsNfcLevelsItem struct {
@@ -10245,7 +10251,8 @@ type PassSetupChannelsPaperAccountIssuance2 struct {
 }
 
 type PassSetupChannelsPaperAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsPaperLevelsItem struct {
@@ -10293,7 +10300,8 @@ type PassSetupChannelsSamsungAccountIssuance2 struct {
 }
 
 type PassSetupChannelsSamsungAccountPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type PassSetupChannelsSamsungLevelsItem struct {
@@ -22688,8 +22696,8 @@ type ScanningDevice struct {
 	Surface          *string                          `json:"surface"`
 	EffectiveSurface *string                          `json:"effectiveSurface"`
 	AllowedSurfaces  []string                         `json:"allowedSurfaces,omitempty"`
-	Type             string                           `json:"type"`
-	View             ScanningDeviceView               `json:"view"`
+	Type             *string                          `json:"type,omitempty"`
+	View             *ScanningDeviceView              `json:"view,omitempty"`
 	AllowedTypes     []ScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                   `json:"typeStatus,omitempty"`
 	Input            *string                          `json:"input,omitempty"`
@@ -23084,189 +23092,6 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
-type ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
-
-type ScanningSessionsDevicesBulkSetTypeParams struct {
-	DeviceIds   []string                                       `json:"deviceIds"`
-	Type        string                                         `json:"type"`
-	Arrangement *string                                        `json:"arrangement,omitempty"`
-	Kiosk       *ScanningSessionsDevicesBulkSetTypeParamsKiosk `json:"kiosk,omitempty"`
-	DryRun      *bool                                          `json:"dryRun,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeParamsKiosk struct {
-	Entries                ScanningSessionsDevicesBulkSetTypeParamsKioskEntries `json:"entries"`
-	FindMeKinds            []string                                             `json:"findMeKinds"`
-	Direction              string                                               `json:"direction"`
-	Hours                  map[string]any                                       `json:"hours"`
-	StaffedHours           map[string]any                                       `json:"staffedHours"`
-	Idle                   ScanningSessionsDevicesBulkSetTypeParamsKioskIdle    `json:"idle"`
-	Help                   ScanningSessionsDevicesBulkSetTypeParamsKioskHelp    `json:"help"`
-	WalkIn                 map[string]any                                       `json:"walkIn"`
-	KioskExitRole          string                                               `json:"kioskExitRole"`
-	KioskOverrideRole      string                                               `json:"kioskOverrideRole"`
-	Network                ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork `json:"network"`
-	SignatureRetentionDays *int64                                               `json:"signatureRetentionDays"`
-	PresetID               *string                                              `json:"presetId"`
-	NFCReader              *NfcReaderSettings                                   `json:"nfcReader,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeParamsKioskEntries struct {
-	Pass    bool `json:"pass"`
-	FindMe  bool `json:"findMe"`
-	Code    bool `json:"code"`
-	WalkIn  bool `json:"walkIn"`
-	Leaving bool `json:"leaving"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeParamsKioskHelp struct {
-	UnstaffedText string `json:"unstaffedText"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeParamsKioskIdle struct {
-	WarnS  int64 `json:"warnS"`
-	ResetS int64 `json:"resetS"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork struct {
-	Cidrs []string `json:"cidrs"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponse struct {
-	DryRun  bool                                                    `json:"dryRun"`
-	Devices []ScanningSessionsDevicesBulkSetTypeResponseDevicesItem `json:"devices"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
-	ID               string                                                                  `json:"id"`
-	SessionID        string                                                                  `json:"sessionId"`
-	Name             string                                                                  `json:"name"`
-	DeviceRole       string                                                                  `json:"deviceRole"`
-	Surface          *string                                                                 `json:"surface"`
-	EffectiveSurface *string                                                                 `json:"effectiveSurface"`
-	AllowedSurfaces  []string                                                                `json:"allowedSurfaces,omitempty"`
-	Type             string                                                                  `json:"type"`
-	View             ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView               `json:"view"`
-	AllowedTypes     []ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem `json:"allowedTypes,omitempty"`
-	TypeStatus       map[string]any                                                          `json:"typeStatus"`
-	Input            *string                                                                 `json:"input,omitempty"`
-	Ownership        *string                                                                 `json:"ownership,omitempty"`
-	PersonalStaffID  *string                                                                 `json:"personalStaffId,omitempty"`
-	SignInCeiling    *string                                                                 `json:"signInCeiling,omitempty"`
-	Alerts           *string                                                                 `json:"alerts,omitempty"`
-	Coverage         []string                                                                `json:"coverage,omitempty"`
-	Overrides        ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides          `json:"overrides"`
-	Settings         ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings           `json:"settings"`
-	Kiosk            map[string]any                                                          `json:"kiosk,omitempty"`
-	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
-	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
-	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
-	ReportedAt       *int64                                                                  `json:"reportedAt"`
-	Paired           bool                                                                    `json:"paired"`
-	Online           bool                                                                    `json:"online"`
-	Revoked          bool                                                                    `json:"revoked"`
-	LastSeenAt       *int64                                                                  `json:"lastSeenAt"`
-	UpdatedAt        int64                                                                   `json:"updatedAt"`
-	ConfigRevision   int64                                                                   `json:"configRevision"`
-	SignIn           string                                                                  `json:"signIn"`
-	AdminName        *string                                                                 `json:"adminName"`
-	Resolved         ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved           `json:"resolved"`
-	Warnings         []ScanningSessionsDevicesBulkSetTypeResponseDevicesItemWarningsItem     `json:"warnings"`
-	Refusal          map[string]any                                                          `json:"refusal"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem struct {
-	Type         string  `json:"type"`
-	Allowed      bool    `json:"allowed"`
-	Fallback     *string `json:"fallback,omitempty"`
-	Reason       *string `json:"reason,omitempty"`
-	Key          *string `json:"key,omitempty"`
-	IncludedFrom *string `json:"includedFrom,omitempty"`
-	AddonID      *string `json:"addonId,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides struct {
-	Flow            *string                                                                `json:"flow,omitempty"`
-	Reader          *string                                                                `json:"reader,omitempty"`
-	Direction       *string                                                                `json:"direction,omitempty"`
-	Lookup          *bool                                                                  `json:"lookup,omitempty"`
-	ShowPhoto       *bool                                                                  `json:"showPhoto,omitempty"`
-	MonitorAudience *string                                                                `json:"monitorAudience,omitempty"`
-	Appearance      *string                                                                `json:"appearance,omitempty"`
-	Display         *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay `json:"display,omitempty"`
-	Follows         []string                                                               `json:"follows,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay struct {
-	Arrangement *string `json:"arrangement,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved struct {
-	Type   string  `json:"type"`
-	Shows  string  `json:"shows"`
-	Reason *string `json:"reason"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
-	CheckIn            *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn `json:"checkIn,omitempty"`
-	Direction          *string                                                               `json:"direction,omitempty"`
-	ShowPhoto          *bool                                                                 `json:"showPhoto,omitempty"`
-	AcceptAllTemplates *bool                                                                 `json:"acceptAllTemplates,omitempty"`
-	Flow               string                                                                `json:"flow"`
-	DefaultActionID    *string                                                               `json:"defaultActionId"`
-	RoleWithoutSignIn  string                                                                `json:"roleWithoutSignIn"`
-	StaffSignIn        bool                                                                  `json:"staffSignIn"`
-	LetInAgain         string                                                                `json:"letInAgain"`
-	Reader             string                                                                `json:"reader"`
-	Lookup             bool                                                                  `json:"lookup"`
-	Offline            bool                                                                  `json:"offline"`
-	WhenOffline        *string                                                               `json:"whenOffline,omitempty"`
-	DailyAmount        *int64                                                                `json:"dailyAmount"`
-	HardLimit          *bool                                                                 `json:"hardLimit,omitempty"`
-	Approvals          *string                                                               `json:"approvals,omitempty"`
-	Tags               *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags    `json:"tags,omitempty"`
-	Appearance         *string                                                               `json:"appearance,omitempty"`
-	MonitorAudience    *string                                                               `json:"monitorAudience,omitempty"`
-	Sound              *bool                                                                 `json:"sound,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags struct {
-	Assign              *string  `json:"assign,omitempty"`
-	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
-	Types               []string `json:"types,omitempty"`
-	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
-	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
-	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView struct {
-	Type      string                                                              `json:"type"`
-	Suspended *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended `json:"suspended,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended struct {
-	Key          string  `json:"key"`
-	IncludedFrom *string `json:"includedFrom"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemWarningsItem struct {
-	Code   string  `json:"code"`
-	Detail *string `json:"detail,omitempty"`
-}
-
-type ScanningSessionsDevicesBulkSetTypeResult = ScanningSessionsDevicesBulkSetTypeResponse
-
 type ScanningSessionsDevicesClearPinLockResponse struct {
 	ScannerID    string  `json:"scannerId"`
 	PINLocked    bool    `json:"pinLocked"`
@@ -23461,8 +23286,8 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Surface          *string                                                  `json:"surface"`
 	EffectiveSurface *string                                                  `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                                 `json:"allowedSurfaces,omitempty"`
-	Type             string                                                   `json:"type"`
-	View             ScanningSessionsDevicesSetTypeResponseView               `json:"view"`
+	Type             *string                                                  `json:"type,omitempty"`
+	View             *ScanningSessionsDevicesSetTypeResponseView              `json:"view,omitempty"`
 	AllowedTypes     []ScanningSessionsDevicesSetTypeResponseAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                                           `json:"typeStatus"`
 	Input            *string                                                  `json:"input,omitempty"`
@@ -25472,19 +25297,6 @@ type TemplatesReleasesRetrieveImpactResponsePasses struct {
 
 type TemplatesReleasesRetrieveImpactResult = TemplatesReleasesRetrieveImpactResponse
 
-type TemplatesReleasesRevokeParams struct {
-	OrgID     string `json:"orgId"`
-	Mode      string `json:"mode"`
-	Provider  string `json:"provider"`
-	ReleaseID string `json:"releaseId"`
-	Reason    string `json:"reason"`
-}
-
-type TemplatesReleasesRevokeResponse struct {
-	ReleaseID string `json:"releaseId"`
-	RevokedAt int64  `json:"revokedAt"`
-}
-
 type TemplatesReleasesRollbackParams struct {
 	OrgID              string `json:"orgId"`
 	Mode               string `json:"mode"`
@@ -26305,7 +26117,8 @@ type WalletEnrollmentsDisableResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsDisableResponsePrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type WalletEnrollmentsEnableParams struct {
@@ -26335,7 +26148,8 @@ type WalletEnrollmentsEnableResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsEnableResponsePrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type WalletEnrollmentsListResponse struct {
@@ -26366,7 +26180,8 @@ type WalletEnrollmentsListResponseItemsItemIssuance2 struct {
 }
 
 type WalletEnrollmentsListResponseItemsItemPrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type WalletEnrollmentsRevokeParams struct {
@@ -26396,7 +26211,8 @@ type WalletEnrollmentsRevokeResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsRevokeResponsePrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type WalletEnrollmentsUpdateParams struct {
@@ -26427,7 +26243,8 @@ type WalletEnrollmentsUpdateResponseIssuance2 struct {
 }
 
 type WalletEnrollmentsUpdateResponsePrerequisites struct {
-	Check bool `json:"check"`
+	Check     bool  `json:"check"`
+	RoundTrip *bool `json:"roundTrip"`
 }
 
 type WalletHealthListResponse struct {

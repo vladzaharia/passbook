@@ -4670,6 +4670,40 @@
   }
  },
  {
+  "id": "identities.postIdentitiesByIdRenew",
+  "call": "identities.renew",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/identities/{id}/renew",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "provision",
+   "targetType": "identity",
+   "targetId": "x",
+   "state": "queued",
+   "step": "x",
+   "attempt": 0,
+   "waitingFor": "x",
+   "errorCode": "x",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "finishedAt": 0
+  }
+ },
+ {
   "id": "identities.postIdentitiesByIdRetire",
   "call": "identities.retire",
   "published": true,
@@ -19363,10 +19397,6 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
-     "type": "scanner",
-     "view": {
-      "type": "scanner"
-     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19464,10 +19494,6 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
-     "type": "scanner",
-     "view": {
-      "type": "scanner"
-     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19627,10 +19653,6 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
-   "type": "scanner",
-   "view": {
-    "type": "scanner"
-   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19672,100 +19694,6 @@
   }
  },
  {
-  "id": "scanners.postScanningSessionsByIdDevicesType",
-  "call": "scanning_sessions.devices.bulk_set_type",
-  "published": true,
-  "http": "POST",
-  "path": "/api/v1/scanning-sessions/{id}/devices/type",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {
-   "deviceIds": [
-    "x"
-   ],
-   "type": "scanner"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "dryRun": false,
-   "devices": [
-    {
-     "id": "x",
-     "sessionId": "x",
-     "name": "x",
-     "deviceRole": "scan",
-     "surface": "auto",
-     "effectiveSurface": "phone",
-     "type": "scanner",
-     "view": {
-      "type": "scanner"
-     },
-     "typeStatus": {
-      "state": "pending",
-      "requestedAt": 0,
-      "appliedAt": 0,
-      "reason": "unknown-type"
-     },
-     "overrides": {},
-     "settings": {
-      "flow": "auto",
-      "defaultActionId": "x",
-      "roleWithoutSignIn": "door",
-      "staffSignIn": false,
-      "letInAgain": "anyone",
-      "reader": "none",
-      "lookup": false,
-      "offline": false,
-      "dailyAmount": 0
-     },
-     "capabilities": {
-      "width": 0,
-      "height": 0,
-      "touch": false,
-      "camera": "unknown",
-      "keyboard": false,
-      "nativeBarcode": false,
-      "surfaces": [
-       "phone"
-      ],
-      "preferred": "phone"
-     },
-     "reportedAt": 0,
-     "paired": false,
-     "online": false,
-     "revoked": false,
-     "lastSeenAt": 0,
-     "updatedAt": 0,
-     "configRevision": 0,
-     "signIn": "paired",
-     "adminName": "x",
-     "resolved": {
-      "type": "scanner",
-      "shows": "scanner",
-      "reason": "plan"
-     },
-     "warnings": [
-      {
-       "code": "kiosk-settings-required"
-      }
-     ],
-     "refusal": {
-      "code": "DEVICE_TYPE_UNSUPPORTED"
-     }
-    }
-   ]
-  }
- },
- {
   "id": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
   "call": "scanning_sessions.devices.update",
   "published": true,
@@ -19796,10 +19724,6 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
-   "type": "scanner",
-   "view": {
-    "type": "scanner"
-   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -20052,10 +19976,6 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
-   "type": "scanner",
-   "view": {
-    "type": "scanner"
-   },
    "typeStatus": {
     "state": "pending",
     "requestedAt": 0,
@@ -20172,10 +20092,6 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
-     "type": "scanner",
-     "view": {
-      "type": "scanner"
-     },
      "overrides": {},
      "settings": {
       "flow": "auto",
