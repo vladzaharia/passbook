@@ -9,6 +9,7 @@ import {
   makeUser,
 } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 
 const HOUR = 3_600_000;
@@ -80,13 +81,18 @@ async function endpoint(orgId: string) {
     [f().ids.id(), orgId, h.clock.now(), h.clock.now()],
   );
 }
+const sessionOpen = async (cookieValue: string) =>
+  (await count(
+    'SELECT count(*) n FROM sessions WHERE revoked_at IS NULL AND id_hash = ?',
+    await sha256Hex(cookieValue),
+  )) ?? 0;
 async function seed(orgId: string) {
   const key = await makeApiKey(f(), { orgId, scopes: ['passes:read'] });
-  await makeScanner(f(), { orgId });
+  const scanner = await makeScanner(f(), { orgId });
   await pending(orgId);
   await endpoint(orgId);
   const session = await member(orgId);
-  return { key, session };
+  return { key, session, scanner: scanner.id };
 }
 
 describe('revoke what a suspended org gained since a time', () => {
@@ -109,29 +115,22 @@ describe('revoke what a suspended org gained since a time', () => {
       sessions: 1,
       endpoints: 1,
     });
-    const revokedKeys = await count(
-      'SELECT count(*) n FROM api_keys WHERE org_id = ? AND revoked_at IS NOT NULL',
-      org.id,
-    );
-    expect(revokedKeys).toBe(1);
-    expect(
-      await first(h.env.DB, 'SELECT revoked_at FROM api_keys WHERE id = ?', [old.key.id]),
-    ).toMatchObject({ revoked_at: null });
-    expect(
-      await first(h.env.DB, 'SELECT revoked_at FROM api_keys WHERE id = ?', [fresh.key.id]),
-    ).not.toMatchObject({ revoked_at: null });
-    expect(
-      await count(
-        'SELECT count(*) n FROM sessions WHERE revoked_at IS NULL AND id_hash = ?',
-        fresh.session.cookieValue,
-      ),
-    ).toBeDefined();
+    const revoked = (table: string, id: string) =>
+      first<{ at: number | null }>(h.env.DB, `SELECT revoked_at at FROM ${table} WHERE id = ?`, [
+        id,
+      ]);
+    expect((await revoked('api_keys', old.key.id))?.at).toBeNull();
+    expect((await revoked('api_keys', fresh.key.id))?.at).not.toBeNull();
+    expect((await revoked('scanners', old.scanner))?.at).toBeNull();
+    expect((await revoked('scanners', fresh.scanner))?.at).not.toBeNull();
+    expect(await sessionOpen(old.session.cookieValue)).toBe(1);
+    expect(await sessionOpen(fresh.session.cookieValue)).toBe(0);
     expect(
       await count(
         `SELECT count(*) n FROM audit_log WHERE target_id = ? AND action = 'org.credentials.revoke'`,
         org.id,
       ),
-    ).toBe(1);
+    ).toBe(2);
 
     const again = await revoke(org.id, who.headers, since);
     expect(await again.json()).toMatchObject({
@@ -142,6 +141,79 @@ describe('revoke what a suspended org gained since a time', () => {
       sessions: 0,
       endpoints: 0,
     });
+  });
+
+  it('leaves every other org alone', async () => {
+    const org = await makeOrg(f());
+    const since = h.clock.now();
+    h.clock.advance(HOUR);
+    const other = await makeOrg(f());
+    const theirs = await seed(other.id);
+    const mine = await seed(org.id);
+    const who = await admin();
+    await suspend(org.id, who.headers);
+    expect((await revoke(org.id, who.headers, since)).status).toBe(200);
+    const none = (table: string, cond: string) =>
+      count(`SELECT count(*) n FROM ${table} WHERE org_id = ? AND ${cond}`, other.id);
+    expect(await none('api_keys', 'revoked_at IS NOT NULL')).toBe(0);
+    expect(await none('scanners', 'revoked_at IS NOT NULL')).toBe(0);
+    expect(await none('org_invitations', 'revoked_at IS NOT NULL')).toBe(0);
+    expect(await none('org_memberships', 'revoked_at IS NOT NULL')).toBe(0);
+    expect(await none('webhook_endpoints', "status = 'paused'")).toBe(0);
+    expect(await sessionOpen(theirs.session.cookieValue)).toBe(1);
+    expect(await sessionOpen(mine.session.cookieValue)).toBe(0);
+  });
+
+  it('ends a scanner paired again since the time and a pending pair code', async () => {
+    const org = await makeOrg(f());
+    const repaired = await makeScanner(f(), { orgId: org.id });
+    const coded = await makeScanner(f(), { orgId: org.id });
+    h.clock.advance(DAY);
+    const since = h.clock.now();
+    await run(h.env.DB, 'UPDATE scanners SET paired_at = ? WHERE id = ?', [since + 1, repaired.id]);
+    await run(
+      h.env.DB,
+      'UPDATE scanners SET pair_code_hash = ?, pair_expires_at = ? WHERE id = ?',
+      ['hash', since + HOUR, coded.id],
+    );
+    const who = await admin();
+    await suspend(org.id, who.headers);
+    const res = await revoke(org.id, who.headers, since);
+    expect(await res.json()).toMatchObject({ scanners: 1 });
+    expect(
+      await first(h.env.DB, 'SELECT revoked_at, revoked_reason FROM scanners WHERE id = ?', [
+        repaired.id,
+      ]),
+    ).toMatchObject({ revoked_reason: 'credentials_revoked' });
+    expect(
+      await first(h.env.DB, 'SELECT revoked_at, pair_code_hash FROM scanners WHERE id = ?', [
+        coded.id,
+      ]),
+    ).toMatchObject({ revoked_at: null, pair_code_hash: null });
+  });
+
+  it('disables staff added since the time', async () => {
+    const org = await makeOrg(f());
+    const since = h.clock.now() + HOUR;
+    h.clock.advance(2 * HOUR);
+    const now = h.clock.now();
+    await run(
+      h.env.DB,
+      `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, created_at, updated_at)
+       VALUES ('s1', ?, 'New', 'door', 'x', ?, ?, ?)`,
+      [org.id, now, now, now],
+    );
+    const who = await admin();
+    await suspend(org.id, who.headers);
+    expect(await (await revoke(org.id, who.headers, since)).json()).toMatchObject({ staff: 1 });
+    expect(
+      (
+        await first<{ d: number | null }>(
+          h.env.DB,
+          "SELECT disabled_at d FROM scan_staff WHERE id = 's1'",
+        )
+      )?.d,
+    ).not.toBeNull();
   });
 
   it('refuses an org that is not suspended', async () => {
@@ -171,8 +243,7 @@ describe('revoke what a suspended org gained since a time', () => {
       expiresAt: h.clock.now() + 30 * DAY,
     });
     const keyRes = await revoke(org.id, key.headers, h.clock.now());
-    expect(keyRes.status).toBeGreaterThanOrEqual(401);
-    expect(keyRes.status).toBeLessThan(500);
+    expect(keyRes.status).toBe(403);
     const user = await makeUser(f());
     const plain = await makeSession(f(), { userId: user.id, roles: ['user'] });
     expect((await revoke(org.id, plain.headers, h.clock.now())).status).toBe(403);

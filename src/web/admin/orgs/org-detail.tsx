@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, ShieldX } from 'lucide-react';
 import { useState } from 'react';
 import { PERSONAL_ORG_COPY } from '@/shared/copy/personal-org.ts';
 import { ACTION_ICON } from '@/web/lib/action-icons.ts';
@@ -14,6 +14,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  ConfirmDialog,
   DropdownMenuItem,
   detailError,
   EntityAvatar,
@@ -37,7 +38,14 @@ import { ReceiptsCard } from '../retention/receipts-card.tsx';
 import { BootstrapOrgAdmin, ProvisioningCounts, showBootstrap } from './org-provisioning.tsx';
 import { OrgStatus } from './orgs-page.tsx';
 import { PlanTab } from './plan/plan-tab.tsx';
-import { useDeleteOrg, useOrg, useSetOrgStatus } from './queries.ts';
+import { useDeleteOrg, useOrg, useRevokeOrgCredentials, useSetOrgStatus } from './queries.ts';
+
+const REVOKE_WINDOWS = [
+  { days: 1, label: 'the last day' },
+  { days: 7, label: 'the last 7 days' },
+  { days: 30, label: 'the last 30 days' },
+] as const;
+const DAY_MS = 86_400_000;
 
 /** Suspend is undone from its toast; Reactivate just runs. Neither asks first. */
 function useStatusToggle(orgId: string) {
@@ -78,6 +86,8 @@ export function OrgDetailPage({
   const query = useOrg(orgId);
   const remove = useDeleteOrg(orgId);
   const status = useStatusToggle(orgId);
+  const revokeRecent = useRevokeOrgCredentials(orgId);
+  const [revokeDays, setRevokeDays] = useState<number | null>(null);
   const created = useCreated(`org:${orgId}`);
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
@@ -150,6 +160,14 @@ export function OrgDetailPage({
               {suspended ? 'Reactivate' : 'Suspend'}
             </Button>
             <MoreMenu>
+              {suspended
+                ? REVOKE_WINDOWS.map((w) => (
+                    <DropdownMenuItem key={w.days} onSelect={() => setRevokeDays(w.days)}>
+                      <ShieldX aria-hidden />
+                      Revoke access from {w.label}
+                    </DropdownMenuItem>
+                  ))
+                : null}
               <DropdownMenuItem destructive onSelect={() => setDeleting(true)}>
                 <ACTION_ICON.delete aria-hidden />
                 Delete
@@ -243,6 +261,21 @@ export function OrgDetailPage({
           <PlanTab orgId={org.id} orgName={org.name} />
         </TabsContent>
       </Tabs>
+      <ConfirmDialog
+        open={revokeDays !== null}
+        onOpenChange={(next) => !next && setRevokeDays(null)}
+        title={`Revoke access from ${REVOKE_WINDOWS.find((w) => w.days === revokeDays)?.label ?? ''}?`}
+        description="Keys, scanners, invitations, members and staff added since then stop working. Rotate connection credentials by hand."
+        confirmLabel="Revoke"
+        destructive
+        onConfirm={async () => {
+          if (revokeDays === null) return;
+          const done = await revokeRecent.mutateAsync(Date.now() - revokeDays * DAY_MS);
+          toast.success(
+            `Revoked ${done.keys} keys, ${done.scanners} scanners, ${done.memberships} members`,
+          );
+        }}
+      />
       <TypedConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
