@@ -1,5 +1,5 @@
 /** The two fixed scales of a `gauge` (01 2.6.2): where a span of two time roles lands, in the org's zone. Never the clock. */
-import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
+import { CALENDAR_ZONE, DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 
 export type GaugeScale = 'clock' | 'month';
 
@@ -18,12 +18,12 @@ interface Wall {
 }
 
 /**
- * An instant read in the zone. On the month scale a calendar date stored as midnight UTC reads as
- * that day in every zone; on the clock 00:00Z is an hour of the day like any other.
+ * An instant read in the zone. On the month scale a plain calendar date reads as that day in every
+ * zone; any instant, 00:00Z included, is an hour of the day.
  */
 function wall(ms: number, zone: string, dateOnly: boolean): Wall | undefined {
   const date = new Date(ms);
-  const tz = dateOnly && isCalendarMidnight(date.toISOString()) ? CALENDAR_ZONE : zone;
+  const tz = dateOnly ? CALENDAR_ZONE : zone;
   let parts: Intl.DateTimeFormatPart[];
   try {
     parts = new Intl.DateTimeFormat('en-US', {
@@ -62,12 +62,14 @@ export function gaugeSpans(
   from: number | undefined,
   to: number | undefined,
   zone: string | undefined,
+  /** Which ends are plain calendar dates (month scale reads them in no zone). */
+  dateOnly: { from?: boolean; to?: boolean } = {},
 ): GaugeSpans | undefined {
   if (from === undefined || to === undefined || !Number.isFinite(from + to) || to < from)
     return undefined;
   const tz = zone ?? DEFAULT_TIME_ZONE;
   const month = scale === 'month';
-  const [a, b] = [wall(from, tz, month), wall(to, tz, month)];
+  const [a, b] = [wall(from, tz, month && dateOnly.from === true), wall(to, tz, month && dateOnly.to === true)];
   if (!a || !b) return undefined;
   if (scale === 'clock') {
     if (to - from >= HALF_DAY * 60_000) return { spans: [[0, 1]], cells: 12 };

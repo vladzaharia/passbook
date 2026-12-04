@@ -54,7 +54,7 @@ export function printZone(
   const ref = event ?? validity.find(Boolean);
   const own = paperZoneOf(ref, named);
   if (named && own === named) return { zone: own, zoneNamed: true };
-  if (orgZone && isUtcClock(ref, !event) && paperZoneOf(undefined, orgZone) === orgZone)
+  if (orgZone && isUtcClock(ref) && paperZoneOf(undefined, orgZone) === orgZone)
     return { zone: orgZone, zoneNamed: true };
   return { ...(own ? { zone: own } : {}), zoneNamed: false };
 }

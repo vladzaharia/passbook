@@ -1,4 +1,4 @@
-import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
+import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isDateOnly } from '../../shared/time-zone.ts';
 
 /**
  * Dates on paper. Content carries ISO times and a zone; the page and the PDF format them here so
@@ -33,11 +33,8 @@ export function paperZoneFor(
   return c.zoneNamed ? c.zone : paperZoneOf(iso);
 }
 
-/** A time written in UTC (`Z`). A validity at exactly midnight is a bare date, not a clock. */
-export const isUtcClock = (iso: string | undefined, validity = false): boolean =>
-  Boolean(iso) &&
-  /Z$/.test(iso as string) &&
-  !(validity && /T00:00:00(?:\.0+)?Z$/.test(iso as string));
+/** A time written in UTC (`Z`). A bare date has no `Z`: the content builder keeps validity dates plain. */
+export const isUtcClock = (iso: string | undefined): boolean => Boolean(iso) && /Z$/.test(iso as string);
 
 function zoneName(zone: string, at: Date, style: 'short' | 'longGeneric'): string | undefined {
   let fallback: string | undefined;
@@ -76,8 +73,8 @@ const lower = (s: string) => s.replace(/\s?([AP])M\b/g, (_, c: string) => ` ${c.
 export function paperDate(iso: string, zone: string | undefined, style: PaperDateStyle): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return '';
-  // A date written at midnight UTC is a calendar day: it reads as that day in every zone.
-  const calendarDay = (style === 'long' || style === 'short') && isCalendarMidnight(iso);
+  // A plain date is a calendar day: it reads as that day in every zone. A time is an instant.
+  const calendarDay = (style === 'long' || style === 'short') && isDateOnly(iso);
   const base = { timeZone: calendarDay ? CALENDAR_ZONE : (zone ?? DEFAULT_TIME_ZONE) };
   const fmt = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('en-GB', { ...base, ...o });
