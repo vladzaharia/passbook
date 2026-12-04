@@ -137,7 +137,7 @@ public final class NdefReader {
     }
 
     /** First well-known URI ('U') or Text ('T') record; anything else, or a value over 1024 bytes, is no NDEF. */
-    static Ndef parse(byte[] message) {
+    public static Ndef parse(byte[] message) {
         int at = 0;
         while (at < message.length) {
             int header = message[at++] & 255;

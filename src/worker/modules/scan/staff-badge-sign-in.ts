@@ -8,15 +8,22 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
-import { bump } from '../../platform/counters.ts';
-import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { badgeSignInEventStmt } from '../events/repo-badge-sign-in.ts';
+import { cancelAdmitOnAct } from '../kiosk/handles.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
+import {
+  kioskFloor,
+  refundKioskBudget,
+  requireKioskStaffOn,
+  reserveKioskBadgeReadBudget,
+  reserveKioskPinStepBudget,
+} from './kiosk-badge-budget.ts';
 import {
   type BadgeChallengeRow,
   badgeChallengeStmt,
@@ -25,26 +32,22 @@ import {
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
-import { scannerEpochsOf } from './repo-device.ts';
+import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { badgeBindGrant } from './repo-device-badge-bind.ts';
 import { getStaff } from './repo-staff.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
+import {
+  auditBadgeRefusal,
+  badgeRefusal,
+  limitBadgeReads,
+  notAccepted,
+} from './staff-badge-refusals.ts';
 import { requireSignIn, staffSession } from './staff-session.ts';
 import { checkSignInFence } from './staff-sign-in-fence.ts';
 
 export type BadgePinRequired = z.infer<typeof BadgePinRequiredSchema>;
-
-/** The one answer to every refusal of a badge: it says nothing of the person, the pass or the level. */
-export const notAccepted = (): ForbiddenError =>
-  new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
-
-/** A kiosk takes no badge sign-in or step-up: the allowlist refuses it, and so does the service. */
-export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined): void => {
-  if (isKioskRole(scanner?.deviceRole))
-    throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
-};
 
 const challengeInvalid = (): AppError =>
   new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
@@ -52,42 +55,6 @@ const challengeInvalid = (): AppError =>
 export type BadgeSignInResult =
   | { kind: 'session'; session: ScanSession }
   | { kind: 'pin'; body: BadgePinRequired };
-
-/** Badge reads per device per window: every read counts, a refusal included. */
-export async function limitBadgeReads(ctx: ServiceContext, scannerId: string): Promise<void> {
-  const now = ctx.clock.now();
-  const window = BADGE_LIMITS.readsWindowMs;
-  const start = now - (now % window);
-  const used = await bump(ctx.env.DB, `badge-read:${scannerId}`, start);
-  if (used > BADGE_LIMITS.readsPerDevice)
-    throw new RateLimitedError(Math.max(1, Math.ceil((start + window - now) / 1000)));
-}
-
-/** The cause goes to the audit row and the log, never to the client. */
-export async function auditBadgeRefusal(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  action: string,
-  refusal: { code: string; cause: string },
-): Promise<void> {
-  const scannerId = actor.scanner?.id ?? null;
-  await ctx.env.DB.batch([
-    auditStmt(ctx.env.DB, ctx, {
-      orgId: actor.orgId,
-      actorType: 'scanner',
-      actorId: scannerId,
-      action,
-      targetType: 'scanner',
-      targetId: scannerId,
-      detail: { code: refusal.code, cause: refusal.cause },
-    }),
-  ]).catch((error: unknown) => {
-    ctx.log.error('scan.badge_audit_failed', {
-      orgId: actor.orgId,
-      code: error instanceof AppError ? error.code : 'AUDIT_FAILED',
-    });
-  });
-}
 
 /** Binds the badge's person to this device; the session is read back as committed. */
 async function bind(
@@ -108,12 +75,23 @@ async function bind(
     rehash,
   });
   try {
-    await grantedBatchWith(ctx.env.DB, [done.g], []);
+    const at = ctx.clock.now();
+    const firstSignIn = badgeSignInEventStmt(ctx.env.DB, {
+      id: ctx.ids.ordered(at),
+      orgId: commit.orgId,
+      passId: commit.passId,
+      mode: scanner.mode,
+      badgeId: commit.linkId,
+      at,
+    });
+    await grantedBatchWith(ctx.env.DB, [done.g], [], [firstSignIn]);
   } catch (error) {
     const refused = await scannerRefusal(ctx, actor, error);
     if (refused instanceof AppError && refused.code === 'BADGE_NOT_ACCEPTED') throw notAccepted();
     throw refused;
   }
+  // Staff at the screen end a pending remote admit, so a late grant never greets the next guest (K-D18).
+  if (isKioskRole(scanner.deviceRole)) await cancelAdmitOnAct(ctx, actor);
   return staffSession(ctx, actor);
 }
 
@@ -184,9 +162,23 @@ export async function signInWithBadge(
   actor: ScanActor,
   read: unknown,
 ): Promise<BadgeSignInResult> {
-  refuseKiosk(actor.scanner);
   const scanner = requireSignIn(actor);
+  await requireKioskStaffOn(ctx, scanner);
   await limitBadgeReads(ctx, scanner.id);
+  // A kiosk is public: every read spends its wrong-attempt budget until it signs someone in.
+  if (!isKioskRole(scanner.deviceRole)) return signInWithBadgeRead(ctx, actor, scanner, read);
+  const refund = await reserveKioskBadgeReadBudget(ctx, scanner);
+  const done = await signInWithBadgeRead(ctx, actor, scanner, read);
+  await refundKioskBudget(ctx, actor, scanner, refund);
+  return done;
+}
+
+async function signInWithBadgeRead(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  scanner: ScannerRow,
+  read: unknown,
+): Promise<BadgeSignInResult> {
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const resolved = await resolveBadgeRead(
     ctx,
@@ -196,12 +188,19 @@ export async function signInWithBadge(
   );
   if (!resolved.ok) {
     await auditBadgeRefusal(ctx, actor, 'scan.badge_sign_in_refused', resolved);
-    throw notAccepted();
+    throw badgeRefusal(resolved);
   }
   const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
   if (!staff) throw notAccepted();
   await checkSignInFence(ctx, scanner, staff);
-  const needed = pinNeeded(resolved.factor, 'signIn', policyRead.policy, resolved.hasPersonalPin);
+  const floor = kioskFloor(scanner);
+  const needed = pinNeeded(
+    resolved.factor,
+    'signIn',
+    policyRead.policy,
+    resolved.hasPersonalPin,
+    floor,
+  );
   if (needed === null) {
     await auditBadgeRefusal(ctx, actor, 'scan.badge_sign_in_refused', {
       code: 'LEVEL_TOO_LOW',
@@ -211,7 +210,12 @@ export async function signInWithBadge(
   }
   if (needed === 'personal')
     return { kind: 'pin', body: await issueBadgeChallenge(ctx, actor, resolved, 'sign_in') };
-  const level = checkLevel({ factor: resolved.factor, pin: 'none' }, 'signIn', policyRead.policy);
+  const level = checkLevel(
+    { factor: resolved.factor, pin: 'none' },
+    'signIn',
+    policyRead.policy,
+    floor,
+  );
   if (!level.ok) throw notAccepted();
   return { kind: 'session', session: await bind(ctx, actor, resolved.commit, level.level, null) };
 }
@@ -241,14 +245,18 @@ export async function signInWithBadgePin(
   actor: ScanActor,
   input: { challenge: string; pin: string },
 ): Promise<ScanSession> {
-  refuseKiosk(actor.scanner);
   const scanner = requireSignIn(actor);
+  await requireKioskStaffOn(ctx, scanner);
   const now = ctx.clock.now();
   const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);
   if (row?.purpose !== 'sign_in' || !row.staffId || !row.badgeId || !row.factor)
     throw challengeInvalid();
   if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scanner.id, row.id, now)))
     throw challengeInvalid();
+  // On a kiosk a wrong PIN also spends the kiosk's PIN budgets; only a bound session gives the slot back.
+  const refund = isKioskRole(scanner.deviceRole)
+    ? await reserveKioskPinStepBudget(ctx, scanner)
+    : null;
   const verified = await verifyBadgePin(
     ctx,
     { orgId: actor.orgId, scannerId: scanner.id, staffId: row.staffId },
@@ -269,7 +277,14 @@ export async function signInWithBadgePin(
   if (!staff || !commit || commit.staffId !== row.staffId) throw notAccepted();
   await checkSignInFence(ctx, scanner, staff);
   const factor: BadgeFactor = row.factor;
-  const level = checkLevel({ factor, pin: 'personal' }, 'signIn', policyRead.policy);
+  const level = checkLevel(
+    { factor, pin: 'personal' },
+    'signIn',
+    policyRead.policy,
+    kioskFloor(scanner),
+  );
   if (!level.ok) throw notAccepted();
-  return bind(ctx, actor, commit, level.level, verified.rehash);
+  const session = await bind(ctx, actor, commit, level.level, verified.rehash);
+  if (refund) await refundKioskBudget(ctx, actor, scanner, refund);
+  return session;
 }

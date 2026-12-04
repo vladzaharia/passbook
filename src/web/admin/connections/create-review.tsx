@@ -112,9 +112,10 @@ export function reviewSections(r: CreateReview): WizardReviewSection<CreateStepI
 export function syncLine(r: Pick<CreateReview, 'life' | 'defaultMinutes' | 'upload'>) {
   if (r.upload) return 'The first file applies now.';
   if (r.life.mode === 'webhook') return undefined;
-  return r.life.mode === 'manual' || r.life.mode === 'snapshot'
-    ? 'Sync runs when you start it.'
-    : `Syncs run ${issueWhen(r)}.`;
+  if (r.life.mode === 'manual' || r.life.mode === 'snapshot') return 'Sync runs when you start it.';
+  const minutes =
+    r.life.intervalMinutes.trim() || (r.defaultMinutes ? String(r.defaultMinutes) : '');
+  return `The first sync runs now, then ${minutes ? `every ${minutes} min` : 'on a schedule'}.`;
 }
 
 export function passLine(r: Pick<CreateReview, 'life' | 'defaultMinutes' | 'upload'>) {

@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from '../../shared/copy/scan-ended.ts';
-import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
+import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
@@ -15,6 +15,8 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
+import { requestTypeCheck, watch } from './type-switch/state.ts';
+import { useTypeWatch } from './type-switch/use-type-watch.ts';
 import { pausedLine, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
@@ -26,9 +28,6 @@ const PairConfirm = lazy(() =>
 const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paired })));
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
-);
-const RoleUnlock = lazy(() =>
-  import('./role/unlock-sheet.tsx').then((m) => ({ default: m.RoleUnlock })),
 );
 const KioskBoot = lazy(() =>
   import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
@@ -77,6 +76,8 @@ function ScanBoot() {
         csrf: csrf.get,
         scope: () => scope.current,
         refreshConfig: () => refresh.current(),
+        type: () => watch.type,
+        typeChanged: requestTypeCheck,
       }),
     [csrf],
   );
@@ -86,6 +87,12 @@ function ScanBoot() {
   const { refetch } = session;
   const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
+  const unknownType = useTypeWatch(
+    api,
+    session.session,
+    session.phase === 'error',
+    session.refetch,
+  );
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
     code: string;
@@ -121,6 +128,7 @@ function ScanBoot() {
       previewPair(session.pairCode);
     }
   }, [session.pairCode, previewPair]);
+  if (unknownType) return unknownType;
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {
     if (session.session.workspace && session.session.workspace.session.status !== 'active')
       return (
@@ -165,17 +173,7 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return (
-        <>
-          <LiveScreen session={session.session} refetch={session.refetch} />
-          {session.session.scanner?.kind === 'device' &&
-          isCustomerRole(session.session.scanner.deviceRole) ? (
-            <Suspense fallback={null}>
-              <RoleUnlock api={api} refetch={session.refetch} />
-            </Suspense>
-          ) : null}
-        </>
-      );
+      return <LiveScreen session={session.session} refetch={session.refetch} />;
     if (session.session.state === 'staff_required')
       return (
         <ScanShell

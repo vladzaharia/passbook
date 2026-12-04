@@ -9,7 +9,7 @@ import type { Arrival } from '../../ui/webhook-setup/types.ts';
 import { ORG } from '../passes/test-fixtures.ts';
 import { recordNoun } from './setup-api.ts';
 import { GUIDES, ledgerRow, RECIPE_IDS, setupHandlers, setupOf, URL_C9 } from './setup-fixtures.ts';
-import { holdSecret } from './setup-handoff.ts';
+import { heldSecret, holdSecret } from './setup-handoff.ts';
 
 const membership = membershipFixture(ORG.id, { orgName: ORG.name, orgSlug: ORG.slug });
 const strip = (text: string) => text.replace(/\*\*|`/g, '');
@@ -209,6 +209,23 @@ describe('setup page: where it resumes', () => {
     expect(patches[0]?.overlapSeconds).toBe(86_400);
     expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
   });
+
+  it('makes a new secret from its own group: no nested form, Enter does not advance', async () => {
+    const user = userEvent.setup();
+    const patches: Record<string, unknown>[] = [];
+    await open('woocommerce-orders', { patches });
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    await user.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
+    expect(document.querySelector('form form')).toBeNull();
+    expect(screen.getByRole('button', { name: 'New secret' })).toHaveAttribute('type', 'button');
+    await user.click(screen.getByRole('radio', { name: '1 hour' }));
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(patches[0]?.webhookSecret).toMatch(/^[0-9a-f]{64}$/));
+    expect(patches[0]?.overlapSeconds).toBe(3600);
+    expect(patches).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
+  });
 });
 
 describe('setup page: the custom path', () => {
@@ -257,6 +274,27 @@ describe('setup page: leaving', () => {
     );
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/connections\/c9$/));
     expect(calls).not.toContain('DELETE');
+  });
+
+  it('Leave drops the held secret', async () => {
+    const user = userEvent.setup();
+    holdSecret('c9', 'a'.repeat(64));
+    const { router } = await open('calcom-bookings', { values: { hasSecret: true } });
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/connections\/c9$/));
+    expect(heldSecret('c9')).toBeUndefined();
+  });
+
+  it('unmounting drops the held secret', async () => {
+    holdSecret('c9', 'b'.repeat(64));
+    const { unmount } = await open('calcom-bookings', { values: { hasSecret: true } });
+    await screen.findByRole('heading', { name: 'Copy the secret', level: 2 });
+    expect(heldSecret('c9')).toBeDefined();
+    unmount();
+    expect(heldSecret('c9')).toBeUndefined();
   });
 });
 

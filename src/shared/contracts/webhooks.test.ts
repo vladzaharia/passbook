@@ -73,13 +73,14 @@ const DATA: Record<string, object> = {
     deviceRole: 'kiosk',
     status: 'paused',
   },
+  'scanner.type_changed': { scannerId: 'sc1', sessionId: 'se1', from: 'scanner', to: 'kiosk' },
   'webhook.test': {},
 };
 const NULL_PASS = (type: string) =>
   type === 'webhook.test' ||
   type.startsWith('connection.') ||
   type.startsWith('help_request.') ||
-  type === 'scanner.status_changed';
+  type.startsWith('scanner.');
 const CONNECTION = { id: '0193a1b2-0000-7000-8000-000000000002', connectorType: 'generic' };
 
 describe('webhook catalog', () => {
@@ -187,6 +188,8 @@ describe('API key scopes', () => {
       'scans:write',
       'connections:read',
       'connections:write',
+      'connections:credentials',
+      'webhooks:read',
       'webhooks:manage',
       'zapier:hooks',
       'templates:write',
@@ -211,6 +214,8 @@ describe('API key scopes', () => {
       'logs:read',
       'billing:read',
       'billing:write',
+      'data-requests:read',
+      'data-requests:write',
       'assistant:run',
       'platform:read',
       'platform:orgs',

@@ -5,18 +5,16 @@ import { WEBHOOK_EVENT_TYPES, type WebhookEndpointDto } from '@/shared/contracts
 import { WEBHOOKS_COPY } from '@/shared/copy/developers-webhooks.ts';
 import { Deliveries } from '../../admin/connections/webhooks/deliveries.tsx';
 import { type Revealed, RevealSheet } from '../../developers/ui/reveal-sheet.tsx';
-import { StepUp } from '../../developers/ui/step-up.tsx';
 import { errorMessage } from '../../lib/errors.ts';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { toast } from '../../ui/toaster.tsx';
 import { IdChip } from '../bench/id-chip.tsx';
 import { Inspector } from '../bench/inspector.tsx';
 import { StatusChip } from '../bench/status-chip.tsx';
 import { BenchTime } from '../bench/time.tsx';
-import { stepUpOf } from './api.ts';
 import { endpointLabel } from './model.ts';
 import { SendButton } from './send.tsx';
 import { StoredRequests } from './stored-requests.tsx';
-import { useHere } from './use-address.ts';
 import { useDeliveryHost, useEventsApi } from './use-events.ts';
 
 const TYPES = ['webhook.test', ...WEBHOOK_EVENT_TYPES.filter((t) => t !== 'webhook.test')];
@@ -24,21 +22,20 @@ const OLD_SECRET_MS = 24 * 3_600_000;
 
 export const SEND_TEST_ID = 'wb-send-test';
 
-/** The ways an endpoint's calls fail that are worth a sentence of their own: a step-up, else the message. */
+/** A failed call says its message; a step-up opens the shared dialog, and its Confirmed button runs the call again. */
 function useGuarded() {
-  const [stepUp, setStepUp] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   return {
-    stepUp,
     error,
-    reset: () => {
-      setStepUp(null);
-      setError(null);
-    },
-    fail: (cause: unknown) => {
-      const asked = stepUpOf(cause);
-      if (asked !== null) setStepUp(asked);
-      else setError(errorMessage(cause));
+    reset: () => setError(null),
+    fail: (cause: unknown, label: string, retry: () => unknown) => {
+      if (isStepUp(cause)) {
+        requestStepUp({
+          signInUrl: (cause as { signInUrl?: string }).signInUrl,
+          label,
+          retry: { label, run: retry },
+        });
+      } else setError(errorMessage(cause));
     },
   };
 }
@@ -71,7 +68,6 @@ export function EndpointInspector({
   const qc = useQueryClient();
   const host = useDeliveryHost();
   const guard = useGuarded();
-  const here = useHere();
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<'rotate' | 'delete' | null>(null);
   const [revealed, setRevealed] = useState<Revealed | null>(null);
@@ -83,13 +79,13 @@ export function EndpointInspector({
     if (focusSend) document.getElementById(SEND_TEST_ID)?.focus();
   }, [focusSend, endpoint.id]);
 
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<void>, label: string) {
     guard.reset();
     setBusy(true);
     try {
       await work();
     } catch (cause) {
-      guard.fail(cause);
+      guard.fail(cause, label, () => run(work, label));
     } finally {
       setBusy(false);
       setAsking(null);
@@ -107,24 +103,24 @@ export function EndpointInspector({
           `The endpoint ${r.status ? `answered ${r.status}` : `did not answer (${r.errorCode ?? 'no answer'})`}.`,
           'Could not deliver',
         );
-    });
+    }, 'Sending the test');
   const toggle = () =>
     run(async () => {
       await api.update(endpoint.id, { status: endpoint.status === 'active' ? 'paused' : 'active' });
       await done();
-    });
+    }, 'Updating the endpoint');
   const remove = () =>
     run(async () => {
       await api.remove(endpoint.id);
       await done();
       toast.success('Endpoint deleted');
       onGone();
-    });
+    }, 'Deleting the endpoint');
   const rotate = () =>
     run(async () => {
       const { secret } = await api.rotate(endpoint.id, 24);
       setRevealed({ name: WEBHOOKS_COPY.reveal.env, secret, stopsAt: Date.now() + OLD_SECRET_MS });
-    });
+    }, 'Rotating the secret');
 
   const tone = endpoint.status === 'active' ? 'success' : 'neutral';
   return (
@@ -169,7 +165,6 @@ export function EndpointInspector({
       onNext={onNext}
     >
       <div className="flex min-w-0 flex-col gap-5">
-        {guard.stepUp !== null ? <StepUp signInUrl={guard.stepUp} next={here} /> : null}
         {guard.error ? (
           <p className="wh-msg" role="alert">
             {guard.error}

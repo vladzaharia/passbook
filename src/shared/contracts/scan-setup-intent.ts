@@ -10,7 +10,7 @@ import {
   DevicePairingSchema,
   ScanDeviceOverridesSchema,
   ScanningSessionSettingsSchema,
-  ScanSurfaceChoiceSchema,
+  ScanSurfaceSchema,
   SessionDatesSchema,
   SessionHoursSchema,
 } from './scanning-sessions.ts';
@@ -58,7 +58,7 @@ export const SetupEventSchema = z.union([
 ]);
 export type SetupEvent = z.infer<typeof SetupEventSchema>;
 
-export const SetupLayoutSchema = z.enum(['auto', 'phone', 'operator', 'customer']);
+export const SetupLayoutSchema = z.enum(['phone', 'operator', 'customer']);
 export const SetupDeviceSchema = z.strictObject({
   /** Absent: "<door> 1", "<door> 2". */
   name: PlainLineSchema(40).optional(),
@@ -173,7 +173,7 @@ export const PlannedDeviceSchema = z.strictObject({
   ref: PlanRef,
   name: PlainLineSchema(40),
   /** A Staff device's layout; absent on a Screen. */
-  surface: ScanSurfaceChoiceSchema.optional(),
+  surface: ScanSurfaceSchema.optional(),
   overrides: ScanDeviceOverridesSchema,
   /** Derived from the layout. */
   role: CreatableDeviceRoleSchema,

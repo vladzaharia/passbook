@@ -75,6 +75,67 @@ export function walletEnrolmentIssues(row: EnrolmentGateRow | null): boolean {
   );
 }
 
+/** The org layers' verdict and whether a non-issuing enrolment is Off (a source exists), from one row read. */
+export interface WalletOrgGate {
+  reason: Extract<WalletProviderDisabledReason, 'not_included' | 'not_enrolled'> | null;
+  off: boolean;
+}
+
+/**
+ * An enrolment with a live source that does not issue: switched Off or held. It reads Off, not "needs an
+ * account". A revoked row or one with no source still needs an account.
+ */
+export function walletEnrolmentIsOff(row: EnrolmentGateRow | null): boolean {
+  return (
+    row !== null &&
+    row.revoked_at === null &&
+    (row.credential_source_id ?? row.credential_id ?? null) !== null &&
+    !walletEnrolmentIssues(row)
+  );
+}
+
+/**
+ * The org layers alone (plan, then the org enrolment in `mode`), for a caller that owns the platform layer
+ * itself. A caller that already read the org's plan passes `entitled` and saves the read.
+ */
+export async function walletOrgGate(
+  db: D1Database,
+  provider: WalletProvider,
+  orgId: string,
+  mode: Mode,
+  entitled?: boolean,
+): Promise<WalletOrgGate> {
+  if (!(entitled ?? (await walletEntitled(db, provider, orgId))))
+    return { reason: 'not_included', off: false };
+  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
+  return walletEnrolmentIssues(row)
+    ? { reason: null, off: false }
+    : { reason: 'not_enrolled', off: walletEnrolmentIsOff(row) };
+}
+
+export async function walletOrgDisabledReason(
+  db: D1Database,
+  provider: WalletProvider,
+  orgId: string,
+  mode: Mode,
+  entitled?: boolean,
+): Promise<WalletOrgGate['reason']> {
+  return (await walletOrgGate(db, provider, orgId, mode, entitled)).reason;
+}
+
+/** `walletProviderDisabledReason` with whether a `not_enrolled` is really an Off enrolment. */
+export async function walletProviderGate(
+  db: D1Database,
+  provider: WalletProvider,
+  orgId: string,
+  mode: Mode,
+  entitled?: boolean,
+): Promise<{ reason: WalletProviderDisabledReason | null; off: boolean }> {
+  const releaseReason = walletProviderReleaseReason(provider, mode);
+  if (releaseReason) return { reason: releaseReason, off: false };
+  return walletOrgGate(db, provider, orgId, mode, entitled);
+}
+
 /**
  * Null when the provider may run for this org and mode, else the first failing layer. A caller that already
  * read the org's plan passes `entitled` and saves the read.
@@ -88,9 +149,7 @@ export async function walletProviderDisabledReason(
 ): Promise<WalletProviderDisabledReason | null> {
   const releaseReason = walletProviderReleaseReason(provider, mode);
   if (releaseReason) return releaseReason;
-  if (!(entitled ?? (await walletEntitled(db, provider, orgId)))) return 'not_included';
-  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
-  return walletEnrolmentIssues(row) ? null : 'not_enrolled';
+  return walletOrgDisabledReason(db, provider, orgId, mode, entitled);
 }
 
 /** The issuance state every DTO and page reports for a provider. */

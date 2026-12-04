@@ -187,7 +187,7 @@ export const QS_COPY = {
       copy: 'Copy request',
       copied: 'Copied',
       request: (email: string) =>
-        `Please invite ${email} to PassBook as a developer: Admin → Members → Invite member, with Developer access.`,
+        `Please invite ${email} to PassBook as a developer: Console → Members → Invite member, with Developer access.`,
       invited: (orgs: readonly string[]) =>
         `${orgs.join(', ')} invited you. Open the invitation email to finish.`,
       cta: 'Use another Polaris ID',

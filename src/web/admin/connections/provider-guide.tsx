@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import type { z } from 'zod';
 import type { ConnectionSetup } from '@/shared/contracts/connection-setup.ts';
+import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import type { InstructionStep } from '../../ui/instructions/instructions.tsx';
 import { Instructions } from '../../ui/instructions/instructions.tsx';
 import { SetupSources } from '../../ui/webhook-setup/index.ts';
@@ -7,6 +9,8 @@ import type { SetupValues } from '../../ui/webhook-setup/types.ts';
 import { providerGroup } from './create-wizard-steps.ts';
 import { exampleBody } from './payload-example.ts';
 import { SendSnippets } from './send-snippets.tsx';
+
+type Detail = z.infer<typeof ConnectionDetailSchema>;
 
 /** The server's guide steps as instructions: each names the side it is done on. */
 export function guideSteps(setup: ConnectionSetup): InstructionStep[] {
@@ -72,4 +76,41 @@ export function AddGuide({
       />
     </div>
   );
+}
+
+/** When passes issue after a delivery, as the tail of a sentence. */
+export function issuesLine(c: Pick<Detail, 'mode' | 'autoCreate' | 'autoEmail'>): string {
+  if (!c.autoCreate) return 'New records do not create passes.';
+  const when = c.mode === 'webhook' ? 'on each delivery' : 'on each delivery and each sync';
+  return `New records create passes ${when}${c.autoEmail ? ' and email them' : ''}.`;
+}
+
+/** The Test step: the sender's test command and the live check's verdict. */
+export function testStepOf({
+  setup,
+  place,
+  verified,
+  verifiedAt,
+  live,
+}: {
+  setup: ConnectionSetup;
+  place: string;
+  verified: boolean;
+  verifiedAt: number | undefined;
+  live: ReactNode;
+}): InstructionStep {
+  return {
+    id: 'test',
+    title: 'Send a test',
+    where: place,
+    parts: setup.test.command
+      ? [{ t: 'command', label: 'Test command', code: setup.test.command }]
+      : [],
+    check: {
+      state: verified ? 'ok' : 'waiting',
+      label: verified ? 'Signed delivery seen' : 'Waiting for a delivery…',
+      at: verifiedAt,
+      live,
+    },
+  };
 }

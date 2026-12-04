@@ -1162,6 +1162,13 @@ export const SEEDS: Record<string, unknown> = {
     updatedAt: T.now,
   },
   'scanners.patchScanningSessionsByIdDevicesByDeviceId request': { name: 'Front desk tablet' },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType request': {
+    type: 'operator',
+    revision: T.now,
+  },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
+  'scanners.postScanningSessionsByIdDevicesType request': { type: 'operator' },
+  'scanners.postScanningSessionsByIdDevicesType response': { dryRun: false, devices: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },
@@ -1181,6 +1188,24 @@ export const SEEDS: Record<string, unknown> = {
     brand: { accent: '#ffc400', mark: 'full' },
   },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
+  'scan.postScanKioskWalkIn request': {
+    details: {
+      firstName: 'Maya',
+      lastName: 'Okafor',
+      email: 'maya@example.com',
+      phone: '+1 206 555 0142',
+      company: 'Northwind Studio',
+      news: false,
+    },
+    acceptances: [
+      {
+        versionId: uuid('kiosk-walk-in-version'),
+        signerRole: 'self',
+        typedName: 'Maya Okafor',
+      },
+    ],
+    idempotencyKey: IDS.idem,
+  },
   'message-rules.postMessageRulesByIdTest request': { passId: IDS.pass },
   'message-rules.postMessageRulesByIdTest response': {
     ...RULE_RUN,

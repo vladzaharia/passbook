@@ -116,7 +116,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
   });
 
   it('refuses a stale sign-in, a pass operator and an API key, writing nothing', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const stale = session(adminId, now() - (STEP_UP_SECONDS + 60) * 1000);
     const res = await call('POST', `${staffId}/badges`, stale, { passId });
     expect(res.status).toBe(403);
@@ -124,11 +124,11 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
 
     const operator = (await makeUser(b.kit.fx)).id;
     await grantScanMembership(b.kit.fx, b.kit.org.id, operator, ['pass_operator']);
-    for (const [method, path] of [
-      ['POST', `${staffId}/badges`],
-      ['POST', `${staffId}/badge-pin/reset`],
+    for (const [method, path, body] of [
+      ['POST', `${staffId}/badges`, { passId }],
+      ['POST', `${staffId}/badge-pin/reset`, {}],
     ] as const)
-      expect((await call(method, path, session(operator), { passId })).status).toBe(403);
+      expect((await call(method, path, session(operator), body)).status).toBe(403);
 
     const key = fake.apiKey({ orgId: b.kit.org.id, scopes: ['org:write'] });
     const keyed = await call('POST', `${staffId}/badges`, key, { passId });
@@ -157,7 +157,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
   });
 
   it('refuses a second link of one pass and an ambiguous member number', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     expect((await call('POST', `${staffId}/badges`, session(), { passId })).status).toBe(201);
     const other = (await makeScanStaff(b.kit.fx, { orgId: b.kit.org.id, role: 'desk' })).id;
     const again = await call('POST', `${other}/badges`, session(), { passId });
@@ -165,7 +165,11 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
     expect(await code(again)).toBe('BADGE_PASS_LINKED');
 
     const member = `M-${b.kit.org.id}`;
-    const [p1, p2, p3] = [(await b.pass()).id, (await b.pass()).id, (await b.pass()).id];
+    const [p1, p2, p3] = [
+      (await b.pass({ holderEmail: 'holder@org.test' })).id,
+      (await b.pass({ holderEmail: 'holder@org.test' })).id,
+      (await b.pass({ holderEmail: 'holder@org.test' })).id,
+    ];
     await run(b.db, 'UPDATE passes SET lookup_hash = ? WHERE id IN (?, ?)', [
       await lookupHashOf(member),
       p1,
@@ -188,7 +192,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
   });
 
   it('links only with the exact tag set the preview showed', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const preview = await call('GET', `${staffId}/badges/preview?passId=${passId}`, session());
     expect(preview.status).toBe(200);
@@ -220,7 +224,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
   });
 
   it('unlinks with scanning:manage and no step-up; a pass operator is refused', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const linked = await call('POST', `${staffId}/badges`, session(), { passId });
     const { id } = (await linked.json()) as { id: string };
     const operator = (await makeUser(b.kit.fx)).id;
@@ -239,7 +243,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
       ['h', now(), staffId],
     );
     const before = await b.epoch(staffId);
-    const res = await call('POST', `${staffId}/badge-pin/reset`, session());
+    const res = await call('POST', `${staffId}/badge-pin/reset`, session(), {});
     expect(await res.json()).toEqual({ badgePinSet: false });
     expect(await b.epoch(staffId)).toBeGreaterThan(before);
     expect(await auditRows('scan_staff.badge_pin_reset')).toBe(1);

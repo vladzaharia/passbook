@@ -1,6 +1,7 @@
 import { PrintPdfQuerySchema } from '../../../shared/contracts/prints.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
+import { RequestInvalid } from '../../platform/errors-problem.ts';
 import { createRouter } from '../../platform/openapi.ts';
 import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
 import { requestTheme } from '../../ssr/head.ts';
@@ -102,7 +103,12 @@ holderPrintRoutes.post('/:token/print/void', async (c) => {
 holderPrintRoutes.get('/:token/print/pdf', async (c) => {
   const ctx = svc(c);
   const pass = await passForToken(ctx, c.req.param('token') ?? '');
-  const { face, turn } = PrintPdfQuerySchema.parse(c.req.query());
+  await assertHolderMayPrint(ctx, pass);
+  const parsed = PrintPdfQuerySchema.safeParse(c.req.query());
+  if (!parsed.success) throw new RequestInvalid(parsed.error);
+  const { face, turn } = parsed.data;
+  // The only writes on this GET are idempotent cache fills: the print's drawn-from version and hash (the same
+  // values on a repeat) and the R2 copy, which a hit serves without drawing again.
   const pdf = await ticketPdf(ctx, pass, 'holder', linkWriter(pass), {
     face,
     turn: turn === '180' ? 180 : 0,

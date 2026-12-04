@@ -86,6 +86,8 @@ export interface NewPassDraft {
   setEmail: Setter<string>;
   send: boolean;
   setSend: Setter<boolean>;
+  /** An explicit pick: the box no longer checks itself when the address turns valid. */
+  chooseSend: (value: boolean) => void;
   validEmail: boolean;
   inputErrors: Partial<Record<string, string>>;
   reviewed: ReviewedPass | undefined;

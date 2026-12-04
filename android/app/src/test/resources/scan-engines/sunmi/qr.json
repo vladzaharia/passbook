@@ -1,0 +1,13 @@
+{
+  "vendor": "sunmi",
+  "verified": true,
+  "sender": "com.sunmi.scanner",
+  "action": "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED",
+  "extras": {
+    "data": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP"
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": null
+  }
+}

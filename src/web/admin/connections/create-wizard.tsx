@@ -105,7 +105,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     connector: outboundPick ? tileLabel : sourceName || undefined,
     config: draft.name.trim() || undefined,
     objects: objects.length > 0 ? objects.join(', ') : undefined,
-    mapping: noMappings ? undefined : `${Object.keys(mapped.mapping).length} fields`,
+    mapping: noMappings ? undefined : `${Object.keys(mapped.mapping).length} mapped`,
     rules: readOnly(info) || !d.outbound ? 'Inbound only' : 'Sends changes',
     lifecycle: MODE_LABEL[life.mode],
   };
@@ -156,7 +156,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         await create.mutateAsync({ orgId, scope: started });
       } catch (cause) {
         // A failure that lands after the organization changed belongs to the old visit.
-        if (d.currentScope.current !== started) return;
+        if (d.currentScope.current.orgId !== started.orgId) return;
         throw cause;
       }
     },
@@ -200,6 +200,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           name: info?.displayName ?? draft.name,
           review,
           oauth2: info?.capabilities.auth === 'oauth2',
+          secretHeld: Boolean(created.secret),
           after,
           onAnother: () => window.location.assign('/admin/connections/new'),
         })
@@ -211,11 +212,13 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         title="New connection"
         wizard={w}
         finishLabel={
-          outboundPick
-            ? 'Set up sending'
-            : noMappings
-              ? 'Create without mappings'
-              : 'Create connection'
+          w.formError
+            ? 'Try again'
+            : outboundPick
+              ? 'Set up sending'
+              : noMappings
+                ? 'Create without mappings'
+                : 'Create connection'
         }
         busy={Boolean(created)}
         result={result}

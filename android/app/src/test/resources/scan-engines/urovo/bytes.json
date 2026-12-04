@@ -1,0 +1,16 @@
+{
+  "vendor": "urovo",
+  "verified": false,
+  "sender": "com.ubx.scanner",
+  "action": "android.intent.ACTION_DECODE_DATA",
+  "extras": {
+    "barcode": {
+      "utf8": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP"
+    }
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": null
+  },
+  "note": "text extra absent: the raw bytes are decoded as UTF-8"
+}

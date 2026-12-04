@@ -11,7 +11,6 @@ import { Breadcrumbs, ConfirmDialog, toast, useWizard, WizardFrame } from '../..
 import { type InstructionStep, Instructions } from '../../ui/instructions/instructions.tsx';
 import { useRotateSecret } from '../../ui/webhook-setup/index.ts';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
-import { useTemplate } from '../templates/api.ts';
 import { useConnectionActions } from './api.ts';
 import {
   type CreateStepId,
@@ -21,23 +20,16 @@ import {
   providerSteps,
 } from './create-wizard-steps.ts';
 import { MODE_LABEL } from './labels.ts';
-import { AddGuide } from './provider-guide.tsx';
+import { AddGuide, issuesLine, testStepOf } from './provider-guide.tsx';
 import { ProviderLive, ProviderPanel } from './provider-panel.tsx';
 import { signingSecretError } from './recipe-copy.ts';
 import { SecretStep } from './secret-step.tsx';
 import { arrivalLoader, useNotIssued } from './setup-api.ts';
-import { dropSecret, heldSecret } from './setup-handoff.ts';
+import { dropSecret, heldSecret, useClearSecretsOnOrgSwitch } from './setup-handoff.ts';
 import { generateSecret } from './webhook.tsx';
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
 type Overlap = 0 | 3600 | 86_400 | 604_800;
-
-/** When passes issue after a delivery, as the tail of a sentence. */
-function issuesLine(c: Pick<Detail, 'mode' | 'autoCreate' | 'autoEmail'>): string {
-  if (!c.autoCreate) return 'New records do not create passes.';
-  const when = c.mode === 'webhook' ? 'on each delivery' : 'on each delivery and each sync';
-  return `New records create passes ${when}${c.autoEmail ? ' and email them' : ''}.`;
-}
 
 /**
  * The provider's side of a webhook: the first phase is done and locked (it is edited on the
@@ -59,7 +51,7 @@ export function ProviderWizard({
   const navigate = useNavigate();
   const zone = useOrgTimeZone(connection.orgId);
   const actions = useConnectionActions(connection.id);
-  const { membership } = useOrgScope();
+  const { orgId: activeOrgId } = useOrgScope();
   const { origin } = setup.secret;
   const provider = setup.provider.name;
   const [stored, setStored] = useState(false);
@@ -88,10 +80,6 @@ export function ProviderWizard({
   });
   const load = useMemo(() => arrivalLoader(connection.id), [connection.id]);
   const notIssued = useNotIssued(connection.id);
-  const templateOrg = membership?.capabilities.includes('templates:read')
-    ? connection.orgId
-    : undefined;
-  useTemplate(templateOrg ? (connection.defaultTemplateId ?? undefined) : undefined, templateOrg);
 
   const open = () =>
     void navigate({
@@ -143,6 +131,12 @@ export function ProviderWizard({
     if (openAt === 'secret') w.jump('secret');
     else if (!held && hasSecret) w.jump('test');
   }, []);
+  // The held secret serves one reveal: it goes when the page closes or the org changes.
+  useEffect(() => () => dropSecret(connection.id), [connection.id]);
+  useClearSecretsOnOrgSwitch(activeOrgId, () => {
+    setHeld(undefined);
+    setSaved(false);
+  });
   // PassBook's own secret is shown once: it goes when the step is left.
   const wasOn = useRef(w.id);
   useEffect(() => {
@@ -198,7 +192,7 @@ export function ProviderWizard({
   const place = providerGroup(provider);
   const secretStep: InstructionStep = {
     id: 'secret',
-    title: origin === 'provider' ? 'Paste the secret' : 'Copy the secret',
+    title: origin === 'provider' ? 'Paste it here' : 'Copy it now',
     where: origin === 'provider' ? place : 'In PassBook',
     parts: [
       {
@@ -237,20 +231,7 @@ export function ProviderWizard({
             : { state: 'waiting', label: 'Waiting for you to copy it' }
           : { state: 'idle', label: 'Make a new secret to see it again' },
   };
-  const testStep: InstructionStep = {
-    id: 'test',
-    title: 'Send a test',
-    where: place,
-    parts: setup.test.command
-      ? [{ t: 'command', label: 'Test command', code: setup.test.command }]
-      : [],
-    check: {
-      state: verified ? 'ok' : 'waiting',
-      label: verified ? 'Signed delivery seen' : 'Waiting for a delivery…',
-      at: verifiedAt,
-      live: live(),
-    },
-  };
+  const testStep = testStepOf({ setup, place, verified, verifiedAt, live: live() });
   const shown = w.errors.secret ?? w.errors.copy;
   const body =
     w.id === 'add' ? (
@@ -263,6 +244,9 @@ export function ProviderWizard({
     ) : (
       <Instructions label="Send a test" steps={[testStep]} zone={zone} />
     );
+  const unseen = setup.subscriptions.topics
+    .filter((t) => t.required && !t.verified && !seen.includes(t.id))
+    .map((t) => t.label ?? t.id);
   const result = finished
     ? {
         title: `${provider} is sending`,
@@ -270,6 +254,9 @@ export function ProviderWizard({
         next: [
           { title: 'Deliveries arrive', line: 'Each one shows in Activity.' },
           { title: 'Passes issue', line: issuesLine(connection) },
+          ...(unseen.length > 0
+            ? [{ title: 'Topics', line: `${unseen.join(', ')} not seen yet.` }]
+            : []),
         ],
         secondary: {
           label: 'Add another',

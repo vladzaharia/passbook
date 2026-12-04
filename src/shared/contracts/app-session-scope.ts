@@ -47,6 +47,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/broadcasts',
   '/api/v1/bundles',
   '/api/v1/connectors',
+  '/api/v1/data-requests',
   '/api/v1/delivery',
   '/api/v1/docs',
   '/api/v1/events',
@@ -72,6 +73,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   // Default deny, pending the native stream's class (kiosk, scan hosts, device credential and tag program routes).
   '/api/v1/kiosk-presets',
   '/api/v1/scan-hosts',
+  '/api/v1/scan',
   '/api/v1/scan/device/diagnostics',
   '/api/v1/scan/kiosk',
   '/api/v1/scan/tag-programs',
@@ -102,6 +104,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/d',
   '/developers',
   '/door',
+  '/h',
   '/health',
   '/hooks',
   '/j',

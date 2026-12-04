@@ -49,7 +49,12 @@ export function rolesGranting(capability: OrgCapability): OrgRole[] {
 }
 
 /** Capabilities that administer the org, its members or its credentials: granting one needs a recent sign-in. */
-const ADMIN_CAPABILITIES: OrgCapability[] = ['org:manage', 'members:manage', 'integrations:manage'];
+const ADMIN_CAPABILITIES: OrgCapability[] = [
+  'org:manage',
+  'members:manage',
+  'integrations:manage',
+  'billing:manage',
+];
 
 /** Roles that hold an administering capability, read from the grants above so a new role is covered. */
 export const ADMINISTERING_ROLES: readonly OrgRole[] = (

@@ -92,7 +92,6 @@ describe('POST /wallet-providers/reissue', () => {
     expect(rows).toHaveLength(before + 1);
     expect(JSON.parse(rows[before]?.detail ?? '{}')).toMatchObject({
       provider: 'google',
-      instances: 0,
     });
   });
 

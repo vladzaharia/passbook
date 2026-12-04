@@ -49,7 +49,21 @@ After every Worker version runs V2 and the problem rows are fixed, ask for a sec
 printf %s 2:b | npx wrangler secret put KEK_RESEAL
 ```
 
-## 5. Rotate what the reseal cannot
+## 5. Reissue rolling pass codes
+
+The reseal keeps each rolling seed, and the codes derive from the seed and the master key of the version that sealed it. Seeds made under V1 are fresh seeds the attacker could rebuild. Once V2 is deployed, ask the cron `passes.rolling_reseed` to replace them in batches. It gives each pass a fresh seed on V2 and clears its replay marks. Wallet emit is not built yet, so no wallet copy carries a rolling code and nothing needs a refresh today. Each batch logs `passes.rolling_reseed`; the line `passes.rolling_reseed_done` ends the run.
+
+```sh name=put-rolling-reseed confirm="Set ROLLING_RESEED=1 on the production Worker? Every rolling pass code made under KEK 1 is replaced."
+printf %s 1 | npx wrangler secret put ROLLING_RESEED
+```
+
+Remove the secret when no seed is left under V1:
+
+```sh name=delete-rolling-reseed confirm="Delete ROLLING_RESEED from the production Worker?"
+npx wrangler secret delete ROLLING_RESEED
+```
+
+## 6. Rotate what the reseal cannot
 
 - **Already-read secrets.** The reseal cannot protect a secret the attacker already read. Rotate it at the source:
   - links (`rotate-link`)
@@ -70,6 +84,6 @@ printf %s 2:b | npx wrangler secret put KEK_RESEAL
 - **NFC programming sessions.** It skips the session envelopes (`nfc_tag_programs.sess_*`), which expire within minutes.
 - **Copies outside the database.** It does not touch backups, exports or logs taken before it finished.
 
-## 6. Remove V1
+## 7. Remove V1
 
-Run steps 3 to 5 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.
+Run steps 3, 4 and 6 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.

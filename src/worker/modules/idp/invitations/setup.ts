@@ -7,7 +7,7 @@ import { AppError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpClient } from '../client.ts';
 import { challengedInvite, ledgerOf } from './challenge.ts';
-import { signupSpecOf } from './groups.ts';
+import { guardedSpecOf } from './groups.ts';
 import { INVITE_REASON } from './reasons.ts';
 import { setupsOf } from './repo-resolve.ts';
 import { insertSetup } from './repo-writes.ts';
@@ -38,7 +38,7 @@ export async function setupInvitation(
     );
   const rpc = idpClient(ctx.env, ctx.log);
   const write = ledgerOf(invite, INVITE_REASON.setup);
-  const signup = await rpc.createSignup(await signupSpecOf(db, invite), write);
+  const signup = await rpc.createSignup(await guardedSpecOf(ctx, invite), write);
   if ('dryRun' in signup)
     throw new AppError(
       'IDP_UNAVAILABLE',

@@ -1,20 +1,19 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
-import { entriesOf, HOME, type Step, tick, toHome } from './reduce.ts';
+import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
+import { onStaff, onStaffRead } from './reduce-badge.ts';
+import { reduceWalkin, walkInOpen } from './reduce-walkin.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
-import type {
-  KioskEffect,
-  KioskEvent,
-  KioskHelpView,
-  KioskScreen,
-  KioskState,
-  WalkInDraft,
-} from './types.ts';
+import type { KioskEffect, KioskEvent, KioskHelpView, KioskScreen, KioskState } from './types.ts';
 
 type Ev<K extends KioskEvent['type']> = Extract<KioskEvent, { type: K }>;
 
+/** Leaving a staff screen that holds, or is getting, a server sign-in always ends it. */
+const leavesStaff = (from: KioskScreen, next: KioskScreen): boolean =>
+  from.s === 'staff' && (from.phase === 'menu' || from.busy) && next.s !== 'staff';
+
 const to = (state: KioskState, screen: KioskScreen, effects: KioskEffect[] = []): Step => ({
   state: { ...state, screen },
-  effects,
+  effects: leavesStaff(state.screen, screen) ? [...effects, { t: 'staffSignOut' }] : effects,
 });
 
 /** Server answers that mean "nobody found", so three of them lock find me. */
@@ -22,8 +21,6 @@ const isMiss = (view: KioskView): boolean =>
   view.screen === 'see_desk' ||
   view.screen === 'locked' ||
   (view.screen === 'choose' && (view.rows?.length ?? 0) === 0);
-
-const emptyDraft = (): WalkInDraft => ({ details: {}, acceptances: [], idempotencyKey: null });
 
 function onView(s: KioskState, e: Ev<'view'>): Step {
   if (e.epoch !== s.epoch) return { state: s, effects: [] };
@@ -36,7 +33,9 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         ? { misses, until: e.now + T.LOOKUP_LOCK }
         : { misses, until: lock.until };
   }
-  const next = { ...s, lock, halt: s.halt === 'closed' ? null : s.halt };
+  const lastRefusal = e.source === 'pass' && e.view.screen === 'see_desk' ? e.now : null;
+  const hostSearches = e.source === 'walkin' ? 0 : s.hostSearches;
+  const next = { ...s, lock, lastRefusal, hostSearches, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   const sc = s.screen;
@@ -57,9 +56,9 @@ function onFail(s0: KioskState, e: Ev<'fail'>): Step {
   if (capped)
     s = { ...s, lock: { misses: 0, until: e.now + (e.retryAfterMs ?? T.LOOKUP_CAP_LOCK) } };
   const net = e.kind === 'network' && s.net.online ? { online: false, since: e.now } : s.net;
-  // A transport or server error is not a miss: lookup and code go to the desk slate, walk-in stays on its form.
-  if (e.kind === 'server' && sc.s === 'walkin')
-    return to({ ...s, net }, { ...sc, step: 'form', failed: true });
+  // A walk-in that never reached the server keeps its answers: Check in retries under the same key.
+  if (e.kind === 'network' && sc.s === 'walkin')
+    return to({ ...s, net }, { ...sc, sending: false, failed: true });
   return to(
     { ...s, net },
     {
@@ -106,9 +105,7 @@ function onOpen(s: KioskState, e: Ev<'open'>): Step {
         ? to(s, { s: 'code', value: '', busy: false, failed: false })
         : { state: s, effects: [] };
     case 'walkin':
-      return en.walkIn
-        ? to(s, { s: 'walkin', step: 'form', draft: emptyDraft(), failed: false })
-        : { state: s, effects: [] };
+      return en.walkIn ? walkInOpen(s) : { state: s, effects: [] };
     case 'help':
       return raise(s, e);
     case 'admit':
@@ -121,6 +118,7 @@ function onOpen(s: KioskState, e: Ev<'open'>): Step {
         refusals: 0,
         error: null,
         who: null,
+        challenge: null,
         touchedAt: e.now,
       });
   }
@@ -139,25 +137,10 @@ function onHelpView(s: KioskState, e: Ev<'helpView'>): Step {
     ]);
   }
   if (v.state === 'open' || v.state === 'claimed')
-    return to(s, { ...sc, phase: 'waiting', onTheWay: v.onTheWay });
+    // Sticky: a poll never un-promises help the raise said was coming.
+    return to(s, { ...sc, phase: 'waiting', onTheWay: sc.onTheWay || v.onTheWay });
   // Denied, expired, cancelled, handled: nothing left to wait for. The request is over, so no cancel.
   return toHome({ ...s, screen: { ...sc, requestId: null } }, e.now);
-}
-
-function onStaff(s: KioskState, e: KioskEvent): Step {
-  const sc = s.screen;
-  if (sc.s !== 'staff') return { state: s, effects: [] };
-  if (e.type === 'staffPin' && sc.phase === 'pin' && !sc.busy)
-    return to(
-      { ...s, idle: { lastInputAt: e.now, warning: false } },
-      { ...sc, busy: true, error: null },
-      [{ t: 'staffSignIn', epoch: s.epoch, pin: e.pin }],
-    );
-  if (e.type === 'staffIn' && e.epoch === s.epoch)
-    return to(s, { ...sc, phase: 'menu', busy: false, who: e.who, touchedAt: e.now });
-  if (e.type === 'staffFail' && e.epoch === s.epoch)
-    return to(s, { ...sc, busy: false, refusals: sc.refusals + 1, error: e.error });
-  return { state: s, effects: [] };
 }
 
 /** Pure: `(state, event) -> state and effects`. Time arrives only on `event.now`. */
@@ -176,10 +159,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
       return { state: { ...s, rosterQualifies: e.qualifies }, effects: [] };
     case 'halt': {
       if (e.halt === s.halt) return { state: s, effects: [] };
-      if (!e.halt) return { state: { ...s, halt: null }, effects: [] };
-      if (sc.s === 'staff') return { state: { ...s, halt: e.halt }, effects: [] };
-      const home = toHome(s, e.now);
-      return { ...home, state: { ...home.state, halt: e.halt } };
+      const t = { ...s, halt: e.halt, lastRefusal: e.halt === 'paused' ? null : s.lastRefusal };
+      return !e.halt || sc.s === 'staff' ? { state: t, effects: [] } : toHome(t, e.now);
     }
     case 'view':
       return onView(s, e);
@@ -200,9 +181,10 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
     case 'staffPin':
     case 'staffIn':
     case 'staffFail':
+    case 'staffChallenge':
       return onStaff(s, e);
     case 'opened':
-      return sc.s === 'view' && sc.view.handoff
+      return sc.s === 'view' && sc.view.handoff && sc.view.handoff.id === e.id
         ? { state: { ...s, screen: { s: 'opened', since: e.now } }, effects: [] }
         : { state: s, effects: [] };
     default:
@@ -212,7 +194,9 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
 
 /** Everything a guest does. Each counts as input, so it restarts the idle clock. */
 function reduceInput(base: KioskState, e: KioskEvent): Step {
-  const s: KioskState = { ...base, idle: { lastInputAt: e.now, warning: false } };
+  // Only a new guest flow ends the chance to admit the last refusal; going home, help and touches do not.
+  const lastRefusal = startsFlow(e) ? null : base.lastRefusal;
+  const s: KioskState = { ...base, lastRefusal, idle: { lastInputAt: e.now, warning: false } };
   const sc = s.screen;
   const keep = { state: base, effects: [] as KioskEffect[] };
   switch (e.type) {
@@ -222,7 +206,9 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'done':
       return sc.s === 'home' ? keep : toHome(s, e.now);
     case 'scan': {
+      if (sc.s === 'staff') return onStaffRead(s, sc, e);
       if (s.halt === 'paused' || !s.config?.entries.pass) return keep;
+      if (sc.s === 'walkin' && sc.sending) return keep;
       const { state: home, effects } = toHome(s, e.now);
       const checking: KioskScreen = { s: 'checking', source: 'pass', since: e.now, visible: false };
       if (!s.net.online) {
@@ -292,24 +278,15 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
         { t: 'confirm', epoch: s.epoch, handles: sc.picked },
       ]);
     case 'walkInEdit':
-      if (sc.s !== 'walkin' || sc.step === 'sending') return keep;
-      return to(s, {
-        ...sc,
-        failed: false,
-        draft: {
-          ...sc.draft,
-          details: { ...sc.draft.details, ...e.patch },
-          ...(e.hostId !== undefined ? { hostId: e.hostId } : {}),
-          ...(e.acceptances ? { acceptances: e.acceptances } : {}),
-        },
-      });
-    case 'walkInGo': {
-      if (sc.s !== 'walkin' || sc.step === 'sending') return keep;
-      const draft = { ...sc.draft, idempotencyKey: sc.draft.idempotencyKey ?? e.key };
-      return to(s, { ...sc, step: 'sending', draft, failed: false }, [
-        { t: 'walkIn', epoch: s.epoch, draft },
-      ]);
-    }
+    case 'walkInSign':
+    case 'walkInMinor':
+    case 'walkInNext':
+    case 'walkInBack':
+    case 'walkInJump':
+    case 'walkInHost':
+    case 'hostsFound':
+    case 'walkInGo':
+      return reduceWalkin(s, e);
     default:
       return keep;
   }

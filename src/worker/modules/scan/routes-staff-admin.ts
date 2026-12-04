@@ -13,10 +13,12 @@ import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce } from './credential-once.ts';
 import { charged, orgOf } from './key-credentials.ts';
+import { countBadgesEver } from './repo-staff-badges.ts';
 import { STAFF_PAGE_MAX } from './repo-staff-page.ts';
 import {
   committedStaffOf,
@@ -34,6 +36,7 @@ import {
   resetStaffPinByKey,
   updateStaffByKey,
 } from './staff-admin-key.ts';
+import { BADGE_PIN_RESET_COPY } from './staff-admin-writes.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
@@ -91,6 +94,8 @@ export async function authorizedStaff(
 }
 
 const ADMIN = { scope: 'scanning:admin', capability: 'scanning:manage' } as const;
+/** A PIN is revealed: a session signed in within ten minutes; a key is exempt as before. */
+const REVEAL = { ...ADMIN, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 
 function sessionOf(auth: AuthContext) {
   if (auth.kind !== 'session') throw new ForbiddenError();
@@ -172,7 +177,7 @@ export function registerStaffAdmin(router: Router): void {
       method: 'post',
       path: '/',
       summary: 'Create a staff member and reveal their PIN once',
-      auth: ADMIN,
+      auth: REVEAL,
       body: CreateScanStaffSchema.strict(),
       response: CreatedStaff,
       status: 201,
@@ -212,7 +217,14 @@ export function registerStaffAdmin(router: Router): void {
       method: 'patch',
       path: '/{id}',
       summary: 'Update or disable a staff member',
-      auth: ADMIN,
+      // Making someone a Manager hands them the Manager role's reach: a recent sign-in.
+      auth: {
+        ...ADMIN,
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          when: async (c) => (await c.req.json().catch(() => null))?.role === 'manager',
+        },
+      },
       params: IdParamSchema,
       query: KeyOrgQuery,
       body: UpdateScanStaffSchema.strict(),
@@ -249,7 +261,7 @@ export function registerStaffAdmin(router: Router): void {
       method: 'post',
       path: '/{id}/reset-pin',
       summary: 'Replace a staff PIN and reveal it once',
-      auth: ADMIN,
+      auth: REVEAL,
       params: IdParamSchema,
       query: KeyOrgQuery,
       response: StaffPinSchema,
@@ -262,6 +274,15 @@ export function registerStaffAdmin(router: Router): void {
         k.auth.kind === 'api_key'
           ? await keyStaff(k, orgId, id)
           : (await authorizedStaff(k.ctx, k.auth, orgId, id)).staff;
+      const holdsOrgManage = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'org:manage').then(
+        () => true,
+        (e: unknown) => {
+          if (e instanceof ForbiddenError) return false;
+          throw e;
+        },
+      );
+      if (!holdsOrgManage && (await countBadgesEver(k.ctx.env.DB, found.orgId, found.id)) > 0)
+        throw new ForbiddenError(BADGE_PIN_RESET_COPY);
       const authority = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'scanning:manage');
       return credentialOnce(c, k.ctx, {
         orgId: found.orgId,
@@ -270,8 +291,22 @@ export function registerStaffAdmin(router: Router): void {
         execute: () =>
           charged(k.ctx, authority, 1, (committed) =>
             authority.kind === 'api_key'
-              ? resetStaffPinByKey(k.ctx, authority, k.actorId, found, k.ip, committed)
-              : resetStaffPin(k.ctx, sessionOf(k.auth), sessionAuthorityOf(authority), found),
+              ? resetStaffPinByKey(
+                  k.ctx,
+                  authority,
+                  k.actorId,
+                  found,
+                  holdsOrgManage,
+                  k.ip,
+                  committed,
+                )
+              : resetStaffPin(
+                  k.ctx,
+                  sessionOf(k.auth),
+                  sessionAuthorityOf(authority),
+                  found,
+                  holdsOrgManage,
+                ),
           ),
         redact: (v) => ({ ...v, pin: null }),
       });

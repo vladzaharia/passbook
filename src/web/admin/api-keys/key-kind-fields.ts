@@ -11,6 +11,8 @@ export const SHORT_EXPIRY = [
   { value: '30', label: '30 days' },
   { value: '90', label: '90 days' },
 ];
+/** Only a capped key (a Workbench token's) is offered this. */
+export const ONE_DAY_EXPIRY = { value: '1', label: '1 day' };
 /** Calls a minute a key may make; the plan's `api.rateTier` is the most it allows. */
 export const RATE_TIERS = [
   { value: 'default', label: 'Plan default' },

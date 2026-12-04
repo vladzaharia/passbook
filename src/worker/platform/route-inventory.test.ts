@@ -141,6 +141,7 @@ const SCANNER = [
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
+  'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/push',
@@ -160,14 +161,18 @@ const SCANNER = [
   'GET /api/v1/scan/stats',
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
+  'GET /api/v1/scan/kiosk/live',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
+  'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
+  'POST /api/v1/scan/kiosk/walk-in',
   'POST /api/v1/scan/kiosk/heartbeat',
   'POST /api/v1/scan/kiosk/lookup',
   'POST /api/v1/scan/kiosk/staff/admit',
@@ -197,7 +202,6 @@ const SCANNER = [
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
   'POST /api/v1/scan/roll-call/:id/marks',
-  'POST /api/v1/scan/role',
   'POST /api/v1/scan/scans/:scanId/undo',
   'POST /api/v1/scan/session/open-now',
   'POST /api/v1/scan/sign-out',
@@ -298,12 +302,18 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'GET /api/v1/me/data-requests/:id/export',
+  'GET /api/v1/me/data-requests/orgs',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
   'GET /api/v1/developer/access',
   'GET /api/v1/me/approvals',
   'GET /api/v1/me/approvals/:id',
+  'GET /api/v1/me/badges',
   'GET /api/v1/me/emails',
   'GET /api/v1/me/pass-removals/:id',
   'GET /api/v1/me/passes',
@@ -314,6 +324,7 @@ const HOLDER_ROUTES = [
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/scanner-apps',
   'POST /api/v1/me/approvals/:id/not-me',
+  'POST /api/v1/me/badges/:staffId/not-me',
   'POST /api/v1/me/emails',
   'POST /api/v1/me/emails/:email/primary',
   'POST /api/v1/me/passes/:id/lost-phone',
@@ -322,6 +333,7 @@ const HOLDER_ROUTES = [
   'POST /api/v1/me/passes/:id/resend',
   'POST /api/v1/me/sessions/revoke-all',
   'POST /api/v1/me/tags/:id/lost',
+  'PUT /api/v1/me/badges/:staffId/pin',
 ];
 
 /**
@@ -489,7 +501,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'PATCH /api/v1/users/:id/claims',
   'POST /api/v1/identities',
   'POST /api/v1/identities/:id/apns-check',
-  'POST /api/v1/identities/:id/renew',
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
@@ -576,6 +587,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'DELETE /api/v1/users/:id/emails/:email',
   // P2: restores a role the Polaris ID owner paused.
   'DELETE /api/v1/users/:id/holds/:role',
+  // E6-04: a new certificate is a signing decision; a person with a recent sign-in asks for it.
+  'POST /api/v1/identities/:id/renew',
   // P3: irreversible, every pass the certificate signed stops updating.
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).

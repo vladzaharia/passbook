@@ -293,7 +293,8 @@ test('Events: the feed, an event with its deliveries, and a stored request (shot
   await expect(list.getByRole('option').first()).toContainText('pass.scanned');
   const table = page.getByLabel('Deliveries of this event');
   await expect(table.getByText('Capture endpoint')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open in Console' })).toHaveAttribute(
+  // Exact: the sidebar's "Open in console" leads to the Console app, this one to the Console tool.
+  await expect(page.getByRole('link', { name: 'Open in Console', exact: true })).toHaveAttribute(
     'href',
     /\/console\?op=events\.getEventsById&prefill=/,
   );

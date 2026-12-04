@@ -57,6 +57,8 @@ describe('the kiosk allow-list, classified by hand', () => {
       'POST /scan/kiosk/staff/pause',
       'POST /scan/kiosk/staff/resume',
       'POST /scan/staff',
+      'POST /scan/staff/badge',
+      'POST /scan/staff/badge/pin',
     ]);
   });
 });
@@ -94,6 +96,7 @@ describe('a paused kiosk, on every registered allow-listed route', () => {
     }
     // The registered guest routes that look up, issue or raise help are walked and refused.
     for (const key of [
+      'POST /scan',
       'POST /scan/kiosk/lookup',
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',

@@ -173,7 +173,7 @@ describe('bulk PDF access and deletion', () => {
     expect((await api('GET', path, undefined, readOnly)).status).toBe(403);
   });
 
-  it('serves only the requesting user, in the org and mode, for 24 hours', async () => {
+  it("serves the requesting user (every user's for an org admin), in the org and mode, for 24 hours", async () => {
     const { kit, api, path, started } = await ready();
     expect((await api('GET', path)).status).toBe(200);
     const testMode = await api('GET', path, undefined, {
@@ -184,7 +184,8 @@ describe('bulk PDF access and deletion', () => {
     const key = bulkKey(kit.org.id, started.jobId);
     const stored = (await (await kit.env.BUCKET.get(key))?.json()) as Record<string, unknown>;
     await kit.env.BUCKET.put(key, JSON.stringify({ ...stored, userId: 'someone-else' }));
-    expect((await api('GET', path)).status).toBe(404);
+    // This caller manages the org, so another user's job is visible; a non-admin key's 404 is in prints-bulk-key.test.ts.
+    expect((await api('GET', path)).status).toBe(200);
     await kit.env.BUCKET.put(
       key,
       JSON.stringify({ ...stored, at: jobCtxOf(kit).clock.now() - 25 * 3_600_000 }),

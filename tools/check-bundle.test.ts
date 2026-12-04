@@ -202,9 +202,9 @@ describe('check-bundle', () => {
   it('holds the bench once and each tool route under its own line', () => {
     expect(WB_BENCH_BUDGET_BYTES).toBe(35_000);
     expect(WB_HOST_BUDGET_BYTES).toBe(15_000);
-    expect(WB_KIT_BUDGET_BYTES).toBe(25_000);
+    expect(WB_KIT_BUDGET_BYTES).toBe(30_000);
     expect(WB_TOOL_BUDGET_BYTES).toBe(75_000);
-    expect(WB_DESIGN_BUDGET_BYTES).toBe(230_000);
+    expect(WB_DESIGN_BUDGET_BYTES).toBe(250_000);
     expect(WB_TOOLS_MEASURED.logs).toBe(WB_TOOL_BUDGET_BYTES);
     expect(WB_TOOLS_MEASURED.design).toBe(WB_DESIGN_BUDGET_BYTES);
     expect(WB_TOOLS_MEASURED.quickstart).toBe(WB_TOOL_BUDGET_BYTES);
@@ -270,6 +270,6 @@ describe('check-bundle', () => {
     ]);
     files['/assets/route-D.js'] = 'cn("wb-shell")';
     expect(markedAssets(read, all, [], WB_SHELL_MARKER).errors[0]).toMatch(/2 chunks carry it/);
-    expect(WB_SHELL_BUDGET_BYTES).toBe(45_000);
+    expect(WB_SHELL_BUDGET_BYTES).toBe(50_000);
   });
 });

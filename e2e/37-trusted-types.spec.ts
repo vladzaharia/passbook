@@ -59,6 +59,7 @@ test.describe('admin', () => {
 
 test('the public site draws under its own policy', async ({ page }) => {
   await arm(page);
+  await stubTurnstile(page);
   const violations = watch(page);
   for (const path of ['/', '/door', '/blueprints', '/build', '/access', '/access/sent']) {
     await page.goto(path);

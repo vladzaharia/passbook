@@ -4,10 +4,8 @@ import {
 } from '../../../shared/contracts/wallet-provider-actions.ts';
 import { modeOf } from '../../platform/auth.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
-import { recordAudit } from '../audit/service.ts';
 import { actorOfAuth } from '../operations/start-org.ts';
 import {
-  actorFor,
   assertOrg,
   authOf,
   orgIdOf,
@@ -52,24 +50,9 @@ register(
     await limitReissues(ctx, auth.kind === 'api_key' ? auth.keyId : null, orgId);
     const started = await startWalletReissue(
       ctx,
-      {
-        orgId,
-        mode,
-        provider: body.provider,
-        templateId: body.templateId,
-      },
-      { actor: actorOfAuth(auth) },
+      { orgId, mode, provider: body.provider, templateId: body.templateId },
+      { actor: actorOfAuth(auth), audit: true },
     );
-    const actor = actorFor(c);
-    await recordAudit(ctx, {
-      orgId,
-      actorType: actor.type,
-      actorId: actor.id,
-      action: 'wallet.reissue',
-      targetType: 'org',
-      targetId: orgId,
-      detail: { provider: body.provider, instances: started.instances },
-    });
     return c.json(started, 202);
   },
 );

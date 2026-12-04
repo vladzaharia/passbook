@@ -939,6 +939,33 @@
       ]
     },
     {
+      "code": "BADGE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
+      "code": "BADGE_CODE_USED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_HOLDER_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -990,6 +1017,7 @@
         404
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -1021,12 +1049,48 @@
       ]
     },
     {
+      "code": "BADGE_PASS_NO_HOLDER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_READY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_TAGS_CHANGED",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "BADGE_TEST_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -1885,6 +1949,15 @@
       ]
     },
     {
+      "code": "CONNECTION_CREDENTIAL_SCOPE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_DISABLED",
       "statuses": [
         409
@@ -2093,6 +2166,69 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_DUPLICATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_EXTENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_PASSES",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_RECEIPT",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
       ]
     },
     {
@@ -2305,6 +2441,24 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "DEVICE_TYPE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "DEVICE_TYPE_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -2923,6 +3077,15 @@
       "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "HANDOFF_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "kiosk"
@@ -3575,6 +3738,15 @@
     },
     {
       "code": "IDP_GROUP_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_GROUP_NOT_DELEGABLE",
       "statuses": [
         409
       ],
@@ -4541,6 +4713,24 @@
       ]
     },
     {
+      "code": "KIOSK_AGREEMENT_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_AGREEMENT_STALE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -4637,13 +4827,32 @@
         422
       ],
       "modules": [
-        "kiosk"
+        "kiosk",
+        "scan"
       ]
     },
     {
       "code": "KIOSK_SETTINGS_NOT_KIOSK",
       "statuses": [
         422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_SIGNATURE_UNAVAILABLE",
+      "statuses": [
+        503
       ],
       "modules": [
         "kiosk"
@@ -4662,6 +4871,15 @@
       "code": "KIOSK_TOO_MANY_LOOKUPS",
       "statuses": [
         429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_WALK_IN_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "kiosk"
@@ -4932,6 +5150,7 @@
       ],
       "modules": [
         "api-keys",
+        "brands",
         "broadcasts",
         "connections",
         "orgs",
@@ -5950,9 +6169,11 @@
     {
       "code": "PIN_INVALID",
       "statuses": [
-        400
+        400,
+        403
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5962,6 +6183,7 @@
         429
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5972,6 +6194,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PIN_WEAK",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -6143,6 +6374,15 @@
       "code": "PRINT_CLAIM_REFUSED",
       "statuses": [
         404
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
+      "code": "PRINT_CLAIM_USED",
+      "statuses": [
+        409
       ],
       "modules": [
         "prints"
@@ -6675,12 +6915,30 @@
       ]
     },
     {
-      "code": "ROLE_NOT_ALLOWED",
+      "code": "ROLLING_INVALID",
       "statuses": [
-        403
+        400
       ],
       "modules": [
-        "scan"
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NEEDS_SCAN_CODE",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NOT_CONFIGURED",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -7950,6 +8208,33 @@
       ]
     },
     {
+      "code": "SETUP_CODE_EXPIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
+      "code": "SETUP_CODE_INVALID",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
+      "code": "SIGNATURE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "SIMULATE_DEVICE_NOT_FOUND",
       "statuses": [
         404
@@ -8218,6 +8503,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },
@@ -9151,6 +9437,15 @@
       ]
     },
     {
+      "code": "TOUR_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "TURNSTILE_FAILED",
       "statuses": [
         403
@@ -9158,7 +9453,8 @@
       "modules": [
         "auth",
         "developer",
-        "idp"
+        "idp",
+        "marketing"
       ]
     },
     {
@@ -9214,15 +9510,6 @@
       "modules": [
         "nfc",
         "webhooks"
-      ]
-    },
-    {
-      "code": "UNLOCK_REQUIRED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
       ]
     },
     {

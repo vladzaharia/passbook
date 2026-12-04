@@ -8,12 +8,12 @@ const caps = (posture: string) =>
 
 describe('SurfacePicker Duo note', () => {
   it.each(['half-folded', 'unfolded'])('shows the note when %s', (posture) => {
-    render(<SurfacePicker value="auto" onChange={() => {}} capabilities={caps(posture)} />);
+    render(<SurfacePicker value="phone" onChange={() => {}} capabilities={caps(posture)} />);
     expect(screen.getByText('Customer display makes this Duo screen-only.')).toBeInTheDocument();
   });
 
   it('hides the note otherwise', () => {
-    render(<SurfacePicker value="auto" onChange={() => {}} capabilities={caps('closed')} />);
+    render(<SurfacePicker value="phone" onChange={() => {}} capabilities={caps('closed')} />);
     expect(screen.queryByText(/screen-only/)).toBeNull();
   });
 });

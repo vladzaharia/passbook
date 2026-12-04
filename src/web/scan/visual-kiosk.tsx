@@ -1,6 +1,7 @@
 import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
 import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
-import { CONFIG, fresh, T0 } from './kiosk/fixtures.test-support.ts';
+import { CONFIG, fresh, T0, WALKIN_CONFIG } from './kiosk/fixtures.test-support.ts';
+import { emptyDraft } from './kiosk/reduce-walkin.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
 
@@ -49,8 +50,85 @@ const choice = (v: KioskView, picked: string[] = []): KioskState => ({
   screen: { s: 'view', view: v, since: T0, picked, via: 'lookup' },
 });
 
+type Walkin = Extract<KioskState['screen'], { s: 'walkin' }>;
+const ADA = { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com', phone: '555 0142' };
+const walkin = (over: Partial<Walkin> = {}, draft: Partial<Walkin['draft']> = {}): KioskState => ({
+  ...fresh(WALKIN_CONFIG),
+  screen: {
+    s: 'walkin',
+    i: 0,
+    sending: false,
+    picker: null,
+    failed: false,
+    ...over,
+    draft: { ...emptyDraft(), details: ADA, ...draft },
+  },
+});
+const SIGNED = {
+  'v-terms': { agreed: true, typedName: 'Ada Lovelace' },
+  'v-waiver': { agreed: false, typedName: 'Ada Lovelace' },
+};
+
+/** The New here flow, step by step. */
+export const WALKIN_CASES: Record<string, () => KioskState> = {
+  'walkin-details': () => walkin({}, { details: { firstName: 'Ada' } }),
+  'walkin-details-full': () => walkin(),
+  'walkin-terms': () => walkin({ i: 1 }),
+  'walkin-waiver': () => walkin({ i: 2 }, { sign: SIGNED }),
+  'walkin-guardian': () => walkin({ i: 2 }, { sign: SIGNED, minor: { on: true, name: 'Byron' } }),
+  'walkin-host': () =>
+    walkin({
+      picker: {
+        query: 'gra',
+        results: [
+          { id: 'h1', displayName: 'Grace Hopper' },
+          { id: 'h2', displayName: 'Graham Bell' },
+        ],
+        busy: false,
+        failed: false,
+      },
+    }),
+  'walkin-review': () => walkin({ i: 3 }, { sign: SIGNED, hostId: 'h1', hostName: 'Grace Hopper' }),
+  'walkin-review-failed': () => walkin({ i: 3, failed: true }, { sign: SIGNED }),
+  'walkin-welcome': () =>
+    view({
+      screen: 'welcome',
+      greet: 'Ada',
+      hostName: 'Grace Hopper',
+      hostNotified: true,
+      handoff: { id: 'ho1', url: 'https://pass.example/h/ho1', expiresAt: T0 + 9 * 60_000 },
+    }),
+  'walkin-offline': () => ({
+    ...fresh(WALKIN_CONFIG),
+    net: { online: false, since: T0 },
+    now: T0 + 2000,
+  }),
+};
+
 /** Every K10a screen and K10b-1 panel state, from a core state. */
+const helpWait = (over: Record<string, unknown>): KioskState => ({
+  ...fresh(),
+  screen: {
+    s: 'help',
+    phase: 'waiting',
+    topic: 'kiosk_help',
+    requestId: 'h1',
+    onTheWay: false,
+    since: T0,
+    admit: null,
+    ...over,
+  } as never,
+});
+
 export const PANEL_CASES: Record<string, () => KioskState> = {
+  'help-coming': () => helpWait({ onTheWay: true }),
+  'help-nobody': () => helpWait({}),
+  'help-admit': () => helpWait({ topic: 'kiosk_admit' }),
+  'refused-ask': () => ({
+    ...fresh(),
+    lastRefusal: T0,
+    screen: { s: 'view', view: { screen: 'see_desk' }, since: T0, picked: [], via: 'pass' },
+  }),
   'lookup-entry': () => lookup(),
   'lookup-filled': () => lookup({ value: 'Alvarez 0142' }),
   'lookup-busy': () => lookup({ busy: true }),
@@ -75,6 +153,32 @@ export const PANEL_CASES: Record<string, () => KioskState> = {
       hostNotified: true,
       card: { band: 'in' },
     }),
+};
+
+const staff = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {}): KioskState => ({
+  ...fresh(),
+  lastRefusal: T0 - 60_000,
+  screen: {
+    s: 'staff',
+    phase: 'pin',
+    busy: false,
+    refusals: 0,
+    error: null,
+    who: null,
+    challenge: null,
+    touchedAt: T0,
+    ...over,
+  },
+});
+const MENU = { phase: 'menu', who: { name: 'Dana', role: 'Desk' } } as const;
+
+/** The staff PIN pad and menu states. */
+export const STAFF_CASES: Record<string, () => KioskState> = {
+  'staff-pin': () => staff(),
+  'staff-pin-bad': () => staff({ refusals: 1, error: 'PIN_INVALID' }),
+  'staff-pin-locked': () => staff({ refusals: 3, error: 'KIOSK_PIN_LOCKED' }),
+  'staff-menu': () => staff(MENU),
+  'staff-menu-paused': () => ({ ...staff(MENU), halt: 'paused' }),
 };
 
 /** Every K10a screen, from a core state. */
@@ -108,9 +212,15 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
 };
 
 const noop = () => undefined;
-const controller = { dispatch: noop, read: noop };
+const done = async () => undefined;
+const controller = {
+  dispatch: noop,
+  read: noop,
+  askAdmit: () => true,
+  staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
+};
 
-const ALL = { lookup: true, code: true, walkin: false, help: false };
+const ALL = { lookup: true, code: true, walkin: true, help: true };
 /** `attract-none`, `-one` and `-three`: the home screen with fewer panels built. */
 const PANEL_SETS: Record<string, typeof ALL> = {
   none: { lookup: false, code: false, walkin: false, help: false },
@@ -121,7 +231,14 @@ const PANEL_SETS: Record<string, typeof ALL> = {
 export function KioskVisual({ name }: { name: string }) {
   const [base = 'attract', set] = name.split('.');
   if (base === 'nfc') standInNfc();
-  const state = (KIOSK_CASES[base] ?? PANEL_CASES[base] ?? KIOSK_CASES.attract)?.() ?? fresh();
+  const state =
+    (
+      KIOSK_CASES[base] ??
+      PANEL_CASES[base] ??
+      WALKIN_CASES[base] ??
+      STAFF_CASES[base] ??
+      KIOSK_CASES.attract
+    )?.() ?? fresh();
   return (
     <KioskStage
       state={state}

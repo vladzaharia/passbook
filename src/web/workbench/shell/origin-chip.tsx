@@ -7,8 +7,8 @@ import { type Origin, originLabel, QUIET_AFTER } from './origin.ts';
 
 /**
  * The way back to where a launch link came from (design §2.4): "← Webhook endpoint", titled "Back
- * to admin". Below 640 the arrow alone, the name kept in its accessible name. After three
- * navigations away it is a quiet "Admin" or "Docs" link. The first stop after the skip links.
+ * to console". Below 640 the arrow alone, the name kept in its accessible name. After three
+ * navigations away it is a quiet "Console" or "Docs" link. The first stop after the skip links.
  */
 export function OriginChip({ origin }: { origin: Origin }) {
   const announce = useAnnounce();

@@ -18,7 +18,7 @@ import { reportScanDevice } from './scanning-workspace.ts';
 registerScannerCapabilityFixture();
 
 describe('scanner capability actor proof', () => {
-  it('accepts redacted paired actors for both capability-only and surface-changing reports', async () => {
+  it('accepts redacted paired actors and a report never changes the device surface', async () => {
     const f = await fixture();
     const firstActor = await pairedActor(f.device.id);
     expect(firstActor.scanner?.csrfSecret).toBeNull();
@@ -30,7 +30,7 @@ describe('scanner capability actor proof', () => {
     });
     const refreshed = await pairedActor(f.device.id);
     expect(await reportScanDevice(ctx, refreshed, capabilities(1200))).toMatchObject({
-      device: { id: f.device.id, effectiveSurface: 'operator' },
+      device: { id: f.device.id, effectiveSurface: 'phone' },
     });
     // CSRF is verified once by the guard; its secret never reaches the report's SQL.
     expect(captured.writes.length).toBeGreaterThan(0);
@@ -42,7 +42,7 @@ describe('scanner capability actor proof', () => {
         [f.device.id],
       ),
     ).toMatchObject({
-      effective_surface: 'operator',
+      effective_surface: 'phone',
       capabilities: expect.stringContaining('1200'),
     });
   });

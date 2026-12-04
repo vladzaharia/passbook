@@ -53,7 +53,6 @@ import { registerScanOfflineRoutes } from './routes-offline.ts';
 import { registerScanOverrideRoutes } from './routes-override.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
-import { registerScanRoleRoutes } from './routes-role.ts';
 import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
@@ -104,7 +103,6 @@ register(
 registerScanStaffRoutes(scanRoutes);
 registerScanOccupancyRoutes(scanRoutes);
 registerScanSignOutRoute(scanRoutes);
-registerScanRoleRoutes(scanRoutes);
 registerScanDraftRoutes(scanRoutes);
 registerScanTagRoutes(scanRoutes);
 registerScanSessionHoursRoutes(scanRoutes);
@@ -157,10 +155,10 @@ register(
     body: ReportScanDeviceSchema,
     response: ScanWorkspaceOrKioskSchema,
   },
-  async (c) =>
-    c.json(
-      await reportDeviceView(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
-    ),
+  async (c) => {
+    const { capabilities, applied } = c.req.valid('json');
+    return c.json(await reportDeviceView(serviceContext(c), scanActorOf(c), capabilities, applied));
+  },
 );
 
 register(

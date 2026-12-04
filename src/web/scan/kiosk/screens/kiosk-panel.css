@@ -40,6 +40,9 @@
 }
 /* Portrait: the finder shrinks to a fixed small square, or goes whole when it cannot fit. */
 @media (max-aspect-ratio: 999 / 1000) {
+  .kiosk[data-panel] .kstage-copy {
+    display: none;
+  }
   .kiosk[data-panel] .kstage-frame {
     width: min(82cqw, calc(100cqh - 44px), 128px);
     font-size: 14px;

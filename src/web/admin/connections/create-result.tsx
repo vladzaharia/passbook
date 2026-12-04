@@ -17,16 +17,19 @@ export function createResult({
   name,
   review,
   oauth2,
+  secretHeld,
   after,
   onAnother,
 }: {
   name: string;
   review: CreateReview;
   oauth2: boolean;
+  /** A webhook secret was made: sign-in waits on the connection's page, which shows it first. */
+  secretHeld: boolean;
   after: AfterCreate;
   onAnother: () => void;
 }): ResultSpec {
-  if (oauth2) {
+  if (oauth2 && !secretHeld) {
     const state = after.oauth?.state ?? 'connecting';
     return {
       title: `Sign in to ${name}`,

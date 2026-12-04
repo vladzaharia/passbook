@@ -59,6 +59,7 @@
           <span class="acc-sel"><select id="a-for" name="purpose" required><option value="" selected disabled>Choose one</option><option>Memberships</option><option>Events and tickets</option><option>Loyalty and stamps</option><option>Visitors and staff</option><option>Something else</option></select></span><p class="acc-err" id="a-for-e" role="alert"></p></div>
         <div class="acc-f"><label for="a-msg">Message <span class="acc-opt">Optional</span></label><textarea id="a-msg" name="message" rows="3" maxlength="600" autocomplete="off"></textarea></div>
         <div class="acc-hp" aria-hidden="true"><label for="a-site">Website</label><input id="a-site" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div id="acc-turnstile" class="acc-ts"></div>
         <button class="btn btn-primary acc-send" type="submit">Send request</button>
         <p class="acc-err" id="acc-send-e" role="alert" hidden></p>
       </form>

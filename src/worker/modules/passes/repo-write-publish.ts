@@ -13,6 +13,7 @@ import { permitsPassMutation } from './repo-write-authority.ts';
 import { casConnector } from './repo-write-publish-connector.ts';
 import { casGranted, type PublishCommit } from './repo-write-publish-granted.ts';
 import { type PublishPassSnapshot, permitsPublishRelease } from './repo-write-publish-snapshot.ts';
+import type { RollingSeedPlan } from './rolling-keys.ts';
 
 export interface PublishWrite {
   id: string;
@@ -47,7 +48,7 @@ export interface PublishWrite {
   /** Written only while the pass has none (lazy backfill). */
   scanCode: string;
   /** Replaces the stored scan code instead of filling it once (a new code), with its mark. */
-  rotation?: { oldCodeHash: string } | undefined;
+  rotation?: { oldCodeHash: string; rolling?: RollingSeedPlan | undefined } | undefined;
   /** Owner/credentials and lifecycle observed when this publish began. */
   expectedPass: PublishPassSnapshot;
   /** Set only for an explicitly staged removal represented by this artifact. */
@@ -150,6 +151,7 @@ export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<
       rotation: w.rotation
         ? {
             oldCodeHash: w.rotation.oldCodeHash,
+            rolling: w.rotation.rolling,
             rotatedAt: w.now,
             actorType: w.actorType ?? 'system',
             actorId: w.actorId,

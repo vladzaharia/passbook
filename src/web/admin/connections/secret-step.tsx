@@ -1,5 +1,8 @@
 import type { ConnectionSetup } from '@/shared/contracts/connection-setup.ts';
+import { Callout } from '../../ui/callout.tsx';
 import { Button } from '../../ui/index.ts';
+import { RadioGroup } from '../../ui/radio-group.tsx';
+import { SecretReveal } from '../../ui/secret-reveal.tsx';
 import {
   HeldSecret,
   OVERLAP_CHOICES,
@@ -84,9 +87,8 @@ export function SecretStep({
       </div>
     );
   }
-  return (
-    // The rotation form sits inside the wizard's form: its submit stays its own.
-    <div onSubmit={(e) => e.stopPropagation()}>
+  if (held)
+    return (
       <HeldSecret
         held={held}
         saved={saved}
@@ -95,6 +97,43 @@ export function SecretStep({
         onRotated={onRotated}
         choices={INBOUND_CHOICES}
       />
+    );
+  if (rotate.secret)
+    return (
+      <SecretReveal
+        fields={[
+          { label: 'Signing secret', value: rotate.secret, copyLabel: 'Copy signing secret' },
+        ]}
+        onDone={onRotated}
+      />
+    );
+  // Not a form: the wizard's own form wraps this step, and Enter here makes the secret, not the next step.
+  return (
+    <div
+      role="group"
+      aria-label="New secret"
+      className="flex max-w-md min-w-0 flex-col gap-4"
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || (e.target as HTMLElement).tagName === 'BUTTON') return;
+        e.preventDefault();
+        void rotate.submit();
+      }}
+    >
+      {rotate.error ? <Callout tone="danger">{rotate.error}</Callout> : null}
+      <RadioGroup
+        legend="Keep the old secret for"
+        orientation="horizontal"
+        options={INBOUND_CHOICES}
+        value={rotate.overlap}
+        onValueChange={(v) =>
+          rotate.setOverlap(INBOUND_CHOICES.find((o) => o.value === v)?.value ?? '24')
+        }
+      />
+      <div>
+        <Button type="button" loading={rotate.busy} onClick={() => void rotate.submit()}>
+          New secret
+        </Button>
+      </div>
     </div>
   );
 }

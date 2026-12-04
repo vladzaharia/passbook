@@ -28,8 +28,9 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
-import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
+import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
+import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -56,6 +57,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   showPhoto: true,
   monitorAudience: true,
   appearance: true,
+  display: true,
 })
   .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
   .partial()
@@ -214,7 +216,7 @@ export const ScanningDeviceSchema = z.object({
   effectiveSurface: ScanSurfaceSchema.nullable(),
   /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
-  ...DeviceTypeFieldsSchema.shape,
+  ...DeviceTypeEmittedSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
@@ -279,12 +281,12 @@ export const CreateScanningDeviceSchema = z
     name: PlainLineSchema(40).optional(),
     /** Absent: a Staff device. */
     deviceRole: CreatableDeviceRoleSchema.default('scan'),
-    /** A Staff device only. Absent: `auto`. */
-    surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: Handheld. A write never takes `auto`; reads still can. */
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.default({}),
+    overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
   .refine(staffOnly, STAFF_ONLY)
   .refine(staffDeviceFieldsValid, PERSONAL);
@@ -292,11 +294,11 @@ export const CreateScanningDeviceSchema = z
 export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
-    surface: ScanSurfaceChoiceSchema.optional(),
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.optional(),
+    overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),
   })
   // The full rule needs the stored row: the server checks the merged device.

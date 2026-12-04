@@ -79,6 +79,11 @@
         "key": "guests-poster",
         "label": "Guests left",
         "value": 4
+      },
+      {
+        "key": "plan-poster",
+        "label": "Plan",
+        "value": ""
       }
     ],
     "backFields": [

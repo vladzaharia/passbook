@@ -68,7 +68,6 @@ export function LoopMenu(p: {
           .then(() => api.staffSignOut())
           .then(refetch, (error) => p.setCameraError(errorMessage(error)))
       }
-      flip={session.scanner?.kind === 'device' ? { api, refetch } : undefined}
       hasWide={runtime.camera.hasWide()}
       onCamera={(choice) => {
         p.setCameraChoice(choice);
