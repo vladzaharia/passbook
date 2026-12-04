@@ -36,6 +36,10 @@ export function ImportDialog({
   const [error, setError] = useState('');
   const [replace, setReplace] = useState(false);
   const [done, setDone] = useState<ImportResult>();
+  const skippedNext =
+    done && done.problems.length + done.moreProblems > 0
+      ? [{ title: 'Skipped rows stay out', line: 'Fix them and import them again.' }]
+      : [];
 
   async function dryRun(text: string, on: boolean) {
     setChecking(true);
@@ -123,8 +127,11 @@ export function ImportDialog({
               title: fill(replace ? C.replaced : C.added, { tags: pluralize(done.added, 'tag') }),
               icon: <Upload aria-hidden />,
               next: replace
-                ? [{ title: 'Rewrite each tag', line: 'Tags still on the old keys stop working.' }]
-                : [{ title: 'Scanners sync', line: 'Tags work within a minute.' }],
+                ? [
+                    { title: 'Rewrite each tag', line: 'Tags still on the old keys stop working.' },
+                    ...skippedNext,
+                  ]
+                : [{ title: 'Scanners sync', line: 'Tags work within a minute.' }, ...skippedNext],
               secondary: { label: 'Import another', onSelect: another },
               onDone: onClose,
             }

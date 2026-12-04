@@ -27,7 +27,10 @@ export function ImportReview({
       consequences={[
         replace
           ? { icon: AlertTriangle, text: rekeyTagsConfirm(result.ok).description }
-          : { icon: Nfc, text: `${pluralize(result.ok, 'tag')} work at the next scanner sync.` },
+          : {
+              icon: Nfc,
+              text: `${pluralize(result.ok, 'tag')} ${result.ok === 1 ? 'works' : 'work'} at the next scanner sync.`,
+            },
       ]}
       sections={[
         {
@@ -36,7 +39,7 @@ export function ImportReview({
           rows: [
             { icon: FileText, title: name },
             replace
-              ? { icon: KeyRound, title: 'Replace keys', line: 'Tags already on this keyset' }
+              ? { icon: KeyRound, title: 'Replace keys', line: 'Tags already in this organization' }
               : { icon: Plus, title: 'Add tags' },
           ],
         },

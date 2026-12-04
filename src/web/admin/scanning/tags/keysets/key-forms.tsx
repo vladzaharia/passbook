@@ -112,7 +112,7 @@ export function NewKeysetDialog({
               />
             )}
           </FormField>
-          <ModeTiles modes={MODES} draft={draft} legend="Source" />
+          <ModeTiles modes={MODES} draft={draft} legend="Source" onCommit={w.next} />
         </>
       ) : null}
       {w.id === 'keys' ? (

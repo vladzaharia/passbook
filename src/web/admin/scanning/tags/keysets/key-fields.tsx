@@ -1,5 +1,5 @@
-import { Check, KeyRound, type LucideIcon, ShieldCheck, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { KeyRound, type LucideIcon, ShieldCheck, Upload } from 'lucide-react';
+import { useId, useState } from 'react';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { CheckboxField, ChoiceGroup, FormField, Input } from '@/web/ui/index.ts';
 
@@ -17,7 +17,6 @@ const MODES: readonly {
     label: C.generate,
     description: C.generateHelp,
     icon: ShieldCheck,
-    tag: { icon: Check, text: 'Recommended' },
   },
   { value: 'enter', label: C.enter, description: C.enterHelp, icon: KeyRound },
   { value: 'own', label: C.own, description: C.ownHelp, icon: Upload },
@@ -61,7 +60,7 @@ export function ModeTiles({
   return (
     <ChoiceGroup
       label={legend}
-      idPrefix="keyset-mode"
+      idPrefix={useId()}
       value={draft.mode}
       onChange={draft.setMode}
       {...(onCommit ? { onCommit } : {})}
@@ -96,14 +95,13 @@ export function KeyInputs({
   if (draft.mode === 'generate') return null;
   return (
     <>
-      <FormField label="Meta key" required error={error}>
+      <FormField label="Meta key (32 hex digits)" required error={error}>
         {(props) => (
           <Input
             {...props}
             {...keyInput}
             {...(autoFocus ? { 'data-autofocus': true } : {})}
             className="font-mono"
-            placeholder="32 hex digits"
             value={draft.meta}
             maxLength={32}
             onChange={(e) => draft.setMeta(e.target.value)}
@@ -112,13 +110,12 @@ export function KeyInputs({
       </FormField>
       {draft.mode === 'enter' ? (
         <>
-          <FormField label="File key" required error={error}>
+          <FormField label="File key (32 hex digits)" required error={error}>
             {(props) => (
               <Input
                 {...props}
                 {...keyInput}
                 className="font-mono"
-                placeholder="32 hex digits"
                 value={draft.file}
                 maxLength={32}
                 onChange={(e) => draft.setFile(e.target.value)}

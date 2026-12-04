@@ -38,7 +38,7 @@ export function KeyReview({
           title: 'Keyset',
           rows: [
             { icon: KeyRound, title: name },
-            { icon: source.icon, title: source.title, line: 'Keys' },
+            { icon: source.icon, title: source.title, line: 'Source' },
           ],
         },
         ...(generate

@@ -44,13 +44,13 @@ export function ImportFileStep({
               {
                 value: 'add',
                 label: 'Add tags',
-                line: 'Tags already on this keyset are skipped.',
+                line: 'Tags already in this organization are skipped.',
                 icon: Plus,
               },
               {
                 value: 'replace',
                 label: 'Replace keys',
-                line: 'New keys for tags already on this keyset.',
+                line: 'New keys for tags already in this organization.',
                 icon: KeyRound,
                 tag: { icon: AlertTriangle, text: 'Old keys stop working', tone: 'warn' },
               },

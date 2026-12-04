@@ -28,7 +28,9 @@ function SkippedDownload({ result }: { result: ImportResult }) {
       className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
     >
       <Download aria-hidden />
-      Download skipped rows
+      {result.moreProblems > 0
+        ? `Download the first ${result.problems.length} skipped rows`
+        : "Download skipped rows"}
     </a>
   );
 }
