@@ -10,10 +10,14 @@ const STEPS = [
 ] as const;
 type StepId = (typeof STEPS)[number]['id'];
 
-const READY_NEXT = [
-  { title: 'Make it ready', line: 'Push and a device test come first.' },
-  { title: 'Make it the default', line: 'New passes sign with it.' },
-];
+const READY_NEXT: Record<Slot, readonly { title: string; line: string }[]> = {
+  root: [
+    { title: 'Make it ready', line: 'Push and a device test come first.' },
+    { title: 'Make it the default', line: 'New passes sign with it.' },
+  ],
+  // The server provisions the device test slot for device tests only; it can never be the default.
+  devtest: [{ title: 'Use it for device tests', line: 'Workbench device tests sign with it.' }],
+};
 
 export const SLOTS: Record<Slot, { label: string; id: string }> = {
   root: { label: 'Root', id: 'pass.mobile.passbook' },
@@ -50,6 +54,7 @@ export function PlatformSetupWizard({
     },
   });
   const ready = run?.state === 'succeeded';
+  const failed = run?.state === 'failed' || run?.state === 'cancelled';
   return (
     <WizardDialog
       open={open}
@@ -66,10 +71,11 @@ export function PlatformSetupWizard({
       result={
         runId
           ? {
-              title: ready ? 'Identity ready' : 'Setting up',
+              title: ready ? 'Identity ready' : failed ? 'Setup failed' : 'Setting up',
               icon: <ShieldPlus aria-hidden />,
-              ...(ready ? {} : { line: 'Apple takes a few minutes.', kind: 'notice' as const }),
-              ...(ready ? { next: READY_NEXT } : {}),
+              ...(ready || failed ? {} : { line: 'Apple takes a few minutes.' }),
+              ...(ready ? {} : { kind: 'notice' as const }),
+              ...(ready && slot ? { next: READY_NEXT[slot] } : {}),
               body: <PlatformRun runId={runId} />,
               onDone: () => onOpenChange(false),
             }
