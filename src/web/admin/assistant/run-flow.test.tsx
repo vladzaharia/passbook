@@ -143,8 +143,12 @@ describe('result', () => {
   it('d1: shows the pass, what it cost, and the Test links without empty rows', async () => {
     const { queryClient } = await start({ run: runFixture() });
     push(queryClient, done());
-    expect(await screen.findByText('Pass is ready')).toBeInTheDocument();
-    expect(screen.getByText('14 credits used · 260 left')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
+    expect(screen.getByText('14 credits used. 260 left.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Build/ })).toHaveTextContent('14 credits');
+    expect(
+      within(screen.getByRole('region', { name: 'Template' })).getByText('Made in Test'),
+    ).toBeVisible();
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
     expect(screen.getByText('Made in Test')).toBeInTheDocument();
@@ -171,7 +175,7 @@ describe('result', () => {
       },
     );
     push(queryClient, done());
-    await screen.findByText('Pass is ready');
+    await screen.findByRole('heading', { name: 'Check and create' });
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     let dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Start over?')).toBeInTheDocument();

@@ -9,6 +9,7 @@ import {
   aiPaused,
 } from '../../../shared/copy/assistant-ui.ts';
 import { formatShortDateIn } from '../../lib/format.ts';
+import { ChoiceGroup } from '../../ui/choice-group.tsx';
 import { Button, Callout, CreditChip } from '../../ui/index.ts';
 import { creditsLeft, gateOf } from './credits.ts';
 import { DescribeBox } from './describe-box.tsx';
@@ -86,15 +87,15 @@ export function DescribeStep({
       </DescribeBox>
       <PrivacyNote />
       {gate.kind === 'ok' ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Examples">
-          {AI_UI.suggestions.map((s) => (
-            <li key={s}>
-              <Button variant="outline" onClick={() => onText(s)}>
-                {s}
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <ChoiceGroup
+          label="Examples"
+          idPrefix="ai-example"
+          layout="tiles"
+          columns={2}
+          sections={[{ options: AI_UI.suggestions.map((s) => ({ value: s, label: s })) }]}
+          value={AI_UI.suggestions.find((s) => s === text)}
+          onChange={onText}
+        />
       ) : (
         <div>
           <Button asChild variant="outline">
