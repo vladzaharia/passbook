@@ -22,6 +22,12 @@ protocol TagSessionPort: AnyObject {
     func begin()
     func restartPolling()
     func invalidate(message: String?)
+    /// The sheet's text while a write runs.
+    func setAlert(_ message: String)
+}
+
+extension TagSessionPort {
+    func setAlert(_ message: String) {}
 }
 
 /// One connected tag. `transceive` is one ISO 7816 exchange; the answer carries its status word.
@@ -29,6 +35,32 @@ protocol TagSessionPort: AnyObject {
 protocol HeldTag: AnyObject {
     var read: TagReadResult { get }
     func transceive(_ apdu: [UInt8]) async throws -> [UInt8]
+    /// One raw Type 2 frame (`NFCMiFareTag.sendMiFareCommand`); the answer has no status word.
+    func sendType2(_ frame: [UInt8]) async throws -> [UInt8]
+    /// NDEF state of the held tag (Types 3, 4 and 5).
+    func ndefInfo() async throws -> NdefInfo
+    func writeNDEF(_ records: [NdefRecordBytes]) async throws
+    /// Makes the NDEF area read-only for good.
+    func writeLock() async throws
+    /// The tag read again after a write; nil when it cannot be described.
+    func readBack() async throws -> TagReadResult?
+}
+
+struct NdefInfo: Equatable, Sendable {
+    enum State: Sendable { case notSupported, readOnly, readWrite }
+    let state: State
+    let capacity: Int
+}
+
+/// Why a write or lock failed, as the tag reported it.
+enum TagWriteError: Error { case readOnly, tooSmall, lost, unsupported }
+
+extension HeldTag {
+    func sendType2(_ frame: [UInt8]) async throws -> [UInt8] { throw TagTransportError.unsupported }
+    func ndefInfo() async throws -> NdefInfo { throw TagWriteError.unsupported }
+    func writeNDEF(_ records: [NdefRecordBytes]) async throws { throw TagWriteError.unsupported }
+    func writeLock() async throws { throw TagWriteError.unsupported }
+    func readBack() async throws -> TagReadResult? { throw TagWriteError.unsupported }
 }
 
 /// What the port reports back.
@@ -83,7 +115,9 @@ struct TagSessionRequest: Equatable {
 final class TagSessionMachine: TagSessionEvents {
     enum Start { case started, busy, unavailable }
 
-    private final class Active {
+    enum RelayKind { case apdu, command, write }
+
+    final class Active {
         let request: TagSessionRequest
         let port: TagSessionPort
         var tag: HeldTag?
@@ -91,6 +125,10 @@ final class TagSessionMachine: TagSessionEvents {
         var gate = Type4Gate()
         /// The `apdu` op in flight and its answers so far. Every op is answered exactly once.
         var relayId: String?
+        var relayKind = RelayKind.apdu
+        /// Type 2 write context, set on the first `tagCommand`: the chip the app identified itself, the CC size and page 3 as read.
+        var type2: Type2Context?
+        var page3: [UInt8] = []
         var responses: [String] = []
         var timers: [TagSessionTimer] = []
 
@@ -100,12 +138,14 @@ final class TagSessionMachine: TagSessionEvents {
         }
     }
 
-    private let emitter: BridgeEmitter
-    private let clock: TagSessionClock
+    let emitter: BridgeEmitter
+    let clock: TagSessionClock
     private let makePort: (TagSessionRequest, TagSessionEvents) -> TagSessionPort?
     private let newSessionId: () -> String
     private let onActiveChange: (Bool) -> Void
-    private var current: Active?
+    var current: Active?
+    /// Whether the server's hold allows the permanent lock. The device-credential hold fetch does not exist yet, so nothing does.
+    var holdAllowsLock: (String) -> Bool = { _ in false }
 
     var isActive: Bool { current != nil }
 
@@ -188,6 +228,7 @@ final class TagSessionMachine: TagSessionEvents {
             return
         }
         active.relayId = id
+        active.relayKind = .apdu
         active.responses = []
         Task { @MainActor [weak self] in await self?.run(active, tag, apdus: apdus) }
     }
@@ -233,10 +274,16 @@ final class TagSessionMachine: TagSessionEvents {
         answerRelay(active, refused: refused)
     }
 
-    private func answerRelay(_ active: Active, refused: Bool) {
+    func answerRelay(_ active: Active, refused: Bool) {
         guard let id = active.relayId else { return }
         active.relayId = nil
-        var event: [String: Any] = ["event": "apdu", "id": id, "session": active.sessionId, "responses": active.responses]
+        switch active.relayKind {
+        case .write:
+            emitter.emit(["event": "tagWriteFailed", "id": id, "session": active.sessionId, "code": "TAG_LOST"])
+            return
+        case .command, .apdu: break
+        }
+        var event: [String: Any] = ["event": active.relayKind == .command ? "tagCommand" : "apdu", "id": id, "session": active.sessionId, "responses": active.responses]
         if refused { event["refused"] = "APDU_REFUSED" }
         emitter.emit(event)
     }
@@ -248,14 +295,14 @@ final class TagSessionMachine: TagSessionEvents {
         return sw == 0x9000 || sw == 0x9100
     }
 
-    private func expire(_ active: Active) {
+    func expire(_ active: Active) {
         guard current === active else { return }
         finish(active, closePort: true, message: "Timed out.")
     }
 
     /// Ends the session with `tagLost`; before a tag is held its `session` is the request id. A bare `cancelled`
     /// is never sent: the page reads it as "cancel the current op".
-    private func finish(_ active: Active, closePort: Bool, message: String? = nil) {
+    func finish(_ active: Active, closePort: Bool, message: String? = nil) {
         if closePort { close(active, message: message) }
         let session = active.tag != nil ? active.sessionId : active.request.id
         answerRelay(active, refused: true)

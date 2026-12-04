@@ -53,6 +53,7 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
 
     func begin() { session?.begin() }
     func restartPolling() { session?.restartPolling() }
+    func setAlert(_ message: String) { session?.alertMessage = message }
 
     func invalidate(message: String?) {
         guard let session else { return }
@@ -94,7 +95,7 @@ final class CoreNFCTagSession: NSObject, TagSessionPort, NFCTagReaderSessionDele
 /// A connected tag. Only ISO 7816 exchanges are relayed (Type 4 and DESFire); every other tag type fails the
 /// exchange, which the machine reports as a refusal.
 final class CoreNFCHeldTag: HeldTag {
-    private let tag: NFCTag
+    let tag: NFCTag
     let read: TagReadResult
 
     init(tag: NFCTag, read: TagReadResult) {

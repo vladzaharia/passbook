@@ -27,9 +27,11 @@ final class FakePort: TagSessionPort {
     var began = 0
     var restarted = 0
     var invalidated: [String?] = []
+    var alerts: [String] = []
     func begin() { began += 1 }
     func restartPolling() { restarted += 1 }
     func invalidate(message: String?) { invalidated.append(message) }
+    func setAlert(_ message: String) { alerts.append(message) }
 }
 
 @MainActor
