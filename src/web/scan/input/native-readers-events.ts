@@ -1,4 +1,8 @@
-import { type ReaderEvent, ReaderEventSchema } from '../../../shared/contracts/reader-bridge.ts';
+import {
+  type ReaderEvent,
+  ReaderEventSchema,
+  type ReaderState,
+} from '../../../shared/contracts/reader-bridge.ts';
 
 /** An ATR is at most 33 bytes; the contract's 520-char cap is for APDUs. */
 const ATR_HEX_MAX = 66;
@@ -11,3 +15,28 @@ export function parseReaderEvent(message: unknown): ReaderEvent | null {
   if (e.event === 'readerCard' && e.atr.length > ATR_HEX_MAX) return null;
   return e;
 }
+
+/** Stand-in state for a reader that left the list. */
+export const GONE = (id: string): ReaderState => ({
+  id,
+  model: 'ccid',
+  transport: 'usb',
+  state: 'disconnected',
+  active: false,
+  mode: 'unknown',
+  pinned: false,
+  pinnedBy: 'device',
+  passThrough: false,
+});
+
+/** Events this module owns. */
+export const READER_EVENTS = new Set([
+  'readers',
+  'readerFound',
+  'readerPaired',
+  'readerError',
+  'readerModeSet',
+  'readerCard',
+  'readerCardGone',
+  'readerApdu',
+]);
