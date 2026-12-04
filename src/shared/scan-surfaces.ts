@@ -9,8 +9,8 @@ import type { DeviceRoleSchema } from './contracts/scanners.ts';
 import { isCustomerRole, isMonitorRole } from './scan-roles.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
-/** Narrowest CSS px width at which the Console (Operator) works; below it the Handheld takes over (D7). */
-export const CONSOLE_MIN_WIDTH = 900;
+/** Narrowest CSS px width at which the Console (Operator) works; below it the Handheld takes over. 640 since 2026-12-02 (portrait iPads and fold inner screens get the Console). */
+export const CONSOLE_MIN_WIDTH = 640;
 /** Shortest CSS px height for the Console: a landscape phone stays on the Handheld. */
 export const CONSOLE_MIN_HEIGHT = 480;
 const ALL_SURFACES: readonly ScanSurface[] = ['phone', 'operator'];
