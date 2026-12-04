@@ -12,7 +12,7 @@ import org.json.JSONObject;
 /**
  * The small page-side helper for print and blob downloads. It is a second web message listener, {@code PassBookShell},
  * restricted to the configured origin, so admin pages that never say hello can use it, and the 8 KB bridge limit does
- * not apply. It takes effect from the next navigation after it is installed. Messages: {@code {t:'print'}} and the blob
+ * not apply. It is installed when the surface is attached, before its first load (and again if the origin changes). Messages: {@code {t:'print'}} and the blob
  * chunks {@link BlobAssembler} reads. Each is gated on a trusted main-frame page in the foreground.
  */
 final class PageHelper {

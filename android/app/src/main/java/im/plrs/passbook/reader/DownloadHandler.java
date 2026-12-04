@@ -36,7 +36,10 @@ final class DownloadHandler implements BridgeHandler {
         helper = new PageHelper(ctx, print::print, this::onBlobMessage);
     }
 
-    @Override public void onCreate(ComponentActivity activity) { ctx.webHooks.download = this::onDownload; }
+    @Override public void onCreate(ComponentActivity activity) {
+        ctx.webHooks.download = this::onDownload;
+        ctx.webAttached = helper::ensure;
+    }
     @Override public void onStart() { helper.ensure(); }
     @Override public void onPageStarted() { helper.ensure(); }
     @Override public void onReset() { assembler.reset(); }

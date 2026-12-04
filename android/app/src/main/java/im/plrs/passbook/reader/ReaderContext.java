@@ -83,7 +83,10 @@ final class ReaderContext implements BridgeEmitter {
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; }
+    /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
+    volatile Runnable webAttached = () -> { };
+
+    void setWeb(WebSurface surface) { web = surface; out = surface; webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {
