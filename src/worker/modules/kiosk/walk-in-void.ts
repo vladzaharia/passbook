@@ -10,6 +10,7 @@ import {
   closeCheck,
   dueChecks,
   hasOkScan,
+  hasVoidAudit,
   orgsWithDueChecks,
   recordAttempt,
   type WalkInCheck,
@@ -95,9 +96,16 @@ async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
   const claimed = check.claimed;
   if (!claimed && (await acceptanceCount(db, orgId, pass.id)) >= check.required)
     return close('complete', pass.id);
+  if (claimed && pass.status === 'voided') {
+    // An earlier run voided it and crashed before closing: finish, and write the audit row if it is missing.
+    await close('voided', pass.id);
+    if (!(await hasVoidAudit(db, orgId, pass.id))) await auditVoid(ctx, check, pass.id);
+    return;
+  }
   if (pass.status !== 'active' || pass.removedAt !== null || pass.deletedAt !== null)
     return close('inactive', pass.id);
-  if (!claimed && (await hasOkScan(db, orgId, pass.id))) {
+  // Also on a retry: the desk may have admitted the guest since the claim.
+  if (await hasOkScan(db, orgId, pass.id)) {
     ctx.log.warn('kiosk.walk_in_void.admitted', {
       orgId,
       code: 'KIOSK_WALK_IN_UNACCEPTED_ADMITTED',
@@ -135,6 +143,11 @@ async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
   }
   await close('voided', pass.id);
   ctx.log.warn('kiosk.walk_in_voided', { orgId, code: 'KIOSK_WALK_IN_UNACCEPTED' });
+  await auditVoid(ctx, check, pass.id);
+}
+
+async function auditVoid(ctx: ServiceContext, check: WalkInCheck, passId: string): Promise<void> {
+  const { orgId } = check;
   try {
     await recordAudit(ctx, {
       orgId,
@@ -142,7 +155,7 @@ async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
       actorId: null,
       action: 'kiosk.walk_in_void',
       targetType: 'pass',
-      targetId: pass.id,
+      targetId: passId,
       detail: { reason: 'acceptances_missing', required: check.required },
     });
   } catch (error) {

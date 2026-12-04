@@ -298,6 +298,44 @@ describe('sweepUnacceptedWalkIns', () => {
     expect((await checkOf())?.closed_reason).toBe('voided');
   });
 
+  it('does not void a claimed check whose guest the desk admitted before the retry', async () => {
+    await lose();
+    await walkIn();
+    await run(
+      db(),
+      `CREATE TRIGGER poison BEFORE UPDATE OF status ON passes WHEN NEW.id = '${passId}' BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    late();
+    await sweep();
+    expect((await checkOf())?.closed_reason).toBe('voiding');
+    await run(db(), 'DROP TRIGGER poison');
+    await run(
+      db(),
+      `INSERT INTO scans (id, org_id, mode, pass_id, actor_type, actor_id, actor_key, idempotency_key, request_hash, method, state, outcome, at)
+       VALUES ('s-retry', ?, 'live', ?, 'user', 'u', 'u:1', 'k-retry', 'h', 'manual', 'done', 'ok', 1)`,
+      [fx.kit.org.id, passId],
+    );
+    await sweep();
+    expect(await statusOf()).toBe('active');
+    expect((await checkOf())?.closed_reason).toBe('desk_admitted');
+  });
+
+  it('closes a claimed check whose pass this sweep already voided as voided, with its audit row once', async () => {
+    await lose();
+    await walkIn();
+    await run(
+      db(),
+      `CREATE TRIGGER poison BEFORE UPDATE OF status ON passes WHEN NEW.id = '${passId}' BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    late();
+    await sweep();
+    await run(db(), 'DROP TRIGGER poison');
+    await setPassStatus(jobCtxOf(fx.kit), SYSTEM, passId, 'voided', fx.kit.org.id);
+    await sweep();
+    expect((await checkOf())?.closed_reason).toBe('voided');
+    expect(await audits()).toHaveLength(1);
+  });
+
   it('reopens a check closed with no pass when the same key then creates the pass', async () => {
     await seed('retry-key-1');
     late();
