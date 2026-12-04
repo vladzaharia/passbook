@@ -3,3 +3,20 @@
   opacity: 0.35;
   transition: opacity var(--wl-dur-quick, 150ms) ease-out;
 }
+
+/* At phone width the QR fills the sheet; the typed code and its actions sit below it. */
+@media (max-width: 639px) {
+  .wl-qr-turn .wl-sign,
+  [data-phase] .wl-sign {
+    width: 100%;
+  }
+  .wl-qr-turn .wl-sign-qr,
+  [data-phase] .wl-sign-qr {
+    width: 100%;
+    height: auto;
+    min-width: 15rem;
+    max-width: 22rem;
+    margin-inline: auto;
+    aspect-ratio: 1;
+  }
+}

@@ -46,6 +46,9 @@ export function LoopMenu(p: {
     principal: session.principal,
     staffRole: session.staff?.role,
     hasPolarisSession: Boolean(platform),
+    workspace: session.workspace
+      ? { orgId: session.workspace.session.orgId, sessionId: session.workspace.session.id }
+      : null,
   });
   const menu = (
     <ScanMenu
@@ -86,6 +89,7 @@ export function LoopMenu(p: {
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}
+      onAddScanner={access.manage ? () => window.location.assign(access.addScannerHref) : undefined}
       onPolarisSignOut={
         access.polarisSignOut
           ? () =>

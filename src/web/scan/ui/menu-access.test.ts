@@ -35,3 +35,25 @@ describe('menuAccess', () => {
     if (href) expect(access.manageHref).toBe(href);
   });
 });
+
+describe('addScannerHref', () => {
+  const workspace = { orgId: 'org-1', sessionId: 'sess-1' };
+  const pair = '/admin/o/org-1/scanning/sessions/sess-1?pair=1';
+  it('opens the session pairing sheet for an admin', () => {
+    expect(menuAccess({ principal: 'admin', workspace }).addScannerHref).toBe(pair);
+  });
+  it('signs a manager PIN holder in first', () => {
+    const href = menuAccess({
+      principal: 'scanner',
+      staffRole: 'manager',
+      workspace,
+    }).addScannerHref;
+    expect(href).toBe(`/login?next=${encodeURIComponent(pair)}`);
+  });
+  it('goes to the sessions list without a workspace session', () => {
+    expect(menuAccess({ principal: 'admin' }).addScannerHref).toBe('/admin/scanning?tab=sessions');
+    expect(menuAccess({ principal: 'admin', workspace: null }).addScannerHref).toBe(
+      '/admin/scanning?tab=sessions',
+    );
+  });
+});

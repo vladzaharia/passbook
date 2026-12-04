@@ -8,6 +8,7 @@ export const UI_COPY = {
   pairCameraNone: 'No camera found. Type the code.',
   managerSignIn: 'Manager sign-in',
   manage: 'Manage',
+  addScanner: 'Add scanner',
   signOutPolaris: 'Sign out of Polaris ID',
   confirmTitle: 'Join {session}?',
   confirmLine: '{org} · {mode}',
