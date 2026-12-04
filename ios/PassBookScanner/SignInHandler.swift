@@ -103,7 +103,7 @@ final class SignInHandler: BridgeHandler {
     /// the `signInEnded` event, so it stays where it was.
     func decide(_ info: NavigationInfo) -> BridgeNavigationDecision? {
         guard let request = OidcStartLink.request(for: info.url) else { return nil }
-        if info.sourceIsMainFrame, NavigationPolicy.isBridgeURL(pageURL()) { start(request) }
+        if info.sourceIsMainFrame, NavigationPolicy.trustsPage(pageURL(), name: "signIn") { start(request) }
         return .cancel
     }
 

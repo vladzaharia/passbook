@@ -218,6 +218,20 @@ describe('B3: what the next packages need', () => {
     expect(r?.results).toEqual([{ event_id: s.event.id }]);
   });
 
+  it('insertJoined refuses a caller column that repeats a parent column', async () => {
+    const { s, route, member } = await setupGrant('b3-joined-dup');
+    const g = grant(route, { purpose: 'org_mode.scan.update', principal: member() });
+    expect(
+      code(() =>
+        g.insertJoined('scan_event_templates', {
+          parents: { event_id: s.event.id },
+          columns: ['event_id'],
+          values: [s.event.id],
+        }),
+      ),
+    ).toBe('GRANT_SCOPE_OVERRIDE');
+  });
+
   it('insertJoined inserts several rows in one statement, only under a parent in the tenant', async () => {
     const { s, route, member } = await setupGrant('b3-bulk');
     const other = await setupGrant('b3-bulk-other');

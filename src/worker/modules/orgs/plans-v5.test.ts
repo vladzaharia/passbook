@@ -37,7 +37,7 @@ const send = (method: string, path: string, headers: Record<string, string>, bod
 const entPath = (orgId: string) => `/api/v1/platform/orgs/${orgId}/entitlements`;
 
 describe('an org created on each preset', () => {
-  it.each(ENTITLEMENT_PRESETS.filter((p) => p !== 'developer'))(
+  it.each(ENTITLEMENT_PRESETS.filter((p) => p !== 'developer' && p !== 'personal'))(
     'holds the %s values',
     async (preset) => {
       const org = await makeOrg(rk.kit.fx, { preset });

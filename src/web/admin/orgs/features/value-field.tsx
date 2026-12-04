@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { entitlementDef, parseEntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LEVEL_LABEL } from '@/shared/copy/entitlements.ts';
@@ -81,20 +82,32 @@ export function ValueField({
   /** False hides the No limit switch, for a writer that cannot store it. */
   allowUnlimited?: boolean;
 }) {
+  const id = useId();
   const def = entitlementDef(featureKey);
   const set = (patch: Partial<ValueDraft>) => onChange({ ...draft, ...patch });
   if (isOptionKey(featureKey)) {
     const own = valueFromDraft(featureKey, draft);
+    const shown = error && !draft.blank ? error : undefined;
     return (
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-fg">Options</span>
+      <fieldset
+        aria-labelledby={`${id}-label`}
+        aria-describedby={shown ? `${id}-error` : undefined}
+        className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
+      >
+        <span id={`${id}-label`} className="text-sm font-medium text-fg">
+          Options
+        </span>
         <OptionList
           featureKey={featureKey}
           value={draft.value ?? ('value' in own ? own.value : undefined)}
           onChange={(value, blank) => set({ value, blank })}
         />
-        {error && !draft.blank ? <p className="text-xs text-danger">{error}</p> : null}
-      </div>
+        {shown ? (
+          <p id={`${id}-error`} className="text-xs text-danger">
+            {shown}
+          </p>
+        ) : null}
+      </fieldset>
     );
   }
   if (def.kind === 'flag')
