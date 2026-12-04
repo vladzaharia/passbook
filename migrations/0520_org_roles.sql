@@ -3,7 +3,7 @@
 -- highest (org_admin > manager > pass_operator > read_only); a row that holds org_admin keeps only org_admin.
 -- An IdP group rule is an any-of filter, not a grant: it only renames template_publisher, dedupes, and adds manager
 -- beside pass_operator (Manager sits above Issuer, so a rule that matched Issuers keeps matching them). Never collapsed.
--- Every rewritten membership, invitation and key gets one audit row (system actor, the roles before).
+-- Every membership, invitation and key the rewrite changes gets one audit row (system actor, the roles before); rows already valid are neither audited nor touched.
 -- Org roles are read live from these rows (access_revision moves with org and user status only), so no revision moves.
 -- The immutability triggers are dropped around the rewrite and recreated as they were (0029, 0142, 0218, joined_at).
 
@@ -15,29 +15,47 @@ DROP TRIGGER api_keys_v2_immutable;
 INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
 SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'org_membership.roles', 'org_membership', id,
   json_object('migration', '0520', 'before', json(roles))
-FROM org_memberships WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+FROM org_memberships
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
 SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'org_invitation.roles', 'org_invitation', id,
   json_object('migration', '0520', 'before', json(roles))
-FROM org_invitations WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+FROM org_invitations
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
 SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'api_key.roles', 'api_key', id,
   json_object('migration', '0520', 'before', json(roles))
-FROM api_keys WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+FROM api_keys
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 UPDATE org_memberships SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
     ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
       WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
       ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END
-WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 UPDATE org_invitations SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
     ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
       WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
       ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END
-WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 UPDATE idp_group_rules SET org_roles = (
   SELECT CASE WHEN EXISTS (SELECT 1 FROM json_each(a) WHERE value = 'pass_operator') AND NOT EXISTS (SELECT 1 FROM json_each(a) WHERE value = 'manager')
@@ -52,7 +70,10 @@ UPDATE api_keys SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHE
     ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
       WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
       ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END
-WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+WHERE roles IS NOT (CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
+    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
+      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
+      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END);
 
 CREATE TRIGGER org_memberships_immutable BEFORE UPDATE ON org_memberships
 WHEN NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id OR NEW.user_id IS NOT OLD.user_id

@@ -67,10 +67,10 @@ describe(`${ORG_ROLES_MIGRATION}`, () => {
     const admin1 = await makeUser(f);
     await run(
       db,
-      "INSERT INTO idp_groups (key, kind, friendly_name, created_by, created_at) VALUES ('g_rules', 'custom', 'g', NULL, 1)",
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_by, created_at) VALUES ('g_rules', 'custom', 'gg', NULL, 1), ('g_rules2', 'custom', 'gg', NULL, 1)",
     );
     const filter = await rule(f, 'g_rules', org.id, admin1.id, ['pass_operator', 'read_only']);
-    const filterAdmin = await rule(f, 'g_rules', org.id, admin1.id, [
+    const filterAdmin = await rule(f, 'g_rules2', org.id, admin1.id, [
       'org_admin',
       'template_publisher',
       'template_publisher',
@@ -112,6 +112,8 @@ describe(`${ORG_ROLES_MIGRATION}`, () => {
         .sort(),
     ).toEqual([publisher.id, both.id, levels.id, admin.id].sort());
     expect(audits.some((a) => a.action === 'api_key.roles' && a.target_id === key.id)).toBe(true);
+    // A row that is already one level plus add-ons is neither rewritten nor audited.
+    expect(audits.some((a) => a.target_id === clean.id || a.target_id === viewer.id)).toBe(false);
 
     expect(await rolesOf('org_memberships', publisher.id)).toEqual(['template_reviewer']);
     expect(await rolesOf('org_memberships', both.id)).toEqual([
