@@ -20,7 +20,7 @@ export const BADGE_WIZARD_COPY = {
   pinFailed: 'Could not set PIN. Try again.',
   badgeChanged: 'This badge changed. Reload the page.',
   notMeFailed: 'Could not send',
-  notMeAsk: 'Admins are told and the PIN is locked.',
+  notMeAsk: 'Admins are told.',
   sideload: 'Sideload',
   noApps: 'No app link yet.',
   badges: 'Staff badges',
