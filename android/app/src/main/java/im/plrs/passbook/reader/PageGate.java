@@ -59,6 +59,15 @@ final class PageGate implements Consumer<String> {
     /** The current document is on a trusted PassBook origin, on any path (admin plumbing: chooser, dialogs, downloads, print, shell). */
     boolean trustedPage() { return !trustedOrigin.isEmpty(); }
 
-    /** {@link #trustedPage()} and the origin is the configured one. */
-    boolean trustedPage(String configuredOrigin) { return configuredOrigin != null && trustedPage() && trustedOrigin.equals(configuredOrigin); }
+    /**
+     * {@link #trustedPage()} and the origin is the configured one, recorded at start and still live, as {@link #open()}
+     * checks: while a trusted page is starting, the old, untrusted document is still the one that runs.
+     */
+    boolean trustedPage(String configuredOrigin) {
+        if (configuredOrigin == null || !trustedPage() || !trustedOrigin.equals(configuredOrigin)) return false;
+        Supplier<String> source = live;
+        if (source == null) return true;
+        String url = source.get();
+        return url != null && configuredOrigin.equals(ReaderConfig.originOf(url));
+    }
 }
