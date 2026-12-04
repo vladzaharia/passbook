@@ -245,7 +245,11 @@ describe('what the walk-in must not leak', () => {
     await post(fx.body());
     await run(fx.kit.env.DB, 'DROP TRIGGER fail_after');
     await setLimit(fx.kit.env.DB, fx.kit.org.id, 'passes.issuePaused', 1);
-    await post(fx.body());
+    try {
+      await post(fx.body());
+    } finally {
+      await setLimit(fx.kit.env.DB, fx.kit.org.id, 'passes.issuePaused', 0);
+    }
     const text = JSON.stringify(sinks.flatMap((s) => s.mock.calls));
     expect(text).toContain('kiosk.walk_in.signature_store_failed');
     expect(text).toContain('kiosk.walk_in.post_commit_failed');
