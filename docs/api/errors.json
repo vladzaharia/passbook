@@ -1642,6 +1642,15 @@
       ]
     },
     {
+      "code": "CATALOG_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_INVALID",
       "statuses": [
         422
@@ -1697,6 +1706,15 @@
     },
     {
       "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_HELD",
       "statuses": [
         409
       ],

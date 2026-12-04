@@ -1556,6 +1556,12 @@
   "catalog get /versions/{id}/diff": [
     "CATALOG_NOT_FOUND"
   ],
+  "catalog get /versions/{id}/impact": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog get /versions/{id}/publish-hold": [
+    "CATALOG_HOLD_NOT_FOUND"
+  ],
   "catalog get /versions/{id}/publish-status": [
     "CATALOG_RUN_NOT_FOUND"
   ],
@@ -1564,6 +1570,7 @@
     "CATALOG_NOT_FOUND",
     "CATALOG_PATCH_INVALID",
     "CATALOG_PATCH_UNKNOWN",
+    "CATALOG_PUBLISH_HELD",
     "CATALOG_VERSION_CONFLICT",
     "FORBIDDEN",
     "IF_MATCH_REQUIRED",
@@ -1581,7 +1588,14 @@
     "CATALOG_INVALID",
     "CATALOG_NOT_DRAFT",
     "CATALOG_NOT_FOUND",
+    "CATALOG_PUBLISH_HELD",
     "CATALOG_PUBLISH_RUNNING",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "catalog post /versions/{id}/publish/cancel": [
+    "CATALOG_HOLD_NOT_FOUND",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "UNAUTHENTICATED"

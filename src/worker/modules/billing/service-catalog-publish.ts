@@ -1,6 +1,7 @@
 import type {
   CatalogPublishStatus,
   PublishCatalog,
+  PublishResult,
 } from '../../../shared/contracts/catalog-publish.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -8,6 +9,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { byUserOf } from '../idp/actor.ts';
+import { holdIfRaising, isHeld } from './catalog-hold.ts';
 import { getVersionRow, latestPublishedVersion } from './repo-catalog.ts';
 import {
   latestRun,
@@ -66,7 +68,7 @@ function auditOf(
 }
 
 /**
- * Publishes a draft and starts `catalog.publish_move`. Calling it again on a published version whose run failed
+ * Publishes a draft and starts `catalog.publish_move`; a draft that turns a gate on or up is held 24 h first (`catalog-hold.ts`). Calling it again on a published version whose run failed
  * resumes that run; any other published version is a 409.
  */
 export async function publishVersion(
@@ -74,11 +76,16 @@ export async function publishVersion(
   admin: Actor,
   version: number,
   input: PublishCatalog,
-): Promise<CatalogPublishStatus> {
+): Promise<PublishResult> {
   const db = ctx.env.DB;
   const row = await getVersionRow(db, version);
   if (!row) throw new NotFoundError('Catalog version not found.', 'CATALOG_NOT_FOUND');
   if (row.status === 'published') return resume(ctx, admin, version);
+  if (await isHeld(db, version))
+    throw new ConflictError(
+      'This version is on hold. Cancel the hold or wait for it to apply.',
+      'CATALOG_PUBLISH_HELD',
+    );
   const check = await validateVersion(ctx, version);
   if (!check.valid)
     throw new ValidationError(
@@ -88,6 +95,8 @@ export async function publishVersion(
         .map((v) => ({ path: 'version', message: v.message })),
       'CATALOG_INVALID',
     );
+  const held = await holdIfRaising(ctx, admin, version, input);
+  if (held) return held;
   const start: RunStart = {
     id: ctx.ids.id(),
     version,

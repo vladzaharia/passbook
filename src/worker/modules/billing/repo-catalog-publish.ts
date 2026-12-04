@@ -95,7 +95,7 @@ export async function writeRun(
   await g.commit();
 }
 
-function insertRun(g: Grant, r: RunStart): void {
+export function insertRun(g: Grant, r: RunStart): void {
   g.insertSelect(
     'catalog_publish_runs',
     [

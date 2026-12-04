@@ -59,9 +59,15 @@ describe('assembled restricted tables', () => {
       ],
       entitlement_presets: ['platform.entitlement_preset.update', 'platform.job.catalog_publish'],
       catalog_publish_runs: ['platform.catalog.publish', 'platform.job.catalog_publish'],
+      catalog_publish_holds: ['platform.catalog.publish', 'platform.job.catalog_publish'],
       ...Object.fromEntries(
         CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
       ),
+      catalog_versions: [
+        'platform.catalog.save',
+        'platform.catalog.publish',
+        'platform.job.catalog_publish',
+      ],
       billing_accounts: [
         ...CREATE,
         'platform.billing.plan_set',
@@ -130,14 +136,15 @@ describe('platform tables that take inserts and deletes', () => {
 });
 
 describe('restricted columns', () => {
-  it('only the publish purpose sets a catalog version status', () => {
-    const publish = ['platform.catalog.publish'];
+  it('only the publish purposes set a catalog version status', () => {
+    const publish = ['platform.catalog.publish', 'platform.job.catalog_publish'];
     expect(RESTRICTED_COLUMNS).toEqual({
       catalog_versions: { status: publish, published_at: publish },
     });
     const refuse = (purpose: string, col: string) =>
       restrictedColumnRefusal('catalog_versions', purpose, [col]);
     expect(refuse('platform.catalog.save', 'status')).toMatch(/platform\.catalog\.publish/);
+    expect(refuse('platform.job.catalog_publish', 'status')).toBe(null);
     expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
     expect(refuse('platform.catalog.publish', 'status')).toBe(null);
   });
