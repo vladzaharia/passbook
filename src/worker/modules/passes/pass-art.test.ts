@@ -3,7 +3,8 @@ import { encodePng } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { deletePassArt, passArt, passArtPrefix } from './pass-art.ts';
+import { deletePassArt, passArt } from './pass-art.ts';
+import { passArtPrefix } from './pass-art-prefix.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
 const solid = (w: number, h: number, v: number) => {
@@ -70,7 +71,7 @@ function setup(photoBytes: Uint8Array | null = portrait) {
       for (const k of keys) store.delete(k);
     }),
   };
-  const log = { error: vi.fn() };
+  const log = { error: vi.fn(), warn: vi.fn() };
   const ctx = { env: { BUCKET: bucket }, log } as unknown as ServiceContext;
   const photo = { name: 'thumbnail@3x.png', r2Key: 'member-photos/o1/p1/x.png' } as AssetRow;
   const run = (name: string, withPhoto = true) =>
@@ -85,17 +86,21 @@ function setup(photoBytes: Uint8Array | null = portrait) {
   return { bucket, log, store, run };
 }
 
+const artKeys = (store: Map<string, Uint8Array>) =>
+  [...store.keys()].filter((k) => k.startsWith('pass-art/'));
+
+// The pass size against the real template and a photo-sized fixture: src/passkit/art/pass-size.test.ts.
 describe('passArt', () => {
-  it('composes a different background with a photo than without, both under the pass prefix', async () => {
+  it('ships a photo at @2x and the fallback at both scales, under the pass prefix', async () => {
     const t = setup();
     const withPhoto = await t.run('Maya Chen');
     const without = await t.run('Maya Chen', false);
-    expect(withPhoto.map((r) => r.name)).toEqual(['artwork@2x.png', 'artwork@3x.png']);
-    expect(withPhoto[1]?.width).toBe(1074);
-    expect(without[1]?.sha1).not.toBe(withPhoto[1]?.sha1);
+    expect(withPhoto.map((r) => r.name)).toEqual(['artwork@2x.png']);
+    expect(withPhoto[0]?.width).toBe(716);
+    expect(without.map((r) => r.name)).toEqual(['artwork@2x.png', 'artwork@3x.png']);
+    expect(without[0]?.sha1).not.toBe(withPhoto[0]?.sha1);
     for (const r of [...withPhoto, ...without])
       expect(r.r2Key.startsWith(passArtPrefix('o1', 'p1'))).toBe(true);
-    expect(withPhoto[1]?.size).toBeLessThan(400_000);
   });
   it('is stable across builds and a cache hit skips the render', async () => {
     const t = setup();
@@ -109,27 +114,55 @@ describe('passArt', () => {
     const t = setup();
     await t.run('Maya Chen', false);
     await t.run('Noor Ali', false);
-    expect([...t.store.keys()].filter((k) => k.startsWith('pass-art/'))).toHaveLength(2);
+    expect(artKeys(t.store)).toHaveLength(2);
     await deletePassArt(t.bucket as never, 'o1', 'p1');
-    expect([...t.store.keys()].filter((k) => k.startsWith('pass-art/'))).toHaveLength(0);
+    expect(artKeys(t.store)).toHaveLength(0);
   });
-  it('issues with the base art and logs the code without values when the photo is broken', async () => {
-    const t = setup(new Uint8Array([1, 2, 3, 4]));
+  it('ships the base art, clears the old art and logs a code when the photo is broken', async () => {
+    const t = setup();
+    await t.run('Maya Chen');
+    t.store.set('member-photos/o1/p1/x.png', new Uint8Array([1, 2, 3, 4]));
     expect(await t.run('Maya Chen')).toEqual([]);
+    expect(artKeys(t.store)).toEqual([]);
     expect(t.log.error).toHaveBeenCalledExactlyOnceWith('pass.art_fallback', {
-      code: 'PASS_ART_FALLBACK',
+      code: 'PASS_ART_DECODE',
       orgId: 'o1',
       templateId: 'tpl',
     });
   });
-  it('does nothing for a template without an art block or with an uploaded artwork', async () => {
+  it('logs a store failure under its own code', async () => {
     const t = setup();
+    t.bucket.put.mockRejectedValueOnce(new Error('r2 down'));
+    expect(await t.run('Maya Chen')).toEqual([]);
+    expect(t.log.error).toHaveBeenCalledWith(
+      'pass.art_fallback',
+      expect.objectContaining({ code: 'PASS_ART_STORE' }),
+    );
+  });
+  it('defers renders past the budget of one request and ships the base art', async () => {
+    const t = setup();
+    for (const name of ['Ana Ruiz', 'Ben Ode']) expect(await t.run(name, false)).toHaveLength(2);
+    expect(await t.run('Cy Park', false)).toEqual([]);
+    expect(artKeys(t.store)).toEqual([]);
+    expect(t.log.warn).toHaveBeenCalledWith('pass.art_deferred', {
+      code: 'PASS_ART_DEFERRED',
+      orgId: 'o1',
+    });
+  });
+  it('makes no R2 call without an art block and clears the art when an artwork is uploaded', async () => {
+    const t = setup();
+    await t.run('Maya Chen');
+    t.bucket.get.mockClear();
+    t.bucket.list.mockClear();
     const plain = { ...template, manifest: { ...manifest, art: undefined } } as ResolvedTemplate;
     const ctx = { env: { BUCKET: t.bucket }, log: t.log } as unknown as ServiceContext;
     const who = { orgId: 'o1', passId: 'p1', personalization: {} };
     expect(await passArt(ctx, who, plain, registry, null, [])).toEqual([]);
+    expect(t.bucket.get).not.toHaveBeenCalled();
+    expect(t.bucket.list).not.toHaveBeenCalled();
     expect(
       await passArt(ctx, who, template, registry, null, [{ name: 'artwork@2x.png' } as AssetRow]),
     ).toEqual([]);
+    expect(artKeys(t.store)).toEqual([]);
   });
 });

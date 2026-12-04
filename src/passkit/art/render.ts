@@ -1,7 +1,8 @@
 import { sha1Hex } from '../sign/index.ts';
-import { decodePng, encodePng } from '../stamps/png.ts';
+import { decodePng, encodePalettePng, type Rgba } from '../stamps/png.ts';
 import { ART_COMPOSITOR_VERSION, type ArtColors, composeArtwork } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
+import { quantize } from './quantize.ts';
 import type { ArtManifest, Focus } from './schema.ts';
 
 /** Poster artwork is 1074x1344 at @3x: 1.44 MP. */
@@ -42,19 +43,48 @@ export async function artKey(req: ArtRender): Promise<string> {
   );
 }
 
-/** One scale of the composed artwork as PNG. Throws on bytes that are not a PNG within the limits. */
-export function renderArt(req: ArtRender, scale: 2 | 3): Uint8Array {
+/**
+ * Bytes one composed artwork may take: with the 270 px photo as its thumbnail and the template's other
+ * images, the pass stays under Wallet's 400 KB.
+ */
+export const ART_MAX_BYTES = 230_000;
+/** Error diffusion from smoothest to smallest; less of it bands gradients but compresses better. */
+const DAMPINGS = [0.8, 0.4, 0] as const;
+
+export class ArtBudgetError extends Error {}
+
+/** The artwork as a 256-colour paletted PNG within `ART_MAX_BYTES`, dithered as far as the budget allows. */
+export function encodeArt(img: Rgba): Uint8Array {
+  for (const damping of DAMPINGS) {
+    const png = encodePalettePng(quantize(img, damping));
+    if (png.length <= ART_MAX_BYTES) return png;
+  }
+  throw new ArtBudgetError('The artwork is over its size budget.');
+}
+
+/**
+ * The scales a render ships. A photo ships at @2x only: a 270 px photo has no detail past it, and @3x
+ * would double the bytes. Wallet scales @2x up on @3x screens, and an override replaces every scale.
+ */
+export const artScales = (req: ArtRender): readonly (2 | 3)[] => (req.photo ? [2] : [2, 3]);
+
+/** The member photo decoded once for every scale. Throws on bytes that are not a PNG within the limit. */
+export const decodeArtPhoto = (req: ArtRender): Rgba | null =>
+  req.photo ? decodePng(req.photo, ART_PHOTO_MAX_PIXELS) : null;
+
+/** One scale of the composed artwork as PNG. Throws on a base that is not a PNG within the limit. */
+export function renderArt(req: ArtRender, scale: 2 | 3, photo: Rgba | null): Uint8Array {
   const layer = req.art.layers[0];
   if (!layer) throw new Error('The art block has no layer.');
-  const photo = req.photo ? decodePng(req.photo, ART_PHOTO_MAX_PIXELS) : null;
-  const composed = composeArtwork({
-    base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
-    photo,
-    focus: req.focus ?? null,
-    layer,
-    scrim: req.art.scrim !== 'none',
-    colors: req.colors,
-    initials: initialsOf(req.name),
-  });
-  return encodePng(composed);
+  return encodeArt(
+    composeArtwork({
+      base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
+      photo,
+      focus: req.focus ?? null,
+      layer,
+      scrim: req.art.scrim !== 'none',
+      colors: req.colors,
+      initials: initialsOf(req.name),
+    }),
+  );
 }

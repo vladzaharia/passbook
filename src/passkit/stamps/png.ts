@@ -189,3 +189,33 @@ export function encodePng(img: Rgba, level: 6 | 9 = 6): Uint8Array {
   }
   return bytes;
 }
+
+/** A paletted PNG: one index byte per pixel, unfiltered (filters only hurt indexed rows). */
+export function encodePalettePng(
+  img: { width: number; height: number; indices: Uint8Array; palette: Uint8Array },
+  level: 6 | 9 = 9,
+): Uint8Array {
+  const { width, height, indices, palette } = img;
+  const raw = new Uint8Array((width + 1) * height);
+  for (let y = 0; y < height; y++)
+    raw.set(indices.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);
+  const header = new Uint8Array(13);
+  const hv = new DataView(header.buffer);
+  hv.setUint32(0, width);
+  hv.setUint32(4, height);
+  header.set([8, 3, 0, 0, 0], 8);
+  const parts = [
+    new Uint8Array(SIG),
+    chunk('IHDR', header),
+    chunk('PLTE', palette),
+    chunk('IDAT', zlibSync(raw, { level })),
+    chunk('IEND', new Uint8Array(0)),
+  ];
+  const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    bytes.set(p, o);
+    o += p.length;
+  }
+  return bytes;
+}

@@ -40,7 +40,11 @@ export const photoLayerSchema = z
       .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
       .strict()
       .optional(),
-    /** The template's own line art: drawn `over` the layer at `opacity`, or left `under` it. */
+    /**
+     * The template's own line art. `over` with `opacity` above 0 smooths the art's gradients under the
+     * layer and, with no photo, redraws its lines over the fallback; a photo hides them. `under`, or
+     * opacity 0, leaves the art as it is. Opacity is an on/off switch, not a weight.
+     */
     detail: z
       .object({ order: z.enum(['over', 'under']), opacity: z.number().min(0).max(1) })
       .strict()

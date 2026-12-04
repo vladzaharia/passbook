@@ -13,8 +13,13 @@ const colors: ArtColors = {
   foreground: [255, 255, 255],
   label: [242, 103, 127],
 };
+/** Dark art ruled with a light line every 16 px, like the ID card's guilloche, so the goldens see lines. */
+const LINE = 120;
 const base: Rgba = { width: 716, height: 896, data: new Uint8Array(716 * 896 * 4).fill(30) };
-for (let i = 3; i < base.data.length; i += 4) base.data[i] = 255;
+for (let i = 0; i < 716 * 896; i++) {
+  if (Math.floor(i / 716) % 16 < 2) base.data.fill(LINE, i * 4, i * 4 + 3);
+  base.data[i * 4 + 3] = 255;
+}
 /** A 40x50 gradient with a bright disc: a small photo with real tonal range. */
 const photo: Rgba = { width: 40, height: 50, data: new Uint8Array(40 * 50 * 4) };
 for (let y = 0; y < 50; y++)
@@ -63,18 +68,36 @@ describe('composeArtwork', () => {
       expect(await hash(a)).not.toBe(await hash(base));
       pinned[name] = await hash(a);
       expect(a.data[(700 * 716 + 20) * 4]).toBe(30);
+      expect(a.data[(704 * 716 + 20) * 4]).toBe(LINE);
     },
   );
   it('pins the output', () => {
     expect(pinned).toMatchInlineSnapshot(`
       {
-        "ellipse natural": "693225a84182b7a71135858acaf5c13af3f793bc",
-        "initials fallback": "f4e558fd619edaa609ffe0c29df3307d17242cc6",
-        "rect tint": "78d22da78a4952d1e93f1f6f136c88c7ad6783ce",
-        "silhouette fallback": "e387ec425391987b9a8bac0c37ff84fa04a71822",
-        "warm under": "ecb8b223f2d85cf11d248287e99d59fbaccbadd0",
+        "ellipse natural": "549638435911955ace170cfd38c748fa053fe86e",
+        "initials fallback": "8f16583efdba85ed4f58b6326d679678ccbac5df",
+        "rect tint": "15619e97add60080b570dc2a9084fe7258b90207",
+        "silhouette fallback": "2aa8cc40e31d0ccc1188ec0207efe6d3a8835710",
+        "warm under": "9a716555541af6179e53f6a5b8fb6494c397a366",
       }
     `);
+  });
+  it('redraws the line art over the fallback and hides it under a photo', () => {
+    const lines = (p: Rgba | null) => {
+      const out = composeArtwork({
+        base,
+        photo: p,
+        layer: layer({ mask: { kind: 'rect', fade: { bottom: 96 } } }),
+        scrim: false,
+        colors,
+        initials: '',
+      });
+      // A ruled row against the plain row beside it, inside the layer above the fade.
+      const at = (y: number) => out.data[(y * 716 + 60) * 4] as number;
+      return Math.abs(at(160) - at(168));
+    };
+    expect(lines(null)).toBeGreaterThan(20);
+    expect(lines(photo)).toBeLessThan(lines(null) / 2);
   });
   it('treatments, photos and a focus box change the pixels', async () => {
     const make = (
