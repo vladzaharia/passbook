@@ -140,6 +140,7 @@ export function buildInsertJoined(
       'insertJoined takes its values from the parents.',
     );
   const all = [...edges.map((e) => e.column), ...o.columns];
+  assertDistinctColumns(all);
   const bulk = o.rows !== undefined;
   const select = [
     ...edges.map((e, i) => `p${i}.${e.key}`),
