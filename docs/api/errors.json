@@ -8158,6 +8158,15 @@
       ]
     },
     {
+      "code": "SESSION_HELD_BY_CONSOLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SESSION_NOT_FOUND",
       "statuses": [
         404

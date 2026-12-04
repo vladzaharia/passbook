@@ -19503,6 +19503,7 @@ export type ScanningSession = {
   hold?: {
     state: "open" | "closed";
     until: number;
+    source?: "console" | "door";
   } | null;
   window?: {
     open: boolean;
@@ -19596,6 +19597,7 @@ export type ScanningSessionDetail = {
   hold?: {
     state: "open" | "closed";
     until: number;
+    source?: "console" | "door";
   } | null;
   window?: {
     open: boolean;
