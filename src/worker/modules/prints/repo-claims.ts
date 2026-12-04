@@ -237,3 +237,32 @@ export async function printTemplateVersion(
   );
   return row?.template_version ?? null;
 }
+
+/** Whether the template has this version. */
+export async function templateHasVersion(
+  db: D1Database,
+  templateId: string,
+  version: string,
+): Promise<boolean> {
+  const row = await first<{ x: number }>(
+    db,
+    'SELECT 1 AS x FROM template_versions WHERE template_id = ? AND version = ?',
+    [templateId, version],
+  );
+  return row !== null;
+}
+
+/** Whether the org has the version under any template: a print's version that left its template with an identity move. */
+export async function versionOfAnyTemplate(
+  db: D1Database,
+  orgId: string,
+  version: string,
+): Promise<boolean> {
+  const row = await first<{ x: number }>(
+    db,
+    `SELECT 1 AS x FROM template_versions v JOIN templates t ON t.id = v.template_id
+     WHERE t.org_id = ? AND v.version = ? LIMIT 1`,
+    [orgId, version],
+  );
+  return row !== null;
+}
