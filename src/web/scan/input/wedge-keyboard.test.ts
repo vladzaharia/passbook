@@ -62,6 +62,14 @@ describe('wedge source keyboard tags', () => {
     ]);
   });
 
+  it('a prefixed burst emits nothing while a slot is active', () => {
+    const e = setup({ ...named, slotActive: true });
+    stop = e.stop;
+    e.type('`04A2B3C4');
+    e.type('4006381333931');
+    expect(e.emitted).toEqual([{ method: 'wedge', code: '4006381333931' }]);
+  });
+
   it('barcode bursts stay wedge codes, prefixed or not', () => {
     const e = setup(named);
     stop = e.stop;

@@ -156,6 +156,7 @@ export function createWedgeSource(deps: WedgeSourceDeps): InputSource & { badLay
     win.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
     const ctx = deps.keyboardTag?.();
     const tag = ctx ? parseKeyboardTag(verdict.code, ctx) : null;
+    if (tag === 'drop') return;
     emit(tag ? { method: 'nfc', tag } : { method: 'wedge', code: verdict.code });
   }
 
