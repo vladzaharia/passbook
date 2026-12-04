@@ -62,6 +62,19 @@
             "ink": "colour"
           },
           {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 10.0,
+            "box": {
+              "l": 137.9,
+              "t": 42.0,
+              "w": 20.0,
+              "h": 20.0
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -249,19 +262,19 @@
             "boxes": [
               {
                 "l": 12,
-                "t": 156,
+                "t": 160,
                 "w": 63.39,
-                "h": 33.12
+                "h": 15
               },
               {
                 "l": 79.39,
-                "t": 156,
+                "t": 160,
                 "w": 63.39,
-                "h": 33.12
+                "h": 15
               }
             ],
-            "base": 17,
-            "max": 22,
+            "base": 22,
+            "max": 30,
             "gap": 1.5,
             "overflow": "info"
           },
@@ -296,13 +309,13 @@
                 "l": 12,
                 "t": 202.12,
                 "w": 60.63,
-                "h": 45.28
+                "h": 48
               },
               {
                 "l": 77.63,
                 "t": 202.12,
                 "w": 60.63,
-                "h": 45.28
+                "h": 48
               }
             ],
             "base": 17,
@@ -335,7 +348,7 @@
             "role": "ink",
             "box": {
               "l": 12,
-              "t": 248.4,
+              "t": 252.9,
               "w": 126.27,
               "h": 0.25
             }
@@ -347,9 +360,9 @@
             "boxes": [
               {
                 "l": 12,
-                "t": 250.4,
+                "t": 254.9,
                 "w": 191.9,
-                "h": 11
+                "h": 8
               }
             ],
             "base": 7,
@@ -497,6 +510,19 @@
               },
               "opacity": 0.13,
               "ink": "colour"
+            },
+            {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 12.5,
+              "box": {
+                "l": 121.4,
+                "t": 49.5,
+                "w": 25.0,
+                "h": 25.0
+              }
             },
             {
               "id": "logo",
@@ -935,6 +961,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 16.25,
+              "box": {
+                "l": 156.15,
+                "t": 64.75,
+                "w": 32.5,
+                "h": 32.5
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -1371,6 +1410,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 16.25,
+              "box": {
+                "l": 156.15,
+                "t": 64.75,
+                "w": 32.5,
+                "h": 32.5
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -1805,6 +1857,19 @@
               },
               "opacity": 0.13,
               "ink": "colour"
+            },
+            {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 10.5,
+              "box": {
+                "l": 128.7,
+                "t": 43.5,
+                "w": 21.0,
+                "h": 21.0
+              }
             },
             {
               "id": "logo",
@@ -2246,6 +2311,19 @@
             "ink": "colour"
           },
           {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 5.5,
+            "box": {
+              "l": 123.66,
+              "t": 24.5,
+              "w": 11.0,
+              "h": 11.0
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -2531,6 +2609,19 @@
               },
               "opacity": 0.13,
               "ink": "colour"
+            },
+            {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 6.0,
+              "box": {
+                "l": 114.46,
+                "t": 26.0,
+                "w": 12.0,
+                "h": 12.0
+              }
             },
             {
               "id": "logo",
@@ -2822,6 +2913,19 @@
             "ink": "colour"
           },
           {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 3.75,
+            "box": {
+              "l": 137.21,
+              "t": 17.25,
+              "w": 7.5,
+              "h": 7.5
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -3085,6 +3189,19 @@
               },
               "opacity": 0.13,
               "ink": "colour"
+            },
+            {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 3.75,
+              "box": {
+                "l": 137.21,
+                "t": 17.25,
+                "w": 7.5,
+                "h": 7.5
+              }
             },
             {
               "id": "logo",
@@ -3351,6 +3468,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 3.75,
+              "box": {
+                "l": 73.71,
+                "t": 17.25,
+                "w": 7.5,
+                "h": 7.5
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -3615,6 +3745,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 4.0,
+              "box": {
+                "l": 67.66,
+                "t": 18.0,
+                "w": 8.0,
+                "h": 8.0
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -3709,7 +3852,7 @@
               "symbology": "qr",
               "box": {
                 "l": 100.06,
-                "t": 6,
+                "t": 11,
                 "w": 41.94,
                 "h": 41.94
               },
@@ -3771,7 +3914,7 @@
               "size": 10,
               "box": {
                 "l": 99.93,
-                "t": 49.14,
+                "t": 55.1,
                 "w": 42,
                 "h": 10.8
               }
@@ -3783,9 +3926,9 @@
               "boxes": [
                 {
                   "l": 100.06,
-                  "t": 61.44,
+                  "t": 84,
                   "w": 41.94,
-                  "h": 37.56
+                  "h": 15
                 }
               ],
               "base": 7,
@@ -3877,6 +4020,19 @@
               },
               "opacity": 0.13,
               "ink": "colour"
+            },
+            {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 3.75,
+              "box": {
+                "l": 131.31,
+                "t": 17.25,
+                "w": 7.5,
+                "h": 7.5
+              }
             },
             {
               "id": "logo",
@@ -4143,6 +4299,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 3.0,
+              "box": {
+                "l": 114.59,
+                "t": 14.0,
+                "w": 6.0,
+                "h": 6.0
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -4407,6 +4576,19 @@
               "ink": "colour"
             },
             {
+              "id": "burst-hole",
+              "type": "fill",
+              "ink": "colour",
+              "role": "bg",
+              "radius": 1.88,
+              "box": {
+                "l": 75.88,
+                "t": 9.62,
+                "w": 3.76,
+                "h": 3.76
+              }
+            },
+            {
               "id": "logo",
               "type": "logo",
               "box": {
@@ -4619,6 +4801,19 @@
             },
             "opacity": 0.13,
             "ink": "colour"
+          },
+          {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 3.88,
+            "box": {
+              "l": 56.02,
+              "t": 15.62,
+              "w": 7.76,
+              "h": 7.76
+            }
           },
           {
             "id": "logo",
@@ -4980,6 +5175,19 @@
             "ink": "colour"
           },
           {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 1.88,
+            "box": {
+              "l": 37.62,
+              "t": 20.12,
+              "w": 3.76,
+              "h": 3.76
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -5220,6 +5428,19 @@
             "ink": "colour"
           },
           {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 5.75,
+            "box": {
+              "l": 21.25,
+              "t": 22.25,
+              "w": 11.5,
+              "h": 11.5
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -5280,9 +5501,9 @@
             "colour": "ink",
             "box": {
               "l": 4,
-              "t": 55,
+              "t": 54.2,
               "w": 46,
-              "h": 7
+              "h": 6.2
             },
             "lines": 1,
             "ls": -0.01,
@@ -5295,13 +5516,13 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 61,
+                "t": 62.8,
                 "w": 46,
-                "h": 20.6
+                "h": 18.8
               }
             ],
-            "base": 8,
-            "max": 10,
+            "base": 10,
+            "max": 13,
             "gap": 1.5
           }
         ],
@@ -5541,6 +5762,19 @@
             },
             "opacity": 0.13,
             "ink": "colour"
+          },
+          {
+            "id": "burst-hole",
+            "type": "fill",
+            "ink": "colour",
+            "role": "bg",
+            "radius": 1.88,
+            "box": {
+              "l": 37.62,
+              "t": 19.62,
+              "w": 3.76,
+              "h": 3.76
+            }
           },
           {
             "id": "logo",
