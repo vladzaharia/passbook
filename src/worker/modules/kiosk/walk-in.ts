@@ -16,6 +16,7 @@ import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
 import { acceptanceStmts, hasAcceptances } from './repo-walk-in.ts';
+import { closeCompleteStmt, insertCheck } from './repo-walk-in-checks.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { committedWalkInPass } from './walk-in-committed.ts';
 import { walkInInput } from './walk-in-pass.ts';
@@ -133,6 +134,17 @@ async function walkIn(
       hostName,
     );
     rows = await storeAcceptances(ctx, actor, scannerId, body, checked.pngs, keys);
+    // What this walk-in owes, written before its pass so a pass whose rows never land is found and voided.
+    if (rows.length > 0)
+      await insertCheck(ctx.env.DB, {
+        id: ctx.ids.id(),
+        orgId: actor.orgId,
+        mode: actor.mode,
+        scannerId,
+        idempotencyKey: body.idempotencyKey,
+        required: rows.length,
+        createdAt: ctx.clock.now(),
+      });
     pass = await createPassIdempotent(
       ctx,
       {
@@ -183,8 +195,8 @@ async function walkIn(
     if (stored) await dropSignatures(ctx, actor.orgId, scannerId, keys);
     const days = await retentionDays(ctx, actor.orgId, kept);
     if (rows.length > 0 && !stored)
-      await ctx.env.DB.batch(
-        acceptanceStmts(
+      await ctx.env.DB.batch([
+        ...acceptanceStmts(
           ctx.env.DB,
           {
             orgId: actor.orgId,
@@ -196,7 +208,13 @@ async function walkIn(
           },
           rows,
         ),
-      );
+        closeCompleteStmt(ctx.env.DB, {
+          scannerId,
+          key: body.idempotencyKey,
+          passId: pass.id,
+          at: ctx.clock.now(),
+        }),
+      ]);
     keys.length = 0;
     if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in')) || thrown) return SEE_DESK;
   } catch (error) {
@@ -206,7 +224,7 @@ async function walkIn(
       code: 'KIOSK_WALK_IN_POST_COMMIT',
       cause: error instanceof Error ? error.name : 'unknown',
     });
-    // The pass stays until the sweep voids it if its acceptances did not land (kiosk.walk_in_void).
+    // The pass stays until the sweep voids it if its check stays open (kiosk.walk_in_void).
     await dropSignatures(ctx, actor.orgId, scannerId, keys);
     return SEE_DESK;
   }

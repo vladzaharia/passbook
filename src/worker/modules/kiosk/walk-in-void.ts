@@ -1,44 +1,115 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { SYSTEM } from '../passes/identity-move-revoke.ts';
+import { getIdempotencyKey } from '../passes/repo-ops.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
 import { setPassStatus } from '../passes/service-status.ts';
-import { unacceptedWalkIns } from './repo-walk-in-void.ts';
+import {
+  acceptanceCount,
+  closeCheck,
+  dueChecks,
+  hasOkScan,
+  orgsWithDueChecks,
+  recordAttempt,
+  type WalkInCheck,
+} from './repo-walk-in-checks.ts';
 
 /** Time the walk-in request has to store its acceptances before the sweep treats them as lost. */
 export const WALK_IN_GRACE_MS = 10 * 60_000;
-/** How far back a run looks; older ones were missed by a long outage and are the desk's. */
-const LOOKBACK_MS = 24 * 3_600_000;
-const BATCH = 25;
+/** A check this old is the desk's; it is closed unread. */
+const EXPIRES_MS = 24 * 3_600_000;
+const MAX_ORGS = 25;
+const ORG_BATCH = 5;
+export const MAX_VOID_ATTEMPTS = 3;
 
 /**
- * Per minute: a kiosk walk-in pass whose agreement acceptances never landed (the request could not void it:
- * the kiosk has no authority) is voided by the system, once, with an audit row. A pass with its acceptances, or
- * one not issued by a kiosk walk-in, is never touched.
+ * Per minute: a kiosk walk-in whose check is still open past the grace, with fewer acceptances than the check
+ * required at issue, is voided once by the system with an audit row, and the check closes. A pass the desk
+ * admitted, or that is already gone, closes untouched. A void that keeps failing closes after three tries, so it
+ * never blocks the queue. Bounded per org and per run; reads no kiosk settings.
  */
 export async function sweepUnacceptedWalkIns(ctx: ServiceContext): Promise<void> {
-  const to = ctx.clock.now() - WALK_IN_GRACE_MS;
-  let found: Awaited<ReturnType<typeof unacceptedWalkIns>>;
+  const before = ctx.clock.now() - WALK_IN_GRACE_MS;
+  let orgs: string[];
   try {
-    found = await unacceptedWalkIns(ctx.env.DB, { from: to - LOOKBACK_MS, to, limit: BATCH });
-  } catch {
-    ctx.log.error('kiosk.walk_in_void.failed', { code: 'KIOSK_WALK_IN_VOID_FAILED' });
+    orgs = await orgsWithDueChecks(ctx.env.DB, { before, limit: MAX_ORGS });
+  } catch (error) {
+    ctx.log.error('kiosk.walk_in_void.failed', {
+      code: 'KIOSK_WALK_IN_VOID_FAILED',
+      cause: error instanceof Error ? error.name : 'unknown',
+    });
     return;
   }
-  for (const { passId, orgId } of found) {
+  for (const orgId of orgs) {
     try {
-      await setPassStatus(ctx, SYSTEM, passId, 'voided', orgId);
-      await recordAudit(ctx, {
+      for (const check of await dueChecks(ctx.env.DB, { orgId, before, limit: ORG_BATCH }))
+        await settle(ctx, check);
+    } catch (error) {
+      ctx.log.error('kiosk.walk_in_void.failed', {
         orgId,
-        actorType: 'system',
-        actorId: null,
-        action: 'kiosk.walk_in_void',
-        targetType: 'pass',
-        targetId: passId,
-        detail: { reason: 'acceptances_missing' },
+        code: 'KIOSK_WALK_IN_VOID_FAILED',
+        cause: error instanceof Error ? error.name : 'unknown',
       });
-      ctx.log.warn('kiosk.walk_in_voided', { orgId, code: 'KIOSK_WALK_IN_UNACCEPTED' });
-    } catch {
-      ctx.log.error('kiosk.walk_in_void.failed', { orgId, code: 'KIOSK_WALK_IN_VOID_FAILED' });
     }
+  }
+}
+
+async function settle(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
+  const db = ctx.env.DB;
+  const { orgId } = check;
+  const close = (reason: Parameters<typeof closeCheck>[1]['reason'], passId?: string) =>
+    closeCheck(db, { id: check.id, reason, at: ctx.clock.now(), passId });
+  if (ctx.clock.now() - check.createdAt > EXPIRES_MS) return close('expired');
+  const claim = await getIdempotencyKey(
+    db,
+    orgId,
+    `kiosk:${check.scannerId}:${check.idempotencyKey}`,
+  );
+  const pass = claim?.resourceId ? await getPass(db, claim.resourceId, orgId) : null;
+  if (!pass) return close('no_pass');
+  if ((await acceptanceCount(db, orgId, pass.id)) >= check.required)
+    return close('complete', pass.id);
+  if (pass.status !== 'active' || pass.removedAt !== null || pass.deletedAt !== null)
+    return close('inactive', pass.id);
+  if (await hasOkScan(db, orgId, pass.id)) {
+    ctx.log.warn('kiosk.walk_in_void.admitted', {
+      orgId,
+      code: 'KIOSK_WALK_IN_UNACCEPTED_ADMITTED',
+    });
+    return close('desk_admitted', pass.id);
+  }
+  try {
+    await setPassStatus(ctx, SYSTEM, pass.id, 'voided', orgId);
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? String(error.code) : 'UNKNOWN';
+    const attempts = await recordAttempt(db, { id: check.id, code });
+    ctx.log.error('kiosk.walk_in_void.failed', {
+      orgId,
+      code: 'KIOSK_WALK_IN_VOID_FAILED',
+      cause: error instanceof Error ? error.name : 'unknown',
+      reason: code,
+      attempts,
+    });
+    if (attempts >= MAX_VOID_ATTEMPTS) await close('failed', pass.id);
+    return;
+  }
+  await close('voided', pass.id);
+  ctx.log.warn('kiosk.walk_in_voided', { orgId, code: 'KIOSK_WALK_IN_UNACCEPTED' });
+  try {
+    await recordAudit(ctx, {
+      orgId,
+      actorType: 'system',
+      actorId: null,
+      action: 'kiosk.walk_in_void',
+      targetType: 'pass',
+      targetId: pass.id,
+      detail: { reason: 'acceptances_missing', required: check.required },
+    });
+  } catch (error) {
+    ctx.log.error('kiosk.walk_in_void.audit_failed', {
+      orgId,
+      code: 'KIOSK_WALK_IN_VOID_AUDIT_FAILED',
+      cause: error instanceof Error ? error.name : 'unknown',
+    });
   }
 }
