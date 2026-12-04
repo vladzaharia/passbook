@@ -17,7 +17,9 @@ export type RollingRefusal = 'not_found' | 'expired' | 'used' | 'portal';
 
 export type RollingVerdict =
   | { ok: true; passId: string; handleRef: string; channel: RollingChannel; step: number }
-  | { ok: false; reason: RollingRefusal };
+  | { ok: false; reason: Exclude<RollingRefusal, 'used'> }
+  /** A step already spent: the pass is named so a caller can check what it may say about it. */
+  | { ok: false; reason: 'used'; passId: string };
 
 export type RollingParsed = Extract<RollingRead, { kind: 'rolling' }>;
 
@@ -46,7 +48,7 @@ export async function verifyAgainstRow(
   if (handle !== read.handle) return { ok: false, reason: 'not_found' };
   const step = await verifyRollingValue(key, read.channel, row.intervalS, nowMs, read.value);
   if (step === null) return { ok: false, reason: 'expired' };
-  if (!markAllows(purpose, step, row.mark)) return { ok: false, reason: 'used' };
+  if (!markAllows(purpose, step, row.mark)) return { ok: false, reason: 'used', passId: row.passId };
   return { ok: true, passId: row.passId, handleRef: row.handleRef, channel: read.channel, step };
 }
 

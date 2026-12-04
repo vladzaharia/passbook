@@ -127,6 +127,21 @@ describe('each read kind', () => {
       cause: 'rolling_used',
     });
   });
+
+  it('a spent step of a pass with no badge link gives no hint', async () => {
+    const pass = await bk.pass();
+    const seeded = await seedRolling(bk.kit, pass);
+    await run(
+      bk.kit.env.DB,
+      'INSERT INTO pass_rolling_marks (pass_id, channel, step) VALUES (?, ?, ?)',
+      [pass.id, 'G', seeded.stepAt('G', bk.kit.clock.now())],
+    );
+    expect(await resolve({ code: await seeded.code('G'), method: 'camera' })).toMatchObject({
+      ok: false,
+      code: 'BADGE_NOT_ACCEPTED',
+      cause: 'not_linked',
+    });
+  });
 });
 
 describe('never a badge', () => {

@@ -65,7 +65,11 @@ async function resolveRolling(
 ): Promise<Target | BadgeRefusal> {
   const verdict = await verifyRollingRead(ctx, scope, read, 'credential', ctx.clock.now());
   if (!verdict.ok) {
-    if (verdict.reason === 'used') return refuse('BADGE_CODE_USED', 'rolling_used');
+    if (verdict.reason === 'used') {
+      // The link first (L1): a pass with no badge gives no hint that its code was just read.
+      const link = await findActiveBadgeByPass(ctx.env.DB, scope.orgId, verdict.passId, scope.mode);
+      return link ? refuse('BADGE_CODE_USED', 'rolling_used') : notAccepted('not_linked');
+    }
     if (verdict.reason === 'expired') return notAccepted('rolling_expired');
     return notAccepted(verdict.reason === 'portal' ? 'portal_code' : 'not_found');
   }
