@@ -2,8 +2,7 @@
 import type { AfterRead } from './authority-after.ts';
 import { type AuditRow, type AuditWhen, buildAudit, withVia } from './authority-audit.ts';
 import { grantedBatch, grantedBatchWith, registerPrepare } from './authority-batch.ts';
-import type { Check } from './authority-checks.ts';
-import { assertDistinctColumns } from './authority-checks.ts';
+import { assertDistinctColumns, type Check } from './authority-checks.ts';
 import { buildAssert, type GrantCond } from './authority-cond.ts';
 import { assertOwnStatement, assertTableAllowed, translateDenial } from './authority-denial.ts';
 import { limitHitOf } from './authority-entitled.ts';
@@ -281,10 +280,7 @@ export class Grant {
   /** Bound-parameter and byte counts of the grant insert and each write, for the corpus test. */
   inspect(): { grant: Size; writes: Size[] } {
     const size = (b: BuiltStatement): Size => ({ params: b.params.length, bytes: b.sql.length });
-    return {
-      grant: size(this.#insert()),
-      writes: this.#statements.map((s) => size(builtOf(s))),
-    };
+    return { grant: size(this.#insert()), writes: this.#statements.map((s) => size(builtOf(s))) };
   }
 
   /** Grant insert, writes, grant delete. Reached only through `grantedBatch`. */
