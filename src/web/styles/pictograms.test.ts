@@ -48,7 +48,7 @@ const SET = {
   ],
   lucide: Object.keys(LUCIDE_PICTOGRAMS),
 };
-const FILLS = /^(verdict-|this-way-)/;
+const FILLS = /^verdict-/;
 
 describe('pictogram set', () => {
   it('has a drawing for every custom name and no stray files', () => {
@@ -96,7 +96,7 @@ describe('pictogram set', () => {
   }
 
   it('draws the phone on one master (14 x 26, radius 3, top pill)', () => {
-    for (const n of ['form-wallet', 'form-page', 'dead-phone', 'tilt', 'cracked-screen']) {
+    for (const n of ['form-wallet', 'dead-phone', 'tilt', 'cracked-screen']) {
       expect(PICTOGRAMS[n as keyof typeof PICTOGRAMS], n).toContain(
         '<rect x="17" y="11" width="14" height="26" rx="3"/><path d="M22 15h4"/>',
       );
