@@ -3,7 +3,7 @@ import type { RollingWalletStateSchema } from '../../../shared/contracts/rolling
 import { periodFor } from '../../../shared/rolling-code.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { latestBadgeMove } from '../apple/repo-takeover.ts';
+import { unacknowledgedBadgeMove } from '../apple/repo-takeover.ts';
 
 type WalletState = z.infer<typeof RollingWalletStateSchema>;
 type Interval = WalletState['intervalS'];
@@ -39,7 +39,7 @@ export async function rollingWalletState(
     'SELECT COUNT(*) AS devices FROM registrations WHERE pass_id = ?',
     [pass.id],
   );
-  const moved = (await latestBadgeMove(db, pass.orgId, pass.id)) !== null;
+  const moved = (await unacknowledgedBadgeMove(db, pass.orgId, pass.id)) !== null;
   const held = google?.held === 1;
   const refreshing = (apple?.devices ?? 0) > 0;
   return {

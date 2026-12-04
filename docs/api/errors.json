@@ -6928,6 +6928,7 @@
         409
       ],
       "modules": [
+        "passes",
         "wallet-providers"
       ]
     },

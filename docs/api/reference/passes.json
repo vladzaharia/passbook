@@ -2003,5 +2003,10 @@
         }
       ]
     }
+  },
+  "passes.postPassesByIdRolling": {
+    "response": {
+      "ok": true
+    }
   }
 }

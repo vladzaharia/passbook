@@ -436,6 +436,7 @@
   "passes.postPassesByIdRenew",
   "passes.postPassesByIdResendEmail",
   "passes.postPassesByIdRestore",
+  "passes.postPassesByIdRolling",
   "passes.postPassesByIdRotateLink",
   "passes.postPassesByIdSimulate",
   "passes.postPassesByIdStamps",

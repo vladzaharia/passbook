@@ -1301,6 +1301,8 @@ PATCH /api/v1/passes/:id
 POST /api/v1/passes/:id/resend-email
 POST /api/v1/passes/:id/new-code
 POST /api/v1/passes/:id/new-code
+POST /api/v1/passes/:id/rolling
+POST /api/v1/passes/:id/rolling
 POST /api/v1/passes/:id/resend-email
 POST /api/v1/passes/:id/resend-email
 POST /api/v1/passes/:id/resend-email
