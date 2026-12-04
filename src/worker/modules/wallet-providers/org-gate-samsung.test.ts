@@ -20,6 +20,7 @@ import { createSamsungRefId } from './samsung.ts';
 import {
   dropInsertGuards,
   enrol,
+  type OfferKit,
   platformSource,
   seedInstance,
   sessionFor,
@@ -71,7 +72,7 @@ describe('Samsung promoted refresh and a revoked source', () => {
       operationVersion: f.version,
     };
     f.kit.clock.set(Date.now());
-    const source = await platformSource(f, proof.mode, 'card993', 'samsung');
+    const source = await platformSource(f as unknown as OfferKit, proof.mode, 'card993', 'samsung');
     for (const { name } of await all<{ name: string }>(
       env.DB,
       "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_provider_accounts'",
