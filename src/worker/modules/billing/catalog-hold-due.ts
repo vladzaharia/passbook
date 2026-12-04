@@ -1,5 +1,6 @@
+import { raises } from '../../../shared/entitlement-impact.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { audit, impactOf, raises } from './catalog-hold.ts';
+import { audit, impactOf } from './catalog-hold.ts';
 import { sendGrewMail } from './catalog-hold-mail.ts';
 import {
   dueHolds,

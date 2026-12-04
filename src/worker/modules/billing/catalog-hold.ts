@@ -4,7 +4,7 @@ import {
   type CatalogPublishHold,
   type PublishCatalog,
 } from '../../../shared/contracts/catalog-publish.ts';
-import { entitlementImpact } from '../../../shared/entitlement-impact.ts';
+import { entitlementImpact, raises } from '../../../shared/entitlement-impact.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
@@ -41,9 +41,6 @@ export const audit = (
   targetId: String(version),
   detail,
 });
-
-/** Only a strict `off` or `down` is safe to apply at once: `changed` may widen access and counts as a raise. */
-export const raises = (c: { kind: string }) => c.kind !== 'off' && c.kind !== 'down';
 
 /** Every change the version makes to a plan's gates, against what the plan's preset holds now. */
 export async function impactOf(ctx: ServiceContext, version: number): Promise<CatalogImpact> {

@@ -9,9 +9,13 @@ import {
   presetOrder,
   presetValues,
 } from '../../../shared/contracts/entitlements.ts';
-import { type EntitlementValues, entitlementImpact } from '../../../shared/entitlement-impact.ts';
+import {
+  type EntitlementValues,
+  entitlementImpact,
+  raises,
+} from '../../../shared/entitlement-impact.ts';
 import type { Actor } from '../../platform/context.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { grantedValues } from '../billing/grants-effective.ts';
@@ -26,6 +30,7 @@ import {
   writeEntitlements,
 } from './repo-entitlements.ts';
 import {
+  orgsOnPreset,
   type PresetCaller,
   pendingCount,
   pendingCounts,
@@ -192,6 +197,22 @@ export async function setPreset(
   let revision = meta.revision;
   let before = parseValuesJson(ctx, meta.previous_values);
   let after = current;
+  // A key never raises a gate for an org the preset reaches, nor carries on a raise a session started: the
+  // check reads the stored target, so the repeat form is covered too.
+  if (actor.type === 'api_key' && (edits.length > 0 || waiting > 0)) {
+    const target = { ...current, ...Object.fromEntries(edits) };
+    const start = edits.length > 0 ? current : before;
+    if (
+      entitlementImpact(start, target).changes.some(raises) &&
+      (await orgsOnPreset(db, input.preset)) > 0
+    ) {
+      ctx.log.info('entitlements.preset_raise_refused', { code: 'PRESET_RAISE_SESSION_ONLY' });
+      throw new ForbiddenError(
+        'Raising a feature needs a signed-in platform admin. Make this change in the console.',
+        'PRESET_RAISE_SESSION_ONLY',
+      );
+    }
+  }
   if (edits.length > 0) {
     if (waiting > 0)
       throw new ConflictError(
