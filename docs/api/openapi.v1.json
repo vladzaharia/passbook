@@ -251704,6 +251704,10 @@
           }
         },
         "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "forgetNfcReader"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -251734,6 +251738,7 @@
           "CSRF_ORIGIN",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
+          "DEVICE_TYPE_CHANGED",
           "DEVICE_TYPE_UNSUPPORTED",
           "ENROLLMENT_ENDED",
           "ENROLLMENT_NOT_FOUND",
@@ -251883,6 +251888,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",

@@ -3934,5 +3934,9 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "resource": "scanningSessions.devices",
+    "method": "forgetNfcReader"
   }
 }

@@ -7104,6 +7104,7 @@ class CreatedScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -22221,6 +22222,7 @@ class ScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -22569,6 +22571,7 @@ class ScanningSessionsDevicesCreateParams(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -22731,6 +22734,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -22828,6 +22832,7 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None

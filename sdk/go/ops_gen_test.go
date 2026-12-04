@@ -3630,6 +3630,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.forgetNfcReader", "POST", "/api/v1/scanning-sessions/id1/devices/id2/nfc-reader/forget", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.ScanningSessions.Devices.ForgetNFCReader(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanningSessions.devices.pause", "POST", "/api/v1/scanning-sessions/id1/devices/id2/pause", false,
 		"", `{"scannerId":"x","paused":false,"at":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
