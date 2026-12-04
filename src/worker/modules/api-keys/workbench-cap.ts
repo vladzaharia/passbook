@@ -19,7 +19,7 @@ interface KeyInput {
 
 /**
  * A key made under a Workbench token: Test (`mode` left out means Test), Test data scopes only, no role
- * presets (they expand past the cap), and an expiry within 30 days. Anything else is 403 WORKBENCH_TEST_ONLY.
+ * presets (they expand past the cap), and an expiry within 24 hours. Anything else is 403 WORKBENCH_TEST_ONLY.
  * The key must not outlive what a leaked token could do: it is short-lived and reaches no shared state.
  */
 export function keyUnderToken<T extends KeyInput>(
@@ -38,7 +38,7 @@ export function keyUnderToken<T extends KeyInput>(
   return { ...input, mode };
 }
 
-/** A key a token may rotate: Test, inside the scope cap, and ending within 30 days. Else it is not found. */
+/** A key a token may rotate: Test, inside the scope cap, and ending within 24 hours. Else it is not found. */
 export function rotatableUnderToken(
   row: { mode: string; scopes: string; expires_at: number | null; roles?: string | null } | null,
   now: number,

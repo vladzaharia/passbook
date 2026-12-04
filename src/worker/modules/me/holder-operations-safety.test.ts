@@ -35,6 +35,24 @@ describe('lost phone signs the other devices out before any bookkeeping', () => 
   });
 });
 
+describe('lost phone from an email session', () => {
+  it('ends the email sessions and leaves a Polaris ID session', async () => {
+    const s = await setup();
+    const oidc = await makeSession(s.kit.fx, { userId: s.user.id, amr: 'oidc', roles: ['admin'] });
+    const other = await s.session(s.user.id);
+    const res = await s.post(`/passes/${s.pass.id}/lost-phone`);
+    expect(res.status).toBe(202);
+    const live = await s.kit.env.DB.prepare(
+      'SELECT id_hash FROM sessions WHERE user_id = ? AND revoked_at IS NULL',
+    )
+      .bind(s.user.id)
+      .all<{ id_hash: string }>();
+    const ids = live.results.map((r) => r.id_hash);
+    expect(ids).toContain(await sha256Hex(oidc.cookieValue));
+    expect(ids).not.toContain(await sha256Hex(other.cookieValue));
+  });
+});
+
 describe('lost phone needs a fresh email confirmation', () => {
   it('refuses a session that is not an email link from the last 10 minutes, and changes nothing', async () => {
     const s = await setup();

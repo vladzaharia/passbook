@@ -7,7 +7,7 @@ export const SANDBOX_TEST_ONLY_COPY = 'A sandbox is Test only. Send the request 
 export const WORKBENCH_KEY_SCOPE_COPY =
   'A key made in the Workbench holds Test data scopes only. Make it in console for more.';
 export const WORKBENCH_KEY_EXPIRY_COPY =
-  'A key made in the Workbench expires within 30 days. Pick an earlier date.';
+  'A key made in the Workbench expires within 24 hours. Pick an earlier time.';
 /** A CLI token asked for a route it may not call (403 `CLI_TOKEN_NOT_ALLOWED`). */
 export const CLI_TOKEN_NOT_ALLOWED_COPY = 'A CLI sign-in cannot do this. Use the Workbench.';
 

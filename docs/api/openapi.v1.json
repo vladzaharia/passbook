@@ -141079,6 +141079,9 @@
                           },
                           "current": {
                             "type": "boolean"
+                          },
+                          "revocable": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -141086,7 +141089,8 @@
                           "createdAt",
                           "lastSeenAt",
                           "userAgent",
-                          "current"
+                          "current",
+                          "revocable"
                         ]
                       }
                     },
@@ -141109,7 +141113,8 @@
                       "createdAt": 1794362400000,
                       "lastSeenAt": 1795570500000,
                       "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
-                      "current": true
+                      "current": true,
+                      "revocable": false
                     }
                   ],
                   "nextCursor": "c1.4812"
