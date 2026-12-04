@@ -7060,6 +7060,7 @@ class CreatedScanner(_Model):
     name: str
     accepts: CreatedScannerAccepts1 | CreatedScannerAccepts2 | CreatedScannerAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21219,6 +21220,7 @@ class ScanSetupsCreateResponse(_Model):
     name: str
     accepts: ScanSetupsCreateResponseAccepts1 | ScanSetupsCreateResponseAccepts2 | ScanSetupsCreateResponseAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21256,6 +21258,7 @@ class ScanSetupsListItem(_Model):
     name: str
     accepts: ScanSetupsListItemAccepts1 | ScanSetupsListItemAccepts2 | ScanSetupsListItemAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21296,6 +21299,7 @@ class ScanSetupsListResponseItemsItem(_Model):
     name: str
     accepts: ScanSetupsListResponseItemsItemAccepts1 | ScanSetupsListResponseItemsItemAccepts2 | ScanSetupsListResponseItemsItemAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21332,6 +21336,7 @@ class ScanSetupsRetrieveResponse(_Model):
     name: str
     accepts: ScanSetupsRetrieveResponseAccepts1 | ScanSetupsRetrieveResponseAccepts2 | ScanSetupsRetrieveResponseAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21425,6 +21430,7 @@ class ScanSetupsUpdateResponse(_Model):
     name: str
     accepts: ScanSetupsUpdateResponseAccepts1 | ScanSetupsUpdateResponseAccepts2 | ScanSetupsUpdateResponseAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool
@@ -21920,6 +21926,7 @@ class Scanner(_Model):
     name: str
     accepts: ScannerAccepts1 | ScannerAccepts2 | ScannerAccepts3 | None
     settings: ScannerSettings
+    settingsInvalid: bool | None = None
     timeZone: str
     status: _Literal["not_paired", "paired", "revoked"] | str
     online: bool

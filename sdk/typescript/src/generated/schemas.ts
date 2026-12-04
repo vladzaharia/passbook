@@ -3355,6 +3355,7 @@ export type CreatedScanner = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18272,6 +18273,7 @@ export type ScanSetupsCreateResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18324,6 +18326,7 @@ export type ScanSetupsListResponse = {
       templateIds: Array<string>;
     } | null;
     settings: ScannerSettings;
+    settingsInvalid?: boolean;
     timeZone: string;
     status: "not_paired" | "paired" | "revoked";
     online: boolean;
@@ -18372,6 +18375,7 @@ export type ScanSetupsRetrieveResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18476,6 +18480,7 @@ export type ScanSetupsUpdateResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -19057,6 +19062,7 @@ export type Scanner = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;

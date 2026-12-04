@@ -24459,6 +24459,9 @@
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
           },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
           },
@@ -24674,6 +24677,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
@@ -116597,6 +116603,9 @@
                 "settings": {
                   "$ref": "#/components/schemas/ScannerSettings"
                 },
+                "settingsInvalid": {
+                  "type": "boolean"
+                },
                 "timeZone": {
                   "type": "string"
                 },
@@ -117333,6 +117342,9 @@
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
           },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
           },
@@ -117652,6 +117664,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
@@ -118345,6 +118360,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
