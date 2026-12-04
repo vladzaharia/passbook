@@ -158,6 +158,15 @@ function check(n: number, deps: RetireDeps): string[] {
           : `${found} rows in ${String(row.t)} still use KEK_V${n}.`,
       );
   }
+  const rolling = rowsOf(
+    deps.query(`SELECT count(*) AS n FROM pass_rolling WHERE key_version = ${n}`),
+  );
+  const seeds = rolling.length === 1 ? count(rolling[0]?.n) : null;
+  if (seeds === null) throw new Error('unexpected rolling count');
+  if (seeds > 0)
+    problems.push(
+      `${seeds} rolling pass seeds derive from root ${n}: run the reseed (ROLLING_RESEED=${n}) first.`,
+    );
   if (!macRoot.includes(n)) {
     const pins = rowsOf(
       deps.query(

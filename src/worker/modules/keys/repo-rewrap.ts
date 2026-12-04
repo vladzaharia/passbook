@@ -51,6 +51,8 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
     FROM pass_credential_transfer_payloads t WHERE t.transfer_id > ? AND t.kek_version < ? ORDER BY t.transfer_id LIMIT ?`,
   pass_token_seals: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_token_seals t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
+  pass_rolling: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
+    FROM pass_rolling t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
   pass_auth_seals: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_auth_seals t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
   bundle_token_seals: `SELECT t.bundle_id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
@@ -203,6 +205,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE pass_token_seals SET kek_version = ?, wrapped_dek = ?
+       WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
+      params(m),
+    ),
+  pass_rolling: (db, m) =>
+    stmt(
+      db,
+      `UPDATE pass_rolling SET kek_version = ?, wrapped_dek = ?
        WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
       params(m),
     ),

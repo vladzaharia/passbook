@@ -3,10 +3,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  buildPrintDesignFiles,
   buildPrintDesigns,
   collectPrintDesigns,
   FIXTURE_ROOTS,
   ROOTS,
+  staleFiles,
 } from './gen-print-designs.ts';
 
 const repo = resolve(import.meta.dirname, '..');
@@ -64,10 +66,18 @@ describe('gen-print-designs', () => {
     expect(a).toContain("marker: 'print-designs:registry'");
   });
 
-  it('matches the committed registry', () => {
+  it('matches the committed registry, index and design modules', () => {
+    expect(staleFiles(buildPrintDesignFiles(ROOTS, repo), repo)).toEqual([]);
     expect(readFileSync(join(repo, 'src/generated/print-designs.ts'), 'utf8')).toBe(
       buildPrintDesigns(ROOTS, repo),
     );
+  });
+
+  it('reports a missing design module and one left behind', () => {
+    const files = buildPrintDesignFiles(FIXTURE_ROOTS, repo);
+    const stale = staleFiles(files, repo);
+    expect(stale).toContain('src/generated/print-designs/fixture-alternate.ts');
+    expect(stale).toContain('src/generated/print-designs/big-name.ts');
   });
 
   it('fails on a duplicate alias, an unknown offer, a wrong folder and a checkDesign issue', () => {
