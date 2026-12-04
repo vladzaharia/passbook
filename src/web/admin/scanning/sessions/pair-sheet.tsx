@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ADD_SCANNER_LABEL } from '@/shared/copy/scan-setup.ts';
 import { SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { runFresh } from '@/web/lib/step-up.ts';
@@ -108,7 +109,7 @@ export function PairSheet({
   }, [add, revoke]);
   // A mint needs a recent sign-in: ask first, with the mint as the retry.
   const next = useCallback(
-    () => runFresh(mint, { label: 'Add scanner' }).then(() => undefined),
+    () => runFresh(mint, { label: ADD_SCANNER_LABEL }).then(() => undefined),
     [mint],
   );
 
@@ -159,7 +160,7 @@ export function PairSheet({
         size="lg"
         footer={<Button onClick={close}>{paired.length ? 'Done' : 'Close'}</Button>}
       >
-        <div className="grid gap-4">
+        <div className="wl-pair-sheet grid gap-4">
           {error ? (
             <Callout tone="danger">
               {error}{' '}

@@ -6,12 +6,10 @@
 
 /* At phone width the QR fills the sheet; the typed code and its actions sit below it. */
 @media (max-width: 639px) {
-  .wl-qr-turn .wl-sign,
-  [data-phase] .wl-sign {
+  .wl-pair-sheet .wl-sign {
     width: 100%;
   }
-  .wl-qr-turn .wl-sign-qr,
-  [data-phase] .wl-sign-qr {
+  .wl-pair-sheet .wl-sign-qr {
     width: 100%;
     height: auto;
     min-width: 15rem;

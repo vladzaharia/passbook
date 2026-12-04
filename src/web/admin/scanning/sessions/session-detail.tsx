@@ -54,13 +54,19 @@ export function SessionDetail({
   );
   const navigate = useNavigate();
   useEffect(() => {
-    if (addDevice || pair)
+    // ?pair stays while the sheet is open, so a step-up redirect returns to it.
+    const dropPair = pair && dialog !== 'pair';
+    if (addDevice || dropPair)
       void navigate({
         to: '.',
-        search: (prev) => ({ ...prev, addDevice: undefined, pair: undefined }),
+        search: (prev) => ({
+          ...prev,
+          addDevice: undefined,
+          ...(dropPair ? { pair: undefined } : {}),
+        }),
         replace: true,
       });
-  }, [addDevice, pair, navigate]);
+  }, [addDevice, pair, dialog, navigate]);
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();
