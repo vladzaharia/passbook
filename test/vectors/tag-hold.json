@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "note": "verifyTagHold: the check a shell runs on the hold it fetched itself. now is the clock in ms; want is the session's intent and the held tag's UID; hold is the 200 body of GET /scan/tags/writes/{id}/hold. expect is the verdict: ok with lock and the capped expiresAt, or the refusal code. Checks run in order: intent, UID (case-insensitive), window. A 404, an offline fetch or a body that does not parse is HOLD_UNVERIFIED before any of this.",
+  "cases": [
+    {
+      "name": "write, password lock, inside the cap",
+      "now": 1000000,
+      "want": { "intent": "write", "uid": "04A1B2C3D4E580" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "chip": "NTAG213",
+        "lock": "password",
+        "expiresAt": 1120000,
+        "state": "started"
+      },
+      "expect": { "ok": true, "lock": "password", "expiresAt": 1120000 }
+    },
+    {
+      "name": "lowercase UID matches",
+      "now": 1000000,
+      "want": { "intent": "write", "uid": "04a1b2c3d4e580" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "permanent",
+        "expiresAt": 1100000,
+        "state": "started"
+      },
+      "expect": { "ok": true, "lock": "permanent", "expiresAt": 1100000 }
+    },
+    {
+      "name": "window capped at five minutes",
+      "now": 1000000,
+      "want": { "intent": "write", "uid": "04A1B2C3D4E580" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 9000000,
+        "state": "started"
+      },
+      "expect": { "ok": true, "lock": "none", "expiresAt": 1300000 }
+    },
+    {
+      "name": "program hold",
+      "now": 1000000,
+      "want": { "intent": "program", "uid": "04A1B2C3D4E580" },
+      "hold": {
+        "id": "p1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1060000,
+        "state": "started",
+        "purpose": "rekey"
+      },
+      "expect": { "ok": true, "lock": "none", "expiresAt": 1060000 }
+    },
+    {
+      "name": "another tag",
+      "now": 1000000,
+      "want": { "intent": "write", "uid": "04A1B2C3D4E581" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "permanent",
+        "expiresAt": 1100000,
+        "state": "started"
+      },
+      "expect": { "ok": false, "code": "HOLD_UID_MISMATCH" }
+    },
+    {
+      "name": "session is program, hold is write",
+      "now": 1000000,
+      "want": { "intent": "program", "uid": "04A1B2C3D4E580" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "password",
+        "expiresAt": 1100000,
+        "state": "started"
+      },
+      "expect": { "ok": false, "code": "HOLD_INTENT_MISMATCH" }
+    },
+    {
+      "name": "intent is checked before the UID",
+      "now": 1000000,
+      "want": { "intent": "program", "uid": "04A1B2C3D4E581" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "password",
+        "expiresAt": 1100000,
+        "state": "started"
+      },
+      "expect": { "ok": false, "code": "HOLD_INTENT_MISMATCH" }
+    },
+    {
+      "name": "expired exactly now",
+      "now": 1000000,
+      "want": { "intent": "write", "uid": "04A1B2C3D4E580" },
+      "hold": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "password",
+        "expiresAt": 1000000,
+        "state": "started"
+      },
+      "expect": { "ok": false, "code": "HOLD_EXPIRED" }
+    }
+  ]
+}

@@ -14,8 +14,8 @@
  * unchanged. It adds the permanent steps: static lock bytes (page 2, bytes 2 and 3), page 3 byte 3 = `0F`,
  * the chip's dynamic lock page (bytes 0 to 2 only inside the chip's `dynLock` mask, the rest are RFUI and must
  * be 0, byte 3 `00`) and CFGLCK. The page's `lock` flag is a
- * request. The native layer honours it only after fetching the hold from the server with the device credential
- * and seeing `lock` allowed there. Its meaning is "the hold was verified" (shells pass `holdAllowsLock()`). With
+ * request. The native layer honours it only after fetching the hold from the server as the scanner session
+ * (fetched natively) and seeing `lock` allowed there. Its meaning is "the hold was verified" (shells pass `holdAllowsLock()`). With
  * `lock` false these are refused for every chip: writes to the PWD, PACK and config pages (CFG0, CFG1), `1B`
  * PWD_AUTH (rewriting a protected tag needs the server-sealed password), and, on an `unknown` chip, any write
  * above page `0x27` whatever the tag's CC claims. With `lock` true the bounds are exactly the ones above.

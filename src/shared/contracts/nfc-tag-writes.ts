@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { TagProgramBindRefusalSchema } from './nfc-tag-programs.ts';
-import { TagReadSchema } from './nfc-tag-read.ts';
+import { TagReadSchema, TagUidSchema } from './nfc-tag-read.ts';
 import { TagBindingSchema, TagScopeSchema } from './nfc-tags.ts';
 import { TagRecordRefSchema } from './tag-records.ts';
 
@@ -45,6 +45,72 @@ export const TagWriteErrorCodeSchema = z.enum(TAG_WRITE_ERROR_CODES);
 export type TagWriteErrorCode = z.infer<typeof TagWriteErrorCodeSchema>;
 
 const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${bytes * 2}}$`));
+
+/** The longest a native hold check may keep a write or program window open, whatever `expiresAt` says. */
+export const TAG_HOLD_MAX_WINDOW_MS = 5 * 60_000;
+/** `GET /scan/tags/writes/{id}/hold`, scanner session only; also answers program holds (`modules/nfc/program-hold.ts`). */
+export const tagHoldPath = (id: string): string =>
+  `/scan/tags/writes/${encodeURIComponent(id)}/hold`;
+
+/**
+ * The server's own statement of a hold, fetched by the shell itself (the scanner session, read from the
+ * shell's cookie store; the pinned origin, never a page-supplied URL). The server answers 404 when the hold is
+ * not this scanner's, is not `started`, or has expired, so a `200` is always a live hold. A page cannot invent
+ * one. `lock` is what the shell may apply: `password` allows the PWD, PACK and config pages, `permanent` also
+ * the lock bits; program holds carry `none`.
+ */
+export const TagHoldSchema = z.strictObject({
+  id: IdSchema,
+  intent: z.enum(['write', 'program']),
+  uid: TagUidSchema,
+  chip: z
+    .string()
+    .max(40)
+    .regex(/^[\x20-\x7E]*$/)
+    .optional(),
+  lock: TagLockSchema,
+  expiresAt: TimestampSchema,
+  state: z.literal('started'),
+  purpose: z.literal('rekey').optional(),
+});
+export type TagHold = z.infer<typeof TagHoldSchema>;
+
+/** Why a shell refused to act on a hold. `HOLD_UNVERIFIED`: no cookie, offline, 404, or a body that does not parse. */
+export const TAG_HOLD_REFUSALS = [
+  'HOLD_UNVERIFIED',
+  'HOLD_UID_MISMATCH',
+  'HOLD_INTENT_MISMATCH',
+  'HOLD_EXPIRED',
+] as const;
+export const TagHoldRefusalSchema = z.enum(TAG_HOLD_REFUSALS);
+export type TagHoldRefusal = z.infer<typeof TagHoldRefusalSchema>;
+/** Bridge replies add `SESSION_NOT_READ`: the session or card named is not a live, un-upgraded read session. */
+export const TagHoldFailureSchema = z.enum([...TAG_HOLD_REFUSALS, 'SESSION_NOT_READ']);
+
+export type TagHoldVerdict =
+  | { ok: true; lock: TagLock; expiresAt: number }
+  | { ok: false; code: TagHoldRefusal };
+
+/**
+ * The check shells run on a fetched hold (Java and Swift copy it with `test/vectors/tag-hold.json`): the held
+ * tag's UID equals `uid` (case-insensitive), the hold's intent equals the session's, and the window is open.
+ * The returned `expiresAt` is capped at five minutes from `nowMs`.
+ */
+export function verifyTagHold(
+  hold: TagHold,
+  want: { intent: 'write' | 'program'; uid: string },
+  nowMs: number,
+): TagHoldVerdict {
+  if (hold.intent !== want.intent) return { ok: false, code: 'HOLD_INTENT_MISMATCH' };
+  if (hold.uid.toUpperCase() !== want.uid.toUpperCase())
+    return { ok: false, code: 'HOLD_UID_MISMATCH' };
+  if (hold.expiresAt <= nowMs) return { ok: false, code: 'HOLD_EXPIRED' };
+  return {
+    ok: true,
+    lock: hold.lock,
+    expiresAt: Math.min(hold.expiresAt, nowMs + TAG_HOLD_MAX_WINDOW_MS),
+  };
+}
 
 /** What the pass or person gets the tag: the same target as a program's `bind`. */
 export const TagWriteBindSchema = z.strictObject({ passId: IdSchema, scope: TagScopeSchema });

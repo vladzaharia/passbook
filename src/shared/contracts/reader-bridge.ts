@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
+import { TagHoldFailureSchema, TagLockSchema } from './nfc-tag-writes.ts';
 import { type Type4Gate, type4WriteOk } from './reader-allow-type4.ts';
 import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader-allow-write.ts';
 
@@ -113,6 +114,11 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
   /**
    * Names the allow-list for a reader's next card sessions; `read` is every ready reader's default. At most one
    * reader is armed `write` or `program`; arming another disarms it. Resets after every `hello`.
+   * A `write` or `program` arm applies at once to a card already present on the reader (one read session,
+   * `readerCard` sent and not gone) as well as to later cards: the app fetches the hold (`GET /scan/tags/writes/{id}/hold`,
+   * scanner session, pinned origin), runs `verifyTagHold` against that card's UID, and answers `readerHold` or
+   * `readerHoldFailed`. `session` names the present card the page expects; the app refuses it if the card's
+   * session differs. Without it the arm waits for the next card, as before.
    */
   z.discriminatedUnion('intent', [
     z.object({ op: z.literal('readerArm'), reader: Id, intent: z.literal('read') }),
@@ -123,7 +129,8 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       /** The server's tag write id (`POST /scan/tags/writes`). The app cannot verify it: not a control. */
       hold: Id,
       expiresAt: TimestampSchema,
-      /** Adds the permanent steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
+      session: Id.optional(),
+      /** Adds the permanent steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
       lock: z.boolean().optional(),
     }),
     z.object({
@@ -133,6 +140,7 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       /** The server's program hold id (`modules/nfc/program-hold.ts`). */
       hold: Id,
       expiresAt: TimestampSchema,
+      session: Id.optional(),
     }),
   ]),
   z.object({
@@ -169,6 +177,22 @@ export const ReaderEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('readerModeSet'), id: Id, reader: Id, ok: z.boolean() }),
   z.object({ event: z.literal('readerCard'), reader: Id, session: Id, atr: Hex }),
   z.object({ event: z.literal('readerCardGone'), reader: Id, session: Id }),
+  /** An armed `write` or `program` hold verified. `session` is the present card it applied to, absent while waiting for the next card; `expiresAt` has the five-minute cap. */
+  z.object({
+    event: z.literal('readerHold'),
+    reader: Id,
+    intent: z.enum(['write', 'program']),
+    session: Id.optional(),
+    lock: TagLockSchema,
+    expiresAt: TimestampSchema,
+  }),
+  /** The arm is dropped and the reader is back to `read`. `SESSION_NOT_READ`: the named card session is not a live, un-upgraded read session. */
+  z.object({
+    event: z.literal('readerHoldFailed'),
+    reader: Id,
+    session: Id.optional(),
+    code: TagHoldFailureSchema,
+  }),
   /** One response per APDU sent, as far as the run got. `refused` names an APDU the allow-list stopped. */
   z.object({
     event: z.literal('readerApdu'),

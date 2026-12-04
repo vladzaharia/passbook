@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
+import { TagHoldFailureSchema, TagLockSchema } from './nfc-tag-writes.ts';
 import { TagRecordBytesSchema } from './tag-records.ts';
 
 /**
@@ -10,7 +11,9 @@ import { TagRecordBytesSchema } from './tag-records.ts';
  * list a feature in `features`; neither sends its messages otherwise.
  */
 /**
- * `hold` is required but the app cannot verify it: it is not a control. `frames`, `apdus` and `responses` can
+ * On `tagSession` and `tagSessionHold`, `hold` is the page's claim: it is not a control. The shell fetches the
+ * hold itself (`GET /scan/tags/writes/{id}/hold`, the scanner session from its cookie store, its pinned origin) and
+ * applies `verifyTagHold` (`nfc-tag-writes.ts`) before any write or program step. `frames`, `apdus` and `responses` can
  * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
@@ -52,13 +55,27 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       intent: TagSessionIntentSchema.default('read'),
       hold: Id.optional(),
       expiresAt: TimestampSchema.optional(),
-      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
+      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
       lock: z.boolean().optional(),
     })
     .refine(
       (op) => op.intent === 'read' || (op.hold !== undefined && op.expiresAt !== undefined),
       'A write or program session needs a hold and an expiry.',
     ),
+  /**
+   * Upgrades the held `read` session `session` to `write` or `program`, once, without a second tap. The shell
+   * fetches the hold, runs `verifyTagHold` against the held tag's UID and `intent`, then switches the
+   * allow-list; `expiresAt` is capped at five minutes. A session that is not a `read` session, or is already
+   * upgraded, answers `SESSION_NOT_READ`. Answered by `tagSessionHold` or `tagHoldFailed`.
+   */
+  z.object({
+    op: z.literal('tagSessionHold'),
+    id: Id,
+    session: Id,
+    hold: Id,
+    expiresAt: TimestampSchema,
+    intent: z.enum(['write', 'program']),
+  }),
   /** Sends `apdus` in order, stopping at the first status word outside 9100 and 9000. */
   z.object({ op: z.literal('apdu'), id: Id, session: Id, apdus: z.array(Hex).min(1).max(32) }),
   /** Type 2 native frames (`write` allow-list, `isType2FrameAllowed`), sent in order on the held tag. */
@@ -84,7 +101,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       )
       .min(1)
       .max(4),
-    /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
+    /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
     lock: z.enum(['none', 'permanent']),
   }),
   z.object({
@@ -99,6 +116,22 @@ export type TagProgramOp = z.infer<typeof TagProgramOpSchema>;
 /** App to web. */
 export const TagProgramEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('tagSession'), id: Id, session: Id, tag: TagReadSchema }),
+  /** The session is now `intent`; `lock` and `expiresAt` are what the server's hold allowed (the cap applied). */
+  z.object({
+    event: z.literal('tagSessionHold'),
+    id: Id,
+    session: Id,
+    intent: z.enum(['write', 'program']),
+    lock: TagLockSchema,
+    expiresAt: TimestampSchema,
+  }),
+  /** The session stays `read`. */
+  z.object({
+    event: z.literal('tagHoldFailed'),
+    id: Id,
+    session: Id,
+    code: TagHoldFailureSchema,
+  }),
   /** One response per APDU sent, as far as the run got. `refused` names an APDU the allow-list stopped. */
   z.object({
     event: z.literal('apdu'),
