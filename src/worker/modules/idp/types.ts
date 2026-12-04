@@ -65,8 +65,7 @@ export interface IdpHealth {
   signup: SignupFacts | null;
   /** PassBook's sign-in app as the binding last read it; null when unread. */
   client: ClientFacts | null;
-  /** Absent on a binding older than the protected-member RPC. */
-  features?: { protectedMembers: boolean };
+  features: { protectedMembers: boolean };
 }
 
 export type ProtectedMemberRole = 'platform_admin' | 'users';
@@ -286,8 +285,7 @@ export interface IdpRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
-  /** Optional until the binding that carries it is deployed; no caller yet. */
-  setProtectedMember?(
+  setProtectedMember(
     subject: string,
     role: ProtectedMemberRole,
     member: boolean,
