@@ -22666,7 +22666,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem(_Mod
     fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
     reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown"] | str | None = None
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str | None = None
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str = None
     addonId: str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
@@ -22734,7 +22734,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView(_Model):
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended(_Model):
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
-    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemWarningsItem(_Model):
     code: _Literal["kiosk-settings-required", "kiosk-reference-missing", "no-camera", "network-outside", "operator-too-small", "lock-unavailable", "capability-unknown", "anyone-can-scan"] | str

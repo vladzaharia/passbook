@@ -122734,6 +122734,7 @@
                             "enterprise",
                             "legacy",
                             "developer",
+                            "personal",
                             null
                           ]
                         }
@@ -122809,6 +122810,7 @@
                           "enterprise",
                           "legacy",
                           "developer",
+                          "personal",
                           null
                         ]
                       },
@@ -222497,6 +222499,7 @@
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
           "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -222991,6 +222994,8 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PIN_LOCKED",
@@ -240725,6 +240730,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "INVALID_API_KEY",
           "KIOSK_ONLY",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
