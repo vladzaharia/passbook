@@ -68,6 +68,8 @@ describe('the developer site account island', () => {
       'Admin',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     expect(within(menu).getByRole('menuitem', { name: 'Developers' })).toHaveAttribute(
@@ -87,6 +89,8 @@ describe('the developer site account island', () => {
       'Account',
       'Admin',
       'Workbench',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
   });
@@ -96,7 +100,15 @@ describe('the developer site account island', () => {
     await mount(sessionFixture('developer'));
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
     const menu = await screen.findByRole('menu');
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Workbench', 'Developers', 'Sign out']);
+    expect(items(menu)).toEqual([
+      'My passes',
+      'Account',
+      'Workbench',
+      'Developers',
+      'Terms',
+      'Privacy',
+      'Sign out',
+    ]);
     expect(within(menu).getByRole('menuitem', { name: 'Developers' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -111,7 +123,13 @@ describe('the developer site account island', () => {
       '/auth/oidc/start?next=%2Fdevelopers',
     );
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
-    expect(items(await screen.findByRole('menu'))).toEqual(['My passes', 'Account', 'Sign out']);
+    expect(items(await screen.findByRole('menu'))).toEqual([
+      'My passes',
+      'Account',
+      'Terms',
+      'Privacy',
+      'Sign out',
+    ]);
   });
 
   it("clears this phone's saved passes when it signs out", async () => {
