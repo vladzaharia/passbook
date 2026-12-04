@@ -11,6 +11,7 @@ import { design as d7 } from './print-designs/rail.ts';
 import { design as d8 } from './print-designs/role-band.ts';
 import { design as d9 } from './print-designs/scan-first.ts';
 import { design as d10 } from './print-designs/swiss.ts';
+import { design as d11 } from './print-designs/tear-stub.ts';
 
 /** Every design, statically: for tests, tools and callers that are not async yet. */
-export const PRINT_DESIGNS: readonly PrintDesign[] = [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10];
+export const PRINT_DESIGNS: readonly PrintDesign[] = [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11];
