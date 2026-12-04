@@ -3,6 +3,10 @@ package im.plrs.passbook.reader;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.InputType;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -27,8 +31,10 @@ public final class SettingsDialog {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(fields);
         AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Reader settings")
-            .setView(scroll).setNegativeButton("Cancel", null).setPositiveButton("Save", null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            .setView(scroll).setNegativeButton("Cancel", null).setNeutralButton("Licences", null).setPositiveButton("Save", null).create();
+        dialog.setOnShowListener(ignored -> {
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> showLicences(activity));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             try {
                 ReaderConfig next = new ReaderConfig(url.getText().toString(), ReaderConfig.parseIds(ids.getText().toString()),
                     action.getText().toString().trim(), extra.getText().toString().trim(), config.unverifiedScanners());
@@ -39,9 +45,30 @@ public final class SettingsDialog {
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Switch", (confirm, which) -> commit(activity, next, saved, dialog)).show();
             } catch (IllegalArgumentException exception) { error.setText(exception.getMessage()); }
-        }));
+        });
+        });
         dialog.setOnDismissListener(ignored -> closed.run());
         dialog.show();
+    }
+
+    private static void showLicences(Activity activity) {
+        TextView text = new TextView(activity);
+        int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
+        text.setPadding(padding, padding, padding, padding);
+        text.setTextIsSelectable(true);
+        text.setText(asset(activity, "NOTICE.txt") + "\n\n" + asset(activity, "kormax-LICENSE.txt"));
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(text);
+        new AlertDialog.Builder(activity).setTitle("Licences").setView(scroll).setPositiveButton("Close", null).show();
+    }
+
+    private static String asset(Activity activity, String name) {
+        try (InputStream in = activity.getAssets().open(name)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+            return out.toString(StandardCharsets.UTF_8);
+        } catch (IOException exception) { return name + " unavailable"; }
     }
 
     private static void commit(Activity activity, ReaderConfig next, Saved saved, AlertDialog dialog) {
