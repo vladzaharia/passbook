@@ -45,9 +45,10 @@ const maximal = (region: string): Block[] => [
     id: `${region}-k`,
     kind: 'heading',
     text: 'Door 3',
-    ...(region === 'details' ? { keep: true } : {}),
+    // Details and info share one door fact cell: only the lead and details keep a block.
+    ...(region === 'details' || region === 'lead' ? { keep: true } : {}),
   }),
-  list(`${region}-l1`, 12, region === 'info' ? { keep: true } : {}),
+  list(`${region}-l1`, 12),
   list(`${region}-l2`, 12),
   B({
     id: `${region}-c`,
