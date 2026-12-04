@@ -15,7 +15,8 @@ export const walletReissue = defineOperationKind({
   errors: {
     WALLET_REISSUE_KEYSET: 'Credentials are unavailable. Retry in a few minutes.',
     PROVIDER_OFF: 'This wallet is not on yet.',
-    OPERATION_STARTER_REVOKED: 'Whoever started this can no longer update passes. Start a new update.',
+    OPERATION_STARTER_REVOKED:
+      'Whoever started this can no longer update passes. Start a new update.',
     OPERATION_STALLED: 'The update stopped. Retry.',
   },
   steps: [{ key: 'copies', label: 'Update passes', active: 'Updating passes', counts: true }],

@@ -91,9 +91,7 @@ describe('key type, role and expiry', () => {
     await next(user, dialog);
     await next(user, dialog);
     expect(
-      within(await within(dialog).findByRole('region', { name: 'Access' })).getByText(
-        'Issuer',
-      ),
+      within(await within(dialog).findByRole('region', { name: 'Access' })).getByText('Issuer'),
     ).toBeInTheDocument();
     await createKey(user, dialog);
     await waitFor(() => expect(body.roles).toEqual(['pass_operator']));

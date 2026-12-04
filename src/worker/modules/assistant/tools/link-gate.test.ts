@@ -13,11 +13,7 @@ beforeAll(async () => {
   t = await toolKit();
 });
 
-const ROLES = [
-  'template_author',
-  'template_reviewer',
-  'pass_operator',
-] as const;
+const ROLES = ['template_author', 'template_reviewer', 'pass_operator'] as const;
 const EVIL = 'https://evil.example/pay';
 const withLink = (link: string) => [
   { op: 'field-add', group: 'backFields', key: 'promo' },
