@@ -200,6 +200,7 @@ const SENSITIVE: [string, string, unknown?][] = [
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'oidc.trustEmail': true } }],
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'retention.auditDays': 400 } }],
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'scan.pinOnly': false } }],
+  ['PUT', '/api/v1/settings', { scope: 'org:o1', values: { 'scan.pinOnly': false } }],
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'support.email': 'a@example.test' } }],
   ['POST', '/api/v1/platform/wallet-credentials/w1/rotate-key'],
   ['POST', '/api/v1/nfc/keysets/k1/rotate', {}],

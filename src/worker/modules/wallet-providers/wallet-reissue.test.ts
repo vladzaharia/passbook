@@ -168,14 +168,17 @@ describe('wallet reissue as an operation', () => {
     });
   });
 
-  it('ends cancelled when the person who started it no longer holds the right', async () => {
+  it('ends failed with its code when the person who started it no longer holds the right', async () => {
     const { f, ctx, scope } = await tapped();
     const started = await startWalletReissue(ctx, scope, { actor: { type: 'user', id: 'gone-1' } });
     const queued = f.kit.queue.sent.at(-1) as Parameters<typeof handleWalletReissue>[0];
     const mark = mock.requests.length;
     await handleWalletReissue(queued, ctx);
     const row = await rowById(f.kit.env.DB, started.operationId ?? '');
-    expect(toDto(row as never).status).toBe('cancelled');
+    expect(toDto(row as never)).toMatchObject({
+      status: 'failed',
+      error: { code: 'OPERATION_STARTER_REVOKED' },
+    });
     expect(patches(mark)).toHaveLength(0);
   });
 
