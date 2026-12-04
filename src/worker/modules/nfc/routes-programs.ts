@@ -59,7 +59,7 @@ function registerProgramRoutes(
   router: OpenAPIHono<AppBindings>,
   tag: string,
   authorityOf: AuthorityOf,
-  auth?: { scope: 'nfc:keys'; capability: 'scanning:manage' },
+  auth?: { scope: 'nfc:keys'; capability: 'org:manage' },
 ): void {
   const base = { ...(auth ? { auth } : {}) };
   register(
@@ -197,6 +197,6 @@ export function registerScanProgramRoutes(scanRoutes: OpenAPIHono<AppBindings>):
 export function registerKeyProgramRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
   registerProgramRoutes(nfcRoutes, 'nfc-programs', keyAuthority, {
     scope: 'nfc:keys',
-    capability: 'scanning:manage',
+    capability: 'org:manage',
   });
 }

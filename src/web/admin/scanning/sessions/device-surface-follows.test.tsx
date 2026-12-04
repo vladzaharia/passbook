@@ -34,7 +34,9 @@ describe('device sheet follows', () => {
     expect(within(dialog).queryByText('Device layout')).toBeNull();
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Device name' }), ' 2');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save device' }));
-    await waitFor(() => expect(saved?.overrides?.follows).toEqual(['door-1']));
+    await waitFor(() => expect(saved).toMatchObject({ name: 'Admin phone 2' }));
+    // Only the changed field goes; the stored follows are untouched.
+    expect(saved).not.toHaveProperty('overrides');
     expect(saved).not.toHaveProperty('surface');
   });
 });

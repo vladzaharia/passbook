@@ -24,12 +24,15 @@ import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
   auditBadgeRefusal,
-  type BadgePinRequired,
-  commitOfChallenge,
-  issueBadgeChallenge,
+  badgeRefusal,
   limitBadgeReads,
   notAccepted,
   refuseKiosk,
+} from './staff-badge-refusals.ts';
+import {
+  type BadgePinRequired,
+  commitOfChallenge,
+  issueBadgeChallenge,
 } from './staff-badge-sign-in.ts';
 import { bindingLevel } from './staff-binding.ts';
 import { staffSession } from './staff-session.ts';
@@ -160,7 +163,7 @@ export async function stepUp(
     );
     if (!resolved.ok) {
       await auditBadgeRefusal(ctx, actor, 'scan.badge_step_up_refused', resolved);
-      throw notAccepted();
+      throw badgeRefusal(resolved);
     }
     if (resolved.staffId !== staffId) {
       await auditBadgeRefusal(ctx, actor, 'scan.badge_step_up_refused', {

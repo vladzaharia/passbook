@@ -1,3 +1,5 @@
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { useCreateBrand } from './api.ts';
 import { FIELD_STEP, HINTS, STEPS, useNewBrandForm } from './new-brand-form.ts';
@@ -25,13 +27,26 @@ export function NewBrandDialog({
     errors: form.errors,
     hints: HINTS,
     fieldStep: FIELD_STEP,
-    onFinish: async () => {
+    onFinish: finish,
+  });
+  // A step-up answer opens the shared dialog; the retry skips a brand already made (useCreateBrand).
+  async function finish(): Promise<void> {
+    try {
       const brand = await create.mutateAsync({ body: form.body(), apple: form.apple });
       onOpenChange(false);
       toast.success(`${brand.name} created`);
       if (brand.id) onCreated(brand.id);
-    },
-  });
+    } catch (cause) {
+      if (!isStepUp(cause)) throw cause;
+      requestStepUp({
+        label: STEP_UP_ACTIONS.createBrand.label,
+        retry: {
+          label: STEP_UP_ACTIONS.createBrand.retry,
+          run: () => finish().catch((e) => toast.error(e, STEP_UP_ACTIONS.createBrand.failed)),
+        },
+      });
+    }
+  }
   return (
     <WizardDialog
       open={open}

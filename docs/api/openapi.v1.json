@@ -5457,6 +5457,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -5561,17 +5562,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -5707,6 +5701,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -5811,17 +5806,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -5957,6 +5945,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6061,17 +6050,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6207,6 +6189,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6311,17 +6294,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6457,6 +6433,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6561,17 +6538,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6707,6 +6677,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6811,17 +6782,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -7257,6 +7221,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7304,6 +7269,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7351,6 +7317,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7398,6 +7365,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7445,6 +7413,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7492,6 +7461,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -11443,6 +11413,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11490,6 +11461,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11537,6 +11509,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11584,6 +11557,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11631,6 +11605,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11678,6 +11653,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -17004,6 +16980,8 @@
               "deviceRole",
               "surface",
               "effectiveSurface",
+              "type",
+              "view",
               "overrides",
               "settings",
               "capabilities",
@@ -27837,6 +27815,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "overrides",
           "settings",
           "capabilities",
@@ -28613,6 +28593,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "overrides",
           "settings",
           "capabilities",
@@ -32086,6 +32068,10 @@
                   "type": "integer",
                   "minimum": 0
                 },
+                "unconfirmedClosed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "callbackAt": {
                   "type": [
                     "integer",
@@ -32103,6 +32089,7 @@
                 "failed24h",
                 "uncertain",
                 "uncertainWaiting",
+                "unconfirmedClosed",
                 "callbackAt"
               ],
               "additionalProperties": false
@@ -46656,17 +46643,10 @@
                   "properties": {
                     "check": {
                       "type": "boolean"
-                    },
-                    "roundTrip": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ]
                     }
                   },
                   "required": [
-                    "check",
-                    "roundTrip"
+                    "check"
                   ],
                   "additionalProperties": false
                 },
@@ -46838,17 +46818,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -46999,17 +46972,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47160,17 +47126,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47321,17 +47280,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -64927,7 +64879,6 @@
                             "source",
                             "verified",
                             "check",
-                            "round_trip",
                             "hold",
                             "revoked",
                             "legacy",
@@ -69938,6 +69889,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -69985,6 +69937,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70032,6 +69985,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70079,6 +70033,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70126,6 +70081,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70173,6 +70129,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70236,6 +70193,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70290,6 +70248,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70344,6 +70303,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70398,6 +70358,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70452,6 +70413,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70506,6 +70468,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70791,6 +70754,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70838,6 +70802,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70885,6 +70850,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70932,6 +70898,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70979,6 +70946,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -71026,6 +70994,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -71089,6 +71058,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71143,6 +71113,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71197,6 +71168,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71251,6 +71223,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71305,6 +71278,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71359,6 +71333,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -74840,6 +74815,67 @@
           "approvalId"
         ]
       },
+      "TemplatesReleasesRevokeParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "apple",
+              "google",
+              "samsung"
+            ]
+          },
+          "releaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "orgId",
+          "mode",
+          "provider",
+          "releaseId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "TemplatesReleasesRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "revokedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "releaseId",
+          "revokedAt"
+        ],
+        "additionalProperties": false
+      },
       "OperationsRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -77844,6 +77880,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77891,6 +77928,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77938,6 +77976,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77985,6 +78024,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78032,6 +78072,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78079,6 +78120,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78142,6 +78184,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78196,6 +78239,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78250,6 +78294,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78304,6 +78349,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78358,6 +78404,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78412,6 +78459,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78716,6 +78764,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78763,6 +78812,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78810,6 +78860,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78857,6 +78908,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78904,6 +78956,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78951,6 +79004,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -79014,6 +79068,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79068,6 +79123,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79122,6 +79178,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79176,6 +79233,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79230,6 +79288,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79284,6 +79343,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -122153,6 +122213,8 @@
           "deviceRole",
           "surface",
           "effectiveSurface",
+          "type",
+          "view",
           "typeStatus",
           "overrides",
           "settings",
@@ -122169,6 +122231,1334 @@
           "resolved",
           "warnings",
           "refusal"
+        ]
+      },
+      "ScanningSessionsDevicesBulkSetTypeParams": {
+        "type": "object",
+        "properties": {
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scanner",
+              "operator",
+              "customer",
+              "kiosk",
+              "monitor"
+            ]
+          },
+          "arrangement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kiosk": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "object",
+                "properties": {
+                  "pass": {
+                    "type": "boolean"
+                  },
+                  "findMe": {
+                    "type": "boolean"
+                  },
+                  "code": {
+                    "type": "boolean"
+                  },
+                  "walkIn": {
+                    "type": "boolean"
+                  },
+                  "leaving": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "pass",
+                  "findMe",
+                  "code",
+                  "walkIn",
+                  "leaving"
+                ],
+                "additionalProperties": false
+              },
+              "findMeKinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "name_phone",
+                    "email",
+                    "member"
+                  ]
+                },
+                "maxItems": 3
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ]
+              },
+              "hours": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "staffedHours": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "mon": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "tue": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "wed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "thu": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "fri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "sun": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "dates": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                      },
+                      "maxItems": 4
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "idle": {
+                "type": "object",
+                "properties": {
+                  "warnS": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 120
+                  },
+                  "resetS": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 300
+                  }
+                },
+                "required": [
+                  "warnS",
+                  "resetS"
+                ],
+                "additionalProperties": false
+              },
+              "help": {
+                "type": "object",
+                "properties": {
+                  "unstaffedText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "unstaffedText"
+                ],
+                "additionalProperties": false
+              },
+              "walkIn": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "enum": [
+                            "firstName",
+                            "lastName",
+                            "email",
+                            "phone",
+                            "company",
+                            "visiting",
+                            "news"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "required"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 7
+                  },
+                  "agreementIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 5
+                  },
+                  "emailHost": {
+                    "type": "boolean"
+                  },
+                  "handoff": {
+                    "type": "string",
+                    "enum": [
+                      "qr",
+                      "email",
+                      "both"
+                    ]
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "fields",
+                  "agreementIds",
+                  "emailHost",
+                  "handoff"
+                ],
+                "additionalProperties": false
+              },
+              "kioskExitRole": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk",
+                  "manager"
+                ]
+              },
+              "kioskOverrideRole": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "desk",
+                  "manager"
+                ]
+              },
+              "network": {
+                "type": "object",
+                "properties": {
+                  "cidrs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+                    },
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "cidrs"
+                ],
+                "additionalProperties": false
+              },
+              "signatureRetentionDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 3650
+              },
+              "presetId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "gym_front_door",
+                  "office_lobby",
+                  "event_entry",
+                  "museum",
+                  "coworking",
+                  "clinic",
+                  "club",
+                  "campus",
+                  "box_office",
+                  null
+                ]
+              },
+              "nfcReader": {
+                "$ref": "#/components/schemas/NfcReaderSettings"
+              }
+            },
+            "required": [
+              "entries",
+              "findMeKinds",
+              "direction",
+              "hours",
+              "staffedHours",
+              "idle",
+              "help",
+              "walkIn",
+              "kioskExitRole",
+              "kioskOverrideRole",
+              "network",
+              "signatureRetentionDays",
+              "presetId"
+            ],
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deviceIds",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "ScanningSessionsDevicesBulkSetTypeResponse": {
+        "type": "object",
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "sessionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "deviceRole": {
+                  "type": "string",
+                  "enum": [
+                    "scan",
+                    "customer",
+                    "monitor",
+                    "kiosk"
+                  ]
+                },
+                "surface": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "auto",
+                    "phone",
+                    "operator",
+                    null
+                  ]
+                },
+                "effectiveSurface": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "phone",
+                    "operator",
+                    null
+                  ]
+                },
+                "allowedSurfaces": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "operator"
+                    ]
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "operator",
+                    "customer",
+                    "kiosk",
+                    "monitor"
+                  ]
+                },
+                "view": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "suspended": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "enum": [
+                            "scanning.desk",
+                            "scanning.display",
+                            "scanning.selfCheckIn"
+                          ]
+                        },
+                        "includedFrom": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "trial",
+                            "starter",
+                            "standard",
+                            "business",
+                            "premium",
+                            "enterprise",
+                            "legacy",
+                            "developer",
+                            "personal",
+                            null
+                          ]
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "includedFrom"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                "allowedTypes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "allowed": {
+                        "type": "boolean"
+                      },
+                      "fallback": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "plan",
+                          "operator-too-small",
+                          "no-input",
+                          "capability-unknown"
+                        ]
+                      },
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "scanning.desk",
+                          "scanning.display",
+                          "scanning.selfCheckIn"
+                        ]
+                      },
+                      "includedFrom": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "trial",
+                          "starter",
+                          "standard",
+                          "business",
+                          "premium",
+                          "enterprise",
+                          "legacy",
+                          "developer",
+                          "personal",
+                          null
+                        ]
+                      },
+                      "addonId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "allowed"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 5
+                },
+                "typeStatus": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "applied",
+                        "failed"
+                      ]
+                    },
+                    "requestedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "appliedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unknown-type",
+                        "unsupported",
+                        "error",
+                        null
+                      ]
+                    },
+                    "refusedOffline": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "requestedAt",
+                    "appliedAt",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                "input": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "auto",
+                    "touch",
+                    "keys",
+                    null
+                  ]
+                },
+                "ownership": {
+                  "type": "string",
+                  "enum": [
+                    "shared",
+                    "personal"
+                  ]
+                },
+                "personalStaffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "signInCeiling": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "desk",
+                    "manager"
+                  ]
+                },
+                "alerts": {
+                  "type": "string",
+                  "enum": [
+                    "ring",
+                    "badge",
+                    "off"
+                  ]
+                },
+                "coverage": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "maxItems": 8
+                },
+                "overrides": {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "choose"
+                      ]
+                    },
+                    "reader": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "barcode",
+                        "nfc"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "lookup": {
+                      "type": "boolean"
+                    },
+                    "showPhoto": {
+                      "type": "boolean"
+                    },
+                    "monitorAudience": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "staff"
+                      ]
+                    },
+                    "appearance": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "light",
+                        "dark"
+                      ]
+                    },
+                    "display": {
+                      "type": "object",
+                      "properties": {
+                        "arrangement": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      }
+                    },
+                    "follows": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "minItems": 1,
+                      "maxItems": 64
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "settings": {
+                  "type": "object",
+                  "properties": {
+                    "checkIn": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "single",
+                            "daily",
+                            "unlimited",
+                            "in_out"
+                          ]
+                        },
+                        "eventId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "validFrom": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "validUntil": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "durationMinutes": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "maximum": 5256000
+                        },
+                        "durationFrom": {
+                          "type": "string",
+                          "enum": [
+                            "first_scan",
+                            "issued"
+                          ]
+                        },
+                        "days": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 1,
+                          "maximum": 366
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "showPhoto": {
+                      "type": "boolean"
+                    },
+                    "acceptAllTemplates": {
+                      "type": "boolean"
+                    },
+                    "flow": {
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "choose"
+                      ]
+                    },
+                    "defaultActionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "roleWithoutSignIn": {
+                      "type": "string",
+                      "enum": [
+                        "door",
+                        "desk"
+                      ]
+                    },
+                    "staffSignIn": {
+                      "type": "boolean"
+                    },
+                    "letInAgain": {
+                      "type": "string",
+                      "enum": [
+                        "anyone",
+                        "manager",
+                        "never"
+                      ]
+                    },
+                    "reader": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "barcode",
+                        "nfc"
+                      ]
+                    },
+                    "lookup": {
+                      "type": "boolean"
+                    },
+                    "offline": {
+                      "type": "boolean"
+                    },
+                    "whenOffline": {
+                      "type": "string",
+                      "enum": [
+                        "stop",
+                        "decide",
+                        "list"
+                      ]
+                    },
+                    "dailyAmount": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "maximum": 10000000
+                    },
+                    "hardLimit": {
+                      "type": "boolean"
+                    },
+                    "approvals": {
+                      "type": "string",
+                      "enum": [
+                        "managers",
+                        "desk"
+                      ]
+                    },
+                    "tags": {
+                      "type": "object",
+                      "properties": {
+                        "assign": {
+                          "type": "string",
+                          "enum": [
+                            "desk",
+                            "manager",
+                            "never"
+                          ],
+                          "default": "desk"
+                        },
+                        "assignAll": {
+                          "type": "string",
+                          "enum": [
+                            "desk",
+                            "manager",
+                            "never"
+                          ],
+                          "default": "manager"
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "basic",
+                            "secure"
+                          ]
+                        },
+                        "types": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "standard"
+                                ]
+                              }
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "confirmBasic": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "staff",
+                            "manager"
+                          ]
+                        },
+                        "chooseSeconds": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                0
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                5
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                10
+                              ]
+                            }
+                          ]
+                        },
+                        "offlineRecordMaxAge": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                30
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                120
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                480
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                1440
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "appearance": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "light",
+                        "dark"
+                      ]
+                    },
+                    "monitorAudience": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "staff"
+                      ]
+                    },
+                    "sound": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "flow",
+                    "defaultActionId",
+                    "roleWithoutSignIn",
+                    "staffSignIn",
+                    "letInAgain",
+                    "reader",
+                    "lookup",
+                    "offline",
+                    "dailyAmount"
+                  ]
+                },
+                "kiosk": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {}
+                },
+                "capabilities": {
+                  "$ref": "#/components/schemas/ScanDeviceCapabilities"
+                },
+                "nfcReader": {
+                  "$ref": "#/components/schemas/NfcReaderSettings"
+                },
+                "nfcReaderStatus": {
+                  "$ref": "#/components/schemas/NfcReaderStatus"
+                },
+                "reportedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "paired": {
+                  "type": "boolean"
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "revoked": {
+                  "type": "boolean"
+                },
+                "lastSeenAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "configRevision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "signIn": {
+                  "type": "string",
+                  "enum": [
+                    "paired",
+                    "admin"
+                  ]
+                },
+                "adminName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "resolved": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "shows": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "plan",
+                        "operator-too-small",
+                        "no-input",
+                        "capability-unknown",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "shows",
+                    "reason"
+                  ]
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "kiosk-settings-required",
+                          "kiosk-reference-missing",
+                          "no-camera",
+                          "network-outside",
+                          "operator-too-small",
+                          "lock-unavailable",
+                          "capability-unknown",
+                          "anyone-can-scan"
+                        ]
+                      },
+                      "detail": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 16
+                },
+                "refusal": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "DEVICE_TYPE_UNSUPPORTED",
+                        "KIOSK_SETTINGS_REQUIRED",
+                        "KIOSK_SETTINGS_INVALID",
+                        "FEATURE_NOT_INCLUDED",
+                        "SCANNING_DEVICE_CHANGED"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "plan",
+                        "operator-too-small",
+                        "no-input",
+                        "capability-unknown"
+                      ]
+                    },
+                    "plan": {
+                      "type": "string",
+                      "enum": [
+                        "scanning.desk",
+                        "scanning.display",
+                        "scanning.selfCheckIn"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "sessionId",
+                "name",
+                "deviceRole",
+                "surface",
+                "effectiveSurface",
+                "type",
+                "view",
+                "typeStatus",
+                "overrides",
+                "settings",
+                "capabilities",
+                "reportedAt",
+                "paired",
+                "online",
+                "revoked",
+                "lastSeenAt",
+                "updatedAt",
+                "configRevision",
+                "signIn",
+                "adminName",
+                "resolved",
+                "warnings",
+                "refusal"
+              ]
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "dryRun",
+          "devices"
         ]
       },
       "ScanningSessionsDevicesCreateParams": {
@@ -124628,6 +126018,19 @@
           "createdAt",
           "endedAt",
           "endCause"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffBadgesSendInviteResponse": {
+        "type": "object",
+        "properties": {
+          "invitedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "invitedAt"
         ],
         "additionalProperties": false
       },
@@ -137512,6 +138915,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137559,6 +138963,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137606,6 +139011,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137653,6 +139059,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137700,6 +139107,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137747,6 +139155,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -138524,6 +139933,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138571,6 +139981,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138618,6 +140029,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138665,6 +140077,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138712,6 +140125,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138759,6 +140173,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -139169,7 +140584,9 @@
           "RATE_LIMITED",
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -139964,6 +141381,265 @@
         ]
       }
     },
+    "/api/v1/me/tours": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "My console tours",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tourId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "offered",
+                              "started",
+                              "done",
+                              "dismissed"
+                            ]
+                          },
+                          "step": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 50
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "updatedAt": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "tourId",
+                          "status",
+                          "step",
+                          "version",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "tourId": "northwind",
+                      "status": "done",
+                      "step": 39,
+                      "version": 3,
+                      "updatedAt": 1795399200000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeTours",
+        "x-sdk": {
+          "resource": "me.tours",
+          "method": "list",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/me/tours/{tourId}": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Record my progress in a console tour",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "required": true,
+            "name": "tourId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "offered",
+                      "started",
+                      "done",
+                      "dismissed"
+                    ]
+                  },
+                  "step": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "status",
+                  "step",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "status": "done",
+                "step": 39,
+                "version": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tourId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "offered",
+                        "started",
+                        "done",
+                        "dismissed"
+                      ]
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "updatedAt": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "tourId",
+                    "status",
+                    "step",
+                    "version",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "tourId": "northwind",
+                  "status": "done",
+                  "step": 39,
+                  "version": 3,
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.putMeToursByTourId",
+        "x-sdk": {
+          "resource": "me.tours",
+          "method": "set",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "TOUR_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/me/pass-removals/{id}": {
       "get": {
         "summary": "Status of my pass removal",
@@ -140594,14 +142270,22 @@
                       "enum": [
                         true
                       ]
+                    },
+                    "dryRun": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
                     }
                   },
                   "required": [
                     "ok"
-                  ]
+                  ],
+                  "additionalProperties": false
                 },
                 "example": {
-                  "ok": true
+                  "ok": true,
+                  "dryRun": true
                 }
               }
             }
@@ -140641,7 +142325,112 @@
           "PIN_LOCKED",
           "PIN_WEAK",
           "RATE_LIMITED",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/badges/{staffId}/not-me": {
+      "post": {
+        "summary": "Report a badge PIN that was not mine",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "badgeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "badgeId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeBadgesByStaffIdNotMe",
+        "x-sdk": {
+          "resource": "me.badges",
+          "method": "reportNotMe",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -140951,6 +142740,9 @@
                           },
                           "current": {
                             "type": "boolean"
+                          },
+                          "revocable": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -140958,7 +142750,8 @@
                           "createdAt",
                           "lastSeenAt",
                           "userAgent",
-                          "current"
+                          "current",
+                          "revocable"
                         ]
                       }
                     },
@@ -140981,7 +142774,8 @@
                       "createdAt": 1794362400000,
                       "lastSeenAt": 1795570500000,
                       "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
-                      "current": true
+                      "current": true,
+                      "revocable": false
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -151352,6 +153146,7 @@
                       "failed24h": 0,
                       "uncertain": 4,
                       "uncertainWaiting": 1,
+                      "unconfirmedClosed": 0,
                       "callbackAt": 1795568400000
                     }
                   ]
@@ -153936,8 +155731,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -153971,8 +155765,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154006,8 +155799,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154041,8 +155833,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154076,8 +155867,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154111,8 +155901,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154462,8 +156251,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154497,8 +156285,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154532,8 +156319,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154567,8 +156353,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154602,8 +156387,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154637,8 +156421,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -155531,6 +157314,10 @@
         },
         "description": "Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "BRAND_CHANGED",
@@ -155544,6 +157331,7 @@
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -160108,8 +161896,7 @@
                       "state": "off",
                       "enrolmentRevision": 2,
                       "prerequisites": {
-                        "check": true,
-                        "roundTrip": false
+                        "check": true
                       },
                       "hold": null,
                       "issuance": {
@@ -160226,8 +162013,7 @@
                   "state": "off",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160338,8 +162124,7 @@
                   "state": "on",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160487,8 +162272,7 @@
                   "state": "off",
                   "enrolmentRevision": 4,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160642,8 +162426,7 @@
                   "state": "revoked",
                   "enrolmentRevision": 5,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -181201,6 +182984,107 @@
         ]
       }
     },
+    "/api/v1/templates/{id}/releases/revoke": {
+      "post": {
+        "summary": "Withdraw a template release as a rollback target",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplatesReleasesRevokeParams"
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "mode": "live",
+                "provider": "apple",
+                "releaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                "reason": "The approved logo was withdrawn after review."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesReleasesRevokeResponse"
+                },
+                "example": {
+                  "releaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                  "revokedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "templates.postTemplatesByIdReleasesRevoke",
+        "x-sdk": {
+          "resource": "templates.releases",
+          "method": "revoke"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_BAKED",
+          "TEMPLATE_MODE_MISMATCH",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_ORG_REQUIRED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/templates/{id}/release": {
       "post": {
         "security": [
@@ -182083,8 +183967,10 @@
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -182360,8 +184246,10 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -182593,6 +184481,7 @@
           "OPERATION_NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -182835,6 +184724,7 @@
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -211269,14 +213159,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:identities"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:identities",
         "summary": "Get a new certificate now (managed identities)",
         "tags": [
@@ -211337,17 +213223,19 @@
           "method": "renew"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_NOT_ROTATABLE",
           "IDENTITY_RUN_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -219684,6 +221572,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -220196,6 +222092,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -220718,7 +222622,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -220797,6 +222701,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -221130,6 +223042,7 @@
           }
         ],
         "x-codes": [
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -221138,7 +223051,8 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
-          "KIOSK_NOT_ALLOWED",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -221204,7 +223118,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -221283,6 +223197,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -221625,7 +223547,8 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
-          "KIOSK_NOT_ALLOWED",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PIN_LOCKED",
@@ -221934,6 +223857,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -222268,6 +224199,7 @@
         ],
         "x-codes": [
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -222548,6 +224480,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -223001,6 +224941,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -223463,6 +225411,14 @@
                         "deviceRole": "scan",
                         "surface": "auto",
                         "effectiveSurface": "phone",
+                        "type": "scanner",
+                        "view": {
+                          "type": "scanner",
+                          "suspended": {
+                            "key": "scanning.desk",
+                            "includedFrom": "standard"
+                          }
+                        },
                         "overrides": {},
                         "settings": {
                           "checkIn": {
@@ -223938,6 +225894,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -228593,6 +230557,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -228603,6 +230568,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229038,6 +231004,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229048,6 +231015,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229486,6 +231454,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229496,6 +231465,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229855,6 +231825,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -229865,6 +231836,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230565,6 +232537,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -230575,6 +232548,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230941,6 +232915,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -230951,6 +232926,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -238257,6 +240233,7 @@
         ],
         "x-codes": [
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "KIOSK_NOT_ALLOWED",
@@ -239320,6 +241297,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "INVALID_API_KEY",
           "KIOSK_ONLY",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
@@ -241873,6 +243851,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -241892,6 +243880,8 @@
                     }
                   },
                   "required": [
+                    "deviceId",
+                    "orgId",
                     "type",
                     "configEpoch",
                     "suspended"
@@ -241900,6 +243890,8 @@
                   "description": "Never requires x-scan-type and never answers DEVICE_TYPE_CHANGED: it returns the stored type whatever the header says."
                 },
                 "example": {
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "type": "scanner",
                   "configEpoch": 3,
                   "suspended": false
@@ -242158,6 +244150,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -242168,6 +244161,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -242486,6 +244480,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -242496,6 +244491,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -244170,6 +246166,14 @@
                     "deviceRole": "scan",
                     "surface": "auto",
                     "effectiveSurface": "phone",
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    },
                     "overrides": {},
                     "settings": {
                       "checkIn": {
@@ -249613,6 +251617,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -249933,6 +251945,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250242,6 +252262,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250576,6 +252604,14 @@
                       "deviceRole": "scan",
                       "surface": "auto",
                       "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
                       "overrides": {},
                       "settings": {
                         "checkIn": {
@@ -250835,6 +252871,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "overrides": {},
                   "settings": {
                     "checkIn": {
@@ -251097,6 +253141,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "typeStatus": {
                     "state": "applied",
                     "requestedAt": 1795570500000,
@@ -251324,6 +253376,120 @@
         ]
       }
     },
+    "/api/v1/scanning-sessions/{id}/devices/type": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
+        "summary": "Switch several devices to another type (Idempotency-Key)",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanningSessionsDevicesBulkSetTypeParams"
+              },
+              "example": {
+                "deviceIds": [
+                  "0193a1b2-7c00-7000-8000-000000000012"
+                ],
+                "type": "operator"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionsDevicesBulkSetTypeResponse"
+                },
+                "example": {
+                  "dryRun": false,
+                  "devices": []
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdDevicesType",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "bulkSetType"
+        },
+        "description": "Switches up to 50 devices of a session to one type in place, all or nothing. A refused batch names each refused device. Add dryRun to see each device's warnings and refusal without changing any.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DEVICE_TYPE_UNSUPPORTED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KIOSK_SETTINGS_INVALID",
+          "KIOSK_SETTINGS_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_DEVICE_CHANGED",
+          "SCANNING_DEVICE_NOT_FOUND",
+          "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/scanning-sessions/{id}/devices": {
       "post": {
         "security": [
@@ -251387,6 +253553,14 @@
                   "deviceRole": "scan",
                   "surface": "auto",
                   "effectiveSurface": "phone",
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  },
                   "overrides": {},
                   "settings": {
                     "checkIn": {
@@ -251688,6 +253862,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -251698,6 +253873,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -251998,6 +254174,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -252008,6 +254185,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -252308,6 +254486,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -252318,6 +254497,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -256866,6 +259046,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -256876,6 +259057,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -257157,6 +259339,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -257167,6 +259350,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -258171,7 +260355,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -258969,7 +261156,10 @@
                           "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                         },
                         "setupExpiresAt": {
-                          "type": "integer",
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
                           "minimum": 0
                         }
                       },
@@ -259101,7 +261291,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -259157,6 +261350,219 @@
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/invite": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Send the badge invite again",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Optional for an org-bound key, which acts in its own organization."
+            },
+            "required": false,
+            "description": "Optional for an org-bound key, which acts in its own organization.",
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesSendInviteResponse"
+                },
+                "example": {
+                  "invitedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "sendInvite"
+        },
+        "description": "Sends the staff member their badge invite email again.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BADGE_NOT_FOUND",
+          "BADGE_READY",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Dismiss the review on a staff badge",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "closeReview",
+          "sdk": false,
+          "reason": "Closing a Not me review is a person's call, never a key."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -260287,6 +262693,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -260297,6 +262704,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -260578,6 +262986,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
           "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
@@ -260588,6 +262997,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -271434,6 +273844,7 @@
           "IDENTITY_RETIRED",
           "PASS_NOT_FOUND",
           "PRINT_CLAIM_REFUSED",
+          "PRINT_CLAIM_USED",
           "RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",

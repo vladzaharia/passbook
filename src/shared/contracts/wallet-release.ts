@@ -13,7 +13,7 @@ export type WalletReleaseState = z.infer<typeof WalletReleaseStateSchema>;
 
 /**
  * Why an enrolment is not ready for the release: the plan lacks the wallet (developer orgs included), a step of
- * enabling is missing (source, verified, check, round_trip), the platform holds it, it is revoked, the org blocked
+ * enabling is missing (source, verified, check), the platform holds it, it is revoked, the org blocked
  * the channel, or the org is not active. `org_off`: it was On and the org switched it Off; `hold_released`: a
  * platform hold cleared it. Only the org turns those back On. `legacy` is an envelope with no source: it would issue
  * with no enrolment, so a flip's deploy refuses while one exists (wallet-migration-gate).
@@ -23,7 +23,6 @@ export const WalletReleaseBlockSchema = z.enum([
   'source',
   'verified',
   'check',
-  'round_trip',
   'hold',
   'revoked',
   'legacy',

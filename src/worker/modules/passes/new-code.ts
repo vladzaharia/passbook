@@ -88,7 +88,7 @@ async function issueNewCode(
   if (await rotateIfClaimed(ctx, pass, rotation)) {
     tx.committed = true;
   } else {
-    const printed = await activePrint(ctx.env.DB, pass.id);
+    const printed = await activePrint(ctx.env.DB, pass.orgId, pass.id);
     await publishPass(ctx, {
       passId,
       orgScope: scope,

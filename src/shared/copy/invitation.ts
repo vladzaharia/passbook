@@ -31,7 +31,7 @@ export const INVITATION_COPY = {
       : kind === 'developer'
         ? 'You have developer access.'
         : `Joined ${orgName}`,
-  openAdmin: 'Open admin',
+  openAdmin: 'Open console',
   openDevelopers: 'Open Developers',
   failed: 'Something went wrong. Try again.',
 } as const;

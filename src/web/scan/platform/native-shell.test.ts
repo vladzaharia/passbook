@@ -148,6 +148,17 @@ describe('native shell', () => {
     expect(ops('crashReportsAck')[0]).toMatchObject({ ids: ['c1'] });
   });
 
+  it('hands device-mode, lock and power events to the deviceMode hook', () => {
+    const deviceMode = vi.fn();
+    const { ready, emit } = setup({ deviceMode });
+    ready(['deviceMode', 'power']);
+    emit({ event: 'lockChanged', lock: 'guided', lockSupport: 'auto' });
+    emit({ event: 'power', pct: 80, charging: true });
+    expect(deviceMode).toHaveBeenCalledTimes(2);
+    expect(deviceMode.mock.calls[0]?.[0]).toMatchObject({ event: 'lockChanged', lock: 'guided' });
+    expect(deviceMode.mock.calls[1]?.[0]).toMatchObject({ event: 'power', pct: 80 });
+  });
+
   it('logs a code and ignores malformed or unadvertised shell events', () => {
     const crashReports = vi.fn();
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});

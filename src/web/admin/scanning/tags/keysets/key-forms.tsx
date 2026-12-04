@@ -3,22 +3,14 @@ import { useState } from 'react';
 import type { z } from 'zod';
 import { CreateTagKeysetSchema } from '@/shared/contracts/nfc-tags.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
-import {
-  FormField,
-  Input,
-  SecretReveal,
-  toast,
-  useWizard,
-  WizardDialog,
-  WizardReview,
-} from '@/web/ui/index.ts';
+import { FormField, Input, toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import type { MadeKeyset } from './api.ts';
 import { KeyInputs, ModeTiles, useKeyDraft } from './key-fields.tsx';
-import { SdmProfile } from './sdm-profile.tsx';
+import { KeyReview } from './key-review.tsx';
+import { KeysReveal } from './keys-reveal.tsx';
 
 type Body = z.infer<typeof CreateTagKeysetSchema>;
-const C = KEYSET_COPY.mode;
-const MODE_LABEL = { generate: C.generate, enter: C.enter, own: C.own } as const;
+const SOURCE = { generate: 'Generated', enter: 'Entered', own: 'Imported per tag' } as const;
 const MODES = ['generate', 'enter', 'own'] as const;
 const HINTS = { keyset: 'Name the keyset.', keys: 'Fix the keys.' };
 const FIELD_STEP = {
@@ -58,9 +50,16 @@ export function NewKeysetDialog({
         id: 'keyset',
         title: 'Keyset',
         heading: 'Name the keyset',
-        summary: name.trim() || undefined,
+        summary: name.trim() ? `${name.trim()} · ${SOURCE[draft.mode]}` : undefined,
       },
-      { id: 'keys', title: 'Keys', heading: 'Enter the keys', skip: generate },
+      {
+        id: 'keys',
+        title: 'Keys',
+        heading: 'Enter the keys',
+        summary: `${draft.mode === 'enter' ? 2 : 1} ${draft.mode === 'enter' ? 'keys' : 'key'}`,
+        skip: generate,
+        skipSummary: 'Generated',
+      },
       { id: 'review', title: 'Review', heading: 'Check and create' },
     ],
     errors: {
@@ -92,18 +91,9 @@ export function NewKeysetDialog({
           ? {
               title: `Keys of ${made.name}`,
               icon: <KeyRound aria-hidden />,
-              body: (
-                <SecretReveal
-                  savedLabel="I saved the keys"
-                  onDone={onClose}
-                  fields={[
-                    { label: 'Meta key', value: made.keys.metaKey },
-                    { label: 'File key', value: made.keys.fileKey, sheen: false },
-                  ]}
-                >
-                  <SdmProfile keyset={made} />
-                </SecretReveal>
-              ),
+              kind: 'reveal',
+              body: <KeysReveal keyset={{ ...made, keys: made.keys }} />,
+              onDone: onClose,
             }
           : undefined
       }
@@ -122,45 +112,13 @@ export function NewKeysetDialog({
               />
             )}
           </FormField>
-          <ModeTiles modes={MODES} draft={draft} />
+          <ModeTiles modes={MODES} draft={draft} legend="Source" onCommit={w.next} />
         </>
       ) : null}
       {w.id === 'keys' ? (
         <KeyInputs draft={draft} error={w.errors.keys} diversifyChoice autoFocus />
       ) : null}
-      {w.id === 'review' ? (
-        <WizardReview
-          onEdit={w.go}
-          {...(generate ? { note: 'The keys are shown once, after you create it.' } : {})}
-          sections={[
-            {
-              id: 'keyset',
-              title: 'Keyset',
-              items: [
-                { label: 'Name', value: name.trim() },
-                { label: 'Keys', value: MODE_LABEL[draft.mode] },
-              ],
-            },
-            ...(generate
-              ? []
-              : [
-                  {
-                    id: 'keys' as const,
-                    title: 'Keys',
-                    items: [
-                      { label: 'Meta key', value: 'Entered' },
-                      ...(draft.mode === 'enter'
-                        ? [
-                            { label: 'File key', value: 'Entered' },
-                            { label: 'Key per tag', value: draft.diversify ? 'Yes' : 'No' },
-                          ]
-                        : []),
-                    ],
-                  },
-                ]),
-          ]}
-        />
-      ) : null}
+      {w.id === 'review' ? <KeyReview name={name.trim()} draft={draft} onEdit={w.go} /> : null}
     </WizardDialog>
   );
 }

@@ -333,7 +333,7 @@ describe('connection detail', () => {
     await waitFor(() => expect(patches[0]?.webhookSecret).toMatch(/^[0-9a-f]{64}$/));
     expect(patches[0]?.overlapSeconds).toBe(86_400);
     expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
-    expect(screen.getByText(/not shown again/i)).toBeInTheDocument();
+    expect(screen.getByText(/Shown once/)).toBeInTheDocument();
   });
 
   it('shows the warning when the sender keeps sending events past its window', async () => {

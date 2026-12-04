@@ -16,6 +16,7 @@ import type {
   PrintDesignSummary,
 } from '../../../shared/contracts/print-designs.ts';
 import { printSlotLabel } from '../../../shared/copy/print-slots.ts';
+import { currentBlueprintId } from '../../../shared/retired-blueprints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
 /** The list query once `templateId` is resolved: a class and a size, always. */
@@ -48,7 +49,12 @@ export function listDesigns(
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): { designs: PrintDesignSummary[]; total: number } {
   const found = designsFor(
-    { kind: q.kind, size: q.size, blueprint: q.blueprint, has: q.has ?? [] },
+    {
+      kind: q.kind,
+      size: q.size,
+      blueprint: q.blueprint === undefined ? undefined : currentBlueprintId(q.blueprint),
+      has: q.has ?? [],
+    },
     designs,
   );
   return { designs: found.map(summaryOf), total: found.length };

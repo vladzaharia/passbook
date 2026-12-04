@@ -58,8 +58,13 @@ describe('bulk print with an API key', () => {
     );
     expect(readPdf.status).toBe(403);
     const otherWriter = await keyOf(['passes:write', 'passes:read']);
+    // Another key of the org is not the creator: a job is private to the key that started it.
     expect(
       (await api('GET', `/passes/bulk-print/${jobId}?orgId=${kit.org.id}`, undefined, otherWriter))
+        .status,
+    ).toBe(404);
+    expect(
+      (await api('GET', `/passes/bulk-print/${jobId}?orgId=${kit.org.id}`, undefined, write))
         .status,
     ).toBe(200);
   });
