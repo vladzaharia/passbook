@@ -30,7 +30,9 @@ BEGIN
 END;
 
 -- Side row: the tag's own file key (K2) is replaced only by a rekey row of that tag in its result step, as
--- 0351 and 0196 otherwise, and moves to the row's key version.
+-- 0351 and 0196 otherwise, and moves to the row's key version. The swap is stamped (ctr_at) inside the row's
+-- life, so an expired row admits nothing; the admin keys' swap follows the side row's stamp. The keyset's
+-- own-key replace (import) never touches a tag that has admin keys: its stored key is what the tag holds.
 DROP TRIGGER nfc_tag_sun_update;
 CREATE TRIGGER nfc_tag_sun_update BEFORE UPDATE ON nfc_tag_sun
 BEGIN
@@ -46,7 +48,8 @@ BEGIN
         AND EXISTS (SELECT 1 FROM nfc_tag_keysets k
           WHERE k.id = NEW.keyset_id AND k.per_tag = 1 AND k.disabled_at IS NULL
           AND EXISTS (SELECT 1 FROM authority_grants g WHERE g.purpose = 'org_mode.nfc.keyset.rekey'
-            AND g.org_id = k.org_id AND g.mode = k.mode)))
+            AND g.org_id = k.org_id AND g.mode = k.mode)
+          AND NOT EXISTS (SELECT 1 FROM nfc_tag_admin_keys a WHERE a.tag_id = NEW.tag_id)))
       AND NOT (NEW.kek_version IS NOT NULL AND OLD.kek_version IS NOT NULL AND NEW.kek_version >= OLD.kek_version
         AND NEW.keyset_id IS OLD.keyset_id AND NEW.key_version IS OLD.key_version
         AND NEW.ctr IS OLD.ctr AND NEW.ctr_at IS OLD.ctr_at
@@ -59,7 +62,8 @@ BEGIN
         AND EXISTS (SELECT 1 FROM nfc_tag_programs p JOIN nfc_tags t ON t.id = NEW.tag_id
           WHERE p.purpose = 'rekey' AND p.state = 'scripted' AND p.step = 'result'
             AND p.org_id = t.org_id AND p.mode = t.mode AND p.tag_ref = t.tag_ref
-            AND p.keyset_id = NEW.keyset_id AND p.key_version = NEW.key_version)));
+            AND p.keyset_id = NEW.keyset_id AND p.key_version = NEW.key_version
+            AND NEW.ctr_at >= p.created_at AND NEW.ctr_at <= p.expires_at)));
   SELECT RAISE(ABORT, 'tag_sun_move') WHERE NEW.keyset_id IS NOT OLD.keyset_id AND (
     OLD.kek_version IS NOT NULL OR NEW.ctr IS NOT OLD.ctr
     OR NOT EXISTS (
@@ -97,7 +101,9 @@ BEGIN
         AND NEW.kek_version >= OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek
         AND NEW.iv IS NOT OLD.iv AND NEW.ciphertext IS NOT OLD.ciphertext
         AND EXISTS (SELECT 1 FROM nfc_tag_programs p JOIN nfc_tags t ON t.id = NEW.tag_id
+          JOIN nfc_tag_sun s ON s.tag_id = t.id
           WHERE p.purpose = 'rekey' AND p.state = 'scripted' AND p.step = 'result'
             AND p.org_id = t.org_id AND p.mode = t.mode AND p.tag_ref = t.tag_ref
-            AND p.keyset_id = NEW.keyset_id AND p.key_version = NEW.key_version)));
+            AND p.keyset_id = NEW.keyset_id AND p.key_version = NEW.key_version
+            AND s.ctr_at >= p.created_at AND s.ctr_at <= p.expires_at)));
 END;
