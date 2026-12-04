@@ -94,7 +94,7 @@ export async function rollingRowsOf(
     )
     .bind(orgId, mode, JSON.stringify(passIds))
     .all();
-  return (result.results as Raw[]).map((r) => rowOf(r, orgId));
+  return (result.results as unknown as Raw[]).map((r) => rowOf(r, orgId));
 }
 
 export async function readRollingRow(

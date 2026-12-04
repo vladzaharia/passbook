@@ -4,12 +4,12 @@ import type {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import {
   CLIENT_TS_MAX_AGE_MS,
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
@@ -27,8 +27,8 @@ import {
   type SessionChange,
   sessionChanges,
 } from './repo-roster.ts';
-import { rosterSig } from './roster.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
+import { rosterSig } from './roster.ts';
 import {
   captureObservedScanningSession,
   cloneObservedScanActor,

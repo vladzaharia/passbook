@@ -24,7 +24,14 @@ export async function verifyDoorRolling(
   const row = rollingRowOf(results[door.rowIndex], actor.orgId);
   if (!row) return [];
   const ring = await loadKekRing(ctx.env);
-  const verdict = await verifyAgainstRow(ctx.env, ring, row, door.read, 'access', actor.gateAt ?? ctx.clock.now());
+  const verdict = await verifyAgainstRow(
+    ctx.env,
+    ring,
+    row,
+    door.read,
+    'access',
+    actor.gateAt ?? ctx.clock.now(),
+  );
   if (!verdict.ok) return [];
   try {
     const g = scanWriteGrant(ctx, actor, {
