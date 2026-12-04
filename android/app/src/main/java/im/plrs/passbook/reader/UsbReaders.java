@@ -257,6 +257,7 @@ final class UsbReaders {
         private UsbInterface iface;
         private UsbEndpoint in, out, interrupt;
         private ExecutorService io;
+        private Thread monitor;
         private volatile boolean stopped;
         private volatile ReaderCard card;
         private String serial;
@@ -332,9 +333,10 @@ final class UsbReaders {
             memoryAtr = null;
             card = made; state = "ready";
             changed();
-            Thread monitor = new Thread(() -> watch(made), "reader-monitor");
-            monitor.setDaemon(true);
-            monitor.start();
+            Thread watcher = new Thread(() -> watch(made), "reader-monitor");
+            watcher.setDaemon(true);
+            monitor = watcher;
+            watcher.start();
             submit(this::poll);
         }
 
@@ -384,10 +386,21 @@ final class UsbReaders {
             main.removeCallbacks(expiry);
             ExecutorService executor = io;
             io = null;
-            if (executor != null) executor.shutdownNow();
+            Thread watcher = monitor;
+            monitor = null;
             UsbDeviceConnection link = connection;
+            UsbInterface claimed = iface;
             connection = null; interrupt = null;
-            if (link != null) { if (iface != null) link.releaseInterface(iface); link.close(); }
+            if (link != null) {
+                // A transfer in flight must end before the native connection goes: wait for both threads off the main thread.
+                Thread closer = new Thread(() -> {
+                    ReaderShutdown.awaitIdle(executor, watcher, MONITOR_MS + 100);
+                    if (claimed != null) link.releaseInterface(claimed);
+                    link.close();
+                }, "reader-close");
+                closer.setDaemon(true);
+                closer.start();
+            } else ReaderShutdown.awaitIdle(executor, watcher, 0);
             device = null; state = "disconnected";
         }
 
