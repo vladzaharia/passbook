@@ -2,14 +2,15 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { BadgeOnboardingSchema } from '../../../shared/contracts/scan-badges.ts';
 import {
-  activeBadgeFactsOfOrg,
+  activeBadgeFactsOfPage,
   activeBadgesOf,
   type BadgeAuditRow,
   type BadgeFacts,
   badgeAuditRows,
-  badgeAuditRowsOfOrg,
+  badgeAuditRowsOfPage,
   badgeFacts,
 } from './repo-badge-onboarding.ts';
+import type { StaffPage } from './repo-staff-page.ts';
 
 /** D1 binds at most 100 values a statement. */
 const SLICE = 40;
@@ -150,31 +151,38 @@ export async function withBadgeState<T extends { id: string }>(
   return items.map((i) => ({ ...i, badgeState: states.get(i.id) ?? 'none' }));
 }
 
+const pushTo = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
+};
+
 /**
- * One state per person with an active badge in this org and mode, read org-wide on one trip (two statements
- * in flight together) so the staff list can read it before its roster. A person without one is absent.
+ * One state per person with an active badge in this org and mode, for the staff list page's people only
+ * (the roster's order, cursor and limit + 1). One trip, two statements in flight together, so the list can
+ * read it beside its zones. A person without one is absent.
  */
-export async function orgStaffBadgeStates(
+export async function pageStaffBadgeStates(
   db: D1Database,
   orgId: string,
   mode: Mode,
+  page: StaffPage,
   now: number,
 ): Promise<Map<string, BadgeState>> {
   const [facts, rows] = await Promise.all([
-    activeBadgeFactsOfOrg(db, orgId, mode),
-    badgeAuditRowsOfOrg(db, orgId),
+    activeBadgeFactsOfPage(db, orgId, mode, page),
+    badgeAuditRowsOfPage(db, orgId, mode, page),
   ]);
   const byBadge = new Map<string, BadgeAuditRow[]>();
   const byStaff = new Map<string, BadgeAuditRow[]>();
   for (const r of rows) {
-    if (r.badgeId !== null) byBadge.set(r.badgeId, [...(byBadge.get(r.badgeId) ?? []), r]);
-    byStaff.set(r.staffId, [...(byStaff.get(r.staffId) ?? []), r]);
+    if (r.badgeId !== null) pushTo(byBadge, r.badgeId, r);
+    pushTo(byStaff, r.staffId, r);
   }
   const mine = new Map<string, BadgeState[]>();
   for (const f of facts) {
     const related = [...(byBadge.get(f.badgeId) ?? []), ...(byStaff.get(f.staffId) ?? [])];
-    const state = stateOf(f, reviewOf(f.badgeId, f.staffId, related), now);
-    mine.set(f.staffId, [...(mine.get(f.staffId) ?? []), state]);
+    pushTo(mine, f.staffId, stateOf(f, reviewOf(f.badgeId, f.staffId, related), now));
   }
   const out = new Map<string, BadgeState>();
   for (const [staffId, states] of mine) {
