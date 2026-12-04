@@ -64,7 +64,12 @@ export async function usersStep(
   if (!f.ready) return;
   if (!dry && !mine) await recordUsersPending(db, who.subject, who.userId, ctx.clock.now());
   const result = await call(env, who, true, 'drain');
-  if (dry || result === 'dry') return;
+  if (dry) return;
+  if (result === 'dry') {
+    // Nothing was added: a row left pending would claim a later external member.
+    if (!mine) await forgetUsersMember(db, who.subject);
+    return;
+  }
   if (result === 'added') {
     await setUsersState(db, who.subject, 'confirmed');
     await auditEffect(ctx, 'idp.access_added', who, { target: 'users' });

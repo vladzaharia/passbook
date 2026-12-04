@@ -166,6 +166,23 @@ describe('drain: the users group', () => {
     });
   });
 
+  it('a dry reply to an add leaves no row, so a later external member is not claimed', async () => {
+    const r = await rig({ members: true });
+    const p = await quietPerson(r);
+    r.fake.addAccount(p.subject, { class: 'created' });
+    const add = r.fake.setProtectedMember.bind(r.fake);
+    r.fake.setProtectedMember = async () => ({ result: 'added', dryRun: true });
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(await usersMemberOf(env.DB, p.subject)).toBeNull();
+    r.fake.setProtectedMember = add;
+    r.fake.accounts.get(p.subject)?.roles.add('users');
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    await markDirty(env.DB, p.subject);
+    await drainIdp(r.ctx);
+    expect(holds(r, p.subject)).toBe(true);
+  });
+
   it('confirms a pending row when the add answers already (stale lookup)', async () => {
     const r = await rig({ members: true });
     const p = await quietPerson(r);
