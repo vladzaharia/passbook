@@ -1,6 +1,6 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
-import { paperManifestIssues } from '../../../passkit/template/paper.ts';
+import { paperManifestIssues } from '../../../passkit/template/paper-static.ts';
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import type {
   PrintDesignFit,
