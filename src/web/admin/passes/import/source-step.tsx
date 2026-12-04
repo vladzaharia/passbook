@@ -23,7 +23,7 @@ import {
 import { rememberImportLink } from '../../connections/import-handoff.ts';
 import { useCreateImport, useImportTemplates } from './api.ts';
 import { markFresh } from './fresh.ts';
-import { ImportBar, ImportWizard } from './import-wizard.tsx';
+import { ImportBar, ImportWizard, useImportBlocked } from './import-wizard.tsx';
 import { SampleCsv } from './sample-csv.tsx';
 import { STEP } from './steps.ts';
 
@@ -115,6 +115,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
   }
 
   const cancel = () => void navigate({ href: orgPath(orgId, '/passes') });
+  const blocked = useImportBlocked();
   return (
     <>
       <ImportWizard
@@ -122,11 +123,13 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
         onStep={() => undefined}
         onCancel={cancel}
         busy={create.isPending}
+        blocked={blocked}
         bar={
           <ImportBar
             label={create.isPending ? C.starting : C.start}
             blocked={!ready}
             hint={C.needInput}
+            onBlocked={() => blocked.block(C.needInput)}
             working={create.isPending}
             onCancel={cancel}
             onNext={start}

@@ -9,7 +9,7 @@ import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useTemplate } from '../../templates/api.ts';
 import { useCheckImport } from './api.ts';
 import { useSavedMappings, useSaveMapping } from './api-run.ts';
-import { ImportBar, ImportWizard, useImportSummary } from './import-wizard.tsx';
+import { ImportBar, ImportWizard, useImportBlocked, useImportSummary } from './import-wizard.tsx';
 import { MatchSettings, type MatchSettingsValue, RowCard } from './match-aside.tsx';
 import {
   type MatchRow,
@@ -49,6 +49,7 @@ function MatchForm({
     keepManual: imp.plan?.keepManual ?? false,
   });
   const [shown, setShown] = useState(false);
+  const blocked = useImportBlocked();
   const result = planOfState(state, { ...settings, overrides: imp.plan?.overrides });
   const left = valuesLeft(state);
 
@@ -75,7 +76,10 @@ function MatchForm({
   function submit() {
     setShown(true);
     const plan = result.plan;
-    if (!plan) return;
+    if (!plan) {
+      blocked.block(C.match.pickOne);
+      return;
+    }
     check.mutate(
       { plan },
       {
@@ -113,6 +117,8 @@ function MatchForm({
       onStep={onStep}
       onCancel={() => onStep(STEP.source)}
       busy={check.isPending}
+      imp={imp}
+      blocked={blocked}
       bar={
         <ImportBar
           label={C.match.checkRows(imp.counts?.rows ?? null)}

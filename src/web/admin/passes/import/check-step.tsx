@@ -12,7 +12,7 @@ import { HOLD_CHOICES, isUndone, useCommitRun } from './api-run.ts';
 import { type EmailChoice, emailable } from './check-aside.tsx';
 import { type CheckFilter, CheckTiles } from './check-tiles.tsx';
 import { FixTable } from './fix-table.tsx';
-import { ImportBar, ImportWizard, useImportSummary } from './import-wizard.tsx';
+import { ImportBar, ImportWizard, useImportBlocked, useImportSummary } from './import-wizard.tsx';
 import { IssueStep } from './issue-step.tsx';
 import { stateOfImport } from './match-model.ts';
 import { findLabel } from './match-sample.ts';
@@ -45,6 +45,7 @@ export function CheckStep({
   const [email, setEmail] = useState<EmailChoice>({ on: false, hold: '5m' });
   const [issuing, setIssuing] = useState(false);
   const summary = useImportSummary(imp, orgId);
+  const refused = useImportBlocked();
   const counts = imp.counts;
   if (!counts) return null;
   // A filter whose rows are all gone (the last fix) shows everything again.
@@ -107,6 +108,7 @@ export function CheckStep({
   );
 
   const blocked = stale || nothing || !canOperate || undone;
+  const why = undone ? C.undo.gone : stale ? C.check.stale : nothing ? C.issue.nothing : undefined;
   const step = (to: number) => (to === STEP.check ? setIssuing(false) : onStep(to));
   const matched = template.data
     ? matchedOf(stateOfImport(imp, template.data.inputSchema))
@@ -115,6 +117,8 @@ export function CheckStep({
     <ImportBar
       label={C.issue.run(counts.create + counts.update)}
       blocked={blocked}
+      hint={why}
+      onBlocked={() => why && refused.block(why)}
       working={commit.isPending}
       onCancel={onDiscarded}
       onBack={() => setIssuing(false)}
@@ -124,7 +128,8 @@ export function CheckStep({
     <ImportBar
       label="Next"
       blocked={blocked}
-      hint={nothing ? C.issue.nothing : undefined}
+      hint={why}
+      onBlocked={() => why && refused.block(why)}
       onCancel={onDiscarded}
       onBack={() => onStep(STEP.match)}
       onNext={canOperate ? () => setIssuing(true) : undefined}
@@ -138,6 +143,8 @@ export function CheckStep({
       onStep={step}
       onCancel={onDiscarded}
       busy={commit.isPending}
+      imp={imp}
+      blocked={refused}
       bar={bar}
       asideLabel={C.check.settings}
       asideQuiet
