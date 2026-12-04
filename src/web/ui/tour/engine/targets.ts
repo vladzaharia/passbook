@@ -2,8 +2,6 @@ import type { TourStep } from '../../../../shared/tours/types.ts';
 
 /** How long a step waits for its target before it is skipped. */
 export const TARGET_WAIT_MS = 1500;
-/** Under this width the sidebar is a drawer, so steps use their narrow target. */
-export const NARROW_MAX = 1023;
 
 export interface Box {
   top: number;
