@@ -7,7 +7,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpClient } from '../client.ts';
 import { claimsOfInvitation } from '../repo-invite-claims.ts';
 import { challengedInvite, ledgerOf } from './challenge.ts';
-import { signupSpecOf, targetsOfSpec } from './groups.ts';
+import { guardedSpecOf, targetsOfSpec } from './groups.ts';
 import { INVITE_REASON } from './reasons.ts';
 import { insertClaim } from './repo-writes.ts';
 import type { Invite } from './resolve.ts';
@@ -56,7 +56,7 @@ export async function claimAccount(
         targetId: row.id,
       },
     );
-  const spec = await signupSpecOf(db, invite);
+  const spec = await guardedSpecOf(ctx, invite);
   await idpClient(ctx.env, ctx.log).apply(
     subject,
     { add: targetsOfSpec(spec) },

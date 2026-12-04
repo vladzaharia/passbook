@@ -4,7 +4,7 @@ import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import type { EnableReadyResult } from '@/shared/contracts/wallet-release.ts';
 import { enableReadyConfirm } from '@/web/lib/confirms-wallet.ts';
 import { pluralize } from '@/web/lib/format.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { Button, ConfirmDialog, toast } from '@/web/ui/index.ts';
 import { PROVIDER_NAME, safeError } from './copy.ts';
 import { useEnableReady } from './queries.ts';
@@ -29,8 +29,8 @@ function diffLine(before: Org[], after: Org[]): string {
 
 /**
  * The enable-ready dry run for one provider and mode. Apply sends the dry run's exact `orgIds`;
- * a changed list (409) says what changed and offers the dry run again. Step-up is the kit's: the
- * api layer opens its dialog and the person clicks again once signed in.
+ * a changed list (409) says what changed and offers the dry run again. A step-up answer opens the
+ * shared dialog, whose Confirmed state offers the same action once.
  */
 export function ReleaseApply({
   provider,
@@ -55,7 +55,12 @@ export function ReleaseApply({
     try {
       setDry(await actions.dryRun(provider, mode));
     } catch (cause) {
-      if (!isStepUp(cause)) toast.error(safeError(cause), 'Could not run the dry run');
+      if (isStepUp(cause))
+        requestStepUp({
+          label: RELEASE_COPY.stepUp.dryRun.label,
+          retry: { label: RELEASE_COPY.stepUp.dryRun.retry, run: run },
+        });
+      else toast.error(safeError(cause), 'Could not run the dry run');
     } finally {
       setBusy(false);
     }
@@ -71,7 +76,13 @@ export function ReleaseApply({
       setDry(undefined);
       toast.success(`Turned on ${pluralize(result.enrolments.length, 'account')}`);
     } catch (cause) {
-      if (isStepUp(cause)) return;
+      if (isStepUp(cause)) {
+        requestStepUp({
+          label: RELEASE_COPY.stepUp.apply.label,
+          retry: { label: RELEASE_COPY.stepUp.apply.retry, run: () => apply(reviewed) },
+        });
+        return;
+      }
       setDry(undefined);
       if (!isReadyChanged(cause)) {
         setProblem(`${safeError(cause)} ${PARTIAL}`);

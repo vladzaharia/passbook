@@ -79,7 +79,11 @@ describe('the door policy matrix', () => {
     const fromType = own === null ? 'none' : own;
     const fromSession = system === 'uid' ? (session ?? 'none') : 'none';
     const expected = rank[fromType] >= rank[fromSession] ? fromType : fromSession;
-    expect(doorConfirm(t, system, session)).toBe(expected);
+    expect(doorConfirm(t, system, session, false)).toBe(expected);
+    // Unattended, an unset confirmBasic defaults to a staff check on a Basic tag; an explicit value stands.
+    const unattended =
+      system === 'uid' && session === undefined ? strongerConfirm(fromType, 'staff') : expected;
+    expect(doorConfirm(t, system, session, true)).toBe(unattended);
   });
 
   it.each([

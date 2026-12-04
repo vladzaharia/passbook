@@ -43,9 +43,20 @@ export interface Api {
   otherOrg(): Promise<string>;
 }
 
-export async function setupApi(): Promise<Api> {
+/** `shareApp`: build the app once instead of per request, for a test that sends hundreds of requests. */
+export async function setupApi(options: { shareApp?: boolean } = {}): Promise<Api> {
   const rig = await setupRig();
   const { env, clock, fx } = rig.kit;
+  const buildApp = () =>
+    createApp({
+      stores: {
+        ...denyAllStores,
+        sessions: createSessionStore(env, clock),
+        apiKeys: createApiKeyStore(env, clock),
+      },
+      clock,
+    });
+  const shared = options.shareApp ? buildApp() : undefined;
   const api: Api = {
     rig,
     resetLimits() {
@@ -56,14 +67,7 @@ export async function setupApi(): Promise<Api> {
       });
     },
     async call(method, path, body, headers = {}) {
-      const app = createApp({
-        stores: {
-          ...denyAllStores,
-          sessions: createSessionStore(env, clock),
-          apiKeys: createApiKeyStore(env, clock),
-        },
-        clock,
-      });
+      const app = shared ?? buildApp();
       const pending: Promise<unknown>[] = [];
       const executionCtx = {
         waitUntil: (p: Promise<unknown>) => void pending.push(p),

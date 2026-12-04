@@ -52,6 +52,7 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   apiKeys: 'Organization',
   operations: 'Organization',
   auditEntries: 'Organization',
+  dataRequests: 'Organization',
   requestLogs: 'Organization',
   developerInvitations: 'Organization',
   developers: 'Organization',

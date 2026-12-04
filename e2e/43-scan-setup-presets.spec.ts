@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type BrowserContext, expect, test } from '@playwright/test';
+import { type Api, createPass, recentAdminApi, recentAdminState, uid } from './helpers/api.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { readSeed } from './helpers/seed.ts';
 
@@ -17,17 +16,21 @@ const PRESETS = [
 
 for (const [preset, at] of PRESETS) {
   test(`${preset}: wizard, Done, pairing link, PIN, scan, replay`, async ({ browser }) => {
-    const api = await apiAs('admin');
     const orgId = readSeed().org.id;
-    const admin = await browser.newContext({
-      storageState: stateFile('admin'),
-      reducedMotion: 'reduce',
-    });
-    const device = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      reducedMotion: 'reduce',
-    });
+    const contexts: BrowserContext[] = [];
+    let api: Api | undefined;
     try {
+      api = await recentAdminApi();
+      const admin = await browser.newContext({
+        storageState: await recentAdminState(),
+        reducedMotion: 'reduce',
+      });
+      contexts.push(admin);
+      const device = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        reducedMotion: 'reduce',
+      });
+      contexts.push(device);
       const page = await admin.newPage();
       await page.goto(`/admin/o/${orgId}/scanning/setup?preset=${preset}`);
       const door = uid('Door');
@@ -100,9 +103,8 @@ for (const [preset, at] of PRESETS) {
       expect(replay.sessions[0].id).toBe(made.sessions[0].id);
       expect(replay.staff.every((s: { pin?: string }) => !s.pin)).toBe(true);
     } finally {
-      await admin.close();
-      await device.close();
-      await api.dispose();
+      for (const context of contexts) await context.close();
+      await api?.dispose();
     }
   });
 }
@@ -110,7 +112,7 @@ for (const [preset, at] of PRESETS) {
 test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ browser }) => {
   const orgId = readSeed().org.id;
   const admin = await browser.newContext({
-    storageState: stateFile('admin'),
+    storageState: await recentAdminState(),
     reducedMotion: 'reduce',
   });
   try {

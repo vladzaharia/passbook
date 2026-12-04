@@ -4529,6 +4529,12 @@
     "fix": "Pick a standard, active org.",
     "retryable": false
   },
+  "IDP_GROUP_NOT_DELEGABLE": {
+    "title": "Group not open to org rules",
+    "when": "The group is adopted from Polaris ID and its owner has not marked it delegable.",
+    "fix": "Ask the Polaris ID owner to mark the group delegable.",
+    "retryable": false
+  },
   "GROUP_NOT_FOUND": {
     "title": "Group not found",
     "when": "No live group has this key.",
@@ -5398,6 +5404,48 @@
     "when": "The key is not bound to a Zapier connection.",
     "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
+  },
+  "DATA_REQUEST_DUPLICATE": {
+    "title": "Request already open",
+    "when": "An open request of this kind already exists for the same person.",
+    "fix": "Read it with GET /api/v1/data-requests and act on that one, or withdraw it first.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No data request with this id exists in the organization.",
+    "fix": "List requests with GET /api/v1/data-requests and use an id from the list.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_PASSES": {
+    "title": "No passes match",
+    "when": "No pass in the organization matches the email, pass ids or external ids named.",
+    "fix": "Check the identifiers against GET /api/v1/passes, then send the request again.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STALE": {
+    "title": "Request changed",
+    "when": "The request changed after rowVersion was read.",
+    "fix": "Read it again with GET /api/v1/data-requests/{id} and send its current rowVersion.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STATE": {
+    "title": "Request not open",
+    "when": "The request is no longer in a state that allows this action.",
+    "fix": "Read it with GET /api/v1/data-requests/{id}; a closed request takes no further action.",
+    "retryable": false
+  },
+  "DATA_REQUEST_EXTENDED": {
+    "title": "Already extended",
+    "when": "The request already used its one extension.",
+    "fix": "Leave the due date as it is; a request is extended once.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_RECEIPT": {
+    "title": "No receipt yet",
+    "when": "The erasure has not finished, so no receipt exists.",
+    "fix": "Read the request until its state is done, then fetch the receipt again.",
+    "retryable": true
   },
   "BADGE_LINKED_ADMIN_ONLY": {
     "title": "Admin only",

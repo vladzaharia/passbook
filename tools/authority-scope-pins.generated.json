@@ -1,0 +1,285 @@
+{
+  "writes": {
+    "src/worker/modules/apple/repo-events.ts": [
+      "pass_events:93fa910529e3"
+    ],
+    "src/worker/modules/auth/repo-sessions.ts": [
+      "sessions:52e6852de8c6",
+      "sessions:70917955b048",
+      "sessions:b0a06a56c10d",
+      "sessions:d0c2564ed9b5",
+      "sessions:d1f3be895ab6",
+      "sessions:f8c38e610d22",
+      "users:8266aca028f4"
+    ],
+    "src/worker/modules/auth/repo.ts": [
+      "users:21bde5076000",
+      "users:60e8f7814206",
+      "users:ab5c6955ad57",
+      "users:c3b10ce30da0"
+    ],
+    "src/worker/modules/channels/repo.ts": [
+      "pass_channel_copies:fd7ca700e78a"
+    ],
+    "src/worker/modules/delivery/repo-binding.ts": [
+      "outbox:21c26f941048",
+      "outbox:453ccd650aed",
+      "outbox:b26971782270"
+    ],
+    "src/worker/modules/delivery/repo-devices.ts": [
+      "outbox:965be41de4bd",
+      "outbox:ea24d4f8a142",
+      "pass_events:a5300ed933c7"
+    ],
+    "src/worker/modules/delivery/repo-issuance-recovery.ts": [
+      "pass_issuance_deliveries:1ddc36afd484",
+      "pass_issuance_deliveries:69f9a8d354ba",
+      "pass_issuance_deliveries:8bb2e8f960c0"
+    ],
+    "src/worker/modules/delivery/repo-outbox-processing.ts": [
+      "outbox:25f751c88a47",
+      "outbox:2765ae869719",
+      "outbox:7ad4bf487573",
+      "outbox:9de783f49135",
+      "outbox:a99e262e1616",
+      "outbox:b161b0723bc6",
+      "outbox:b57a00ed96d9",
+      "outbox:c344a3932d66",
+      "outbox:c884cec3a55c",
+      "outbox:e8ce3b00eadb"
+    ],
+    "src/worker/modules/events/repo.ts": [
+      "pass_events:5cde459e82f9",
+      "pass_events:7ac7f822118d"
+    ],
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": [
+      "billing_accounts:eef5ea158d9c",
+      "billing_accounts:eef5ea158d9c@use",
+      "billing_subscriptions:9a995c05c99e",
+      "billing_subscriptions:9a995c05c99e@use",
+      "org_entitlements:74931a51d781",
+      "org_entitlements:74931a51d781@use",
+      "org_invitations:725d8fe24851",
+      "org_invitations:725d8fe24851@use",
+      "org_invitations:b0412e5d7f2e",
+      "org_invitations:b0412e5d7f2e@use",
+      "org_memberships:24e4f387f05b",
+      "org_memberships:24e4f387f05b@use",
+      "orgs:a2406fa1c99f"
+    ],
+    "src/worker/modules/idp/invitations/repo-writes.ts": [
+      "developer_invitations:c329d239065d",
+      "developer_invitations:ef7a966cd756",
+      "developer_invitations:ef7a966cd756@use",
+      "developer_invitations:ef7a966cd756@use",
+      "developer_invite_setups:d21574026cdd",
+      "developer_invite_setups:d21574026cdd@use",
+      "developer_sponsors:153ba85a1e40",
+      "org_invitations:c03bce0e29e0",
+      "org_invitations:ed7bccf1b0a5",
+      "org_memberships:35bad208c71d",
+      "org_memberships:433f77c699a7"
+    ],
+    "src/worker/modules/keys/repo-reseal.ts": [
+      "connection_webhook_retention:9e64df609945",
+      "connection_webhook_retention:9e64df609945@use",
+      "connection_webhook_retention:9e64df609945@use",
+      "connection_webhook_retention:9e64df609945@use",
+      "nfc_tag_admin_keys:72725d02d6b4",
+      "nfc_tag_admin_keys:72725d02d6b4@use",
+      "nfc_tag_admin_keys:72725d02d6b4@use",
+      "nfc_tag_admin_keys:72725d02d6b4@use",
+      "nfc_tag_keys:24ce92f2128f",
+      "nfc_tag_keys:24ce92f2128f@use",
+      "nfc_tag_keys:24ce92f2128f@use",
+      "nfc_tag_keys:24ce92f2128f@use",
+      "nfc_tag_programs:fa3e6eae3817",
+      "nfc_tag_programs:fa3e6eae3817@use",
+      "nfc_tag_programs:fa3e6eae3817@use",
+      "nfc_tag_programs:fa3e6eae3817@use",
+      "nfc_tag_sun:94c4f30ed42e",
+      "nfc_tag_sun:94c4f30ed42e@use",
+      "nfc_tag_sun:94c4f30ed42e@use",
+      "nfc_tag_sun:94c4f30ed42e@use",
+      "pass_rolling:4568098fbd07",
+      "pass_rolling:4568098fbd07@use",
+      "pass_rolling:4568098fbd07@use",
+      "pass_rolling:4568098fbd07@use",
+      "settings:de6a9a186a21",
+      "wallet_credential_versions:2f7078d8e39f",
+      "wallet_credential_versions:2f7078d8e39f@use",
+      "wallet_credential_versions:2f7078d8e39f@use",
+      "wallet_credential_versions:2f7078d8e39f@use",
+      "webhook_endpoint_secrets:cce4cc3985d6",
+      "webhook_endpoint_secrets:cce4cc3985d6@use",
+      "webhook_endpoint_secrets:cce4cc3985d6@use",
+      "webhook_endpoint_secrets:cce4cc3985d6@use"
+    ],
+    "src/worker/modules/keys/repo-rewrap-captures.ts": [
+      "captured_emails:511fe05ea909",
+      "captured_emails:60431153c353"
+    ],
+    "src/worker/modules/keys/repo-rewrap.ts": [
+      "connection_webhook_retention:84821c1d359b",
+      "nfc_tag_admin_keys:b7a64cd1c448",
+      "nfc_tag_keys:2c11078e8a24",
+      "nfc_tag_programs:b2f73549fcdc",
+      "nfc_tag_sun:7326dc55a42b",
+      "pass_rolling:1cff7f5cde84",
+      "wallet_credential_versions:7751be830869",
+      "webhook_endpoint_secrets:b1f2bc9c7907"
+    ],
+    "src/worker/modules/me/repo.ts": [
+      "users:5cbb5673e06f"
+    ],
+    "src/worker/modules/orgs/repo-branding.ts": [
+      "orgs:0f6e16ce1927",
+      "orgs:f22092f04dca"
+    ],
+    "src/worker/modules/passes/repo-connection-state.ts": [
+      "passes:2fdfca846d49"
+    ],
+    "src/worker/modules/passes/repo-history-assets.ts": [
+      "pass_assets:33792f6657b0",
+      "pass_assets:7de21d5f7819",
+      "pass_assets:bbb4bf4399cf",
+      "pass_assets:e988bb2b949a"
+    ],
+    "src/worker/modules/passes/repo-history-image.ts": [
+      "passes:682818a1e9cf"
+    ],
+    "src/worker/modules/passes/repo-member-photo.ts": [
+      "member_photos:454bce65b9b2",
+      "member_photos:e63fd03cf294"
+    ],
+    "src/worker/modules/passes/repo-ops-retention.ts": [
+      "passes:04303e1d6c73"
+    ],
+    "src/worker/modules/passes/repo-pass-trusted.ts": [
+      "bundle_remac_marks:2335a17039ba",
+      "bundle_remac_marks:c55ee2c8e29c",
+      "bundles:4d66feaeeccb",
+      "join_links:4a5b982fa241",
+      "passes:3461614bd186",
+      "passes:840d9eabd590",
+      "passes:840d9eabd590@use",
+      "passes:8576df69c778",
+      "passes:8576df69c778@use",
+      "passes:a565c31165b3",
+      "passes:a978e7f9948b",
+      "passes:a978e7f9948b@use",
+      "passes:d60295b23550",
+      "passes:d60295b23550@use",
+      "token_remac_marks:b15f0832d2e7",
+      "token_remac_marks:d1185d6069bd"
+    ],
+    "src/worker/modules/passes/repo-remove-compensate.ts": [
+      "passes:8a543a1f29ac",
+      "passes:d03344a9a7dc",
+      "passes:dbb5af80fe98",
+      "passes:ec2d184a0290"
+    ],
+    "src/worker/modules/passes/repo-rolling-reseed.ts": [
+      "pass_rolling:fdbcb08c77cd"
+    ],
+    "src/worker/modules/passes/repo-transfer-asset-gc.ts": [
+      "member_photos:2ce965946654",
+      "member_photos:61c8305aee02",
+      "pass_assets:1ec1def172ab",
+      "pass_assets:f5f08a195c71",
+      "passes:a92c1702af5b"
+    ],
+    "src/worker/modules/prints/repo-claims.ts": [
+      "pass_prints:3aa3895768c0"
+    ],
+    "src/worker/modules/retention/repo-receipts.ts": [
+      "retention_receipt_anchors:be676f0b2666",
+      "retention_receipts:71b1efea96ea",
+      "retention_receipts:726f943d12d9"
+    ],
+    "src/worker/modules/retention/repo-sweep.ts": [
+      "member_photos:d2d252b6afeb",
+      "outbox:72eab727054c",
+      "pass_events:ab54fbcb111e",
+      "pass_notes:a78a2119f896",
+      "roll_calls:64348c6387af",
+      "scans:b9e37001ebbc"
+    ],
+    "src/worker/modules/sandbox/repo.ts": [
+      "bundles:f644c9a26cf2",
+      "captured_emails:54483bed5926"
+    ],
+    "src/worker/modules/scan/repo-act-claim.ts": [
+      "scans:6dcbf3a04bfc",
+      "scans:eae11c80b490"
+    ],
+    "src/worker/modules/scan/repo-counts.ts": [
+      "scan_events:47ca69fff7fc",
+      "scan_events:47ca69fff7fc@use"
+    ],
+    "src/worker/modules/scan/repo-gate-recovery.ts": [
+      "scan_gates:75d38041fa52",
+      "scan_gates:c83de86fd208",
+      "scans:88345d12eee0"
+    ],
+    "src/worker/modules/scan/repo-scans.ts": [
+      "pass_notes:eaa253f3ccef",
+      "scans:4d2be8302d2d",
+      "scans:4d2be8302d2d@use",
+      "scans:4d2be8302d2d@use",
+      "scans:4d2be8302d2d@use",
+      "scans:4d2be8302d2d@use",
+      "scans:4d2be8302d2d@use",
+      "scans:4df40f2dbb58",
+      "scans:5f5758655d9a",
+      "scans:8f59dc9eb4bd",
+      "scans:af3fe65731a1",
+      "scans:bece3e07a044",
+      "scans:e474881b9c47"
+    ],
+    "src/worker/modules/settings/repo.ts": [
+      "settings:4b2f1a4579d8"
+    ],
+    "src/worker/modules/users/repo.ts": [
+      "users:cad0f516f74f"
+    ],
+    "src/worker/modules/webhooks/repo-delivery-state.ts": [
+      "webhook_attempts:14e5061ed595",
+      "webhook_captures:394f11de3c79",
+      "webhook_deliveries:32f816eb0de2",
+      "webhook_deliveries:7aad02cd36d1",
+      "webhook_deliveries:c4b8616238e6",
+      "webhook_deliveries:f3354348cdcf",
+      "webhook_endpoints:15238020ed80",
+      "webhook_endpoints:42fc667a61e0",
+      "webhook_endpoints:664c273594a3",
+      "webhook_endpoints:a887b7fdf39d",
+      "webhook_endpoints:ce93d6a8adaa",
+      "webhook_endpoints:d75b70fee863",
+      "webhook_endpoints:f0e71da67ea9"
+    ],
+    "src/worker/modules/webhooks/repo-retention.ts": [
+      "event_feed:8077696eb04f",
+      "webhook_attempts:f8ab46ccf9f0",
+      "webhook_capture_hours:1650ffd6f374",
+      "webhook_captures:b9e00555955d",
+      "webhook_deliveries:d8e809e58534",
+      "webhook_endpoint_secrets:98644d3fe974"
+    ]
+  },
+  "opaque": {
+    "src/worker/modules/events/repo.ts": "f1be1ee511c1",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "9f433ad05d90",
+    "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
+    "src/worker/modules/passes/repo-history-assets.ts": "f794a8c86ec3",
+    "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",
+    "src/worker/modules/passes/repo-ops-retention.ts": "4e929c3f332e",
+    "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
+    "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
+    "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
+    "src/worker/modules/scan/repo-act-claim.ts": "042772fcfa47",
+    "src/worker/modules/scan/repo-counts.ts": "b8d9f0020249",
+    "src/worker/modules/scan/repo-scans.ts": "73f61c681eb8",
+    "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
+  }
+}
