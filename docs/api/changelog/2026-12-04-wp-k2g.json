@@ -7,7 +7,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.admin: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.approvals: field removed",
@@ -15,7 +16,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.approvals: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.badges: field removed",
@@ -23,7 +25,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.badges: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.branding: field removed",
@@ -31,7 +34,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.branding: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.counts: field removed",
@@ -39,7 +43,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.counts: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.csrfToken: field removed",
@@ -47,7 +52,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.csrfToken: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.event: field removed",
@@ -55,7 +61,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.event: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.formats: field removed",
@@ -63,7 +70,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.formats: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.levels: field removed",
@@ -71,7 +79,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.levels: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.pausedBy: field removed",
@@ -79,7 +88,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.pausedBy: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.principal: field removed",
@@ -87,7 +97,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.principal: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.scanner: field removed",
@@ -95,7 +106,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.scanner: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.staff: field removed",
@@ -103,7 +115,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.staff: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.staffEnded: field removed",
@@ -111,7 +124,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.staffEnded: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.staffList: field removed",
@@ -119,7 +133,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.staffList: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.staffTruncated: field removed",
@@ -127,7 +142,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.staffTruncated: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.state: field removed",
@@ -135,7 +151,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.state: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.templates: field removed",
@@ -143,7 +160,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.templates: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.undoWindowMinutes: field removed",
@@ -151,7 +169,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.undoWindowMinutes: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200.workspace: field removed",
@@ -159,7 +178,8 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200.workspace: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.admin: field removed",
@@ -167,7 +187,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.admin: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.approvals: field removed",
@@ -175,7 +196,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.approvals: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.badges: field removed",
@@ -183,7 +205,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.badges: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.branding: field removed",
@@ -191,7 +214,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.branding: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.counts: field removed",
@@ -199,7 +223,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.counts: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.csrfToken: field removed",
@@ -207,7 +232,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.csrfToken: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.event: field removed",
@@ -215,7 +241,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.event: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.formats: field removed",
@@ -223,7 +250,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.formats: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.levels: field removed",
@@ -231,7 +259,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.levels: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.pausedBy: field removed",
@@ -239,7 +268,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.pausedBy: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.principal: field removed",
@@ -247,7 +277,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.principal: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.scanner: field removed",
@@ -255,7 +286,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.scanner: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.staff: field removed",
@@ -263,7 +295,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.staff: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.staffEnded: field removed",
@@ -271,7 +304,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.staffEnded: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.staffList: field removed",
@@ -279,7 +313,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.staffList: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.staffTruncated: field removed",
@@ -287,7 +322,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.staffTruncated: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.state: field removed",
@@ -295,7 +331,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.state: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.templates: field removed",
@@ -303,7 +340,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.templates: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.undoWindowMinutes: field removed",
@@ -311,7 +349,8 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.undoWindowMinutes: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200.workspace: field removed",
@@ -319,7 +358,36 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.workspace: field removed",
-      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before."
+      "note": "A kiosk device now gets the kiosk staff view (who is in and when it ends) from badge sign-in; other devices get the full session as before.",
+      "notice": "kiosk-badge-pin-sign-in-staff-view"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "kiosk-badge-sign-in-staff-view",
+      "title": "Kiosk badge sign-in returns the kiosk staff view",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients that read the full session from badge sign-in on a kiosk device.",
+      "before": "/api/v1/scan/staff/badge on a kiosk device returned the full staff session.",
+      "after": "/api/v1/scan/staff/badge on a kiosk device returns the kiosk staff view (who is in and when it ends); other devices are unchanged.",
+      "action": [
+        "Read the kiosk staff view when the device is a kiosk.",
+        "Fetch the full session through the staff session route if it is needed."
+      ]
+    },
+    {
+      "id": "kiosk-badge-pin-sign-in-staff-view",
+      "title": "Kiosk badge sign-in returns the kiosk staff view",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients that read the full session from badge sign-in on a kiosk device.",
+      "before": "/api/v1/scan/staff/badge/pin on a kiosk device returned the full staff session.",
+      "after": "/api/v1/scan/staff/badge/pin on a kiosk device returns the kiosk staff view (who is in and when it ends); other devices are unchanged.",
+      "action": [
+        "Read the kiosk staff view when the device is a kiosk.",
+        "Fetch the full session through the staff session route if it is needed."
+      ]
     }
   ]
 }
