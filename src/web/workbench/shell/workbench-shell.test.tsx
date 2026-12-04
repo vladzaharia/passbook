@@ -178,7 +178,7 @@ describe('Workbench entry and states', () => {
       'href',
       '/workbench/o/nw/keys',
     );
-    expect(within(main).getByRole('link', { name: 'Open in admin' })).toHaveAttribute(
+    expect(within(main).getByRole('link', { name: 'Open in console' })).toHaveAttribute(
       'href',
       '/admin/o/nw?mode=test',
     );
