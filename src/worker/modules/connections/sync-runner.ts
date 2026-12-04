@@ -7,15 +7,13 @@ import { getConnection } from './repo.ts';
 import { type Failure, paceMs } from './runtime.ts';
 import {
   advanceCursor,
-  applySlice,
   dueRefs,
-  fetchListPage,
   MAX_PAGES_PER_RUN,
   MAX_RECORDS_PER_STEP,
   startRun,
   WRITE_BUDGET_PER_INSTANCE,
 } from './sync.ts';
-import { type Change, runRefs } from './sync-apply.ts';
+import { runRefs } from './sync-apply.ts';
 import {
   assertSyncChain,
   assertSyncWindow,
@@ -28,6 +26,8 @@ import {
   stopBackfill,
 } from './sync-chain.ts';
 import { type StepResult, validStep } from './sync-context.ts';
+import { applySlice, fetchListPage } from './sync-page.ts';
+import { dropSyncPage } from './sync-page-store.ts';
 import { syncReport } from './sync-progress.ts';
 import { add, guardRun, RunSupersededError, type StepLike } from './sync-run-guard.ts';
 import { markGone, recordAbort } from './sync-runner-abort.ts';
@@ -163,16 +163,22 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
         let cursor = p.window ? (p.chain?.cursor ?? null) : start.cursor;
         let settling = false;
         const maxPages = p.maxPages ?? MAX_PAGES_PER_RUN;
-        pages: for (let page = 0; page < maxPages; page++) {
+        for (let page = 0; page < maxPages; page++) {
           const current = cursor;
+          const scope = {
+            orgId: p.orgId,
+            connectionId: p.connectionId,
+            runId: p.runId,
+            page,
+          };
           const fetched = await step.do(`page-${page}`, () =>
             fetchListPage(sctx, {
-              connectionId: p.connectionId,
-              orgId: p.orgId,
+              ...scope,
               generation: p.generation,
               mode: start.mode,
               credentialKeysetCommitment: p.credentialKeysetCommitment,
               cursor: current,
+              slice,
               ...(p.window ? { window: p.window } : {}),
             }),
           );
@@ -180,25 +186,32 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
             take(fetched.result);
             break;
           }
-          for (let i = 0; i < fetched.changes.length; i += slice) {
-            const changes: Change[] = fetched.changes.slice(i, i + slice);
+          let halted = false;
+          for (let n = 0; n < fetched.requests.length; n++) {
+            const i = n * slice;
             const r = await step.do(`page-${page}-apply-${i}`, () =>
               applySlice(sctx, {
-                connectionId: p.connectionId,
-                orgId: p.orgId,
+                ...scope,
                 generation: p.generation,
                 mode: start.mode,
-                changes,
+                from: i,
+                to: i + slice,
                 credentialKeysetCommitment: p.credentialKeysetCommitment,
                 release: start.release,
               }),
             );
-            if (!take(r)) break pages;
-            const requests = changes.filter((c) => !c.deleted && !c.record).length;
-            if (requests > 0 && i + slice < fetched.changes.length) {
+            if (!take(r)) {
+              halted = true;
+              break;
+            }
+            const requests = fetched.requests[n] ?? 0;
+            if (requests > 0 && n + 1 < fetched.requests.length) {
               await step.sleep(`page-${page}-pace-${i}`, paceMs(requests, limits.rpm));
             }
           }
+          if (fetched.count > 0)
+            await step.do(`page-${page}-drop`, () => dropSyncPage(sctx, scope));
+          if (halted) break;
           if (fetched.note) noteListing(samples, fetched.note);
           // Continue updating existing passes, but never advance past blocked issuance.
           if (!releaseBlocked && !p.window) {
@@ -220,8 +233,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
               break;
             }
           }
-          if (!fetched.hasMore && (!start.settle || (settling && fetched.changes.length === 0)))
-            break;
+          if (!fetched.hasMore && (!start.settle || (settling && fetched.count === 0))) break;
           settling = !fetched.hasMore;
           cursor = fetched.cursor;
           // A window has no cursor to resume from but its own: a cut-off page run hands off like a full budget.

@@ -21,6 +21,7 @@ import { deleteOldRuns, deleteOldWebhookEvents, deleteOldWorkflowRuns } from './
 import { clearOldArrivalRefs, deleteOldArrivals } from './repo-webhook-arrivals.ts';
 import { reconcileConnections as schedule } from './schedule.ts';
 import { dropExpiredPreviousSecrets } from './secret-sweep.ts';
+import { sweepSyncPages } from './sync-page-store.ts';
 import { processWebhook } from './webhook-process.ts';
 import { sweepStalledReplays, sweepUndispatchedWebhooks } from './webhook-redispatch.ts';
 
@@ -142,6 +143,9 @@ async function step<T>(
   }
 }
 
+/** A page lives for the minutes between its fetch and its apply; a day-old one belongs to a dead run. */
+const SYNC_PAGE_TTL_MS = DAY_MS;
+
 export async function dailyConnections(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
   const runs = await step(ctx, 'runs', () =>
@@ -160,6 +164,7 @@ export async function dailyConnections(ctx: ServiceContext): Promise<void> {
     deleteIdleRefVersions(ctx, now - REF_VERSION_IDLE_MS),
   );
   await step(ctx, 'files', () => dailyConnectionFiles(ctx));
+  await step(ctx, 'sync_pages', () => sweepSyncPages(ctx, now - SYNC_PAGE_TTL_MS));
   const arrivals = await step(ctx, 'arrivals', async () => {
     const before = now - ARRIVAL_RETENTION_MS;
     await clearOldArrivalRefs(ctx.env.DB, before);
