@@ -1,5 +1,5 @@
 /* Networked approval (BL17b): the coming ring, the request card and the going card. */
-.scan-ring {
+.scan-cring {
   position: relative;
   display: grid;
   place-items: center;
@@ -7,40 +7,64 @@
   height: 96px;
   margin-inline: auto;
 }
-.scan-ring > svg {
+.scan-cring > svg {
   position: absolute;
   inset: 0;
   rotate: -90deg;
 }
-.scan-ring circle {
+.scan-cring circle {
   fill: none;
   stroke-width: 6;
 }
-.scan-ring-track {
+.scan-cring-track {
   stroke: color-mix(in oklab, currentColor 18%, transparent);
 }
-.scan-ring-fill {
+.scan-cring-fill {
   stroke: currentColor;
   stroke-linecap: round;
   transition: stroke-dashoffset 1s linear;
 }
-.scan-ring-time {
+.scan-cring-time {
   font: 700 22px / 1 var(--pk-font-sans);
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) {
-  .scan-ring-fill {
+  .scan-cring-fill {
     transition: none;
   }
 }
-.scan-ask-coming,
 .scan-ask-here {
   text-align: center;
 }
-.scan-ask-coming > p,
 .scan-ask-here > p {
   justify-content: center;
   font-size: 1.25rem;
+}
+/* Coming: ring, name and Cancel on one row, so the dock keeps its height over the card. */
+.scan-ask.scan-ask-coming {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.scan-ask-coming > .scan-cring {
+  order: -1;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  color: var(--sd-accent, currentColor);
+}
+.scan-ask-coming .scan-cring-time {
+  font-size: 14px;
+  color: var(--sd-strong, currentColor);
+}
+.scan-ask-coming > p {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.125rem;
+}
+.scan-ask-coming > button {
+  flex: none;
 }
 
 .scan-req {

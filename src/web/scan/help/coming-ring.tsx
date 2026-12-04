@@ -38,19 +38,19 @@ export function ComingRing({
   const secs = useCountdown(until, now);
   const share = Math.min(1, (secs * 1000) / total);
   return (
-    <div className="scan-ring" data-testid="scan-coming-ring">
+    <div className="scan-cring" data-testid="scan-coming-ring">
       <svg viewBox="0 0 80 80" aria-hidden>
-        <circle cx="40" cy="40" r={R} className="scan-ring-track" />
+        <circle cx="40" cy="40" r={R} className="scan-cring-track" />
         <circle
           cx="40"
           cy="40"
           r={R}
-          className="scan-ring-fill"
+          className="scan-cring-fill"
           strokeDasharray={LEN}
           strokeDashoffset={LEN * (1 - share)}
         />
       </svg>
-      <span className="scan-ring-time" role="timer">
+      <span className="scan-cring-time" role="timer">
         {clock(secs)}
       </span>
     </div>

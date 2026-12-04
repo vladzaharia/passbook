@@ -72,10 +72,12 @@ function fakeBadge(view: OverrideView, at: number): BadgeOverride {
   };
 }
 
-const ASK: Partial<Record<OverrideCase, AskStage>> = {
-  here: { s: 'none' },
-  coming: { s: 'claimed', coming: { name: 'Maya R.', until: FIXTURE_NOW + 291_000 } },
-};
+const askFor = (name: OverrideCase, at: number): AskStage | undefined =>
+  name === 'here'
+    ? { s: 'none' }
+    : name === 'coming'
+      ? { s: 'claimed', coming: { name: 'Maya R.', until: at + 18_000 + 291_000 } }
+      : undefined;
 
 export function OverrideVisual({ name }: { name: OverrideCase }) {
   const handheld = useMediaQuery(PHONE);
@@ -90,7 +92,7 @@ export function OverrideVisual({ name }: { name: OverrideCase }) {
     action: { id: 'guests', label: 'Admit 3 guests', kind: 'add' },
     ...(d ? { display: { ...d, screen: 'heads_up' as const } } : {}),
   });
-  const ask = ASK[name];
+  const ask = askFor(name, at);
   const approval: DockApproval = {
     managers: [],
     code: true,

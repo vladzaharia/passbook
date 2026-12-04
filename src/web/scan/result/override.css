@@ -106,6 +106,16 @@
   gap: 8px;
   padding-block-start: 12px;
 }
-.scan-ovr-note {
-  width: 100%;
+/* Handheld: Use badge, or a refused badge's line, takes its own row over the other buttons (D12). */
+@media (max-width: 639px) {
+  :root:has(.scan-dock-row > :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
+    --scan-dock-h: 226px;
+  }
+  .scan-dock-row:has(> :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .scan-dock-row > :is(.scan-ovr-lead, .scan-badge-note) {
+    flex: 1 0 100%;
+  }
 }

@@ -100,6 +100,7 @@ function HeldApproval({
           primary
           variant="filled"
           autoFocus
+          className="scan-ovr-lead"
           aria-haspopup="dialog"
           data-testid="scan-override-badge"
           onClick={() => badge?.open()}
