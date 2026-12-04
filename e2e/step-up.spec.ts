@@ -89,10 +89,9 @@ test('a stale Apply opens the sign-in window, shows Confirmed and one click runs
   await context.close();
 });
 
-test('a blocked sign-in window falls back to a redirect and the page comes back Confirmed', async ({
+test('a blocked sign-in window falls back to a redirect and the typed draft comes back', async ({
   browser,
 }) => {
-  // The typed-draft restore is covered by step-up-draft.test.tsx; in this wizard it did not put the URL back in e2e.
   const { context, page } = await staleAdmin(browser);
   await page.addInitScript(() => {
     window.open = () => null;
@@ -109,6 +108,9 @@ test('a blocked sign-in window falls back to a redirect and the page comes back 
   await dialogOf(page).getByRole('button', { name: 'Continue with Polaris ID' }).click();
   await page.waitForURL((u) => u.pathname === new URL(wizard, u).pathname);
   await expect(dialogOf(page)).toHaveAttribute('data-step-up', 'confirmed');
+  // The open dialog hides the page from the accessibility tree: close it, then read the field.
+  await dialogOf(page).getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: /URL/ })).toHaveValue(url);
   await keepSignedIn(page, 'admin');
   await context.close();
 });
