@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].name: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].org: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].support: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.name: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.org: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.support: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.name: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.name: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.support: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.support: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.name: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.org: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.support: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges 201.setupCode: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadges",
+      "op": "POST /api/v1/scan-staff/{id}/badges",
+      "change": "201.setupCode: field added",
+      "note": "The one-time setup code, shown once at link and null on a replay."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges 201.setupExpiresAt: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadges",
+      "op": "POST /api/v1/scan-staff/{id}/badges",
+      "change": "201.setupExpiresAt: field added",
+      "note": "When the setup code expires."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/setup-code new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
+      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/setup-code",
+      "change": "new operation",
+      "note": "Issues a new setup code for a linked badge; the old code stops working."
+    }
+  ]
+}

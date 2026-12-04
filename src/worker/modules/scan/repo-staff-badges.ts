@@ -1,6 +1,7 @@
 import type { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { all, classifyD1Error, first } from '../../platform/db.ts';
+import type { SetupCodeColumns } from './repo-badge-setup.ts';
 
 export type BadgeEndCause = (typeof BADGE_END_CAUSES)[number];
 
@@ -55,6 +56,8 @@ export interface LinkBadgeInput {
   passId: string;
   createdByUserId: string | null;
   now: number;
+  /** The setup code issued with the link (BO3). */
+  setup?: SetupCodeColumns;
 }
 
 /** Why a link was refused: the pass has an active link, the person has 3, or staff or pass is not in the org and mode. */
@@ -81,8 +84,30 @@ export function classifyBadgeLinkError(error: unknown): LinkBadgeRefusal | null 
 export const addStaffBadgeLink = (g: Grant, input: LinkBadgeInput): GrantedStatement =>
   g.insertSelect(
     'scan_staff_badges',
-    ['id', 'staff_id', 'pass_id', 'created_by_user_id', 'created_at'],
-    [input.id, input.staffId, input.passId, input.createdByUserId, input.now],
+    [
+      'id',
+      'staff_id',
+      'pass_id',
+      'created_by_user_id',
+      'created_at',
+      'setup_code_hash',
+      'setup_mac_version',
+      'setup_issued_at',
+      'setup_expires_at',
+      'setup_issued_by_user_id',
+    ],
+    [
+      input.id,
+      input.staffId,
+      input.passId,
+      input.createdByUserId,
+      input.now,
+      input.setup?.hash ?? null,
+      input.setup?.macVersion ?? null,
+      input.setup?.issuedAt ?? null,
+      input.setup?.expiresAt ?? null,
+      input.setup?.issuedByUserId ?? null,
+    ],
   );
 
 /** Records one tag binding the link accepted (0451); written with the link, in its grant, never changed. */
