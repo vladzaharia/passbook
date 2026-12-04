@@ -22,16 +22,23 @@ private final class FakeSource: DisplaySource {
     var coverSize: CGSize?
     var coverOffered = true
     var surfaces: [SecondaryRegion: DisplaySurface] = [:]
-    var onChange: (() -> Void)?
+    private var observers: [() -> Void] = []
+
+    func observe(_ observer: @escaping () -> Void) { observers.append(observer) }
 
     func connect(_ region: SecondaryRegion, _ surface: DisplaySurface) {
         surfaces[region] = surface
-        onChange?()
+        observers.forEach { $0() }
     }
 
     func disconnect(_ region: SecondaryRegion) {
         surfaces[region] = nil
-        onChange?()
+        observers.forEach { $0() }
+    }
+
+    func resize(_ region: SecondaryRegion, to size: CGSize) {
+        (surfaces[region] as? FakeSurface)?.size = size
+        observers.forEach { $0() }
     }
 }
 
@@ -104,6 +111,32 @@ final class DisplayArrangementTests: XCTestCase {
         source.disconnect(.external)
         XCTAssertEqual(regions(try XCTUnwrap(displaysEvents().last)).map { $0["id"] as? String }, ["main"])
         XCTAssertEqual(displaysEvents().count, 3)
+    }
+
+    func testASizeChangeOnTheExternalDisplaySendsAnEvent() throws {
+        hello()
+        source.connect(.external, FakeSurface(CGSize(width: 1920, height: 1080)))
+        let before = displaysEvents().count
+        source.resize(.external, to: CGSize(width: 1280, height: 720))
+        XCTAssertEqual(displaysEvents().count, before + 1)
+        let external = try XCTUnwrap(regions(try XCTUnwrap(displaysEvents().last)).first { $0["id"] as? String == "external" })
+        XCTAssertEqual(external["width"] as? Int, 1280)
+    }
+
+    func testASecondObserverDoesNotReplaceTheFirst() {
+        hello()
+        var extra = 0
+        source.observe { extra += 1 }
+        let before = displaysEvents().count
+        source.connect(.external, FakeSurface(CGSize(width: 800, height: 600)))
+        XCTAssertEqual(displaysEvents().count, before + 1, "the roles handler still hears it")
+        XCTAssertEqual(extra, 1)
+        let host = SecondaryDisplayHosts()
+        var calls = [0, 0]
+        host.observe { calls[0] += 1 }
+        host.observe { calls[1] += 1 }
+        host.changed()
+        XCTAssertEqual(calls, [1, 1])
     }
 
     func testIdenticalStateIsNotSentTwice() {

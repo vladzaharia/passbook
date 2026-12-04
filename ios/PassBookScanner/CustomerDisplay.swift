@@ -159,6 +159,10 @@ final class CustomerSceneDelegate: NSObject, UIWindowSceneDelegate {
         SecondaryDisplayHosts.shared.add(surface, as: .outer)
     }
 
+    func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry) {
+        SecondaryDisplayHosts.shared.changed()
+    }
+
     func sceneDidDisconnect(_ scene: UIScene) {
         if let surface { SecondaryDisplayHosts.shared.remove(surface, from: .outer) }
         surface = nil

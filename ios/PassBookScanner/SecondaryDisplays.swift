@@ -26,7 +26,8 @@ protocol DisplaySource: AnyObject {
     var coverSize: CGSize? { get }
     var coverOffered: Bool { get }
     var surfaces: [SecondaryRegion: DisplaySurface] { get }
-    var onChange: (() -> Void)? { get set }
+    /// Called after a surface connects or disconnects, or one changes size. Any number of observers.
+    func observe(_ observer: @escaping () -> Void)
 }
 
 /// The surfaces the app's secondary scenes registered. One per region; a second external display is not used.
@@ -35,7 +36,7 @@ final class SecondaryDisplayHosts: DisplaySource {
     static let shared = SecondaryDisplayHosts()
 
     private(set) var surfaces: [SecondaryRegion: DisplaySurface] = [:]
-    var onChange: (() -> Void)?
+    private var observers: [() -> Void] = []
     var coverOffered: Bool {
         if #available(iOS 27.1, *) { return true }
         return false
@@ -46,16 +47,21 @@ final class SecondaryDisplayHosts: DisplaySource {
         return coverSize == nil ? "phone" : "foldable"
     }
 
+    func observe(_ observer: @escaping () -> Void) { observers.append(observer) }
+
+    /// A surface's size changed (rotation, resolution or window change on the display).
+    func changed() { observers.forEach { $0() } }
+
     func add(_ surface: DisplaySurface, as region: SecondaryRegion) {
         guard surfaces[region] == nil else { return }
         surfaces[region] = surface
-        onChange?()
+        changed()
     }
 
     func remove(_ surface: DisplaySurface, from region: SecondaryRegion) {
         guard surfaces[region] === surface else { return }
         surfaces[region] = nil
-        onChange?()
+        changed()
     }
 }
 
@@ -194,6 +200,10 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
         let surface = SceneSurface(window: window, base: base)
         self.surface = surface
         SecondaryDisplayHosts.shared.add(surface, as: .external)
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry) {
+        SecondaryDisplayHosts.shared.changed()
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

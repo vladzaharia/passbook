@@ -43,7 +43,7 @@ final class SceneRoles: BridgeHandler {
         self.state = state
         self.emitter = emitter
         self.mainSize = mainSize
-        source.onChange = { [weak self] in self?.refresh() }
+        source.observe { [weak self] in self?.refresh() }
         legacy?.observe { [weak self] change in self?.legacyChanged(change) }
     }
 
