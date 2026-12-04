@@ -102,7 +102,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
         let userContent = WKUserContentController()
         userContent.addUserScript(WKUserScript(source: CustomerDisplayModel.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
+        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
         configuration.userContentController = userContent
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
@@ -121,14 +121,14 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     private func load() { webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)) }
 
     func post(_ json: String) {
-        guard NavigationPolicy.isBridgeURL(webView.url),
+        guard NavigationPolicy.isScannerPage(webView.url),
               let data = try? JSONSerialization.data(withJSONObject: [json]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        guard navigationAction.targetFrame?.isMainFrame == true, NavigationPolicy.isBridgeURL(navigationAction.request.url) else {
+        guard navigationAction.targetFrame?.isMainFrame == true, NavigationPolicy.isScannerPage(navigationAction.request.url) else {
             decisionHandler(.cancel)
             return
         }
