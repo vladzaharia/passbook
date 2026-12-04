@@ -23209,6 +23209,19 @@ type ScanningSessionsDevicesResumeResponse struct {
 
 type ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
 
+type ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
+
+type ScanningSessionsDevicesSetNetworkParams struct {
+	Cidrs    []string `json:"cidrs"`
+	Revision *int64   `json:"revision,omitempty"`
+}
+
+type ScanningSessionsDevicesSetNetworkResponse struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
+
 type ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 
 type ScanningSessionsDevicesSetTypeParams struct {

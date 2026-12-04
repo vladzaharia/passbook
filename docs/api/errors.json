@@ -8076,11 +8076,21 @@
       ]
     },
     {
+      "code": "SCREEN_NETWORK",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_ONLY",
       "statuses": [
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },

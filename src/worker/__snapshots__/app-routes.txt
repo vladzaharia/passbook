@@ -2622,6 +2622,11 @@ POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
 ALL /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
@@ -2671,6 +2676,7 @@ GET /api/v1/scan/live
 GET /api/v1/scan/live/passes/:passId/assets/member.png
 GET /api/v1/scan/live/passes/:passId/assets/member.png
 GET /api/v1/scan/live/passes/:passId/assets/member.png
+POST /api/v1/scan/live/beat
 GET /api/v1/scan/live/inside
 GET /api/v1/scan/live/inside
 ALL /api/v1/scan-events/*

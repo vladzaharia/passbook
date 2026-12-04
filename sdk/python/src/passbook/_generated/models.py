@@ -3120,6 +3120,10 @@ __all__ = [
     "ScanningSessionsDevicesReloadResult",
     "ScanningSessionsDevicesResumeResponse",
     "ScanningSessionsDevicesResumeResult",
+    "ScanningSessionsDevicesSetNetworkBody",
+    "ScanningSessionsDevicesSetNetworkParams",
+    "ScanningSessionsDevicesSetNetworkResponse",
+    "ScanningSessionsDevicesSetNetworkResult",
     "ScanningSessionsDevicesSetTypeBody",
     "ScanningSessionsDevicesSetTypeParams",
     "ScanningSessionsDevicesSetTypeParamsKiosk",
@@ -22667,6 +22671,13 @@ class ScanningSessionsDevicesResumeResponse(_Model):
     paused: bool
     at: int
 
+class ScanningSessionsDevicesSetNetworkParams(_Model):
+    cidrs: _List[str]
+    revision: int | None = None
+
+class ScanningSessionsDevicesSetNetworkResponse(_Model):
+    cidrs: _List[str]
+
 class ScanningSessionsDevicesSetTypeParams(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     arrangement: str | None = None
@@ -26742,6 +26753,10 @@ ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
 ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
 
 ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
+
+ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
 
 ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 

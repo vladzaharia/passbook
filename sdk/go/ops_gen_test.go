@@ -3630,6 +3630,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.setNetwork", "PUT", "/api/v1/scanning-sessions/id1/devices/id2/network", false,
+		`{"cidrs":["x"]}`, `{"cidrs":["x"]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsDevicesSetNetworkBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.Devices.SetNetwork(ctx, "id1", "id2", &b)
+		},
+	},
+	{
 		"scanningSessions.devices.pause", "POST", "/api/v1/scanning-sessions/id1/devices/id2/pause", false,
 		"", `{"scannerId":"x","paused":false,"at":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

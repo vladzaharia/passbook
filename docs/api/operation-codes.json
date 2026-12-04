@@ -9433,6 +9433,10 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "scan post /beat": [
+    "SCANNER_UNAUTHENTICATED",
+    "SCREEN_ONLY"
+  ],
   "scan post /device": [
     "INVALID_API_KEY",
     "SCANNER_REPAIR",
@@ -11821,6 +11825,23 @@
     "SCANNING_SESSION_NOT_FOUND",
     "SCAN_MODE_LIVE_ONLY",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scanners put /{id}/devices/{deviceId}/network": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_DEVICE_CHANGED",
+    "SCANNING_DEVICE_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_MODE_LIVE_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scans get /": [

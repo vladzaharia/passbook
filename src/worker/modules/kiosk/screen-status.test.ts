@@ -40,8 +40,10 @@ async function screen(deviceRole: 'monitor' | 'customer', cidrs: string[] = []) 
   );
   return s;
 }
-const beat = (headers: Record<string, string>, ip = IN) =>
-  kit.post({ ...headers, 'cf-connecting-ip': ip }, '/live/beat', undefined);
+const beat = async (headers: Record<string, string>, ip = IN) => {
+  const r = await kit.post({ ...headers, 'cf-connecting-ip': ip }, '/live/beat', undefined);
+  return r;
+};
 const events = async (status?: string) =>
   (
     await all<{ scanner_id: string; data: string }>(

@@ -19830,6 +19830,15 @@ export type ScanningSessionsDevicesResumeResponse = {
   at: number;
 };
 
+export type ScanningSessionsDevicesSetNetworkParams = {
+  cidrs: Array<string>;
+  revision?: number;
+};
+
+export type ScanningSessionsDevicesSetNetworkResponse = {
+  cidrs: Array<string>;
+};
+
 export type ScanningSessionsDevicesSetTypeParams = {
   type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
   arrangement?: string;
