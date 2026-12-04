@@ -124,6 +124,9 @@ export async function mintPrint(
   const id = ctx.ids.id();
   const generation = await repo.nextGeneration(ctx.env.DB, pass.id);
   const keyVersion = currentPrintKeyVersion(ctx.env);
+  // A floor above the current version would mint a print that is retired on arrival.
+  if (!printKeyVersionLive(ctx.env, keyVersion))
+    throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const code = await printCodeOf(ctx.env, {
     id,
     passId: pass.id,

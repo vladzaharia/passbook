@@ -91,6 +91,7 @@ export async function printCodeRefs(
   mode: Mode,
   clean: string,
 ): Promise<string[]> {
+  if (printCodeKeyOf(clean) === null) return [];
   const refs = await Promise.all(
     livePrintKeyVersions(env).map((v) => printCodeRef(env, orgId, mode, clean, v)),
   );
@@ -109,6 +110,7 @@ export async function printCodeGlobalRef(
 
 /** The global refs of a code under every live version, for an IN lookup; empty for a non-print string. */
 export async function printCodeGlobalRefs(env: object, clean: string): Promise<string[]> {
+  if (printCodeKeyOf(clean) === null) return [];
   const refs = await Promise.all(
     livePrintKeyVersions(env).map((v) => printCodeGlobalRef(env, clean, v)),
   );

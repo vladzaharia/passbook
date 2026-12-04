@@ -11,6 +11,8 @@ export interface RosterRow {
   scan_code: string | null;
   /** The active printed ticket's 128-bit roster hash, if the pass has one. */
   print_hash: string | null;
+  /** An active print under a key version that no longer verifies: devices drop it, the list never carries it. */
+  retired_print_hash: string | null;
   /** A check-in gate in the session's scope says the pass is in. */
   inside: 0 | 1;
 }
@@ -28,6 +30,8 @@ export interface RosterScope {
   gateScopes: readonly string[];
   /** Only passes or gates changed since this instant; null reads everything. */
   since: number | null;
+  /** Key versions print codes verify under (`livePrintKeyVersions`). */
+  printKeyVersions: readonly number[];
 }
 
 /**
@@ -44,7 +48,10 @@ export const rosterPage = (
     db,
     `SELECT p.id, p.template_id, p.template_version, p.personalization, p.status, p.removed_at, p.deleted_at,
             p.scan_code,
-            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active') AS print_hash,
+            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active'
+               AND pp.code_key_version IN (SELECT value FROM json_each(?))) AS print_hash,
+            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active'
+               AND pp.code_key_version NOT IN (SELECT value FROM json_each(?))) AS retired_print_hash,
             EXISTS (SELECT 1 FROM scan_gates g
                     WHERE g.pass_id = p.id AND g.kind = 'check_in' AND g.state IN ('in', 'used')
                       AND g.scope IN (SELECT value FROM json_each(?))) AS inside
@@ -57,10 +64,14 @@ export const rosterPage = (
            : `AND (p.modified_at >= ?
             OR EXISTS (SELECT 1 FROM scan_gates c WHERE c.pass_id = p.id AND c.kind = 'check_in' AND c.last_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_channels ch WHERE ch.pass_id = p.id AND ch.set_at >= ?)
-            OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?)))`
+            OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?))
+            OR EXISTS (SELECT 1 FROM pass_prints r WHERE r.pass_id = p.id AND r.status = 'active'
+                       AND r.code_key_version NOT IN (SELECT value FROM json_each(?))))`
        }
      ORDER BY p.id LIMIT ?`,
     [
+      JSON.stringify(scope.printKeyVersions),
+      JSON.stringify(scope.printKeyVersions),
       JSON.stringify(['', ...scope.gateScopes]),
       scope.orgId,
       scope.mode,
@@ -68,7 +79,14 @@ export const rosterPage = (
       JSON.stringify(scope.templateIds),
       ...(scope.since === null
         ? []
-        : [scope.since, scope.since, scope.since, scope.since, scope.since]),
+        : [
+            scope.since,
+            scope.since,
+            scope.since,
+            scope.since,
+            scope.since,
+            JSON.stringify(scope.printKeyVersions),
+          ]),
       limit,
     ],
   );

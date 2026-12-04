@@ -1,12 +1,16 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { fakeAuth, linkToken } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { seedBundlePrincipal } from '../bundles/test-auth-fixtures.ts';
+import { hashOf, LIST, type RosterBody } from '../scan/offline-test-fixtures.ts';
 import { key, ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { checkKeys } from '../status/checks-keys.ts';
 import { printCodeGlobalRefs, printCodeRefs } from './codes.ts';
+import { claimablePrint } from './repo-claims.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -16,8 +20,11 @@ const json = { 'content-type': 'application/json' };
 const env = () => kit.env as unknown as Record<string, string | undefined>;
 const rootOf = (n: number) => btoa(String(n).repeat(32));
 
+let saved: Record<string, string | undefined> = {};
+const ENV_KEYS = /^(KEK_V\d+|MAC_KEY_VERSION|MAC_KEY_VERSION_PREVIOUS|PRINT_CODE_MIN_VERSION)$/;
 beforeAll(async () => {
   kit = await setupScanKit();
+  saved = Object.fromEntries(Object.entries(env()).filter(([k]) => ENV_KEYS.test(k)));
   tpl = await kit.scanTemplate('Tickets', {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
   });
@@ -32,8 +39,21 @@ beforeAll(async () => {
   clearSettingsCache(kit.env.DB);
 });
 
-const call = (method: string, path: string) =>
-  app.request(`${ORIGIN}/api/v1${path}`, { method, headers: { ...headers, ...json } }, kit.env);
+afterEach(() => {
+  for (const k of Object.keys(env())) if (ENV_KEYS.test(k)) delete env()[k];
+  Object.assign(env(), saved);
+});
+
+const call = (method: string, path: string, body?: unknown) =>
+  app.request(
+    `${ORIGIN}/api/v1${path}`,
+    {
+      method,
+      headers: { ...headers, ...json },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    kit.env,
+  );
 const printable = async () => {
   const pass = await kit.scanPass(tpl, {}, {});
   expect(
@@ -74,6 +94,7 @@ const resolve = async (s: { headers: Record<string, string> }, code: string) =>
 const addRoot = (n: number) => {
   env()[`KEK_V${n}`] = rootOf(n);
   env().MAC_KEY_VERSION = String(n);
+  env().MAC_KEY_VERSION_PREVIOUS = String(n - 1);
 };
 const dropRoot = (n: number) => {
   delete env()[`KEK_V${n}`];
@@ -126,7 +147,7 @@ describe('print code key versions', () => {
     });
     expect((await resolve(s, second.code)).kind).not.toBe('refused');
 
-    // Retire 6 while it is the print's version: a plain mint (no replace) reprints it under the new root.
+    // Retire 6 while it is the print's version: an admin mint always replaces.
     addRoot(7);
     dropRoot(6);
     const reopened = await call('POST', `/passes/${pass.id}/prints`);
@@ -142,14 +163,12 @@ describe('print code floor', () => {
   it('stops a v1 print resolving once PRINT_CODE_MIN_VERSION is 2, and resolves it again when unset', async () => {
     const s = await kit.scanner({ templateIds: [tpl] });
     const pass = await printable();
-    delete env().MAC_KEY_VERSION;
     const old = await mint(pass.id);
     expect(await versionOf(old.id)).toBe(1);
     addRoot(2);
     expect((await resolve(s, old.code)).kind).not.toBe('refused');
     env().PRINT_CODE_MIN_VERSION = '2';
     expect(await resolve(s, old.code)).toMatchObject({ kind: 'refused', card: null });
-    // Reopening the retired print reprints it under the current version.
     const again = await mint(pass.id);
     expect(await versionOf(again.id)).toBe(2);
     expect((await resolve(s, again.code)).kind).not.toBe('refused');
@@ -157,11 +176,157 @@ describe('print code floor', () => {
     expect((await resolve(s, again.code)).kind).not.toBe('refused');
   });
 
-  it('refuses an invalid floor as a config error', async () => {
+  it('refuses a malformed floor only for a print code, not for any other input', async () => {
     env().PRINT_CODE_MIN_VERSION = 'two';
-    await expect(printCodeRefs(kit.env, 'org-1', 'live', 'ABC')).rejects.toMatchObject({
+    expect(await printCodeRefs(kit.env, 'org-1', 'live', 'ABC')).toEqual([]);
+    expect(await printCodeGlobalRefs(kit.env, 'ABC')).toEqual([]);
+    const pass = await printable();
+    delete env().PRINT_CODE_MIN_VERSION;
+    const p = await mint(pass.id);
+    env().PRINT_CODE_MIN_VERSION = 'two';
+    await expect(printCodeRefs(kit.env, 'org-1', 'live', p.code)).rejects.toMatchObject({
       code: 'MAC_ROOT_UNAVAILABLE',
     });
-    delete env().PRINT_CODE_MIN_VERSION;
+  });
+
+  it('does not mint under a version below the floor', async () => {
+    const pass = await printable();
+    env().PRINT_CODE_MIN_VERSION = '2';
+    const res = await call('POST', `/passes/${pass.id}/prints`);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'PRINT_CODE_UNAVAILABLE' });
+  });
+
+  it('a claim finds no print under a retired version', async () => {
+    const pass = await printable();
+    const old = await mint(pass.id);
+    addRoot(2);
+    expect(
+      await claimablePrint(kit.env.DB, await printCodeGlobalRefs(kit.env, old.code)),
+    ).toMatchObject({
+      id: old.id,
+    });
+    env().PRINT_CODE_MIN_VERSION = '2';
+    expect(
+      await claimablePrint(kit.env.DB, await printCodeGlobalRefs(kit.env, old.code)),
+    ).toBeNull();
+  });
+});
+
+describe('reopening a retired print', () => {
+  const holderPost = (token: string, path = '') =>
+    app.request(
+      `${ORIGIN}/p/${token}/print${path}`,
+      { method: 'POST', headers: { origin: ORIGIN } },
+      kit.env,
+    );
+
+  it('a holder opening a print they made reprints it under the current version', async () => {
+    const pass = await printable();
+    const token = await linkToken(kit.env, pass as never);
+    const first = (await (await holderPost(token)).json()) as { id: string; code: string };
+    expect(await versionOf(first.id)).toBe(1);
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    const r2 = await holderPost(token);
+    const again = (await r2.json()) as { id: string; code: string };
+    expect(again.id).not.toBe(first.id);
+    expect(await versionOf(again.id)).toBe(2);
+    // Opened a second time it is the same print: nothing is retired any more.
+    expect(((await (await holderPost(token)).json()) as { id: string }).id).toBe(again.id);
+  });
+
+  it('a holder cannot reopen a staff-issued retired print', async () => {
+    const pass = await printable();
+    const token = await linkToken(kit.env, pass as never);
+    const staff = await mint(pass.id);
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    const res = await holderPost(token);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'PRINT_STAFF_ISSUED' });
+    expect(await versionOf(staff.id)).toBe(1);
+  });
+
+  it('the holder print page shows nothing for a retired print', async () => {
+    const pass = await printable();
+    const token = await linkToken(kit.env, pass as never);
+    await holderPost(token);
+    const page = async () =>
+      (
+        await app.request(`${ORIGIN}/p/${token}/print`, { headers: { origin: ORIGIN } }, kit.env)
+      ).text();
+    const before = await page();
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    expect(await page()).not.toBe(before);
+  });
+
+  it('a bulk print re-mints a print under a retired version', async () => {
+    const pass = await printable();
+    const old = await mint(pass.id);
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    const res = await call('POST', '/passes/bulk-print', { ids: [pass.id], orgId: kit.org.id });
+    expect(res.status).toBeLessThan(300);
+    const active = await all<{ id: string; code_key_version: number }>(
+      kit.env.DB,
+      "SELECT id, code_key_version FROM pass_prints WHERE pass_id = ? AND status = 'active'",
+      [pass.id],
+    );
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({ code_key_version: 2 });
+    expect(active[0]?.id).not.toBe(old.id);
+  });
+});
+
+describe('the offline roster and the floor', () => {
+  const rosterOf = async (door: { headers: Record<string, string> }, since?: number) =>
+    (await (
+      await kit.get(door.headers, since === undefined ? '/roster' : `/roster?since=${since}`)
+    ).json()) as RosterBody;
+
+  it('leaves out a print below the floor, and tells a device that holds it to drop it', async () => {
+    const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await printable();
+    const old = await mint(pass.id);
+    const h = await hashOf(old.code);
+    const held = await rosterOf(door);
+    expect(held.entries.find((e) => e.h === h)).toMatchObject({ status: 'active' });
+
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    // The floor writes no row: the pass is not newer than the device's list.
+    await run(kit.env.DB, 'UPDATE passes SET modified_at = 1 WHERE id = ?', [pass.id]);
+    const fresh = await rosterOf(door);
+    expect(fresh.entries.some((e) => e.h === h)).toBe(false);
+    const delta = await rosterOf(door, kit.clock.now() + 60_000);
+    expect(delta.entries.find((e) => e.h === h)).toMatchObject({ status: 'voided' });
+  });
+});
+
+describe('Status after a floor', () => {
+  it('counts active prints under a retired version and goes degraded until they are re-minted', async () => {
+    const pass = await printable();
+    await mint(pass.id);
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '2';
+    const ctx = () => createServiceContext(kit.env, { clock: kit.clock });
+    const before = await checkKeys(ctx());
+    expect(before.state).toBe('degraded');
+    expect((before.data as { printsRetired: number }).printsRetired).toBeGreaterThan(0);
+    await run(
+      kit.env.DB,
+      "UPDATE pass_prints SET status = 'voided', voided_at = 1, void_cause = 'replaced' WHERE status = 'active'",
+    );
+    expect((await checkKeys(ctx())).data).toMatchObject({ printsRetired: 0 });
+  });
+
+  it('fails on a floor above the current version', async () => {
+    addRoot(2);
+    env().PRINT_CODE_MIN_VERSION = '3';
+    const s = await checkKeys(createServiceContext(kit.env, { clock: kit.clock }));
+    expect(s.state).toBe('failing');
+    expect(s.detail).toContain('PRINT_CODE_MIN_VERSION');
   });
 });
