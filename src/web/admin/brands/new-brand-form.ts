@@ -3,10 +3,11 @@ import type { z } from 'zod';
 import type { CreateBrandSchema } from '@/shared/contracts/brands.ts';
 import { handleBase, MANAGED_PREFIX } from '@/shared/identity-handle.ts';
 import { HEX } from '../orgs/branding.ts';
+import { type AccentPick, pickOf } from './new-brand-swatches.tsx';
 
 export const STEPS = [
-  { id: 'look', title: 'Name and look', heading: 'Name the brand' },
-  { id: 'identity', title: 'Identity', heading: 'Choose its IDs' },
+  { id: 'look', title: 'Look', heading: 'Name the brand' },
+  { id: 'identity', title: 'IDs', heading: 'Choose its IDs' },
   { id: 'review', title: 'Review', heading: 'Check and create' },
 ] as const;
 export type StepId = (typeof STEPS)[number]['id'];
@@ -29,7 +30,18 @@ export function useNewBrandForm() {
     foreground: '',
     label: '',
   });
+  const [accentCustom, setAccentCustom] = useState(false);
+  const [colorsOn, setColorsOn] = useState(false);
   const [apple, setApple] = useState(true);
+  const pickAccent = (next: AccentPick) => {
+    setAccentCustom(next === 'custom');
+    if (next === 'default') setAccent('');
+    else if (next !== 'custom') setAccent(next);
+  };
+  const toggleColors = (on: boolean) => {
+    setColorsOn(on);
+    if (!on) setColors({ background: '', foreground: '', label: '' });
+  };
   const setColor = (key: ColorKey, value: string) => setColors((c) => ({ ...c, [key]: value }));
   const anyColor = COLORS.some((k) => colors[k] !== '');
   const colorErrors: Partial<Record<ColorKey, string>> = {};
@@ -69,6 +81,10 @@ export function useNewBrandForm() {
     setName,
     accent,
     setAccent,
+    accentPick: pickOf(accent, accentCustom),
+    pickAccent,
+    colorsOn: colorsOn || anyColor,
+    toggleColors,
     colors,
     setColor,
     apple,
@@ -76,7 +92,7 @@ export function useNewBrandForm() {
     errors,
     body,
     handle: name.trim() ? `${MANAGED_PREFIX}${handleBase(name)}` : null,
-    dirty: name !== '' || accent !== '' || anyColor || !apple,
+    dirty: name !== '' || accent !== '' || accentCustom || anyColor || !apple,
   };
 }
 export type NewBrandForm = ReturnType<typeof useNewBrandForm>;
