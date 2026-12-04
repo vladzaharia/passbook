@@ -115,9 +115,7 @@ function Setup({ badge }: { badge: MyBadge }) {
 
   const headings = {
     ...COPY.headings,
-    done: complete(pinSet, walletOk)
-      ? BADGE_SETUP_COPY.doneReady
-      : BADGE_SETUP_COPY.doneAlmost,
+    done: complete(pinSet, walletOk) ? BADGE_SETUP_COPY.doneReady : BADGE_SETUP_COPY.doneAlmost,
   };
   const index = IDS.indexOf(step);
   const wizard: WizardStaged<StepId> = {

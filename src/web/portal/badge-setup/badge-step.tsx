@@ -3,7 +3,7 @@ import { Check, Circle } from 'lucide-react';
 import { useMemo } from 'react';
 import { BADGE_WIZARD_COPY as COPY } from '@/shared/copy/badge-wizard.ts';
 import { ASSURANCE_LEVEL_LABEL, BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
-import { PassCard } from '../../pass-card/index.ts';
+import { PassCard } from '../../pass-card/PassCard.tsx';
 import { Badge } from '../../ui/index.ts';
 import { myPassQuery } from '../api.ts';
 import { toView } from '../pass-view.ts';
@@ -21,7 +21,12 @@ export function BadgeStep({ badge }: { badge: MyBadge }) {
         ? BADGE_SETUP_COPY.testBadge
         : null;
   const rows = [
-    { id: 'badge', label: COPY.ladder.badge, value: ASSURANCE_LEVEL_LABEL.medium, on: badge.active },
+    {
+      id: 'badge',
+      label: COPY.ladder.badge,
+      value: ASSURANCE_LEVEL_LABEL.medium,
+      on: badge.active,
+    },
     { id: 'pin', label: COPY.ladder.pin, value: ASSURANCE_LEVEL_LABEL.high, on: badge.pinSet },
     {
       id: 'tag',
