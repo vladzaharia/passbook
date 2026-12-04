@@ -20885,7 +20885,7 @@ class ScanSessionOrKiosk2(_Model):
 class ScanSessionStaffListItem(_Model):
     id: str
     name: str
-    role: _Literal["door", "desk", "manager"] | str
+    role: _Literal["door", "desk", "manager"] | str | None = None
 
 class ScanSessionTemplatesItem(_Model):
     id: str

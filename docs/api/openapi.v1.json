@@ -16226,8 +16226,7 @@
               },
               "required": [
                 "id",
-                "name",
-                "role"
+                "name"
               ]
             }
           },
