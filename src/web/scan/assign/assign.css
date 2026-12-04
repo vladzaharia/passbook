@@ -8,6 +8,10 @@
   list-style: none;
   font: 600 13px / 16px var(--pk-font-sans);
   color: var(--sd-muted);
+  /* The kit step marker reads the kit accent: point it at the scanner's. */
+  --pk-accent: var(--sd-accent);
+  --pk-accent-fg: var(--sd-accent);
+  --pk-accent-on: var(--scan-accent-on);
 }
 .scan-assign-step {
   display: inline-flex;
