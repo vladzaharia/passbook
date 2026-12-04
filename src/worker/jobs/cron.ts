@@ -46,6 +46,7 @@ import { dailyImports } from '../modules/passes/import-retention.ts';
 import { sweepStuckImports } from '../modules/passes/import-sweep.ts';
 import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
+import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
@@ -130,6 +131,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
+    { name: 'passes.rolling_reseed', run: startRollingReseed },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.enrolment_default', run: sweepDefaultEnrolments },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },

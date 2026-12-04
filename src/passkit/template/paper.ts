@@ -8,7 +8,7 @@ import type { PassStyle, TemplateManifest } from '../types.ts';
 import { kindOf } from './paper-kinds.ts';
 import { type PaperKind, resolvePaper, withKind } from './paper-schema.ts';
 
-export { lookupIsPublic, paperManifestIssues } from './paper-issues.ts';
+export { lookupIsPublic } from './paper-issues.ts';
 export * from './paper-schema.ts';
 export {
   CODE128_MIN_MM,
