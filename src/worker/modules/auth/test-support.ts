@@ -6,6 +6,7 @@ import { denyAllStores } from '../../platform/auth.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
+import { insertGrant } from '../idp/repo-role-grants.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
@@ -186,4 +187,15 @@ export async function harness(
       return res;
     },
   };
+}
+
+/** Gives a user the live `platform_admin` grant that admin sign-in needs beside the group. */
+export function grantPlatformAdmin(db: D1Database, userId: string) {
+  return insertGrant(db, {
+    id: `grant-${userId}`,
+    userId,
+    role: 'platform_admin',
+    grantedBy: userId,
+    now: TEST_NOW,
+  });
 }

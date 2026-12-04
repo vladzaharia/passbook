@@ -7090,5 +7090,12 @@
         }
       ]
     }
+  },
+  "scan.getScanDeviceType": {
+    "response": {
+      "type": "scanner",
+      "configEpoch": 3,
+      "suspended": false
+    }
   }
 }

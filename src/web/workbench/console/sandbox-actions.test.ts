@@ -30,6 +30,7 @@ describe('sandbox actions', () => {
         (e: unknown) => e,
       );
       expect(error).toBeInstanceOf(ActionError);
+      expect((error as ActionError).code).toBe('STEP_UP_REQUIRED');
       expect((error as ActionError).signInUrl).toContain('/auth/oidc/start');
     }
   });
@@ -37,6 +38,7 @@ describe('sandbox actions', () => {
   it('a problem that is not a step-up has no link', async () => {
     answer(409, { code: 'SANDBOX_CLOSED', detail: 'The sandbox is closed. Reopen it first.' });
     const error = (await startReset('c', 't').catch((e: unknown) => e)) as ActionError;
+    expect(error.code).toBeUndefined();
     expect(error.signInUrl).toBeUndefined();
     expect(error.operationId).toBeUndefined();
   });

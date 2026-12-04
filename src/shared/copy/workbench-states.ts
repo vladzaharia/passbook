@@ -24,7 +24,6 @@ export const WB_STATES = {
     action: 'Go to the Workbench',
   },
   chooser: { title: 'Choose a context' },
-  stepUp: { title: "Confirm it's you", action: 'Continue' },
   sessionExpired: { title: 'Your session ended', action: 'Sign in again' },
   bodiesOff: { title: 'Bodies off for this org', admin: 'Turn on in console' },
   live: { title: 'This is Live', action: 'Open in console' },

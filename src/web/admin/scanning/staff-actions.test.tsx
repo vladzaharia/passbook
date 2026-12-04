@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetModeForTests } from '@/web/lib/mode.ts';
+import { pendingStepUp } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import type { ScanStaff } from './staff-dialogs.tsx';
 import {
@@ -200,6 +201,32 @@ describe('Scanning staff', () => {
     const confirm = screen.getByRole('alertdialog', { name: "Reset Sam K.'s PIN?" });
     await userEvent.setup().click(within(confirm).getByRole('button', { name: 'Reset PIN' }));
     expect(await within(confirm).findByText('PIN reset unavailable.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: "Sam K.'s PIN" })).not.toBeInTheDocument();
+  });
+
+  it('does not refresh the list when a PIN reset is refused for a stale sign-in', async () => {
+    let gets = 0;
+    await renderApp('/admin/scanning?tab=staff&orgId=o1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: {
+        ...otherHandlers,
+        '/api/v1/scan-staff': () => {
+          gets += 1;
+          return json({ items: [person()] });
+        },
+        '/api/v1/scan-staff/staff-1/reset-pin': () =>
+          problem(403, 'STEP_UP_REQUIRED', 'Sign in again to reset this PIN.'),
+      },
+    });
+    await openAction('Sam K.', 'Reset PIN');
+    await waitFor(() => expect(gets).toBeGreaterThan(0));
+    const before = gets;
+    const confirm = screen.getByRole('alertdialog', { name: "Reset Sam K.'s PIN?" });
+    await userEvent.setup().click(within(confirm).getByRole('button', { name: 'Reset PIN' }));
+    await waitFor(() => expect(pendingStepUp()).not.toBeNull());
+    expect(gets).toBe(before);
     expect(screen.queryByRole('dialog', { name: "Sam K.'s PIN" })).not.toBeInTheDocument();
   });
 });
