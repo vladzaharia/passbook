@@ -15047,6 +15047,10 @@ export type PrintDesignsRetrieveResponse = {
     hideable: boolean;
     editable: boolean;
   }>;
+  offered: Array<{
+    id: string;
+    type: string;
+  }>;
   baseline: {
     lead?: Array<{
       id: string;

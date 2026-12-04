@@ -68,7 +68,7 @@ describe('validity-only templates print what they printed before', () => {
     expect(content.start).toBeUndefined();
     expect(content.end).toBeUndefined();
     expect(content.validFrom).toBeUndefined();
-    expect(content.validUntil).toBe(until.slice(0, 10));
+    expect(content.validUntil).toBe(until?.slice(0, 10));
   });
 
   it('a permit across a clock change prints each end in its own offset', async () => {

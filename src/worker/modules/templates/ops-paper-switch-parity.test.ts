@@ -120,7 +120,7 @@ const detail = (id: string) => getDesign(id, 'cr80', registry);
 const edit = (id: string, text: string): Op =>
   ({ op: 'paper-block-set', id, patch: { text } }) as Op;
 const offerOf = (id: string): DesignOffer => ({
-  slots: detail(id).slots.map((x) => ({ id: x.id, type: x.type })),
+  slots: detail(id).offered,
   options: detail(id).options,
 });
 const blocksOf = (doc: { manifest: { paper?: unknown } }) =>
@@ -273,7 +273,7 @@ describe('every design pair leaves a customisation the save accepts', () => {
         ((out.manifest.paper as { custom?: { slots?: object } }).custom?.slots ?? {}) as object,
       ).length;
       const offer = {
-        slots: getDesign(b.id, SIZE, designs).slots.map((x) => ({ id: x.id, type: x.type })),
+        slots: getDesign(b.id, SIZE, designs).offered,
         options: getDesign(b.id, SIZE, designs).options,
       };
       const web = pruneCustom(custom, offer);

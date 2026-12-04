@@ -8,6 +8,7 @@
 
 import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { bringLine, paperNoun } from '../../shared/copy/print-kinds.ts';
+import { isCalendarMidnight } from '../../shared/time-zone.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr, PassJson, Personalization, TemplateManifest } from '../types.ts';
@@ -132,6 +133,36 @@ const text = (v: RoleValue | undefined): string | undefined => {
 const plain = (v: unknown): string | undefined =>
   typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
+const FIELD_GROUPS = [
+  'headerFields',
+  'primaryFields',
+  'secondaryFields',
+  'auxiliaryFields',
+  'backFields',
+  'footerFields',
+];
+
+/** Values of fields the pass declares date-only (a date style, no time style) and writes as a bare Z date; a value with its own time or offset is an instant. */
+function dateOnlyValues(passJson: PassJson): Set<string> {
+  const out = new Set<string>();
+  const block = (passJson as unknown as Record<string, unknown>)[styleOf(passJson) ?? ''];
+  if (!block || typeof block !== 'object') return out;
+  for (const group of FIELD_GROUPS) {
+    const list = (block as Record<string, unknown>)[group];
+    if (!Array.isArray(list)) continue;
+    for (const f of list as Record<string, unknown>[])
+      if (
+        typeof f.value === 'string' &&
+        isCalendarMidnight(f.value) &&
+        f.dateStyle &&
+        f.dateStyle !== 'PKDateStyleNone' &&
+        f.timeStyle === 'PKDateStyleNone'
+      )
+        out.add(f.value);
+  }
+  return out;
+}
+
 const MAX_HELP = 3;
 const MAX_BRING = 4;
 
@@ -226,6 +257,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     holderName: input.holderName ?? undefined,
     publicLookup: publicLookup ? lookupValue : undefined,
     declared: declaredTimes(manifest, input.personalization),
+    dateFields: dateOnlyValues(passJson),
   };
   const parts = kindContent(ctx);
   const venue = parts.venue;

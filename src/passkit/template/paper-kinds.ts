@@ -3,7 +3,6 @@
  * `kindOf` derives the class when the paper block has none; `kindContent` reads the facts, only
  * through the guarded `field` reader so no credential or lookup value can reach the sheet.
  */
-import { isCalendarMidnight } from '../../shared/time-zone.ts';
 import type { PassStyle, TemplateManifest } from '../types.ts';
 import type { ResolvedRoles } from '../wallets/types.ts';
 import type { PaperKind } from './paper.ts';
@@ -108,10 +107,11 @@ export function kindContent(c: Kinded): KindParts {
     facts: [],
     info: {},
   };
-  // The pass stores a validity date at midnight UTC: say it is a calendar date, so no consumer guesses.
+  // A validity is a calendar date only when it says so: a plain date, or the value of a field the pass
+  // declares date-only. An instant, even at 00:00Z, stays one and prints in the org zone.
   for (const key of ['validFrom', 'validUntil'] as const) {
     const v = parts[key];
-    if (v && isCalendarMidnight(v)) parts[key] = v.slice(0, 10);
+    if (v && c.dateFields?.has(v)) parts[key] = v.slice(0, 10);
   }
   const drop = (key: keyof KindParts) => {
     if (parts[key] === undefined) delete parts[key];

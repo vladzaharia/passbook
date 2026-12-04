@@ -17,6 +17,8 @@ export interface Kinded {
   publicLookup?: string | undefined;
   /** The template's own start and end times (ISO), read from its inputs; never the lock-screen date. */
   declared?: { start?: string | undefined; end?: string | undefined } | undefined;
+  /** Values of pass fields declared date-only (a date style and no time style): validity written from them is a calendar date. */
+  dateFields?: ReadonlySet<string> | undefined;
 }
 
 export interface KindParts {
@@ -85,10 +87,13 @@ export const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined;
 export const ISO = /^\d{4}-\d{2}-\d{2}T/;
 
-/** A role's ISO time, else the first named field that holds one. */
+/** A role's ISO time, else the first named field that holds one. A value the pass declares date-only is a plain date. */
 export const when = (c: Kinded, role: RoleValue | undefined, ...keys: string[]) => {
-  const fromRole = iso(role);
-  if (fromRole) return fromRole;
-  const value = c.field(...keys);
-  return value && ISO.test(value) ? value : undefined;
+  const value =
+    iso(role) ??
+    (() => {
+      const v = c.field(...keys);
+      return v && ISO.test(v) ? v : undefined;
+    })();
+  return value && c.dateFields?.has(value) ? value.slice(0, 10) : value;
 };

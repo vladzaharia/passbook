@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { changeDesignConfirm } from '../../../lib/confirms-print.ts';
-import { designSwitchFacts, useDesignSwitch } from './print-design-switch.tsx';
+import { designSwitchFacts, offerOf, useDesignSwitch } from './print-design-switch.tsx';
 
 const offer = {
   slots: [{ id: 'body', type: 'text' }],
@@ -80,6 +80,24 @@ describe('design switch drops', () => {
       text: 'Dropped: 1 option.',
     });
     expect(dropped({ options: { band: 'thin' } }).counts).toEqual([0, 1]);
+  });
+});
+
+describe('design switch offer', () => {
+  it('counts a slot the design draws only at another size as kept', () => {
+    const detail = { slots: [], offered: [{ id: 'title', type: 'text' }], options: [] };
+    const facts = designSwitchFacts(
+      { custom: { slots: { title: { hide: true } } } },
+      baseline,
+      baseline,
+      offerOf(detail),
+    );
+    expect(facts.slotEdits).toBe(0);
+    expect(
+      designSwitchFacts({ custom: { slots: { title: { hide: true } } } }, baseline, baseline, {
+        slots: detail.slots,
+      }).slotEdits,
+    ).toBe(1);
   });
 });
 

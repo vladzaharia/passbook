@@ -69,13 +69,15 @@ const lower = (s: string) => s.replace(/\s?([AP])M\b/g, (_, c: string) => ` ${c.
 
 /**
  * One date or time. `long`: Saturday 13 February 2027. `short`: Sat 13 Feb 2027. `time`: 7:30 pm.
- * `timeZone`: 7:30 pm NZDT. `stamp`: 19 Nov 2026, 2:02 pm NZDT.
+ * `timeZone`: 7:30 pm NZDT. `stamp`: 19 Nov 2026, 2:02 pm NZDT. A plain date has no clock: `time` and
+ * `timeZone` are empty and `stamp` is the day alone.
  */
 export function paperDate(iso: string, zone: string | undefined, style: PaperDateStyle): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return '';
   // A plain date is a calendar day: it reads as that day in every zone. A time is an instant.
-  const calendarDay = (style === 'long' || style === 'short') && isDateOnly(iso);
+  const dateOnly = isDateOnly(iso);
+  const calendarDay = dateOnly && style !== 'time' && style !== 'timeZone';
   const base = { timeZone: calendarDay ? CALENDAR_ZONE : (zone ?? DEFAULT_TIME_ZONE) };
   const fmt = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('en-GB', { ...base, ...o });
@@ -85,6 +87,10 @@ export function paperDate(iso: string, zone: string | undefined, style: PaperDat
       new Intl.DateTimeFormat('en-US', { ...base, hour: 'numeric', minute: '2-digit' }).format(at),
     );
   const tail = abbr ? ` ${abbr}` : '';
+  // A plain date has no clock: a time is empty and a stamp is the day alone.
+  if (dateOnly && (style === 'time' || style === 'timeZone')) return '';
+  if (dateOnly && style === 'stamp')
+    return fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(at);
   if (style === 'long')
     return fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       .format(at)

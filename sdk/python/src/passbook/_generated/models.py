@@ -2637,6 +2637,7 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem8PairsItem",
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOfferedItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseRegionFaces",
     "PrintDesignsRetrieveResponseRegionRules",
@@ -18629,6 +18630,7 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    offered: _List[PrintDesignsRetrieveResponseOfferedItem]
     baseline: PrintDesignsRetrieveResponseBaseline
     regionFaces: PrintDesignsRetrieveResponseRegionFaces
     regionRules: PrintDesignsRetrieveResponseRegionRules
@@ -19412,6 +19414,10 @@ class PrintDesignsRetrieveResponseBaselineStubItem9(_Model):
 class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
     format: str
+
+class PrintDesignsRetrieveResponseOfferedItem(_Model):
+    id: str
+    type: str
 
 class PrintDesignsRetrieveResponseOptionsItem(_Model):
     id: str

@@ -88,6 +88,15 @@ export function useDesignSwitch({
   };
 }
 
+/** What a design offers the org's edits: every slot it draws at any size, not just the ones at this size. */
+export const offerOf = (detail: {
+  offered: DesignOffer['slots'];
+  options?: DesignOffer['options'];
+}) => ({
+  slots: detail.offered,
+  options: detail.options,
+});
+
 /** The design switch for a template's `paper` block: fetches the current design's baseline itself. */
 export function usePaperDesignSwitch({
   orgId,
@@ -122,10 +131,7 @@ export function usePaperDesignSwitch({
       const detail = await loadDetail(id);
       return {
         baselines: scoped(detail.baseline),
-        offer: {
-          slots: detail.offered,
-          options: detail.options,
-        },
+        offer: offerOf(detail),
       };
     },
     apply,
