@@ -11,7 +11,7 @@ import { bakedTemplates } from '../../../generated/baked-templates.ts';
 import { stampedView } from '../../../passkit/build-assets.ts';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import { bestImage, imageSlots } from '../../../passkit/template/paper-assets.ts';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';

@@ -21,6 +21,7 @@ export type PlaceTable =
   | 'pass_credential_transfer_payloads'
   | 'pass_token_seals'
   | 'pass_auth_seals'
+  | 'pass_rolling'
   | 'bundle_token_seals'
   | 'join_link_seals'
   | 'webhook_endpoint_secrets'
@@ -131,6 +132,7 @@ export const PLACES: readonly Place[] = [
   },
   { table: 'pass_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-link') },
   { table: 'pass_auth_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'apple-auth') },
+  { table: 'pass_rolling', aad: (r) => credentialAad(r.pk, text(r.x1), 'pass-rolling-seed.v1') },
   { table: 'bundle_token_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'bundle-link') },
   { table: 'join_link_seals', aad: (r) => credentialAad(r.pk, text(r.x1), 'join-link') },
   {
