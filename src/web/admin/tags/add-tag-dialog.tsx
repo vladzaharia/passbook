@@ -4,9 +4,10 @@ import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { ApiError, errorMessage, UserMessageError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { Button, toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useTag, useTagMutations } from './api.ts';
 import { type OrgChoice, OrgStep, type TagDraft, TagStep } from './assign-steps.tsx';
-import { ASSIGN_HINTS, ASSIGN_STEPS, FIELD_STEP } from './assign-words.ts';
+import { ASSIGN_HINTS, ASSIGN_STEPS, doneNext, FIELD_STEP } from './assign-words.ts';
 import { endedOutcome } from './enroll-face.tsx';
 import { ResultFace } from './enroll-result.tsx';
 import { TapStep } from './tap-step.tsx';
@@ -69,6 +70,7 @@ export function AddTagDialog({
   org?: OrgChoice;
 }) {
   const mode = useMode();
+  const zone = useOrgTimeZone(target.orgId);
   const blank: TagDraft = {
     scope: fixed ?? (target.hasAccount ? 'person' : 'pass'),
     method: 'scanner',
@@ -187,9 +189,16 @@ export function AddTagDialog({
     onOpenChange(false);
   }
   /** The check's retry: the same scanner and scope, a new request. */
+  const resending = useRef(false);
   async function sendAgain() {
     const was = r.req;
-    if (was) await r.send(was.scannerId, was.scannerName, was.scope);
+    if (!was || resending.current || r.sending) return;
+    resending.current = true;
+    try {
+      await r.send(was.scannerId, was.scannerName, was.scope);
+    } finally {
+      resending.current = false;
+    }
   }
   async function saveName(): Promise<boolean> {
     if (!tagId || name.trim() === (tag.data?.label ?? '')) return true;
@@ -247,16 +256,7 @@ export function AddTagDialog({
           ? {
               title: D.done,
               icon: <Nfc aria-hidden />,
-              next: [
-                {
-                  title:
-                    r.req?.scope === 'person' || draft.scope === 'person'
-                      ? `It opens ${target.holderName}'s passes`
-                      : 'It opens this pass',
-                  line: 'A tap shows the pass.',
-                },
-                { title: 'Report it if lost', line: "From the tag's sheet." },
-              ],
+              next: doneNext((r.req?.scope ?? draft.scope) === 'person', target.holderName),
               body: (
                 <div className="flex flex-col gap-4">
                   <ResultFace tag={tag.data} hint={hint} name={name} onName={setName} />
@@ -302,6 +302,8 @@ export function AddTagDialog({
           scannerName={r.req?.scannerName ?? scannerName}
           summary={summary}
           voided={r.voided}
+          sending={r.sending}
+          zone={zone}
           onRetry={() => void sendAgain()}
         />
       ) : null}

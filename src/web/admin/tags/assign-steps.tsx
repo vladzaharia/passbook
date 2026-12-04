@@ -3,7 +3,7 @@ import type { Mode } from '@/shared/contracts/common.ts';
 import { ChoiceGroup, FormField, Select, SkeletonRows } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { type AssignMethod, SparePanel, TypePanel } from './assign-manual.tsx';
-import { ASSIGN_METHODS } from './assign-words.ts';
+import { ASSIGN_LABEL, ASSIGN_METHODS } from './assign-words.ts';
 import { ScannerPicker } from './scanner-picker.tsx';
 import { type WorksWith, WorksWithChoice } from './works-with.tsx';
 
@@ -82,7 +82,7 @@ export function TagStep({
         />
       )}
       <ChoiceGroup
-        label="Assign with"
+        label={ASSIGN_LABEL}
         idPrefix="assign-method"
         value={draft.method}
         onChange={(method) => set({ method })}

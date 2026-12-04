@@ -113,7 +113,11 @@ export const SETUP_COPY = {
   blocked: 'Blocked',
   owner: 'Owner step',
   waiting: 'Runs after',
-  waitingOwner: 'Waiting for Polaris ID',
+  ownerOpen: 'Not done yet. Use Check now after.',
+  ownerTitle: 'Finish in Polaris ID',
+  ownerWhere: 'In Polaris ID',
+  runbookFor: 'Runbook for {item}',
+  ownerSteps: '{item} steps',
   applied: 'Set up applied.',
   stepUp: {
     preview: { label: 'Previewing set up', retry: 'Preview' },

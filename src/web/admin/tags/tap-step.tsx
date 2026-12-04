@@ -36,8 +36,15 @@ function Ring({ left, total }: { left: number; total: number }) {
 }
 
 /** The art, what the tag works with, the tag's own error and the time left. */
-function TapNode({ enrollment, summary }: { enrollment: Enrollment; summary: string }) {
-  const now = useNow(1000);
+function TapNode({
+  enrollment,
+  summary,
+  now,
+}: {
+  enrollment: Enrollment;
+  summary: string;
+  now: number;
+}) {
   const left = enrollment.expiresAt - now;
   const tagError = enrollment.errorCode ? TAG_ERROR_COPY[enrollment.errorCode] : null;
   return (
@@ -62,13 +69,14 @@ function TapNode({ enrollment, summary }: { enrollment: Enrollment; summary: str
 
 /**
  * The scanner request as instructions: it opens on the scanner by itself, then waits for the tap.
- * An ended request fails the check with why; "Send again" is its retry where sending again helps.
+ * An ended request ends both checks; "Retry" sends again where sending again helps.
  */
 export function TapStep({
   enrollment,
   scannerName,
   summary,
   voided,
+  sending,
   onRetry,
   zone,
 }: {
@@ -76,52 +84,61 @@ export function TapStep({
   scannerName: string;
   summary: string;
   voided: boolean;
+  /** A new request is being created: the old one no longer counts. */
+  sending: boolean;
   onRetry: () => void;
   zone?: string | undefined;
 }) {
   const now = useNow(1000);
   const v = { scanner: scannerName };
-  const ended = enrollment ? endedOutcome(enrollment, scannerName) : null;
-  const shown = enrollment?.shownAt != null;
-  const slow = enrollment && !shown && now - enrollment.createdAt > SLOW_MS;
-  const where = fill('On {scanner}', v);
+  const current = sending ? undefined : enrollment;
+  const ended = current ? endedOutcome(current, scannerName) : null;
+  const over = !sending && (voided || ended !== null);
+  const shown = current?.shownAt != null;
+  const slow = current && !shown && now - current.createdAt > SLOW_MS;
+  const where = fill(TAP_WORDS.where, v);
 
-  const tap: InstructionStep['check'] = voided
-    ? { state: 'failed', label: D.voided }
-    : ended
-      ? {
-          state: 'failed',
-          label: ended.title,
-          detail: ended.sub,
-          onRetry: ended.kind === 'again' ? onRetry : undefined,
-        }
-      : { state: 'waiting', label: TAP_WORDS.waiting };
+  const open: InstructionStep['check'] = shown
+    ? { state: 'ok', label: fill(TAP_WORDS.shown, v), at: current?.shownAt ?? undefined }
+    : over
+      ? { state: 'idle', label: fill(TAP_WORDS.notOpened, v) }
+      : { state: 'waiting', label: slow ? fill(D.slow, v) : fill(TAP_WORDS.sent, v) };
+
+  const tap: InstructionStep['check'] = sending
+    ? { state: 'idle', label: TAP_WORDS.later }
+    : voided
+      ? { state: 'failed', label: D.voided }
+      : ended
+        ? {
+            state: 'failed',
+            label: ended.title,
+            detail: ended.sub,
+            onRetry: ended.kind === 'again' ? onRetry : undefined,
+          }
+        : shown
+          ? { state: 'waiting', label: TAP_WORDS.waiting }
+          : { state: 'idle', label: TAP_WORDS.later };
 
   const steps: InstructionStep[] = [
     {
       id: 'open',
-      title: TAP_WORDS.open,
+      title: fill(TAP_WORDS.open, v),
       where,
-      parts: [{ t: 'text', text: 'The request opens on its own.' }],
-      check: shown
-        ? { state: 'ok', label: fill(TAP_WORDS.shown, v) }
-        : {
-            state: 'waiting',
-            label: slow ? fill(D.slow, v) : fill(TAP_WORDS.sent, v),
-          },
+      parts: [{ t: 'text', text: TAP_WORDS.openLine }],
+      check: open,
     },
     {
       id: 'tap',
-      title: TAP_WORDS.tap,
+      title: fill(TAP_WORDS.tap, v),
       where,
       parts: [
         {
           t: 'node',
           node:
-            enrollment && !ended && !voided ? (
-              <TapNode enrollment={enrollment} summary={summary} />
+            current && !over ? (
+              <TapNode enrollment={current} summary={summary} now={now} />
             ) : (
-              <EnrollArt stage={enrollment ? 'refused' : 'waiting'} />
+              <EnrollArt stage={current ? 'refused' : 'waiting'} />
             ),
         },
       ],

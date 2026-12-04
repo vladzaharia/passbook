@@ -152,15 +152,25 @@ function OwnerSteps({
   if (reason) parts.push({ t: 'text', text: reason });
   if (origin) parts.push({ t: 'link', label: PAGE_COPY.actions.openIdp, href: origin });
   if (runbook)
-    parts.push({ t: 'link', label: `Runbook for ${SETUP_LABEL[item.key]}`, href: runbook });
+    parts.push({
+      t: 'link',
+      label: SETUP_COPY.runbookFor.replace('{item}', SETUP_LABEL[item.key]),
+      href: runbook,
+    });
   const step: InstructionStep = {
     id: item.key,
-    title: 'Finish in Polaris ID',
-    where: 'In Polaris ID',
+    title: SETUP_COPY.ownerTitle,
+    where: SETUP_COPY.ownerWhere,
     parts,
-    check: { state: 'waiting', label: SETUP_COPY.waitingOwner },
+    check: { state: 'idle', label: SETUP_COPY.ownerOpen },
   };
-  return <Instructions label={`${SETUP_LABEL[item.key]} steps`} steps={[step]} className="mt-2" />;
+  return (
+    <Instructions
+      label={SETUP_COPY.ownerSteps.replace('{item}', SETUP_LABEL[item.key])}
+      steps={[step]}
+      className="mt-2"
+    />
+  );
 }
 
 /** One matrix item: marker, label, state, the reason, its groups and, for an owner step, its runbook. */
