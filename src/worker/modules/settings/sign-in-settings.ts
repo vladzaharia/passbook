@@ -33,7 +33,7 @@ export function changesQuoteGuide(values: unknown): boolean {
   );
 }
 
-/** `key.unless` of the platform settings save: refuse unless the body provably names no sign-in or data-deleting key. */
+/** `key.unless` of the platform settings save: refuse unless the body provably names no sign-in, quote or security-weakening key. */
 export const needsPerson = (body: Record<string, unknown> | null): boolean =>
   body === null ||
   (body.values !== undefined &&
@@ -41,4 +41,4 @@ export const needsPerson = (body: Record<string, unknown> | null): boolean =>
       body.values === null ||
       changesSignIn(body.values) ||
       changesQuoteGuide(body.values) ||
-      Object.keys(body.values).some(deletesData)));
+      weakensSecurity(body.values)));

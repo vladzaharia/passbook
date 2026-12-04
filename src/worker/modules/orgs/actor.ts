@@ -129,12 +129,21 @@ export function auditOf(
 }
 
 /** 403 `KEY_CANNOT_ADMINISTER`: a key never gives, removes or changes a role that administers the org. */
-export function keyRoleGuard(actor: OrgActor, roles: readonly string[]): void {
-  if (actor.keyId === null) return;
-  if (roles.some((r) => (ADMINISTERING_ROLES as readonly string[]).includes(r)))
+export function keyRoleGuard(actor: Actor, roles: readonly string[]): void {
+  if (
+    actor.keyId !== null &&
+    roles.some((r) => (ADMINISTERING_ROLES as readonly string[]).includes(r))
+  )
     throw new ForbiddenError('Give or remove admin roles in the console.', 'KEY_CANNOT_ADMINISTER');
-  // A role is a bundle of capabilities: a key never hands out more than its own scopes could do.
-  if (actor.keyScopes && !rolesWithinScopes(actor.keyScopes, roles))
+}
+
+/**
+ * For roles being given (invite, resend, new roles): `keyRoleGuard`, and a role is a bundle of capabilities, so
+ * a key never hands out more than its own scopes could do. Removing or demoting an existing role needs only the first.
+ */
+export function keyGrantGuard(actor: OrgActor, roles: readonly string[]): void {
+  keyRoleGuard(actor, roles);
+  if (actor.keyId !== null && !rolesWithinScopes(actor.keyScopes ?? [], roles))
     throw new ForbiddenError(
       'This key cannot give a role that holds more than its own scopes.',
       'KEY_ROLE_EXCEEDS_SCOPES',

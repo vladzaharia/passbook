@@ -99,7 +99,7 @@ async function runSteps(
       { delaySeconds: LEASE_MS / 1000 + 1 },
     );
   };
-  // A move is a platform row started by a person: they must still be an admin before each page and row.
+  // A move is a platform row started by a person: they must still be an admin before each page.
   const check = async () => {
     await adminStill(ctx, op);
     await progress.checkCancel();
@@ -116,8 +116,9 @@ async function runSteps(
     const rows = await movesOf(db, { opId: op.id, state: 'planned', after, limit: ROWS });
     const last = rows[rows.length - 1];
     if (!last) break;
+    await adminStill(ctx, op);
     for (const row of rows) {
-      await check();
+      await progress.checkCancel();
       if (over()) return handOver();
       try {
         await issueReplacement(ctx, row);
@@ -145,8 +146,9 @@ async function runSteps(
     const rows = await movesOf(db, { opId: op.id, state: 'issued', after, limit: ROWS });
     const last = rows[rows.length - 1];
     if (!last) break;
+    await adminStill(ctx, op);
     for (const row of rows) {
-      await check();
+      await progress.checkCancel();
       if (over()) return handOver();
       try {
         await tellOldPass(ctx, row);

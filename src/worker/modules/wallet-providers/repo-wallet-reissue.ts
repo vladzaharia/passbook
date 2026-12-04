@@ -81,7 +81,7 @@ export async function purgeReissueSteps(db: D1Database, before: number): Promise
   await run(db, 'DELETE FROM wallet_reissue_steps WHERE created_at < ?', [before]);
 }
 
-/** A live key with `passes:write` that belongs to this org or to none. */
+/** A live key with `passes:write` that belongs to this org or to none, in an org that is still active. */
 export async function keyCanReissue(
   db: D1Database,
   keyId: string,
@@ -93,8 +93,8 @@ export async function keyCanReissue(
   return (
     (await first(
       db,
-      `SELECT 1 AS ok FROM api_keys k WHERE k.id = ? AND (k.org_id IS NULL OR k.org_id = ?) AND ${live.sql} AND ${held.sql} LIMIT 1`,
-      [keyId, orgId, ...live.params, ...held.params],
+      `SELECT 1 AS ok FROM api_keys k JOIN orgs o ON o.id = ? AND o.status = 'active' WHERE k.id = ? AND (k.org_id IS NULL OR k.org_id = o.id) AND ${live.sql} AND ${held.sql} LIMIT 1`,
+      [orgId, keyId, ...live.params, ...held.params],
     )) !== null
   );
 }

@@ -28,7 +28,7 @@ import { resolveInvite } from '../idp/invitations/resolve.ts';
 import { withdrawForMember } from '../idp/invitations/withdraw.ts';
 import { platformAdminSessionParams, platformAdminSessionSql } from '../passes/repo-authority.ts';
 import { memberDto, parseRoles } from './access.ts';
-import { auditOf, keyRoleGuard, orgActorOf } from './actor.ts';
+import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
 import { invitationEmail } from './invitation-email.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
 import {
@@ -200,7 +200,7 @@ export async function inviteOrgMember(
   await assertNotPreviewOnly(ctx.env.DB, orgId);
   const parsed = InviteOrgMemberSchema.safeParse(input);
   if (!parsed.success) throw new ValidationError();
-  keyRoleGuard(actor, parsed.data.roles);
+  keyGrantGuard(actor, parsed.data.roles);
   await assertRolesEntitled(ctx, orgId, parsed.data.roles);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();

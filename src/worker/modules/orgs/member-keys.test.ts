@@ -191,6 +191,15 @@ describe('memberships by key', () => {
     expect((await rolesOf(admin.membershipId))?.revoked_at).toBeNull();
   });
 
+  it('lets a narrow key revoke or demote a pass_operator it could not give', async () => {
+    const k = await key(['members:write', 'org:read']);
+    const gone = await member('pass_operator');
+    const demoted = await member('pass_operator');
+    expect((await patch(k.headers, demoted.membershipId, ['read_only'])).status).toBe(200);
+    expect((await revokeMember(k.headers, gone.membershipId)).status).toBe(200);
+    expect((await rolesOf(gone.membershipId))?.revoked_at).not.toBeNull();
+  });
+
   it('leaves a member promoted between the read and the write', async () => {
     const k = await writer();
     const target = await member('org_admin');

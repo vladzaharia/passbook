@@ -10,7 +10,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { guardMembershipGrant, withStubSlot } from '../billing/linkage-guard.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { memberDto, parseRoles } from './access.ts';
-import { auditOf, keyRoleGuard, orgActorOf } from './actor.ts';
+import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
 import {
   assertNotPersonal,
@@ -41,7 +41,7 @@ export async function resendOrgInvitation(
   const old = await repo.invitationById(ctx.env.DB, orgId, invitationId);
   if (!old || old.revoked_at !== null || old.accepted_at !== null) throw changed();
   const now = ctx.clock.now();
-  keyRoleGuard(actor, storedRoles(old.roles));
+  keyGrantGuard(actor, storedRoles(old.roles));
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: old.email }, true);
   const roles = parseRoles(old.roles);
   await assertRolesEntitled(ctx, orgId, roles);
@@ -91,7 +91,7 @@ export async function changeOrgMemberRoles(
 ): Promise<OrgMember> {
   const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
-  keyRoleGuard(actor, roles);
+  keyGrantGuard(actor, roles);
   const current = await repo.activeMembershipById(ctx.env.DB, orgId, membershipId);
   if (!current) throw new NotFoundError('Member not found.', 'MEMBERSHIP_NOT_FOUND');
   const answer = async (id: string) => {
