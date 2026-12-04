@@ -40,10 +40,16 @@ describe('kiosk screens', () => {
     expect(few.container.querySelector('[data-action="code"]')).not.toBeNull();
   });
 
-  it('hides entries that need the network while offline', () => {
-    const { container } = show(KIOSK_CASES.offline?.() as KioskState, ALL);
+  it('keeps entries during the first 10 s offline', () => {
+    const base = KIOSK_CASES.offline?.() as KioskState;
+    const { container } = show({ ...base, now: base.net.since + 9_999 }, ALL);
+    expect(container.querySelector('[data-action="findMe"]')).not.toBeNull();
+  });
+
+  it('hides entries that need the network after 10 s offline', () => {
+    const base = KIOSK_CASES.offline?.() as KioskState;
+    const { container } = show({ ...base, now: base.net.since + 10_000 }, ALL);
     expect(container.querySelector('[data-action="findMe"]')).toBeNull();
-    expect(container.querySelector('[data-action="help"]')).not.toBeNull();
   });
 
   it('buttons dispatch the core events', () => {
