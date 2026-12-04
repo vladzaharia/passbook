@@ -177,7 +177,7 @@ export async function serialsSince(
   identityId: string,
   since: number,
   limit: number,
-  step: number,
+  step = 0,
 ): Promise<UpdatedSerial[]> {
   const rows = await all<{
     serial: string;
