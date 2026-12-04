@@ -5518,6 +5518,16 @@
       ]
     },
     {
+      "code": "OPERATION_STARTER_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints",
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "OPS_FAILED",
       "statuses": [
         422
