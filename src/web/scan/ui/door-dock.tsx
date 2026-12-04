@@ -1,4 +1,4 @@
-import { LogIn, Nfc } from 'lucide-react';
+import { Nfc } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { TAG_EXTRA_COPY } from '../assign/copy.ts';
@@ -12,6 +12,7 @@ import { ApprovalDock, type DockApproval } from './approval-dock.tsx';
 import { DirectionButton } from './direction-button.tsx';
 import { DockButton, DoorThumbRow } from './dock.tsx';
 import { GroupDock } from './group-dock.tsx';
+import { verbIcon } from './verb-icon.tsx';
 
 export function DoorDock({
   outcome,
@@ -109,7 +110,7 @@ export function DoorDock({
               : dispatch({ type: 'override', actionId: outcome.action?.id ?? '' })
           }
         >
-          {verb.kind === 'turn' ? null : <LogIn aria-hidden size={20} />}
+          {verbIcon(verb)}
           {verb.label}
         </DockButton>
       ))}

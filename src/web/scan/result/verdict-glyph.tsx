@@ -1,3 +1,5 @@
+import '../ui/scan-vglyph.css';
+
 /** The one verdict shape map: green circle and check, yellow triangle and "!", red octagon and ×, grey rounded square and pause bars (not checked: offline, no answer). `choose` keeps its own "!" square. */
 const SHAPE = {
   ok: <circle cx="36" cy="32" r="30" fill="currentColor" />,

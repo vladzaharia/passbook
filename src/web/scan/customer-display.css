@@ -89,6 +89,22 @@
   width: 56%;
   height: 56%;
 }
+/* Filled = verdict only: every other state is an outline ring. */
+.cstage-badge:not([data-verdict]) {
+  background: none;
+  color: var(--signal);
+  box-shadow: inset 0 0 0 clamp(3px, 0.4vw, 9px) var(--signal);
+}
+.cstage-badge[data-verdict] {
+  background: none;
+  box-shadow: none;
+}
+.cstage-badge > .scan-vglyph[data-kind] {
+  width: 100%;
+  height: 100%;
+  --vg-fill: var(--signal);
+  --vg-on: var(--signal-on);
+}
 .cstage-eyebrow {
   color: color-mix(in oklab, var(--signal) 55%, var(--pk-text-strong));
   font-size: clamp(16px, 1.5vw, 34px);

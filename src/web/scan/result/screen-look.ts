@@ -1,11 +1,9 @@
 import {
-  Check,
   ConciergeBell,
   DoorOpen,
   Hourglass,
   Info,
   type LucideIcon,
-  Pause,
   ScanLine,
   Undo2,
 } from 'lucide-react';
@@ -30,7 +28,9 @@ export type ScreenSignal = 'brand' | 'success' | 'info' | 'slate';
 
 export interface ScreenLook {
   signal: ScreenSignal;
-  icon: LucideIcon;
+  /** Verdict screens draw the shared VerdictGlyph; every other state is an outline icon. */
+  verdict?: 'ok' | 'system';
+  icon?: LucideIcon;
   eyebrow: string;
   title: string;
   hint: string;
@@ -53,7 +53,7 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
   },
   accepted: {
     signal: 'success',
-    icon: Check,
+    verdict: 'ok',
     eyebrow: CUSTOMER_COPY.eyebrowWelcome,
     title: CUSTOMER_COPY.checkedIn,
     hint: '',
@@ -74,7 +74,7 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
   },
   failed: {
     signal: 'slate',
-    icon: Pause,
+    verdict: 'system',
     eyebrow: '',
     title: STATE_COPY.errorTitle,
     hint: '',
@@ -102,7 +102,7 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
   },
   offline: {
     signal: 'slate',
-    icon: Pause,
+    verdict: 'system',
     eyebrow: '',
     title: SCAN_REASON_COPY.network.headline,
     hint: CUSTOMER_COPY.reconnecting,

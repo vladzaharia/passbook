@@ -10,7 +10,9 @@ describe('screen tones', () => {
     for (const a of outcomes)
       for (const b of outcomes) {
         if (a === b) continue;
-        expect(SCREEN[a].icon, `${a} vs ${b} icon`).not.toBe(SCREEN[b].icon);
+        expect(SCREEN[a].icon ?? SCREEN[a].verdict, `${a} vs ${b} icon`).not.toBe(
+          SCREEN[b].icon ?? SCREEN[b].verdict,
+        );
         expect(SCREEN[a].title, `${a} vs ${b} title`).not.toBe(SCREEN[b].title);
       }
     expect(SCREEN.accepted.eyebrow).not.toBe(SCREEN.checkedOut.eyebrow);
