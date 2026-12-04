@@ -13,7 +13,11 @@ final class FakeTimer: TagSessionTimer {
 
 @MainActor
 final class FakeClock: TagSessionClock {
-    var nowMs = 1_000_000
+    /// A wall-clock change moves the monotonic clock too, unless a test sets `syncMono` false.
+    var nowMs = 1_000_000 { didSet { if syncMono { mono += nowMs - oldValue } } }
+    var mono = 0
+    var syncMono = true
+    var monotonicMs: Int { mono }
     var timers: [FakeTimer] = []
     func after(ms: Int, _ action: @escaping @MainActor () -> Void) -> TagSessionTimer {
         let timer = FakeTimer(ms: ms, action: action)

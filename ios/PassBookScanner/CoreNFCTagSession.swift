@@ -12,6 +12,13 @@ struct SystemTagSessionClock: TagSessionClock {
 
     var nowMs: Int { Int(Date().timeIntervalSince1970 * 1000) }
 
+    private static let origin = ContinuousClock.now
+
+    var monotonicMs: Int {
+        let parts = (ContinuousClock.now - Self.origin).components
+        return Int(parts.seconds) * 1000 + Int(parts.attoseconds / 1_000_000_000_000_000)
+    }
+
     func after(ms: Int, _ action: @escaping @MainActor () -> Void) -> TagSessionTimer {
         Timer(Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(ms))

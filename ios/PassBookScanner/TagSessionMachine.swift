@@ -13,6 +13,8 @@ protocol TagSessionTimer {
 @MainActor
 protocol TagSessionClock {
     var nowMs: Int { get }
+    /// Milliseconds on a clock the user cannot set; only differences mean anything.
+    var monotonicMs: Int { get }
     func after(ms: Int, _ action: @escaping @MainActor () -> Void) -> TagSessionTimer
 }
 
@@ -120,6 +122,8 @@ final class TagSessionMachine: TagSessionEvents {
     final class Active {
         let request: TagSessionRequest
         let port: TagSessionPort
+        /// The hold window's end on the monotonic clock, fixed at arm.
+        var deadlineMs: Int?
         var tag: HeldTag?
         var sessionId = ""
         var gate = Type4Gate()
@@ -165,6 +169,7 @@ final class TagSessionMachine: TagSessionEvents {
         guard !isActive else { return .busy }
         guard let port = makePort(request, self) else { return .unavailable }
         let active = Active(request: request, port: port)
+        active.deadlineMs = request.expiresAt.map { clock.monotonicMs + ($0 - clock.nowMs) }
         current = active
         active.timers.append(clock.after(ms: request.timeoutMs) { [weak self, weak active] in
             guard let self, let active else { return }
@@ -182,9 +187,15 @@ final class TagSessionMachine: TagSessionEvents {
         return .started
     }
 
+    /// Every window check compares the monotonic clock with the deadline set at arm, so a wall-clock change moves nothing.
+    func windowClosed(_ active: Active) -> Bool {
+        guard let deadline = active.deadlineMs else { return false }
+        return clock.monotonicMs >= deadline
+    }
+
     func portDetected(_ tag: HeldTag) {
         guard let active = current, active.tag == nil else { return }
-        if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
+        if windowClosed(active) { expire(active); return }
         active.tag = tag
         active.sessionId = newSessionId()
         // A hold bounds a write or program from the first tap; a read keeps its sheet timeout until it ends.
@@ -242,7 +253,7 @@ final class TagSessionMachine: TagSessionEvents {
         var refused = false
         for apdu in apdus {
             guard current === active else { return }
-            if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
+            if windowClosed(active) { expire(active); return }
             var options = ApduAllowList.Options()
             options.type4 = active.gate
             // `FF xx` frames are reader pseudo-APDUs: the list allows them, a card never gets them.

@@ -20,6 +20,8 @@ extension TagSessionMachine {
         Task { @MainActor [weak self] in await self?.runCommand(active, tag, frames: frames) }
     }
 
+    static let secureChips: Set<String> = ["ntag424", "desfire"]
+
     /// `tagWrite`: NDEF records on a Type 3, 4 or 5 tag, an optional permanent lock, then a read-back.
     func write(id: String, session: String, records: Result<[NdefRecordBytes], NdefWrite.Refusal>, lock: Bool) {
         guard let active = current, let tag = active.tag, active.sessionId == session else {
@@ -32,8 +34,10 @@ extension TagSessionMachine {
             emitter.emit(["event": "tagWriteFailed", "id": id, "session": session, "code": "UNSUPPORTED"])
             return
         }
-        if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
+        if windowClosed(active) { expire(active); return }
+        // A Basic write never overwrites a Secure tag's SUN template.
         guard active.request.intent == .write, ["type3", "type4", "type5"].contains(tag.read.type),
+              !Self.secureChips.contains(tag.read.chip ?? ""),
               case .success(let list) = records,
               !lock || active.request.hold.map(holdAllowsLock) == true else {
             Log.bridge.error("tagWrite.refused")
@@ -52,7 +56,7 @@ extension TagSessionMachine {
             let context = try await type2Context(active, tag)
             for frame in frames {
                 guard current === active else { return }
-                if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
+                if windowClosed(active) { expire(active); return }
                 guard ApduAllowList.isType2FrameAllowed(frame, chip: context.chip, ccSize: context.ccSize),
                       let bytes = ApduAllowList.bytes(frame), formatFrameOk(active, bytes) else {
                     Log.bridge.error("tagCommand.refused")
@@ -111,7 +115,7 @@ extension TagSessionMachine {
             }
             guard NdefWrite.messageSize(records) <= info.capacity else { fail("TAG_TOO_SMALL"); return }
             guard current === active else { return }
-            if let expiresAt = active.request.expiresAt, clock.nowMs >= expiresAt { expire(active); return }
+            if windowClosed(active) { expire(active); return }
             try await tag.writeNDEF(records)
             if lock { try await tag.writeLock() }
             guard let read = try await tag.readBack() else { fail("TAG_LOST"); return }
