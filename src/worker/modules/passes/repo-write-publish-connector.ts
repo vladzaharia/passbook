@@ -123,7 +123,9 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
     target: w.id,
     checks,
     codes: CREATE_CODES,
-    tables: w.rotation ? ['passes', 'scan_code_rotations'] : ['passes'],
+    tables: w.rotation
+      ? ['passes', 'scan_code_rotations', ...(w.rotation.rolling ? ['pass_rolling'] : [])]
+      : ['passes'],
   };
   const g = w.holder
     ? grant(ctx, { ...common, purpose: 'org_mode.pass.personalize', principal: w.holder })

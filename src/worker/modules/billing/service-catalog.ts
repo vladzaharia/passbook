@@ -67,8 +67,9 @@ export async function getCatalogVersion(
 export async function versionDetail(
   db: D1Database,
   row: VersionRow,
+  withNewer = true,
 ): Promise<z.infer<typeof CatalogVersionDetailSchema>> {
-  const { catalog: c, planValues } = await loadCatalog(db, row);
+  const { catalog: c, planValues } = await loadCatalog(db, row, withNewer);
   return CatalogVersionDetailSchema.parse({
     version: row.version,
     status: row.status,
