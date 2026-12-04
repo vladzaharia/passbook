@@ -6,12 +6,16 @@ export interface SealRow {
   scan_id: string;
   org_id: string;
   mode: Mode;
+  /** The scan's current org and mode, null once it is gone. */
+  scan_org_id: string | null;
+  scan_mode: Mode | null;
 }
 
 export interface PurgeWrite {
   id: string;
   orgId: string;
   mode: Mode;
+  cutoff: number;
   seqs: readonly number[];
   scanIds: readonly string[];
   receiptId: string;
@@ -23,9 +27,25 @@ export interface PurgeWrite {
 export const sealsOf = (db: D1Database, scanIds: readonly string[]): Promise<SealRow[]> =>
   all<SealRow>(
     db,
-    `SELECT seq, scan_id, org_id, mode FROM scan_retention_seals
-     WHERE scan_id IN (SELECT value FROM json_each(?)) ORDER BY seq`,
+    `SELECT z.seq, z.scan_id, z.org_id, z.mode, s.org_id AS scan_org_id, s.mode AS scan_mode
+     FROM scan_retention_seals z LEFT JOIN scans s ON s.id = z.scan_id
+     WHERE z.scan_id IN (SELECT value FROM json_each(?)) ORDER BY z.seq`,
     [JSON.stringify(scanIds)],
+  );
+
+/** Up to `limit` seals of an org in purge whose scans are gone: the org purge lets them go. */
+export const goneSealsOfPurgedOrg = (
+  db: D1Database,
+  orgId: string,
+  limit: number,
+): Promise<SealRow[]> =>
+  all<SealRow>(
+    db,
+    `SELECT z.seq, z.scan_id, z.org_id, z.mode, NULL AS scan_org_id, NULL AS scan_mode FROM scan_retention_seals z
+     WHERE z.org_id = ? AND NOT EXISTS (SELECT 1 FROM scans s WHERE s.id = z.scan_id)
+       AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = z.org_id AND o.status = 'deleted' AND o.purge_started_at IS NOT NULL)
+     ORDER BY z.seq LIMIT ?`,
+    [orgId, limit],
   );
 
 /**
@@ -33,10 +53,10 @@ export const sealsOf = (db: D1Database, scanIds: readonly string[]): Promise<Sea
  * receipt exists, for a sweep), so a lost race leaves all three unwritten.
  */
 export function purgeStmts(db: D1Database, p: PurgeWrite): D1PreparedStatement[] {
-  const header = [p.id, p.orgId, p.mode, JSON.stringify(p.seqs), p.receiptId, p.mac];
+  const header = [p.id, p.orgId, p.mode, p.cutoff, JSON.stringify(p.seqs), p.receiptId, p.mac];
   const gone = 'NOT EXISTS (SELECT 1 FROM scans WHERE id IN (SELECT value FROM json_each(?)))';
   const insert =
-    'INSERT INTO scan_retention_purges (id, org_id, mode, seqs, receipt_id, mac) SELECT ?, ?, ?, ?, ?, ?';
+    'INSERT INTO scan_retention_purges (id, org_id, mode, cutoff, seqs, receipt_id, mac) SELECT ?, ?, ?, ?, ?, ?, ?';
   return [
     p.needsReceipt
       ? stmt(

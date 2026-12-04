@@ -10,10 +10,14 @@ CREATE TABLE scan_retention_seals (
 );
 CREATE INDEX scan_retention_seals_scope ON scan_retention_seals (org_id, mode, seq);
 
+-- `n` numbers purges gaplessly, so the audit reads only the purges written since its last checkpoint. The MAC
+-- binds the window: its mode and cutoff, which no sealed scan's id time may pass.
 CREATE TABLE scan_retention_purges (
-  id TEXT PRIMARY KEY,
+  n INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT NOT NULL UNIQUE,
   org_id TEXT NOT NULL,
   mode TEXT NOT NULL CHECK (mode IN ('live', 'test')),
+  cutoff INTEGER NOT NULL,
   seqs TEXT NOT NULL CHECK (json_valid(seqs)),
   receipt_id TEXT NOT NULL,
   mac TEXT NOT NULL CHECK (length(mac) = 64 AND mac NOT GLOB '*[^0-9a-f]*')
@@ -27,13 +31,18 @@ CREATE TABLE scan_retention_purged (
 );
 CREATE INDEX scan_retention_purged_purge ON scan_retention_purged (purge_id);
 
+-- One signed snapshot per audit run, findings or not: the sequence high-water mark, the live seals at or below
+-- it, the newest purge, how many checkpoints came before, and the seals already reported (`flagged`).
 CREATE TABLE scan_retention_checkpoints (
   id TEXT PRIMARY KEY,
   at INTEGER NOT NULL,
   max_seq INTEGER NOT NULL,
+  purge_n INTEGER NOT NULL,
   sealed INTEGER NOT NULL,
-  purged INTEGER NOT NULL,
-  latched INTEGER NOT NULL,
+  prior INTEGER NOT NULL,
+  orphans INTEGER NOT NULL,
+  findings INTEGER NOT NULL,
+  flagged TEXT NOT NULL CHECK (json_valid(flagged)),
   mac TEXT NOT NULL CHECK (length(mac) = 64 AND mac NOT GLOB '*[^0-9a-f]*')
 );
 

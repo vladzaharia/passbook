@@ -296,5 +296,8 @@ export async function testScanIdsBefore(
   return rows.map((r) => r.id);
 }
 
+/** Test scans only: a scan that turned live since it was chosen stays with its seal. */
 export const deleteScansByIdStmt = (db: D1Database, ids: readonly string[]): D1PreparedStatement =>
-  stmt(db, 'DELETE FROM scans WHERE id IN (SELECT value FROM json_each(?))', [JSON.stringify(ids)]);
+  stmt(db, "DELETE FROM scans WHERE mode = 'test' AND id IN (SELECT value FROM json_each(?))", [
+    JSON.stringify(ids),
+  ]);
