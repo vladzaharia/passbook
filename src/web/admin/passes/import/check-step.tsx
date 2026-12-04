@@ -9,11 +9,14 @@ import { Button, Callout, Card, CardHeader, KeyValue, toast } from '../../../ui/
 import { useTemplate } from '../../templates/api.ts';
 import { downloadImportFile, useCheckImport, useDiscardImport } from './api.ts';
 import { HOLD_CHOICES, isUndone, useCommitRun } from './api-run.ts';
-import { type EmailChoice, EmailSettings } from './check-aside.tsx';
+import { type EmailChoice, emailable } from './check-aside.tsx';
 import { type CheckFilter, CheckTiles } from './check-tiles.tsx';
 import { FixTable } from './fix-table.tsx';
-import { ImportWizard, summaryOf } from './import-wizard.tsx';
+import { ImportBar, ImportWizard, useImportSummary } from './import-wizard.tsx';
+import { IssueStep } from './issue-step.tsx';
+import { stateOfImport } from './match-model.ts';
 import { findLabel } from './match-sample.ts';
+import { matchedOf } from './match-summary.tsx';
 import { NewFan } from './new-fan.tsx';
 import { STEP } from './steps.ts';
 import { UpdatesList } from './updates-list.tsx';
@@ -40,6 +43,8 @@ export function CheckStep({
   const discard = useDiscardImport(imp.id, orgId);
   const [picked, setFilter] = useState<CheckFilter>('all');
   const [email, setEmail] = useState<EmailChoice>({ on: false, hold: '5m' });
+  const [issuing, setIssuing] = useState(false);
+  const summary = useImportSummary(imp, orgId);
   const counts = imp.counts;
   if (!counts) return null;
   // A filter whose rows are all gone (the last fix) shows everything again.
@@ -50,7 +55,7 @@ export function CheckStep({
   const nothing = counts.create + counts.update === 0;
   const fields = new Map(inputFields(template.data?.inputSchema).map((f) => [f.key, f]));
   const show = (f: Exclude<CheckFilter, 'all' | 'unchanged'>) => filter === 'all' || filter === f;
-  const canEmail = counts.emailable > 0 && (imp.emailBudget ?? 0) > 0;
+  const canEmail = emailable(imp);
 
   function fix(row: number, pointer: string, value: string) {
     const plan = imp.plan;
@@ -70,7 +75,6 @@ export function CheckStep({
             : { send: 'now' }
           : false,
     });
-    return undefined;
   }
 
   const facts = (
@@ -87,7 +91,6 @@ export function CheckStep({
   );
   const settings = (
     <div className="flex flex-col gap-6">
-      <EmailSettings imp={imp} value={email} onChange={setEmail} />
       {facts}
       {canOperate && !undone ? (
         <div>
@@ -103,98 +106,140 @@ export function CheckStep({
     </div>
   );
 
-  return (
-    <ImportWizard
-      current={STEP.check}
-      summary={summaryOf(imp)}
-      onStep={onStep}
+  const blocked = stale || nothing || !canOperate || undone;
+  const step = (to: number) => (to === STEP.check ? setIssuing(false) : onStep(to));
+  const matched = template.data
+    ? matchedOf(stateOfImport(imp, template.data.inputSchema))
+    : undefined;
+  const bar = issuing ? (
+    <ImportBar
+      label={C.issue.run(counts.create + counts.update)}
+      blocked={blocked}
+      working={commit.isPending}
+      onCancel={onDiscarded}
+      onBack={() => setIssuing(false)}
+      onNext={start}
+    />
+  ) : (
+    <ImportBar
+      label="Next"
+      blocked={blocked}
+      hint={nothing ? C.issue.nothing : undefined}
       onCancel={onDiscarded}
       onBack={() => onStep(STEP.match)}
-      onNext={canOperate ? start : undefined}
-      nextLabel={C.commitButton(counts)}
-      nextDisabled={stale || nothing || !canOperate || undone}
+      onNext={canOperate ? () => setIssuing(true) : undefined}
+    />
+  );
+
+  return (
+    <ImportWizard
+      index={issuing ? STEP.issue : STEP.check}
+      summary={summary}
+      onStep={step}
+      onCancel={onDiscarded}
       busy={commit.isPending}
+      bar={bar}
       asideLabel={C.check.settings}
       asideQuiet
-      aside={settings}
+      aside={issuing ? undefined : settings}
     >
-      <CheckTiles counts={counts} filter={filter} onFilter={setFilter} />
-      {undone ? <Callout tone="warning">{C.undo.gone}</Callout> : null}
-      {stale && imp.plan && canOperate && !undone ? (
-        <Callout
-          tone="warning"
-          actions={
-            <Button
-              size="sm"
-              variant="outline"
-              loading={again.isPending}
-              onClick={() => imp.plan && again.mutate({ plan: imp.plan })}
+      {issuing ? (
+        <>
+          {undone ? <Callout tone="warning">{C.undo.gone}</Callout> : null}
+          {commit.isError && !undone ? (
+            <Callout tone="danger">{errorMessage(commit.error)}</Callout>
+          ) : null}
+          <IssueStep
+            imp={imp}
+            template={template.data?.name}
+            matchBy={findLabel(imp.plan, imp.columns, template.data?.inputSchema)}
+            matched={matched ? C.rail.matched(matched.n, matched.m) : undefined}
+            email={email}
+            onEmail={setEmail}
+            onStep={step}
+          />
+        </>
+      ) : (
+        <>
+          <CheckTiles counts={counts} filter={filter} onFilter={setFilter} />
+          {undone ? <Callout tone="warning">{C.undo.gone}</Callout> : null}
+          {stale && imp.plan && canOperate && !undone ? (
+            <Callout
+              tone="warning"
+              actions={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  loading={again.isPending}
+                  onClick={() => imp.plan && again.mutate({ plan: imp.plan })}
+                >
+                  {C.check.checkAgain}
+                </Button>
+              }
             >
-              {C.check.checkAgain}
-            </Button>
-          }
-        >
-          {C.check.stale}
-        </Callout>
-      ) : null}
-      {again.isError && !undone ? (
-        <Callout tone="danger">{errorMessage(again.error)}</Callout>
-      ) : null}
-      {commit.isError && !undone ? (
-        <Callout tone="danger">{errorMessage(commit.error)}</Callout>
-      ) : null}
-      {show('errors') || filter === 'errors' ? (
-        <FixTable
-          imp={imp}
-          fields={fields}
-          editable
-          total={counts.errors}
-          busy={again.isPending}
-          title={C.check.tileFix}
-          onFix={canOperate ? fix : undefined}
-          onDownload={
-            imp.errorFile
-              ? () =>
-                  downloadImportFile(imp.id, orgId, 'errors.csv').catch((e: unknown) =>
-                    toast.error(e, C.results.couldNotDownload),
-                  )
-              : undefined
-          }
-        />
-      ) : null}
-      {filter === 'all' || filter === 'update' ? (
-        counts.update > 0 ? (
-          <Card>
-            <CardHeader title={`${C.check.tileUpdates} ${counts.update}`} />
-            <UpdatesList id={imp.id} orgId={orgId} total={counts.update} />
-          </Card>
-        ) : null
-      ) : null}
-      {filter === 'all' || filter === 'create' ? (
-        counts.create > 0 ? (
-          <Card>
-            <CardHeader title={`${C.check.tileNew} ${counts.create}`} />
-            <NewFan imp={imp} orgId={orgId} principalId={session.authed?.user.id} />
-          </Card>
-        ) : null
-      ) : null}
-      {filter === 'unchanged' ? (
-        <p className="text-sm text-fg-muted">{C.check.sameNote(counts.unchanged)}</p>
-      ) : null}
-      {filter === 'all' ? (
-        <FixTable
-          imp={imp}
-          fields={fields}
-          editable={false}
-          total={imp.problemTotals.warnings}
-          busy={false}
-          title={C.check.notes}
-        />
-      ) : null}
-      {wide ? null : (
-        <Card>
-          <div className="p-4">{settings}</div>
-        </Card>
+              {C.check.stale}
+            </Callout>
+          ) : null}
+          {again.isError && !undone ? (
+            <Callout tone="danger">{errorMessage(again.error)}</Callout>
+          ) : null}
+          {commit.isError && !undone ? (
+            <Callout tone="danger">{errorMessage(commit.error)}</Callout>
+          ) : null}
+          {show('errors') || filter === 'errors' ? (
+            <FixTable
+              imp={imp}
+              fields={fields}
+              editable
+              total={counts.errors}
+              busy={again.isPending}
+              title={C.check.tileFix}
+              onFix={canOperate ? fix : undefined}
+              onDownload={
+                imp.errorFile
+                  ? () =>
+                      downloadImportFile(imp.id, orgId, 'errors.csv').catch((e: unknown) =>
+                        toast.error(e, C.results.couldNotDownload),
+                      )
+                  : undefined
+              }
+            />
+          ) : null}
+          {filter === 'all' || filter === 'update' ? (
+            counts.update > 0 ? (
+              <Card>
+                <CardHeader title={`${C.check.tileUpdates} ${counts.update}`} />
+                <UpdatesList id={imp.id} orgId={orgId} total={counts.update} />
+              </Card>
+            ) : null
+          ) : null}
+          {filter === 'all' || filter === 'create' ? (
+            counts.create > 0 ? (
+              <Card>
+                <CardHeader title={`${C.check.tileNew} ${counts.create}`} />
+                <NewFan imp={imp} orgId={orgId} principalId={session.authed?.user.id} />
+              </Card>
+            ) : null
+          ) : null}
+          {filter === 'unchanged' ? (
+            <p className="text-sm text-fg-muted">{C.check.sameNote(counts.unchanged)}</p>
+          ) : null}
+          {filter === 'all' ? (
+            <FixTable
+              imp={imp}
+              fields={fields}
+              editable={false}
+              total={imp.problemTotals.warnings}
+              busy={false}
+              title={C.check.notes}
+            />
+          ) : null}
+          {wide ? null : (
+            <Card>
+              <div className="p-4">{settings}</div>
+            </Card>
+          )}
+        </>
       )}
     </ImportWizard>
   );
