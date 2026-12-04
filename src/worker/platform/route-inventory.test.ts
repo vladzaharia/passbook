@@ -141,6 +141,7 @@ const SCANNER = [
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
+  'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/push',
@@ -160,6 +161,7 @@ const SCANNER = [
   'GET /api/v1/scan/stats',
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
+  'GET /api/v1/scan/kiosk/live',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
@@ -168,7 +170,9 @@ const SCANNER = [
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
+  'POST /api/v1/scan/kiosk/walk-in',
   'POST /api/v1/scan/kiosk/heartbeat',
   'POST /api/v1/scan/kiosk/lookup',
   'POST /api/v1/scan/kiosk/staff/admit',
@@ -198,7 +202,6 @@ const SCANNER = [
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
   'POST /api/v1/scan/roll-call/:id/marks',
-  'POST /api/v1/scan/role',
   'POST /api/v1/scan/scans/:scanId/undo',
   'POST /api/v1/scan/session/open-now',
   'POST /api/v1/scan/sign-out',
@@ -299,6 +302,11 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'GET /api/v1/me/data-requests/:id/export',
+  'GET /api/v1/me/data-requests/orgs',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',

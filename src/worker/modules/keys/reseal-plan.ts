@@ -59,7 +59,7 @@ export async function planReseal(
 }
 
 /** A failed open: WebCrypto refused it (wrong AAD, damaged) or its KEK is not in the ring. */
-const unreadable = (error: unknown): boolean =>
+export const unreadable = (error: unknown): boolean =>
   error instanceof DOMException ||
   (error instanceof Error && error.message.startsWith('KEK version '));
 

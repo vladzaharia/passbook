@@ -1,6 +1,6 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
 import { optionLines } from '../entitlement-options.ts';
-import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
+import type { FooterLevel } from '../plan-facts.ts';
 import { creditWords, passbookCredit } from './passbook-credit.ts';
 import { PRINT_ANY } from './print-stock.ts';
 
@@ -29,10 +29,6 @@ export const CHANNEL_CHIP = {
   google: 'Google',
   samsung: 'Samsung',
   print: PRINT_ANY,
-  nfc: { off: 'NFC', basic: 'NFC tags', secure: 'Copy-proof NFC' } satisfies Record<
-    NfcLevel,
-    string
-  >,
 } as const;
 
 /** The footer as a holder sees it, by the smallest level a plan allows. */
@@ -92,6 +88,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'passes.test', label: 'Test passes', kind: 'limit' },
       { key: 'passes.locations', label: 'Location alerts', kind: 'flag' },
       { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
+      { key: 'passes.rolling', label: 'Rolling codes', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
       ...optionRows('templates.stylesBlocked'),
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },

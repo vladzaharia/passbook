@@ -23,7 +23,7 @@ import {
   requireHost,
   updateHostRow,
 } from './hosts.ts';
-import { hostById } from './repo-hosts.ts';
+import { hostOrgIdOf } from './repo-hosts.ts';
 
 const TAG = 'scan-hosts';
 const FEATURE = { key: 'scanning.selfCheckIn', testWaived: true } as const;
@@ -111,12 +111,12 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
-    const found = await hostById(serviceContext(c).env.DB, id);
-    if (!found) throw noHost();
-    const w = await caller(c, found.orgId, 'scanning:manage').catch((e: unknown) => {
+    const foundOrg = await hostOrgIdOf(serviceContext(c).env.DB, id);
+    if (!foundOrg) throw noHost();
+    const w = await caller(c, foundOrg, 'scanning:manage').catch((e: unknown) => {
       throw e instanceof NotFoundError ? noHost() : e;
     });
-    const row = await requireHost(w.ctx, id, found.orgId, w.mode);
+    const row = await requireHost(w.ctx, id, foundOrg, w.mode);
     return c.json(await updateHostRow(w.ctx, w.actor, row, c.req.valid('json')));
   },
 );

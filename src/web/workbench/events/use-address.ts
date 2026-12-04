@@ -2,9 +2,6 @@ import { useLocation, useRouter } from '@tanstack/react-router';
 import { useCallback, useLayoutEffect, useMemo } from 'react';
 import { bindBenchRouter } from '../bench/url.ts';
 
-/** Where a step-up sign-in returns to: this view. */
-export const useHere = (): string => useLocation({ select: (l) => l.href });
-
 /** The Events address (`shared/workbench.ts`, `WbEventsLink`): the query the tool reads. */
 export interface EventsParams {
   tab: 'events' | 'endpoints';

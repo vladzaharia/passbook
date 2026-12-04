@@ -1,7 +1,10 @@
-import { beforeAll, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
 import { createApp } from '../app.ts';
+import { createApiKeyStore } from '../modules/api-keys/service.ts';
+import { createSessionStore } from '../modules/auth/sessions.ts';
 import { setupApi } from '../modules/webhooks/api-test-fixtures.ts';
+import { denyAllStores } from './auth.ts';
 import { isPublicHandler } from './openapi.ts';
 
 // Scoping a router's guards to its own routes must not leave a route open that leaned on another
@@ -28,7 +31,13 @@ const KEY_OK = [
 
 type Row = { key: string; method: string; path: string };
 
+let cached: Row[] | undefined;
 function inventory(): Row[] {
+  cached ??= buildInventory();
+  return cached;
+}
+
+function buildInventory(): Row[] {
   const routes = createApp({ stores: fakeAuth().stores }).routes;
   const seen = new Map<string, Row & { open: boolean }>();
   for (const r of routes) {
@@ -58,22 +67,80 @@ const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const orgRoutes = () => inventory().filter((r) => /^\/api\/v1\/orgs\/:(orgId|id)\b/.test(r.path));
 
 let api: Awaited<ReturnType<typeof setupApi>>;
+// api.call builds the whole app for every request; build it once and reuse it.
+let app: ReturnType<typeof createApp>;
 beforeAll(async () => {
   api = await setupApi();
+  const { env, clock } = api.rig.kit;
+  app = createApp({
+    stores: {
+      ...denyAllStores,
+      sessions: createSessionStore(env, clock),
+      apiKeys: createApiKeyStore(env, clock),
+    },
+    clock,
+  });
 });
+
+async function status(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<number> {
+  const pending: Promise<unknown>[] = [];
+  const executionCtx = {
+    waitUntil: (p: Promise<unknown>) => void pending.push(p),
+    passThroughOnException: () => undefined,
+    props: {},
+  } as unknown as ExecutionContext;
+  const res = await app.request(
+    `https://wallet.test${path}`,
+    {
+      method,
+      headers: {
+        ...headers,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    },
+    api.rig.kit.env,
+    executionCtx,
+  );
+  await Promise.all(pending);
+  await res.text();
+  return res.status;
+}
+
+// One test per prefix group, so no single test carries every route.
+const byGroup = (rows: Row[]) => {
+  const groups = new Map<string, Row[]>();
+  for (const r of rows) {
+    const g = r.path.split('/')[3] ?? '';
+    groups.set(g, [...(groups.get(g) ?? []), r]);
+  }
+  return groups;
+};
+const GROUPS = [...byGroup(inventory()).keys()];
 
 it('has routes to check', () => {
   expect(inventory().length).toBeGreaterThan(400);
   expect(new Set(inventory().map((r) => r.path.split('/')[3])).size).toBeGreaterThan(40);
 });
 
-it('refuses an anonymous request on every non-public route', async () => {
-  const open: string[] = [];
-  for (const r of inventory()) {
-    const res = await api.call(r.method, sample(r.path), r.method === 'GET' ? undefined : {});
-    if (!GUARDED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
-  }
-  expect(open).toEqual([]);
+describe('refuses an anonymous request on every non-public route', () => {
+  it('covers every route in the inventory', () => {
+    const n = [...byGroup(inventory()).values()].reduce((t, g) => t + g.length, 0);
+    expect(n).toBe(inventory().length);
+  });
+  it.each(GROUPS)('under /api/v1/%s', async (group) => {
+    const open: string[] = [];
+    for (const r of byGroup(inventory()).get(group) ?? []) {
+      const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {});
+      if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
+    }
+    expect(open).toEqual([]);
+  });
 });
 
 it('refuses a signed-in person with no role on the platform-only routes', async () => {
@@ -81,33 +148,35 @@ it('refuses a signed-in person with no role on the platform-only routes', async 
   const open: string[] = [];
   for (const r of inventory()) {
     if (!/^\/api\/v1\/(platform|idp)\b/.test(r.path)) continue;
-    const res = await api.call(
-      r.method,
-      sample(r.path),
-      r.method === 'GET' ? undefined : {},
-      person,
-    );
-    if (!GUARDED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {}, person);
+    if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
 
-it('refuses a key with no scopes on every non-public route', async () => {
-  const key = await api.key({ scopes: [] });
-  const open: string[] = [];
-  for (const r of inventory().filter((x) => !KEY_OK.includes(x.key))) {
-    const res = await api.call(r.method, sample(r.path), r.method === 'GET' ? undefined : {}, key);
-    if (!GUARDED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
-  }
-  expect(open).toEqual([]);
+describe('refuses a key with no scopes on every non-public route', () => {
+  it('covers every route in the inventory except the key-ok ones', () => {
+    const n = [...byGroup(inventory()).values()].flat().filter((x) => !KEY_OK.includes(x.key));
+    expect(n.length).toBe(inventory().length - KEY_OK.length);
+  });
+  it.each(GROUPS)('under /api/v1/%s', async (group) => {
+    const key = await api.key({ scopes: [] });
+    const open: string[] = [];
+    const rows = (byGroup(inventory()).get(group) ?? []).filter((x) => !KEY_OK.includes(x.key));
+    for (const r of rows) {
+      const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {}, key);
+      if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
+    }
+    expect(open).toEqual([]);
+  });
 });
 
 it('refuses a read_only member on every org write route', async () => {
   const reader = await api.member(['read_only']);
   const open: string[] = [];
   for (const r of orgRoutes().filter((x) => WRITES.has(x.method))) {
-    const res = await api.call(r.method, inOrg(r.path, api.rig.orgId), {}, reader);
-    if (!REFUSED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    const st = await status(r.method, inOrg(r.path, api.rig.orgId), {}, reader);
+    if (!REFUSED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
@@ -117,13 +186,13 @@ it('refuses an admin of another org on every org route', async () => {
   const stranger = await api.member(['org_admin'], { orgId: other });
   const open: string[] = [];
   for (const r of orgRoutes()) {
-    const res = await api.call(
+    const st = await status(
       r.method,
       inOrg(r.path, api.rig.orgId),
       r.method === 'GET' ? undefined : {},
       stranger,
     );
-    if (!REFUSED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    if (!REFUSED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
@@ -170,16 +239,17 @@ const UNKNOWN_401_GET = [
   '/api/v1/identities',
   '/api/v1/identity-runs',
   '/api/v1/users',
+  '/api/v1/data-requests',
 ];
 
 it('answers an anonymous request to an unknown path under an auth-required prefix with 401', async () => {
   const wrong: string[] = [];
   for (const prefix of [...UNKNOWN_401, ...UNKNOWN_401_GET]) {
-    const get = await api.call('GET', `${prefix}/no-such-route-zz`);
-    if (get.status !== 401) wrong.push(`GET ${prefix} -> ${get.status}`);
+    const get = await status('GET', `${prefix}/no-such-route-zz`);
+    if (get !== 401) wrong.push(`GET ${prefix} -> ${get}`);
     if (UNKNOWN_401_GET.includes(prefix)) continue;
-    const post = await api.call('POST', `${prefix}/no-such-route-zz`, {});
-    if (post.status !== 401) wrong.push(`POST ${prefix} -> ${post.status}`);
+    const post = await status('POST', `${prefix}/no-such-route-zz`, {});
+    if (post !== 401) wrong.push(`POST ${prefix} -> ${post}`);
   }
   expect(wrong).toEqual([]);
 });

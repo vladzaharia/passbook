@@ -86,12 +86,24 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
         active: true,
       },
     });
-    // The URL names the keyset; the reader's own UID is ignored.
+    // A reader UID that is not the decrypted one is a relayed read.
     const other = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
       ...read,
       uid: '04aaaaaaaaaaaa',
     });
-    expect(other).toEqual(res);
+    expect(other).toMatchObject({ ok: false, code: 'TAG_SUN_UID_MISMATCH', reason: 'tag_invalid' });
+    // The same UID in another case, or a random-ID tag, is not.
+    const upper = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
+      ...read,
+      uid: '04DE5F1EACC040',
+    });
+    expect(upper).toEqual(res);
+    const random = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
+      ...read,
+      uid: '08aaaaaa',
+      uidRandom: true,
+    });
+    expect(random).toEqual(res);
     await retire(an);
   });
 
@@ -234,14 +246,17 @@ describe('a SUN read at the door', () => {
     expect(await sunCounter(f.kit, t.tagId)).toBe(5);
   });
 
-  it('refuses a tap of a UID the tag does not have: the UID comes from the decrypted read', async () => {
+  it('refuses a tap whose reader UID is not the decrypted one, and uses up that read so it cannot be retried', async () => {
     const t = await setup();
     const mine = await setup();
-    // A read of `mine` carrying `t`'s UID in the reader field is still `mine`'s tag.
     const tap = { ...(await sunTap(ks, mine.uid, 50)), uid: t.uid };
-    expect(await act(t.door, tap)).toMatchObject({ kind: 'ok' });
+    expect(await act(t.door, tap)).toMatchObject({ kind: 'refused' });
     expect(await sunCounter(f.kit, mine.tagId)).toBe(50);
     expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+    // The skimmed URL presented by the right tag is now a replay.
+    const retry = { ...tap, uid: mine.uid };
+    expect(await act(mine.door, retry)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+    expect(await sunCounter(f.kit, mine.tagId)).toBe(50);
   });
 });
 

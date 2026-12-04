@@ -33,7 +33,7 @@ export async function trackedZone(
 
 /** A door that checks these zones, In (default), Out or Both. */
 export async function zoneDoor(tpl: string, zoneIds: string[], direction?: 'in' | 'out' | 'both') {
-  const d = await makeDoor([tpl], zoneIds);
+  const d = await makeDoor([tpl], zoneIds, { tags: { confirmBasic: 'none' } });
   if (direction)
     await run(
       kit.env.DB,

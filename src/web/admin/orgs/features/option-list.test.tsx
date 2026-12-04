@@ -125,6 +125,23 @@ describe('option lines in the value field', () => {
         error="Use entries like csv-url."
       />,
     );
-    expect(screen.getByText('Use entries like csv-url.')).toBeInTheDocument();
+    const message = screen.getByText('Use entries like csv-url.');
+    expect(message).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Options' })).toHaveAccessibleDescription(
+      'Use entries like csv-url.',
+    );
+    expect(message).toHaveAttribute('id', expect.stringMatching(/-error$/));
+  });
+
+  it('shows no error while a Limited line waits for its recipe', () => {
+    render(
+      <ValueField
+        featureKey="connectors"
+        draft={{ ...draftOf('connectors', ['shopify']), blank: true }}
+        onChange={() => {}}
+        error="Name at least one recipe."
+      />,
+    );
+    expect(screen.queryByText('Name at least one recipe.')).toBeNull();
   });
 });

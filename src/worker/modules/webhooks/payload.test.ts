@@ -155,6 +155,20 @@ describe('payload allowlist', () => {
     expect(at('scan.checked_in', { direction: 'in', exit: 'scan' })).not.toHaveProperty('exit');
   });
 
+  it('carries via and hostId on a kiosk scan and leaves them off a staff scan', () => {
+    const at = (data: object) =>
+      buildEnvelope(
+        row({ type: 'pass.scanned', kind: 'scan.checked_in', data: JSON.stringify(data) }),
+      ).data;
+    expect(at({ via: 'kiosk_walk_in', hostId: 'h1' })).toMatchObject({
+      via: 'kiosk_walk_in',
+      hostId: 'h1',
+    });
+    const staff = at({ scanId: 's1' });
+    expect(staff).not.toHaveProperty('via');
+    expect(staff).not.toHaveProperty('hostId');
+  });
+
   it('drops a field of the wrong type instead of coercing it', () => {
     const event = buildEnvelope(
       row({ type: 'pass.updated', kind: 'pass.updated', data: '{"version":"2","notified":"yes"}' }),
