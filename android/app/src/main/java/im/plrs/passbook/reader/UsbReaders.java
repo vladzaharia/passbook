@@ -22,6 +22,7 @@ import im.plrs.passbook.reader.protocol.CcidSlot;
 import im.plrs.passbook.reader.protocol.ReaderArms;
 import im.plrs.passbook.reader.protocol.ReaderCard;
 import im.plrs.passbook.reader.protocol.ReaderModel;
+import im.plrs.passbook.reader.protocol.ReaderShutdown;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
