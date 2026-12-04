@@ -44,7 +44,7 @@ async function twoPasses() {
 describe('a user-bound tag picks one pass', () => {
   it('checks in with the second pass when the first is outside its hours', async () => {
     const access = await accessTemplate();
-    const door = await makeDoor([access]);
+    const door = await makeDoor([access], [], { tags: { confirmBasic: 'none' } });
     const user = await holder();
     const offPeak = await ownedPass(access, user, { plan: 'off_peak' });
     kit.clock.advance(1);
@@ -60,7 +60,7 @@ describe('a user-bound tag picks one pass', () => {
 
   it('uses a member pass before a guest pass', async () => {
     const access = await accessTemplate();
-    const door = await makeDoor([access]);
+    const door = await makeDoor([access], [], { tags: { confirmBasic: 'none' } });
     const user = await holder();
     const guest = await ownedPass(access, user, { plan: 'guest' });
     kit.clock.advance(1);
@@ -137,7 +137,10 @@ describe('a user-bound tag picks one pass', () => {
   });
 
   it('honours a pin, refuses a pin outside the binding, and replays on the same pass', async () => {
-    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      settings: { tags: { confirmBasic: 'none' } },
+    });
     const { a, b, uid } = await twoPasses();
     const pinned = await actTag(scanner.headers, uid, {}, { passId: b.id });
     expect(await passOf(pinned.scanId)).toBe(b.id);
@@ -158,7 +161,10 @@ describe('a user-bound tag picks one pass', () => {
   });
 
   it('retries an unfinished claim on the pass the tag chooses, not an empty one', async () => {
-    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      settings: { tags: { confirmBasic: 'none' } },
+    });
     const { a, uid } = await twoPasses();
     const idempotencyKey = key();
     const { result: failed, fired } = await beforeBatch(
@@ -177,7 +183,10 @@ describe('a user-bound tag picks one pass', () => {
   });
 
   it('refuses a pass transferred after the resolve', async () => {
-    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      settings: { tags: { confirmBasic: 'none' } },
+    });
     const { a, uid } = await twoPasses();
     const shown = await resolveTag(scanner.headers, uid);
     expect(shown.card?.passId).toBe(a.id);
@@ -188,7 +197,10 @@ describe('a user-bound tag picks one pass', () => {
   });
 
   it('refuses at commit when the tag is reported lost under the scan', async () => {
-    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      settings: { tags: { confirmBasic: 'none' } },
+    });
     const { a, uid } = await twoPasses();
     const binding = await first<{ id: string; tag_id: string }>(
       kit.env.DB,

@@ -96,6 +96,16 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/privacy",
+    "name": "admin-privacy"
+  },
+  {
+    "role": "org",
+    "path": "/admin/o/{orgId}/privacy/{requestId}",
+    "name": "admin-privacy-detail"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/passes",
     "name": "admin-passes"
   },
