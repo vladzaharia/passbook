@@ -46,6 +46,31 @@ public final class PageGateTest {
         assertFalse(gate.open());
     }
 
+    @Test public void eventsGoOnlyToTheConfiguredOrigin() {
+        PageGate gate = new PageGate(DEV);
+        gate.pageStarted("https://passbook.mobile/scan");
+        assertTrue(gate.openFor("https://passbook.mobile"));
+        assertFalse(gate.openFor(DEV));
+        assertFalse(gate.openFor(""));
+        assertFalse(gate.openFor(null));
+        gate.pageStarted(DEV + "/scan");
+        assertTrue(gate.openFor(DEV));
+        assertFalse(gate.openFor("https://passbook.mobile"));
+        gate.reset();
+        assertFalse(gate.openFor(DEV));
+    }
+
+    @Test public void aLockedSubframeIsAScanPathDataOrBlob() {
+        String app = "https://passbook.mobile";
+        assertTrue(WebSurface.subframeAllowed(app + "/scan/frame", app, "/scan/frame"));
+        assertTrue(WebSurface.subframeAllowed("data:text/html,x", app, null));
+        assertTrue(WebSurface.subframeAllowed("blob:https://passbook.mobile/1", app, "/1"));
+        assertFalse(WebSurface.subframeAllowed(app + "/admin", app, "/admin"));
+        assertFalse(WebSurface.subframeAllowed(app + "/scanner", app, "/scanner"));
+        assertFalse(WebSurface.subframeAllowed("https://evil.example/scan", app, "/scan"));
+        assertFalse(WebSurface.subframeAllowed(ReaderConfig.LOCAL_ORIGIN + "/scan", app, "/scan"));
+    }
+
     @Test public void trustedPageIsAnyPathOnTheConfiguredTrustedOrigin() {
         PageGate gate = new PageGate("");
         assertFalse(gate.trustedPage());

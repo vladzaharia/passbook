@@ -95,4 +95,15 @@ public final class LinkRouterTest {
             return new BigInteger(1, MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))).toString(16);
         } catch (NoSuchAlgorithmException exception) { throw new IllegalStateException(exception); }
     }
+
+    @Test public void aLoadRouteDoesNothingWhileAWipeIsOwed() {
+        assertEquals(LinkRouter.Route.IGNORE, LinkRouter.gate(LinkRouter.Route.LOAD, true, false));
+        assertEquals(LinkRouter.Route.LOAD, LinkRouter.gate(LinkRouter.Route.LOAD, false, true));
+    }
+
+    @Test public void theBrowserRouteIsRefusedWhenScanOnly() {
+        assertEquals(LinkRouter.Route.IGNORE, LinkRouter.gate(LinkRouter.Route.BROWSER, false, true));
+        assertEquals(LinkRouter.Route.BROWSER, LinkRouter.gate(LinkRouter.Route.BROWSER, true, false));
+        assertEquals(LinkRouter.Route.SIGN_IN_RETURN, LinkRouter.gate(LinkRouter.Route.SIGN_IN_RETURN, true, true));
+    }
 }
