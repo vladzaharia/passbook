@@ -1569,6 +1569,7 @@ DELETE /api/v1/message-rules/:id
 GET /api/v1/message-rules/:id/runs
 GET /api/v1/message-rules/:id/runs
 GET /api/v1/message-rules/:id/runs
+ALL /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
 POST /api/v1/message-rules/preview
