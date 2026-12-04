@@ -220,9 +220,14 @@ export function useWizard<Id extends string>(options: WizardOptions<Id>): Wizard
   // A tile's pick and its commit land in one event: Next must read the render the pick causes.
   const nextRef = useRef(next);
   nextRef.current = next;
+  // A ref, not the counter: a StrictMode or Offscreen remount re-runs the effect without a commit.
+  const pending = useRef(false);
   const [commits, setCommits] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per commit render
   useEffect(() => {
-    if (commits > 0) nextRef.current();
+    if (!pending.current) return;
+    pending.current = false;
+    nextRef.current();
   }, [commits]);
 
   const visible: Record<string, string | undefined> = { ...server.fields };
@@ -240,7 +245,10 @@ export function useWizard<Id extends string>(options: WizardOptions<Id>): Wizard
     go,
     jump,
     next,
-    commit: () => setCommits((n) => n + 1),
+    commit: () => {
+      pending.current = true;
+      setCommits((n) => n + 1);
+    },
     back,
     blocked,
     hint,
