@@ -480,6 +480,7 @@ describe('step-up route inventory', () => {
         "PUT /api/v1/orgs/:id/billing/overage-cap",
         "PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider",
         "PUT /api/v1/platform/entitlement-presets",
+        "PUT /api/v1/platform/orgs/:id/entitlements",
         "PUT /api/v1/platform/settings",
         "PUT /api/v1/platform/wallet-credentials",
         "PUT /api/v1/settings",

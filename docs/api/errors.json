@@ -5806,6 +5806,15 @@
       ]
     },
     {
+      "code": "ORG_SUSPENDED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "operations"
+      ]
+    },
+    {
       "code": "OVERAGE_CAP_REACHED",
       "statuses": [
         403
