@@ -27,7 +27,6 @@ import { registerEnrollmentRoutes } from './routes-enrollments.ts';
 import { registerKeysetRoutes } from './routes-keysets.ts';
 import { registerTagMoreRoutes } from './routes-more.ts';
 import { registerKeyProgramRoutes } from './routes-programs.ts';
-import { registerTagWriteRoutes } from './routes-tag-writes.ts';
 import { registerTagTypeRoutes } from './routes-types.ts';
 import {
   reportTagLost,
@@ -250,4 +249,3 @@ registerTagMoreRoutes(nfcRoutes);
 registerTagTypeRoutes(nfcRoutes);
 registerKeysetRoutes(nfcRoutes);
 registerKeyProgramRoutes(nfcRoutes);
-registerTagWriteRoutes(nfcRoutes);
