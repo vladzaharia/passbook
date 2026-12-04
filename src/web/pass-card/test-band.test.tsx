@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { type PaperDesign, resolvePaper } from '../../passkit/template/paper.ts';
 import { blueprintPass } from '../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import { TEST_BAND_COPY } from '../../shared/copy/developer.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
