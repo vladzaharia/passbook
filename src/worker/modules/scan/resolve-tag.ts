@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { ScanReason, ScanResolveRequestSchema } from '../../../shared/contracts/scan.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { assertLinkMatches } from '../nfc/tag-write-match.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
 import { act } from './act.ts';
@@ -52,6 +53,7 @@ async function readOf(
     return verifiedSunId(ctx, actor, input.tag);
   }
   if ('code' in read) return read;
+  await assertLinkMatches(ctx, actor, read.uid, input.tag.ndef?.value);
   if (input.tag.ndef && (await tagUnknown(ctx, actor, read.uid)))
     return { code: input.tag.ndef.value };
   return { id: { uid: read.uid } };

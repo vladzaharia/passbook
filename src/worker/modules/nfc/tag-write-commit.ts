@@ -11,7 +11,7 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
 import { addBind, tagSlot } from './repo-tags-write.ts';
-import { readableUid, tagRef } from './tag-ref.ts';
+import { tagRef } from './tag-ref.ts';
 import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { asRefusal, planWriteBind, type WriteBind } from './tag-write-bind.ts';
 import { WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
