@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
@@ -154,6 +154,25 @@ describe('Import tags', () => {
       dryRun: false,
       replace: true,
     });
+  });
+
+  it('keeps a later file when the read of an earlier one fails after it', async () => {
+    const { user, dialog } = await openImport();
+    let fail: (cause: Error) => void = () => {};
+    const slow = new File(['x'], 'slow.csv', { type: 'text/csv' });
+    Object.defineProperty(slow, 'text', {
+      value: () => new Promise<string>((_resolve, reject) => (fail = reject)),
+    });
+    const input = () => dialog.querySelector('input[type="file"]') as HTMLElement;
+    await user.upload(input(), slow);
+    // The input is disabled while checking; a drop still delivers a second file.
+    fireEvent.change(input(), { target: { files: [file()] } });
+    const next = () => within(dialog).getByRole('button', { name: 'Next' });
+    await waitFor(() => expect(next()).not.toHaveAttribute('aria-disabled'));
+    await act(async () => fail(new Error('read failed')));
+    expect(next()).not.toHaveAttribute('aria-disabled');
+    expect(within(dialog).queryByText(/read failed/)).toBeNull();
+    await toCheck(user, dialog);
   });
 
   it('starts over from the done face with Import another', async () => {
