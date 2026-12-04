@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, batch, chunk, first, placeholders, stmt } from '../../platform/db.ts';
+import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
 import { ORG_SERVES_SQL } from '../orgs/repo.ts';
 import { type SealedPushToken, sealedColumns } from './push-token-seal.ts';
 import {
@@ -81,8 +81,10 @@ export async function addRegistration(
     pushToken: { device: SealedPushToken; registration: SealedPushToken };
     now: number;
   },
-): Promise<boolean> {
+): Promise<{ created: boolean; superseded: string[] }> {
   const { pass } = r;
+  const held = `EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`;
+  const mine = `EXISTS (SELECT 1 FROM registrations n WHERE n.pass_id = ? AND n.device_id = ? AND n.identity_id = ?)`;
   const results = await batch(db, [
     stmt(
       db,
@@ -119,7 +121,9 @@ export async function addRegistration(
       db,
       `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at, credential_generation)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)`,
+       WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
+         AND NOT EXISTS (SELECT 1 FROM badge_device_supersedes s JOIN scan_staff_badges b ON b.id = s.badge_id AND b.ended_at IS NULL
+           WHERE s.pass_id = ? AND s.device_id = ?)`,
       [
         r.deviceId,
         pass.identityId,
@@ -128,10 +132,32 @@ export async function addRegistration(
         r.now,
         pass.credentialGeneration,
         ...appleCredentialParams(pass),
+        pass.id,
+        r.deviceId,
       ],
     ),
+    // A badge pass is held to one device. The displacement rides in the registration's own batch, guarded by
+    // the new row existing, so concurrent registrations leave exactly the last one and a failed one displaces nothing.
+    stmt(
+      db,
+      `INSERT OR IGNORE INTO badge_device_supersedes (pass_id, device_id, badge_id, superseded_at)
+       SELECT r.pass_id, r.device_id, b.id, ? FROM registrations r
+       JOIN scan_staff_badges b ON b.pass_id = r.pass_id AND b.ended_at IS NULL
+       WHERE r.pass_id = ? AND r.device_id != ? AND ${mine}
+       RETURNING device_id`,
+      [r.now, pass.id, r.deviceId, pass.id, r.deviceId, pass.identityId],
+    ),
+    stmt(
+      db,
+      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}`,
+      [pass.id, r.deviceId, pass.id, pass.id, r.deviceId, pass.identityId],
+    ),
   ]);
-  return (results[2]?.meta.changes ?? 0) > 0;
+  const superseded = (results[3]?.results ?? []) as { device_id: string }[];
+  return {
+    created: (results[2]?.meta.changes ?? 0) > 0,
+    superseded: superseded.map((row) => row.device_id),
+  };
 }
 
 export async function removeRegistration(
@@ -177,6 +203,7 @@ export async function serialsSince(
   identityId: string,
   since: number,
   limit: number,
+  step = 0,
 ): Promise<UpdatedSerial[]> {
   const rows = await all<{
     serial: string;
@@ -188,21 +215,31 @@ export async function serialsSince(
     credential_generation: number;
   }>(
     db,
-    // A timed render of the current artifact (pass_boundaries) carries a later tag than its publish.
+    // A timed render of the current artifact (pass_boundaries) carries a later tag than its publish. A rolling
+    // pass is listed once per Apple step for each device (seen_step), with its ordinary tag: no row per step.
     `SELECT p.serial, MAX(p.revision, COALESCE(b.stamp, 0)) AS tag, p.id AS pass_id, p.org_id,
        p.mode, p.version, p.credential_generation
      FROM registrations r JOIN passes p ON p.id = r.pass_id
        AND r.credential_generation = p.credential_generation
      JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
      LEFT JOIN pass_boundaries b ON b.pass_id = p.id AND b.object_key = p.object_key
+     LEFT JOIN pass_rolling pr ON pr.pass_id = p.id
      WHERE r.device_id = ? AND r.identity_id = ? AND p.identity_id = r.identity_id
-       AND (p.revision > ? OR b.stamp > ?)
+       AND (p.revision > ? OR b.stamp > ?
+         OR (pr.pass_id IS NOT NULL AND p.status = 'active' AND p.deleted_at IS NULL AND p.removed_at IS NULL AND r.seen_step < ?))
        AND p.test_data_quarantined = 0
        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
          WHERE t.pass_id = p.id AND t.state = 'pending')
      ORDER BY tag LIMIT ?`,
-    [deviceId, identityId, since, since, limit],
+    [deviceId, identityId, since, since, step, limit],
   );
+  if (rows.length > 0)
+    await run(
+      db,
+      `UPDATE registrations SET seen_step = ?, push_failures = 0
+       WHERE device_id = ? AND identity_id = ? AND pass_id IN (${rows.map(() => '?').join(',')})`,
+      [step, deviceId, identityId, ...rows.map((r) => r.pass_id)],
+    );
   return rows.map((r) => ({
     serial: r.serial,
     revision: r.tag,

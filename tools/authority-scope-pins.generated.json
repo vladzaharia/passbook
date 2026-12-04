@@ -181,7 +181,9 @@
       "passes:ec2d184a0290"
     ],
     "src/worker/modules/passes/repo-rolling-reseed.ts": [
-      "pass_rolling:fdbcb08c77cd"
+      "pass_rolling:fdbcb08c77cd",
+      "pass_rolling_state:985ff6ca90dc",
+      "passes:e55fb466eb48"
     ],
     "src/worker/modules/passes/repo-transfer-asset-gc.ts": [
       "member_photos:2ce965946654",
