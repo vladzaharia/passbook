@@ -148,6 +148,20 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.
 
+## External NFC readers (`nfcReaders`)
+
+Offered when the device has USB host. Contract: `src/shared/contracts/reader-bridge.ts`. Ops `readerDiscover`, `readerPair`, `readerForget`, `readerMode`, `readerArm`, `readerApdu`, `readerCardDone`; events `readers`, `readerCard`, `readerApdu`, `readerCardGone`, `readerError`, `readerModeSet`. ACS readers (USB vendor 0x072F) over CCID; the built-in NFC reader stays a peer on its own ops.
+
+- `readers{readers}` is the full list (at most 4, `transport:'usb'`, `mode:'app'`, `pinned:false`), sent on hello and when a reader's state changes, debounced 200 ms. A reader that went away stays listed as `disconnected` until the app is paused. The id is `r-` plus 8 hex of SHA-256(install salt, serial); `label` keeps 4 characters of the serial. A reader that has no permission yet is `needs-permission` and the system prompt is shown once per attach.
+- `readerArm{reader, intent}` names the allow-list for the reader's card sessions. `read` is every reader's default. `write` and `program` need `hold` and an `expiresAt` in the future and within 5 minutes, else `readerError{reader, code:'APDU_REFUSED'}`. At most one reader is armed `write` or `program`: arming another disarms the first. An unknown reader answers `READER_NOT_FOUND`. The intent is read at each APDU, so an expired hold drops to `read` mid-session. A `program` arm ends with its card session. `lock` is ignored until the device-credential hold fetch exists. `hello`, pause and a renderer loss reset the arms.
+- `readerCard{reader, session, atr}`: one session per held card, one reader at a time per card. A card held still is one session. `readerApdu{id, session, apdus}` is checked against `test/vectors/reader-allow-list.json` for the reader's intent and relayed in order; the reply is `readerApdu{id, session, responses, refused?, code?}`, exactly one per op, a stale session included. The shell reads GET_VERSION and page 3 itself before a `write`, and refuses a format write to a page 3 that is not blank. Escapes and key loads are never relayed.
+- `readerCardDone{session}` powers the card off; the next session waits for removal. The app ends a session itself after 10 s without a page message (`readerCardGone`).
+- A reader unplugged mid-command ends the card: the pending `readerApdu` carries `code:'READER_DISCONNECTED'`, then one `readerCardGone`. A card lost mid-exchange carries `CARD_LOST`.
+- A reader that reappears within 2 s with the same ATR on it is the card already read, not a new one, until it is removed.
+- `readerDiscover` and `readerPair` (Bluetooth) answer `readerError{id, code:'READER_UNSUPPORTED'}`. `readerMode` answers `readerModeSet{ok:false}`: the app does not switch a reader's interface mode. `readerForget` closes the reader until it is plugged in again.
+- `passThrough` is true only for an ACR1555U with firmware 1.3.1 or later. Without it the shell sends no `FF 00 00 00` frames and the chip stays `unknown`.
+- `apdus` and `responses` are never logged or put in crash reports.
+
 ## Scan gate (v2 addendum)
 
 - `hello` may carry `features:string[]`. The web sends `['scanAck']` when it
