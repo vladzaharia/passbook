@@ -43,6 +43,8 @@ export function doneProps(r: ResultSpec) {
     doneLabel: r.doneLabel ?? (reveal && holdsSecret(r.body) ? 'I saved it' : 'Done'),
     onDone: r.onDone,
     buddy: !reveal,
+    // A body with no Done of its own is a reveal that gates itself: no check beside the buddy.
+    check: !(r.body && !r.onDone),
   };
 }
 

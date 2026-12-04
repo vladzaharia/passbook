@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { cn } from '../lib/cn.ts';
-import { Tick } from './checkbox.tsx';
+import { TileFace } from './tile-face.tsx';
 
 export interface OptionTileProps {
   name: string;
@@ -43,12 +43,8 @@ export function OptionTile({
       htmlFor={id}
       onDoubleClick={() => !disabled && onCommit?.(value)}
       className={cn(
-        'relative flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
-        'hover:border-fg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-        checked
-          ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
-          : 'border-border-strong bg-surface-raised',
-        disabled && 'cursor-not-allowed opacity-50',
+        'group block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         className,
       )}
     >
@@ -69,32 +65,14 @@ export function OptionTile({
         }}
         className="sr-only"
       />
-      {media ??
-        (Icon ? (
-          <span
-            aria-hidden
-            className={cn(
-              'inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken',
-              checked ? 'text-accent-fg' : 'text-fg-muted',
-            )}
-          >
-            <Icon className="size-5" />
-          </span>
-        ) : null)}
-      {checked ? (
-        <span
-          aria-hidden
-          className="absolute top-2.5 right-2.5 inline-flex size-5 items-center justify-center rounded-full bg-accent text-accent-on"
-        >
-          <Tick draw className="size-3.5 wl-check" />
-        </span>
-      ) : null}
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-fg-strong">{label}</span>
-        {description ? (
-          <span className="line-clamp-3 text-xs text-fg-muted">{description}</span>
-        ) : null}
-      </span>
+      <TileFace
+        label={label}
+        description={description}
+        icon={Icon}
+        media={media}
+        checked={checked}
+        gated={disabled}
+      />
     </label>
   );
 }

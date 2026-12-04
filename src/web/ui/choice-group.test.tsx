@@ -152,6 +152,51 @@ describe('ChoiceGroup single', () => {
       />,
     );
     expect(screen.getAllByRole('radio')).toHaveLength(3);
+    const alpha = screen.getByRole('radio', { name: /Alpha/ });
+    expect(alpha.querySelector('svg')).not.toBeNull();
+    expect(alpha).toHaveTextContent('Alpha');
+    expect(alpha).toHaveTextContent('First');
+    expect(alpha.querySelector('.border-accent.bg-accent-subtle')).not.toBeNull();
+    expect(alpha.querySelector('.rounded-full.bg-accent .wl-choice-pop')).not.toBeNull();
+  });
+
+  it('ties a section label to its options as a group, and the error line has an alert icon', () => {
+    render(
+      <ChoiceGroup
+        label="Pick"
+        idPrefix="p"
+        sections={sections}
+        value="a"
+        onChange={() => {}}
+        error="Choose one."
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'Works in' })).toContainElement(
+      screen.getByRole('radio', { name: /Alpha/ }),
+    );
+    expect(screen.getByRole('alert').querySelector('svg.size-3')).not.toBeNull();
+  });
+
+  it('marks a single choice with a dot and a multiple one with a tick', () => {
+    const { rerender } = render(
+      <ChoiceGroup label="Pick" idPrefix="p" sections={sections} value="a" onChange={() => {}} />,
+    );
+    const one = screen.getByRole('radio', { name: /Alpha/ });
+    expect(one.querySelector('svg.wl-choice-pop')).toBeNull();
+    expect(one.querySelector('span.wl-choice-pop')).not.toBeNull();
+    rerender(
+      <ChoiceGroup
+        multiple
+        label="Pick"
+        idPrefix="p"
+        sections={sections}
+        value={['a']}
+        onChange={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole('checkbox', { name: /Alpha/ }).querySelector('svg.wl-choice-pop'),
+    ).not.toBeNull();
   });
 });
 
