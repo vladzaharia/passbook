@@ -177,7 +177,13 @@ it('asks once for a burst of choices, 300 ms after the last', async () => {
 
 it('shows the rail summaries, the bands and what happens for an email to holders', async () => {
   const { fetchMock } = renderTags(
-    <BulkChannelsDialog open onOpenChange={() => {}} orgId="o1" ids={['a', 'b']} onDone={() => {}} />,
+    <BulkChannelsDialog
+      open
+      onOpenChange={() => {}}
+      orgId="o1"
+      ids={['a', 'b']}
+      onDone={() => {}}
+    />,
     { '/api/v1/passes/bulk/channels': () => json({ done: 2, skipped: [{ id: 'x', code: 'x' }] }) },
   );
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
