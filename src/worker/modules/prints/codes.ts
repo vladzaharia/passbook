@@ -2,7 +2,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { encodePrintCode, normalisePrintCode } from '../../../shared/print-code.ts';
 import { derivedHmacKey, macKeyVersion } from '../../platform/crypto.ts';
 import { toHex } from '../../platform/ids.ts';
-import { macRootVersions } from '../../platform/mac-roots.ts';
+import { parseKekVersion } from '../../platform/mac-key-config.ts';
+import { macRootUnavailable, macRootVersions } from '../../platform/mac-roots.ts';
 
 const encoder = new TextEncoder();
 /**
@@ -12,8 +13,24 @@ const encoder = new TextEncoder();
  */
 export const currentPrintKeyVersion = (env: object): number => macKeyVersion(env);
 
-/** The root versions still in env, ascending. A code under a version not listed here no longer verifies. */
-export const livePrintKeyVersions = (env: object): number[] => macRootVersions(env);
+/** `PRINT_CODE_MIN_VERSION`: the lowest key version whose codes still verify; unset means no floor. */
+function printKeyFloor(env: object): number {
+  const raw = (env as Record<string, unknown>).PRINT_CODE_MIN_VERSION;
+  if (raw === undefined || raw === null || raw === '') return 1;
+  const version = parseKekVersion(raw);
+  if (version === null)
+    throw macRootUnavailable('PRINT_CODE_MIN_VERSION must be a KEK version number');
+  return version;
+}
+
+/**
+ * The root versions codes verify under, ascending: those still in env and at or above the floor. A code under a
+ * version not listed here no longer verifies (retired).
+ */
+export const livePrintKeyVersions = (env: object): number[] => {
+  const floor = printKeyFloor(env);
+  return macRootVersions(env).filter((v) => v >= floor);
+};
 
 export const printKeyVersionLive = (env: object, version: number): boolean =>
   livePrintKeyVersions(env).includes(version);

@@ -137,3 +137,31 @@ describe('print code key versions', () => {
     expect((await resolve(s, third.code)).kind).not.toBe('refused');
   });
 });
+
+describe('print code floor', () => {
+  it('stops a v1 print resolving once PRINT_CODE_MIN_VERSION is 2, and resolves it again when unset', async () => {
+    const s = await kit.scanner({ templateIds: [tpl] });
+    const pass = await printable();
+    delete env().MAC_KEY_VERSION;
+    const old = await mint(pass.id);
+    expect(await versionOf(old.id)).toBe(1);
+    addRoot(2);
+    expect((await resolve(s, old.code)).kind).not.toBe('refused');
+    env().PRINT_CODE_MIN_VERSION = '2';
+    expect(await resolve(s, old.code)).toMatchObject({ kind: 'refused', card: null });
+    // Reopening the retired print reprints it under the current version.
+    const again = await mint(pass.id);
+    expect(await versionOf(again.id)).toBe(2);
+    expect((await resolve(s, again.code)).kind).not.toBe('refused');
+    delete env().PRINT_CODE_MIN_VERSION;
+    expect((await resolve(s, again.code)).kind).not.toBe('refused');
+  });
+
+  it('refuses an invalid floor as a config error', async () => {
+    env().PRINT_CODE_MIN_VERSION = 'two';
+    await expect(printCodeRefs(kit.env, 'org-1', 'live', 'ABC')).rejects.toMatchObject({
+      code: 'MAC_ROOT_UNAVAILABLE',
+    });
+    delete env().PRINT_CODE_MIN_VERSION;
+  });
+});
