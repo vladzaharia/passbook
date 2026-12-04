@@ -131,7 +131,13 @@ export function NewKeysetDialog({
       {w.id === 'review' ? (
         <WizardReview
           onEdit={w.go}
-          {...(generate ? { note: 'The keys are shown once, after you create it.' } : {})}
+          {...(generate
+            ? {
+                consequences: [
+                  { icon: KeyRound, text: 'The keys are shown once, after you create it.' },
+                ],
+              }
+            : {})}
           sections={[
             {
               id: 'keyset',

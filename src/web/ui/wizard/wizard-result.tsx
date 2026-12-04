@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from 'react';
 import { DialogContent } from '../dialog.tsx';
-import { DoneView } from '../done-view.tsx';
+import { type DoneNext, type DoneSecondary, DoneView } from '../done-view.tsx';
 
 /** What a finish hands over: the dialog shows the title and icon in its header and the body under it. */
 export interface ResultSpec {
@@ -12,8 +12,28 @@ export interface ResultSpec {
   body?: ReactNode;
   /** DoneView's consequence line. */
   line?: ReactNode;
+  /** "What happens next", two or three items. */
+  next?: readonly DoneNext[];
+  /** An outline button before Done ("Invite another"). */
+  secondary?: DoneSecondary;
+  /** The Done button's label. */
+  doneLabel?: string;
   /** A Done button under the body. Leave it out when the body has its own gate (SecretReveal). */
   onDone?: () => void;
+}
+
+/** The ResultSpec's part of a DoneView's props. */
+export function doneProps(r: ResultSpec) {
+  return {
+    title: r.title,
+    line: r.line,
+    next: r.next,
+    secondary: r.secondary,
+    doneLabel: r.doneLabel,
+    onDone: r.onDone,
+    // A body with no Done of its own is a reveal that gates itself: no check beside the buddy.
+    check: !(r.body && !r.onDone),
+  };
 }
 
 /** The icon and title as the dialog's heading. */
@@ -60,7 +80,7 @@ export function ResultDialogContent({
       onInteractOutside={(e) => e.preventDefault()}
       onEscapeKeyDown={(e) => e.preventDefault()}
     >
-      <DoneView title={result.title} line={result.line} onDone={result.onDone} showTitle={false}>
+      <DoneView {...doneProps(result)} showTitle={false}>
         {result.body}
       </DoneView>
     </DialogContent>

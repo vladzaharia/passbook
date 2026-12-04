@@ -1,5 +1,5 @@
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router';
-import { PenTool } from 'lucide-react';
+import { Info, PenTool } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { markMinted } from '../../lib/motion.ts';
@@ -232,7 +232,7 @@ function Loaded({
           {w.id === 'review' ? (
             <WizardReview
               level={3}
-              note={designerNote}
+              consequences={designerNote ? [{ icon: Info, text: designerNote }] : undefined}
               onEdit={w.go}
               preview={wide ? undefined : stage}
               sections={[

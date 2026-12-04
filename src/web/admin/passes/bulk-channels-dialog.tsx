@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { CHANNELS, type Channel } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY, CHANNEL_LABEL } from '@/shared/copy/channels.ts';
@@ -162,7 +163,7 @@ export function BulkChannelsDialog({
               <BulkPreview preview={preview.data.preview} replace={replacing} />
             ) : null
           }
-          {...(off && !replacing ? { note: ask.description } : {})}
+          {...(off && !replacing ? { consequences: [{ icon: Info, text: ask.description }] } : {})}
         />
       ) : null}
     </WizardDialog>
