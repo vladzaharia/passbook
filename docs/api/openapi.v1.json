@@ -11294,6 +11294,9 @@
             "type": "object",
             "additionalProperties": {}
           },
+          "personalized": {
+            "type": "boolean"
+          },
           "fieldSources": {
             "type": "object",
             "additionalProperties": {
@@ -11942,6 +11945,7 @@
           "ownerName",
           "ownerEmail",
           "personalization",
+          "personalized",
           "fieldSources",
           "passJson",
           "assetBaseUrl",
@@ -138228,6 +138232,7 @@
           "BUNDLE_EMPTY",
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
+          "CREDENTIAL_STALE",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -185630,7 +185635,13 @@
     },
     "/api/v1/passes/{id}/personalization/reset": {
       "post": {
-        "summary": "Discard the Apple personalization and send the holder a new pass",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Discard the Apple personalization and send the holder a new pass (Idempotency-Key supported)",
         "tags": [
           "passes"
         ],
@@ -185676,16 +185687,6 @@
           "resource": "passes.personalization",
           "method": "reset"
         },
-        "security": [
-          {
-            "apiKey": [
-              "passes:write"
-            ]
-          },
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -185693,7 +185694,6 @@
         },
         "x-codes": [
           "ACTOR_CHANGED",
-          "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
@@ -185706,16 +185706,17 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "HOLDER_TRANSFER_PENDING",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "INVALID_INPUT",
           "LINEAGE_CHANGED",
-          "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
@@ -271026,6 +271027,7 @@
           "BADGE_LINK_USED",
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
+          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

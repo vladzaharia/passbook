@@ -2,12 +2,68 @@
   "date": "2026-12-04",
   "changes": [
     {
+      "key": "GET /api/v1/passes/{id} 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.personalized: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.personalized: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.personalized: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.personalized: field added",
+      "note": ""
+    },
+    {
       "key": "POST /api/v1/passes/{id}/personalization/reset new operation",
       "class": "additive",
       "operationId": "passes.postPassesByIdPersonalizationReset",
       "op": "POST /api/v1/passes/{id}/personalization/reset",
       "change": "new operation",
       "note": "Resets a pass's Apple personalization by rotating its credential to the same holder."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.personalized: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.personalized: field added",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.personalized: field added",
+      "class": "additive",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.personalized: field added",
+      "note": ""
     }
   ]
 }

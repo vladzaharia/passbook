@@ -3978,19 +3978,6 @@ class PassesMemberPhotoResource:
         return self._core.request("PUT", f"/api/v1/passes/{_p(id)}/member-photo", body=body, result=m.PassesMemberPhotoUploadResult, **opts)
 
 
-class PassesPersonalizationResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def reset(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PassesPersonalizationResetResult:
-        """Discard the Apple personalization and send the holder a new pass `POST /api/v1/passes/{id}/personalization/reset`"""
-        return self._core.request("POST", f"/api/v1/passes/{_p(id)}/personalization/reset", result=m.PassesPersonalizationResetResult, **opts)
-
-
 class PassesPrintsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4092,7 +4079,6 @@ class PassesResource:
         self.versions = PassesVersionsResource(core)
         self.activity = PassesActivityResource(core)
         self.member_photo = PassesMemberPhotoResource(core)
-        self.personalization = PassesPersonalizationResource(core)
         self.prints = PassesPrintsResource(core)
         self.stamps = PassesStampsResource(core)
 

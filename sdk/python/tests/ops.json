@@ -10249,6 +10249,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10692,6 +10693,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10781,6 +10783,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11199,6 +11202,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11518,28 +11522,6 @@
   "published": true,
   "http": "POST",
   "path": "/api/v1/passes/{id}/new-code",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
-  }
- },
- {
-  "id": "passes.postPassesByIdPersonalizationReset",
-  "call": "passes.personalization.reset",
-  "published": true,
-  "http": "POST",
-  "path": "/api/v1/passes/{id}/personalization/reset",
   "pathParams": [
    {
     "name": "id",
@@ -11881,6 +11863,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -12083,6 +12066,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -12215,6 +12199,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",

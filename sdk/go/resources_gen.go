@@ -4326,25 +4326,6 @@ func (r *PassesMemberPhotoResource) Upload(ctx context.Context, id string, body 
 	return &out, nil
 }
 
-type PassesPersonalizationResource struct {
-	c *core
-}
-
-func newPassesPersonalizationResource(c *core) *PassesPersonalizationResource {
-	return &PassesPersonalizationResource{
-		c: c,
-	}
-}
-
-// Reset Discard the Apple personalization and send the holder a new pass `POST /api/v1/passes/{id}/personalization/reset`
-func (r *PassesPersonalizationResource) Reset(ctx context.Context, id string, opts ...RequestOption) (*PassesPersonalizationResetResult, error) {
-	var out PassesPersonalizationResetResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/personalization/reset"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type PassesPrintsResource struct {
 	c *core
 }
@@ -4431,36 +4412,34 @@ func (r *PassesStampsResource) Apply(ctx context.Context, id string, body *Passe
 }
 
 type PassesResource struct {
-	c               *core
-	Agreements      *PassesAgreementsResource
-	Assets          *PassesAssetsResource
-	Channels        *PassesChannelsResource
-	CheckInRules    *PassesCheckInRulesResource
-	Connection      *PassesConnectionResource
-	Devices         *PassesDevicesResource
-	Versions        *PassesVersionsResource
-	Activity        *PassesActivityResource
-	MemberPhoto     *PassesMemberPhotoResource
-	Personalization *PassesPersonalizationResource
-	Prints          *PassesPrintsResource
-	Stamps          *PassesStampsResource
+	c            *core
+	Agreements   *PassesAgreementsResource
+	Assets       *PassesAssetsResource
+	Channels     *PassesChannelsResource
+	CheckInRules *PassesCheckInRulesResource
+	Connection   *PassesConnectionResource
+	Devices      *PassesDevicesResource
+	Versions     *PassesVersionsResource
+	Activity     *PassesActivityResource
+	MemberPhoto  *PassesMemberPhotoResource
+	Prints       *PassesPrintsResource
+	Stamps       *PassesStampsResource
 }
 
 func newPassesResource(c *core) *PassesResource {
 	return &PassesResource{
-		c:               c,
-		Agreements:      newPassesAgreementsResource(c),
-		Assets:          newPassesAssetsResource(c),
-		Channels:        newPassesChannelsResource(c),
-		CheckInRules:    newPassesCheckInRulesResource(c),
-		Connection:      newPassesConnectionResource(c),
-		Devices:         newPassesDevicesResource(c),
-		Versions:        newPassesVersionsResource(c),
-		Activity:        newPassesActivityResource(c),
-		MemberPhoto:     newPassesMemberPhotoResource(c),
-		Personalization: newPassesPersonalizationResource(c),
-		Prints:          newPassesPrintsResource(c),
-		Stamps:          newPassesStampsResource(c),
+		c:            c,
+		Agreements:   newPassesAgreementsResource(c),
+		Assets:       newPassesAssetsResource(c),
+		Channels:     newPassesChannelsResource(c),
+		CheckInRules: newPassesCheckInRulesResource(c),
+		Connection:   newPassesConnectionResource(c),
+		Devices:      newPassesDevicesResource(c),
+		Versions:     newPassesVersionsResource(c),
+		Activity:     newPassesActivityResource(c),
+		MemberPhoto:  newPassesMemberPhotoResource(c),
+		Prints:       newPassesPrintsResource(c),
+		Stamps:       newPassesStampsResource(c),
 	}
 }
 
