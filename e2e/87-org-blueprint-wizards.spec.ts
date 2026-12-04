@@ -149,12 +149,14 @@ test('Use blueprint: logo, Edit from Review, Open designer', async ({ page }) =>
   const forAll = page.getByRole('switch', { name: 'Use for all passes' });
   if ((await forAll.isVisible()) && (await forAll.getAttribute('aria-checked')) === 'true')
     await forAll.click();
+  await expect(
+    page.getByText("Your choices here won't carry over.", { exact: false }),
+  ).toBeVisible();
   await page.getByRole('button', { name: /^(Next|Review)$/ }).click();
 
   await expect(page.getByRole('heading', { name: 'Check and create' })).toBeVisible();
   const lookSection = page.getByRole('region', { name: 'Look' });
   await expect(lookSection.getByText('brand.png')).toBeVisible();
-  await expect(page.getByText("Your choices here won't carry over to the designer.")).toBeVisible();
 
   // Edit from Review goes back to the step; Open designer carries the name.
   await page.getByRole('button', { name: 'Edit name' }).click();

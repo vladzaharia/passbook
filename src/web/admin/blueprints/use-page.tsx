@@ -1,15 +1,6 @@
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router';
-import {
-  Copy,
-  ImageIcon,
-  Info,
-  Layers,
-  Palette,
-  PenTool,
-  SlidersHorizontal,
-  Tag,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Layers, PenTool } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { markMinted } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
@@ -37,12 +28,16 @@ import { saveOrgBrand, unbranded } from './org-brand.ts';
 import { colourName, QuickFields, useQuickFields } from './quick-fields.tsx';
 import { choicesOf, docOfVersion } from './quick-setup.ts';
 import { useBlueprintRequest } from './use-request.ts';
+import { reviewParts } from './use-review.ts';
 import { UseStage } from './use-stage.tsx';
 
 const crumbs = (orgId: string, name?: string) => [
   { label: 'Blueprints', to: `/admin/o/${orgId}/blueprints` },
   { label: name ?? 'Blueprint' },
 ];
+
+const DESIGNER_NOTE =
+  "Open designer starts from the blueprint. Your choices here won't carry over.";
 
 const STEPS = [
   { id: 'name', title: 'Name', heading: 'Name the template' },
@@ -120,14 +115,20 @@ function Loaded({
 
   const goal = choices.goal ? (quick.goal ?? choices.goal.value) : undefined;
   const currency = choices.currency ? (quick.currency ?? choices.currency.value) : undefined;
-  const look = [quick.logo ? 'Logo' : '', quick.color ? colourName(quick.color) : '']
-    .filter(Boolean)
-    .join(' · ');
+  const look =
+    [
+      quick.logo ? 'Logo' : '',
+      quick.color ? colourName(quick.color) : '',
+      quick.goal !== undefined ? `${quick.goal} stamps` : '',
+      quick.currency ?? '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Blueprint look';
   const w = useWizard<StepId>({
     steps: STEPS.map((s) => ({
       ...s,
       ...(s.id === 'name' ? { summary: name.trim() || undefined } : {}),
-      ...(s.id === 'look' ? { summary: look || 'Blueprint look' } : {}),
+      ...(s.id === 'look' ? { summary: look } : {}),
     })),
     errors: { name: name.trim() ? {} : { name: 'Enter a name.' } },
     hints: { name: 'Name the template.' },
@@ -154,8 +155,8 @@ function Loaded({
       });
     },
   });
-  const designerNote =
-    quick.touched && !phone ? "Your choices here won't carry over to the designer." : undefined;
+  const designerNote = quick.touched && !phone ? DESIGNER_NOTE : undefined;
+  const switchId = useId();
   const stage = <UseStage preview={preview} quick={quick} orgName={orgName} />;
   const cancel = () =>
     canGoBack ? router.history.back() : void navigate({ to: '/admin/o/$orgId', params: { orgId } });
@@ -206,46 +207,15 @@ function Loaded({
           step: 'review',
           onEdit: w.go,
           preview: wide ? undefined : stage,
-          consequences: [
-            { icon: Copy, text: 'Your copy is yours to edit. The blueprint does not change.' },
-            ...(brandLine && orgName
-              ? [{ icon: Layers, text: `${brandLine} of ${orgName}.` }]
-              : []),
-            ...(designerNote ? [{ icon: Info, text: designerNote }] : []),
-          ],
-          sections: [
-            {
-              id: 'name',
-              title: 'Name',
-              rows: [{ icon: Tag, title: name.trim(), line: 'Template name' }],
-            },
-            {
-              id: 'look',
-              title: 'Look',
-              rows: [
-                {
-                  icon: ImageIcon,
-                  title: 'Logo',
-                  line: quick.logo?.name ?? 'From the blueprint',
-                },
-                {
-                  icon: Palette,
-                  title: 'Colour',
-                  line: quick.color ? colourName(quick.color) : 'From the blueprint',
-                  ...(quick.color ? { meta: toHex(quick.color) } : {}),
-                },
-                ...(goal !== undefined
-                  ? [{ icon: SlidersHorizontal, title: 'Stamps for a reward', line: String(goal) }]
-                  : []),
-                ...(currency !== undefined
-                  ? [{ icon: SlidersHorizontal, title: 'Currency', line: currency }]
-                  : []),
-                ...(reaches
-                  ? [{ icon: Layers, title: 'Use for all passes', line: brandAll ? 'Yes' : 'No' }]
-                  : []),
-              ],
-            },
-          ],
+          ...reviewParts({
+            name: name.trim(),
+            quick,
+            goal,
+            currency,
+            brandLine,
+            orgName,
+            switchRow: reaches ? brandAll : undefined,
+          }),
         }}
       >
         {w.id === 'name' ? (
@@ -273,19 +243,21 @@ function Loaded({
                     ? brandingUrl(orgId, 'logo', orgBrand.logo.value.sha)
                     : null,
                 colors: orgSetsColors && bg ? (parseColor(bg) ?? null) : null,
-                // The switch below is how a choice reaches the organization.
-                canWrite: false,
               }}
             />
+            {designerNote ? <p className="text-sm text-fg-muted">{designerNote}</p> : null}
             {canBrand ? (
               <div className="flex min-h-9 items-center justify-between gap-3 border-t border-border pt-4">
                 <span className="flex items-center gap-1 text-sm font-medium text-fg-strong">
-                  Use for all passes
+                  <label htmlFor={switchId} className="cursor-pointer">
+                    Use for all passes
+                  </label>
                   <InfoTip label="About Use for all passes">
                     Also sets this logo and colour as your pass brand.
                   </InfoTip>
                 </span>
                 <Switch
+                  id={switchId}
                   aria-label="Use for all passes"
                   checked={brandAll}
                   onCheckedChange={setForAll}

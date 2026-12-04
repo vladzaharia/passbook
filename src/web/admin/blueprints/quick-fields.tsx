@@ -28,11 +28,10 @@ const presetName = (c: Rgb) => PRESETS.find((p) => toHex(p.rgb) === toHex(c))?.n
 /** A colour's name: an offered one by name, any other by its hex. */
 export const colourName = (c: Rgb) => presetName(c) ?? toHex(c);
 
-/** What the organization already sets, and whether this person may write the organization's brand. */
+/** What the organization already sets. */
 export interface OrgBrandInfo {
   logoUrl: string | null;
   colors: Rgb | null;
-  canWrite: boolean;
 }
 
 export interface QuickState {

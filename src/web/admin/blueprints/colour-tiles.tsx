@@ -65,8 +65,12 @@ export function ColourTiles({
     );
   };
   return (
-    <fieldset ref={root} className="@container m-0 min-w-0 border-0 p-0">
-      <legend className="sr-only">Card colour</legend>
+    <fieldset
+      ref={root}
+      role="radiogroup"
+      aria-label="Card colour"
+      className="@container m-0 min-w-0 border-0 p-0"
+    >
       <div className="grid grid-cols-3 gap-2 @max-[34rem]:grid-cols-2 @max-[26rem]:grid-cols-1">
         {tile('', 'Blueprint', undefined, undefined)}
         {colours.map((c) => tile(toHex(c.rgb), c.name, toHex(c.rgb), c.rgb))}
