@@ -50,4 +50,33 @@ describe('DoneView', () => {
     expect(screen.getByTestId('ring')).toBeInTheDocument();
     expect(screen.queryByRole('heading')).toBeNull();
   });
+
+  it('lists what happens next, numbered, with a secondary beside Done', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const onSelect = vi.fn();
+    const onDone = vi.fn();
+    const { container } = render(
+      <DoneView
+        title="Sent"
+        next={[{ title: 'The email arrives', line: 'It has the link.' }, { title: 'They sign in' }]}
+        secondary={{ label: 'Invite another', onSelect }}
+        doneLabel="Close"
+        onDone={onDone}
+      />,
+    );
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('1The email arrivesIt has the link.');
+    expect(container.querySelector('[data-done-check]')).not.toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Invite another' }));
+    expect(onSelect).toHaveBeenCalledOnce();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Close' }));
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('draws no check on a sorry buddy', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { container } = render(<DoneView title="Failed" mood="sad" scene="sorry" />);
+    expect(container.querySelector('[data-done-check]')).toBeNull();
+  });
 });
