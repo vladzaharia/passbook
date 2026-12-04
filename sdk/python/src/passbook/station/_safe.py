@@ -18,3 +18,7 @@ _URL = re.compile(r"https?://\S+")
 
 def scrub(text: str) -> str:
     return _URL.sub("<url>", _HEX.sub("<hex>", text))
+
+# The HTTP libraries log request lines at INFO; the station keeps them off every handler.
+for _name in ("httpx", "httpcore"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
