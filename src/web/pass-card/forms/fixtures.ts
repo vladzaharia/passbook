@@ -9,15 +9,17 @@ import { drawPaperCode } from '../../paper/drawing.ts';
 import type { TicketProps } from '../../paper/ticket.tsx';
 import type { FormsData } from './types.ts';
 
+const ORG = { name: 'Northwind Climbing', color: '#b5400a' };
 const NOW = new Date('2026-10-31T12:00:00Z');
 const ZONE = 'America/Los_Angeles';
 const HOLDER = 'Robin Practice';
 
 /** One neutral blueprint and one holder drive all five forms. */
 export async function formsFixture(): Promise<FormsData> {
-  const { passJson, manifest, personalization } = await blueprintPass('starter-day-pass', {
-    memberName: HOLDER,
-  });
+  const built = await blueprintPass('starter-day-pass', { memberName: HOLDER });
+  const { manifest, personalization } = built;
+  // The blueprint's stand-in organisation becomes the one org every form shows.
+  const passJson = { ...built.passJson, organizationName: ORG.name, logoText: ORG.name };
   const ticket = (size: PaperSize): TicketProps => {
     const design = resolvePaper({ schema: 1, size, barcode: 'qr', kind: 'membership' });
     return {
@@ -29,7 +31,7 @@ export async function formsFixture(): Promise<FormsData> {
     };
   };
   return {
-    org: { name: 'Northwind Climbing', color: '#b5400a' },
+    org: ORG,
     template: manifest.name,
     holder: HOLDER,
     passJson,

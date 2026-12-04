@@ -67,6 +67,11 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
       const r = toStage(rect, frame);
       if (r.w > 0 && r.h > 0) avoid.push(r);
     }
+    for (const el of Array.from(doc.querySelectorAll('a, button'))) {
+      if (el.closest('.pf-marker, .pf-chip')) continue;
+      const r = toStage(el.getBoundingClientRect(), frame);
+      if (r.w > 0 && r.h > 0) avoid.push(r);
+    }
   }
   return box ? { box, avoid, bounds: { w: o.width, h: o.height } } : null;
 }

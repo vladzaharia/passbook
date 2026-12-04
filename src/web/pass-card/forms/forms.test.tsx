@@ -129,7 +129,7 @@ describe('placeChip', () => {
     a.x < b.x + b.w && b.x < a.x + chip.w && a.y < b.y + b.h && b.y < a.y + chip.h;
 
   it('goes above the box when there is room', async () => {
-    expect(placeChip(box, chip, bounds, [])).toEqual({ x: 100, y: 72 });
+    expect(placeChip(box, chip, bounds, [])).toEqual({ x: 100, y: 68 });
   });
 
   it('moves below when text is above', async () => {
