@@ -30239,6 +30239,209 @@
           "subscription"
         ]
       },
+      "OrgsRolesListResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "billing"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org:read",
+                      "org:manage",
+                      "members:read",
+                      "members:manage",
+                      "integrations:read",
+                      "integrations:manage",
+                      "templates:read",
+                      "templates:author",
+                      "templates:review",
+                      "templates:publish",
+                      "passes:read",
+                      "passes:operate",
+                      "messages:read",
+                      "messages:manage",
+                      "scanning:read",
+                      "scanning:manage",
+                      "audit:read",
+                      "logs:read",
+                      "billing:read",
+                      "billing:manage"
+                    ]
+                  }
+                },
+                "requiresAdvanced": {
+                  "type": "boolean"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "includedFrom": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "label",
+                "summary",
+                "rank",
+                "capabilities",
+                "requiresAdvanced",
+                "available",
+                "includedFrom"
+              ]
+            }
+          },
+          "addOns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "billing"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org:read",
+                      "org:manage",
+                      "members:read",
+                      "members:manage",
+                      "integrations:read",
+                      "integrations:manage",
+                      "templates:read",
+                      "templates:author",
+                      "templates:review",
+                      "templates:publish",
+                      "passes:read",
+                      "passes:operate",
+                      "messages:read",
+                      "messages:manage",
+                      "scanning:read",
+                      "scanning:manage",
+                      "audit:read",
+                      "logs:read",
+                      "billing:read",
+                      "billing:manage"
+                    ]
+                  }
+                },
+                "requiresAdvanced": {
+                  "type": "boolean"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "includedFrom": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "label",
+                "summary",
+                "rank",
+                "capabilities",
+                "requiresAdvanced",
+                "available",
+                "includedFrom"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "levels",
+          "addOns"
+        ]
+      },
       "BillingRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -149461,6 +149664,116 @@
           "method": "retrieve"
         },
         "description": "The organization's plan: each limit with how much is used, the features it can use now, and the smallest PassBook footer the plan allows.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/roles": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the organization roles: levels and add-ons, with what the plan allows",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsRolesListResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "levels": [
+                    {
+                      "role": "org_admin",
+                      "label": "Northwind Climbing",
+                      "summary": "Everything, including members.",
+                      "rank": 4,
+                      "capabilities": [
+                        "org:read"
+                      ],
+                      "requiresAdvanced": false,
+                      "available": false,
+                      "includedFrom": {
+                        "id": "0193a1b2-7c00-7000-8000-8e225e6afef4",
+                        "name": "Northwind Climbing"
+                      }
+                    }
+                  ],
+                  "addOns": [
+                    {
+                      "role": "org_admin",
+                      "label": "Northwind Climbing",
+                      "summary": "Create and edit templates.",
+                      "rank": 4,
+                      "capabilities": [
+                        "org:read"
+                      ],
+                      "requiresAdvanced": false,
+                      "available": false,
+                      "includedFrom": {
+                        "id": "0193a1b2-7c00-7000-8000-f74ad31b3e5a",
+                        "name": "Northwind Climbing"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "orgs.getOrgsByIdRoles",
+        "x-sdk": {
+          "resource": "orgs.roles",
+          "method": "list"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

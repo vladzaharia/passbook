@@ -8309,6 +8309,36 @@ type OrgsRetrievePassSetupQuery struct {
 
 type OrgsRetrievePassSetupResult = PassSetup
 
+type OrgsRolesListResponse struct {
+	OrgID  string                            `json:"orgId"`
+	Levels []OrgsRolesListResponseLevelsItem `json:"levels"`
+	AddOns []OrgsRolesListResponseAddOnsItem `json:"addOns"`
+}
+
+type OrgsRolesListResponseAddOnsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResponseLevelsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResult = OrgsRolesListResponse
+
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 type OrgsStageBrandAssetParams struct {

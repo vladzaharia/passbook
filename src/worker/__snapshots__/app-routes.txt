@@ -248,6 +248,11 @@ GET /api/v1/orgs/:id/plan
 GET /api/v1/orgs/:id/plan
 GET /api/v1/orgs/:id/plan
 ALL /api/v1/orgs/*
+ALL /api/v1/orgs/:id/roles
+GET /api/v1/orgs/:id/roles
+GET /api/v1/orgs/:id/roles
+GET /api/v1/orgs/:id/roles
+ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/billing
 GET /api/v1/orgs/:id/billing
 GET /api/v1/orgs/:id/billing

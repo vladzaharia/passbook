@@ -3561,10 +3561,30 @@ func (r *OrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+type OrgsRolesResource struct {
+	c *core
+}
+
+func newOrgsRolesResource(c *core) *OrgsRolesResource {
+	return &OrgsRolesResource{
+		c: c,
+	}
+}
+
+// List List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`
+func (r *OrgsRolesResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsRolesListResult, error) {
+	var out OrgsRolesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/roles"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
 	Plan         *OrgsPlanResource
+	Roles        *OrgsRolesResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3572,6 +3592,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		c:            c,
 		Entitlements: newOrgsEntitlementsResource(c),
 		Plan:         newOrgsPlanResource(c),
+		Roles:        newOrgsRolesResource(c),
 	}
 }
 
