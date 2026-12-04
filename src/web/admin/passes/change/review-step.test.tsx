@@ -29,6 +29,7 @@ const wizard = (isFetching: boolean, kind = 'fields') =>
     startMs: null,
     rows: [{ id: 'r', key: 'name', op: 'set', value: 'Sam', amount: '1', unit: 'Y' }],
     fields: [{ key: 'name', label: 'Member name' }],
+    timeZone: 'America/Los_Angeles',
   }) as unknown as ChangeWizard;
 
 describe('the review step while it re-checks', () => {
@@ -63,8 +64,14 @@ describe('the review bands and what happens', () => {
   it('says the update, and the undo only when the run can be undone', () => {
     const lines = (kind: string) =>
       reviewConsequences(wizard(false, kind), data as never).map((c) => c.text);
-    expect(lines('fields')).toEqual(['1,240 passes update.', 'You can undo it for 24 hours.']);
-    expect(lines('void')).toEqual(['1,240 passes are voided.', 'You can undo it for 24 hours.']);
+    expect(lines('fields')).toEqual([
+      '1,240 passes update.',
+      'You can undo it for 24 hours. Restores silently.',
+    ]);
+    expect(lines('void')).toEqual([
+      '1,240 passes are voided.',
+      'You can undo it for 24 hours. Restores silently.',
+    ]);
     expect(lines('design')).toEqual(['1,240 passes move to the latest design.']);
   });
 });

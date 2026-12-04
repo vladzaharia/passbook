@@ -1,5 +1,6 @@
 import {
   AddRow,
+  ChoiceGroup,
   FormField,
   Input,
   RepeatCard,
@@ -9,22 +10,19 @@ import {
 } from '../../../ui/index.ts';
 import type { FieldDef } from '../schema-form/index.ts';
 import { CHANGE_COPY as C } from './copy.ts';
-import { type FieldRow, newRow, opLabel, opsFor, rowErrors, type Unit } from './model.ts';
+import { type FieldRow, newRow, opLabel, opsFor, rowErrors } from './model.ts';
+import { rowLine } from './row-text.ts';
 import { ValueControl } from './value-control.tsx';
 
 const UNITS = (['D', 'W', 'M', 'Y'] as const).map((value) => ({ value, label: C.units[value] }));
 
 /** The chips of a collapsed card: what it does, or why it is not ready. */
-function chipsOf(row: FieldRow, error: string | undefined): string[] {
-  if (error) return [error];
-  if (row.op === 'clear') return [opLabel('clear')];
-  if (row.op === 'set')
-    return typeof row.value === 'string' || typeof row.value === 'number'
-      ? [`${opLabel('set')} ${row.value}`]
-      : [opLabel('set')];
-  const unit = row.op === 'extend' || row.op === 'shorten' ? ` ${C.units[row.unit]}` : '';
-  return [`${opLabel(row.op)} ${row.amount}${unit}`];
-}
+const chipsOf = (
+  row: FieldRow,
+  field: FieldDef | undefined,
+  error: string | undefined,
+  timeZone: string,
+): string[] => [error ?? rowLine(row, field, timeZone)];
 
 /** One card per field: which field, what to do, and with what. */
 export function FieldRows({
@@ -58,7 +56,7 @@ export function FieldRows({
                 n={i + 1}
                 title={field?.label ?? row.key}
                 placeholder={C.fields.placeholder(i + 1)}
-                summary={chipsOf(row, error)}
+                summary={chipsOf(row, field, error, timeZone)}
                 open={cards.isOpen(row.id)}
                 autoFocus={cards.isFresh(row.id)}
                 invalid={Boolean(error)}
@@ -80,12 +78,13 @@ export function FieldRows({
                     />
                   )}
                 </FormField>
-                <SegmentedControl
+                <ChoiceGroup
+                  idPrefix={`change-op-${row.id}`}
                   label={C.fields.operation}
-                  block
-                  options={ops.map((o) => ({ value: o, label: opLabel(o) }))}
+                  layout="rows"
+                  sections={[{ options: ops.map((o) => ({ value: o, label: opLabel(o) })) }]}
                   value={row.op}
-                  onValueChange={(op) => patch(row.id, { op })}
+                  onChange={(op) => patch(row.id, { op })}
                 />
                 {row.op === 'clear' ? (
                   <p className="text-sm text-fg-muted">
@@ -116,16 +115,12 @@ export function FieldRows({
                       )}
                     </FormField>
                     {row.op === 'extend' || row.op === 'shorten' ? (
-                      <FormField label={C.fields.unit}>
-                        {(control) => (
-                          <Select
-                            {...control}
-                            options={UNITS}
-                            value={row.unit}
-                            onValueChange={(unit) => patch(row.id, { unit: unit as Unit })}
-                          />
-                        )}
-                      </FormField>
+                      <SegmentedControl
+                        label={C.fields.unit}
+                        options={UNITS}
+                        value={row.unit}
+                        onValueChange={(unit) => patch(row.id, { unit })}
+                      />
                     ) : null}
                   </div>
                 )}

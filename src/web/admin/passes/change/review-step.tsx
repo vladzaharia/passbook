@@ -13,8 +13,8 @@ import {
   type WizardReviewSection,
 } from '../../../ui/index.ts';
 import { CHANGE_COPY as C } from './copy.ts';
-import { type FieldRow, opLabel } from './model.ts';
 import { refusalText } from './refusal.ts';
+import { rowLine } from './row-text.ts';
 import { SampleDiffs } from './sample-diffs.tsx';
 import type { ChangeStepId } from './steps.ts';
 import type { ChangeWizard } from './use-change-wizard.ts';
@@ -46,14 +46,6 @@ function Tile({ label, value, i }: { label: string; value: number; i: number }) 
   );
 }
 
-/** One field's change in a line: "set to Sam", "extend by 1 years". */
-export function rowLine(row: FieldRow): string {
-  if (row.op === 'clear') return opLabel('clear');
-  if (row.op === 'set') return `${opLabel('set')} ${String(row.value ?? '')}`.trim();
-  const unit = row.op === 'extend' || row.op === 'shorten' ? ` ${C.units[row.unit]}` : '';
-  return `${opLabel(row.op)} ${row.amount}${unit}`;
-}
-
 /** Whether the finished run offers an undo: something updated, and not a move to the latest design. */
 export const undoable = (w: ChangeWizard, p: Preview) => w.kind !== 'design' && willChange(p) > 0;
 
@@ -66,11 +58,14 @@ export function reviewSections(
   const startAt = w.startMs !== null ? formatDateTime(w.startMs) : null;
   const changeRows =
     w.kind === 'fields'
-      ? w.rows.map((r) => ({
-          icon: Pencil,
-          title: w.fields.find((f) => f.key === r.key)?.label ?? r.key,
-          line: rowLine(r),
-        }))
+      ? w.rows.map((r) => {
+          const field = w.fields.find((f) => f.key === r.key);
+          return {
+            icon: Pencil,
+            title: field?.label ?? r.key,
+            line: rowLine(r, field, w.timeZone),
+          };
+        })
       : [
           w.kind === 'void'
             ? { icon: Ban, title: C.kinds.void, line: C.kindLine.void }
