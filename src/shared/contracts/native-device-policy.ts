@@ -113,11 +113,16 @@ export const DEVICE_MODE_TEARDOWN = [
   'dismissAuthSheet',
   'closeSecondaryWebViews',
   'dropKeepAwake',
-  /** From here, also on a lock release (an `unpaired` 401): the next holder inherits nothing. */
+] as const;
+
+/**
+ * Only when the lock is released (a matching `unpaired` 401 or a read that leaves the locking
+ * type) or the credential is lost, never on a reload: the next holder inherits nothing.
+ */
+export const DEVICE_MODE_RELEASE_WIPE = [
   'wipeCookie',
   'wipeWebsiteData',
   'wipePushToken',
   'wipeOfflineQueue',
   'wipeCachedRosters',
 ] as const;
-export const DEVICE_MODE_RELEASE_WIPE = DEVICE_MODE_TEARDOWN.filter((s) => s.startsWith('wipe'));

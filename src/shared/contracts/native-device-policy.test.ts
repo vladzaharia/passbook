@@ -112,7 +112,7 @@ describe('device mode op policy', () => {
     }
   });
 
-  it('puts the native wipe in the teardown', () => {
+  it('keeps the wipe out of the reload teardown', () => {
     expect(DEVICE_MODE_RELEASE_WIPE).toEqual([
       'wipeCookie',
       'wipeWebsiteData',
@@ -120,6 +120,9 @@ describe('device mode op policy', () => {
       'wipeOfflineQueue',
       'wipeCachedRosters',
     ]);
-    for (const w of DEVICE_MODE_RELEASE_WIPE) expect(DEVICE_MODE_TEARDOWN).toContain(w);
+    for (const step of DEVICE_MODE_TEARDOWN) expect(step.startsWith('wipe')).toBe(false);
+    for (const w of DEVICE_MODE_RELEASE_WIPE) {
+      expect(DEVICE_MODE_TEARDOWN as readonly string[]).not.toContain(w);
+    }
   });
 });
