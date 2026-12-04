@@ -1,11 +1,13 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Info } from 'lucide-react';
+import { Building2, Info, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 import { type CreateOrgSchema, ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
+import { planFacts } from '@/shared/plan-facts.ts';
 import {
+  Button,
   FormField,
   Input,
   SkeletonRows,
@@ -16,6 +18,9 @@ import {
 } from '@/web/ui/index.ts';
 import { useMediaQuery } from '../../lib/media.ts';
 import { markCreated } from '../../ui/created-callout.tsx';
+import { PlanIcon } from '../../ui/plan-icon.tsx';
+import { InfoTip } from '../api-keys/info-tip.tsx';
+import { PlanCompareSheet } from './features/plan-compare-sheet.tsx';
 import { PlanPicker } from './features/plan-picker.tsx';
 import { usePresets } from './features/preset-queries.ts';
 import { useCreateOrg } from './queries.ts';
@@ -34,6 +39,15 @@ type PlanId = NonNullable<z.input<typeof CreateOrgSchema>['preset']>;
 
 /** What a new org starts on when nothing is picked; the server's own default. */
 const DEFAULT_PLAN = 'standard';
+
+const limit = (n: number | null, noun: string) =>
+  n === null ? `Unlimited ${noun}` : `${n} ${noun}`;
+
+/** The plan's two headline caps, from its values. */
+function planLine(values: Parameters<typeof planFacts>[0]): string {
+  const f = planFacts(values);
+  return `${limit(f.passes, 'passes')} \u00b7 ${limit(f.templates, 'templates')}`;
+}
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
 
@@ -64,6 +78,7 @@ export function CreateOrgDialog({
   const [slugEdited, setSlugEdited] = useState(false);
   const [addMe, setAddMe] = useState(true);
   const [preset, setPreset] = useState(DEFAULT_PLAN);
+  const [compare, setCompare] = useState(false);
   const coarse = useMediaQuery('(pointer: coarse)');
   const presets = usePresets();
   const plans = (presets.data?.presets ?? []).filter(
@@ -134,28 +149,28 @@ export function CreateOrgDialog({
               />
             )}
           </FormField>
-          <FormField
-            label="Slug"
-            required
-            error={w.errors.slug}
-            help="Used in links and typed to delete."
-          >
-            {(p) => (
-              <Input
-                {...p}
-                className="font-mono"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                value={slug}
-                onChange={(e) => {
-                  setSlugEdited(true);
-                  setSlug(e.target.value);
-                  w.clearServer('slug');
-                }}
-              />
-            )}
-          </FormField>
+          <div className="relative">
+            <FormField label="Slug" required error={w.errors.slug}>
+              {(p) => (
+                <Input
+                  {...p}
+                  className="font-mono"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  value={slug}
+                  onChange={(e) => {
+                    setSlugEdited(true);
+                    setSlug(e.target.value);
+                    w.clearServer('slug');
+                  }}
+                />
+              )}
+            </FormField>
+            <span className="absolute top-0 right-0">
+              <InfoTip label="About the slug">Used in links and typed to delete.</InfoTip>
+            </span>
+          </div>
           <SwitchRow label="Add me as admin" checked={addMe} onCheckedChange={setAddMe} />
         </>
       ) : null}
@@ -165,44 +180,65 @@ export function CreateOrgDialog({
           {presets.isPending ? (
             <SkeletonRows rows={3} label="Loading plans" />
           ) : (
-            <PlanPicker plans={plans} current={null} picked={preset} onPick={setPreset} />
+            <>
+              <PlanPicker plans={plans} current={null} picked={preset} onPick={setPreset} />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="mt-2 w-fit"
+                onClick={() => setCompare(true)}
+              >
+                Compare plans
+              </Button>
+            </>
           )}
         </fieldset>
       ) : null}
       {w.id === 'review' ? (
         <WizardReview
           onEdit={w.go}
-          {...(presets.isError
-            ? {
-                consequences: [
-                  { icon: Info, text: 'Plans did not load. The default plan is used.' },
-                ],
-              }
-            : {})}
+          consequences={[
+            ...(presets.isError
+              ? [{ icon: Info, text: 'Plans did not load. The default plan is used.' }]
+              : [
+                  {
+                    icon: Building2,
+                    text: `${name.trim()} opens with the ${plan?.label ?? PRESET_LABEL[preset as PlanId]} plan.`,
+                  },
+                ]),
+            ...(addMe ? [{ icon: ShieldCheck, text: 'You are its admin.' }] : []),
+          ]}
           sections={[
             {
               id: 'basics',
-              title: 'Basics',
-              items: [
-                { label: 'Name', value: name.trim() },
-                { label: 'Slug', value: slug, mono: true },
-                { label: 'Admin', value: addMe ? 'You' : 'Nobody yet' },
-              ],
+              title: 'Organization',
+              rows: [{ icon: Building2, title: name.trim(), meta: slug, mono: false }],
             },
             {
               id: 'plan' as const,
               title: 'Plan',
               ...(presets.isError ? { edit: false as const } : {}),
-              items: [
+              rows: [
                 {
-                  label: 'Plan',
-                  value: presets.isError
+                  avatar: <PlanIcon id={presets.isError ? DEFAULT_PLAN : preset} />,
+                  title: presets.isError
                     ? `${PRESET_LABEL[DEFAULT_PLAN]} (default)`
                     : (plan?.label ?? PRESET_LABEL[preset as PlanId]),
+                  ...(plan ? { line: planLine(plan.values) } : {}),
                 },
               ],
             },
           ]}
+        />
+      ) : null}
+      {compare ? (
+        <PlanCompareSheet
+          plans={plans}
+          current=""
+          picked={preset}
+          updatedAt={null}
+          onClose={() => setCompare(false)}
         />
       ) : null}
     </WizardDialog>
