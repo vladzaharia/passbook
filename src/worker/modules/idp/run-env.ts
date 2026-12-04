@@ -14,6 +14,8 @@ export interface RunEnv {
   dry: boolean;
   /** Custom targets the binding refuses on their own (renamed or gone). */
   blocked: ReadonlySet<string>;
+  /** The binding writes the users group (`features.protectedMembers`); absent counts as yes. */
+  members?: boolean;
   /** Keeps the `idp-sync` lease alive; called after each subject. */
   renew: () => Promise<void>;
 }
