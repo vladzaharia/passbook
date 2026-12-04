@@ -8,41 +8,57 @@ import { reserveRun } from './reserve.ts';
 import { sweepStuckRuns } from './stuck-sweep.ts';
 
 let kit: Kit;
+const db = () => kit.env.DB;
 
 beforeAll(async () => {
   kit = await setupKit();
 });
 
+async function org() {
+  const o = await makeOrg(kit.fx, { preset: 'starter' });
+  await syncOrgUsage(kit.ctx, o.id);
+  return o.id;
+}
+const reserve = (orgId: string) =>
+  reserveRun(kit.ctx, {
+    orgId,
+    userId: 'user-1',
+    kind: 'modify',
+    thread: { id: kit.fx.ids.id(), targetKind: 'new', targetId: null },
+  });
+const stateOf = (runId: string) =>
+  first<{ status: string; credits_charged: number }>(
+    db(),
+    'SELECT status, credits_charged FROM ai_runs WHERE id = ?',
+    [runId],
+  );
+
 describe('sweepStuckRuns', () => {
-  it('closes an old open run as crashed, charges the org nothing and frees the org', async () => {
-    const o = await makeOrg(kit.fx, { preset: 'starter' });
-    await syncOrgUsage(kit.ctx, o.id);
-    await run(kit.env.DB, 'DELETE FROM ai_runs');
-    const reserve = () =>
-      reserveRun(kit.ctx, {
-        orgId: o.id,
-        userId: 'user-1',
-        kind: 'modify',
-        thread: { id: kit.fx.ids.id(), targetKind: 'new', targetId: null },
-      });
-    const r = await reserve();
-    await startRun(kit.env.DB, o.id, r.runId, kit.clock.now());
+  it.each([true, false])(
+    'closes a run with no step for 30 minutes as crashed (started: %s), charges nothing and frees the org',
+    async (started) => {
+      const orgId = await org();
+      const r = await reserve(orgId);
+      if (started) await startRun(db(), orgId, r.runId, kit.clock.now());
+      await expect(reserve(orgId)).rejects.toThrow();
 
-    await sweepStuckRuns(kit.ctx);
-    const open = await first<{ status: string }>(
-      kit.env.DB,
-      'SELECT status FROM ai_runs WHERE id = ?',
-      [r.runId],
-    );
-    expect(open?.status).toBe('running');
+      await sweepStuckRuns(kit.ctx);
+      expect((await stateOf(r.runId))?.status).toBe(started ? 'running' : 'queued');
 
+      kit.clock.advance(31 * 60_000);
+      await sweepStuckRuns(kit.ctx);
+      expect(await stateOf(r.runId)).toEqual({ status: 'crashed', credits_charged: 0 });
+      await expect(reserve(orgId)).resolves.toBeDefined();
+    },
+  );
+
+  it('keeps a long run that is still stepping', async () => {
+    const orgId = await org();
+    const r = await reserve(orgId);
+    await startRun(db(), orgId, r.runId, kit.clock.now());
     kit.clock.advance(31 * 60_000);
+    await run(db(), 'UPDATE ai_runs SET updated_at = ? WHERE id = ?', [kit.clock.now(), r.runId]);
     await sweepStuckRuns(kit.ctx);
-    const row = await first<{ status: string; credits_charged: number }>(
-      kit.env.DB,
-      'SELECT status, credits_charged FROM ai_runs WHERE id = ?',
-      [r.runId],
-    );
-    expect(row).toEqual({ status: 'crashed', credits_charged: 0 });
+    expect((await stateOf(r.runId))?.status).toBe('running');
   });
 });

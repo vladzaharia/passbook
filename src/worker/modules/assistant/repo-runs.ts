@@ -219,7 +219,7 @@ export async function passVersionWrittenByRun(
   return row?.revision ?? null;
 }
 
-/** Open runs started before `before`: the Workflow that owned them is gone. */
+/** Open runs with no step since `before` (each phase change bumps `updated_at`): the Workflow that owned them is gone. */
 export async function listStuckRuns(
   db: D1Database,
   before: number,
@@ -227,7 +227,7 @@ export async function listStuckRuns(
 ): Promise<{ orgId: string; id: string }[]> {
   const rows = await all<{ org_id: string; id: string }>(
     db,
-    `SELECT org_id, id FROM ai_runs WHERE status IN ${OPEN} AND started_at < ? ORDER BY started_at LIMIT ?`,
+    `SELECT org_id, id FROM ai_runs WHERE status IN ${OPEN} AND updated_at < ? ORDER BY updated_at LIMIT ?`,
     [before, limit],
   );
   return rows.map((r) => ({ orgId: r.org_id, id: r.id }));

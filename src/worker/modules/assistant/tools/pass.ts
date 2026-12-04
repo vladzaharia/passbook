@@ -12,6 +12,7 @@ import { holdsCapability, requireCapability, runAuthorityOf } from './authority.
 import type { CheckPassChangeInput } from './inputs.ts';
 import { LINK_UNCONFIRMED } from './link-gate.ts';
 import { passLinks } from './link-gate-pass.ts';
+import { withoutPrivateInput } from './pass-privacy.ts';
 import { clearDraft, memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
 import { toolData, toolError } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
@@ -67,32 +68,13 @@ const inputFields = (manifest: TemplateManifest): Record<string, unknown> =>
     unknown
   >;
 
-const CONTACT_WIDGETS = new Set(['email', 'phone']);
-
-/** Inputs that hold an email address or phone number are not sent to the model. */
-function withoutContacts(
-  manifest: TemplateManifest,
-  input: Record<string, unknown>,
-): Record<string, unknown> {
-  const fields = inputFields(manifest) as Record<
-    string,
-    { format?: unknown; 'x-widget'?: unknown }
-  >;
-  return Object.fromEntries(
-    Object.entries(input).filter(([name]) => {
-      const f = fields[name];
-      return !(f?.format === 'email' || CONTACT_WIDGETS.has(String(f?.['x-widget'])));
-    }),
-  );
-}
-
 /** `get_pass`: the pass's input and the input schema it follows, as data. */
 export async function getPassTool(ctx: ServiceContext, scope: ToolScope): Promise<ToolResult> {
   const { pass, manifest } = await loadRunPass(ctx, scope);
   return toolData('pass_input', {
     passId: pass.id,
     revision: pass.version,
-    input: withoutContacts(manifest, pass.personalization),
+    input: withoutPrivateInput(pass.personalization, manifest.inputs),
     schema: manifest.inputs,
   });
 }

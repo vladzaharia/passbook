@@ -110,14 +110,6 @@ export async function getRelease(db: D1Database, id: string): Promise<ReleaseRow
   const found = await first<Stored<ReleaseRow>>(db, sql, [id]);
   return found ? row<ReleaseRow>(found) : null;
 }
-export async function isReleaseRevoked(db: D1Database, id: string): Promise<boolean> {
-  const found = await first<{ found: number }>(
-    db,
-    'SELECT 1 AS found FROM template_release_revocations WHERE release_id = ?',
-    [id],
-  );
-  return !!found;
-}
 export async function listReleases(db: D1Database, scope: ReleaseScope): Promise<ReleaseRow[]> {
   const rows = await all<Stored<ReleaseRow>>(
     db,

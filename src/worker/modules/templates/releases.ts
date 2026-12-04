@@ -43,7 +43,6 @@ import {
   getApproval,
   getLatestRelease,
   getRelease,
-  isReleaseRevoked,
   listApprovals,
   listCandidates as selectCandidates,
   listReleases as selectReleases,
@@ -268,7 +267,6 @@ export async function rollbackRelease(
     !target.candidateId ||
     !target.approvalId ||
     target.candidateHash !== body.candidateHash ||
-    (await isReleaseRevoked(ctx.env.DB, target.id)) ||
     target.generation > body.expectedGeneration ||
     (target.generation === body.expectedGeneration && template.status !== 'archived')
   )
