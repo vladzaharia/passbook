@@ -22,7 +22,8 @@ async function scene() {
   const test = await s.link('test');
   const first = await putPin(h, s.staff.id, s.session.headers, firstBody(s.badgeId));
   expect(first.status).toBe(200);
-  const adminUser = await makeUser(s.f, { primaryEmail: 'boss@org.test' });
+  // The database is shared by the tests of a file, and an email is unique.
+  const adminUser = await makeUser(s.f, { primaryEmail: `${s.f.ids.id()}.boss@org.test` });
   await grantScanMembership(s.f, s.org.id, adminUser.id);
   const admin = await makeSession(s.f, { userId: adminUser.id });
   const adminCall = (mode: Mode, method: string, sub: string, body?: unknown) =>
