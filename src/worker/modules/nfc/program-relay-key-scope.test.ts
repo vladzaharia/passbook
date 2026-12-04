@@ -48,11 +48,12 @@ describe('first keying (blank) by caller', () => {
     expect(await h.programCount()).toBe(before);
   });
 
-  it('an app session (admin on a managed setup, and one with no setup) is refused', async () => {
+  it('an admin app session with no managed setup is refused', async () => {
     const before = await h.programCount();
     const headers = { ...h.f.kit.admin(), 'x-passbook-scan-admin': '1' };
-    const r = await h.start(headers, await h.hello(h.sim(), 'usb'));
-    expect(r.status).toBe(403);
+    await h.device({ staff: null, report: 'ios' });
+    const r = await h.start(headers, { ...(await h.hello(h.sim(), 'usb')), scope: h.scope });
+    await h.refuses(r, 'device');
     expect(await h.programCount()).toBe(before);
   });
 
