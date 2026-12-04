@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type {
@@ -16,7 +16,9 @@ import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
 import { DeviceCard } from './device-card.tsx';
+import { SelectableDevice, SelectionBar, useDeviceSelection } from './device-selection.tsx';
 import { DeviceSheet } from './device-sheet.tsx';
+import { DeviceTypeDialog } from './device-type-dialog.tsx';
 import { EndSessionDialog } from './end-session-dialog.tsx';
 import { PairSheet } from './pair-sheet.tsx';
 import { SessionActions } from './session-actions.tsx';
@@ -47,9 +49,9 @@ export function SessionDetail({
 }) {
   const update = useUpdateSession(s.id);
   const setupNote = useCreated<string>(`scan-setup:${s.id}`);
-  const [dialog, setDialog] = useState<'rules' | 'add' | 'pair' | 'end' | HoursDialog | undefined>(
-    canManage && addDevice ? 'add' : undefined,
-  );
+  const [dialog, setDialog] = useState<
+    'rules' | 'add' | 'pair' | 'end' | 'type' | HoursDialog | undefined
+  >(canManage && addDevice ? 'add' : undefined);
   const navigate = useNavigate();
   useEffect(() => {
     if (addDevice)
@@ -77,6 +79,9 @@ export function SessionDetail({
   const crumbs = [{ label: 'Scanning', to: '/admin/scanning' }, { label: s.name }];
   const active = s.status === 'active';
   const devices = s.devices.filter((d) => showRevoked || !d.revoked);
+  const selection = useDeviceSelection(devices);
+  const typeButton = useRef<HTMLButtonElement>(null);
+  const devicesTitle = useRef<HTMLHeadingElement>(null);
   return (
     <>
       <PageHeader
@@ -136,10 +141,19 @@ export function SessionDetail({
           setAdding={setAdding}
           onDialog={setDialog}
         />
+        {canManage && selection.ids.length ? (
+          <SelectionBar
+            selection={selection}
+            onChangeType={() => setDialog('type')}
+            typeRef={typeButton}
+          />
+        ) : null}
         <section className="grid gap-4" aria-labelledby="session-devices-title">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="session-devices-title"
+              ref={devicesTitle}
+              tabIndex={-1}
               className="flex items-center gap-2 text-base font-semibold"
             >
               Devices <Badge>{s.deviceCount}</Badge>
@@ -155,6 +169,11 @@ export function SessionDetail({
                 Add device
               </Button>
             ) : null}
+            {canManage && devices.some((d) => !d.revoked) && !selection.ids.length ? (
+              <Button variant="ghost" size="sm" onClick={() => selection.setAll(true)}>
+                Select all
+              </Button>
+            ) : null}
             {s.devices.some((d) => d.revoked) ? (
               <CheckboxField
                 label="Show revoked devices"
@@ -165,27 +184,27 @@ export function SessionDetail({
           </div>
           {devices.length ? (
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              {devices.map((d) =>
-                isKioskRole(d.deviceRole) ? (
-                  <KioskDeviceCard
-                    key={d.id}
-                    device={d}
-                    orgId={s.orgId}
-                    sessionId={s.id}
-                    stopped={s.status === 'ended'}
-                    canManage={canManage}
-                  />
-                ) : (
-                  <DeviceCard
-                    key={d.id}
-                    device={d}
-                    stopped={s.status === 'ended'}
-                    canManage={canManage}
-                    ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
-                    onConfigure={() => setSelected(d.id)}
-                  />
-                ),
-              )}
+              {devices.map((d) => (
+                <SelectableDevice key={d.id} device={d} selection={selection} canSelect={canManage}>
+                  {isKioskRole(d.deviceRole) ? (
+                    <KioskDeviceCard
+                      device={d}
+                      orgId={s.orgId}
+                      sessionId={s.id}
+                      stopped={s.status === 'ended'}
+                      canManage={canManage}
+                    />
+                  ) : (
+                    <DeviceCard
+                      device={d}
+                      stopped={s.status === 'ended'}
+                      canManage={canManage}
+                      ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
+                      onConfigure={() => setSelected(d.id)}
+                    />
+                  )}
+                </SelectableDevice>
+              ))}
             </div>
           ) : (
             <EmptyState
@@ -241,6 +260,20 @@ export function SessionDetail({
           onRevoke={() => {
             setSelected(undefined);
             setRevoking(device);
+          }}
+        />
+      ) : null}
+      {canManage && dialog === 'type' && selection.selected.length ? (
+        <DeviceTypeDialog
+          sessionId={s.id}
+          orgId={s.orgId}
+          devices={selection.selected}
+          onClose={(applied) => {
+            setDialog(undefined);
+            if (applied) selection.clear();
+            // After the dialog unmounts: its own focus return runs on the next tick and finds
+            // the bar (and its button) gone after an apply.
+            setTimeout(() => (applied ? devicesTitle : typeButton).current?.focus(), 50);
           }}
         />
       ) : null}
