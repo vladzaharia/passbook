@@ -9,9 +9,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { TOUR_INDEX } from '../../../generated/tour-index.ts';
+import type { SetTourProgress } from '../../../shared/contracts/tours.ts';
 import type { TourDefinition } from '../../../shared/tours/types.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
 import { personKey, setPerson } from '../../lib/person.ts';
@@ -20,6 +22,7 @@ import { useSession } from '../../lib/session.ts';
 import { toast } from '../toaster.tsx';
 import {
   mayDismissWelcome,
+  mayWriteProgress,
   type ProgressMap,
   useSetTourProgress,
   useTourProgress,
@@ -145,20 +148,28 @@ export function TourHost({ children }: { children: ReactNode }) {
     [progress, request, pointer, menuOpen],
   );
 
+  const latest = useRef(progress);
+  latest.current = progress;
+  const write = useCallback(
+    (tour: TourDefinition, next: SetTourProgress) => {
+      if (mayWriteProgress(latest.current[tour.id], next)) save(tour.id, next);
+    },
+    [save],
+  );
   const onStep = useCallback(
     (tour: TourDefinition, step: number) =>
-      save(tour.id, { status: 'started', step, version: tour.version }),
-    [save],
+      write(tour, { status: 'started', step, version: tour.version }),
+    [write],
   );
   const onEnd = useCallback(
     (tour: TourDefinition, end: TourEnd, step: number) => {
       setRequest(null);
       if (end === 'quiet') return;
-      save(tour.id, { status: end, step, version: tour.version });
+      write(tour, { status: end, step, version: tour.version });
       if (end === 'dismissed') raisePointer();
       else if (tour.offer === 'welcome') toast.success('Tour finished');
     },
-    [save, raisePointer],
+    [write, raisePointer],
   );
 
   return (

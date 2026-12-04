@@ -147,6 +147,25 @@ describe('TourEngine page state', () => {
     opener.remove();
   });
 
+  it('falls back to the Tours button when the opener is gone at the end', async () => {
+    const button = document.createElement('button');
+    button.dataset.tour = 'tours-button';
+    document.body.append(button);
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const onEnd = vi.fn();
+    render(<TourEngine {...props} onEnd={onEnd} />);
+    await screen.findByRole('heading', { name: 'First' });
+    opener.remove();
+    await act(async () => screen.getByRole('button', { name: 'Next' }).click());
+    await screen.findByRole('heading', { name: 'Second' });
+    await act(async () => screen.getByRole('button', { name: 'Done' }).click());
+    await waitFor(() => expect(onEnd).toHaveBeenCalledWith(expect.anything(), 'done', 1));
+    await waitFor(() => expect(document.activeElement).toBe(button));
+    button.remove();
+  });
+
   it('reports a tour that fails to load', async () => {
     const onFail = vi.fn();
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -222,8 +222,10 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd, onFail }: To
         el && (el.checkVisibility?.() ?? true) ? el : null;
       const home = (id: string) =>
         visible(document.querySelector<HTMLElement>(`[data-tour="${id}"]`));
+      // The opener (a closed dialog or popover row) is usually gone by now: fall back to the Tours entry.
       const back = visible(opener.current?.isConnected ? opener.current : null);
-      (s.outcome === 'dismissed' ? (home('tours-button') ?? home('account-menu')) : back)?.focus();
+      const entry = home('tours-button') ?? home('account-menu');
+      (s.outcome === 'dismissed' ? entry : (back ?? entry))?.focus();
     });
   }, [s.phase, s.outcome, tour, onEnd]);
 

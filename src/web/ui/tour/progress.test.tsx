@@ -6,6 +6,7 @@ import type { TourProgress } from '../../../shared/contracts/tours.ts';
 import { setPerson } from '../../lib/person.ts';
 import {
   mayDismissWelcome,
+  mayWriteProgress,
   mergeProgress,
   readLocal,
   useSetTourProgress,
@@ -119,5 +120,19 @@ describe('mayDismissWelcome', () => {
     expect(mayDismissWelcome(row({ status: 'offered', step: 0 }))).toBe(true);
     for (const status of ['started', 'done', 'dismissed'] as const)
       expect(mayDismissWelcome(row({ status }))).toBe(false);
+  });
+});
+
+describe('mayWriteProgress', () => {
+  it('never lets a replay of a finished tour write a step or a dismissal over done', () => {
+    const done = row({ status: 'done', version: 1 });
+    expect(mayWriteProgress(done, { status: 'started', version: 1 })).toBe(false);
+    expect(mayWriteProgress(done, { status: 'dismissed', version: 1 })).toBe(false);
+    expect(mayWriteProgress(done, { status: 'done', version: 1 })).toBe(true);
+    expect(mayWriteProgress(done, { status: 'started', version: 2 })).toBe(true);
+    expect(mayWriteProgress(row({ status: 'started' }), { status: 'dismissed', version: 1 })).toBe(
+      true,
+    );
+    expect(mayWriteProgress(undefined, { status: 'started', version: 1 })).toBe(true);
   });
 });

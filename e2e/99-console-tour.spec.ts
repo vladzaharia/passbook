@@ -98,3 +98,19 @@ test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {
   const results = await new AxeBuilder({ page }).include('[data-tour-own]').analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('on a phone the Tours row opens the menu and it stays open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await freshOrg(page);
+  await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: /^Tours/ }).click();
+  const start = page.getByRole('button', { name: /\d+ steps/ });
+  await expect(start).toBeVisible();
+  // Past the account menu's exit animation, which used to hand focus back and dismiss the popover.
+  await page.waitForTimeout(600);
+  await expect(start).toBeVisible();
+  await start.click();
+  await expect(card(page)).toBeVisible();
+});

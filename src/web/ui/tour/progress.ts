@@ -90,6 +90,14 @@ export function mayDismissWelcome(row: TourProgress | undefined): boolean {
   return !row || row.status === 'offered';
 }
 
+/** A replay of a finished tour must not downgrade it: only its next finish is written. */
+export function mayWriteProgress(
+  row: TourProgress | undefined,
+  next: { status: TourProgress['status']; version: number },
+): boolean {
+  return !(row?.status === 'done' && row.version === next.version && next.status !== 'done');
+}
+
 /** Records a step, an end or a finish at once; the server write follows. */
 export function useSetTourProgress(): (tourId: string, next: SetTourProgress) => void {
   const qc = useQueryClient();

@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn.ts';
 import { DropdownMenuItem } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover.tsx';
+import { toursPick } from './pick-flag.ts';
 import { useTours } from './tour-host.tsx';
 import { tourRows } from './tour-rows.ts';
 import './tours-button.css';
@@ -96,6 +97,7 @@ export function ToursMenuItem() {
       className="sm:hidden"
       onSelect={() => {
         tours.clearPointer();
+        toursPick.current = true;
         // After the account menu has closed and returned focus, or the popover dismisses at once.
         requestAnimationFrame(() => tours.setMenuOpen(true));
       }}
