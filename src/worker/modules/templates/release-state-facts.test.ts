@@ -182,11 +182,11 @@ describe('release state on the template detail', () => {
     });
   });
 
-  it('routes a team through request, review and release', async () => {
+  it('routes a team through request, review and release; a second Approver may review or release', async () => {
     const org = await makeOrg(f);
     const author = await member(org.id, ['template_author']);
     const reviewer = await member(org.id, ['template_reviewer']);
-    const publisher = await member(org.id, ['template_reviewer']);
+    const approver = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Team State', org, author);
     expect(await release(t.templateId, author)).toMatchObject({
       alone: false,
@@ -200,12 +200,12 @@ describe('release state on the template detail', () => {
       next: 'wait',
     });
     expect((await release(t.templateId, reviewer)).next).toBe('review');
-    expect((await release(t.templateId, publisher)).next).toBe('wait');
+    expect((await release(t.templateId, approver)).next).toBe('review');
 
     const a = TemplateApprovalSchema.parse(
       await (await approve(org, t.templateId, c, reviewer)).json(),
     );
-    expect(await release(t.templateId, publisher)).toMatchObject({
+    expect(await release(t.templateId, approver)).toMatchObject({
       review: { state: 'approved', at: a.createdAt },
       next: 'release',
     });
