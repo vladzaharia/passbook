@@ -54,6 +54,8 @@ const CAP_VARS = [
   ['hourly', 'deletes', 'BREAKER_HOURLY_DELETES'],
 ] as const;
 
+let warnedAdminBurst = false;
+
 /** Unset keeps the default. A value that is not a whole number from 1 to 100000 is unsafe config, never "no limit". */
 export function parseCaps(env: Record<string, unknown>, reasons: Set<string>): SharedCaps {
   const caps: SharedCaps = {
@@ -73,7 +75,11 @@ export function parseCaps(env: Record<string, unknown>, reasons: Set<string>): S
   if (raw !== undefined) {
     const n = typeof raw === 'string' && /^[0-9]{1,6}$/.test(raw.trim()) ? Number(raw) : Number.NaN;
     if (Number.isInteger(n) && n >= 2 && n <= 100_000) caps.adminBurst = n;
-    else alert('warn', 'binding.config_ignored', { name: 'BREAKER_BURST_ADMIN_CHANGES' });
+    else if (!warnedAdminBurst) {
+      // Registry parsing runs on every request: say it once per isolate.
+      warnedAdminBurst = true;
+      alert('warn', 'binding.config_ignored', { name: 'BREAKER_BURST_ADMIN_CHANGES' });
+    }
   }
   return caps;
 }
