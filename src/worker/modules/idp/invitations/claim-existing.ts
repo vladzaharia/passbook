@@ -6,6 +6,7 @@ import { enforceRateLimit } from '../../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpClient } from '../client.ts';
 import { claimsOfInvitation } from '../repo-invite-claims.ts';
+import { endUndelegatedRules } from '../rules-undelegated.ts';
 import { challengedInvite, ledgerOf } from './challenge.ts';
 import { signupSpecOf, targetsOfSpec } from './groups.ts';
 import { INVITE_REASON } from './reasons.ts';
@@ -56,6 +57,7 @@ export async function claimAccount(
         targetId: row.id,
       },
     );
+  await endUndelegatedRules(ctx);
   const spec = await signupSpecOf(db, invite);
   await idpClient(ctx.env, ctx.log).apply(
     subject,

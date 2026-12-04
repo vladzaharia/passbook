@@ -9,7 +9,9 @@ import {
   makeUser,
 } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
+import { endUndelegatedRules } from './rules-undelegated.ts';
 
 let h: TestHarness;
 let idp: FakeIdp;
@@ -312,6 +314,108 @@ describe('groups', () => {
     expect((await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id })).status).toBe(
       201,
     );
+  });
+
+  it('refuses by the binding listing when the recorded kind says custom, and an unlisted adopted key', async () => {
+    const { headers } = await person();
+    const org = await makeOrg(f());
+    const key = `m${crew}`.slice(0, 40);
+    await run(
+      h.env.DB,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'custom', 'Staff', ?)",
+      [key, h.clock.now()],
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+    });
+    await expectProblem(
+      await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id }),
+      409,
+      'IDP_GROUP_NOT_DELEGABLE',
+    );
+    const gone = `u${crew}`.slice(0, 40);
+    await run(
+      h.env.DB,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
+      [gone, h.clock.now()],
+    );
+    await expectProblem(
+      await send('POST', `${BASE}/${gone}/rules`, headers, { orgId: org.id }),
+      409,
+      'IDP_GROUP_NOT_DELEGABLE',
+    );
+  });
+
+  it('refuses a rule when the binding fails', async () => {
+    const { headers } = await person();
+    const org = await makeOrg(f());
+    await send('POST', BASE, headers, { key: crew, friendlyName: 'Crew' });
+    idp.failNext('IDP_UNAVAILABLE', 'groups');
+    const res = await send('POST', `${BASE}/${crew}/rules`, headers, { orgId: org.id });
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(
+      await all(h.env.DB, 'SELECT 1 FROM idp_group_rules WHERE group_key = ?', [crew]),
+    ).toHaveLength(0);
+  });
+
+  it('ends a live rule on a group that is no longer delegable, and still lets it be ended', async () => {
+    const { headers } = await person();
+    const org = await makeOrg(f());
+    const key = `e${crew}`.slice(0, 40);
+    await run(
+      h.env.DB,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
+      [key, h.clock.now()],
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+      delegable: true,
+    });
+    const made = await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id });
+    expect(made.status).toBe(201);
+    const { id } = (await made.json()) as { id: string };
+    const g = idp.groupStore.get(key);
+    if (g) g.delegable = false;
+    expect((await send('DELETE', `${BASE}/${key}/rules/${id}`, headers)).status).toBe(200);
+  });
+
+  it('sweeps live rules off a group whose delegation was withdrawn', async () => {
+    const { headers } = await person();
+    const org = await makeOrg(f());
+    const key = `w${crew}`.slice(0, 40);
+    await run(
+      h.env.DB,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_at) VALUES (?, 'adopted', 'Staff', ?)",
+      [key, h.clock.now()],
+    );
+    idp.groupStore.set(key, {
+      kind: 'adopted',
+      name: 'staff',
+      friendlyName: 'Staff',
+      otherClients: 1,
+      delegable: true,
+    });
+    expect((await send('POST', `${BASE}/${key}/rules`, headers, { orgId: org.id })).status).toBe(
+      201,
+    );
+    const g = idp.groupStore.get(key);
+    if (g) g.delegable = false;
+    const ctx = createServiceContext(h.env);
+    expect(await endUndelegatedRules(ctx)).toBe(1);
+    expect(await endUndelegatedRules(ctx)).toBe(0);
+    expect(
+      await all(
+        h.env.DB,
+        'SELECT 1 FROM idp_group_rules WHERE group_key = ? AND ended_at IS NULL',
+        [key],
+      ),
+    ).toHaveLength(0);
   });
 
   it('creates rules with the group and refuses a personal org or sandbox', async () => {

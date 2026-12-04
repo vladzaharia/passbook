@@ -6,6 +6,7 @@ import type {
 import { AppError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpClient } from '../client.ts';
+import { endUndelegatedRules } from '../rules-undelegated.ts';
 import { challengedInvite, ledgerOf } from './challenge.ts';
 import { signupSpecOf } from './groups.ts';
 import { INVITE_REASON } from './reasons.ts';
@@ -38,6 +39,7 @@ export async function setupInvitation(
     );
   const rpc = idpClient(ctx.env, ctx.log);
   const write = ledgerOf(invite, INVITE_REASON.setup);
+  await endUndelegatedRules(ctx);
   const signup = await rpc.createSignup(await signupSpecOf(db, invite), write);
   if ('dryRun' in signup)
     throw new AppError(

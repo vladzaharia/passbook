@@ -15,6 +15,7 @@ import {
   touchObserved,
   unobservedWanted,
 } from './repo-sync.ts';
+import { endUndelegatedRules } from './rules-undelegated.ts';
 import { DISABLED_CAP, isManaged, type RunEnv, rpcCtx } from './run-env.ts';
 import type { Target } from './types.ts';
 
@@ -94,6 +95,15 @@ export async function reconcile(
     return null;
   }
   if (over('snapshot')) return report;
+  if (!dry)
+    try {
+      await endUndelegatedRules(ctx);
+    } catch (error) {
+      ctx.log.error('idp.reconcile.rules_sweep_failed', {
+        code: 'IDP_RULES_SWEEP_FAILED',
+        cause: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
+      });
+    }
 
   const groups = Object.entries(snapshot.roles).filter(([key]) => isManaged(key)) as [
     Target,

@@ -19,15 +19,23 @@ export async function requireLiveGroup(db: D1Database, key: string) {
   return group;
 }
 
-/** An adopted group is someone else's access: org rules need the owner's `delegable: true` in the binding's `ADOPT_GROUPS`. */
-async function requireDelegable(ctx: ServiceContext, key: string): Promise<void> {
-  if ((await groupByKey(ctx.env.DB, key))?.kind !== 'adopted') return;
+/**
+ * The binding's listing is the authority on kind and delegation: an adopted group is someone else's access, so org
+ * rules need the owner's `delegable: true` in `ADOPT_GROUPS`, whatever kind PassBook recorded. A group the binding
+ * does not list is refused when PassBook recorded it as anything but custom (a group about to be created has no record). Returns the Polaris ID group's name for the audit row.
+ */
+async function requireDelegable(ctx: ServiceContext, key: string): Promise<string | null> {
+  const recorded = await groupByKey(ctx.env.DB, key);
   const listed = (await idpClient(ctx.env, ctx.log).groups()).find((g) => g.key === key);
-  if (listed?.delegable !== true)
+  const open = listed
+    ? listed.kind !== 'adopted' || listed.delegable === true
+    : !recorded || recorded.kind === 'custom';
+  if (!open)
     throw new ConflictError(
       "This group is adopted and isn't open to org rules. Ask the Polaris ID owner.",
       'IDP_GROUP_NOT_DELEGABLE',
     );
+  return listed?.name ?? null;
 }
 
 /** Personal orgs, developer sandboxes and closed orgs never feed a group. */
@@ -52,7 +60,7 @@ export async function ruleStatements(
   inputs: readonly GroupRuleInput[],
 ): Promise<D1PreparedStatement[]> {
   const db = ctx.env.DB;
-  await requireDelegable(ctx, groupKey);
+  const polarisGroup = inputs.length ? await requireDelegable(ctx, groupKey) : null;
   const live = await liveRulesOfGroup(db, groupKey);
   const seen = new Set(live.map((r) => r.org_id));
   if (live.length + inputs.length > 5)
@@ -79,7 +87,13 @@ export async function ruleStatements(
         action: 'idp.group_rule',
         targetType: 'idp_group',
         targetId: groupKey,
-        detail: { op: 'add', ruleId: id, orgId: input.orgId, orgRoles: input.orgRoles ?? null },
+        detail: {
+          op: 'add',
+          ruleId: id,
+          orgId: input.orgId,
+          orgRoles: input.orgRoles ?? null,
+          polarisGroup,
+        },
       }),
     );
   }
