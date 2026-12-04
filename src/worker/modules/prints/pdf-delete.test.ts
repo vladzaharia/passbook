@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
@@ -11,7 +11,7 @@ import {
   startScanCredentialTransfer,
 } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
-import { dropPrintPdfs } from './pdf-drop.ts';
+import { dropPrintPdfs, handlePdfDrop } from './pdf-drop.ts';
 import { bulkPartKey, pdfKey } from './pdf-store.ts';
 import { sweepPrintPdfs } from './pdf-sweep.ts';
 import { pdfKit } from './pdf-test-fixtures.ts';
@@ -31,6 +31,36 @@ describe('PDF deletion hooks', () => {
     await dropPrintPdfs(jobCtxOf(kit), { orgId: kit.org.id, id: 'p1' });
     expect(await keys(bucket)).toEqual([pdfKey(kit.org.id, 'p2', 'c')]);
     await dropPrintPdfs(jobCtxOf(kit), { orgId: kit.org.id, id: 'p2' }, 'c');
+    expect(await keys(bucket)).toEqual([]);
+  });
+
+  it('queues a retry when a delete fails, and the job deletes', async () => {
+    const { kit } = await pdfKit();
+    const bucket = kit.env.BUCKET;
+    const key = pdfKey(kit.org.id, 'p1', 'a');
+    await put(bucket, key);
+    const stub = {
+      ...bucket,
+      list: bucket.list.bind(bucket),
+      delete: vi.fn().mockRejectedValue(new Error('r2')),
+    };
+    const base = jobCtxOf(kit);
+    await dropPrintPdfs(
+      { ...base, env: { ...base.env, BUCKET: stub as unknown as R2Bucket } },
+      { orgId: kit.org.id, id: 'p1' },
+      'a',
+    );
+    expect(kit.queue.sent).toContainEqual({
+      kind: 'prints.pdf_drop',
+      orgId: kit.org.id,
+      passId: 'p1',
+      printId: 'a',
+    });
+    expect(await keys(bucket)).toEqual([key]);
+    await handlePdfDrop(
+      { kind: 'prints.pdf_drop', orgId: kit.org.id, passId: 'p1', printId: 'a' },
+      jobCtxOf(kit),
+    );
     expect(await keys(bucket)).toEqual([]);
   });
 

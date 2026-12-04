@@ -18,6 +18,7 @@ import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
+import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
 import { handleCredentialCheck } from '../modules/wallet-providers/account-check-job.ts';
@@ -77,6 +78,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.replace_code': handleReplaceCode,
   'prints.bulk': handlePrintsBulk,
   'prints.claimed_rotate': handleClaimedRotate,
+  'prints.pdf_drop': handlePdfDrop,
   'operation.run': handleOperationRun,
 };
 
@@ -154,6 +156,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'billing.inbound':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.claimed_rotate':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'prints.pdf_drop':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'operation.run':
       return JOB_HANDLERS[job.kind](job, ctx);
