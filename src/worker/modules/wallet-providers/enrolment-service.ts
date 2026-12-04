@@ -158,7 +158,8 @@ type EnableActor = EnrolmentStep['event']['actor'];
 
 /**
  * What turning the enrolment on needs: the plan, a source that is checked, no hold. A Test
- * round trip that exists is recorded on the event; none is needed. Throws the refusal; `expectedRevision` is the revision the caller read, or the current one when absent.
+ * round trip that exists is recorded on the event; none is needed. Throws the refusal;
+ * `expectedRevision` is the revision the caller read, or the current one when absent.
  */
 export async function planEnable(
   ctx: ServiceContext,

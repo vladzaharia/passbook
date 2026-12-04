@@ -38,7 +38,7 @@ function platformSource(mode: Mode) {
   return hit;
 }
 
-/** An org with a platform source chosen and a fresh check: only the plan  can stop the enable. */
+/** An org with a platform source chosen and a fresh check: only the plan can stop the enable. */
 async function ready(mode: Mode, preset: string) {
   const cred = await platformSource(mode);
   const org = await k.org();
