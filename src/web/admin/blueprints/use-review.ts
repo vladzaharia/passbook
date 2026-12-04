@@ -29,9 +29,13 @@ export function reviewParts(o: {
         : []),
     ],
     sections: [
-      { id: 'name', title: 'Name', rows: [{ icon: Tag, title: o.name, line: 'Template name' }] },
       {
-        id: 'look',
+        id: 'name' as const,
+        title: 'Name',
+        rows: [{ icon: Tag, title: o.name, line: 'Template name' }],
+      },
+      {
+        id: 'look' as const,
         title: 'Look',
         rows: [
           { icon: ImageIcon, title: 'Logo', line: quick.logo?.name ?? 'From the blueprint' },
