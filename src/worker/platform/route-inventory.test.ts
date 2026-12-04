@@ -589,6 +589,12 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
   'GET /api/v1/platform/assistant/budget',
+  // D17-10: a publish that raises a gate waits 24 h; publish, retire, cancel and the hold views are a person's.
+  'GET /api/v1/platform/catalog/versions/:id/impact',
+  'GET /api/v1/platform/catalog/versions/:id/publish-hold',
+  'POST /api/v1/platform/catalog/versions/:id/publish',
+  'POST /api/v1/platform/catalog/versions/:id/publish/cancel',
+  'POST /api/v1/platform/catalog/versions/:id/retire',
   // P1: the emergency stop, lifted only in Polaris ID.
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
