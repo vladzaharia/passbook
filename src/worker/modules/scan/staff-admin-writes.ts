@@ -4,7 +4,7 @@ import { epochIs } from '../../platform/authority-checks.ts';
 import { macKeyVersion } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
+import { adminActorOf, adminGrant, audited, PIN_RESET_TABLES } from './repo-admin-grant.ts';
 import { clearNamedDayPart } from './repo-pin-tag.ts';
 import {
   addStaffPinRotate,
@@ -93,11 +93,12 @@ export async function commitPinReset(
     [epochIs('scan_staff', id, 'auth_epoch', staff.authEpoch)],
     STAFF_CODES,
     id,
+    PIN_RESET_TABLES,
   );
   addStaffPinRotate(g, id, pinHash, await pinTag(ctx.env, orgId, pin), macKeyVersion(ctx.env), now);
   addUnbindStaffEverywhere(g, id, now);
   // The person starts the day clean: an admin reset also lifts the daily lock.
-  g.add(clearNamedDayPart(id));
+  g.include(clearNamedDayPart(id));
   g.add(
     audited(g, ctx, {
       orgId,
