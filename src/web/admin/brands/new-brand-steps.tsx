@@ -122,7 +122,9 @@ export function BrandReview({
   form: NewBrandForm;
   onEdit: (step: StepId) => void;
 }) {
-  const set = PASS_COLORS.filter(([k]) => form.colorsOn && form.colors[k]).map(([k, l]) => `${l} ${form.colors[k]}`);
+  const set = PASS_COLORS.filter(([k]) => form.colorsOn && form.colors[k]).map(
+    ([k, l]) => `${l} ${form.colors[k]}`,
+  );
   const swatch = (hex: string) => (
     <span
       aria-hidden
