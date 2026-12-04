@@ -24,7 +24,7 @@ import {
 } from './repo-template-manifests.ts';
 import { checkScanEventShape, type ScanEventProofCache } from './scan-event-proof.ts';
 
-/** Request-local: event MACs and immutable template manifests are verified and read once. */
+/** Request-local: event shape checks and immutable template manifests are verified and read once. */
 export interface HistoryEvidenceCache {
   proofs: ScanEventProofCache;
   manifests: ManifestCache;
@@ -52,7 +52,7 @@ export async function withKeyset<T>(
 
 /**
  * The row's provenance: a passless refusal is its own fact; a pass-bearing scan needs the pass and
- * recorded-proof checks of its snapshot and a valid event MAC. Rows come back marked.
+ * recorded-proof checks of its snapshot and a passing event shape check (unkeyed). Rows come back marked.
  */
 export async function checkProvenance(
   ctx: ServiceContext,

@@ -59,8 +59,8 @@ export async function sealScanEvent(
   };
 }
 
-/** Shape-check a recorded decision against its scan row from the event's own plain facts. Unkeyed: no MAC is checked. */
-async function verifyScanEventUncached(
+/** Shape-check a recorded decision against its scan row from the event's own plain facts. No event MAC is checked; only the action reference is keyed. */
+async function checkScanEventShapeUncached(
   env: object,
   row: EventRow,
   scan: ScanEventReference,
@@ -130,18 +130,18 @@ export function checkScanEventShape(
     at: row.at,
   };
   const snapshot: ScanEventReference = { ...scan };
-  if (!cache) return verifyScanEventUncached(keys, event, snapshot);
+  if (!cache) return checkScanEventShapeUncached(keys, event, snapshot);
   return (async () => {
     const key = await sha256Hex(canonicalJson([event, snapshot]));
     const existing = cache.get(key);
     if (existing !== undefined) return existing;
-    const result = verifyScanEventUncached(keys, event, snapshot);
+    const result = checkScanEventShapeUncached(keys, event, snapshot);
     cache.set(key, result);
     return result;
   })();
 }
 
-/** Select only authenticated event-time values without consulting Wallet or R2. */
+/** Select only shape-checked event-time values without consulting Wallet or R2. */
 export async function verifiedScanPersonalizationSource(
   env: object,
   row: EventRow,

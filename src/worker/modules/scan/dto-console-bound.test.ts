@@ -65,3 +65,17 @@ describe('console staff binding end', () => {
     expect(who(kiosk(row(T0 + H, T0 + 5 * 60_000 + 1000)), T0 + 5 * 60_000 + 2000)).toBeNull();
   });
 });
+
+describe('console settings fallback', () => {
+  const flag = (settings: string) => scannerDto({ ...row(null, 0), settings }, T0, 0);
+  it('flags bad JSON and schema failures with role defaults', () => {
+    for (const raw of ['{not json', '{"acceptAllTemplates":"yes"}']) {
+      const dto = flag(raw);
+      expect(dto.settingsInvalid).toBe(true);
+      expect(dto.settings).toBeDefined();
+    }
+  });
+  it('has no flag for a valid blob', () => {
+    expect('settingsInvalid' in flag('{}')).toBe(false);
+  });
+});

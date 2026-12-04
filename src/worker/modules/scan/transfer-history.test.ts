@@ -489,7 +489,7 @@ describe('provider-backed transfer and scanner history', () => {
         [pass.id, scanId],
       ),
     ).toEqual(event);
-    // The old signature is still cryptographically valid; only its authority has expired.
+    // The old event still passes the shape check; only its authority has expired.
     expect(await checkScanEventShape(kit.env, captured.event, captured.scan)).toBe(true);
 
     const oldResult = await json<ScanOutcome>(await resolve({ code: oldCode, method: 'camera' }));
