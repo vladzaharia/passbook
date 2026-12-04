@@ -31,9 +31,9 @@ public final class SettingsDialog {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(fields);
         AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Reader settings")
-            .setView(scroll).setNegativeButton("Cancel", null).setNeutralButton("Licences", null).setPositiveButton("Save", null).create();
+            .setView(scroll).setNegativeButton("Cancel", null).setNeutralButton("Licenses", null).setPositiveButton("Save", null).create();
         dialog.setOnShowListener(ignored -> {
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> showLicences(activity));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> showLicenses(activity));
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             try {
                 ReaderConfig next = new ReaderConfig(url.getText().toString(), ReaderConfig.parseIds(ids.getText().toString()),
@@ -51,7 +51,7 @@ public final class SettingsDialog {
         dialog.show();
     }
 
-    private static void showLicences(Activity activity) {
+    private static void showLicenses(Activity activity) {
         TextView text = new TextView(activity);
         int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
         text.setPadding(padding, padding, padding, padding);
@@ -59,7 +59,7 @@ public final class SettingsDialog {
         text.setText(asset(activity, "NOTICE.txt") + "\n\n" + asset(activity, "kormax-LICENSE.txt"));
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(text);
-        new AlertDialog.Builder(activity).setTitle("Licences").setView(scroll).setPositiveButton("Close", null).show();
+        new AlertDialog.Builder(activity).setTitle("Licenses").setView(scroll).setPositiveButton("Close", null).show();
     }
 
     private static String asset(Activity activity, String name) {
@@ -67,7 +67,7 @@ public final class SettingsDialog {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
             for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
-            return out.toString(StandardCharsets.UTF_8);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
         } catch (IOException exception) { return name + " unavailable"; }
     }
 

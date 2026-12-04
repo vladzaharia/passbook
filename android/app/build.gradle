@@ -41,7 +41,7 @@ android {
     testOptions { unitTests.returnDefaultValues = true }
 }
 
-// Ships NOTICE and the upstream Apache-2.0 text, shown under Reader settings > Licences.
+// Ships NOTICE and the upstream Apache-2.0 text, shown under Reader settings > Licenses.
 tasks.register('copyNotices', Copy) {
     from(rootProject.file('NOTICE')) { rename { 'NOTICE.txt' } }
     from(rootProject.file('third-party/kormax-LICENSE')) { rename { 'kormax-LICENSE.txt' } }
