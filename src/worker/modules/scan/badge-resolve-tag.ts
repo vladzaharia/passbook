@@ -99,6 +99,7 @@ export async function tagIdentityTarget(
               slug: proof.slug,
               keyVersion: proof.keyVersion,
               ctr: proof.ctr,
+              ...(proof.uidFixed ? { uidFixed: true } : {}),
             },
           },
         }
