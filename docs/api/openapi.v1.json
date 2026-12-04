@@ -232588,7 +232588,7 @@
                             "ct": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 1500,
+                              "maxLength": 5600,
                               "description": "AES-GCM ciphertext of the code, with its tag."
                             }
                           },

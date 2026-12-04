@@ -50,6 +50,78 @@
       "note": "The session carries the device public key that offline codes are sealed to."
     },
     {
+      "key": "POST /api/v1/scan/staff/badge 200.admin: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.admin: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.approvals: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.approvals: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.badges: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.branding: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.branding: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.counts: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.counts: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.csrfToken: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.csrfToken: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.event: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.event: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.formats: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.formats: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.levels: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
       "key": "POST /api/v1/scan/staff/badge 200.offlineSeal: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadge",
@@ -58,12 +130,260 @@
       "note": "The session carries the device public key that offline codes are sealed to."
     },
     {
+      "key": "POST /api/v1/scan/staff/badge 200.pausedBy: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.pausedBy: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.principal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.principal: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.scanner: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.scanner: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staff: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staff: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffEnded: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffEnded: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffList: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffList: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffTruncated: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffTruncated: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.state: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.state: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.templates: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.templates: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.undoWindowMinutes: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.undoWindowMinutes: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.workspace: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.workspace: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.admin: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.admin: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.approvals: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.approvals: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.badges: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.branding: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.branding: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.counts: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.counts: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.csrfToken: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.csrfToken: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.event: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.event: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.formats: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.formats: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.levels: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
       "key": "POST /api/v1/scan/staff/badge/pin 200.offlineSeal: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200.offlineSeal: field added",
       "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.pausedBy: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.pausedBy: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.principal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.principal: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.scanner: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.scanner: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staff: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staff: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffEnded: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffEnded: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffList: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffList: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffTruncated: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffTruncated: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.state: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.state: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.templates: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.templates: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.undoWindowMinutes: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.undoWindowMinutes: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.workspace: field added",
+      "note": "The badge sign-in answer carries the same session fields as the PIN sign-in."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.offlineSeal: field added",
@@ -88,6 +408,14 @@
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.offlineSeal: field added",
       "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "operation removed",
+      "note": "Operation removed on main before this change; carried by the merge of the base branch."
     }
   ]
 }
