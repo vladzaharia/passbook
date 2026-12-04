@@ -51,7 +51,13 @@ export async function makeOrg(
     personalUserId?: string;
   } = {},
 ): Promise<OrgRow> {
-  const preset = overrides.preset ?? (overrides.kind === 'developer' ? 'developer' : 'legacy');
+  const preset =
+    overrides.preset ??
+    (overrides.kind === 'developer'
+      ? 'developer'
+      : overrides.personalUserId
+        ? 'personal'
+        : 'legacy');
   const id = overrides.id ?? f.ids.id();
   const row = {
     id,
@@ -81,7 +87,13 @@ export async function makeOrg(
   await run(
     f.env.DB,
     'INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-    [row.id, row.id, preset === 'legacy' || preset === 'developer' ? 0 : 1, now, now],
+    [
+      row.id,
+      row.id,
+      preset === 'legacy' || preset === 'developer' || preset === 'personal' ? 0 : 1,
+      now,
+      now,
+    ],
   );
   await run(
     f.env.DB,

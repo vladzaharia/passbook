@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, createPass, GENERIC_BLUEPRINT, uid } from './helpers/api.ts';
+import { createPass, GENERIC_BLUEPRINT, recentAdminApi, uid } from './helpers/api.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
@@ -8,7 +8,7 @@ import { readSeed } from './helpers/seed.ts';
 test('one field supports hidden IDs, independent QR data, people review and HID keyboard scans', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {

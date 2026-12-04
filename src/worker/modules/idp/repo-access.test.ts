@@ -130,6 +130,21 @@ describe('platform role grants', () => {
   });
 });
 
+describe('revokeAllGrants', () => {
+  it('ends a lone platform_admin grant', async () => {
+    const p = await person(f);
+    await insertGrant(db(), {
+      id: f.ids.id(),
+      userId: p.id,
+      role: 'platform_admin',
+      grantedBy: p.id,
+      now,
+    });
+    expect(await revokeAllGrants(db(), p.id, p.id, now + 1)).toEqual(['platform_admin']);
+    expect(await liveGrantOf(db(), p.id, 'platform_admin')).toBeNull();
+  });
+});
+
 describe('identity', () => {
   it('lists the Polaris ID subjects of a user and none for an unlinked one', async () => {
     const linked = await person(f);
