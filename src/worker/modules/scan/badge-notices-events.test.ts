@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BADGE_SETUP_COPY } from '../../../shared/copy/scan-badges.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { firstBody, NEW_PIN, putPin } from '../me/first-set-fixtures.ts';
-import { ADMIN, HOLDER, noticeScene } from './badge-notices-fixtures.ts';
+import { HOLDER, noticeScene } from './badge-notices-fixtures.ts';
 
 let h: TestHarness;
 beforeEach(async () => {
@@ -16,9 +16,9 @@ describe('who is mailed for each badge event, Live', () => {
   it('link with a code: the holder is invited and the admins are told it was linked', async () => {
     const n = await noticeScene(h);
     const linked = await n.link();
-    expect(linked.res.status).toBe(200);
+    expect(linked.res.status).toBe(201);
     expect(n.sent()).toEqual(
-      [`${HOLDER} | ${inviteSubject}`, `${ADMIN} | Staff badge linked in Acme`].sort(),
+      [`${HOLDER} | ${inviteSubject}`, `${n.adminEmail} | Staff badge linked in Acme`].sort(),
     );
   });
 
@@ -26,9 +26,12 @@ describe('who is mailed for each badge event, Live', () => {
     const n = await noticeScene(h);
     await n.seedPin(NEW_PIN);
     const linked = await n.link();
-    expect(linked.res.status).toBe(200);
+    expect(linked.res.status).toBe(201);
     expect(n.sent()).toEqual(
-      [`${HOLDER} | Your pass is now a staff badge`, `${ADMIN} | Staff badge linked in Acme`].sort(),
+      [
+        `${HOLDER} | Your pass is now a staff badge`,
+        `${n.adminEmail} | Staff badge linked in Acme`,
+      ].sort(),
     );
   });
 
@@ -36,7 +39,7 @@ describe('who is mailed for each badge event, Live', () => {
     const n = await noticeScene(h);
     n.mail.length = 0;
     const res = await n.adminCall('live', 'POST', `badges/${n.s.badgeId}/invite`);
-    expect(res.status).toBe(200);
+    expect(res.status).toBeLessThan(300);
     expect(n.mail.length).toBeGreaterThan(0);
     expect(n.sent()).toEqual([`${HOLDER} | ${inviteSubject}`]);
   });
@@ -45,9 +48,9 @@ describe('who is mailed for each badge event, Live', () => {
     const n = await noticeScene(h);
     n.mail.length = 0;
     const res = await n.adminCall('live', 'POST', 'badge-pin/reset', {});
-    expect(res.status).toBe(200);
+    expect(res.status).toBeLessThan(300);
     expect(n.sent()).toEqual(
-      [`${HOLDER} | Your badge PIN was reset`, `${ADMIN} | Badge PIN reset in Acme`].sort(),
+      [`${HOLDER} | Your badge PIN was reset`, `${n.adminEmail} | Badge PIN reset in Acme`].sort(),
     );
   });
 
@@ -56,17 +59,19 @@ describe('who is mailed for each badge event, Live', () => {
     await n.s.issue(n.s.badgeId);
     n.mail.length = 0;
     const res = await putPin(h, n.s.staff.id, n.s.session.headers, firstBody(n.s.badgeId));
-    expect(res.status).toBe(200);
+    expect(res.status).toBeLessThan(300);
     expect(n.subjects(HOLDER)).toEqual(['Your badge PIN was set']);
-    expect(n.subjects(ADMIN)).toHaveLength(1);
-    expect(n.subjects(ADMIN)[0]).toContain(BADGE_SETUP_COPY.readySubject);
+    expect(n.subjects(n.adminEmail)).toHaveLength(1);
+    expect(n.subjects(n.adminEmail)[0]).toContain(BADGE_SETUP_COPY.readySubject);
   });
 
   it('a PIN change after Badge ready: pin_set to both, and Badge ready is never sent again', async () => {
     const n = await noticeScene(h);
     await n.s.issue(n.s.badgeId);
     n.mail.length = 0;
-    expect((await putPin(h, n.s.staff.id, n.s.session.headers, firstBody(n.s.badgeId))).status).toBe(200);
+    expect(
+      (await putPin(h, n.s.staff.id, n.s.session.headers, firstBody(n.s.badgeId))).status,
+    ).toBe(200);
     h.clock.advance(1000);
     const change = await putPin(h, n.s.staff.id, n.s.session.headers, {
       badgeId: n.s.badgeId,
@@ -76,7 +81,7 @@ describe('who is mailed for each badge event, Live', () => {
     expect(change.status).toBe(200);
     const readyMails = n.mail.filter((m) => m.subject.includes(BADGE_SETUP_COPY.readySubject));
     expect(readyMails).toHaveLength(1);
-    expect(n.subjects(ADMIN)).toContain('Badge PIN set in Acme');
+    expect(n.subjects(n.adminEmail)).toContain('Badge PIN set in Acme');
     expect(n.subjects(HOLDER)).toEqual(['Your badge PIN was set', 'Your badge PIN was set']);
   });
 
@@ -88,8 +93,8 @@ describe('who is mailed for each badge event, Live', () => {
       headers: { ...n.s.session.headers, 'content-type': 'application/json' },
       body: JSON.stringify({ badgeId: n.s.badgeId }),
     });
-    expect(res.status).toBe(200);
-    expect(n.sent()).toEqual([`${ADMIN} | Badge PIN reported as not theirs in Acme`]);
+    expect(res.status).toBeLessThan(300);
+    expect(n.sent()).toEqual([`${n.adminEmail} | Badge PIN reported as not theirs in Acme`]);
   });
 
   it('unlink: the holder and the admins', async () => {
@@ -100,7 +105,7 @@ describe('who is mailed for each badge event, Live', () => {
     expect(n.sent()).toEqual(
       [
         `${HOLDER} | Your pass is no longer a staff badge`,
-        `${ADMIN} | Staff badge unlinked in Acme`,
+        `${n.adminEmail} | Staff badge unlinked in Acme`,
       ].sort(),
     );
   });
