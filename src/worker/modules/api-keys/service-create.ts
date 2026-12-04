@@ -26,6 +26,7 @@ import {
 } from './scope-modes.ts';
 import { type ApiKeyDto, parseRoles, parseScopes, type Resources, toDto } from './service-dto.ts';
 import { type CliMint, newSecret } from './service-secret.ts';
+import { assertStationKeyset } from './service-station.ts';
 
 export { newSecret } from './service-secret.ts';
 
@@ -215,6 +216,7 @@ export async function createApiKey(
   const templateIds = [...new Set(input.templateIds ?? [])];
   const passStyles = [...new Set(input.passStyles ?? [])];
   const restricted = templateIds.length + passStyles.length > 0;
+  const keysetId = await assertStationKeyset(ctx, authority, input, mode);
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
@@ -301,12 +303,18 @@ export async function createApiKey(
       ...(row.roles === '[]' ? {} : { roles: parseRoles(row.roles) }),
       ...(ipAllow.length ? { ipAllow } : {}),
       ...(terminalIds.length ? { terminalIds } : {}),
+      ...(keysetId ? { keysetId } : {}),
       ...(row.parent_key_id ? { parentKeyId: row.parent_key_id } : {}),
       ...(restricted ? { templateIds, passStyles } : {}),
       ...(cli ? { origin: 'cli' } : {}),
     },
   };
-  await createKey(ctx, row, authority, audit, { terminalIds, templateIds, passStyles });
+  await createKey(ctx, row, authority, audit, {
+    terminalIds,
+    templateIds,
+    passStyles,
+    ...(keysetId ? { keysetId } : {}),
+  });
   return { ...toDto(row, { templateIds, passStyles }), secret };
 }
 

@@ -201,6 +201,8 @@ export const CreateApiKeySchema = z.object({
   /** Limit the key to these templates and pass styles (org keys only). */
   templateIds: z.array(IdSchema).max(20).optional(),
   passStyles: z.array(PassStyleSchema).max(10).optional(),
+  /** The one keyset an `nfc:program` key programs on (required with it unless the key also holds `nfc:keys`). */
+  keysetId: IdSchema.optional(),
   /** The terminals a `scans:write` key acts as, fixed for the key's life: at least one with that scope, none without. */
   terminalIds: z.array(IdSchema).max(20).optional(),
   mode: ModeSchema.default('live'),

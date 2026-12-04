@@ -50,6 +50,14 @@
       "note": "Keys may hold the new nfc:program scope."
     },
     {
+      "key": "POST /api/v1/api-keys body.keysetId: optional input field added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.keysetId: optional input field added",
+      "note": "An nfc:program key names the one keyset it programs on (required unless it also holds nfc:keys)."
+    },
+    {
       "key": "POST /api/v1/api-keys body.scopes[]: enum value \"nfc:program\" added",
       "class": "additive",
       "operationId": "api-keys.postApiKeys",
