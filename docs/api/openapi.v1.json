@@ -172314,6 +172314,13 @@
           "method": "update"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
+        "x-money": {
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "ENTITLEMENTS_CHANGED",
@@ -172322,10 +172329,12 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
