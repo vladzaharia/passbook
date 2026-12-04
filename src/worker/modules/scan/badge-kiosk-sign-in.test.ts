@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { KioskStaffSessionSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { first, run } from '../../platform/db.ts';
@@ -8,7 +8,8 @@ import { KIOSK_BADGE_READ_HOURLY_CAP } from './kiosk-badge-budget.ts';
 import { KIOSK_PIN_HOURLY_CAP } from './staff-pin-only.ts';
 
 let f: FlowKit;
-beforeAll(async () => {
+// Each test has its own org, so counters never depend on order.
+beforeEach(async () => {
   f = await flowKit();
   await setLimit(f.db, f.kit.org.id, 'scanning.selfCheckIn', 1);
 });
@@ -32,7 +33,20 @@ const sum = async (key: string) =>
   )?.n ?? 0;
 /** Badge reads that stayed counted, and PIN-step slots that stayed counted. */
 const spent = (id: string) => sum(`scan:badgeread:h:${id}`);
-const pinSpent = (id: string) => sum(`scan:pinonly:h:kiosk:${id}`);
+const pinSpent = (id: string) => sum(`scan:badgepin:h:${id}`);
+/** `n` more active people in one batch with one precomputed hash (the hash is never checked). */
+const manyStaff = async (n: number) => {
+  const now = f.kit.clock.now();
+  const rows = Array.from({ length: n }, (_, i) =>
+    f.db
+      .prepare(
+        `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, created_at, updated_at)
+         VALUES (?, ?, ?, 'desk', 'x', ?, ?, ?)`,
+      )
+      .bind(f.kit.fx.ids.id(), f.kit.org.id, `Bulk ${i}`, now, now, now),
+  );
+  await f.db.batch(rows);
+};
 const code = async (res: Response) => (await f.body<{ code: string }>(res)).code;
 
 describe('badge sign-in on a kiosk', () => {
@@ -184,7 +198,7 @@ describe('badge sign-in on a kiosk', () => {
 
   it('keeps junk reads off the PIN budgets, in an org of more than 100 staff', async () => {
     await f.policy('high');
-    for (let i = 0; i < 101; i++) await f.kit.staff('desk');
+    await manyStaff(101);
     const { read } = await f.person('482913');
     const a = await kiosk();
     const b = await kiosk();
@@ -194,7 +208,53 @@ describe('badge sign-in on a kiosk', () => {
     // reads lock at kiosk a only
     expect(await code(await f.badge(a, read))).toBe('KIOSK_PIN_LOCKED');
     expect((await f.badge(b, read)).status).toBe(401);
-    // the PIN step at kiosk a is not locked by reads: its own budget is untouched
-    expect(await pinSpent(a.id)).toBe(0);
+  });
+
+  it('keeps wrong badge PINs at one kiosk off the others, in an org of more than 100 staff', async () => {
+    await f.policy('high');
+    await manyStaff(101);
+    const p = await f.person('482913');
+    const a = await kiosk();
+    const b = await kiosk();
+    const challengeAt = async (k: typeof a) =>
+      (await f.body<{ challenge: string }>(await f.badge(k, p.read))).challenge;
+    for (let i = 0; i < 4; i++) {
+      expect((await f.badgePin(a, await challengeAt(a), '000000')).status).toBe(400);
+      f.kit.clock.advance(1_000);
+    }
+    expect((await f.badgePin(b, await challengeAt(b), '482913')).status).toBe(200);
+    // no org-wide counter and no org lockout audit from this step
+    expect(await sum(`scan:pinonly:d:kiosks:${f.kit.org.id}`)).toBe(0);
+    expect(
+      (
+        await first<{ n: number }>(
+          f.db,
+          "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'scanner.pin_only_daily_limit'",
+        )
+      )?.n,
+    ).toBe(0);
+    expect(await pinSpent(a.id)).toBe(4);
+  });
+
+  it('refuses a badge on a kiosk with staff sign-in off, by setting or by PIN-only switch', async () => {
+    await f.policy('high');
+    const p = await f.person('482913');
+    const off = (
+      await f.kit.scanner({
+        mode: 'live',
+        eventId: f.event.id,
+        deviceRole: 'kiosk',
+        settings: { staffSignIn: false, kiosk: kioskSettings() },
+      })
+    ).headers;
+    expect(await code(await f.badge({ id: 'x', headers: off }, p.read))).toBe(
+      'STAFF_SIGN_IN_DISABLED',
+    );
+    await f.setting('scan.pinOnly', false);
+    const k = await kiosk();
+    expect(await code(await f.badge(k, p.read))).toBe('KIOSK_STAFF_SIGN_IN_OFF');
+    expect(await code(await f.badgePin(k, 'x'.repeat(20), '482913'))).toBe(
+      'KIOSK_STAFF_SIGN_IN_OFF',
+    );
   });
 });

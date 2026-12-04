@@ -21,6 +21,7 @@ import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
 import {
   kioskFloor,
   refundKioskBudget,
+  requireKioskStaffOn,
   reserveKioskBadgeReadBudget,
   reserveKioskPinStepBudget,
 } from './kiosk-badge-budget.ts';
@@ -194,6 +195,7 @@ export async function signInWithBadge(
   read: unknown,
 ): Promise<BadgeSignInResult> {
   const scanner = requireSignIn(actor);
+  await requireKioskStaffOn(ctx, scanner);
   await limitBadgeReads(ctx, scanner.id);
   // A kiosk is public: every read spends its wrong-attempt budget until it signs someone in.
   if (!isKioskRole(scanner.deviceRole)) return signInWithBadgeRead(ctx, actor, scanner, read);
@@ -276,6 +278,7 @@ export async function signInWithBadgePin(
   input: { challenge: string; pin: string },
 ): Promise<ScanSession> {
   const scanner = requireSignIn(actor);
+  await requireKioskStaffOn(ctx, scanner);
   const now = ctx.clock.now();
   const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);
   if (row?.purpose !== 'sign_in' || !row.staffId || !row.badgeId || !row.factor)
