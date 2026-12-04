@@ -1,11 +1,14 @@
 import { Plus, X } from 'lucide-react';
+import { useState } from 'react';
 import {
+  AddRow,
   Button,
   CheckboxField,
   FormField,
   IconButton,
   Input,
   NumberField,
+  RepeatCard,
   SegmentedControl,
   Select,
 } from '../../ui/index.ts';
@@ -127,6 +130,14 @@ function Values({ clause, field, patch }: { clause: Clause; field: FieldDef; pat
   );
 }
 
+/** What a condition tests, as chips: "Gold", "2 to 5", "from 2026-01-01". */
+function chips(clause: Clause): string[] {
+  if (clause.values.length) return clause.values;
+  if (clause.min || clause.max) return [`${clause.min || 'any'} to ${clause.max || 'any'}`];
+  if (clause.from || clause.to) return [`${clause.from || 'any'} to ${clause.to || 'any'}`];
+  return [];
+}
+
 /** "Only passes where": 1 to 3 conditions on inputs, all of which must hold. */
 export function MatchEditor({
   fields,
@@ -141,54 +152,96 @@ export function MatchEditor({
 }) {
   const usable = matchable(fields);
   const byKey = new Map(usable.map((f) => [f.key, f]));
+  // The card being edited when there is more than one; a new condition opens at once.
+  const [open, setOpen] = useState(0);
   const set = (i: number, patch: Partial<Clause>) =>
     onChange(value.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  const remove = (i: number) => {
+    onChange(value.filter((_, j) => j !== i));
+    setOpen(0);
+  };
+  const body = (clause: Clause, i: number) => {
+    const field = byKey.get(clause.input);
+    return (
+      <>
+        <FormField label="Input" className="min-w-0 flex-1">
+          {(c) => (
+            <Select
+              {...c}
+              placeholder="Choose an input"
+              options={usable.map((f) => ({ value: f.key, label: f.label }))}
+              value={clause.input || undefined}
+              onValueChange={(input) =>
+                onChange(value.map((x, j) => (j === i ? emptyClause(input) : x)))
+              }
+            />
+          )}
+        </FormField>
+        {field ? <Values clause={clause} field={field} patch={(p) => set(i, p)} /> : null}
+      </>
+    );
+  };
+  const many = value.length > 1;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium text-fg-strong">Only passes where</p>
-      {value.map((clause, i) => {
-        const field = byKey.get(clause.input);
-        return (
-          // Rows have no identity beyond their place.
+      {value.map((clause, i) =>
+        many ? (
+          <RepeatCard
+            // Rows have no identity beyond their place.
+            // biome-ignore lint/suspicious/noArrayIndexKey: conditions are edited in place
+            key={i}
+            n={i + 1}
+            title={byKey.get(clause.input)?.label}
+            placeholder={`Condition ${i + 1}`}
+            summary={chips(clause)}
+            open={open === i}
+            onToggle={() => setOpen(open === i ? -1 : i)}
+            onRemove={() => remove(i)}
+            autoFocus={i === value.length - 1 && open === i}
+          >
+            {body(clause, i)}
+          </RepeatCard>
+        ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: conditions are edited in place
-          <div key={i} className="flex flex-col gap-3 rounded-lg border border-border p-3">
-            <div className="flex items-end gap-2">
-              <FormField label="Input" className="min-w-0 flex-1">
-                {(c) => (
-                  <Select
-                    {...c}
-                    placeholder="Choose an input"
-                    options={usable.map((f) => ({ value: f.key, label: f.label }))}
-                    value={clause.input || undefined}
-                    onValueChange={(input) =>
-                      onChange(value.map((x, j) => (j === i ? emptyClause(input) : x)))
-                    }
-                  />
-                )}
-              </FormField>
+          <div key={i} className="relative flex flex-col gap-3 rounded-lg border border-border p-3">
+            {body(clause, i)}
+            <span className="absolute top-1.5 right-1.5">
               <IconButton
                 label="Remove condition"
                 icon={<X aria-hidden />}
-                onClick={() => onChange(value.filter((_, j) => j !== i))}
+                onClick={() => remove(i)}
               />
-            </div>
-            {field ? <Values clause={clause} field={field} patch={(p) => set(i, p)} /> : null}
+            </span>
           </div>
-        );
-      })}
+        ),
+      )}
       {error ? <p className="text-xs text-danger">{error}</p> : null}
       {value.length < MAX_CLAUSES ? (
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={usable.length === 0}
-            onClick={() => onChange([...value, emptyClause()])}
-          >
-            <Plus aria-hidden /> Add condition
-          </Button>
-        </div>
+        many ? (
+          <AddRow
+            label="Add condition"
+            onAdd={() => {
+              onChange([...value, emptyClause()]);
+              setOpen(value.length);
+            }}
+          />
+        ) : (
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={usable.length === 0}
+              onClick={() => {
+                onChange([...value, emptyClause()]);
+                setOpen(value.length);
+              }}
+            >
+              <Plus aria-hidden /> Add condition
+            </Button>
+          </div>
+        )
       ) : null}
     </div>
   );
