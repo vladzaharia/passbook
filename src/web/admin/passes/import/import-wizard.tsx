@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import type { PassImportDto } from '@/shared/contracts/pass-imports.ts';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
+import { useDocumentTitle } from '../../../lib/route-focus.tsx';
 import {
+  Badge,
   type ResultSpec,
+  useBlockedSubmit,
   WizardButtons,
   WizardFrame,
   type WizardFrameReview,
@@ -10,6 +13,7 @@ import {
 import { useTemplate } from '../../templates/api.ts';
 import { stateOfImport } from './match-model.ts';
 import { matchedOf } from './match-summary.tsx';
+import { stateBadge } from './state-tone.ts';
 import { type ImportStepId, type ImportSummary, importModel } from './steps.ts';
 
 /** The rail's values for the steps behind `imp`: the file, the matched fields, the rows checked. */
@@ -28,6 +32,10 @@ export function useImportSummary(imp: PassImportDto, orgId: string): ImportSumma
   };
 }
 
+/** A refused Next: focuses the first invalid control and announces why, like the kit's frame. */
+export type ImportBlocked = ReturnType<typeof useBlockedSubmit<HTMLDivElement>>;
+export const useImportBlocked = () => useBlockedSubmit<HTMLDivElement>();
+
 /**
  * The import's page wizard on the kit frame: the same four steps, headings and summaries on every
  * one of them. Each step is its own state of the import, so the model is staged and each step
@@ -44,6 +52,9 @@ export function ImportWizard({
   asideLabel,
   asideQuiet,
   busy,
+  locked,
+  imp,
+  blocked,
   onCancel,
   children,
 }: {
@@ -58,13 +69,20 @@ export function ImportWizard({
   asideLabel?: string;
   asideQuiet?: boolean;
   busy?: boolean;
+  /** A run is in progress: the steps behind it cannot be entered. */
+  locked?: boolean;
+  /** The import in view: its state badge leads the step and its name is the document title. */
+  imp?: PassImportDto;
+  blocked?: ImportBlocked;
   onCancel: () => void;
   children: ReactNode;
 }) {
+  useDocumentTitle(imp?.source.name ?? C.title);
+  const badge = imp ? stateBadge(imp) : undefined;
   return (
     <WizardFrame
       title={C.title}
-      wizard={importModel(index, summary, onStep)}
+      wizard={importModel(index, summary, onStep, locked)}
       bar={bar}
       review={review}
       result={result}
@@ -74,7 +92,15 @@ export function ImportWizard({
       busy={busy}
       onCancel={onCancel}
     >
-      {children}
+      <div ref={blocked?.ref} className="flex flex-col gap-5">
+        {badge ? (
+          <div>
+            <Badge tone={badge.tone}>{badge.label}</Badge>
+          </div>
+        ) : null}
+        {children}
+        {blocked?.live}
+      </div>
     </WizardFrame>
   );
 }
@@ -89,6 +115,7 @@ export function ImportBar({
   onCancel,
   onBack,
   onNext,
+  onBlocked,
 }: {
   label: string;
   blocked?: boolean | undefined;
@@ -98,6 +125,8 @@ export function ImportBar({
   onCancel: () => void;
   onBack?: (() => void) | undefined;
   onNext: (() => void) | undefined;
+  /** A press while blocked. */
+  onBlocked?: (() => void) | undefined;
 }) {
   return (
     <WizardButtons
@@ -111,7 +140,7 @@ export function ImportBar({
       onCancel={onCancel}
       onBack={onBack}
       onNext={onNext}
-      onBlocked={() => undefined}
+      onBlocked={onBlocked ?? (() => undefined)}
     />
   );
 }
