@@ -29,6 +29,20 @@ export async function insertHandoff(db: D1Database, h: NewHandoff): Promise<void
   ]);
 }
 
+/** A replay may get a fresh link only for an active pass created after `since` whose link was never opened. */
+export const mayReissue = async (
+  db: D1Database,
+  scope: { orgId: string; mode: Mode },
+  passId: string,
+  since: number,
+): Promise<boolean> =>
+  (await first(
+    db,
+    `SELECT 1 FROM passes p WHERE p.id = ? AND p.org_id = ? AND p.mode = ? AND p.status = 'active' AND p.created_at > ?
+       AND NOT EXISTS (SELECT 1 FROM scan_kiosk_handoffs h WHERE h.pass_id = p.id AND h.opened_at IS NOT NULL)`,
+    [passId, scope.orgId, scope.mode, since],
+  )) !== null;
+
 /** Idempotent: an already revoked or opened handoff of this kiosk still counts as found. Returns whether the kiosk owns it. */
 export async function revokeHandoff(
   db: D1Database,

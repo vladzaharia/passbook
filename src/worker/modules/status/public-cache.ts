@@ -9,7 +9,9 @@ export async function cachedPublic(
   c: Context<AppBindings>,
   build: () => Promise<Response>,
 ): Promise<Response> {
-  const key = new Request(c.req.url, { method: 'GET' });
+  const { origin, pathname } = new URL(c.req.url);
+  // Same normalisation as the route match, so /status.json/ and /status.json// share one entry.
+  const key = new Request(`${origin}${pathname.replace(/\/+$/, '') || '/'}`, { method: 'GET' });
   const hit = await caches.default.match(key);
   const res = hit ?? (await build());
   if (!hit && res.ok) {
