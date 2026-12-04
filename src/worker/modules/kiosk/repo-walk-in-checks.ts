@@ -156,3 +156,18 @@ export async function hasOkScan(db: D1Database, orgId: string, passId: string): 
     )) !== null
   );
 }
+
+/** True when the sweep's kiosk audit row for this pass exists. */
+export async function hasVoidAudit(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<boolean> {
+  return (
+    (await first(
+      db,
+      "SELECT 1 FROM audit_log WHERE org_id = ? AND action = 'kiosk.walk_in_void' AND target_id = ? LIMIT 1",
+      [orgId, passId],
+    )) !== null
+  );
+}

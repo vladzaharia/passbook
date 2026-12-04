@@ -209,6 +209,23 @@ describe('sweepUnacceptedWalkIns', () => {
     expect(row).toEqual({ closed_reason: 'failed', attempts: MAX_VOID_ATTEMPTS });
   });
 
+  it('counts an attempt for a throw before the void, closes after three, and settles the rest', async () => {
+    await lose();
+    await walkIn();
+    await run(
+      db(),
+      `CREATE TRIGGER no_claim BEFORE UPDATE ON kiosk_walk_in_checks WHEN NEW.closed_reason = 'voiding' AND NEW.idempotency_key = '${key}' BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    fx.kit.clock.advance(1000);
+    await seed('after-throw');
+    late();
+    for (let i = 0; i < MAX_VOID_ATTEMPTS; i++) await sweep();
+    await run(db(), 'DROP TRIGGER no_claim');
+    expect(await checkOf()).toMatchObject({ closed_reason: 'failed', attempts: MAX_VOID_ATTEMPTS });
+    expect(await reasonOf('after-throw')).toBe('no_pass');
+    expect(await statusOf()).toBe('active');
+  });
+
   it('settles at most five checks of one org per run', async () => {
     for (let i = 1; i <= 7; i++) await seed(`cap-${i}`);
     late();

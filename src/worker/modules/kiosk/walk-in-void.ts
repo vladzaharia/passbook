@@ -44,7 +44,7 @@ export async function sweepUnacceptedWalkIns(ctx: ServiceContext): Promise<void>
   for (const orgId of orgs) {
     try {
       for (const check of await dueChecks(ctx.env.DB, { orgId, before, limit: ORG_BATCH }))
-        await settle(ctx, check);
+        await settleCounted(ctx, check);
     } catch (error) {
       ctx.log.error('kiosk.walk_in_void.failed', {
         orgId,
@@ -52,6 +52,30 @@ export async function sweepUnacceptedWalkIns(ctx: ServiceContext): Promise<void>
         cause: error instanceof Error ? error.name : 'unknown',
       });
     }
+  }
+}
+
+/** Any throw in `settle` counts an attempt, so a check that keeps failing closes and one check never stalls the rest. */
+async function settleCounted(ctx: ServiceContext, check: WalkInCheck): Promise<void> {
+  try {
+    await settle(ctx, check);
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? String(error.code) : 'UNKNOWN';
+    const attempts = await recordAttempt(ctx.env.DB, { id: check.id, orgId: check.orgId, code });
+    ctx.log.error('kiosk.walk_in_void.failed', {
+      orgId: check.orgId,
+      code: 'KIOSK_WALK_IN_VOID_FAILED',
+      cause: error instanceof Error ? error.name : 'unknown',
+      reason: code,
+      attempts,
+    });
+    if (attempts >= MAX_VOID_ATTEMPTS)
+      await closeCheck(ctx.env.DB, {
+        id: check.id,
+        orgId: check.orgId,
+        reason: 'failed',
+        at: ctx.clock.now(),
+      });
   }
 }
 
