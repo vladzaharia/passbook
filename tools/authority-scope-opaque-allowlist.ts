@@ -30,7 +30,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/race-tags.ts',
     ],
-    hash: '3151e9905d5d',
+    hash: '73f61c681eb8',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
