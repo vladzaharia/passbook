@@ -34,7 +34,7 @@ export function createReaderRuntime(deps: {
   /** Staff devices advertise readers; a kiosk only when its setting is on; customer display and monitor never. */
   const advertise = () => {
     const role = nfcRole();
-    return role === 'scan' || (role === 'kiosk' && deps.kioskNfcReaderUse?.() === true);
+    return isStaffDeviceRole(role) || (isKioskRole(role) && deps.kioskNfcReaderUse?.() === true);
   };
   const source = createReaderSource({
     clock: deps.clock,
