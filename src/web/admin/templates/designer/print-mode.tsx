@@ -14,7 +14,8 @@ import { useDesigner } from './context.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { usePrintDesign } from './print-design-api.ts';
-import { blockIssues, PrintIssues } from './print-issues.tsx';
+import { blockIssues, PrintIssues, useIssueDesigns } from './print-issues.tsx';
+import { useDesign } from './print-design-load.ts';
 import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
 import { usePrintTop } from './print-mode-top.tsx';
@@ -152,21 +153,26 @@ export function PrintMode({
     [look, solo],
   );
   // Badges always describe the longest data; the stage and its left-out list follow the toggle.
+  const loaded = useDesign(designId);
+  const issueDesigns = useIssueDesigns(doc.manifest as Dict);
   const worstFit = useMemo<readonly FitEvent[]>(() => {
     if (!designId) return [];
-    const r = layoutPrint({ designId, size, look: stageLook, blocks: drawn }, true);
+    const r = layoutPrint(
+      { designId, size, look: stageLook, blocks: drawn, design: loaded },
+      true,
+    );
     return r && !(r instanceof Error) ? r.fit : [];
-  }, [designId, size, stageLook, drawn]);
+  }, [designId, size, stageLook, drawn, loaded]);
   const flagged = useMemo<FitNote[]>(
     () => [
-      ...blockIssues(doc.manifest as Dict, doc.passJson as Dict).map((i) => ({
+      ...blockIssues(doc.manifest as Dict, doc.passJson as Dict, issueDesigns).map((i) => ({
         block: String(i.params?.name),
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
       ...fitNotes(worstFit, drawn),
     ],
-    [doc.manifest, doc.passJson, worstFit, drawn],
+    [doc.manifest, doc.passJson, issueDesigns, worstFit, drawn],
   );
   const parts = usePrintTop({
     orgId,

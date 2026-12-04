@@ -1,24 +1,19 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { PrintDesign } from '@/passkit/print/schema.ts';
 import { json } from '@/web/lib/test-utils.tsx';
 import { renderTags } from '../../tags/test-fixtures.tsx';
 
-const registry = vi.hoisted(() => [] as PrintDesign[]);
-vi.mock('@/generated/print-designs.ts', async (original) => ({
-  ...(await original<typeof import('@/generated/print-designs.ts')>()),
-  PRINT_DESIGNS: registry,
-}));
-
 import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
-import { addSwitchShows, designById } from './print-add-rule.ts';
+import { addSwitchShows } from './print-add-rule.ts';
+import { peekDesign, remember } from './print-design-load.ts';
 import { PrintColours } from './print-colours.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
 import { nextEdit } from './print-fixed-row.tsx';
 import { printLook } from './print-look.ts';
 
-registry.push(SIGNATURE, ALTERNATE);
+remember(SIGNATURE);
+remember(ALTERNATE);
 
 const summary = (d: PrintDesign, signature: boolean) => ({
   id: d.id,
@@ -104,7 +99,7 @@ describe('colours', () => {
 
 describe('add to phone rule', () => {
   it('shows for a holder kind and a design with a claim code only', async () => {
-    const design = designById(SIGNATURE.id);
+    const design = peekDesign(SIGNATURE.id);
     await waitFor(() => expect(design).toBeDefined());
     expect(addSwitchShows({ kind: 'badge', holder: true, design })).toBe(false);
     expect(addSwitchShows({ kind: 'admission', holder: false, design })).toBe(false);

@@ -41,6 +41,7 @@ import {
 } from '../../../ui/index.ts';
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
+import { useNeededDesigns } from './print-design-load.ts';
 import { paperSizeLabel } from './paper-size-label.ts';
 import { PrintSection } from './print-section.tsx';
 
@@ -157,10 +158,12 @@ export function PaperPreview({
   const paper = testBand ? undefined : channels.data?.effective.paper;
   // Off for the template is a default a pass can override; the others are not.
   const blocked = paper && !paper.on && paper.reason !== 'template_off' ? paper.reason : undefined;
+  const needed = useNeededDesigns(saved);
   const content = useMemo(() => {
-    if (!passJson) return null;
+    if (!passJson || !needed.settled) return null;
     try {
       return paperContent({
+        designs: needed.designs,
         passJson: passJson as unknown as PassJson,
         manifest: manifest as unknown as TemplateManifest,
         personalization: (manifest.sample as Record<string, never> | undefined) ?? {},
@@ -172,7 +175,7 @@ export function PaperPreview({
     } catch {
       return null;
     }
-  }, [passJson, manifest, saved, assets, timeZone]);
+  }, [passJson, manifest, saved, assets, timeZone, needed]);
   const urls = useLoadedUrls(
     useMemo(() => previewAssetMap(assets, assetBase), [assets, assetBase]),
   );

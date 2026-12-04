@@ -8,7 +8,7 @@ import { facesOf } from '@/passkit/print/frames.ts';
 import { layoutScene } from '@/passkit/print/layout.ts';
 import { inputFor, REGIONS } from '@/passkit/print/layout-fixtures.ts';
 import type { PrintDesign } from '@/passkit/print/schema.ts';
-import { paperManifestIssues } from '@/passkit/template/paper.ts';
+import { paperManifestIssues } from '@/passkit/template/paper-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { json } from '@/web/lib/test-utils.tsx';

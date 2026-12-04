@@ -1,16 +1,26 @@
 import { CircleAlert, TriangleAlert } from 'lucide-react';
-import { paperManifestIssues } from '@/passkit/template/paper.ts';
+import { paperManifestIssues } from '@/passkit/template/paper-issues.ts';
+import { resolvePaper } from '@/passkit/template/paper-schema.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { IssueShell } from './issue-shell.tsx';
+import type { useDesigns } from './print-design-load.ts';
+import { useNeededDesigns } from './print-design-load.ts';
 
-const issuesOf = (
-  manifest: Record<string, unknown>,
-  passJson: Record<string, unknown> | null | undefined,
-) =>
-  paperManifestIssues(manifest as unknown as TemplateManifest, {
-    ...(passJson ? { passJson: passJson as unknown as PassJson } : {}),
-  });
+type Dict = Record<string, unknown>;
+type Loaded = ReturnType<typeof useDesigns>;
+
+/** The designs the checks need. */
+export const useIssueDesigns = (manifest: Dict): Loaded =>
+  useNeededDesigns(manifest.paper ? resolvePaper(manifest.paper) : undefined);
+
+const issuesOf = (manifest: Dict, passJson: Dict | null | undefined, { designs, settled }: Loaded) =>
+  settled
+    ? paperManifestIssues(manifest as unknown as TemplateManifest, {
+        designs,
+        ...(passJson ? { passJson: passJson as unknown as PassJson } : {}),
+      })
+    : [];
 
 export type Found = ReturnType<typeof issuesOf>[number];
 
@@ -22,9 +32,10 @@ export const blockOf = (i: Found): string | undefined =>
 
 /** The issues that name a block, for the outline to show on it. */
 export const blockIssues = (
-  manifest: Record<string, unknown>,
-  passJson: Record<string, unknown> | null | undefined,
-) => issuesOf(manifest, passJson).filter((i) => blockOf(i) !== undefined);
+  manifest: Dict,
+  passJson: Dict | null | undefined,
+  loaded: Loaded,
+) => issuesOf(manifest, passJson, loaded).filter((i) => blockOf(i) !== undefined);
 
 /** Problems with the print block, from the same `paperManifestIssues` the server runs on save. */
 export function PrintIssues({
@@ -43,7 +54,7 @@ export function PrintIssues({
   /** An issue about the design, a fixed slot or a setting was picked: show its row. */
   onTarget?: (issue: Found) => void;
 }) {
-  const issues = issuesOf(manifest, passJson);
+  const issues = issuesOf(manifest, passJson, useIssueDesigns(manifest));
   if (issues.length === 0) return null;
   return (
     <ul className="grid gap-1" data-testid="print-issues" aria-label={COPY.issuesLabel}>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { resolvePaper } from '@/passkit/template/paper.ts';
+import { useNeededDesigns } from '@/web/admin/templates/designer/print-design-load.ts';
 import { bestImage, imageSlots } from '@/passkit/template/paper-assets.ts';
 import { paperContent } from '@/passkit/template/paper-content.ts';
 import { withRegionSize } from '@/passkit/template/paper-region.ts';
@@ -57,9 +58,12 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
       live = false;
     };
   }, [design.barcode]);
+  const needed = useNeededDesigns(design);
   const content = useMemo(() => {
+    if (!needed.settled) return null;
     try {
       return paperContent({
+        designs: needed.designs,
         passJson: source.passJson as unknown as PassJson,
         manifest,
         personalization: source.input,
@@ -71,7 +75,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
     } catch {
       return null;
     }
-  }, [source, manifest, design, zone]);
+  }, [source, manifest, design, zone, needed]);
   const fonts = usePrintFonts();
   const spec = useMemo(() => {
     const named = specDesignOf(design);

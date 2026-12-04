@@ -6,6 +6,7 @@ import type { PrintDesign } from '@/passkit/print/schema.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import { SceneSvg } from '../../../paper/scene-svg.tsx';
+import { useDesign } from './print-design-load.ts';
 import { layoutPrint } from './print-layout.ts';
 import type { PrintLook } from './print-look.ts';
 import { BlockBoxes, type BoxHandlers } from './print-scene-boxes.tsx';
@@ -40,9 +41,10 @@ export function PrintScene({
   /** A design not in the catalogue (the visual harness's fixture). */
   design?: PrintDesign;
 }) {
+  const loaded = useDesign(given ? undefined : designId);
   const scene = useMemo(
-    () => layoutPrint({ designId, size, look, blocks, design: given }, worst),
-    [designId, size, look, blocks, given, worst],
+    () => layoutPrint({ designId, size, look, blocks, design: given ?? loaded }, worst),
+    [designId, size, look, blocks, given, loaded, worst],
   );
   const fit = scene instanceof Error ? undefined : scene?.fit;
   useEffect(() => onFit?.(fit ?? []), [fit, onFit]);

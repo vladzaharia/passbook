@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paperManifestIssues } from '@/passkit/template/paper.ts';
+import { paperManifestIssues } from '@/passkit/template/paper-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
 import { applyOp } from '@/shared/designer-ops/apply.ts';
