@@ -223,6 +223,7 @@ register(
     path: '/{id}/invitations',
     auth: WRITE_ROLES,
     summary: 'Invite an organization member',
+    description: 'An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
     params: IdParamSchema,
     body: InviteOrgMemberSchema,
     status: 201,
@@ -282,7 +283,7 @@ register(
     auth: WRITE_ROLES,
     summary: "Change an organization member's roles",
     description:
-      'Replaces the roles. The member keeps one active membership, but its id changes: personal API keys tied to the old membership stop working (keys of kind service, which no membership owns, keep working). Scheduled broadcasts of the member stay scheduled. Organization admin and Read only stand alone. The last org admin cannot lose the role (`LAST_ORG_ADMIN`).',
+      'Replaces the roles. The member keeps one active membership, but its id changes: personal API keys tied to the old membership stop working (keys of kind service, which no membership owns, keep working). Scheduled broadcasts of the member stay scheduled. Organization admin and Read only stand alone. The last org admin cannot lose the role (`LAST_ORG_ADMIN`). An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
     params: OrgMembershipParamSchema,
     body: ChangeOrgMemberRolesSchema,
     response: OrgMemberSchema,
@@ -309,7 +310,7 @@ register(
     auth: WRITE_RESEND,
     summary: 'Resend an organization invitation',
     description:
-      'Revokes the pending invitation and issues a new one for the same address and roles, with a fresh link and seven days, and mails it. The answer is the new invitation, with a new id. Counts against the hourly and daily invite limits.',
+      'Revokes the pending invitation and issues a new one for the same address and roles, with a fresh link and seven days, and mails it. The answer is the new invitation, with a new id. Counts against the hourly and daily invite limits. An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
     params: OrgInvitationParamSchema,
     status: 201,
     response: OrgInvitationSchema,
