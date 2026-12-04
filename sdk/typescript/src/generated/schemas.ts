@@ -21517,6 +21517,19 @@ export type TemplatesReleasesRetrieveImpactResponse = {
   };
 };
 
+export type TemplatesReleasesRevokeParams = {
+  orgId: string;
+  mode: "live" | "test";
+  provider: "apple" | "google" | "samsung";
+  releaseId: string;
+  reason: string;
+};
+
+export type TemplatesReleasesRevokeResponse = {
+  releaseId: string;
+  revokedAt: number;
+};
+
 export type TemplatesReleasesRollbackParams = {
   orgId: string;
   mode: "live" | "test";

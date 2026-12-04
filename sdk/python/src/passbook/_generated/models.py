@@ -3383,6 +3383,8 @@ __all__ = [
     "TemplatesReleasesRetrieveImpactResponseMore",
     "TemplatesReleasesRetrieveImpactResponsePasses",
     "TemplatesReleasesRetrieveImpactResult",
+    "TemplatesReleasesRevokeParams",
+    "TemplatesReleasesRevokeResponse",
     "TemplatesReleasesRollbackParams",
     "TemplatesReleasesRollbackResponse",
     "TemplatesRetrieveInputSchemaResult",
@@ -24353,6 +24355,17 @@ class TemplatesReleasesRetrieveImpactResponseMore(_Model):
 class TemplatesReleasesRetrieveImpactResponsePasses(_Model):
     count: int
     capped: bool
+
+class TemplatesReleasesRevokeParams(_Model):
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    provider: _Literal["apple", "google", "samsung"] | str
+    releaseId: str
+    reason: str
+
+class TemplatesReleasesRevokeResponse(_Model):
+    releaseId: str
+    revokedAt: int
 
 class TemplatesReleasesRollbackParams(_Model):
     orgId: str

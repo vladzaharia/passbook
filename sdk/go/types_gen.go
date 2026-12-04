@@ -25270,6 +25270,19 @@ type TemplatesReleasesRetrieveImpactResponsePasses struct {
 
 type TemplatesReleasesRetrieveImpactResult = TemplatesReleasesRetrieveImpactResponse
 
+type TemplatesReleasesRevokeParams struct {
+	OrgID     string `json:"orgId"`
+	Mode      string `json:"mode"`
+	Provider  string `json:"provider"`
+	ReleaseID string `json:"releaseId"`
+	Reason    string `json:"reason"`
+}
+
+type TemplatesReleasesRevokeResponse struct {
+	ReleaseID string `json:"releaseId"`
+	RevokedAt int64  `json:"revokedAt"`
+}
+
 type TemplatesReleasesRollbackParams struct {
 	OrgID              string `json:"orgId"`
 	Mode               string `json:"mode"`
