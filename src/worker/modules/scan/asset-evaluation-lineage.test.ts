@@ -36,7 +36,7 @@ async function setup() {
   const source = await kit.scanner({ templateIds: [template] });
   const monitor = await kit.scanner({
     deviceRole: 'monitor',
-    settings: { monitorAudience: 'staff', network: { cidrs: ['203.0.113.0/24'] } }, // a public Monitor gets no holder or photo (U-SC1)
+    settings: { monitorAudience: 'staff', network: { cidrs: ['203.0.113.0/24'] } }, // the lock lets a Staff Monitor with nobody signed in read names (D07-03); a public one gets no holder or photo (U-SC1)
   });
   await setSetupWatchStmt(kit.env.DB, kit.org.id, monitor.id, {
     scannerIds: [source.id],

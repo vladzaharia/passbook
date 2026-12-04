@@ -1,6 +1,6 @@
 import type { Logger } from '../../platform/log.ts';
 
-const OWN_KEYS = ['kiosk', 'reloadedAt'] as const;
+const OWN_KEYS = ['kiosk', 'reloadedAt', 'network'] as const;
 
 /** A device's own settings, which the session schema strips; they stay on every row so a later switch to Kiosk finds them. A corrupt row keeps none. */
 export function ownDeviceKeys(raw: string, log: Logger): Record<string, unknown> {

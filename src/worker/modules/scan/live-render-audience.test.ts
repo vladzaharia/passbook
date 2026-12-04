@@ -200,6 +200,17 @@ describe('Monitor audience', () => {
     expect((await liveRowFor(fixtures.kit.ctx, s.recipient, entry))?.holder).toBe('A. P.');
   });
 
+  it('an admin viewer with no lock gets the full name', async () => {
+    const s = await screen('Staff admin', 'desk', {
+      settings: { monitorAudience: 'staff' },
+      reads: 'desk',
+    });
+    s.recipient.actor.principal = 'admin';
+    const { event, snapshot } = await both(s, await s.entry({}));
+    expect(event?.holder).toBe(NAME);
+    expect(snapshot[0]?.holder).toBe(NAME);
+  });
+
   it('the device override wins over the session, both ways', async () => {
     const cases = [
       ['Device public', { monitorAudience: 'staff' }, { monitorAudience: 'public' }, 'public'],

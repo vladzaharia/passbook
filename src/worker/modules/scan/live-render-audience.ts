@@ -28,7 +28,7 @@ export function publicMonitorRow(row: ScanLiveRow): ScanLiveRow | null {
 
 /**
  * A monitor with nobody signed in reads names and photos only while it holds a screen network lock
- * (D07-05): a stolen or unplugged screen is outside it. Read from the current settings on each delivery.
+ * (D07-05): a stolen or unplugged screen is outside it. Read from the attachment's settings; a lock change kicks the screen, so a reattach reads the new list.
  */
 export function identityOf(recipient: LiveRecipient): 'full' | 'initials' {
   const { actor } = recipient;
