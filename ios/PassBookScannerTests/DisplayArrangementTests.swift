@@ -7,6 +7,7 @@ private final class FakeSurface: DisplaySurface {
     private(set) var shown: [URL] = []
     private(set) var posts: [String] = []
     private(set) var clears = 0
+    var onFailed: (() -> Void)?
     private(set) var relays: [(property: String, value: String, message: String)] = []
     init(_ size: CGSize) { self.size = size }
     func show(url: URL) { shown.append(url) }
@@ -394,6 +395,20 @@ final class DisplayArrangementTests: XCTestCase {
         let base = surface.relays.count
         legacy.status = .failed
         XCTAssertEqual(surface.relays.count, base)
+    }
+
+    func testARolePageThatKeepsCrashingIsClosedAndForgotten() {
+        hello()
+        let surface = FakeSurface(CGSize(width: 800, height: 600))
+        source.connect(.external, surface)
+        send("assignDisplays", ["id": "c", "assign": ["external": "customer"]])
+        surface.onFailed?()
+        XCTAssertEqual(surface.clears, 1)
+        source.disconnect(.external)
+        source.connect(.external, surface)
+        XCTAssertEqual(surface.shown.count, 1, "the wish is gone: nothing reopens until the page assigns again")
+        send("assignDisplays", ["id": "d", "assign": ["external": "customer"]])
+        XCTAssertEqual(surface.shown.count, 2)
     }
 
     func testTheHandlerClaimsOnlyTheDisplayOpsAndNoMainRegionBridge() {

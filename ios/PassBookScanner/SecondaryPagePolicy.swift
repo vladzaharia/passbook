@@ -37,3 +37,38 @@ struct SecondaryPageGate {
         return Self.properties.compactMap { pending[$0] }
     }
 }
+
+/// How many times a crashed role page is reloaded before the region is given up.
+struct ReloadBudget {
+    let limit: Int
+    let window: TimeInterval
+    private var stamps: [Date] = []
+
+    init(limit: Int = 3, window: TimeInterval = 60) {
+        self.limit = limit
+        self.window = window
+    }
+
+    /// True when a reload may run now; counts it.
+    mutating func allow(at now: Date) -> Bool {
+        stamps.removeAll { now.timeIntervalSince($0) >= window }
+        guard stamps.count < limit else { return false }
+        stamps.append(now)
+        return true
+    }
+}
+
+/// Where a secondary display's web view may go: the role page itself, `/scan` with `display-role` on the bridge
+/// origin, and nothing else. Subframes, new windows and other paths are refused.
+enum SecondaryPagePolicy {
+    static func isRolePage(_ url: URL?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        guard let url, NavigationPolicy.isBridgeURL(url, debugOrigin: debugOrigin), url.path == "/scan" else { return false }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        return items.contains { $0.name == "display-role" && ($0.value?.isEmpty == false) }
+    }
+
+    /// `isMainFrame` is false for subframes and for a new window (`window.open`, `target=_blank`: no target frame).
+    static func allows(_ url: URL?, isMainFrame: Bool, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        isMainFrame && isRolePage(url, debugOrigin: debugOrigin)
+    }
+}

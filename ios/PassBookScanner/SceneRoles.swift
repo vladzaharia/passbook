@@ -158,12 +158,21 @@ final class SceneRoles: BridgeHandler {
                 shown[region] = nil
             }
             if let surface, wanted[region] == .customer, shown[region] == nil, let url = roleURL("customer", region) {
+                surface.onFailed = { [weak self] in self?.surfaceFailed(region) }
                 surface.show(url: url)
                 shown[region] = surface
                 relayLegacy(.status, to: surface)
                 relayLegacy(.branding, to: surface)
             }
         }
+    }
+
+    /// The role page crashed too often: the region is Off until the page assigns it again.
+    private func surfaceFailed(_ region: SecondaryRegion) {
+        wanted[region] = nil
+        if let surface = shown[region], source.surfaces[region] === surface { surface.clear() }
+        shown[region] = nil
+        refresh()
     }
 
     private func roleURL(_ role: String, _ region: SecondaryRegion) -> URL? {

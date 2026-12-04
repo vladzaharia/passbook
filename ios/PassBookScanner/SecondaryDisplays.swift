@@ -13,6 +13,8 @@ protocol DisplaySurface: AnyObject {
     /// then delivers `message` (JSON) to `onmessage`, as on Android. A page that has not loaded yet gets the latest of
     /// each property once it has.
     func relay(property: String, value: String, message: String)
+    /// The slot's page gave up (a crash loop): the slot is back to what it shows without a role.
+    var onFailed: (() -> Void)? { get set }
     /// Back to what the slot shows without a role.
     func clear()
 }
@@ -63,6 +65,7 @@ final class SceneSurface: DisplaySurface {
     private let window: UIWindow
     private let base: UIViewController
     private var generic: SecondaryDisplayViewController?
+    var onFailed: (() -> Void)?
 
     init(window: UIWindow, base: UIViewController) {
         self.window = window
@@ -77,6 +80,7 @@ final class SceneSurface: DisplaySurface {
 
     func show(url: URL) {
         let controller = SecondaryDisplayViewController(url: url)
+        controller.onFailed = { [weak self] in self?.onFailed?() }
         generic = controller
         window.rootViewController = controller
     }
@@ -99,6 +103,8 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     private let url: URL
     private var webView: WKWebView!
     private var gate = SecondaryPageGate()
+    private var reloads = ReloadBudget()
+    var onFailed: (() -> Void)?
 
     init(url: URL) {
         self.url = url
@@ -130,7 +136,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     private func load() { webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)) }
 
     func post(_ json: String) {
-        guard gate.admitsPost, NavigationPolicy.isScannerPage(webView.url),
+        guard gate.admitsPost, SecondaryPagePolicy.isRolePage(webView.url),
               let data = try? JSONSerialization.data(withJSONObject: [json]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
@@ -141,7 +147,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     }
 
     private func deliver(_ update: SecondaryPageGate.Update) {
-        guard NavigationPolicy.isScannerPage(webView.url),
+        guard SecondaryPagePolicy.isRolePage(webView.url),
               let data = try? JSONSerialization.data(withJSONObject: [update.value, update.message, update.property]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("(a=>{const d=window.PassBookCustomerDisplay;if(!d)return;d[a[2]]=JSON.parse(a[0]);d.onmessage?.({data:a[1]})})(\(argument))")
@@ -154,7 +160,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        guard navigationAction.targetFrame?.isMainFrame == true, NavigationPolicy.isScannerPage(navigationAction.request.url) else {
+        guard SecondaryPagePolicy.allows(navigationAction.request.url, isMainFrame: navigationAction.targetFrame?.isMainFrame == true) else {
             decisionHandler(.cancel)
             return
         }
@@ -163,6 +169,10 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         gate.started()
+        guard reloads.allow(at: Date()) else {
+            DispatchQueue.main.async { [weak self] in self?.onFailed?() }
+            return
+        }
         load()
     }
 }
