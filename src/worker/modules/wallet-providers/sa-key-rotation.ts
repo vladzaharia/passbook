@@ -180,7 +180,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
   const outcome = await retireOld(ctx, cred, ref);
   if (outcome === 'held') {
     await patch({ deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
-    await parkRun(db, runId, 'old_key_held', now(), lease.attempt);
+    if (!(await parkRun(db, runId, 'old_key_held', now(), lease.attempt))) return;
     await keyAlert(
       ctx,
       'WALLET_KEY_HELD',
@@ -208,7 +208,7 @@ async function fail(
   code: string,
   error?: unknown,
 ) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
+  if (!(await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt))) return;
   ctx.log.error('wallet.google_key_rotate_failed', { runId, code, ...(error ? { error } : {}) });
   await keyAlert(
     ctx,
