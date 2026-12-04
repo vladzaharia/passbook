@@ -252,9 +252,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "id": "holder",
               "box": {
                 "l": 12,
-                "t": 127,
+                "t": 125,
                 "w": 130.78,
-                "h": 14
+                "h": 18
               },
               "type": "text",
               "bind": {
@@ -262,8 +262,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
               },
               "font": "bold",
               "size": [
-                30,
-                17
+                42,
+                22
               ],
               "lines": 1,
               "ls": -0.01,
@@ -274,16 +274,16 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "id": "table",
               "box": {
                 "l": 12,
-                "t": 147,
+                "t": 146,
                 "w": 130.78,
-                "h": 13
+                "h": 16
               },
               "type": "facts",
               "bind": {
                 "role": "facts"
               },
               "columns": 3,
-              "size": 13,
+              "size": 17,
               "rules": "cells",
               "frame": true,
               "pad": 2.2,
@@ -296,15 +296,15 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 12,
-                  "t": 164,
+                  "t": 167,
                   "w": 63.39,
-                  "h": 20
+                  "h": 22
                 },
                 {
                   "l": 79.39,
-                  "t": 164,
+                  "t": 167,
                   "w": 63.39,
-                  "h": 20
+                  "h": 22
                 }
               ],
               "base": 30,
@@ -3563,8 +3563,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "box": {
                   "l": 6,
                   "t": 6,
-                  "w": 88.06,
-                  "h": 32
+                  "w": 82.5,
+                  "h": 38
                 },
                 "type": "fill",
                 "role": "bg"
@@ -3574,8 +3574,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "box": {
                   "l": 6,
                   "t": 6,
-                  "w": 88.06,
-                  "h": 32
+                  "w": 82.5,
+                  "h": 38
                 },
                 "type": "art"
               },
@@ -3585,8 +3585,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "box": {
                   "l": 6.4,
                   "t": 6.4,
-                  "w": 87.26,
-                  "h": 31.2
+                  "w": 81.7,
+                  "h": 37.2
                 },
                 "type": "fill",
                 "role": "bg",
@@ -3599,10 +3599,10 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 49.26,
+                  "l": 43.7,
                   "t": 6,
                   "w": 44.8,
-                  "h": 32
+                  "h": 38
                 },
                 "type": "motif",
                 "motif": "sunburst",
@@ -3612,8 +3612,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "burst-hole",
                 "ink": "colour",
                 "box": {
-                  "l": 67.66,
-                  "t": 18,
+                  "l": 62.1,
+                  "t": 21,
                   "w": 8,
                   "h": 8
                 },
@@ -3637,7 +3637,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "box": {
                   "l": 18.5,
                   "t": 8.5,
-                  "w": 72.06,
+                  "w": 66.5,
                   "h": 8
                 },
                 "type": "text",
@@ -3660,8 +3660,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "box": {
                   "l": 9,
                   "t": 17.5,
-                  "w": 82.06,
-                  "h": 19
+                  "w": 76.5,
+                  "h": 25
                 },
                 "type": "text",
                 "bind": {
@@ -3684,20 +3684,20 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 41,
-                    "w": 29.94,
+                    "t": 47,
+                    "w": 28,
                     "h": 11
                   },
                   {
-                    "l": 37.94,
-                    "t": 41,
-                    "w": 22.9,
+                    "l": 36,
+                    "t": 47,
+                    "w": 21.5,
                     "h": 11
                   },
                   {
-                    "l": 62.84,
-                    "t": 41,
-                    "w": 31.23,
+                    "l": 59.5,
+                    "t": 47,
+                    "w": 29,
                     "h": 11
                   }
                 ],
@@ -3712,8 +3712,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "lead-rule",
                 "box": {
                   "l": 6,
-                  "t": 54,
-                  "w": 88.06,
+                  "t": 60,
+                  "w": 82.5,
                   "h": 0.4
                 },
                 "type": "fill",
@@ -3722,10 +3722,10 @@ const MODULE: { marker: string; design: PrintDesign } = {
               {
                 "id": "code",
                 "box": {
-                  "l": 100.06,
-                  "t": 11,
-                  "w": 41.94,
-                  "h": 41.94
+                  "l": 94.48,
+                  "t": 10,
+                  "w": 47.52,
+                  "h": 47.52
                 },
                 "type": "code",
                 "symbology": "qr",
@@ -3734,7 +3734,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               {
                 "id": "code-rule",
                 "box": {
-                  "l": 96.86,
+                  "l": 91.3,
                   "t": 6,
                   "w": 0.25,
                   "h": 93
@@ -3746,8 +3746,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "holder",
                 "box": {
                   "l": 6,
-                  "t": 57,
-                  "w": 88.06,
+                  "t": 63,
+                  "w": 82.5,
                   "h": 11
                 },
                 "type": "text",
@@ -3756,7 +3756,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 },
                 "font": "bold",
                 "size": [
-                  22,
+                  17,
                   13
                 ],
                 "lines": 1,
@@ -3768,8 +3768,8 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "table",
                 "box": {
                   "l": 6,
-                  "t": 70,
-                  "w": 88.06,
+                  "t": 77,
+                  "w": 82.5,
                   "h": 11
                 },
                 "type": "facts",
@@ -3786,9 +3786,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               {
                 "id": "typed",
                 "box": {
-                  "l": 99.93,
-                  "t": 55.1,
-                  "w": 42,
+                  "l": 94.4,
+                  "t": 62,
+                  "w": 47.6,
                   "h": 10.8
                 },
                 "type": "typed",
@@ -3801,14 +3801,14 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 100.06,
-                    "t": 84,
-                    "w": 41.94,
-                    "h": 15
+                    "l": 94.48,
+                    "t": 87,
+                    "w": 47.52,
+                    "h": 12
                   }
                 ],
-                "base": 7,
-                "max": 8,
+                "base": 8,
+                "max": 10,
                 "align": [
                   "left"
                 ],
@@ -3821,15 +3821,15 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 84,
-                    "w": 42.53,
-                    "h": 16
+                    "t": 90,
+                    "w": 40.25,
+                    "h": 9
                   },
                   {
-                    "l": 51.53,
-                    "t": 84,
-                    "w": 42.53,
-                    "h": 16
+                    "l": 48.25,
+                    "t": 90,
+                    "w": 40.25,
+                    "h": 9
                   }
                 ],
                 "base": 13,
@@ -5514,7 +5514,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "l": 4,
                 "t": 4,
                 "w": 46,
-                "h": 48
+                "h": 51
               },
               "type": "fill",
               "role": "bg"
@@ -5525,7 +5525,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "l": 4,
                 "t": 4,
                 "w": 46,
-                "h": 48
+                "h": 51
               },
               "type": "art"
             },
@@ -5536,7 +5536,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "l": 4.25,
                 "t": 4.25,
                 "w": 45.5,
-                "h": 47.5
+                "h": 50.5
               },
               "type": "fill",
               "role": "bg",
@@ -5552,7 +5552,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "l": 4,
                 "t": 4,
                 "w": 46,
-                "h": 48
+                "h": 51
               },
               "type": "motif",
               "motif": "sunburst",
@@ -5563,7 +5563,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "ink": "colour",
               "box": {
                 "l": 21.25,
-                "t": 22.25,
+                "t": 23.75,
                 "w": 11.5,
                 "h": 11.5
               },
@@ -5611,7 +5611,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "l": 6,
                 "t": 19,
                 "w": 42,
-                "h": 31
+                "h": 34
               },
               "type": "text",
               "bind": {
@@ -5631,7 +5631,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "id": "holder",
               "box": {
                 "l": 4,
-                "t": 54.2,
+                "t": 57,
                 "w": 46,
                 "h": 6.2
               },
@@ -5656,9 +5656,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 4,
-                  "t": 62.8,
+                  "t": 64.4,
                   "w": 46,
-                  "h": 18.8
+                  "h": 17.2
                 }
               ],
               "base": 10,
