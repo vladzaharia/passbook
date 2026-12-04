@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { useChangeCount } from '../../lib/change-count.ts';
 import { cn } from '../../lib/cn.ts';
-import { FieldConventionProvider } from '../field.tsx';
+import { type FieldConvention, FieldConventionProvider } from '../field.tsx';
 import { WizardStepContext } from './step-context.ts';
 import type { WizardStepView } from './wizard-types.ts';
 
@@ -9,17 +9,20 @@ import type { WizardStepView } from './wizard-types.ts';
  * The step body: its heading, the slide from the direction of travel, and the one line a refused
  * finish leaves at the foot. On a step change the scroll container goes back to the top and the
  * heading takes focus; on first render focus is the dialog's (the `data-autofocus` field).
- * `level` is 3 under a dialog's title and 2 on a page under its h1. Fields inside say "Optional"
- * rather than starring what is required.
+ * `level` is 3 under a dialog's title and 2 on a page under its h1. Fields inside star what is
+ * required, as everywhere; a wizard that marks its optional fields passes `convention="optional"`
+ * and its fields say "Optional" instead.
  */
 export function WizardStep({
   wizard,
   level = 3,
+  convention = 'required',
   notice,
   children,
 }: {
   wizard: WizardStepView;
   level?: 2 | 3;
+  convention?: FieldConvention;
   /** At the top of the step, above the heading. */
   notice?: ReactNode;
   children: ReactNode;
@@ -59,7 +62,7 @@ export function WizardStep({
         >
           {step?.heading ?? step?.title}
         </Heading>
-        <FieldConventionProvider value="optional">{children}</FieldConventionProvider>
+        <FieldConventionProvider value={convention}>{children}</FieldConventionProvider>
         {wizard.formError ? (
           <p ref={alert} role="alert" className="text-sm text-danger">
             {wizard.formError}

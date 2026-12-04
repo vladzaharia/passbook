@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useMediaQuery } from '../../lib/media.ts';
 import { DoneView } from '../done-view.tsx';
+import type { FieldConvention } from '../field.tsx';
 import { Form } from '../form.tsx';
 import { DIALOG_ACTIONS } from '../overlay.tsx';
 import { Breadcrumbs, type Crumb, useScopedCrumbs } from '../page-header.tsx';
@@ -37,6 +38,8 @@ interface WizardPageBase<Id extends string> {
   finishTone?: 'danger';
   busy?: boolean;
   notice?: ReactNode;
+  /** `required` (default) stars required fields; `optional` drops the star for an "Optional" suffix. */
+  convention?: FieldConvention;
   review?: WizardFrameReview<Id>;
   /** What the finish handed back: the frame becomes a DoneView md under the result's title. */
   result?: ResultSpec | undefined;
@@ -83,6 +86,7 @@ export function WizardFrame<Id extends string>({
   finishTone,
   busy,
   notice,
+  convention,
   review,
   result,
   aside,
@@ -135,11 +139,11 @@ export function WizardFrame<Id extends string>({
       children
     );
   const step = (
-    <WizardStep wizard={wizard} level={2} notice={notice}>
+    <WizardStep wizard={wizard} level={2} convention={convention} notice={notice}>
       {body}
     </WizardStep>
   );
-  const stepClass = '@container min-w-0 flex-1 @[43.5rem]:min-h-[24rem]';
+  const stepClass = '@container min-w-0 flex-1 @[43.5rem]:min-h-[32rem]';
   const stepBody = full ? (
     <Form {...full.form} className={stepClass}>
       {step}

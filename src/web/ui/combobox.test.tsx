@@ -25,13 +25,14 @@ describe('Combobox', () => {
     expect(trigger.querySelector('svg.lucide-chevrons-up-down')).toBeNull();
   });
 
-  it('shows the pick with its meta line, and searches the meta too', async () => {
+  it('keeps the trigger one line, shows meta in the list, and searches the meta too', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Combobox aria-label="Org" options={ORGS} value="1" onValueChange={onValueChange} />);
     const trigger = screen.getByRole('combobox', { name: 'Org: Henrys' });
-    expect(trigger).toHaveTextContent('Season Pass · 4 of 10 console users');
+    expect(trigger).not.toHaveTextContent('Season Pass');
     await user.click(trigger);
+    expect(screen.getByRole('option', { name: /Henrys/ })).toHaveTextContent('Season Pass');
     expect(screen.getByRole('option', { name: /Acme/ })).toHaveTextContent('Full');
     await user.keyboard('stub');
     expect(screen.queryByRole('option', { name: /Henrys/ })).toBeNull();

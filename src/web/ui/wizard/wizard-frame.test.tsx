@@ -20,9 +20,11 @@ function Harness({
   onCancel = () => undefined,
   extra = {},
   fields = false,
+  convention,
 }: {
   reveal?: boolean;
   fields?: boolean;
+  convention?: 'required' | 'optional';
   onCancel?: () => void;
   extra?: Partial<
     Pick<
@@ -45,6 +47,7 @@ function Harness({
       wizard={w}
       finishLabel="Create thing"
       onCancel={onCancel}
+      {...(convention ? { convention } : {})}
       {...extra}
       review={{
         step: 'review',
@@ -77,8 +80,14 @@ function Harness({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('WizardFrame', () => {
-  it('marks Optional fields and stars nothing inside the step', () => {
+  it('stars required fields by default, as elsewhere', () => {
     render(<Harness fields />);
+    expect(screen.queryByText('Optional')).toBeNull();
+    expect(document.querySelector('[data-required-mark]')).not.toBeNull();
+  });
+
+  it('under convention="optional" marks Optional fields and stars nothing', () => {
+    render(<Harness fields convention="optional" />);
     expect(screen.getByText('Optional')).toBeInTheDocument();
     expect(document.querySelector('[data-required-mark]')).toBeNull();
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-required', 'true');

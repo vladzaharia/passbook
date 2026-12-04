@@ -61,11 +61,26 @@ describe('InfoTip', () => {
     await user.hover(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     await user.unhover(button);
-    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
     await user.hover(button);
     await user.click(button);
     await user.unhover(button);
+    await new Promise((r) => setTimeout(r, 250));
     expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('stays open while the pointer is on the tip itself', async () => {
+    const { user, button } = setup();
+    await user.hover(button);
+    const tip = screen
+      .getAllByText(MEANING)
+      .find((el) => el.closest('[role="presentation"]')) as HTMLElement;
+    await user.unhover(button);
+    await user.hover(tip);
+    await new Promise((r) => setTimeout(r, 250));
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    await user.unhover(tip);
+    await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
   });
 
   it('grows to a 44 px target on touch without moving the label', () => {

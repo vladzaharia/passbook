@@ -235,11 +235,12 @@ health items):
 - Label above the control (`text-sm font-medium fg`), help `text-xs fg-muted` below, error
   `text-xs danger` replaces help and sets the danger border. Errors use `aria-describedby`, not
   `role=alert`.
-- What must be filled in, two conventions. Wizards (every `WizardStep`, through
-  `FieldConventionProvider value="optional"`): no mark on required fields, a muted "Optional" at the
-  end of the label row on the rest (`FormField optional`). Everywhere else, for now: required `*`
-  right after the label text in `danger` (hidden when the control is read-only or disabled). Other
-  forms move to the wizard convention later, form by form, adding `optional` as they go.
+- What must be filled in, two conventions, set by `FieldConventionProvider`. Default `required`:
+  `*` right after the label text in `danger` (hidden when the control is read-only or disabled).
+  `optional`: no mark on required fields, a muted "Optional" at the end of the label row on the rest
+  (`FormField optional`). Wizards default to `required`; a wizard that marks its optional fields
+  passes `convention="optional"` on `WizardDialog` or `WizardFrame`, and only then. Do not hand-draw
+  a star.
 - A term the person may not know gets an `InfoTip label` beside the label (`FormField info`), never
   inside it: a toggletip that opens on click, tap, Enter or Space and announces its text.
 - Read-only and disabled text fields never look editable: no fill in dark, sunken in light
@@ -275,7 +276,13 @@ health items):
   `Create` (primary) right. Cancel only navigates; the page's `useUnsavedChangesGuard` asks once.
 - A step change scrolls to the top and focuses the step heading.
 - The scope prefills the org; a step with one choice is skipped.
-- Choices are `OptionTile`s (icon, name, one-line description). Enter or double-click advances.
+- Choices are `OptionTile`s or `ChoiceGroup layout="tiles"`. A tile stacks the icon above the name
+  (`layout="stack"`, default; `row` puts them side by side), the name wraps to two lines, the
+  description clamps at three. Chips, tags and gate reasons go in `extra` (`OptionTile extra`,
+  `ChoiceOption extra`), outside the clamp, never in `description`. Tiles in a grid are one height
+  per row (the face fills its cell; `ChoiceGroup` sets `auto-rows-fr` from 26rem). The check mark
+  appears only on the chosen tile of a one-of group; an any-of tile keeps an empty box.
+  Enter or double-click advances.
 - Review is a key-value summary with an `Edit` link per section.
 
 #### Wizard dialogs (`WizardDialog`, `useWizard`)
@@ -285,9 +292,14 @@ adopter.
 
 - Frame: `xl` dialog, constant title. A frame 43.5rem wide or more (a container query on the
   dialog body, not the viewport) shows the rail: markers down the side, what was chosen under a
-  done step. Narrower: `Step 2 of 4 · Access` over a 2px bar. Full screen under 640.
+  done step. Narrower: `Step 2 of 4 · Access` over a 2px bar. Full screen under 640. From 640 the
+  dialog has one height (40rem, less on a short viewport): the body scrolls inside it, the footer
+  never moves between steps, and the rail column runs the full height behind a hairline.
 - Step: rail title is a noun; the heading is an instruction of four words or fewer, no period; the
   hint on a blocked Next is four words or fewer with a period. Finish label is a verb and a noun.
+- `useWizard().commit()` is for a tile's `onCommit` (pick and move on in one event): it advances
+  after the render the pick causes. `next` there reads the previous pick, so never pass `next` to
+  `onCommit`.
 - Next is never hard-disabled for an incomplete step: `aria-disabled`, focusable, hint as its
   description. A press (or Enter) shows the step's errors, focuses the first and announces the
   count, or the hint when no field is at fault. `disabled` is for busy only. There is no hidden
@@ -302,6 +314,7 @@ adopter.
   it invalid. A field no step owns, or one the step draws no control for, shows as one line at the
   foot of the step. Typing in the form clears the server errors of the fields the step owns (and of
   the input's `name`); call `clearServer(field)` only from a custom control that fires no input event.
+- `SectionHead` heads a block inside a step: icon, title and a short fact in `meta` ("12 inside now"), with an optional switch. At most three per step.
 - Review (`WizardReview`) comes before the finish, with a note only for a consequence; a section
   takes `edit: false` when the scope fixes it. A reveal (secret, link, QR) is the `result`
   (`{ title, icon, body }`): the dialog narrows to `md`, takes the title, drops the X, focuses the
@@ -323,6 +336,8 @@ adopter.
 - The page's `h1` is the constant `title`; the step heading is an `h2` under it. The rail shows from
   a 43.5rem frame (a container query, not the viewport); narrower it is `Step 2 of 4 · Access` over
   the 2px bar.
+- `breadcrumbs` (Passes › New) lead above the `h1`; `badge` sits under it as the object's state.
+  `convention` is as on the dialog. The step body is at least 32rem tall from the rail breakpoint.
 - Cancel, Back and Next sit in a row under the step, after a hairline. Cancel only navigates; the
   page guards unsaved input.
 - The review step (`review: { step, sections, onEdit }`) renders `WizardReview` in place of the
@@ -613,7 +628,7 @@ Everything is exported from `src/web/ui/index.ts`; registries and hooks live in 
 | Account rows | `EmailList`, `SessionList`, `InlineAddField` (presentational; the page owns mutations) |
 | Layout | `TwoPane aside asideFrom='xl'\|'lg' stickyAside`; `FormGrid` + `FormSpan full`; `FieldGroup title onlyFieldLabel` |
 | Forms | `useFormErrors(found)` + `Form id {...check.form} onValid` (errors on submit, then live; blocked submit: focus, scroll, one polite summary); `FormField label required\|optional info error help` (`FieldConventionProvider`); `NumberField unit`; `DateTimeField clearLabel defaultZone` |
-| Choices | `SegmentedControl label options value onValueChange`; `OptionTile` (Enter or double-click commits); `ChoiceGroup label sections` (option `disabled` takes the reason); `Combobox options` (option `icon meta full`; `multiple`, `create`, `onSearch loading`); `EntityPicker kind` (on `Combobox`); `InfoTip label` |
+| Choices | `SegmentedControl label options value onValueChange`; `OptionTile` (`layout`, `extra`; Enter or double-click commits); `ChoiceGroup label sections` (option `disabled` takes the reason, `extra` the chips); `Combobox options` (option `icon meta full`; `multiple`, `create`, `onSearch loading`); `EntityPicker kind` (on `Combobox`); `InfoTip label` |
 | Wizards | Page: `Wizard steps current onStep aside onCancel onBack onNext formId nextLabel busy`; the page owns `useUnsavedChangesGuard`. Dialog: `useWizard({ steps, errors, hints, fieldStep, onFinish, open })` + `WizardDialog wizard title finishLabel result`; `WizardReview sections onEdit note`; `WizardResult title icon`; `StepMarker` / `StepList`; `FormDialog title onSubmit submitLabel check` |
 | Confirms | `ConfirmDialog`; `DiscardDialog` (unsaved changes); `Dialog dirty`; `TypedConfirmDialog word={confirmWord({ title, slug })}`; `SecretReveal fields onDone` |
 | Notes | `Callout tone title items actions` |

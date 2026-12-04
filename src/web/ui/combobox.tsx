@@ -111,7 +111,6 @@ export function Combobox(props: ComboboxProps) {
       : chosen.length === 1
         ? (single?.label ?? '')
         : `${chosen.length} selected`;
-  const tall = Boolean(single?.meta);
 
   function select(value: string) {
     if (props.multiple) {
@@ -148,7 +147,7 @@ export function Combobox(props: ComboboxProps) {
             ? className
             : cn(
                 CONTROL,
-                tall ? 'min-h-9 py-1.5 pointer-coarse:min-h-11' : CONTROL_HEIGHT,
+                CONTROL_HEIGHT,
                 'flex items-center justify-between gap-2 text-left',
                 compact && 'max-sm:gap-1 max-sm:px-2',
                 className,
@@ -161,8 +160,8 @@ export function Combobox(props: ComboboxProps) {
           <>
             <span className="flex min-w-0 items-center gap-2">
               {single?.icon}
-              {single && (single.meta || single.full) && !compact ? (
-                <Lines label={single.label} meta={single.meta} full={single.full} />
+              {single?.full && !compact ? (
+                <Lines label={single.label} full={single.full} />
               ) : (
                 <span
                   className={cn(
@@ -221,10 +220,6 @@ export function Combobox(props: ComboboxProps) {
                   </Command.Item>
                 );
               })}
-              {/* Mounted throughout, so the change to "Searching" is announced. */}
-              <p role="status" className={loading ? 'px-3 py-2 text-sm text-fg-muted' : 'sr-only'}>
-                {loading ? 'Searching' : ''}
-              </p>
               {create ? (
                 <Command.Item
                   value={`__create ${create.label}`}
@@ -246,6 +241,10 @@ export function Combobox(props: ComboboxProps) {
                 </Command.Item>
               ) : null}
             </Command.List>
+            {/* Outside the listbox, mounted throughout, so the change to "Searching" is announced. */}
+            <p role="status" className={loading ? 'px-3 py-2 text-sm text-fg-muted' : 'sr-only'}>
+              {loading ? 'Searching' : ''}
+            </p>
           </Command>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>

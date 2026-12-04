@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { type KeyboardEvent, useId, useRef } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import { ErrorLine } from './error-line.tsx';
 import { PlanIcon } from './plan-icon.tsx';
@@ -10,6 +10,8 @@ export interface ChoiceOption<V extends string> {
   label: string;
   /** One-line meaning. */
   line?: string;
+  /** Tiles: under the text, outside the clamp (chips). */
+  extra?: ReactNode;
   icon?: LucideIcon;
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
   /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
@@ -159,7 +161,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
               className={cn(
                 tiles
                   ? cn(
-                      'grid gap-2',
+                      'grid gap-2 @min-[26rem]:auto-rows-fr',
                       columns === 2 ? 'grid-cols-2' : 'grid-cols-3 @max-[34rem]:grid-cols-2',
                       '@max-[26rem]:grid-cols-1',
                     )
@@ -177,7 +179,8 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                   <span
                     id={tagId}
                     className={cn(
-                      'inline-flex items-center gap-1 text-xs whitespace-nowrap',
+                      'inline-flex items-center gap-1 text-xs',
+                      !tiles && 'whitespace-nowrap',
                       o.gate || o.disabled ? 'text-fg-muted' : TAG_TONE[o.tag?.tone ?? 'muted'],
                       tiles
                         ? 'mt-1'
@@ -214,6 +217,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                       onKeyDown={(e) => onKeyDown(e, o)}
                       className={cn(
                         'group w-full min-w-0 rounded-lg text-left',
+                        tiles && 'flex flex-1',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                         gated ? 'cursor-not-allowed' : 'cursor-pointer',
                         !tiles &&
@@ -235,7 +239,14 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                           kind={kind}
                           gated={gated}
                           invalid={Boolean(error)}
-                          extra={tag}
+                          extra={
+                            tag || o.extra ? (
+                              <>
+                                {o.extra}
+                                {tag}
+                              </>
+                            ) : undefined
+                          }
                         />
                       ) : (
                         <>
