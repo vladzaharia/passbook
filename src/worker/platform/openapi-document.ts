@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { CLI_LOGOUT_ROUTE, CLI_ROUTES } from '../../shared/contracts/cli.ts';
+import { LEGAL_ORIGIN } from '../../shared/copy/legal-links.ts';
 import { WORKBENCH_ROUTES } from '../../shared/contracts/workbench.ts';
 import { NEWEST_VERSION } from './api-version.ts';
 import type { AppBindings } from './context.ts';
@@ -28,7 +29,7 @@ type Op = {
 type Doc = { paths?: Record<string, Record<string, Op | undefined>> } & Record<string, unknown>;
 
 /** wrangler.jsonc PUBLIC_BASE_URL; operation paths carry the /api/v1 prefix. */
-const PUBLIC_BASE_URL = 'https://passbook.mobile';
+const PUBLIC_BASE_URL = LEGAL_ORIGIN;
 const API_PREFIX = /^\/api\/v1/;
 const pascal = (s: string): string =>
   s.replace(/(^|[^a-zA-Z0-9]+)([a-zA-Z0-9])/g, (_m, _sep, ch: string) => ch.toUpperCase());

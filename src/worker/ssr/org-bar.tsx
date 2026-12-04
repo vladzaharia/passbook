@@ -59,7 +59,7 @@ export function OrgMark({
   const credit = passbookCredit(brand?.mark);
   if (!credit && !legal) return null;
   return (
-    <footer className="org-mark">
+    <footer className="org-foot">
       {credit ? (
         <div className="org-credit">
           {credit.text && <span>{credit.text}</span>}

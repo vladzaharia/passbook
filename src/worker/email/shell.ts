@@ -168,7 +168,7 @@ const markHtml = (brand: EmailBrand | undefined) => {
 
 /** Terms and Privacy under every email, after the credit. */
 const legalHtml = (brand: EmailBrand | undefined) =>
-  `<tr><td class="e-muted" align="center" style="padding:${passbookCredit(brand?.mark) ? 8 : 16}px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${LEGAL_LINKS.map((l) => `<a href="${escapeHtml(l.url)}" class="e-muted" style="color:${EMAIL_LIGHT.muted}">${escapeHtml(l.label)}</a>`).join(' | ')}</td></tr>`;
+  `<tr><td class="e-muted" align="center" style="padding:${passbookCredit(brand?.mark) ? 8 : 16}px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${LEGAL_LINKS.map((l) => `<a href="${escapeHtml(l.url)}" class="e-text" style="color:${EMAIL_LIGHT.text};text-decoration:underline">${escapeHtml(l.label)}</a>`).join(' | ')}</td></tr>`;
 
 export interface ShellInput {
   lang: string;

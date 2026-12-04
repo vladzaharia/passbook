@@ -51,9 +51,9 @@ function contrastOk(hex: string, page: string): boolean {
 export const ORG_SHELL_CSS = `.brand{min-width:0}
 .org-logo{display:block;height:auto;max-width:100%;object-fit:contain}
 .org-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.25rem;line-height:1.75rem;font-weight:600;letter-spacing:-.015em;color:var(--pk-text-strong)}
-.org-mark{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));font-size:.75rem;line-height:1rem;color:var(--pk-text-muted)}
+.org-foot{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));font-size:.75rem;line-height:1rem;color:var(--pk-text-muted)}
 .org-credit{display:flex;align-items:center;justify-content:center;gap:.375rem}
-.org-mark svg{width:1.125rem;height:1.125rem;color:var(--pk-text-muted)}
-@media print{.org-mark{display:none}}
+.org-foot svg{width:1.125rem;height:1.125rem;color:var(--pk-text-muted)}
+@media print{.org-foot{display:none}}
 ${legalLinksCss}
 ${markCss}`;
