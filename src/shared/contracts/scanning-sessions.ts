@@ -127,6 +127,8 @@ export type SessionHours = z.infer<typeof SessionHoursSchema>;
 export const SessionHoldSchema = z.strictObject({
   state: z.enum(['open', 'closed']),
   until: TimestampSchema,
+  /** Who set it; a hold from before this field has none. A door cannot open over a console close. */
+  source: z.enum(['console', 'door']).optional(),
 });
 export type SessionHold = z.infer<typeof SessionHoldSchema>;
 /** Computed by the server at read time; ignores `status`, which stays the master switch. */

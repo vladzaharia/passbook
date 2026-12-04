@@ -30,6 +30,7 @@ import { assertSessionWriteCountAuthority } from './scanning-session-authority.t
 import type { SessionReadAuthority } from './scanning-session-dto.ts';
 import { loadScanningSession, scanningSessionDetailForAuthority } from './scanning-sessions.ts';
 import {
+  activeHold,
   defaultOpenUntil,
   HOLD_MAX_MS,
   nextEdgeAt,
@@ -57,7 +58,7 @@ const CODES = {
 /** The hold an action asks for, or the refusal. Status stays the master switch: only an active session holds. */
 export function planHold(
   row: ScanningSessionRow,
-  req: { action: HoldAction; until?: number | undefined },
+  req: { action: HoldAction; until?: number | undefined; source: 'console' | 'door' },
   now: number,
 ): SessionHold | null {
   if (req.action === 'clear') return null;
@@ -73,13 +74,21 @@ export function planHold(
         [],
         'SCANNING_HOURS_NONE',
       );
-    return { state: 'closed', until };
+    return { state: 'closed', until, source: req.source };
+  }
+  if (req.source === 'door') {
+    const held = activeHold(row.hold, now);
+    if (held?.state === 'closed' && held.source === 'console')
+      throw new ConflictError(
+        'The console closed scanning. Open it from the console.',
+        'SESSION_HELD_BY_CONSOLE',
+      );
   }
   if (open) throw new ConflictError('Scanning is already open.', 'SCANNING_SESSION_OPEN');
   const until = req.until ?? defaultOpenUntil(row, now);
   if (until <= now || until > now + HOLD_MAX_MS)
     throw new BadRequestError('Open for up to 24 hours.', 'SCANNING_HOLD_RANGE');
-  return { state: 'open', until };
+  return { state: 'open', until, source: req.source };
 }
 
 /** The columns a hold change writes. */
@@ -142,7 +151,7 @@ async function holdCommitted(
       'SCANNING_SESSION_CHANGED',
     );
   const now = ctx.clock.now();
-  const hold = planHold(row, input, now);
+  const hold = planHold(row, { ...input, source: 'console' }, now);
   const g = adminGrant(
     ctx,
     'org_mode.scan.session.hold',
@@ -202,7 +211,7 @@ async function openNow(ctx: ServiceContext, actor: ScanActor, req: OpenNow) {
     approver = { id: verified.id, authEpoch: verified.authEpoch };
   }
   const row = await loadScanningSession(ctx, actor.scanningSession.id, actor.mode, actor.orgId);
-  const hold = planHold(row, { action: 'open', until: req.until }, now);
+  const hold = planHold(row, { action: 'open', until: req.until, source: 'door' }, now);
   const g = scanWriteGrant(ctx, actor, {
     purpose: 'org_mode.scan.hold',
     now,

@@ -98,6 +98,8 @@ export async function withIdempotency(
   ctx: ServiceContext,
   scope: IdempotencyScope,
   execute: () => Promise<StoredResponse>,
+  /** `reclaim: false` keeps an unsettled claim for good: a call that mints a secret must not run twice. */
+  { reclaim = true }: { reclaim?: boolean } = {},
 ): Promise<StoredResponse & { replayed: boolean }> {
   const db = ctx.env.DB;
   const hash = await sha256Hex(
@@ -133,7 +135,7 @@ export async function withIdempotency(
       );
     if (row.status !== null)
       return { status: row.status, body: JSON.parse(row.body ?? 'null'), replayed: true };
-    if (now - row.created_at < IN_PROGRESS_MS)
+    if (!reclaim || now - row.created_at < IN_PROGRESS_MS)
       throw new ConflictError('The first request is still running.', 'IDEMPOTENCY_IN_PROGRESS');
     await dropUnsettled(db, id, { createdAt: row.created_at });
   }

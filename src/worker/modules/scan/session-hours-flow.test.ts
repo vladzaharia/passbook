@@ -413,4 +413,13 @@ describe('Open now at the door', () => {
     const already = await f.kit.post(scanner.headers, '/session/open-now', {});
     expect(already.status).toBe(409);
   });
+
+  it('refuses an open at the door over a console close', async () => {
+    const { scanner, id } = await closed();
+    const hold = JSON.stringify({ state: 'closed', until: at(3, 22), source: 'console' });
+    await run(f.kit.env.DB, 'UPDATE scanning_sessions SET hold = ? WHERE id = ?', [hold, id]);
+    const res = await f.kit.post(scanner.headers, '/session/open-now', {});
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('SESSION_HELD_BY_CONSOLE');
+  });
 });
