@@ -41,6 +41,8 @@ final class ReaderContext implements BridgeEmitter {
     BridgeEmitter out = NONE;
     /** Extension points for the WebView; they survive a rebuilt surface. */
     final WebSurface.Hooks webHooks = new WebSurface.Hooks();
+    /** Which document may use the privileged ops; fed by the surface. */
+    final PageGate page = new PageGate(BuildConfig.DEV_ORIGIN);
     private ActivityResultLauncher<Intent> auxLauncher;
     private Consumer<ActivityResult> auxDone;
     /** The current surface; null in tests. */
@@ -56,6 +58,7 @@ final class ReaderContext implements BridgeEmitter {
 
     ReaderContext(Activity activity, Handler handler, Ui ui) {
         this.activity = activity; this.handler = handler; this.ui = ui;
+        webHooks.pageStarted = page;
     }
 
     @Override public boolean send(JSONObject message) { return out.send(message); }

@@ -45,10 +45,17 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     @Override public Set<String> ops() {
         return Set.of("readerDiscover", "readerPair", "readerForget", "readerMode", "readerArm", "readerApdu", "readerCardDone");
     }
-    @Override public List<String> features() { return supported() && usb() != null && usb().available() ? List.of(FEATURE) : List.of(); }
+    @Override public List<String> features() {
+        boolean trusted = ctx.config != null && TrustedOrigin.isTrusted(ctx.config.origin());
+        return trusted && supported() && usb() != null && usb().available() ? List.of(FEATURE) : List.of();
+    }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         if (ctx.version() != 2 || !ctx.feature(FEATURE) || usb() == null) return;
+        if (!ctx.page.open()) {
+            if (message.optString("op").equals("readerApdu") && valid(message.optString("id"))) apdu(message.optString("id"), valid(message.optString("session")) ? message.optString("session") : message.optString("id"), List.of(), true, null);
+            return;
+        }
         switch (message.optString("op")) {
             case "readerDiscover", "readerPair" -> unsupported(message.optString("id"));
             case "readerMode" -> modeSet(message.optString("id"), message.optString("reader"));
