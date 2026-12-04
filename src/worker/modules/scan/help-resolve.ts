@@ -263,7 +263,10 @@ export async function cancelHelp(
       // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
       now: row.state === 'approved' ? null : ctx.clock.now(),
     },
-    { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
+    // Withdrawing an approved grant keeps who approved it and when.
+    row.state === 'approved'
+      ? { state: 'cancelled' }
+      : { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
   );
   if (!done) throw stale();
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);

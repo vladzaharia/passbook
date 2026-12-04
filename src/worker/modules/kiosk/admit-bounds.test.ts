@@ -1,0 +1,38 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { first } from '../../platform/db.ts';
+import { kit } from '../scan/act-test-fixtures.ts';
+import { code } from '../scan/help-raise-test-fixtures.ts';
+import { key } from '../scan/test-kit.ts';
+import { held, raiseAdmit, scanAs, setupAdmit } from './admit-test-fixtures.ts';
+
+beforeAll(setupAdmit);
+
+describe('kiosk_admit bounds', () => {
+  it('names only the latest scan of the kiosk, not an older refused one', async () => {
+    const h = await held();
+    kit.clock.advance(1_000);
+    await scanAs(h.k.headers, h.pass, key());
+    const res = await raiseAdmit(h.k.headers, h.scanId);
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('HELP_NOT_NEEDED');
+  });
+
+  it('keeps who approved and when after the requester withdraws the grant', async () => {
+    const h = await held();
+    await h.approve();
+    const before = await first<{ decided_at: number; resolved_by: string | null }>(
+      kit.env.DB,
+      'SELECT decided_at, resolved_by FROM scan_help_requests WHERE id = ?',
+      [h.id],
+    );
+    kit.clock.advance(5_000);
+    const res = await kit.post(h.k.headers, `/help/${h.id}/cancel`, {});
+    expect(res.status, await res.clone().text()).toBe(200);
+    const after = await first<{ state: string; decided_at: number; resolved_by: string | null }>(
+      kit.env.DB,
+      'SELECT state, decided_at, resolved_by FROM scan_help_requests WHERE id = ?',
+      [h.id],
+    );
+    expect(after).toMatchObject({ state: 'cancelled', ...before });
+  });
+});

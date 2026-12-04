@@ -15,7 +15,7 @@ import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError } from './help-raise-errors.ts';
 import { isOverridable, undoWindowMinutes } from './outcome.ts';
-import { helpScan } from './repo-help.ts';
+import { helpScan, newerOwnScan } from './repo-help.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
 
@@ -174,6 +174,7 @@ async function scanFacts(
       ? overridePolicyKind(scan.reason, scan.outcome)
       : OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
     if (admit && (!scan.pass_id || scan.outcome === 'ok')) throw notFound();
+    if (admit && (await newerOwnScan(ctx.env.DB, actor, scan))) throw notFound();
     if (admit && !isOverridable(scan.reason as ScanReason | null))
       throw helpError('HELP_NOT_NEEDED', 'This scan cannot be overridden.');
     if (

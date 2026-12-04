@@ -228,6 +228,20 @@ export function helpScan(
   );
 }
 
+/** Whether this kiosk made a later scan than `scan`: a `kiosk_admit` names only the latest act. */
+export async function newerOwnScan(
+  db: D1Database,
+  actor: { orgId: string; mode: Mode; actorKey: string },
+  scan: { at: number },
+): Promise<boolean> {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT 1 AS n FROM scans WHERE actor_key=? AND org_id=? AND mode=? AND at>? LIMIT 1',
+    [actor.actorKey, actor.orgId, actor.mode, scan.at],
+  );
+  return row !== null;
+}
+
 /** Whether the session lets devices ask another device's staff to approve. */
 export async function remoteApprovalsOn(
   db: D1Database,
