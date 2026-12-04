@@ -28,7 +28,13 @@ const KEY_OK = [
 
 type Row = { key: string; method: string; path: string };
 
+let inventoryCache: Row[] | undefined;
 function inventory(): Row[] {
+  inventoryCache ??= buildInventory();
+  return inventoryCache;
+}
+
+function buildInventory(): Row[] {
   const routes = createApp({ stores: fakeAuth().stores }).routes;
   const seen = new Map<string, Row & { open: boolean }>();
   for (const r of routes) {
@@ -59,7 +65,7 @@ const orgRoutes = () => inventory().filter((r) => /^\/api\/v1\/orgs\/:(orgId|id)
 
 let api: Awaited<ReturnType<typeof setupApi>>;
 beforeAll(async () => {
-  api = await setupApi();
+  api = await setupApi({ shareApp: true });
 });
 
 it('has routes to check', () => {
