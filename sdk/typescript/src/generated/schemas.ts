@@ -3388,7 +3388,7 @@ export type CreatedScanningDevice = {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -3397,7 +3397,7 @@ export type CreatedScanningDevice = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus?: {
@@ -17647,7 +17647,7 @@ export type ScanSession = {
       type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       suspended?: {
         key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       };
     };
   } | null;
@@ -18450,7 +18450,7 @@ export type ScanWorkspace = {
       type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       suspended?: {
         key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       };
     };
     allowedTypes?: Array<{
@@ -18459,7 +18459,7 @@ export type ScanWorkspace = {
       fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
       key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       addonId?: string;
     }>;
     typeStatus?: {
@@ -19031,7 +19031,7 @@ export type ScanningDevice = {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -19040,7 +19040,7 @@ export type ScanningDevice = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus?: {

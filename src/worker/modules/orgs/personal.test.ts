@@ -17,6 +17,7 @@ import type { Logger } from '../../platform/log.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { signInOidc } from '../auth/oidc-sign-in.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { grantPlatformAdmin } from '../auth/test-support.ts';
 import { listMyOrgMemberships, membershipDto } from './access.ts';
 import { ensurePersonalOrg } from './personal.ts';
 import { type MembershipRow, myMemberships } from './repo-members.ts';
@@ -68,7 +69,7 @@ describe('ensurePersonalOrg', () => {
     const db = appEnv.DB;
     expect(
       await first(db, 'SELECT preset FROM org_entitlements WHERE org_id = ?', [org?.id]),
-    ).toMatchObject({ preset: 'legacy' });
+    ).toMatchObject({ preset: 'personal' });
     const member = await first<{ roles: string; invitation_id: string }>(
       db,
       'SELECT roles, invitation_id FROM org_memberships WHERE org_id = ? AND user_id = ? AND revoked_at IS NULL',
@@ -205,6 +206,7 @@ let subjects = 0;
 async function oidcUser(groups: string[], logger: Logger = log) {
   const user = await makeUser(f);
   const sub = `sub-personal-${++subjects}`;
+  if (groups.includes('wallet_admins')) await grantPlatformAdmin(appEnv.DB, user.id);
   await run(
     appEnv.DB,
     `INSERT INTO auth_identities (provider, subject, user_id, email_claim, email_verified, groups, created_at)

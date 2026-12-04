@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0216_personal_orgs_unlimited.sql?raw';
+import migration from '../../../../migrations/0474_personal_plan.sql?raw';
 import {
   type Fixtures,
   fixtures,
@@ -180,15 +180,18 @@ describe('platform audit', () => {
   });
 });
 
-describe('Unlimited', () => {
-  it('puts a new personal org on Unlimited', async () => {
+describe('Personal plan', () => {
+  it('puts a new personal org on Personal', async () => {
     expect(
       await first(env.DB, 'SELECT preset FROM org_entitlements WHERE org_id = ?', [personalId]),
-    ).toMatchObject({ preset: 'legacy' });
+    ).toMatchObject({ preset: 'personal' });
   });
 
-  it('moves existing personal orgs, and only them, in migration 0216', async () => {
+  it('moves existing personal orgs, and only them, in migration 0474', async () => {
     const { user } = await adminSession('Old Personal');
+    // The preset triggers refuse an old personal org, so they are lifted while it is set up and put back after.
+    for (const t of ['insert', 'update'])
+      await run(env.DB, `DROP TRIGGER org_entitlements_personal_preset_${t}`);
     const oldId = f.ids.id();
     await run(
       env.DB,
@@ -205,7 +208,7 @@ describe('Unlimited', () => {
       "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'members', '3', 1)",
       [oldId],
     );
-    // An org already on Unlimited keeps its row, revision and overrides.
+    // An org already on Personal keeps its row, revision and overrides.
     await run(
       env.DB,
       "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'members', '9', 1)",
@@ -228,14 +231,19 @@ describe('Unlimited', () => {
       .split(/;\s*\n/)
       .map((s) => s.trim())
       .filter(Boolean);
-    for (const s of statements) await run(env.DB, s);
+    const move = /^(INSERT INTO audit_log|DELETE FROM org_entitlement_overrides|UPDATE )/;
+    for (const s of statements.filter((x) => move.test(x))) await run(env.DB, s);
+    for (const s of statements.filter((x) =>
+      x.startsWith('CREATE TRIGGER org_entitlements_personal'),
+    ))
+      await run(env.DB, s);
     const moved = await first<{ preset: string; preset_revision: number; revision: number }>(
       env.DB,
       'SELECT preset, preset_revision, revision FROM org_entitlements WHERE org_id = ?',
       [oldId],
     );
-    // Below any preset revision: the next apply of Unlimited re-evaluates the org in full.
-    expect(moved).toEqual({ preset: 'legacy', preset_revision: 0, revision: 2 });
+    // Below any preset revision: the next apply of Personal re-evaluates the org in full.
+    expect(moved).toEqual({ preset: 'personal', preset_revision: 0, revision: 2 });
     expect(
       await first(
         env.DB,
@@ -263,6 +271,34 @@ describe('Unlimited', () => {
         regularId,
       ]),
     ).toEqual(regular);
+  });
+
+  it('allows the personal preset on personal orgs only, and no other preset on them', async () => {
+    await expect(
+      run(env.DB, "UPDATE org_entitlements SET preset = 'personal' WHERE org_id = ?", [regularId]),
+    ).rejects.toThrow(/personal orgs only/);
+    await expect(
+      run(env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [personalId]),
+    ).rejects.toThrow(/personal orgs only/);
+  });
+
+  it('refuses the insert of a mismatched preset, both ways', async () => {
+    const user = await makeUser(f);
+    const [normal, personal] = [f.ids.id(), f.ids.id()];
+    await run(
+      env.DB,
+      "INSERT INTO orgs (id, slug, name, created_at, updated_at, personal_user_id) VALUES (?, ?, 'N', 1, 1, NULL), (?, ?, 'P', 1, 1, ?)",
+      [normal, `n-${normal}`, personal, `p-${personal}`, user.id],
+    );
+    const insert = (id: string, preset: string) =>
+      run(env.DB, 'INSERT INTO org_entitlements (org_id, preset, updated_at) VALUES (?, ?, 1)', [
+        id,
+        preset,
+      ]);
+    await expect(insert(normal, 'personal')).rejects.toThrow(/personal orgs only/);
+    await expect(insert(personal, 'standard')).rejects.toThrow(/personal orgs only/);
+    await insert(personal, 'personal');
+    await insert(normal, 'standard');
   });
 });
 
@@ -424,7 +460,7 @@ describe('other platform paths into a personal org', () => {
     const res = await call(other, 'GET', '/api/v1/platform/personal-org-labels');
     const items = ((await res.json()) as { items: { orgId: string; label: string }[] }).items;
     expect(items.find((i) => i.orgId === personalId)?.label).toBe('Personal org of Pat Owner');
-    const legacy = (await presetRows(env.DB)).find((p) => p.preset === 'legacy');
-    expect(legacy?.org_count).toBeGreaterThan(legacy?.shown_count ?? 0);
+    const personal = (await presetRows(env.DB)).find((p) => p.preset === 'personal');
+    expect(personal?.org_count).toBeGreaterThan(personal?.shown_count ?? 0);
   });
 });
