@@ -38,6 +38,9 @@ public class DeviceModeControllerTest {
         @Override public Identity identity() { return identity; }
         @Override public void saveIdentity(Identity next) { log.add("save:" + next.type()); identity = next; }
         @Override public void clearIdentity() { log.add("clear"); identity = null; }
+        String owedKind;
+        @Override public String wipeOwed() { return owedKind; }
+        @Override public void wipeOwed(String kind) { owedKind = kind; }
         @Override public boolean lockMarker() { return marker; }
         @Override public void lockMarker(boolean value) { marker = value; }
     }
@@ -379,5 +382,43 @@ public class DeviceModeControllerTest {
         assertTrue(slow.log.contains("emit:READ_FAILED"));
         pending.get(0).run();
         assertEquals(1, count(slow, "wipe"));
+    }
+
+    @Test public void theOwedWipeSurvivesANewControllerInstance() {
+        Fake fake = locked(); fake.wipeOk = false;
+        DeviceModeController first = new DeviceModeController(fake, fake);
+        first.onRead(revoked("unpaired", "d1"), null);
+        assertEquals(DeviceModeController.RELEASE, fake.owedKind);
+        DeviceModeController second = new DeviceModeController(fake, fake);
+        assertTrue(second.wipeOwed());
+    }
+
+    @Test public void aColdStartWithAWipeOwedWipesBeforeAnyLoad() {
+        Fake fake = locked(); fake.owedKind = DeviceModeController.RELEASE;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.start();
+        assertTrue(controller.wipeOwed());
+        assertTrue(controller.resumeOwed());
+        int wipe = fake.log.indexOf("wipe"), load = fake.log.indexOf("loadScan");
+        assertTrue(wipe >= 0 && load > wipe);
+        assertFalse(controller.wipeOwed());
+        assertNull(fake.identity);
+    }
+
+    @Test public void aColdStartWipeThatFailsKeepsTheFlagAndLoadsNothing() {
+        Fake fake = locked(); fake.owedKind = DeviceModeController.LOST; fake.wipeOk = false;
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.start();
+        controller.resumeOwed();
+        assertTrue(controller.wipeOwed());
+        assertFalse(fake.log.contains("loadScan"));
+        assertTrue(fake.log.contains("wipeFailed"));
+    }
+
+    @Test public void noWipeOwedMeansNothingToResume() {
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.start();
+        assertFalse(controller.resumeOwed());
     }
 }

@@ -70,6 +70,8 @@ final class ReaderContext implements BridgeEmitter {
     Runnable teardown = () -> { };
     /** Shows the native error view with Reload while a failed wipe keeps the page blank; set by the activity. */
     Runnable wipeFailed = () -> { };
+    /** A verified wipe is still owed: no page may load (review-a10 N1). */
+    BooleanSupplier wipeOwed = () -> false;
     /** How long the screen stays awake for the active device profile. */
     DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
     /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */

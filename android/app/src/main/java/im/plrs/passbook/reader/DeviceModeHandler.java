@@ -72,6 +72,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         siteWipe = new SiteWipe(delayer);
         ctx.webHooks.pageFinished = url -> { if ("about:blank".equals(url)) blanks.blankFinished(); };
         controller = new DeviceModeController(this, this);
+        ctx.wipeOwed = controller::wipeOwed;
     }
 
     @Override public Set<String> ops() { return Set.of("deviceMode"); }
@@ -244,6 +245,12 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     /** Reload on the error view: an owed wipe is retried instead of loading a page. */
     boolean retryWipe() { return controller.retryWipe(); }
 
+    /** A verified wipe is still owed: nothing may load a page. */
+    boolean wipePending() { return controller.wipeOwed(); }
+
+    /** Cold start: runs the owed wipe before the first load. True when one ran (the caller loads nothing). */
+    boolean resumeWipe() { return controller.resumeOwed(); }
+
     @Override public void loadScan() {
         quiet = false;
         ctx.web.load(ctx.config, ctx.config.origin() + "/scan");
@@ -295,6 +302,12 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public void clearIdentity() { prefs().edit().remove("deviceId").remove("orgId").remove("type").remove("configEpoch").remove("origin").commit(); }
+    @Override public String wipeOwed() { return prefs().getString("wipeOwed", null); }
+    @Override public void wipeOwed(String kind) {
+        SharedPreferences.Editor edit = prefs().edit();
+        if (kind == null) edit.remove("wipeOwed"); else edit.putString("wipeOwed", kind);
+        edit.commit();
+    }
     @Override public boolean lockMarker() { return prefs().getBoolean("lockMarker", false); }
     @Override public void lockMarker(boolean held) { prefs().edit().putBoolean("lockMarker", held).commit(); }
 

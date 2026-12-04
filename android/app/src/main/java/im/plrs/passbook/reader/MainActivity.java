@@ -53,9 +53,14 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         boolean fresh = state == null;
         // A locked profile applies before the page loads and keeps the shell on /scan.
         handlers.deviceMode.coldStart();
-        String first = handlers.links.coldStart(getIntent(), managed, fresh);
-        web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, first, ctx.config.origin()));
-        handlers.links.coldReturn(getIntent(), fresh);
+        // A wipe owed from before a kill runs first: no page loads until it is verified (review-a10 N1).
+        if (handlers.deviceMode.wipePending()) {
+            handlers.deviceMode.resumeWipe();
+        } else {
+            String first = handlers.links.coldStart(getIntent(), managed, fresh);
+            web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, first, ctx.config.origin()));
+            handlers.links.coldReturn(getIntent(), fresh);
+        }
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
 
@@ -170,7 +175,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void reset() { if (router != null) router.reset(); }
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
-    @Override public void loadStarted() { loadFailed = false; views.hideError(); if (router != null) router.pageStarted(); }
+    @Override public void loadStarted() { loadFailed = false; if (!handlers.deviceMode.wipePending()) views.hideError(); if (router != null) router.pageStarted(); }
     @Override public void loadFinished() {
         if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); }
         if (router != null) router.pageEnded();
@@ -190,12 +195,13 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         old.destroy();
         if (ctx.foreground) web.view.onResume();
         focusWeb();
+        if (handlers.deviceMode.wipePending()) { loadFailed("Could not clear this device. Press Reload."); return; }
         if (rendererLosses >= 3) { loadFailed("Verifier keeps stopping. Press Reload."); return; }
         showLaunch(); loadFailed = false;
         web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin()));
     }
 
-    @Override public void external(android.net.Uri url) { handlers.links.openInBrowser(url.toString()); }
+    @Override public void external(android.net.Uri url) { if (!ctx.scanOnly()) handlers.links.openInBrowser(url.toString()); }
 
     /** The web login link: native sign-in answers it with the id "shell"; the web OIDC flow never runs here. */
     @Override public void signIn(android.net.Uri url) {

@@ -45,7 +45,11 @@ final class DeviceModeController {
         /** Set before the shell asks for a lock, cleared after it ended one: finds a lock left by a kill mid-release. */
         boolean lockMarker();
         void lockMarker(boolean held);
+        /** The wipe still owed ({@link #RELEASE} or {@link #LOST}), or null. Persisted with commit: it survives a kill. */
+        String wipeOwed();
+        void wipeOwed(String kind);
     }
+    static final String RELEASE = "release", LOST = "lost";
 
     /**
      * The one seam for a server-attested replacement (package NX0d-R): a read that carries {@code replaces}. Returning
@@ -86,6 +90,8 @@ final class DeviceModeController {
     /** Cold start, before the page loads: the persisted lock applies at once, from the stored type. */
     Profile start() {
         Identity locked = store.identity();
+        String kind = store.wipeOwed();
+        if (kind != null) owed = continuation(kind, locked, null);
         if (locked == null) {
             if (store.lockMarker()) { host.endLock(); store.lockMarker(false); }
             return active;
@@ -94,6 +100,16 @@ final class DeviceModeController {
         host.applyProfile(active);
         ensureLock();
         return active;
+    }
+
+    /** A wipe is owed (persisted): no page may load until it is verified (review-a10 N1). */
+    boolean wipeOwed() { return store.wipeOwed() != null; }
+
+    /** Cold start with a wipe owed: wipe and verify before the first load. False when none is owed. */
+    boolean resumeOwed() {
+        if (owed == null) return false;
+        attempt(null, owed);
+        return true;
     }
 
     /** A main-frame document is starting or the app came to the foreground: re-take a lock the OS dropped. */
@@ -164,7 +180,7 @@ final class DeviceModeController {
     }
 
     private void release(Profile next, boolean wipe, DeviceModeRead read, String hint) {
-        if (wipe) { wipeThen(hint, () -> finishRelease(next, true, read, hint)); return; }
+        if (wipe) { wipeThen(RELEASE, hint, continuation(RELEASE, null, hint)); return; }
         host.teardown();
         finishRelease(next, false, read, hint);
     }
@@ -182,13 +198,18 @@ final class DeviceModeController {
 
     /** Review-i8 M4: wipe, keep the lock and the identity, show the pairing screen. Never the other device's page. */
     private void lostCredential(Identity locked, String hint) {
-        wipeThen(hint, () -> {
+        wipeThen(LOST, hint, continuation(LOST, locked, hint));
+    }
+
+    /** What follows a verified wipe. Rebuilt from the persisted kind after a kill. */
+    private Runnable continuation(String kind, Identity locked, String hint) {
+        if (RELEASE.equals(kind)) return () -> finishRelease(DeviceModePolicy.of("scanner"), true, null, hint);
+        return () -> {
             credentialLost = true;
-            active = DeviceModePolicy.of(locked.type());
-            host.applyProfile(active);
+            if (locked != null) { active = DeviceModePolicy.of(locked.type()); host.applyProfile(active); }
             host.loadScan();
             host.emit(hint, null, null, null, false, "NO_CREDENTIAL");
-        });
+        };
     }
 
     /** The Reload button of the error view: retries an owed wipe now. False when none is owed. */
@@ -208,7 +229,8 @@ final class DeviceModeController {
      * leaves the page on about:blank behind the native error view, says READ_FAILED and backs off: the next read inside
      * the window does not try again, Reload does.
      */
-    private void wipeThen(String hint, Runnable ok) {
+    private void wipeThen(String kind, String hint, Runnable ok) {
+        store.wipeOwed(kind);
         if (host.now() < nextWipeAt) { owed = ok; host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
         attempt(hint, ok);
     }
@@ -226,7 +248,7 @@ final class DeviceModeController {
                 host.emit(hint, null, null, null, false, "READ_FAILED");
                 return;
             }
-            failures = 0; nextWipeAt = 0; owed = null;
+            failures = 0; nextWipeAt = 0; owed = null; store.wipeOwed(null);
             ok.run();
         }));
     }
