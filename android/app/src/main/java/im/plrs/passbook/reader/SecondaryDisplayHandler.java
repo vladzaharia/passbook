@@ -38,6 +38,7 @@ import org.json.JSONObject;
  * {@code PassBookCustomerDisplay} object and no {@code PassBookNative}. The main WebView and the scan session are
  * never touched. What may happen is decided in {@link DisplayModel}; this class only talks to the OS.
  */
+@androidx.annotation.OptIn(markerClass = androidx.window.core.ExperimentalWindowApi.class)
 final class SecondaryDisplayHandler implements BridgeHandler {
     private static final String TAG = "PassBook";
     private static final Set<String> STATUSES = Set.of("ready", "checking", "accepted", "checkedOut", "rejected", "failed");
@@ -288,7 +289,9 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         settings.setUserAgentString(UserAgentMarker.append(settings.getUserAgentString(), BuildConfig.VERSION_NAME));
         web.setBackgroundColor(0xFF000000);
         // No PassBookNative here: the page gets the customer object and nothing that reaches the scanner.
-        WebViewCompat.addDocumentStartJavaScript(web, OBJECT_SCRIPT, Set.of(origin));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, OBJECT_SCRIPT, Set.of(origin));
+        }
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !origin.equals(ReaderConfig.originOf(request.getUrl().toString()));
