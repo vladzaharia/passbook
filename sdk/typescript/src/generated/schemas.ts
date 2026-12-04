@@ -22243,6 +22243,7 @@ export type WalletHealthListResponse = {
     failed24h: number;
     uncertain: number;
     uncertainWaiting: number;
+    unconfirmedClosed: number;
     callbackAt: number | null;
   }>;
 };

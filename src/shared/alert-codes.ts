@@ -26,6 +26,12 @@ export const ALERT_CODES: readonly AlertRule[] = [
   { code: 'KEK_REWRAP_FAILED', worker: 'wallet' },
   { code: 'KEK_REWRAP_STATE_LOST', worker: 'wallet' },
   { code: 'IDENTITY_ROTATION_FAILED', worker: 'wallet', windowMinutes: 1440 },
+  {
+    code: 'WALLET_SAMSUNG_SERVED_UNCONFIRMED',
+    worker: 'wallet',
+    windowMinutes: 1440,
+    fields: ['orgId', 'mode'],
+  },
   { code: 'ALERT_TEST', worker: 'wallet', windowMinutes: 10 },
   { code: 'binding.unsafe_config', worker: 'polaris-binding' },
   { code: 'binding.drift', worker: 'polaris-binding' },
