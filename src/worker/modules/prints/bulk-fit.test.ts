@@ -25,6 +25,11 @@ describe('fitSummary', () => {
       passes: ['a'],
     });
   });
+  it('counts omitted blocks apart from drops and names their passes', () => {
+    expect(
+      fitSummary([{ passId: 'a', fit: [{ event: 'omitted' }, { event: 'omitted' }] }]),
+    ).toEqual({ dropped: 0, ellipsized: 0, overflow: 0, moved: 0, omitted: 2, passes: ['a'] });
+  });
   it('names at most 20 passes', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({
       passId: `p${i}`,

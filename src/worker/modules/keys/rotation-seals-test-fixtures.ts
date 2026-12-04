@@ -1,6 +1,8 @@
+import { makeUser } from '../../../../test/helpers/index.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
+import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
 
 /**
@@ -50,5 +52,21 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
     `INSERT INTO connection_file_keys (file_id, org_id, kek_version, iv, wrapped_dek, ciphertext, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 1)`,
     [fileId, kit.org.id, key.kekVersion, key.iv, key.wrappedDek, key.ciphertext],
+  );
+  const dpId = kit.ctx.ids.id();
+  const testPass = await kit.pass({ mode: 'test' });
+  const user = await makeUser(kit.fx);
+  const dpPush = await encryptSecret(ring, 'ab'.repeat(32), devicePassPushAad(dpId, 'phone-1'));
+  await run(
+    db,
+    `INSERT INTO device_passes (id, org_id, pass_id, user_id, state, auth_nonce, source_version, updated_at, created_at, expires_at)
+     VALUES (?, ?, ?, ?, 'active', 'n', 1, 1, 1, 9999999999999)`,
+    [dpId, kit.org.id, testPass.id, user.id],
+  );
+  await run(
+    db,
+    `INSERT INTO device_pass_devices (device_pass_id, device_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at)
+     VALUES (?, 'phone-1', 'mac', ?, ?, ?, ?, 1)`,
+    [dpId, dpPush.kekVersion, dpPush.iv, dpPush.wrappedDek, dpPush.ciphertext],
   );
 }

@@ -4,13 +4,8 @@ import {
   type EntitlementValue,
   entitlementDef,
 } from '@/shared/contracts/entitlements.ts';
-import {
-  featureLabel,
-  type OptionRow,
-  optionRows,
-  readOption,
-  sameRead,
-} from '@/shared/entitlement-options.ts';
+import { featureLabel, readOption, recipeText, sameRead } from '@/shared/entitlement-options.ts';
+import { type OptionRow, optionRows } from '@/shared/entitlement-options-display.ts';
 import { formatValue, isOff } from '@/web/admin/orgs/features/values.ts';
 
 /** `preset` is the plan's own value; the rest are things that changed it. Reserved kinds wait for their packages. */
@@ -98,7 +93,7 @@ export const itemLabel = (item: Pick<InclusionItem, 'key' | 'option'>): string =
 export const itemValueText = (item: Pick<InclusionItem, 'key' | 'value' | 'option'>): string => {
   const read = item.option?.read;
   if (!read) return valueText(item.key, item.value);
-  return read.state === 'limited' ? read.recipes.join(', ') : read.state === 'on' ? 'On' : 'Off';
+  return read.state === 'limited' ? recipeText(read) : read.state === 'on' ? 'On' : 'Off';
 };
 
 /**

@@ -2692,6 +2692,102 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "data requests get /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests get /{id}/receipt": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NO_RECEIPT",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "RECEIPT_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_DUPLICATE",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_NO_PASSES",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/approve": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STALE",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/decline": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/extend": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_EXTENDED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/withdraw": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "delivery get /": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -3989,7 +4085,9 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
-  "me get /": [],
+  "me get /": [
+    "UNAUTHENTICATED"
+  ],
   "me get /approvals": [
     "UNAUTHENTICATED"
   ],
@@ -4001,6 +4099,9 @@
     "UNAUTHENTICATED"
   ],
   "me get /emails": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /orgs": [
     "UNAUTHENTICATED"
   ],
   "me get /pass-removals/{id}": [
@@ -4065,6 +4166,15 @@
     "UNAUTHENTICATED"
   ],
   "me get /sessions": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /{id}/export": [
+    "DATA_REQUEST_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "me post /": [
+    "DATA_REQUEST_DUPLICATE",
+    "DATA_REQUEST_NO_PASSES",
     "UNAUTHENTICATED"
   ],
   "me post /approvals/{id}/not-me": [
@@ -4166,6 +4276,11 @@
     "TAG_LENT",
     "TAG_NOT_FOUND",
     "TAG_TYPE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "me post /{id}/withdraw": [
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
     "UNAUTHENTICATED"
   ],
   "me put /badges/{staffId}/pin": [
@@ -7671,6 +7786,7 @@
     "IDP_CLIENT",
     "IDP_CONFLICT",
     "IDP_GROUP_LIMIT",
+    "IDP_GROUP_NOT_DELEGABLE",
     "IDP_IN_USE",
     "IDP_NOT_MANAGED",
     "IDP_REFUSED",
@@ -7727,10 +7843,18 @@
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
+    "IDP_BUDGET",
+    "IDP_CLIENT",
     "IDP_CONFLICT",
+    "IDP_GROUP_NOT_DELEGABLE",
+    "IDP_IN_USE",
+    "IDP_NOT_MANAGED",
+    "IDP_REFUSED",
     "IDP_RULE_EXISTS",
     "IDP_RULE_LIMIT",
     "IDP_RULE_ORG_REFUSED",
+    "IDP_SCIM_FOREIGN",
+    "IDP_SCIM_MISSING",
     "MISSING_SCOPE",
     "ORG_NOT_FOUND",
     "UNAUTHENTICATED"
@@ -8778,6 +8902,10 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /device/type": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /devices": [
     "ACTOR_CHANGED",
     "INVALID_API_KEY",
@@ -9195,6 +9323,7 @@
     "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_MISSES",
     "STALE",
+    "TAG_CHECK_FAILED",
     "TAG_SUN_RATE_LIMITED",
     "TAG_SUN_REPLAY",
     "TEMPLATE_CONTENT_CHANGED",
@@ -9953,10 +10082,12 @@
     "SCANNER_REPAIR",
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
     "SCAN_LOOKUP_DISABLED",
     "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_MISSES",
+    "TAG_CHECK_FAILED",
     "TAG_SUN_RATE_LIMITED",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED"

@@ -108,6 +108,19 @@ describe('changelog notes', () => {
     expect(plan(noted, [])).toBeNull();
   });
 
+  it('keeps a fragment for a diff that only changes a default, and asks for its note', () => {
+    const before = doc(op({ n: { type: 'number', default: 1 } }));
+    const after = doc(op({ n: { type: 'number', default: 2 } }));
+    const found = changes(before, after);
+    const kept = plan(null, found) as Fragment;
+    expect(kept.changes.map((p) => [p.class, p.change])).toEqual([
+      ['notable', '200.n: default changed from 1 to 2'],
+    ]);
+    expect(changelogFailures(kept.changes, found)).toEqual([
+      'GET /a 200.n: default changed from 1 to 2: needs a one-line note in its docs/api/changelog fragment',
+    ]);
+  });
+
   it('writes no file for an empty diff', () => {
     expect(plan(null, [])).toBeNull();
   });

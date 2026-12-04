@@ -117,3 +117,33 @@ describe('mock oidc', () => {
     ).toBe(400);
   });
 });
+
+describe('mock oidc max_age knob', () => {
+  async function authTimeOf(query: string): Promise<number> {
+    const oidc = await setup();
+    const auth = await fetch(
+      `${issuer}/authorize?client_id=wallet&redirect_uri=https://app.test/cb&state=s&login_hint=u1&max_age=0${query}`,
+      { redirect: 'manual' },
+    );
+    const code = new URL(auth.headers.get('location') ?? '').searchParams.get('code') ?? '';
+    const token = await fetch(`${issuer}/api/oidc/token`, {
+      method: 'POST',
+      body: new URLSearchParams({ code, redirect_uri: 'https://app.test/cb' }),
+    });
+    const { id_token } = (await token.json()) as { id_token: string };
+    const jwks = createLocalJWKSet(
+      (await (await fetch(`${issuer}/.well-known/jwks.json`)).json()) as never,
+    );
+    const { payload } = await jwtVerify(id_token, jwks, { issuer, audience: 'wallet' });
+    expect(oidc.clientId).toBe('wallet');
+    return payload.auth_time as number;
+  }
+
+  it('issues a current auth_time by default', async () => {
+    expect(Date.now() / 1000 - (await authTimeOf(''))).toBeLessThan(60);
+  });
+
+  it('issues an hour-old auth_time when told to ignore max_age', async () => {
+    expect(Date.now() / 1000 - (await authTimeOf('&mock_ignore_max_age=1'))).toBeGreaterThan(3500);
+  });
+});

@@ -98,14 +98,17 @@ export const OrgListQuerySchema = PageQuerySchema.extend({
   sandboxes: z.enum(['hide', 'show', 'only']).optional(),
 });
 
+/** Presets that belong to one kind of org and are never chosen: sandboxes (developer) and personal orgs (personal). */
+export const ORG_BOUND_PRESETS = ['developer', 'personal'] as const;
+
 export const CreateOrgSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,63}$/),
   name: PlainLineSchema(120),
   defaultIdentityId: IdSchema.nullable().optional(),
   branding: OrgBrandingSchema.optional(),
   /** The org's Features (entitlements); `standard` when omitted. */
-  // The developer preset is for sandboxes, which are made through /developer/sandbox only.
-  preset: EntitlementPresetSchema.exclude(['developer']).optional(),
+  // The developer preset is for sandboxes, which are made through /developer/sandbox only; personal is for personal orgs.
+  preset: EntitlementPresetSchema.exclude(ORG_BOUND_PRESETS).optional(),
   /** Join the new org as its admin, with the invitation and membership made in the same batch. On when omitted. */
   addMe: z.boolean().optional(),
 });
