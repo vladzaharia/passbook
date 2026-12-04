@@ -82,6 +82,7 @@ export function RuleEditor({
     mode: rule ? 'edit' : 'create',
     steps: RULE_STEPS.map((s) => ({
       ...s,
+      heading: s.id === 'review' && rule ? 'Check and save' : s.heading,
       summary:
         s.id === 'passes'
           ? passesSummary(names)
@@ -197,7 +198,14 @@ export function RuleEditor({
           fields={fields}
           names={names}
           org={org}
-          preview={{ data: preview.data, blocked: !body, loading: preview.isFetching }}
+          editing={Boolean(rule)}
+          preview={{
+            data: preview.data,
+            blocked: !body,
+            loading: preview.isFetching,
+            error: preview.isError ? preview.error : undefined,
+            retry: () => void preview.refetch(),
+          }}
           onEdit={w.go}
         />
       ) : null}

@@ -3,6 +3,7 @@ import {
   CalendarClock,
   Clock,
   Filter,
+  Gauge,
   Globe,
   Layers,
   MessageSquare,
@@ -10,7 +11,7 @@ import {
   Timer,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { plural } from '@/shared/plural.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { zoneLabel } from '../../lib/timezones.ts';
@@ -28,7 +29,11 @@ import { RulePreview } from './rule-preview.tsx';
 import type { RuleState } from './rule-state.ts';
 import { type RuleStepId, whenSummary } from './rule-steps.tsx';
 
-type Due = Parameters<typeof RulePreview>[0];
+type Due = Parameters<typeof RulePreview>[0] & {
+  /** The preview request failed. */
+  error?: unknown;
+  retry?: () => void;
+};
 type ReviewId = RuleStepId | 'due';
 
 /** "It checks daily at 10:00 London (GMT)." */
@@ -37,38 +42,63 @@ export function checkLine(state: RuleState): string {
   return `It checks daily at ${state.sendAt} ${zoneLabel(state.timeZone || DEFAULT_TIME_ZONE)}.`;
 }
 
-/** What sending does, once the rule is on. */
-export function consequencesOf(state: RuleState, due: Due): ReviewConsequence[] {
-  const now = due.data?.days[0]?.count;
-  return [
-    {
+/** What the rule does once it is on. An edit says nothing about who gets it today. */
+export function consequencesOf(state: RuleState, due: Due, editing: boolean): ReviewConsequence[] {
+  const today = due.data?.days[0]?.count;
+  const when = state.unit === 'hour' ? 'today' : `today at ${state.sendAt}`;
+  const lines: ReviewConsequence[] = [];
+  if (!editing)
+    lines.push({
       icon: Bell,
       text:
-        now === undefined
+        today === undefined
           ? 'Holders get it as they become due.'
-          : `${plural(now, 'holder')} ${now === 1 ? 'gets' : 'get'} it now; the rest as they become due.`,
-    },
-    { icon: Clock, text: checkLine(state) },
-  ];
+          : `${plural(today, 'holder')} ${today === 1 ? 'gets' : 'get'} it ${when}; the rest as they become due.`,
+    });
+  const held = due.data?.atLimit ?? 0;
+  if (!editing && held > 0)
+    lines.push({
+      icon: Gauge,
+      text: `${plural(held, 'holder')} may wait: today's limit is reached.`,
+    });
+  lines.push({ icon: Clock, text: checkLine(state) });
+  return lines;
 }
 
-/** "{n} passes are due", with a Show link to the days. */
-function dueRow(due: Due, shown: boolean, toggle: () => void): ReviewRow {
+/** "{n} passes due in 14 days", with a Show link to the days. */
+function dueRow(due: Due, shown: boolean, toggle: () => void, panel: string): ReviewRow {
   const total = due.data?.total;
+  const { error, retry, ...preview } = due;
+  const failed = error !== undefined && error !== null && total === undefined;
   return {
     icon: Users,
     title: due.blocked
       ? 'Finish the rule to see who is due.'
-      : total === undefined
-        ? 'Counting who is due'
-        : `${plural(total, 'pass', 'passes')} ${total === 1 ? 'is' : 'are'} due`,
-    line: shown ? <RulePreview {...due} /> : undefined,
-    meta:
-      total === undefined ? undefined : (
-        <Button size="sm" variant="ghost" aria-expanded={shown} onClick={toggle}>
-          {shown ? 'Hide' : 'Show'}
-        </Button>
-      ),
+      : failed
+        ? 'Could not count who is due'
+        : total === undefined
+          ? 'Counting who is due'
+          : `${plural(total, 'pass', 'passes')} due in 14 days`,
+    line: failed ? undefined : (
+      <div id={panel} hidden={!shown}>
+        {shown ? <RulePreview {...preview} /> : null}
+      </div>
+    ),
+    meta: failed ? (
+      <Button size="sm" variant="outline" onClick={retry}>
+        Try again
+      </Button>
+    ) : total === undefined ? undefined : (
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-expanded={shown}
+        aria-controls={panel}
+        onClick={toggle}
+      >
+        {shown ? 'Hide' : 'Show'}
+      </Button>
+    ),
   };
 }
 
@@ -79,6 +109,7 @@ export function RuleReview({
   names,
   preview,
   org,
+  editing,
   onEdit,
 }: {
   state: RuleState;
@@ -87,9 +118,12 @@ export function RuleReview({
   names: readonly string[];
   preview: Due;
   org: { id: string; name: string; accent: string | null } | undefined;
+  /** Saving a rule that exists. */
+  editing: boolean;
   onEdit: (step: RuleStepId) => void;
 }) {
   const [shown, setShown] = useState(false);
+  const panel = useId();
   const clear = CLEAR_CHOICES.find((c) => c.value === state.clear)?.label ?? state.clear;
   const text = state.message.trim();
   const sections: WizardReviewSection<ReviewId>[] = [
@@ -121,21 +155,21 @@ export function RuleReview({
           title: text,
           line: org && text ? <LockScreenNotice org={org} text={text} /> : undefined,
         },
-        { icon: Timer, title: clear, meta: 'Clear after' },
+        { icon: Timer, title: clear, line: 'Clear after' },
       ],
     },
     {
       id: 'due',
       title: 'Due now',
       edit: false,
-      rows: [dueRow(preview, shown, () => setShown(!shown))],
+      rows: [dueRow(preview, shown, () => setShown(!shown), panel)],
     },
   ];
   return (
     <WizardReview
       sections={sections}
       onEdit={(id) => id !== 'due' && onEdit(id)}
-      consequences={consequencesOf(state, preview)}
+      consequences={consequencesOf(state, preview, editing)}
     />
   );
 }
