@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/tours new operation",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "new operation",
+      "note": "Console tour progress for the signed-in person; sessions only."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} new operation",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "new operation",
+      "note": "Records the signed-in person's progress in one console tour; sessions only."
+    }
+  ]
+}
