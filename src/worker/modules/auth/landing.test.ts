@@ -58,11 +58,13 @@ describe('landing after Polaris ID', () => {
   });
 
   it('sends admins to the console and holders to My passes when there is no next', async () => {
-    const admin = await oidcSignIn(h, new Map(), person(['wallet_admins']));
+    const adminPerson = person(['wallet_admins']);
+    const admin = await oidcSignIn(h, new Map(), adminPerson);
     expect(admin.res.headers.get('location')).toBe('/admin');
     const holder = await oidcSignIn(h, new Map(), person(['wallet_users']));
     expect(holder.res.headers.get('location')).toBe('/');
-    const asked = await oidcSignIn(h, new Map(), person(['wallet_admins']), { next: '/' });
+    // Only the first admin is granted by the group alone; the same person returns.
+    const asked = await oidcSignIn(h, new Map(), adminPerson, { next: '/' });
     expect(asked.res.headers.get('location')).toBe('/');
   });
 
