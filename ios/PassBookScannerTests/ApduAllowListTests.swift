@@ -23,7 +23,7 @@ final class ApduAllowListTests: XCTestCase {
             options.passThrough = c["passThrough"] as? Bool ?? true
             options.chip = (c["chip"] as? String).flatMap(Type2Chip.init(rawValue:)) ?? .unknown
             options.ccSize = c["ccSize"] as? Int
-            options.lock = (c["lock"] as? String).flatMap(TagLock.init(rawValue:)) ?? .none
+            options.lock = try lockLevel(c["lock"])
             let want = c["allowed"] as! Bool
             XCTAssertEqual(ApduAllowList.isAllowed(c["apdu"] as! String, intent: intent, options: options), want, "\(c)")
             if want { allowed += 1 } else { refused += 1 }
@@ -35,8 +35,22 @@ final class ApduAllowListTests: XCTestCase {
     func testType2FrameVectors() throws {
         for c in try list("frames") {
             let chip = try XCTUnwrap(Type2Chip(rawValue: c["chip"] as! String))
-            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: (c["lock"] as? String).flatMap(TagLock.init(rawValue:)) ?? .none),
+            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: try lockLevel(c["lock"])),
                            c["allowed"] as? Bool, "\(c)")
+        }
+    }
+
+    /// A missing level is `none`; a mistyped one fails instead of diverging from the TypeScript runner.
+    private func lockLevel(_ raw: Any?) throws -> TagLock {
+        guard let raw else { return .none }
+        return try XCTUnwrap(TagLock(rawValue: raw as? String ?? ""), "unknown lock \(raw)")
+    }
+
+    func testEffectiveLockVectors() throws {
+        let rows = try XCTUnwrap(vectors()["effective"] as? [[Any]])
+        XCTAssertEqual(rows.count, 6)
+        for r in rows {
+            XCTAssertEqual(TagLock.effective(pageLock: r[0] as! Bool, verdict: try lockLevel(r[1])), try lockLevel(r[2]), "\(r)")
         }
     }
 

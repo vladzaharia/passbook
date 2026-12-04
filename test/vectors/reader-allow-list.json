@@ -3309,6 +3309,14 @@
     ["a", "lsb", "04a1b2c3d4e5f6", "04A1B2C3D4E5F6"],
     ["f", "lsb", "01020304050607E0", "01020304050607E0"]
   ],
+  "effective": [
+    [false, "none", "none"],
+    [false, "password", "none"],
+    [false, "permanent", "none"],
+    [true, "none", "none"],
+    [true, "password", "password"],
+    [true, "permanent", "permanent"]
+  ],
   "type4": [
     {
       "name": "update after the full sequence",
