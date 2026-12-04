@@ -139,6 +139,9 @@ export function SessionDetail({
           setAdding={setAdding}
           onDialog={setDialog}
         />
+        {canManage && selection.ids.length ? (
+          <SelectionBar selection={selection} onChangeType={() => setDialog('type')} />
+        ) : null}
         <section className="grid gap-4" aria-labelledby="session-devices-title">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
@@ -171,9 +174,6 @@ export function SessionDetail({
               />
             ) : null}
           </div>
-          {canManage && selection.ids.length ? (
-            <SelectionBar selection={selection} onChangeType={() => setDialog('type')} />
-          ) : null}
           {devices.length ? (
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               {devices.map((d) => (

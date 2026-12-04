@@ -79,15 +79,21 @@ export function TypeStep({
   );
 }
 
+const stays = (type: DeviceType | null | undefined) =>
+  type ? `Stays ${DEVICE_TYPE_COPY.names[type]}` : 'Cannot change';
+
 /** What the dry run found per device: refused ones first, then warnings. */
 export function ReviewStep({
   type,
   results,
   names,
+  current,
 }: {
   type: DeviceType;
   results: readonly DeviceTypeSwitchResult[];
   names: ReadonlyMap<string, string>;
+  /** Each device's type now: a refused row says it stays that. */
+  current: ReadonlyMap<string, DeviceType | null>;
 }) {
   const refused = results.filter((r) => r.refusal);
   const sorted = [...refused, ...results.filter((r) => !r.refusal)];
@@ -106,7 +112,9 @@ export function ReviewStep({
                 {names.get(r.id) ?? r.name}
               </span>
               <span className={r.refusal ? 'text-danger' : 'text-fg-muted'}>
-                {r.refusal ? 'Cannot change' : `Becomes ${DEVICE_TYPE_COPY.names[r.resolved.type]}`}
+                {r.refusal
+                  ? stays(current.get(r.id))
+                  : `Becomes ${DEVICE_TYPE_COPY.names[r.resolved.type]}`}
               </span>
             </span>
             {r.refusal ? (

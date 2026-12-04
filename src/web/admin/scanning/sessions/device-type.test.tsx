@@ -103,6 +103,7 @@ describe('change type, one or many', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(await within(dialog).findByText('1 of 2 cannot become Kiosk')).toBeInTheDocument();
     expect(within(dialog).getAllByTestId('type-review-row')).toHaveLength(2);
+    expect(within(dialog).getByText('Stays Operator')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Change 1 device' }));
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[0]).toMatchObject({ dryRun: true, type: 'kiosk' });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { DEVICE_TYPE_COPY } from '@/shared/copy/scan-device-types.ts';
-import type { DeviceType } from '@/shared/scan-roles.ts';
+import { type DeviceType, typeOf } from '@/shared/scan-roles.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import { Callout, useWizard, WizardDialog } from '@/web/ui/index.ts';
@@ -63,6 +63,9 @@ export function DeviceTypeDialog({
     if (w.id === 'review' && type) mutate({ deviceIds: key.split(','), type, dryRun: true });
   }, [w.id, type, key, mutate]);
   const names = new Map(devices.map((d) => [d.id, d.name]));
+  const current = new Map(
+    devices.map((d) => [d.id, typeOf(d.deviceRole, d.effectiveSurface ?? d.surface)]),
+  );
   return (
     <WizardDialog
       open
@@ -83,7 +86,7 @@ export function DeviceTypeDialog({
       ) : dry.isError ? (
         <Callout tone="danger">{errorMessage(dry.error)}</Callout>
       ) : type && dry.data ? (
-        <ReviewStep type={type} results={results} names={names} />
+        <ReviewStep type={type} results={results} names={names} current={current} />
       ) : (
         <p className="text-sm text-fg-muted" role="status">
           Checking {ids.length} {ids.length === 1 ? 'device' : 'devices'}

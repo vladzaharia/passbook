@@ -65,7 +65,7 @@ export function SelectionBar({
   return (
     <section
       aria-label="Selected devices"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-accent-subtle px-4 py-2"
+      className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-accent-subtle px-4 py-2 shadow-elevation-2"
     >
       <Checkbox
         aria-label="Select all devices"
