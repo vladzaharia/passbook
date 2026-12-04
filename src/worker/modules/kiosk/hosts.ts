@@ -44,8 +44,8 @@ export async function requireHost(
   orgId: string,
   mode: Mode,
 ): Promise<HostRow> {
-  const row = await hostById(ctx.env.DB, id);
-  if (!row || row.orgId !== orgId || row.mode !== mode) throw noHost();
+  const row = await hostById(ctx.env.DB, orgId, id);
+  if (!row || row.mode !== mode) throw noHost();
   return row;
 }
 

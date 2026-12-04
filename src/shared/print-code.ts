@@ -84,3 +84,21 @@ export function normalisePrintCode(raw: string): NormalisedPrintCode {
   if (code.length !== PRINT_CODE_LENGTH) return { error: 'length' };
   return isValidPrintCode(code) ? { code } : { error: 'check' };
 }
+
+export const SETUP_CODE_LENGTH = 8;
+
+/** A typed setup code (`XXXX-XXXX`, any case, look-alikes, spaces) as 8 alphabet symbols, or null. */
+export function normaliseSetupCode(raw: string): string | null {
+  const cleaned = raw
+    .normalize('NFKC')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s\-._]/g, '');
+  let code = '';
+  for (const ch of cleaned) {
+    const mapped = ALIASES[ch] ?? ch;
+    if (indexIn(mapped) < 0) return null;
+    code += mapped;
+  }
+  return code.length === SETUP_CODE_LENGTH ? code : null;
+}

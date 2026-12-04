@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/badges new operation",
+      "class": "additive",
+      "operationId": "me.getMeBadges",
+      "op": "GET /api/v1/me/badges",
+      "change": "new operation",
+      "note": "List the staff badges on my passes."
+    },
+    {
+      "key": "PUT /api/v1/me/badges/{staffId}/pin new operation",
+      "class": "additive",
+      "operationId": "me.putMeBadgesByStaffIdPin",
+      "op": "PUT /api/v1/me/badges/{staffId}/pin",
+      "change": "new operation",
+      "note": "Set or change my personal badge PIN."
+    }
+  ]
+}

@@ -134,6 +134,10 @@ export async function createPassIdempotent(
       'PASS_CONFLICT',
     );
   const db = ctx.env.DB;
+  // A kiosk's key lives in its own namespace and its request hash names the device, so no other principal's
+  // key or pass is ever replayed to it. Other kinds keep their stored keys and hashes unchanged.
+  const kiosk = p.execution.kind === 'kiosk' ? p.execution : null;
+  const storedKey = kiosk ? `kiosk:${kiosk.scannerId}:${key}` : key;
   await assertTenantCreateAuthority(ctx, p);
   const keysetCommitment = await captureIssuanceKeyset(credentialCtx, p);
   validateCreateReview(p);
@@ -144,13 +148,14 @@ export async function createPassIdempotent(
       ...p,
       actor: undefined,
       execution: undefined,
+      ...(kiosk ? { principal: { kind: 'kiosk', scannerId: kiosk.scannerId } } : {}),
       ...(options.serverResolvedRelease
         ? { templateVersion: undefined, releaseId: undefined, releaseGeneration: undefined }
         : {}),
     }),
   );
   await assertTenantCreateAuthority(ctx, p);
-  const existing = await getIdempotencyKey(db, p.orgId, key);
+  const existing = await getIdempotencyKey(db, p.orgId, storedKey);
   if (existing) return replayIdempotentPass(ctx, p, hash, existing);
   let release: TemplateRelease;
   try {
@@ -158,7 +163,7 @@ export async function createPassIdempotent(
   } catch (error) {
     // Another request may have committed this key while the release was being resolved.
     await assertTenantCreateAuthority(ctx, p);
-    const raced = await getIdempotencyKey(db, p.orgId, key);
+    const raced = await getIdempotencyKey(db, p.orgId, storedKey);
     if (raced) return replayIdempotentPass(ctx, p, hash, raced);
     throw error;
   }
@@ -167,7 +172,7 @@ export async function createPassIdempotent(
   const claimed = await claimIdempotencyKey(
     db,
     p.orgId,
-    key,
+    storedKey,
     hash,
     passId,
     ctx.clock.now(),
@@ -176,7 +181,7 @@ export async function createPassIdempotent(
   );
   if (!claimed) {
     await assertTenantCreateAuthority(ctx, p);
-    return replayIdempotentPass(ctx, p, hash, await getIdempotencyKey(db, p.orgId, key));
+    return replayIdempotentPass(ctx, p, hash, await getIdempotencyKey(db, p.orgId, storedKey));
   }
   try {
     return issuanceDetail(
@@ -192,7 +197,7 @@ export async function createPassIdempotent(
     );
   } catch (error) {
     // Release only our unchanged reservation, and only if no raw pass row was committed.
-    await releaseIdempotencyKey(db, p.orgId, key, passId, hash);
+    await releaseIdempotencyKey(db, p.orgId, storedKey, passId, hash);
     throw error;
   }
 }

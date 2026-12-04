@@ -68,9 +68,9 @@ export const roleOfStoredSurface = (surface: string): ScreenOrStaff | null =>
 /** The stored layout for a new device of this kind. */
 export const storedSurfaceOf = (
   role: ScreenOrStaff,
-  surface: ScanSurfaceChoice | undefined,
+  surface: ScanSurface | undefined,
 ): StoredSurface =>
-  isCustomerRole(role) ? 'customer' : isMonitorRole(role) ? 'desk' : (surface ?? 'auto');
+  isCustomerRole(role) ? 'customer' : isMonitorRole(role) ? 'desk' : (surface ?? 'phone');
 /** The wire layout of a stored device: null on a Screen. */
 export const wireSurface = <T extends string>(stored: T): Exclude<T, 'desk' | 'customer'> | null =>
   stored === 'desk' || stored === 'customer' ? null : (stored as Exclude<T, 'desk' | 'customer'>);

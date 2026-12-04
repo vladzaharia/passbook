@@ -5,6 +5,7 @@ import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
 import type { KioskApi } from './api.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
+import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import { initialState, nextDeadline } from './reduce.ts';
@@ -35,7 +36,13 @@ const unreachable = (error: unknown): boolean =>
  * `subscribe` and `getState` and send events through `dispatch`.
  */
 export function createKioskController(deps: KioskDeps) {
-  const { api, clock } = deps;
+  const { clock } = deps;
+  let exited = false;
+  const api = guardKioskApi(deps.api, () => {
+    if (exited) return;
+    exited = true;
+    deps.onExit?.();
+  });
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
   let listFresh = false;
@@ -46,6 +53,11 @@ export function createKioskController(deps: KioskDeps) {
   let deadline: unknown = null;
   let beat: unknown = null;
   let poll: unknown = null;
+  let configLoad: Promise<KioskConfig | null> | null = null;
+  /** Counts pause and resume actions: a heartbeat answer older than the latest one is stale. */
+  let haltSeq = 0;
+  let beatFails = 0;
+  let pollFails = 0;
   const listeners = new Set<() => void>();
   const pending = new Map<string, number>();
 
@@ -55,6 +67,7 @@ export function createKioskController(deps: KioskDeps) {
     state: () => state,
     signal: () => abort.signal,
     newId,
+    wait: (ms) => new Promise<void>((resolve) => clock.setTimeout(resolve, ms)),
     scanSent: (id) => {
       lastScanId = id;
     },
@@ -120,7 +133,15 @@ export function createKioskController(deps: KioskDeps) {
     }
   };
 
-  async function loadConfig(): Promise<KioskConfig | null> {
+  /** Never two loads at once: a caller during a load shares its answer. */
+  function loadConfig(): Promise<KioskConfig | null> {
+    configLoad ??= fetchConfig().finally(() => {
+      configLoad = null;
+    });
+    return configLoad;
+  }
+
+  async function fetchConfig(): Promise<KioskConfig | null> {
     try {
       const config = await api.config();
       dispatch({ type: 'config', config });
@@ -133,21 +154,35 @@ export function createKioskController(deps: KioskDeps) {
     }
   }
 
+  /** Doubles the wait per failure, up to `cap`. */
+  const backoff = (base: number, fails: number, cap: number) => Math.min(base * 2 ** fails, cap);
+  /** Only a dead connection or a 5xx says the server is struggling; a 4xx answer is not load. */
+  const struggling = (error: unknown) =>
+    !(error instanceof ScanApiError) || error.status === 0 || error.status >= 500;
+
   async function heartbeat() {
     try {
       const body = heartbeatBody(state, deps.camera?.() ?? 'unknown', await deps.battery?.());
+      const seq = haltSeq;
       const res = await api.heartbeat(body);
       setOnline(true);
-      dispatch({
-        type: 'halt',
-        halt: res.paused ? 'paused' : state.halt === 'closed' ? 'closed' : null,
-      });
+      beatFails = 0;
+      if (seq === haltSeq)
+        dispatch({
+          type: 'halt',
+          halt: res.paused ? 'paused' : state.halt === 'closed' ? 'closed' : null,
+        });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
+      beatFails = struggling(error) ? beatFails + 1 : 0;
       deps.report?.('kiosk.heartbeat_failed', error);
       if (unreachable(error)) setOnline(false);
     }
-    if (!stopped) beat = clock.setTimeout(() => void heartbeat(), T.HEARTBEAT);
+    if (!stopped)
+      beat = clock.setTimeout(
+        () => void heartbeat(),
+        backoff(T.HEARTBEAT, beatFails, 4 * T.HEARTBEAT),
+      );
   }
 
   async function pollOnce() {
@@ -155,6 +190,7 @@ export function createKioskController(deps: KioskDeps) {
       const snap = await api.live(cursor);
       cursor = snap.cursor ?? cursor;
       setOnline(true);
+      pollFails = 0;
       for (const ev of snap.events) {
         if (ev.kind === 'handoff_opened') dispatch({ type: 'opened' });
         else if (ev.kind === 'paused') dispatch({ type: 'halt', halt: 'paused' });
@@ -165,10 +201,12 @@ export function createKioskController(deps: KioskDeps) {
       if (sc.s === 'help' && sc.requestId)
         dispatch({ type: 'helpView', epoch: state.epoch, view: await api.help(sc.requestId) });
     } catch (error) {
+      pollFails = struggling(error) ? pollFails + 1 : 0;
       deps.report?.('kiosk.poll_failed', error);
       if (unreachable(error)) setOnline(false);
     }
-    if (!stopped) poll = clock.setTimeout(() => void pollOnce(), T.POLL);
+    if (!stopped)
+      poll = clock.setTimeout(() => void pollOnce(), backoff(T.POLL, pollFails, 12 * T.POLL));
   }
 
   /** Runs a staff-menu call: every call keeps the menu awake. */
@@ -205,19 +243,36 @@ export function createKioskController(deps: KioskDeps) {
     hosts: () => api.hosts(),
     staff: {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
-      admit: (body: Parameters<KioskApi['staffAdmit']>[0]) => staffCall(() => api.staffAdmit(body)),
+      /** The guest sees the answer: welcome, or the desk again. */
+      async admit(body: Parameters<KioskApi['staffAdmit']>[0]) {
+        const epoch = state.epoch;
+        const view = await staffCall(() => api.staffAdmit(body));
+        dispatch({ type: 'view', epoch, source: 'pass', view });
+      },
+      /** Pauses, then locks the menu so the slate shows. */
       async pause() {
+        const epoch = state.epoch;
         await staffCall(() => api.staffPause());
+        haltSeq++;
         dispatch({ type: 'halt', halt: 'paused' });
+        if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async resume() {
+        const epoch = state.epoch;
         await staffCall(() => api.staffResume());
+        haltSeq++;
         dispatch({ type: 'halt', halt: null });
+        // The menu may have timed out and a guest started a flow during the call: leave that alone.
+        if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async exit(pin: string) {
         await staffCall(() => api.staffExit({ pin }));
         deps.onExit?.();
       },
+    },
+    /** The page was hidden: a staff session does not wait for its idle limit. */
+    hide() {
+      if (state.screen.s === 'staff') dispatch({ type: 'done' });
     },
     stop() {
       stopped = true;

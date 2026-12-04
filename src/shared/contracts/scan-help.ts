@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { AssuranceLevelSchema } from './assurance.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
-import { StaffStepUpSchema } from './scan-badges.ts';
+import { StaffStepUpSchema } from './scan-badge-step-up.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [

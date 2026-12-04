@@ -57,6 +57,8 @@ register(
     method: 'put',
     path: '/{orgId}/wallet-enrolments/{provider}',
     summary: 'Pick the credential source of a provider',
+    // A source change moves what signs every pass: a session needs a recent sign-in.
+    auth: { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     params: WalletEnrolmentParamsSchema,
     body: SetWalletEnrolmentSourceSchema,
     response: WalletEnrolmentSchema,

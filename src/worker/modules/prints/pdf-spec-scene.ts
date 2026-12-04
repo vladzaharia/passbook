@@ -1,5 +1,4 @@
 /** The scene of a print through the engine, shared by the PDF and the page: one layout, two pens. */
-import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
 import { composeSheet } from '../../../passkit/print/compose.ts';
 import { hasFrame } from '../../../passkit/print/frames.ts';
 import { layoutScene } from '../../../passkit/print/layout.ts';
@@ -13,9 +12,9 @@ import { type SpecPass, type SpecSheet, specInput } from './pdf-spec-input.ts';
 import { incompleteScene, unsupportedKey } from './pdf-spec-refuse.ts';
 
 /** The registry design the paper block names (by id or alias) and the size has a frame for. */
-export function specDesignOf(
+export function specDesignIn(
   paper: PaperDesign,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly PrintDesign[],
 ): PrintDesign | undefined {
   const id = paper.design ? resolveId(paper.design, designs) : undefined;
   const found = id ? designs.find((d) => d.id === id) : undefined;

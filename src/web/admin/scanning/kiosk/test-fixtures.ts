@@ -28,7 +28,7 @@ export const kioskDevice = (over: Partial<ScanningDevice> = {}): ScanningDevice 
   id: 'kiosk-1',
   name: 'Front kiosk',
   deviceRole: 'kiosk',
-  surface: 'auto',
+  surface: 'phone',
   effectiveSurface: null,
   kiosk: kioskSettingsFixture,
   ...over,

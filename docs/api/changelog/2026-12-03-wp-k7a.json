@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/kiosk/live new operation",
+      "class": "additive",
+      "operationId": "scan.getScanKioskLive",
+      "op": "GET /api/v1/scan/kiosk/live",
+      "change": "new operation",
+      "note": "Kiosk live poll: what changed for the kiosk since a cursor."
+    },
+    {
+      "key": "GET /h/{token} new operation",
+      "class": "additive",
+      "operationId": "public.getHByToken",
+      "op": "GET /h/{token}",
+      "change": "new operation",
+      "note": "Page for a kiosk handoff link; it consumes nothing."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/handoff/{id}/revoke new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskHandoffByIdRevoke",
+      "op": "POST /api/v1/scan/kiosk/handoff/{id}/revoke",
+      "change": "new operation",
+      "note": "A kiosk revokes its own handoff link."
+    },
+    {
+      "key": "POST /h/{token} new operation",
+      "class": "additive",
+      "operationId": "public.postHByToken",
+      "op": "POST /h/{token}",
+      "change": "new operation",
+      "note": "Consumes a kiosk handoff link once and redirects to the pass page."
+    }
+  ]
+}
