@@ -30,7 +30,7 @@ import {
 } from './repo-override-grant.ts';
 import { getStaff } from './repo-staff.ts';
 import { ROLE_RANK } from './rules.ts';
-import { badgeRefusal, refuseKiosk } from './staff-badge-sign-in.ts';
+import { badgeRefusal, refuseKiosk } from './staff-badge-refusals.ts';
 
 export type OverrideConfirm = z.infer<typeof OverrideConfirmSchema>;
 export type OverrideGrant = z.infer<typeof OverrideGrantSchema>;

@@ -186,7 +186,7 @@ export const sunCounter = async (kit: Pick<ScanKit, 'env'>, tagId: string) =>
     ])
   )?.ctr;
 
-/** The captured scanning:manage authority of a new org admin, as a keyset route builds it. */
+/** The captured org:manage authority of a new org admin, as a keyset route builds it. */
 export async function keysetAdmin(
   kit: Pick<ScanKit, 'env' | 'fx' | 'clock' | 'ctx'>,
   orgId: string,
@@ -198,6 +198,6 @@ export async function keysetAdmin(
   const resolved = await resolveSession(kit.env, kit.clock, session.cookieValue);
   if (!resolved) throw new Error('The admin session did not resolve.');
   return keysetAuthorityOf(
-    await tenantAuthorityOf(kit.ctx, { ...resolved, mode }, orgId, 'scanning:manage'),
+    await tenantAuthorityOf(kit.ctx, { ...resolved, mode }, orgId, 'org:manage'),
   );
 }

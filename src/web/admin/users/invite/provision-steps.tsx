@@ -90,7 +90,7 @@ function RoleRow({
           checked && 'border-accent bg-surface-raised text-accent-fg',
         )}
       >
-        <Icon className="size-4.5" />
+        <Icon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span id={`${id}-name`} className="text-sm font-medium text-fg-strong">

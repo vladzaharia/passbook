@@ -352,7 +352,7 @@ describe('the default purpose', () => {
 });
 
 describe('around a default row', () => {
-  it("Live: another org's Test receipt does not let the row enable", async () => {
+  it('Live: the job purpose cannot enable a Live row', async () => {
     await platform('test');
     const other = await defaultRow('test');
     await receiptSeeder(k.f, other.org.id).google(

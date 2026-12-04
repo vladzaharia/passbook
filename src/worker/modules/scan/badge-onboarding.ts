@@ -2,10 +2,12 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { BadgeOnboardingSchema } from '../../../shared/contracts/scan-badges.ts';
 import {
+  activeBadgeFactsOfOrg,
   activeBadgesOf,
   type BadgeAuditRow,
   type BadgeFacts,
   badgeAuditRows,
+  badgeAuditRowsOfOrg,
   badgeFacts,
 } from './repo-badge-onboarding.ts';
 
@@ -146,4 +148,38 @@ export async function withBadgeState<T extends { id: string }>(
     now,
   );
   return items.map((i) => ({ ...i, badgeState: states.get(i.id) ?? 'none' }));
+}
+
+/**
+ * One state per person with an active badge in this org and mode, read org-wide on one trip (two statements
+ * in flight together) so the staff list can read it before its roster. A person without one is absent.
+ */
+export async function orgStaffBadgeStates(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  now: number,
+): Promise<Map<string, BadgeState>> {
+  const [facts, rows] = await Promise.all([
+    activeBadgeFactsOfOrg(db, orgId, mode),
+    badgeAuditRowsOfOrg(db, orgId),
+  ]);
+  const byBadge = new Map<string, BadgeAuditRow[]>();
+  const byStaff = new Map<string, BadgeAuditRow[]>();
+  for (const r of rows) {
+    if (r.badgeId !== null) byBadge.set(r.badgeId, [...(byBadge.get(r.badgeId) ?? []), r]);
+    byStaff.set(r.staffId, [...(byStaff.get(r.staffId) ?? []), r]);
+  }
+  const mine = new Map<string, BadgeState[]>();
+  for (const f of facts) {
+    const related = [...(byBadge.get(f.badgeId) ?? []), ...(byStaff.get(f.staffId) ?? [])];
+    const state = stateOf(f, reviewOf(f.badgeId, f.staffId, related), now);
+    mine.set(f.staffId, [...(mine.get(f.staffId) ?? []), state]);
+  }
+  const out = new Map<string, BadgeState>();
+  for (const [staffId, states] of mine) {
+    const worst = PERSON_ORDER.find((s) => states.includes(s));
+    if (worst) out.set(staffId, worst);
+  }
+  return out;
 }
