@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { runRows } from '../org-lifecycle/purge.ts';
+import { PURGE_STEPS, type PurgeStep } from '../org-lifecycle/repo-plan.ts';
 import { purgeStmts } from '../retention/repo-seal-purge.ts';
 import { purgeTestScans } from '../retention/seal-purge.ts';
 import { sweepClass } from '../retention/sweep.ts';
@@ -38,6 +40,7 @@ describe('a purge', () => {
       id: 'forged-purge',
       orgId: seal.org_id,
       mode: seal.mode as 'live',
+      cutoff: kit.clock.now() + 1,
       seqs: [seal.seq],
       scanIds: ids,
       receiptId: 'test-window:forged',
@@ -47,15 +50,11 @@ describe('a purge', () => {
     await kit.env.DB.batch(stmts);
     const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(false);
-    expect(tally.mismatched).toBe(1);
+    expect(tally).toMatchObject({ mismatched: 1, gaps: 1 });
   });
 
   it('accepts a signed purge a test-window delete wrote, and the audit stays quiet', async () => {
-    const { after, ids } = await fresh(2);
-    await run(kit.env.DB, "UPDATE scans SET mode = 'test' WHERE id IN (?, ?)", [
-      ids[0] as string,
-      ids[1] as string,
-    ]);
+    const { after, ids } = await fresh(2, 'test');
     const deleted = await purgeTestScans(ctx(), kit.clock.now() + 1);
     expect(deleted).toBeGreaterThanOrEqual(2);
     expect(await sealCount(ids)).toBe(0);
@@ -70,18 +69,38 @@ describe('a purge', () => {
     expect(ok).toBe(true);
   });
 
+  it('keeps a live scan moved into the test window or back in time, and reports both', async () => {
+    const { after, ids } = await fresh(2);
+    const [moved, aged] = ids as [string, string];
+    await run(kit.env.DB, "UPDATE scans SET mode = 'test' WHERE id = ?", [moved]);
+    await run(kit.env.DB, 'UPDATE scans SET at = 1 WHERE id = ?', [aged]);
+    await purgeTestScans(ctx(), kit.clock.now() + 1);
+    await sweepClass(ctx(), 'scans');
+    expect(await sealCount(ids)).toBe(2);
+    const left = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT count(*) AS n FROM scans WHERE id IN (?, ?)',
+      [moved, aged],
+    );
+    expect(left?.n).toBe(2);
+    const { tally, ok } = await auditFrom(after);
+    expect(ok).toBe(false);
+    expect(tally).toMatchObject({ hidden: 2, gaps: 0 });
+  });
+
   it('refuses a seal delete the purge rows do not name', async () => {
     const { ids } = await fresh(1);
     const seal = await sealOf(ids[0] as string);
     await run(
       kit.env.DB,
-      "INSERT INTO scan_retention_purges (id, org_id, mode, seqs, receipt_id, mac) VALUES ('p-other', ?, ?, '[]', 'r', ?)",
+      "INSERT INTO scan_retention_purges (id, org_id, mode, cutoff, seqs, receipt_id, mac) VALUES ('p-other', ?, ?, 0, '[]', 'r', ?)",
       [
         seal?.org_id as string,
         seal?.mode as string,
         await signPurge(kit.env, {
           orgId: seal?.org_id as string,
           mode: 'live',
+          cutoff: 0,
           seqs: [],
           receiptId: 'r',
         }),
@@ -92,7 +111,7 @@ describe('a purge', () => {
     ).rejects.toThrow();
   });
 
-  it('takes the seals of a closed org in purge as explained, and no other', async () => {
+  it('lets the seals of a deleted org go with a signed purge once its scans are gone', async () => {
     const after = await sealSequenceMax(kit.env.DB);
     const org = 'org-in-purge';
     await run(
@@ -100,21 +119,33 @@ describe('a purge', () => {
       'INSERT INTO orgs (id, slug, name, created_at, updated_at) VALUES (?, ?, ?, 1, 1)',
       [org, org, org],
     );
-    for (const id of ['gone-1', 'gone-2'])
+    const gone = [ctx().ids.ordered(), ctx().ids.ordered()];
+    for (const id of gone)
       await run(
         kit.env.DB,
         "INSERT INTO scan_retention_seals (scan_id, org_id, mode, proof_mac) VALUES (?, ?, 'live', ?)",
         [id, org, 'a'.repeat(64)],
       );
-    const open = await auditFrom(after);
-    expect(open.tally.mismatched).toBe(2);
+    const step = PURGE_STEPS.find((p) => !Array.isArray(p) && (p as PurgeStep).table === 'scans');
+    if (!step) throw new Error('no scans step');
+    await runRows(ctx(), org, [step as PurgeStep]);
+    expect(await sealCount(gone)).toBe(2);
     await withoutTrigger(
       'orgs_purge_needs_closed',
       "UPDATE orgs SET status = 'deleted', purge_started_at = 1 WHERE id = ?",
       [org],
     );
-    const closed = await auditFrom(after);
-    expect(closed.tally.mismatched).toBe(0);
+    await runRows(ctx(), org, [step as PurgeStep]);
+    expect(await sealCount(gone)).toBe(0);
+    const purge = await first<{ receipt_id: string }>(
+      kit.env.DB,
+      'SELECT receipt_id FROM scan_retention_purges WHERE org_id = ?',
+      [org],
+    );
+    expect(purge?.receipt_id).toBe(`org-purge:${org}`);
+    const { tally, ok } = await auditFrom(after);
+    expect(tally).toMatchObject({ gaps: 0, mismatched: 0 });
+    expect(ok).toBe(true);
   });
 });
 

@@ -26,12 +26,11 @@ export const JobSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
   /** Applies one stored provider event to the refs. */
   z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
-  /** One chunk of the daily scan retention audit; `tally` and `upTo` carry the pass from message to message. */
+  /** One chunk of the daily scan retention audit; `tally` and `upTo` carry the pass on, `runId` names its one checkpoint. */
   z.object({
     kind: z.literal('scan.retention_audit'),
     after: z.number().int().nonnegative(),
     upTo: z.number().int().nonnegative().optional(),
-    /** Names the pass: its checkpoint takes this id, so a message delivered twice writes one. */
     runId: z.string().min(1).optional(),
     tally: z
       .object({
@@ -40,6 +39,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
         forged: z.number().int().nonnegative(),
         hidden: z.number().int().nonnegative(),
         live: z.number().int().nonnegative(),
+        rows: z.number().int().nonnegative(),
+        found: z.array(z.number().int().nonnegative()).max(1000),
       })
       .optional(),
   }),

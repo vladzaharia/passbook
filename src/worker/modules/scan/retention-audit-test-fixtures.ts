@@ -7,7 +7,8 @@ import {
   scenario,
   setupRetentionProof,
 } from './repo-scan-retention-proof-setup-test-fixtures.ts';
-import { type AuditTally, auditChunk, EMPTY_TALLY, finishAudit } from './retention-audit.ts';
+import { auditChunk } from './retention-audit.ts';
+import { type AuditTally, EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
 
 export const send = vi.fn(async () => undefined);
 export const sentJobs: unknown[] = [];
@@ -33,10 +34,10 @@ export async function setupAudit() {
 }
 
 /** `n` new scans with their seals; `after` is the sequence just before them, so a test audits only its own. */
-export async function fresh(n: number) {
+export async function fresh(n: number, mode: 'live' | 'test' = 'live') {
   const after = await sealSequenceMax(kit.env.DB);
   const made = [];
-  for (let i = 0; i < n; i++) made.push(await scenario());
+  for (let i = 0; i < n; i++) made.push(await scenario(mode));
   return { after, made, ids: made.map((m) => m.scanId) };
 }
 
@@ -45,7 +46,7 @@ export async function auditFrom(after: number): Promise<{ tally: AuditTally; ok:
   const upTo = await sealSequenceMax(kit.env.DB);
   const { next, tally } = await auditChunk(c, after, upTo, EMPTY_TALLY);
   if (next !== null) throw new Error('one chunk expected');
-  return { tally, ok: await finishAudit(c, tally, upTo) };
+  return finishAudit(c, tally);
 }
 
 /** Runs `sql` with a trigger dropped, then restores it: the test plays a writer that bypasses the app. */

@@ -1,47 +1,49 @@
 // The check behind the proof rows the door counts trust without verifying them. A daily chain of jobs walks the
-// seals (`scan_retention_seals`) in order, 500 a message, and checks each against its proof and scan, the
-// sequence for gaps a signed purge doesn't explain, and the latches for ones nothing explains. A clean pass
-// writes a signed checkpoint; any finding is logged by count and mailed to the platform admins. It never repairs.
+// seals (`scan_retention_seals`) in order, 500 a message, and checks each against its proof and scan, and the
+// latches for ones nothing explains. The last message compares the sequence with the last signed checkpoint
+// (`retention-audit-finish.ts`). Any new finding is logged by count and mailed to the platform admins. It never repairs.
 import { SCAN_RETENTION_AUDIT_COPY } from '../../../shared/copy/scan-retention-audit.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
+import { scanIdTime } from '../retention/seal-purge.ts';
 import {
   type AuditRow,
-  insertCheckpoint,
-  latestCheckpoint,
-  type PurgeRow,
-  proofsWithoutSeal,
-  purgedIn,
-  retentionTotals,
+  oldestSealScanId,
   sealChunk,
   sealSequenceMax,
 } from './repo-retention-audit.ts';
 import { proofAndScanOf } from './repo-scan-retention.ts';
-import { signCheckpoint, verifyCheckpoint, verifyPurge } from './retention-seal.ts';
+import {
+  type AuditTally,
+  EMPTY_TALLY,
+  FOUND_CAP,
+  finishAudit,
+  verifiedCheckpoint,
+} from './retention-audit-finish.ts';
 import { verifyScanRetentionProof } from './scan-retention-proof.ts';
 
 export const AUDIT_CHUNK = 500;
 
-export interface AuditTally {
-  gaps: number;
-  mismatched: number;
-  forged: number;
-  hidden: number;
-  live: number;
-}
-export const EMPTY_TALLY: AuditTally = { gaps: 0, mismatched: 0, forged: 0, hidden: 0, live: 0 };
-
 export const CHECKPOINT_STALE_MS = 2 * 86_400_000;
 
 /**
- * Daily hook: alerts when the newest checkpoint is over two days old (a chain that stopped, or a run that
- * never came), then starts the chain.
+ * Daily hook: alerts when the newest checkpoint whose signature holds is over two days old, or when there is
+ * none and the oldest seal is (a chain that stopped, or a run that never came), then starts the chain.
  */
 export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
-  const prev = await latestCheckpoint(ctx.env.DB);
-  if (prev && ctx.clock.now() - prev.at > CHECKPOINT_STALE_MS) {
-    ctx.log.error('scan.retention_audit_stale', { code: 'SCAN_RETENTION_STALE', lastAt: prev.at });
+  const now = ctx.clock.now();
+  const prev = await verifiedCheckpoint(ctx);
+  let since = prev?.row.at;
+  if (!prev) {
+    const oldest = await oldestSealScanId(ctx.env.DB);
+    since = oldest === null ? undefined : (scanIdTime(oldest) ?? 0);
+  }
+  if (since !== undefined && now - since > CHECKPOINT_STALE_MS) {
+    ctx.log.error('scan.retention_audit_stale', {
+      code: 'SCAN_RETENTION_STALE',
+      lastAt: prev?.row.at ?? null,
+    });
     await emailPlatformAdmins(
       ctx,
       SCAN_RETENTION_AUDIT_COPY.staleSubject,
@@ -51,60 +53,16 @@ export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
   await ctx.env.JOBS.send({ kind: 'scan.retention_audit', after: 0, runId: ctx.ids.id() });
 }
 
-/** The sequence list of a purge whose signature holds; null for a forged or unreadable one. */
-async function signedSeqs(ctx: ServiceContext, p: PurgeRow): Promise<Set<number> | null> {
-  let list: unknown;
-  try {
-    list = JSON.parse(p.seqs);
-  } catch {
-    return null;
-  }
-  if (!Array.isArray(list) || !list.every((n) => Number.isInteger(n))) return null;
-  const ok = await verifyPurge(
-    ctx.env,
-    { orgId: p.org_id, mode: p.mode, seqs: list as number[], receiptId: p.receipt_id },
-    p.mac,
-  );
-  return ok ? new Set(list as number[]) : null;
-}
-
 /**
- * The purged sequences in range that a signed purge names. A forged purge counts once as a mismatch, and so does
- * a purged row its purge does not name.
+ * One seal against its proof and scan: a missing or different proof, a proof that fails its signature, a latch
+ * or quarantine nothing explains, a sequence a purge already took. True when the seal has any finding.
  */
-async function verifiedPurged(
-  ctx: ServiceContext,
-  rows: readonly PurgeRow[],
-): Promise<{ seqs: Set<number>; bad: number }> {
-  const seqs = new Set<number>();
-  const verdicts = new Map<string, Set<number> | null>();
-  let bad = 0;
-  for (const p of rows) {
-    if (!verdicts.has(p.id)) {
-      const named = await signedSeqs(ctx, p);
-      verdicts.set(p.id, named);
-      if (named === null) bad++;
-    }
-    const named = verdicts.get(p.id);
-    if (!named) continue;
-    if (named.has(p.seq)) seqs.add(p.seq);
-    else bad++;
-  }
-  return { seqs, bad };
-}
-
-/** One row against its seal: a missing or different proof, a proof that fails its signature, a latch nothing explains. */
-async function checkRow(
-  ctx: ServiceContext,
-  row: AuditRow,
-  purged: ReadonlySet<number>,
-  t: AuditTally,
-): Promise<void> {
+async function checkRow(ctx: ServiceContext, row: AuditRow, t: AuditTally): Promise<boolean> {
   t.live++;
-  if (row.badQuarantine === 1) t.hidden++;
+  if (row.replayed === 1) t.gaps++;
   if ((row.proofScanId as string | null) === null) {
-    if (!purged.has(row.seq) && row.orgPurged === 0) t.mismatched++;
-    return;
+    t.mismatched++;
+    return true;
   }
   if (
     row.mac !== row.sealMac ||
@@ -112,24 +70,30 @@ async function checkRow(
     row.proofMode !== row.sealMode
   ) {
     t.mismatched++;
-    return;
+    return true;
   }
-  const latched = row.excluded === 1 || row.invalidated === 1;
+  const latched = row.excluded === 1 || row.invalidated === 1 || row.occupancyInvalidated === 1;
   const { proof, scan } = proofAndScanOf(row);
   // The signature leaves the latches out, and verification takes a proof with both clear: a latched one is checked as signed.
   const verified =
     (row.id as string | null) !== null &&
     (await verifyScanRetentionProof(ctx.env, { ...proof, excluded: 0, invalidated: 0 }, scan));
-  // A pass move changes a scan and latches its proof on purpose; any other change to a latched scan is a hide.
-  if (!verified) {
-    if (!latched) t.forged++;
-    else if (row.moved === 0 && row.quarantined === 0) t.hidden++;
-    return;
+  if (!verified && !latched) {
+    t.forged++;
+    return true;
   }
-  if (latched && row.quarantined === 0 && row.moved === 0) t.hidden++;
+  // A pass move changes a scan and latches its proof on purpose, and so does a quarantine. A proof the door
+  // counts read through a retained gate has neither, and an occupancy latch keeps a scan out of the gates it
+  // would be captured into: any other latch lowers a count.
+  const hidden =
+    row.badQuarantine === 1 ||
+    (row.retained === 1 && latched) ||
+    (latched && row.quarantined === 0 && row.moved === 0);
+  if (hidden) t.hidden++;
+  return hidden || row.replayed === 1;
 }
 
-/** Checks the seals after `after`, up to 500, and the sequence between them. Returns where the next message resumes, null at the end. */
+/** Checks the seals after `after`, up to 500. Returns where the next message resumes, null at the end. */
 export async function auditChunk(
   ctx: ServiceContext,
   after: number,
@@ -137,74 +101,15 @@ export async function auditChunk(
   tally: AuditTally,
   size = AUDIT_CHUNK,
 ): Promise<{ next: number | null; tally: AuditTally }> {
-  const t = { ...tally };
+  const t = { ...tally, found: [...tally.found] };
   const rows = await sealChunk(ctx.env.DB, after, upTo, size);
+  for (const row of rows) {
+    if (!(await checkRow(ctx, row, t))) continue;
+    t.rows++;
+    if (t.found.length < FOUND_CAP) t.found.push(row.seq);
+  }
   const end = rows.length < size ? upTo : (rows.at(-1)?.seq ?? upTo);
-  const { seqs: purged, bad } = await verifiedPurged(ctx, await purgedIn(ctx.env.DB, after, end));
-  t.mismatched += bad;
-  const present = new Set(rows.map((r) => r.seq));
-  let explained = 0;
-  for (const n of purged) if (n > after && n <= end && !present.has(n)) explained++;
-  t.gaps += Math.max(0, end - after - present.size - explained);
-  for (const row of rows) await checkRow(ctx, row, purged, t);
   return { next: end >= upTo ? null : end, tally: t };
-}
-
-/** The end of a pass: proofs no seal covers, the last checkpoint, then a new checkpoint or the alert. */
-export async function finishAudit(
-  ctx: ServiceContext,
-  tally: AuditTally,
-  upTo: number,
-  runId: string = ctx.ids.id(),
-): Promise<boolean> {
-  const t = { ...tally };
-  t.mismatched += await proofsWithoutSeal(ctx.env.DB);
-  const prev = await latestCheckpoint(ctx.env.DB);
-  if (prev) {
-    const prevOk = await verifyCheckpoint(
-      ctx.env,
-      {
-        at: prev.at,
-        maxSeq: prev.max_seq,
-        sealed: prev.sealed,
-        purged: prev.purged,
-        latched: prev.latched,
-      },
-      prev.mac,
-    );
-    if (!prevOk) t.mismatched++;
-    if (prev.max_seq > upTo) t.gaps++;
-  }
-  if (t.gaps + t.mismatched + t.forged + t.hidden > 0) {
-    ctx.log.error('scan.retention_audit_failed', {
-      code: 'SCAN_RETENTION_TAMPER',
-      gaps: t.gaps,
-      mismatched: t.mismatched,
-      forged: t.forged,
-      hidden: t.hidden,
-      sealed: t.live,
-    });
-    // A message delivered twice repeats this alert: the log line and the mail carry counts only, so a repeat is harmless.
-    await emailPlatformAdmins(
-      ctx,
-      SCAN_RETENTION_AUDIT_COPY.subject,
-      SCAN_RETENTION_AUDIT_COPY.body(t),
-    );
-    return false;
-  }
-  const totals = await retentionTotals(ctx.env.DB);
-  const body = { at: ctx.clock.now(), maxSeq: upTo, ...totals };
-  const written = await insertCheckpoint(ctx.env.DB, {
-    id: runId,
-    at: body.at,
-    max_seq: body.maxSeq,
-    sealed: body.sealed,
-    purged: body.purged,
-    latched: body.latched,
-    mac: await signCheckpoint(ctx.env, body),
-  });
-  if (written) ctx.log.info('scan.retention_audit_ok', { sealed: t.live, maxSeq: upTo });
-  return true;
 }
 
 /** One chunk, then the next queued: no message runs long. */
@@ -214,8 +119,10 @@ export async function handleScanRetentionAudit(
   size = AUDIT_CHUNK,
 ): Promise<void> {
   const upTo = job.upTo ?? (await sealSequenceMax(ctx.env.DB));
-  const { next, tally } = await auditChunk(ctx, job.after, upTo, job.tally ?? EMPTY_TALLY, size);
+  const tally = { ...EMPTY_TALLY, ...job.tally };
+  const { next, tally: t } = await auditChunk(ctx, job.after, upTo, tally, size);
   const runId = job.runId ?? ctx.ids.id();
-  if (next === null) await finishAudit(ctx, tally, upTo, runId);
-  else await ctx.env.JOBS.send({ kind: 'scan.retention_audit', after: next, upTo, tally, runId });
+  if (next === null) await finishAudit(ctx, t, runId);
+  else
+    await ctx.env.JOBS.send({ kind: 'scan.retention_audit', after: next, upTo, tally: t, runId });
 }

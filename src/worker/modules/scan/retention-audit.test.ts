@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { sealSequenceMax } from './repo-retention-audit.ts';
 import { kit, transition } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { dailyRetentionAudit, handleScanRetentionAudit } from './retention-audit.ts';
+import { verifiedCheckpoint } from './retention-audit-finish.ts';
 import {
   auditFrom,
   ctx,
@@ -13,7 +15,6 @@ import {
   setupAudit,
   withoutTrigger,
 } from './retention-audit-test-fixtures.ts';
-import { verifyCheckpoint } from './retention-seal.ts';
 
 beforeAll(setupAudit);
 beforeEach(() => {
@@ -73,23 +74,8 @@ describe('the audit chain', () => {
     const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(true);
     expect(tally).toMatchObject({ gaps: 0, mismatched: 0, forged: 0, hidden: 0, live: 2 });
-    const cp = await first<{
-      at: number;
-      max_seq: number;
-      sealed: number;
-      purged: number;
-      latched: number;
-      mac: string;
-    }>(kit.env.DB, 'SELECT * FROM scan_retention_checkpoints ORDER BY at DESC, id DESC LIMIT 1');
-    if (!cp) throw new Error('no checkpoint');
-    const body = {
-      at: cp.at,
-      maxSeq: cp.max_seq,
-      sealed: cp.sealed,
-      purged: cp.purged,
-      latched: cp.latched,
-    };
-    expect(await verifyCheckpoint(kit.env, body, cp.mac)).toBe(true);
+    const cp = await verifiedCheckpoint(ctx());
+    expect(cp?.row).toMatchObject({ max_seq: await sealSequenceMax(kit.env.DB), findings: 0 });
   });
 
   it('chains past the chunk size, then writes one checkpoint however often the last message arrives', async () => {
