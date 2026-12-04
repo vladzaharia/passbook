@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { AuthContext } from './auth.ts';
 import type { AppBindings } from './context.ts';
-import { BadRequestError, ConflictError, ValidationError } from './errors.ts';
+import { AppError, BadRequestError, ConflictError, ValidationError } from './errors.ts';
 import { sha256Hex } from './ids.ts';
 import {
   claimRequest,
@@ -98,7 +98,10 @@ export async function withIdempotency(
   ctx: ServiceContext,
   scope: IdempotencyScope,
   execute: () => Promise<StoredResponse>,
-  /** `reclaim: false` keeps an unsettled claim for good: a call that mints a secret must not run twice. */
+  /**
+   * `reclaim: false` keeps an unsettled claim for good: a call that mints a secret must not run twice.
+   * A refusal (an `AppError`) still releases the key; any other error may have come after the commit, so the claim stays.
+   */
   { reclaim = true }: { reclaim?: boolean } = {},
 ): Promise<StoredResponse & { replayed: boolean }> {
   const db = ctx.env.DB;
@@ -119,7 +122,7 @@ export async function withIdempotency(
       try {
         result = await execute();
       } catch (error) {
-        await dropUnsettled(db, id, { hash });
+        if (reclaim || error instanceof AppError) await dropUnsettled(db, id, { hash });
         throw error;
       }
       await settleRequest(db, id, result.status, JSON.stringify(result.body ?? null));
@@ -135,6 +138,11 @@ export async function withIdempotency(
       );
     if (row.status !== null)
       return { status: row.status, body: JSON.parse(row.body ?? 'null'), replayed: true };
+    if (!reclaim && now - row.created_at >= IN_PROGRESS_MS)
+      throw new ConflictError(
+        'The first request did not finish. Retry without the Idempotency-Key.',
+        'IDEMPOTENCY_IN_PROGRESS',
+      );
     if (!reclaim || now - row.created_at < IN_PROGRESS_MS)
       throw new ConflictError('The first request is still running.', 'IDEMPOTENCY_IN_PROGRESS');
     await dropUnsettled(db, id, { createdAt: row.created_at });

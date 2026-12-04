@@ -78,7 +78,8 @@ export function planHold(
   }
   if (req.source === 'door') {
     const held = activeHold(row.hold, now);
-    if (held?.state === 'closed' && held.source === 'console')
+    // Only the console writes a close, so a close with no `source` (stored before it was recorded) counts too.
+    if (held?.state === 'closed')
       throw new ConflictError(
         'The console closed scanning. Open it from the console.',
         'SESSION_HELD_BY_CONSOLE',
@@ -217,6 +218,8 @@ async function openNow(ctx: ServiceContext, actor: ScanActor, req: OpenNow) {
     now,
     approver,
     codes: CODES,
+    // A console Close now between the read and the commit changes `updated_at`; the door must not open over it.
+    checks: [rowIs('scanning_sessions', row.id, { updated_at: row.updated_at }, 'stale')],
   });
   addScanningSessionUpdate(g, row.id, holdPatch(row, hold, now), now);
   g.add(

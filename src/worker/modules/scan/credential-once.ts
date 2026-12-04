@@ -38,7 +38,7 @@ export interface CredentialOnce<T> {
  * `Idempotency-Key` for a call that makes a secret. Without the header the call just runs and nothing
  * is stored. With it, the first call runs once and gets the secret; the answer kept for a replay has
  * every secret null, so a replay returns the same ids with `Idempotent-Replayed: true` and never the
- * secret. A claim left unsettled (a failed settle, a dead call) is never reclaimed, so a retry cannot mint a second secret. A caller that lost the answer calls again without the key, which replaces the credential.
+ * secret. A claim left unsettled (a failed settle, a dead call, an error that is not a refusal and so may follow the commit) is never reclaimed, so a retry cannot mint a second secret. A caller that lost the answer calls again without the key, which replaces the credential.
  */
 export async function credentialOnce<T>(
   c: Context<AppBindings>,

@@ -4,11 +4,10 @@ import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import type { CreateScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
-import { rawCheck } from '../../platform/authority-checks.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveFollows } from './device-follows.ts';
-import { scanningDeviceRows } from './repo-scanning-devices.ts';
+import { scanningDeviceRows, sessionRoomCheck } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import { takenScannerNames } from './repo-setup-intent.ts';
 import {
@@ -108,11 +107,7 @@ export async function planScanningDevice(
   );
   capture.devicesBySession.set(parent.id, added + 1);
   // The count above is a read; the grant counts again at commit, so a parallel add cannot pass the cap.
-  const room = rawCheck(
-    'config',
-    `(SELECT count(*) FROM scanning_devices sd JOIN scanners sc ON sc.id = sd.scanner_id WHERE sd.session_id = ? AND sc.revoked_at IS NULL) < ?`,
-    [parent.id, SESSION_DEVICE_CAP - added],
-  );
+  const room = sessionRoomCheck(parent.id, added);
   plan.checks.push(...(made ? [] : [room]));
   return { plan, scope };
 }
