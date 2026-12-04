@@ -1,6 +1,6 @@
 // Writes to org-less child tables. Each is reached through a foreign key declared in
 // GUARDED_TABLES (`edges`), and the parent row supplies the tenant. Never through a free-form join.
-import { exactlyOne } from './authority-checks.ts';
+import { assertDistinctColumns, exactlyOne } from './authority-checks.ts';
 import { type GrantCond, whenSql } from './authority-cond.ts';
 import { AuthorityError } from './authority-error.ts';
 import { identifier, type SetValue, type WhereValue } from './authority-expr.ts';
@@ -127,6 +127,7 @@ export function buildInsertJoined(
   const rows = o.rows ?? [o.values ?? []];
   if (rows.length === 0 || rows.some((row) => row.length !== o.columns.length))
     throw new AuthorityError('GRANT_BAD_PURPOSE', 'An insert needs matching columns and values.');
+  assertDistinctColumns(o.columns);
   rejectOwned(table, scope, o.columns, 'insertJoined');
   const params: SqlValue[] = rows.flat();
   const where = edges.map((e, i) => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeOrg, makePass, makeSession, makeUser } from '../../../test/helpers/index.ts';
+import { DATA_REQUEST_DUE_DAYS } from '../../shared/contracts/data-requests.ts';
 import { grant } from './authority.ts';
 import { exists } from './authority-cond.ts';
 import { limitHitOf } from './authority-entitled.ts';
@@ -38,13 +39,15 @@ async function seed(label: string) {
       target: id,
       tables: REQUESTER_TABLES,
     });
+  const now = x.s.f.clock.now();
+  const due = now + DATA_REQUEST_DUE_DAYS * 86_400_000;
   const file = (g: ReturnType<typeof mine>, id: string, userId = x.s.user.id) =>
     g.insertSelect(
       'data_requests',
       ['id', 'user_id', 'kind', 'state', 'created_at', 'due_at', 'row_version', 'subject_key'],
-      [id, userId, 'export', 'open', 1, 2, 0, `sk-${id}`],
+      [id, userId, 'export', 'open', now, due, 0, `sk-${id}`],
     );
-  return { x, hash, requester, mine, file, own };
+  return { x, hash, now, due, requester, mine, file, own };
 }
 const row = (id: string) =>
   first<{ org_id: string; user_id: string; state: string }>(
@@ -314,7 +317,7 @@ describe('requester grant', () => {
   });
 
   it('files only its own open request, or an erasure inside the grace', async () => {
-    const { x, mine, own } = await seed('rq-filing');
+    const { x, mine, own, now, due } = await seed('rq-filing');
     const id = x.s.f.ids.id();
     const base = [
       'id',
@@ -326,7 +329,16 @@ describe('requester grant', () => {
       'row_version',
       'subject_key',
     ];
-    const vals = (state = 'open'): SqlValue[] => [id, x.s.user.id, 'export', state, 1, 2, 0, 'sk'];
+    const vals = (state = 'open'): SqlValue[] => [
+      id,
+      x.s.user.id,
+      'export',
+      state,
+      now,
+      due,
+      0,
+      'sk',
+    ];
     const put = (extra: string[] = [], more: SqlValue[] = [], state?: string, opts?: object) =>
       codeOf(() =>
         mine(id).insertSelect(
@@ -349,11 +361,43 @@ describe('requester grant', () => {
         from: { table: 'data_requests', where: { id: 'v' }, copy: { export_key: 'export_key' } },
       }),
     ).toBe('GRANT_SCOPE_OVERRIDE');
+    const grace = ['phase', 'erase_lease_until'];
+    const lease = (ms: number): SqlValue[] => ['passes', now + ms];
+    const erase = (more: SqlValue[], kind = 'erasure') =>
+      codeOf(() =>
+        mine(id).insertSelect(
+          'data_requests',
+          [...base, ...grace],
+          [id, x.s.user.id, kind, 'erasing', now, due, 0, 'sk', ...more],
+        ),
+      );
+    expect(erase(lease(1))).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(erase(lease(60_000 - 1))).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(erase(lease(15 * 60_000), 'export')).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(erase(lease(15 * 60_000 - 60_000))).toBeNull();
+    const at = (created: number, dueAt: number) =>
+      codeOf(() =>
+        mine(id).insertSelect('data_requests', base, [
+          id,
+          x.s.user.id,
+          'export',
+          'open',
+          created,
+          dueAt,
+          0,
+          'sk',
+        ]),
+      );
+    expect(at(now - 86_400_000, due - 86_400_000)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(at(now + 5, due + 5)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(at(now, due + 1)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(at(now, due - 1)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(at(now - 1000, due - 1000)).toBeNull();
     const g = mine(id);
     g.insertSelect(
       'data_requests',
-      [...base, 'phase', 'erase_lease_until'],
-      [...vals('erasing'), 'passes', x.s.f.clock.now() + 60_000],
+      [...base, ...grace],
+      [id, x.s.user.id, 'erasure', 'erasing', now, due, 0, 'sk', 'passes', now + 15 * 60_000],
     );
     fileWith(g, id, [own]);
     await g.commit();
@@ -446,5 +490,37 @@ describe('requester grant', () => {
         } as never,
       ]),
     ).rejects.toThrow(/requester/);
+  });
+
+  it('refuses a repeated column name, which SQLite would store the first of', async () => {
+    const { x, mine, own, now, due } = await seed('rq-dup');
+    const victim = await makeUser(x.s.f);
+    const id = x.s.f.ids.id();
+    const cols = [
+      'id',
+      'user_id',
+      'user_id',
+      'kind',
+      'state',
+      'state',
+      'created_at',
+      'due_at',
+      'row_version',
+    ];
+    const vals = [id, victim.id, x.s.user.id, 'erasure', 'erasing', 'open', now, due, 0];
+    expect(codeOf(() => mine(id).insertSelect('data_requests', cols, vals))).toBe(
+      'GRANT_BAD_PURPOSE',
+    );
+    expect(
+      codeOf(() =>
+        mine(id).insertJoined('data_request_passes', {
+          parents: { request_id: id },
+          columns: ['pass_ref', 'pass_id', 'pass_id', 'scrub_id', 'fence'],
+          rows: [['r', own, own, own, 'f']],
+        }),
+      ),
+    ).toBe('GRANT_BAD_PURPOSE');
+    expect(await row(id)).toBeNull();
+    expect(await passRows(id)).toEqual([]);
   });
 });

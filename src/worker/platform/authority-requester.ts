@@ -1,4 +1,7 @@
 // The data-request requester: a signed-in person filing or withdrawing their own request in one org.
+
+import { DATA_REQUEST_DUE_DAYS } from '../../shared/contracts/data-requests.ts';
+import { assertDistinctColumns } from './authority-checks.ts';
 import { exists, type GrantCond, tenantSql } from './authority-cond.ts';
 import { AuthorityError } from './authority-error.ts';
 import { Cond } from './authority-expr.ts';
@@ -6,8 +9,10 @@ import type { InsertJoinedOptions } from './authority-joined.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import type { SqlValue } from './db.ts';
 
-export const rowOf = (columns: string[], values: SqlValue[]): Record<string, SqlValue> =>
-  Object.fromEntries(columns.map((c, i) => [c, values[i] ?? null]));
+export function rowOf(columns: string[], values: SqlValue[]): Record<string, SqlValue> {
+  assertDistinctColumns(columns);
+  return Object.fromEntries(columns.map((c, i) => [c, values[i] ?? null]));
+}
 
 /**
  * The one purpose a requester holds, and the tables it may write (audit rows are always allowed).
@@ -72,6 +77,9 @@ const FILE_COLUMNS = [
 ];
 /** The caller read its clock before it made the grant. */
 const CLOCK_SLACK_MS = 60_000;
+const DAY = 86_400_000;
+/** How long an erasure waits before the erase job may start it. */
+export const ERASE_GRACE_MS = 15 * 60_000;
 
 /**
  * The columns a write names must be the grant's request and the principal's own user. A filing returns the
@@ -119,13 +127,22 @@ function requesterFiling(named: Record<string, unknown>, now: number, from: unkn
   if (from !== undefined) throw override('A requester files its own values; it copies no row.');
   const bad = Object.keys(named).filter((c) => !FILE_COLUMNS.includes(c));
   if (bad.length > 0) throw override(`A requester files only ${FILE_COLUMNS.join(', ')}.`);
+  const created = named.created_at;
+  if (
+    typeof created !== 'number' ||
+    created > now ||
+    created < now - CLOCK_SLACK_MS ||
+    named.due_at !== created + DATA_REQUEST_DUE_DAYS * DAY
+  )
+    throw override('A requester files at the current time, due on the standard day count.');
   const lease = named.erase_lease_until;
   const open = named.state === 'open' && named.phase == null && lease == null;
   const grace =
     named.state === 'erasing' &&
+    named.kind === 'erasure' &&
     named.phase === 'passes' &&
     typeof lease === 'number' &&
-    lease > now;
+    lease >= now + ERASE_GRACE_MS - CLOCK_SLACK_MS;
   if (!open && !grace)
     throw override('A requester files an open request or an erasure inside its grace.');
 }

@@ -156,6 +156,29 @@ describe('exports', () => {
     );
   });
 
+  it("does not drop another person's export through a request that carries their subject key", async () => {
+    const person = who('own-key');
+    const other = who('bystander');
+    const key = `exports/${org()}/bystander.json`;
+    await kit.env.BUCKET.put(key, 'x');
+    const bystander = await subjectKeyOf(kit.env, `${org()}|email:${other}`);
+    await run(
+      db(),
+      `INSERT INTO data_requests (id, org_id, kind, state, subject_key, verified_by, export_key, created_at, due_at, closed_at, row_version)
+       VALUES (?, ?, 'export', 'done', ?, 'in_person', ?, 1, 2, 1, 1)`,
+      [`by-${org()}`, org(), bystander, key],
+    );
+    const id = await approved(person);
+    const user = await first<{ id: string }>(db(), 'SELECT id FROM users LIMIT 1', []);
+    await run(db(), 'UPDATE data_requests SET user_id = ?, subject_key = ? WHERE id = ?', [
+      user?.id ?? null,
+      bystander,
+      id,
+    ]);
+    await runErase(jobCtxOf(kit), id);
+    expect(await kit.env.BUCKET.head(key)).not.toBeNull();
+  });
+
   it('keeps sweeping erasures when the export expiry fails, and logs it with a code', async () => {
     const id = await approved(who('sweep'));
     await run(db(), 'UPDATE data_requests SET erase_lease_until = 1 WHERE id = ?', [id]);
