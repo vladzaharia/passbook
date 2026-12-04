@@ -74,7 +74,7 @@ export async function getPassTool(ctx: ServiceContext, scope: ToolScope): Promis
   return toolData('pass_input', {
     passId: pass.id,
     revision: pass.version,
-    input: withoutPrivateInput(pass.personalization, manifest.inputs),
+    input: withoutPrivateInput(pass.personalization, manifest),
     schema: manifest.inputs,
   });
 }
