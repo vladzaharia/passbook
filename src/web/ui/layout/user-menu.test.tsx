@@ -124,6 +124,19 @@ describe('account menu', () => {
     const links = await screen.findAllByRole('link', { name: 'Sign in' });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/login');
+    // A full page load, not a router navigation: /login carries Turnstile and its own CSP.
+    let routed = true;
+    const onClick = (e: MouseEvent) => {
+      routed = e.defaultPrevented;
+      e.preventDefault();
+    };
+    document.addEventListener('click', onClick);
+    try {
+      await userEvent.setup().click(links[0] as HTMLElement);
+    } finally {
+      document.removeEventListener('click', onClick);
+    }
+    expect(routed).toBe(false);
     expect(document.querySelector('[data-menubar]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Account menu' })).toBeNull();
   });
