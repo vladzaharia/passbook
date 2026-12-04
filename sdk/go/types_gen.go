@@ -21012,42 +21012,43 @@ type ScanRecentItemsItem struct {
 }
 
 type ScanRecord struct {
-	DecidedLevel *string         `json:"decidedLevel,omitempty"`
-	SunCheck     *string         `json:"sunCheck,omitempty"`
-	ID           string          `json:"id"`
-	At           int64           `json:"at"`
-	Outcome      string          `json:"outcome"`
-	Reason       *string         `json:"reason"`
-	Kind         *string         `json:"kind"`
-	ActionID     *string         `json:"actionId"`
-	ActionLabel  *string         `json:"actionLabel"`
-	Direction    *string         `json:"direction"`
-	PassID       *string         `json:"passId"`
-	PassTitle    *string         `json:"passTitle"`
-	TemplateID   *string         `json:"templateId"`
-	TemplateName *string         `json:"templateName"`
-	EventID      *string         `json:"eventId"`
-	EventName    *string         `json:"eventName"`
-	ScannerID    *string         `json:"scannerId"`
-	ScannerName  *string         `json:"scannerName"`
-	StaffID      *string         `json:"staffId"`
-	StaffName    *string         `json:"staffName"`
-	APIKeyID     *string         `json:"apiKeyId,omitempty"`
-	ApprovedBy   *string         `json:"approvedBy"`
-	Method       string          `json:"method"`
-	Amount       *float64        `json:"amount"`
-	Before       any             `json:"before,omitempty"`
-	After        any             `json:"after,omitempty"`
-	PassVersion  *int64          `json:"passVersion"`
-	Override     bool            `json:"override"`
-	Offline      bool            `json:"offline"`
-	PassState    *string         `json:"passState,omitempty"`
-	Unverified   *bool           `json:"unverified,omitempty"`
-	Late         *bool           `json:"late,omitempty"`
-	Actor        ScanRecordActor `json:"actor"`
-	UndoneAt     *int64          `json:"undoneAt"`
-	UndoneBy     *string         `json:"undoneBy"`
-	Undoes       *string         `json:"undoes"`
+	DecidedLevel     *string         `json:"decidedLevel,omitempty"`
+	SunCheck         *string         `json:"sunCheck,omitempty"`
+	ID               string          `json:"id"`
+	At               int64           `json:"at"`
+	Outcome          string          `json:"outcome"`
+	Reason           *string         `json:"reason"`
+	Kind             *string         `json:"kind"`
+	ActionID         *string         `json:"actionId"`
+	ActionLabel      *string         `json:"actionLabel"`
+	Direction        *string         `json:"direction"`
+	PassID           *string         `json:"passId"`
+	PassTitle        *string         `json:"passTitle"`
+	TemplateID       *string         `json:"templateId"`
+	TemplateName     *string         `json:"templateName"`
+	EventID          *string         `json:"eventId"`
+	EventName        *string         `json:"eventName"`
+	ScannerID        *string         `json:"scannerId"`
+	ScannerName      *string         `json:"scannerName"`
+	StaffID          *string         `json:"staffId"`
+	StaffName        *string         `json:"staffName"`
+	APIKeyID         *string         `json:"apiKeyId,omitempty"`
+	ApprovedBy       *string         `json:"approvedBy"`
+	Method           string          `json:"method"`
+	Amount           *float64        `json:"amount"`
+	Before           any             `json:"before,omitempty"`
+	After            any             `json:"after,omitempty"`
+	PassVersion      *int64          `json:"passVersion"`
+	Override         bool            `json:"override"`
+	Offline          bool            `json:"offline"`
+	PassState        *string         `json:"passState,omitempty"`
+	Unverified       *bool           `json:"unverified,omitempty"`
+	Late             *bool           `json:"late,omitempty"`
+	ClaimedStaffName *string         `json:"claimedStaffName,omitempty"`
+	Actor            ScanRecordActor `json:"actor"`
+	UndoneAt         *int64          `json:"undoneAt"`
+	UndoneBy         *string         `json:"undoneBy"`
+	Undoes           *string         `json:"undoes"`
 }
 
 type ScanRecordActor struct {
@@ -21071,6 +21072,7 @@ type ScanRosterEntriesItem struct {
 	Status string  `json:"status"`
 	State  *string `json:"state"`
 	Day    *bool   `json:"day,omitempty"`
+	Gone   *bool   `json:"gone,omitempty"`
 	G      *string `json:"g,omitempty"`
 }
 

@@ -17845,6 +17845,7 @@ export type ScanRecord = {
   passState?: "voided" | "expired" | "suspended" | null;
   unverified?: boolean;
   late?: boolean;
+  claimedStaffName?: string | null;
   actor: {
     type: "scanner" | "user";
     id: string;
@@ -17860,6 +17861,7 @@ export type ScanRoster = {
     status: "active" | "voided" | "removed";
     state: "in" | "out" | null;
     day?: boolean;
+    gone?: boolean;
     g?: string;
   }>;
   cursor: string | null;

@@ -43,6 +43,7 @@ export async function syncQueue(
         method: r.method,
         clientTs: r.clientTs,
         door: r.door,
+        ...(r.staffId ? { staffId: r.staffId } : {}),
       })),
       ...(roster
         ? { roster: { asOf: roster.asOf, validUntil: roster.validUntil, sig: roster.sig } }

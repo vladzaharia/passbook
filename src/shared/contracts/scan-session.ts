@@ -263,6 +263,8 @@ export const ScanRosterSchema = z.object({
       state: z.enum(['in', 'out']).nullable(),
       /** `in` counts for one venue day (a daily check-in), not for good. */
       day: z.boolean().optional(),
+      /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
+      gone: z.boolean().optional(),
       /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
       g: z
         .string()
@@ -294,6 +296,8 @@ export const ScanBatchRequestSchema = z.object({
           method: ScanMethodSchema,
           clientTs: TimestampSchema,
           direction: ScanDirectionSchema.optional(),
+          /** The staff signed in at the door when it read the code. A claim, kept on the record; the server attributes by the live session. */
+          staffId: IdSchema.optional(),
           /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
           override: z.boolean().optional(),
           /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */

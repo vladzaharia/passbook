@@ -10,8 +10,9 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { AppError } from '../../platform/errors.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
+import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
@@ -30,6 +31,7 @@ import {
   type SessionChange,
   sessionChanges,
 } from './repo-roster.ts';
+import { getStaff } from './repo-staff.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
 import {
@@ -37,6 +39,24 @@ import {
   cloneObservedScanActor,
 } from './scanning-workspace-observation.ts';
 import { type HoursFields, openAt } from './session-hours.ts';
+
+/** The staff id a door claims, kept only when it names staff of this org; anything else is stored as no claim. */
+async function claimedStaffOf(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  id: string | undefined,
+  seen: Map<string, boolean>,
+): Promise<string | null> {
+  if (!id) return null;
+  let known = seen.get(id);
+  if (known === undefined) {
+    known = (await getStaff(ctx.env.DB, actor.orgId, id)) !== null;
+    seen.set(id, known);
+    if (!known)
+      ctx.log.info('scan.batch.claim_unknown', { orgId: actor.orgId, code: 'CLAIM_UNKNOWN' });
+  }
+  return known ? id : null;
+}
 
 /**
  * Clock drift between a door and the server, around its last clean contact. The floor is a server time and a
@@ -206,7 +226,20 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
+  // The same key the guard charged, so a key's upload spends its own budget and not the terminal's.
+  const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
+  const claimed = new Map<string, boolean>();
   for (const { item, index } of order) {
+    // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
+    // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
+    // answered is returned, and only a request that answers nothing is a 429.
+    if (
+      !(await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)) &&
+      !(await checkRateLimit(ctx.env, 'RL_SCAN_BATCH', batchKey))
+    ) {
+      if (results.length === 0) throw new RateLimitedError();
+      break;
+    }
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
@@ -291,6 +324,7 @@ export async function syncBatch(
       clientTs: item.clientTs,
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
+      claimedStaffId: await claimedStaffOf(ctx, actor, item.staffId, claimed),
     });
     // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
     if (crossed && inserted > 0)
@@ -302,5 +336,6 @@ export async function syncBatch(
       );
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
-  return { items: results };
+  // Compacted: a read left unanswered is simply absent, and the device keeps it queued.
+  return { items: results.filter((r): r is Result => r !== undefined) };
 }
