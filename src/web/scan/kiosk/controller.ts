@@ -8,6 +8,7 @@ import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
+import type { KioskOfflineStores } from './offline-store.ts';
 import { initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
@@ -17,6 +18,8 @@ export interface KioskDeps {
   api: KioskApi;
   clock: ClockPort;
   scannerId: string;
+  /** Where the offline queue and list are kept; memory when absent. */
+  offlineStores?: KioskOfflineStores;
   newId?: () => string;
   camera?: () => KioskCameraState;
   battery?: () => Promise<KioskHeartbeat['battery']>;
@@ -90,6 +93,7 @@ export function createKioskController(deps: KioskDeps) {
     api,
     clock,
     scannerId: deps.scannerId,
+    ...(deps.offlineStores ? { stores: deps.offlineStores } : {}),
     online: () => state.net.online,
     config: () => state.config,
     onView(key, view) {

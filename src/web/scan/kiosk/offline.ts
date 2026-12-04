@@ -4,9 +4,9 @@ import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
 import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
-import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
-import { createMemoryKeyValue } from '../offline/wipe.ts';
+import { createRosterStore } from '../offline/roster.ts';
 import type { KioskApi } from './api.ts';
+import { createMemoryKioskStores, type KioskOfflineStores } from './offline-store.ts';
 import type { KioskInputMethod } from './types.ts';
 
 /** A pass scan with no connection works from the list only when the kiosk checks people in and takes passes. */
@@ -31,13 +31,14 @@ const METHOD: Record<QueueRow['method'], KioskInputMethod> = {
 };
 
 /**
- * The staff offline controller on the kiosk's endpoints. The list and the queue live in memory only
- * (hashes, state and codes: never a name), so nothing of the kiosk reaches IndexedDB.
+ * The staff offline controller on the kiosk's endpoints. The list and the queue hold hashes, state and
+ * codes (never a name); `stores` keeps them across a reload, and defaults to memory.
  */
 export function createKioskOffline(d: {
   api: KioskApi;
   clock: ClockPort;
   scannerId: string;
+  stores?: KioskOfflineStores;
   online(): boolean;
   config(): KioskConfig | null;
   onView(key: string, view: KioskView): void;
@@ -45,6 +46,7 @@ export function createKioskOffline(d: {
   onList(fresh: boolean): void;
 }): OfflineController {
   const cfg = () => d.config();
+  const stores = d.stores ?? createMemoryKioskStores();
   return createOfflineController({
     mode: 'list',
     scannerId: d.scannerId,
@@ -78,12 +80,9 @@ export function createKioskOffline(d: {
         return { items: [...answered, ...sent] } as never;
       },
     },
-    queue: createQueueStore(createMemoryKeyValue<QueueRow>()),
-    roster: createRosterStore(
-      createMemoryKeyValue<RosterEntry>(),
-      createMemoryKeyValue<RosterMeta>(),
-    ),
-    meta: createMemoryKeyValue<number>(),
+    queue: createQueueStore(stores.queue),
+    roster: createRosterStore(stores.roster, stores.meta),
+    meta: stores.counter,
     clock: d.clock,
     online: d.online,
     scope: () => `kiosk:${cfg()?.configEpoch ?? 0}`,
