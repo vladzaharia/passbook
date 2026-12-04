@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { ACCESS_COPY } from '../../../shared/copy/access.ts';
+import { TURNSTILE_ACCESS_ACTION } from '../../../shared/turnstile.ts';
 import { createApp } from '../../app.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { resetKickMemo } from '../webhooks/kick.ts';
 
 const ORIGIN = 'https://passbook.mobile';
@@ -43,6 +45,9 @@ async function setup(over: Partial<AppEnv> = {}) {
     body: unknown,
     options: { json?: boolean; headers?: Record<string, string> } = {},
   ) => {
+    const withToken = options.json
+      ? { turnstileToken: 'tok', ...(body as object) }
+      : { 'cf-turnstile-response': 'tok', ...(body as object) };
     return request(
       `${ORIGIN}/access`,
       {
@@ -53,8 +58,8 @@ async function setup(over: Partial<AppEnv> = {}) {
           ...options.headers,
         },
         body: options.json
-          ? JSON.stringify(body)
-          : new URLSearchParams(body as Record<string, string>).toString(),
+          ? JSON.stringify(withToken)
+          : new URLSearchParams(withToken as Record<string, string>).toString(),
       },
       env,
     );
@@ -84,7 +89,13 @@ async function logged(act: () => Promise<unknown>): Promise<string> {
   return lines.join('\n');
 }
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.stubGlobal('fetch', async () => siteverifyPass(TURNSTILE_ACCESS_ACTION));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('POST /access', () => {
   it('a form post mails the inbox and redirects 303 to /access/sent', async () => {
@@ -278,7 +289,11 @@ describe('POST /access', () => {
     expect(out).not.toMatch(/Maya|studio|Line one/i);
   });
 
-  const rawPost = (env: AppEnv, headers: Record<string, string>, body = form()) =>
+  const rawPost = (
+    env: AppEnv,
+    headers: Record<string, string>,
+    body = { 'cf-turnstile-response': 'tok', ...form() },
+  ) =>
     request(
       `${ORIGIN}/access`,
       {
@@ -330,7 +345,7 @@ describe('POST /access', () => {
 
   it('ignores a __proto__ key', async () => {
     const { sent, env } = await setup();
-    const body = JSON.stringify({ ...VALID, message: '' }).replace(
+    const body = JSON.stringify({ turnstileToken: 'tok', ...VALID, message: '' }).replace(
       '{',
       '{"__proto__":{"purpose":"Spam"},',
     );
@@ -391,5 +406,77 @@ describe('POST /access', () => {
     expect(html2).toContain('Too many requests. Try again in a minute.');
     expect(html2).toContain('href="/access"');
     expect(res2.headers.get('retry-after')).toMatch(/^\d+$/);
+  });
+});
+
+describe('POST /access Turnstile', () => {
+  const stub = (res: Response) => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      calls.push(String(url));
+      return res.clone();
+    });
+    return calls;
+  };
+
+  it('refuses a request with no token before any check or charge', async () => {
+    const calls = stub(siteverifyPass(TURNSTILE_ACCESS_ACTION));
+    const all = fakeRateLimiter({ limit: 100 });
+    const { sent, env } = await setup({ RL_ACCESS_ALL: all });
+    const res = await request(
+      `${ORIGIN}/access`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: ORIGIN },
+        body: JSON.stringify(VALID),
+      },
+      env,
+    );
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code: string }).code).toBe('TURNSTILE_FAILED');
+    expect(calls).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('refuses a failed verdict and a wrong action without charging the site-wide cap', async () => {
+    for (const verdict of [
+      siteverifyPass(TURNSTILE_ACCESS_ACTION, false),
+      siteverifyPass('join'),
+    ]) {
+      stub(verdict);
+      const limit = vi.fn(async () => ({ success: true }));
+      const { sent, env } = await setup({
+        RL_ACCESS_ALL: { limit } as unknown as AppEnv['RL_ACCESS_ALL'],
+      });
+      const res = await request(
+        `${ORIGIN}/access`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', origin: ORIGIN },
+          body: JSON.stringify({ ...VALID, turnstileToken: 'tok' }),
+        },
+        env,
+      );
+      expect(res.status).toBe(403);
+      expect(limit).not.toHaveBeenCalled();
+      expect(sent).toHaveLength(0);
+    }
+  });
+
+  it('a form post without the widget field gets the failure page', async () => {
+    stub(siteverifyPass(TURNSTILE_ACCESS_ACTION));
+    const { sent, env } = await setup();
+    const res = await request(
+      `${ORIGIN}/access`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: ORIGIN },
+        body: new URLSearchParams(form()).toString(),
+      },
+      env,
+    );
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain(ACCESS_COPY.verify);
+    expect(sent).toHaveLength(0);
   });
 });

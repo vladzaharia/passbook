@@ -35,7 +35,11 @@ const oneLine = (max: number, message: string) =>
     .transform((value) => value.normalize('NFC').replace(/\s+/gu, ' ').trim())
     .pipe(z.string().min(1, message).max(max, message));
 
+/** Cloudflare's documented maximum for a Turnstile response. */
+export const ACCESS_TURNSTILE_TOKEN_MAX = 2048;
+
 export const AccessRequestSchema = z.object({
+  turnstileToken: z.string().min(1).max(ACCESS_TURNSTILE_TOKEN_MAX),
   name: oneLine(ACCESS_NAME_MAX, ACCESS_COPY.name),
   email: z.string({ error: ACCESS_COPY.email }).transform((value, ctx) => {
     const email = strictEmail(value);

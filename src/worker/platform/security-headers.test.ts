@@ -230,6 +230,17 @@ describe('join page CSP', () => {
   });
 });
 
+describe('marketing CSP with Turnstile (/access only)', () => {
+  const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
+  it('admits the widget script, frame and policy; the default keeps frame-src none', () => {
+    const csp = marketingContentSecurityPolicy({ turnstile: true });
+    expect(csp).toContain(`script-src 'self' ${TURNSTILE_ORIGIN}`);
+    expect(csp).toContain(`frame-src ${TURNSTILE_ORIGIN}`);
+    expect(csp).toContain(`trusted-types ${MARKETING_POLICY} passbook-turnstile`);
+    expect(marketingContentSecurityPolicy()).toContain("frame-src 'none'");
+  });
+});
+
 describe('marketing CSP', () => {
   const csp = marketingContentSecurityPolicy();
   const directive = (name: string) =>

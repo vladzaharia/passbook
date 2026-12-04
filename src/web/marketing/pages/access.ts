@@ -1,5 +1,6 @@
 import { ACCESS_COPY } from '@/shared/copy/access.ts';
 import { strictEmail } from '@/shared/email.ts';
+import { loadTurnstile, TURNSTILE_BASE_OPTIONS } from '@/web/lib/turnstile-script.ts';
 import { draw, star, startBuddy, svg } from '../buddy/index.ts';
 import '../styles/page-access.css';
 import { trustedHtml } from '../trusted-html.ts';
@@ -16,6 +17,28 @@ const sendError = byId('acc-send-e');
 const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 startBuddy();
+
+// The widget's token: single use, so it is cleared after a post and the widget reset.
+const widget = byId('acc-turnstile');
+let token = '';
+let widgetId = '';
+if (!form.hidden)
+  void loadTurnstile().then(
+    (api) => {
+      widgetId = api.render(widget, {
+        ...TURNSTILE_BASE_OPTIONS,
+        sitekey: widget.dataset.sitekey,
+        action: widget.dataset.action,
+        callback: (value: string) => {
+          token = value;
+        },
+        'expired-callback': () => {
+          token = '';
+        },
+      });
+    },
+    () => undefined,
+  );
 // The page works as a plain form post without script; with script the checks run here.
 form.noValidate = true;
 
@@ -113,6 +136,7 @@ function showNotSent(line: string) {
 /** The line to show when the request was not sent, from the answer's status. */
 async function refusal(res: Response): Promise<string> {
   if (res.status === 429) return ACCESS_COPY.tooMany;
+  if (res.status === 403) return ACCESS_COPY.verify;
   if (res.status === 422) {
     const problem = (await res.json().catch(() => null)) as { detail?: unknown } | null;
     if (typeof problem?.detail === 'string' && problem.detail) return problem.detail;
@@ -129,13 +153,22 @@ function post(): Promise<string | null> {
     const v = data.get(k);
     body[k] = typeof v === 'string' ? v.trim() : '';
   }
+  if (!token) return Promise.resolve(ACCESS_COPY.verify);
+  body.turnstileToken = token;
+  token = '';
   return fetch('/access', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(body),
   }).then(
-    (res) => (res.status === 204 ? null : refusal(res)),
-    () => ACCESS_COPY.unavailable,
+    (res) => {
+      if (res.status !== 204 && widgetId) window.turnstile?.reset(widgetId);
+      return res.status === 204 ? null : refusal(res);
+    },
+    () => {
+      if (widgetId) window.turnstile?.reset(widgetId);
+      return ACCESS_COPY.unavailable;
+    },
   );
 }
 
