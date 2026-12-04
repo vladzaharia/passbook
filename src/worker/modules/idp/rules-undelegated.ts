@@ -11,12 +11,12 @@ import { groupByKey } from './repo-groups.ts';
  * `ADOPT_GROUPS`). Withdrawing the flag so stops the feed: the rule's members leave at the next drain and new signup
  * tokens stop carrying the group. Each rule is ended as its creator (the column names a user) with a system audit
  * row. Reads the binding's listing only when a live rule exists. A binding error throws, or with `lenient` is logged
- * and the sweep is skipped (an invitation must not fail on it).
+ * and the result is `null` ("unknown"): the caller must not trust adopted groups then.
  */
 export async function endUndelegatedRules(
   ctx: ServiceContext,
   opts: { lenient?: boolean } = {},
-): Promise<number> {
+): Promise<number | null> {
   const db = ctx.env.DB;
   const withRules = await liveRuleGroupKeys(db);
   if (withRules.length === 0) return 0;
@@ -26,7 +26,7 @@ export async function endUndelegatedRules(
   } catch (error) {
     if (!opts.lenient) throw error;
     ctx.log.warn('idp.rules_sweep_skipped', { code: 'IDP_RULES_SWEEP_FAILED' });
-    return 0;
+    return null;
   }
   const closed: { key: string; name: string | null }[] = [];
   for (const key of withRules) {

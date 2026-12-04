@@ -10,6 +10,7 @@ import {
   rig,
   teardown,
 } from './invitations-test-fixtures.ts';
+import { customGroup } from './platform-test-fixtures.ts';
 
 let r: Rig;
 const fx = () => fixtures(r.h.env, r.h.clock);
@@ -75,17 +76,44 @@ describe('invitation paths end rules on a group that is no longer delegable', ()
     await expectEnded(c);
   });
 
-  it('still lets the invitation through when the listing cannot be read', async () => {
+  /** A live rule on a group PassBook made, in the same org. */
+  async function customRule(userId: string): Promise<string> {
+    const key = await customGroup(r);
+    await run(
+      r.h.env.DB,
+      'INSERT INTO idp_group_rules (id, group_key, org_id, created_by, created_at) VALUES (?, ?, ?, ?, ?)',
+      [fx().ids.id(), key, r.orgId, userId, r.h.clock.now()],
+    );
+    return key;
+  }
+
+  it('drops adopted groups from the signup when the listing cannot be read, keeps custom ones', async () => {
     const c = await closedRule();
+    const mine = await customRule(c.userId);
     r.idp.failNext('IDP_UPSTREAM', 'groups');
     const invite = await memberInvite(r, 'agent2@agency.test');
     expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    const targets = [...r.idp.signups.values()].flatMap((t) => t.targets);
+    expect(targets).toContain(`g:${mine}`);
+    expect(targets).not.toContain(`g:${c.key}`);
     const rows = await all<{ ended_at: number | null }>(
       r.h.env.DB,
       'SELECT ended_at FROM idp_group_rules WHERE id = ?',
       [c.id],
     );
     expect(rows[0]?.ended_at).toBeNull();
+  });
+
+  it('drops adopted groups from the claim when the listing cannot be read, keeps custom ones', async () => {
+    const c = await closedRule();
+    const mine = await customRule(c.userId);
+    r.idp.addAccount('sub-fail', { email: r.addr('agent4@agency.test'), emailVerified: true });
+    r.idp.failNext('IDP_UPSTREAM', 'groups');
+    const invite = await memberInvite(r, 'agent4@agency.test');
+    expect((await post(r, '/claim-existing', challenge(invite.secret))).status).toBe(200);
+    const held = r.idp.accounts.get('sub-fail')?.roles;
+    expect(held?.has(`g:${mine}`)).toBe(true);
+    expect(held?.has(`g:${c.key}`)).toBe(false);
   });
 
   it('reads no listing when no rule is live', async () => {
