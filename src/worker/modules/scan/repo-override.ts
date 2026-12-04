@@ -239,6 +239,8 @@ export interface OverrideReceipt {
   holderEmail: string | null;
   requester: string;
   scanCode: string | null;
+  /** The requester's device. */
+  scannerId: string;
 }
 
 export async function receiptOf(
@@ -258,10 +260,11 @@ export async function receiptOf(
     holder_email: string | null;
     requester: string;
     scan_code: string | null;
+    scanner_id: string;
   }>(
     db,
     `SELECT o.org_id, o.mode, b.id AS badge_id, b.pass_id, o.approver_staff_id AS staff_id, o.receipt,
-            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email, rs.name AS requester, p.scan_code
+            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email, rs.name AS requester, p.scan_code, o.scanner_id
      FROM scan_overrides o
      JOIN scan_staff_badges b ON b.id = o.approver_badge_id
      JOIN passes p ON p.id = b.pass_id
@@ -283,6 +286,7 @@ export async function receiptOf(
         holderEmail: r.holder_email,
         requester: r.requester,
         scanCode: r.scan_code,
+        scannerId: r.scanner_id,
       }
     : null;
 }

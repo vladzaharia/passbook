@@ -1,5 +1,8 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { all, first } from '../../platform/db.ts';
+import { liveBindingSql } from './repo-staff-binding-check.ts';
 
 /** Whether the badge's pass can send the Manager a receipt and take their "Not me": it needs an address and an owner. */
 export async function badgeReachable(db: D1Database, badgeId: string): Promise<boolean> {
@@ -84,3 +87,56 @@ export const addBadgeDisowned = (
     set: { disowned_at: input.now, disowned_code_hash: input.codeHash },
     where: { id: input.id, disowned_at: null },
   });
+
+export interface StaffReceiptRow {
+  id: string;
+  at: number;
+  deviceName: string;
+  used: boolean;
+  level: AssuranceLevel;
+}
+
+/** What the staff member's own badge approved since `since`, newest first. The requester's device name, never the holder's. */
+export async function receiptsOfStaff(
+  db: D1Database,
+  p: { orgId: string; mode: Mode; staffId: string; since: number; limit: number },
+): Promise<StaffReceiptRow[]> {
+  const rows = await all<{
+    id: string;
+    granted_at: number;
+    device: string;
+    used_at: number | null;
+    decided_level: AssuranceLevel;
+  }>(
+    db,
+    `SELECT o.id, o.granted_at, sc.name AS device, o.used_at, o.decided_level
+     FROM scan_overrides o JOIN scanners sc ON sc.id = o.scanner_id
+     WHERE o.org_id = ? AND o.mode = ? AND o.approver_staff_id = ? AND o.granted_at >= ?
+     ORDER BY o.granted_at DESC, o.id LIMIT ?`,
+    [p.orgId, p.mode, p.staffId, p.since, p.limit],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    at: r.granted_at,
+    deviceName: r.device,
+    used: r.used_at !== null,
+    level: r.decided_level,
+  }));
+}
+
+/** The staff member's live signed-in devices except `exceptScannerId`: where a receipt rings. */
+export async function boundDeviceIds(
+  db: D1Database,
+  p: { orgId: string; mode: Mode; staffId: string; exceptScannerId: string; now: number },
+): Promise<string[]> {
+  const live = liveBindingSql('d', 's', p.now);
+  const rows = await all<{ id: string }>(
+    db,
+    `SELECT d.id FROM scanners d JOIN scan_staff s ON s.id = d.staff_id AND s.org_id = d.org_id
+     WHERE d.org_id = ? AND d.mode = ? AND d.staff_id = ? AND d.id <> ? AND d.kind = 'device'
+       AND d.revoked_at IS NULL AND ${live.sql}
+     LIMIT 20`,
+    [p.orgId, p.mode, p.staffId, p.exceptScannerId, ...live.params],
+  );
+  return rows.map((r) => r.id);
+}
