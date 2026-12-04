@@ -32,9 +32,6 @@ export function SetupView({ c, step }: { c: Detail; step?: 'secret' | undefined 
       </>
     );
   return (
-    <>
-      {header}
-      <ProviderWizard connection={c} setup={setup.data} sourceLabel={recipe?.label} openAt={step} />
-    </>
+    <ProviderWizard connection={c} setup={setup.data} sourceLabel={recipe?.label} openAt={step} />
   );
 }
