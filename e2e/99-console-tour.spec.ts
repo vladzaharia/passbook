@@ -15,21 +15,45 @@ async function optIn(page: Page) {
   });
 }
 
+type Row = { tourId: string; status: string; step: number; version: number; updatedAt: number };
+
+/**
+ * The tour rows are per person and every spec shares the admin sign-in, so each test gets its own
+ * in-memory copy of the endpoint: it starts with no rows and records what the page writes.
+ */
+async function ownTours(page: Page) {
+  const rows = new Map<string, Row>();
+  const puts: Row[] = [];
+  await page.route('**/api/v1/me/tours**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'PUT') {
+      const tourId = decodeURIComponent(new URL(req.url()).pathname.split('/').pop() ?? '');
+      const row = { tourId, ...req.postDataJSON(), updatedAt: Date.now() } as Row;
+      rows.set(tourId, row);
+      puts.push(row);
+      return route.fulfill({ json: row });
+    }
+    return route.fulfill({ json: { items: [...rows.values()] } });
+  });
+  return puts;
+}
+
 async function freshOrg(page: Page) {
+  const puts = await ownTours(page);
   const api = await apiAs('admin');
   const slug = uid('tour').toLowerCase();
   const org = await api.send('POST', '/api/v1/orgs', { slug, name: `Tour ${slug}`, addMe: true });
   await api.dispose();
   await optIn(page);
   await page.goto(`/admin/o/${org.id}`);
-  return org.id as string;
+  return puts;
 }
 
 const card = (page: Page) => page.locator('[data-tour-own]');
 const welcome = (page: Page) => page.getByRole('dialog');
 
 test('welcome, Start tour, five stops, then a blueprint tile', async ({ page }) => {
-  await freshOrg(page);
+  const puts = await freshOrg(page);
   await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Start tour' }).click();
   for (let i = 1; i <= 4; i++) {
@@ -43,10 +67,14 @@ test('welcome, Start tour, five stops, then a blueprint tile', async ({ page }) 
     .first()
     .click();
   await expect(card(page)).toHaveCount(0);
+  await expect.poll(() => puts.at(-1)?.status).toBe('done');
+  await expect(page.getByText('Tour finished')).toBeVisible();
+  await expect(page.locator('[inert]')).toHaveCount(0);
 });
 
 test('Not now leaves the pointer at the Tours button', async ({ page }) => {
   await freshOrg(page);
+  await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(welcome(page)).toHaveCount(0);
   await expect(page.getByText('Tours are here').locator('visible=true')).toBeVisible();
@@ -54,7 +82,10 @@ test('Not now leaves the pointer at the Tours button', async ({ page }) => {
 
 test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {
   await freshOrg(page);
-  await page.getByRole('button', { name: 'Start tour' }).click();
+  await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await page.getByRole('button', { name: 'Tours' }).click();
+  await page.getByRole('button', { name: /\d+ steps/ }).click();
   await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(card(page).getByText('2 of 5')).toBeVisible();
   await page.keyboard.press('Escape');
