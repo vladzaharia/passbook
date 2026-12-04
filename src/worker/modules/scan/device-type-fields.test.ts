@@ -103,4 +103,36 @@ describe('device type fields', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ type: 'scanner', name: 'Renamed' });
   });
+
+  it('a plan list and switch history reach a staff device but not a customer screen or monitor', async () => {
+    const read = async (surface: string, name: string) => {
+      const made = await fx.device(t.sessionId, name, surface);
+      const headers = await fx.pair(made.pairing?.code ?? '');
+      const res = await fx.call('GET', '/scan/session', undefined, headers);
+      return ((await res.json()) as { workspace: { device: Record<string, unknown> } }).workspace
+        .device;
+    };
+    const staff = await read('phone', 'ws-staff');
+    expect(staff.allowedTypes).toBeDefined();
+    expect(staff.type).toBe('scanner');
+    for (const surface of ['customer', 'desk']) {
+      const d = await read(surface, `ws-${surface}`);
+      expect(d.allowedTypes).toBeUndefined();
+      expect(d.typeStatus).toBeUndefined();
+      expect(d.view).toBeDefined();
+    }
+  });
+
+  it('creating a device with the Console layout is accepted', async () => {
+    const made = await fx.device(t.sessionId, 'created-operator', 'operator');
+    expect((await listed(made.id)).type).toBe('operator');
+  });
+
+  it('a Scanner under a lapsed plan still shows Scanner', async () => {
+    const id = await deviceAs('scanner', 'lapse-scanner');
+    await setPlan('starter');
+    const d = await listed(id);
+    await setPlan('business');
+    expect(d.view).toEqual({ type: 'scanner' });
+  });
 });
