@@ -40,7 +40,7 @@ function pruneRest(after: DesignDoc, designs: readonly PrintDesign[]): DesignDoc
     slots: slotsOfDesign,
     options: placed?.options,
   });
-  if (pruned.slotEdits === 0 && !design && !('back' in block)) return after;
+  if (pruned.slotEdits === 0 && pruned.options === 0 && !design && !('back' in block)) return after;
   if (pruned.custom) block.custom = pruned.custom;
   else delete block.custom;
   if (design && !frameFor(design, paper.size, 'back')) delete block.back;
