@@ -233,6 +233,17 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `
 - Every `hello` from the main frame of the configured origin gets a `ready`, also a second one on the same page and one that arrives before the page-start callback. Trust is the frame origin the listener is registered for, not the WebView's visible URL, which lags a commit. The page does not need to list `insets` for the shell to answer.
 - `nativeSignIn` is listed only while the configured origin is `https://passbook.mobile` or, in debug builds, the debug dev origin. `wallet.plrs.im` has no App Link or Auth Tab, so it gets no sign-in. A page must list `nativeSignIn` in its `hello` (iOS only checks `ready`; the contract follows Android).
 
+### Admin plumbing (`shell`, and native-only helpers)
+
+Android lists `shell` only while the configured origin is trusted (same rule as `nativeSignIn`). `openSettings` and `openWindow` answer `shellResult`: `UNSUPPORTED` when the asking page is not on the configured trusted origin (or the app is in the background), `NO_TARGET` when no settings screen takes the request, `PATH_REFUSED` for a bad `kind` or `path`, `NO_WINDOW` when the window cannot open. A message without a valid `id` is dropped.
+
+- `openSettings`: `app` and `camera` open this app's system settings, `bluetooth` and `nfc` the system screens, `shell` the native reader settings.
+- `openWindow`: `admin` takes `/admin` or `/admin/...`, `customer` takes `/scan` or `/scan/...`. The path is plain (at most 512 characters, no `//`, backslash, space, `#`, dot segment or `/auth`). The window is `AuxActivity`, launched adjacent where the device allows. It has no bridge and no hardware, shares the WebView cookies, loads only the trusted origin and sends other links to the browser. Downloads, file chooser and dialogs are not wired in it.
+- File chooser, JS `alert`/`confirm`/`prompt`, downloads and `window.print()` have no feature or op. They run natively for a trusted page in the foreground; any other page is cancelled or refused. Popups are routed by the navigation handler.
+- File chooser: the page's `accept` types and `multiple` are honoured through the system picker.
+- Downloads: https from the configured origin goes to the system Downloads (with the WebView cookies), refused over 100 MiB. `blob:` URLs of the configured origin are read in the page and shared through a chooser, refused over 25 MiB. File names are sanitized (bare name, no control characters, at most 100 characters, installable types become `.bin`).
+- Internal helper (not part of the contract): the second listener `PassBookShell`, restricted to the configured origin, takes `{t:'print'}` and the blob chunks `{t:'blob', id, name, mime, size, seq, last, data}` (standard Base64, in order, at most 800k characters each) and `{id, error:'TOO_LARGE'|'READ'}`. It needs no `hello`. It is installed from the next navigation after the app starts.
+
 ### Sign-in (`nativeSignIn`)
 
 1. On `signIn` the shell makes a verifier `V`, a state `S` and a binding `B` (random, base64url), sets the cookie `__Host-wallet_native=B` (Secure, HttpOnly, Lax, no Domain, `Max-Age` 600 s, not flushed to disk) in the WebView, and opens `/auth/native/start?challenge&state&platform=android&bind&next` on the active trusted origin in an Auth Tab (redirect host and `/auth/native/return`). Without Auth Tab support, or on the debug dev origin, it opens a Custom Tab. With no browser it ends `unavailable` with `NO_BROWSER`.
