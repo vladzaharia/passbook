@@ -65,7 +65,7 @@ async function makeRolling(passId: string) {
   );
 }
 
-async function passOf(scanCode: string, rolling: boolean, extra: object[] = []) {
+async function passOf(scanCode: string, rolling: boolean, extra: object[] = [], bound = false) {
   const pass = await makePass(f, {
     orgId,
     template: makeTemplate({ id: `rh-${f.ids.token(6)}` }).resolved,
@@ -77,9 +77,14 @@ async function passOf(scanCode: string, rolling: boolean, extra: object[] = []) 
       formatVersion: 1,
       organizationName: 'Cedar Gate',
       description: 'Admission',
-      generic: { primaryFields: [] },
-      barcodes: [qr(scanCode), ...extra],
+      generic: {
+        primaryFields: bound ? [{ key: 'c', label: 'Code', value: `ID ${scanCode}` }] : [],
+      },
+      barcodes: [bound ? { ...qr(scanCode), altText: scanCode } : qr(scanCode), ...extra],
       barcode: qr(scanCode),
+      ...(bound
+        ? { nfc: { message: scanCode }, userInfo: { link: `https://x.test/c/${scanCode}` } }
+        : {}),
     }),
     pass.id,
   ]);
@@ -128,7 +133,7 @@ describe('rolling holder projection', () => {
 
   it('canary: a rolling pass shows the static code on no holder route', async () => {
     const SCAN = 'ROLLINGSCAN00000000042';
-    const pass = await passOf(SCAN, true, [{ ...qr('OTHER-KEPT-CODE') }]);
+    const pass = await passOf(SCAN, true, [{ ...qr('OTHER-KEPT-CODE') }], true);
     const texts = await holderTexts(pass);
     for (const text of texts) expect(text).not.toContain(SCAN);
     // A barcode that is not the scan code stays.
@@ -195,8 +200,29 @@ describe('rolling holder projection', () => {
     const set = await isRollingPass(h.env.DB, [a.id, b.id]);
     expect([...set]).toEqual([a.id]);
     const json = { barcodes: [qr('S'), qr('KEEP'), qr('S')], barcode: qr('S') };
-    expect(scanCodeBarcodeIndexes(json, 'S')).toEqual([0, 2]);
+    expect(scanCodeBarcodeIndexes(json, 'S')).toEqual([0, 2, -1]);
     expect(holderProjection(json, 'S', true)).toEqual({ barcodes: [qr('KEEP')] });
     expect(holderProjection(json, 'S', false)).toBe(json);
+  });
+
+  it('strips the code from other strings and logs a code, never the value', () => {
+    const SCAN = 'ROLLINGSCAN00000000048';
+    const lines: string[] = [];
+    const logTo = {
+      log: { error: (event: string, data: object) => lines.push(JSON.stringify([event, data])) },
+      orgId: 'org',
+    };
+    const json = {
+      barcodes: [{ ...qr(SCAN), altText: SCAN }],
+      nfc: { message: SCAN },
+      userInfo: { u: `https://x.test/${SCAN}` },
+    };
+    const out = holderProjection(json, SCAN, true, logTo);
+    expect(JSON.stringify(out)).not.toContain(SCAN);
+    expect(out).toHaveProperty('nfc');
+    expect(lines.join()).toContain('ROLLING_STATIC_BOUND');
+    expect(lines.join()).not.toContain(SCAN);
+    // A key carrying the code cannot be stripped: the view is withheld.
+    expect(holderProjection({ userInfo: { [SCAN]: 1 } }, SCAN, true, logTo)).toEqual({});
   });
 });
