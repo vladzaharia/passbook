@@ -8,6 +8,7 @@ import { signInMethodLabel } from '../lib/status.ts';
 import { Badge, Card, CardBody, EntityAvatar, PageHeader, toast } from '../ui/index.ts';
 import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
+import { BadgesSection } from './badge-setup/home-card.tsx';
 import './portal.css';
 
 export interface AccountPageProps {
@@ -86,7 +87,10 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
           ) : null}
           <EmailsSection focusAdd={focusAdd} userId={authed?.user.id} />
         </div>
-        <SessionsSection />
+        <div className="flex flex-col gap-6">
+          <BadgesSection />
+          <SessionsSection />
+        </div>
       </div>
     </>
   );
