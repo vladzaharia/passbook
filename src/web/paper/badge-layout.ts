@@ -22,6 +22,8 @@ export interface BadgeLayout {
   note: Box;
   /** Most lines the help text may take on the back, so it ends above the footer. */
   helpLines: number;
+  /** Most lines the one-line rule may take on the back. */
+  sentenceLines: number;
 }
 
 /** The detail lines that fit between `top` and the card's bottom margin. */
@@ -45,6 +47,7 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
       code: { x: 4, y: 7.7, w: w - 8, h: 39.6 },
       note: { x: 4, y: 47.5, w: w - 8, h: 28 },
       helpLines: 2,
+      sentenceLines: 4,
     };
   }
   const top = 26 + roleH + 1.2;
@@ -60,12 +63,9 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
     code: { x: 4, y: 4, w: 40, h: h - 8 },
     note: { x: 46.5, y: 6, w: w - 50.5, h: h - 12 },
     helpLines: 4,
+    sentenceLines: 3,
   };
 }
-
-/** Whether "Powered by", the mark and the name fit beside the print line in a `w` mm note; else the mark alone. */
-export const creditFits = (w: number, meta: string, markOnly = false): boolean =>
-  meta.length * 1.1 + (markOnly ? 6 : 26) <= w;
 
 /** What the front says: the name, the role line under it and the detail lines. */
 export function badgeFront(c: PaperContent): { name: string; role?: string; details: string[] } {
@@ -82,17 +82,3 @@ export function badgeFront(c: PaperContent): { name: string; role?: string; deta
     details: lines,
   };
 }
-
-/** The print line from longest to shortest: drop the time, then the year, then keep "Print N" alone. */
-export function metaOptions(full: string): string[] {
-  const noTime = full.split(',')[0] ?? full;
-  const noYear = noTime.replace(/ \d{4}$/, '');
-  const bare = full.split(' · ')[0] ?? full;
-  return [...new Set([full, noTime, noYear, bare])];
-}
-
-/** The contact items on one line when they fit `w` mm at `mmPerChar`, else one per line. */
-export const helpItems = (help: string[], w: number, mmPerChar: number): string[] => {
-  const items = help.slice(0, 2);
-  return items.join(' · ').length * mmPerChar <= w ? [items.join(' · ')] : items;
-};

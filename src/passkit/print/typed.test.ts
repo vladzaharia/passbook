@@ -46,7 +46,14 @@ function typed(
     else rowsAt.push({ y: t.baseline, words: [word] });
   }
   const words = rowsAt.map((l) => l.words.join(' '));
-  return { label: words[0], rows: words.slice(1), texts: texts.slice(1), lines: rowsAt.slice(1) };
+  return {
+    label: words[0],
+    labelAt: rowsAt[0],
+    labelX: texts[0]?.x,
+    rows: words.slice(1),
+    texts: texts.slice(1),
+    lines: rowsAt.slice(1),
+  };
 }
 
 describe('typed print code', () => {
@@ -110,6 +117,23 @@ describe('typed print code', () => {
     const [first, last] = [row[0], row[3]];
     expect(first?.x).toBeCloseTo(2, 6);
     expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(2 + 40);
+  });
+
+  it('sets the label on the same left edge as the code', () => {
+    const t = typed('card-landscape', 'cr80', 40, 2);
+    expect(t.labelX).toBeCloseTo(2, 6);
+    expect(t.texts[0]?.x).toBeCloseTo(2, 6);
+  });
+
+  it('opens the label gap with spare height, at most to double', () => {
+    const rowGap = (h: number) => {
+      const t = typed('card-landscape', 'cr80', 40, 2, 7, h);
+      return (t.lines[0]?.y ?? 0) - (t.labelAt?.y ?? 0);
+    };
+    const tight = rowGap(9);
+    const roomy = rowGap(30);
+    expect(roomy).toBeGreaterThan(tight);
+    expect(roomy).toBeLessThanOrEqual(2 * tight);
   });
 
   it('prints the whole code, whatever its length', () => {

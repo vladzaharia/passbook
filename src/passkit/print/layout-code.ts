@@ -209,8 +209,7 @@ export const drawTyped: Draw = (ctx, p) => {
   const left = p.rect.x;
   const items: SceneItem[] = [];
   if (label)
-    for (const t of label.items)
-      items.push({ ...t, x: left + (t.x - p.rect.x), baseline: t.baseline - p.rect.y + top });
+    for (const t of label.items) items.push({ ...t, baseline: t.baseline - p.rect.y + top });
   fit.rows.forEach((row, i) => {
     let x = left;
     for (const g of row.split(' ')) {

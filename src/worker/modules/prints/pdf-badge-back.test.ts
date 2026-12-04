@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { PAPER_SPECS } from '../../../passkit/template/paper.ts';
+import { backText } from '../../../web/paper/badge-back.ts';
 import { badgeLayout } from '../../../web/paper/badge-layout.ts';
+import { footMeta } from '../../../web/paper/ticket-text.ts';
 import { type PdfPage, readPdf } from './pdf-read.ts';
 import { renderPdf } from './pdf-render.ts';
 import { sheet } from './pdf-render-fixtures.ts';
@@ -20,8 +22,20 @@ function baselines(page: PdfPage): { text: string; y: number }[] {
   return page.lines.map((text, i) => ({ text, y: ys[i] ?? Number.NaN }));
 }
 
+describe('the footer of a photo card back', () => {
+  it.each(['cr80', 'cr80p'] as const)('%s: the PDF draws the line the page picks', async (size) => {
+    const s = sheet('badge', size);
+    const spec = PAPER_SPECS[size];
+    const L = badgeLayout(spec.widthMm, spec.heightMm);
+    const want = backText(s.content, footMeta(s.content, s.issued), s.mark, L);
+    const bytes = await renderPdf([s], { assets: env.ASSETS });
+    const back = baselines((await readPdf(bytes))[1] as PdfPage);
+    expect(back.some((l) => l.text === want.meta)).toBe(true);
+  });
+});
+
 describe('the back of a portrait photo card', () => {
-  const FOOT_SIZE = 2.4;
+  const FOOT_SIZE = 1.9;
 
   it.each([
     ['badge', ['hello@harbourlights.nz', '+64 4 555 0123']],
