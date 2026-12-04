@@ -90,7 +90,9 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   // 81_000 since 2026-12-03: shared chunks the route loads grew from 80,447 to 80,530 B across sweeps 18 to 22
   // (sign-in, connectors, print), with no change in the tool itself; the portal approvals route (BL6) adds its
   // registration to the entry every tool route loads (+265 B).
-  home: 81_000,
+  // 82_000 since 2026-12-03: 81,912 B in CI on sweep 28. The badge onboarding contract (BO1) adds its schemas to
+  // scan-badges, which scanners and scan-help import, and a few small shared modules (print-code, scan-roles).
+  home: 82_000,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,
