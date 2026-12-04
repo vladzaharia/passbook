@@ -160,7 +160,7 @@ public final class BridgeRouterTest {
         List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null), new ShellHandler(ctx),
             new CustomerDisplayHandler(ctx),
             new TagWriteHandler(ctx), new WebChromeHandler(ctx), new DownloadHandler(ctx),
-            new DiagnosticsHandler(ctx), new LockTaskHandler(ctx), new ScanEngineHandler(ctx));
+            new LockTaskHandler(ctx), new ScanEngineHandler(ctx));
         for (BridgeHandler stub : stubs) {
             assertTrue(stub.getClass().getSimpleName(), stub.features().isEmpty());
             assertTrue(stub.getClass().getSimpleName(), stub.ops().isEmpty());

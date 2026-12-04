@@ -222,6 +222,22 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
 
+### Crash reports (`crashReports`, Android)
+
+`DiagnosticsHandler` advertises `crashReports`. On each start it reads `ActivityManager.getHistoricalProcessExitReasons` (API 30+) and the uncaught-exception record, reduces them to the contract's shape and queues them in `files/crash-queue.json` (20 at most, oldest dropped, one id per exit timestamp, the newest queued exit timestamp kept so an acknowledged exit is never read again). After each `ready`, for a page that listed `crashReports`, it sends every pending report; `crashReportsAck` removes the listed ids.
+
+| Source | `kind` | `id` | `detail` |
+|--------|--------|------|----------|
+| Exit reason `CRASH`, `INITIALIZATION_FAILURE` | `crash` | `x<exit ms>` | `exit:crash imp:<n> status:<n>` |
+| `CRASH_NATIVE` | `native` | `x<exit ms>` | same form |
+| `ANR` | `anr` | `x<exit ms>` | same form |
+| `LOW_MEMORY` | `oom` | `x<exit ms>` | same form |
+| Uncaught exception | `crash` | `u<ms>` | exception class, then up to three frames from `im.plrs.passbook.` as `Class.method#line` |
+
+Other exit reasons (user, update, signals) are not reported. No exception message, trace text, URL or page content is read; characters outside the contract's code set become `_`. The handler chains the previous default uncaught handler after writing `files/uncaught.rec`. Below API 30 only uncaught exceptions are reported.
+
+Deduplication differs from iOS: Android keeps an exit-timestamp watermark, iOS remembers the last 100 acknowledged ids. If `crash-queue.json` is lost, Android reads exits again from the start, so up to 20 old reports can arrive once more. The server does not deduplicate (`app-diagnostics.ts` logs and counts each report), so they count again in crash analytics.
+
 ### Shell behaviour
 
 - User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
