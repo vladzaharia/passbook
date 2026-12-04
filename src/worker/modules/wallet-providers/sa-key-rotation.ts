@@ -19,14 +19,8 @@ import {
 } from './google-iam.ts';
 import { managedDeps } from './google-managed-deps.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
-import {
-  claimRun,
-  enterLeasedStep,
-  liveKeysOf,
-  recordKey,
-  releaseRun,
-  setKeyState,
-} from './repo-google-managed.ts';
+import { liveKeysOf, recordKey, setKeyState } from './repo-google-managed.ts';
+import { claimRun, leasedStepper, releaseRun } from './repo-google-run-lease.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { completeRollback, fanOut, retireOld, verifyNewKey } from './sa-key-stages.ts';
 
@@ -131,19 +125,7 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
 
 async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
   const db = ctx.env.DB;
-  // Each step renews the lease, so a slow run is not claimed by a second job while it still works.
-  const step = async (name: string) => {
-    const next = await enterLeasedStep(
-      db,
-      runId,
-      lease.attempt,
-      name,
-      ctx.clock.now(),
-      ctx.clock.now() + LEASE_MS,
-    );
-    if (next === null) throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
-    lease.attempt = next;
-  };
+  const step = leasedStepper(db, runId, lease, LEASE_MS, () => ctx.clock.now());
   const run = await getRun(db, runId, GOOGLE);
   if (!run) return;
   const now = () => ctx.clock.now();

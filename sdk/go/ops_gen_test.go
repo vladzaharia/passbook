@@ -1798,7 +1798,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"walletHealth.list", "GET", "/api/v1/orgs/id1/wallet-health", false,
-		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"callbackAt":0}]}`,
+		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"unconfirmedClosed":0,"callbackAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WalletHealth.List(ctx, "id1")
 		},

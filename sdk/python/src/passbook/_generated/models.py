@@ -24888,6 +24888,7 @@ class WalletHealthListResponseItemsItem(_Model):
     failed24h: int
     uncertain: int
     uncertainWaiting: int
+    unconfirmedClosed: int
     callbackAt: int | None
 
 class WalletHealthRetryResponse(_Model):

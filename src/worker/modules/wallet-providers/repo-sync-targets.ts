@@ -145,7 +145,7 @@ export async function beginSamsungSyncTarget(
       AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations o
         JOIN wallet_provider_instances i ON i.id = o.instance_id
         WHERE o.id = t.operation_id AND i.id = ? AND i.org_id = ? AND i.mode = ?
-          AND i.provider = 'samsung' AND ? = 'samsung' AND o.version = ?
+          AND i.provider = 'samsung' AND o.version = ?
           AND i.desired_version = o.version AND i.desired_operation_id = o.id
           AND o.state = 'claimed' AND o.claim_hash = ? AND o.claim_expires_at > ?
           AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND o.credential_keyset_commitment = i.credential_keyset_commitment)
@@ -213,7 +213,7 @@ export async function finishSamsungSyncTarget(
       AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations o
         JOIN wallet_provider_instances i ON i.id = o.instance_id
         WHERE o.id = t.operation_id AND i.id = ? AND i.org_id = ? AND i.mode = ?
-          AND i.provider = 'samsung' AND ? = 'samsung' AND o.version = ?
+          AND i.provider = 'samsung' AND o.version = ?
           AND o.state IN ('claimed', 'uncertain') AND o.claim_hash = ?
           AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND o.credential_keyset_commitment = i.credential_keyset_commitment)
     RETURNING operation_id`,
@@ -256,7 +256,7 @@ export async function requeueFailedSamsungTargets(
       AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations o
         JOIN wallet_provider_instances i ON i.id = o.instance_id
         WHERE o.id = t.operation_id AND i.id = ? AND i.org_id = ? AND i.mode = ?
-          AND i.provider = 'samsung' AND ? = 'samsung' AND o.version = ?
+          AND i.provider = 'samsung' AND o.version = ?
           AND o.state = 'claimed' AND o.claim_hash = ?)`,
     [
       retryAt,
@@ -266,7 +266,6 @@ export async function requeueFailedSamsungTargets(
       claim.instanceId,
       claim.orgId,
       claim.mode,
-      claim.provider,
       claim.version,
       hash,
     ],

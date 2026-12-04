@@ -22,15 +22,9 @@ import { insertGoogleIssuer, listGoogleIssuers } from './google-issuer-rest.ts';
 import { managedDeps } from './google-managed-deps.ts';
 import { platformAccess } from './google-platform-access.ts';
 import { claimIssuer, issuerHash } from './issuer-claims.ts';
-import {
-  activeOrgGoogle,
-  activePlatformGoogle,
-  claimedIssuersOf,
-  claimRun,
-  enterLeasedStep,
-  releaseRun,
-} from './repo-google-managed.ts';
+import { activeOrgGoogle, activePlatformGoogle, claimedIssuersOf } from './repo-google-managed.ts';
 import { googleIssuerRetired } from './repo-google-retire.ts';
+import { claimRun, leasedStepper, releaseRun } from './repo-google-run-lease.ts';
 
 export const MODE = 'live' as const;
 export const TARGET = 'wallet_credential' as const;
@@ -181,19 +175,7 @@ export async function runManagedIssuer(ctx: ServiceContext, runId: string): Prom
 
 async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
   const db = ctx.env.DB;
-  // Each step renews the lease, so a slow run is not claimed by a second job while it still works.
-  const step = async (name: string) => {
-    const next = await enterLeasedStep(
-      db,
-      runId,
-      lease.attempt,
-      name,
-      ctx.clock.now(),
-      ctx.clock.now() + LEASE_MS,
-    );
-    if (next === null) throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
-    lease.attempt = next;
-  };
+  const step = leasedStepper(db, runId, lease, LEASE_MS, () => ctx.clock.now());
   const run = await getRun(db, runId, GOOGLE);
   const orgId = run?.org_id;
   if (!run || !orgId) return;
