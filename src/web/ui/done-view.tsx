@@ -36,6 +36,7 @@ export function DoneView({
   scene = 'cheer',
   sparks = true,
   buddy = true,
+  check = true,
 }: {
   title: string;
   line?: ReactNode;
@@ -56,7 +57,16 @@ export function DoneView({
   sparks?: boolean;
   /** False when another buddy is on screen (an undo's progress bar carries one). */
   buddy?: boolean;
+  /** False when the children are a reveal (SecretReveal) with its own gate: the buddy alone celebrates. */
+  check?: boolean;
 }) {
+  // Titles can repeat: the nth repeat gets its own key.
+  const seen = new Map<string, number>();
+  const nextKeys = (next ?? []).map((item) => {
+    const n = (seen.get(item.title) ?? 0) + 1;
+    seen.set(item.title, n);
+    return `${item.title}#${n}`;
+  });
   return (
     <div
       className={`flex flex-col items-center gap-3 text-center ${buddy ? 'pt-12' : ''}`}
@@ -65,7 +75,7 @@ export function DoneView({
       {buddy ? (
         <div className="relative h-0 w-full">
           <Buddy mood={mood} scene={scene} size="sm" />
-          {mood === 'happy' ? (
+          {mood === 'happy' && check ? (
             <span
               aria-hidden="true"
               data-done-check=""
@@ -95,7 +105,7 @@ export function DoneView({
           className="w-full divide-y divide-border rounded-lg border border-border bg-surface-raised text-left"
         >
           {next.map((item, i) => (
-            <li key={item.title} className="flex items-start gap-3 p-3">
+            <li key={nextKeys[i]} className="flex items-start gap-3 p-3">
               <span
                 aria-hidden="true"
                 className="mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-on"
