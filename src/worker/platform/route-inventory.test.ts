@@ -511,8 +511,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/billing/quotes/:id/send',
   'POST /api/v1/platform/billing/quotes/estimate',
   'POST /api/v1/platform/catalog/versions',
-  'POST /api/v1/platform/catalog/versions/:id/publish',
-  'POST /api/v1/platform/catalog/versions/:id/retire',
   'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
