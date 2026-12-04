@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../lib/test-utils.tsx';
+import { ThemeProvider } from '../../lib/theme.tsx';
 import { Toaster } from '../toaster.tsx';
 import {
   CopyRow,
@@ -45,11 +46,11 @@ describe('CopyRow', () => {
   it('copies, says Copied until the next copy anywhere, and names the button', async () => {
     const user = userEvent.setup();
     render(
-      <>
+      <ThemeProvider>
         <CopyRow label="Endpoint URL" value={URL_VALUE} />
         <CopyRow label="Signature header" value="x-passbook-signature" />
         <Toaster />
-      </>,
+      </ThemeProvider>,
     );
     await user.click(screen.getByRole('button', { name: 'Copy endpoint URL' }));
     expect(await navigator.clipboard.readText()).toBe(URL_VALUE);
@@ -107,6 +108,13 @@ describe('SetupSteps', () => {
     expect(screen.queryByText('Labels may differ.')).toBeNull();
     expect(screen.getByText('In PassBook')).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("names the provider in its side's chip", () => {
+    render(<SetupSteps steps={STEPS} values={{}} provider="Shopify" />);
+    expect(screen.getByRole('list', { name: 'Steps in Shopify' })).toBeInTheDocument();
+    expect(screen.getAllByText('In Shopify')).toHaveLength(2);
+    expect(screen.getByText('In PassBook')).toBeInTheDocument();
   });
 
   it('says where a missing value comes from instead of an empty row', () => {
