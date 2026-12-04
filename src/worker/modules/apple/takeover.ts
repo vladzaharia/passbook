@@ -2,20 +2,23 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo.ts';
 import { mailBadgeNotice } from '../scan/staff-badge-notice.ts';
 import { recordAppleEvents } from './events.ts';
-import { badgeStaffOf, dropOtherBadgeDevices } from './repo-takeover.ts';
+import { badgeStaffOf, latestBadgeMove } from './repo-takeover.ts';
+
+const NOTICE_COOLDOWN_MS = 3_600_000;
 
 /**
- * A new Apple registration on a pass linked as a staff badge takes it over: the other devices stop
- * refreshing (their registrations go), and the holder and the org's admins are told. Runs after the new
- * registration committed; a notice failure is logged by the mailer and never undoes the takeover.
+ * A new Apple registration on a pass linked as a staff badge took it over: the registration's own batch already
+ * dropped the other devices (`dropped`) and refuses them from coming back. This records it and tells the holder
+ * and the org's admins, at most once an hour per pass. One device stops the pushes only: a dropped device can
+ * still fetch the pass with the shared auth token. A notice failure is logged by the mailer and never undoes it.
  */
 export async function takeOverBadgePass(
   ctx: ServiceContext,
   pass: Pick<Pass, 'id' | 'orgId' | 'mode' | 'serial' | 'credentialGeneration'>,
-  deviceId: string,
+  dropped: readonly string[],
 ): Promise<void> {
-  const dropped = await dropOtherBadgeDevices(ctx.env.DB, pass.id, deviceId);
   if (dropped.length === 0) return;
+  const last = await latestBadgeMove(ctx.env.DB, pass.orgId, pass.id);
   const staff = await badgeStaffOf(ctx.env.DB, pass.id);
   ctx.log.info('apple.badge_takeover', {
     orgId: pass.orgId,
@@ -35,6 +38,7 @@ export async function takeOverBadgePass(
       data: { reason: 'badge_takeover' },
     })),
   );
+  if (last !== null && ctx.clock.now() - last < NOTICE_COOLDOWN_MS) return;
   await mailBadgeNotice(ctx, {
     orgId: pass.orgId,
     mode: pass.mode,
