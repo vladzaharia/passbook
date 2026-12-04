@@ -123,24 +123,15 @@
 }
 
 .scan-badge-note {
-  display: flex;
   flex: none;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--sd-chip-gold-bg);
-  color: var(--sd-chip-gold-fg);
-  font: 500 16px / 22px var(--pk-font-sans);
 }
-.scan-badge-note svg {
-  flex: none;
-  margin-block-start: 2px;
+.scan-badge-note:empty {
+  display: none;
 }
-.scan-badge-note[data-tone="bad"] {
-  background: color-mix(in oklab, var(--scan-pin-error) 12%, var(--scan-card));
-  color: var(--scan-pin-error);
+/* The kit Callout at the scanner's reading size. */
+.scan-badge-note > div {
+  font-size: 16px;
+  line-height: 22px;
 }
 
 .scan-challenge {

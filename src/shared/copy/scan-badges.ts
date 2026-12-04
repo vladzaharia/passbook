@@ -34,8 +34,7 @@ export const SCAN_BADGE_COPY = {
   badgesOff: 'Badge sign-in is off',
   needsConnection: 'Needs a connection',
   signedIn: 'Signed in',
-  wrongPin: 'Wrong PIN. Show your badge again.',
-  pinLocked: 'Too many tries. Ask a manager.',
+  wrongPin: 'Wrong PIN.',
   notBadge: 'Not a staff badge.',
 } as const;
 

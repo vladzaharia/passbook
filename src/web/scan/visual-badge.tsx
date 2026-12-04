@@ -22,31 +22,28 @@ const signed = (base: ScanSession): ScanSession => ({
 
 const CASES: Record<
   string,
-  (base: ScanSession) => Partial<BadgeSignInState> & { offline?: boolean }
+  (base: ScanSession) => Partial<BadgeSignInState> & { offline?: boolean; hold?: boolean }
 > = {
   badge: () => ({}),
   'badge-high': () => ({}),
   'badge-listen': () => ({ view: 'listen' }),
-  'badge-pin': () => ({ view: 'pin', step: 'pin', pinAt: Date.now() - 18_000 }),
+  'badge-pin': () => ({ view: 'pin', step: 'pin', until: Date.now() + 42_000 }),
   'badge-wrong': () => ({
     view: 'listen',
     line: { tone: 'bad', text: COPY.wrongPin },
   }),
   'badge-used': () => ({ view: 'listen', line: { tone: 'warn', text: COPY.codeUsed } }),
-  'badge-expired': () => ({
-    view: 'listen',
-    line: { tone: 'warn', text: `${COPY.codeExpired} ${COPY.codeExpiredClock}` },
-  }),
   'badge-offline': () => ({ offline: true }),
   'badge-signed': (base) => ({ view: 'signed', signed: signed(base) }),
   'badge-refused': () => ({ view: 'refused', line: { tone: 'bad', text: COPY.cantSignIn } }),
-  'badge-locked': () => ({ view: 'locked', line: { tone: 'bad', text: COPY.pinLocked } }),
+  'badge-locked': () => ({ view: 'locked', lockUntil: Date.now() + 45_000 }),
+  'badge-top': () => ({}),
 };
 
 export const isBadgeVisual = (by: string) => by in CASES;
 
 export function BadgeVisual({ by }: { by: string }) {
-  const level = by === 'badge-high' ? 'high' : 'medium';
+  const level = by === 'badge-high' ? 'high' : by === 'badge-top' ? 'top' : 'medium';
   const base = sessionFixture({
     state: 'staff_required',
     branding: { accent: '#0f766e', logo: null },
@@ -54,6 +51,7 @@ export function BadgeVisual({ by }: { by: string }) {
     levels: { signIn: level, approve: 'high', access: 'medium' },
     staffList: [{ id: 'a', name: 'Dana Door', role: 'door' }],
   }) as ScanSession;
-  const initial = (CASES[by] ?? CASES.badge)?.(base) ?? {};
+  // The gallery has no camera; hold the view instead of falling back to Name and PIN.
+  const initial = { hold: true, ...((CASES[by] ?? CASES.badge)?.(base) ?? {}) };
   return <StaffSignIn session={base} api={api} refetch={async () => undefined} initial={initial} />;
 }

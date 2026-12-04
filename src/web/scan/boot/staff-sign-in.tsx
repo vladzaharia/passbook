@@ -1,5 +1,5 @@
 import { IdCard, KeyRound, ScanLine } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { type AssuranceLevel, meets, staffPinLevel } from '../../../shared/contracts/assurance.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
@@ -7,22 +7,26 @@ import { SCAN_STAFF_COPY } from '../../../shared/copy/scan-staff.ts';
 import { useOnline } from '../../lib/online.ts';
 import { CredentialChips } from '../../ui/credential-chip.tsx';
 import { LevelMeter } from '../../ui/level-meter.tsx';
+import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { CameraStatus } from '../machine/types.ts';
+import type { ClaimsSlot } from '../platform/claims-slot.ts';
 import { ScanShell } from '../ui/scan-shell.tsx';
 import { StageCard } from '../ui/stage-card.tsx';
 import { BadgeNote, PickRow } from './badge-parts.tsx';
 import { ListenTray, PinTray } from './badge-trays.tsx';
 import { StaffStart } from './staff-start.tsx';
-import { useBadgeInput, useSignInClaims } from './use-badge-input.ts';
+import { badgeClock, useBadgeInput, useSignInClaims } from './use-badge-input.ts';
 import { type BadgeSignInState, useBadgeSignIn } from './use-badge-sign-in.ts';
 
 interface Props {
   session: ScanSession;
   api: ScanApi;
   refetch: () => Promise<void>;
-  /** The gallery: a view to open on, and offline forced. */
-  initial?: Partial<BadgeSignInState> & { byName?: boolean; offline?: boolean };
+  /** The boot's claims, shared with the runtime that follows sign-in. */
+  claims?: ClaimsSlot;
+  /** The gallery: a view to open on, offline forced, and the view held with no camera. */
+  initial?: Partial<BadgeSignInState> & { byName?: boolean; offline?: boolean; hold?: boolean };
 }
 
 /** Which sign-in rows the org's `signIn` minimum allows; neither at Polaris ID. */
@@ -32,13 +36,11 @@ export function signInMethods(session: ScanSession): { badge: boolean; pin: bool
   return { badge: badges && meets('high', min), pin: meets(staffPinLevel(badges), min) };
 }
 
-const ignoreCamera = (_: CameraStatus) => undefined;
-
 /**
  * Staff sign-in. With badges off this is the staff PIN pad as before. With badges on, the sheet
  * offers "Use badge" and "Name and PIN" where each meets `signIn`, and the stage takes the result.
  */
-export function StaffSignIn({ session, api, refetch, initial = {} }: Props) {
+export function StaffSignIn({ session, api, refetch, claims, initial = {} }: Props) {
   if (session.badges !== true)
     return (
       <ScanShell
@@ -47,16 +49,22 @@ export function StaffSignIn({ session, api, refetch, initial = {} }: Props) {
         card={<StaffStart session={session} api={api} refetch={refetch} />}
       />
     );
-  return <BadgeSignIn session={session} api={api} refetch={refetch} initial={initial} />;
+  return (
+    <BadgeSignIn session={session} api={api} refetch={refetch} claims={claims} initial={initial} />
+  );
 }
 
-function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
-  const claims = useSignInClaims();
-  const { byName: startByName = false, offline: forceOffline = false, ...start } = initial;
+function BadgeSignIn({ session, api, refetch, claims: slot, initial = {} }: Props) {
+  const claims = useSignInClaims(slot);
+  const {
+    byName: startByName = false,
+    offline: forceOffline = false,
+    hold = false,
+    ...start
+  } = initial;
   const s = useBadgeSignIn(api, claims, refetch, start);
   const video = useRef<HTMLVideoElement | null>(null);
   const listening = s.view === 'listen' && s.step === 'listening';
-  useBadgeInput(claims, session, video, listening, ignoreCamera);
   const [byName, setByName] = useState(startByName);
   const online = useOnline() && !forceOffline;
   const methods = signInMethods(session);
@@ -67,6 +75,21 @@ function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
         setByName(true);
       }
     : undefined;
+  // A camera that cannot open, with no NFC to fall back on, sends the sheet to Name and PIN.
+  const lost = useRef<() => void>(() => {});
+  lost.current = hold ? () => {} : () => s.cameraLost(toName);
+  const nfcLive = useRef(false);
+  const onCamera = useCallback((status: CameraStatus) => {
+    if ((status === 'blocked' || status === 'unavailable') && !nfcLive.current) lost.current();
+  }, []);
+  const input = useBadgeInput(claims, session, video, listening, onCamera);
+  nfcLive.current = input.nfc;
+  const timeZone = session.workspace?.session.timeZone;
+  const locking = s.view === 'locked';
+  // The tick can be the mount time; the lock's first frame reads the clock.
+  const tick = useNow(1000, locking);
+  const now = locking ? Math.max(tick, badgeClock.now()) : tick;
+  const lock = locking ? { until: s.lockUntil, now, ...(timeZone ? { timeZone } : {}) } : undefined;
 
   if (byName && s.view !== 'signed')
     return (
@@ -113,8 +136,9 @@ function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
     );
   }
 
-  const refused = s.view === 'refused' || s.view === 'locked';
+  // Polaris ID is the only way in at `top`, and the scanner has none for staff: the plain refusal.
   const top = !methods.badge && !methods.pin;
+  const refused = s.view === 'refused' || locking || top;
   return (
     <ScanShell
       branding={session.branding}
@@ -126,16 +150,15 @@ function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
           state={refused ? 'staff-refused' : 'staff-sign-in'}
           title={refused ? (s.line?.text ?? COPY.cantSignIn) : SCAN_STAFF_COPY.title}
           lede={refused ? undefined : lede}
+          lock={lock}
           {...(refused ? { scene: 'sorry' as const, mood: 'sad' as const } : {})}
         >
-          {top ? (
-            <BadgeNote line={{ tone: 'warn', text: COPY.needsTop }} />
-          ) : !online ? (
+          {top ? null : !online ? (
             <BadgeNote line={{ tone: 'bad', text: COPY.needsConnection }} />
           ) : (
             <div className="scan-picks">
               {s.view === 'choose' ? <BadgeNote line={s.line} /> : null}
-              {methods.badge ? (
+              {methods.badge && !locking ? (
                 <PickRow
                   icon={refused ? <ScanLine size={20} /> : <IdCard size={20} />}
                   label={COPY.useBadge}
@@ -158,6 +181,8 @@ function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
               step={s.step}
               line={s.line}
               video={video}
+              nfc={input.nfc}
+              onTapToRead={input.tapToRead}
               onName={toName}
               onClose={s.close}
             />
@@ -165,7 +190,7 @@ function BadgeSignIn({ session, api, refetch, initial = {} }: Props) {
           {s.view === 'pin' ? (
             <PinTray
               step={s.step}
-              pinAt={s.pinAt}
+              until={s.until}
               shake={s.shake}
               line={s.line}
               onPin={s.submitPin}

@@ -1,7 +1,8 @@
-import { KeyRound, UserRound } from 'lucide-react';
+import { KeyRound, Nfc, UserRound } from 'lucide-react';
 import type { RefObject } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
+import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import type { BadgeStep } from '../input/badge-flow.ts';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
@@ -14,17 +15,24 @@ import '../result/approval-tray.css';
 const LENGTH = 6;
 const IDLE_MS = 30_000;
 
-/** "Show your badge": camera and NFC are live behind the pulse; "Name and PIN" stays one tap away. */
+/**
+ * "Show your badge": the readers are live behind the pulse; "Name and PIN" stays one tap away. On an
+ * iPhone the app reads NFC one sheet at a time: "Tap to read" opens it.
+ */
 export function ListenTray({
   step,
   line,
   video,
+  nfc,
+  onTapToRead,
   onName,
   onClose,
 }: {
   step: BadgeStep;
   line: BadgeLine | null;
   video: RefObject<HTMLVideoElement | null>;
+  nfc: boolean;
+  onTapToRead?: (() => void) | null;
   /** Absent when the staff PIN does not meet the sign-in level. */
   onName?: (() => void) | undefined;
   onClose: () => void;
@@ -32,13 +40,25 @@ export function ListenTray({
   return (
     <Tray label={COPY.showBadge} onClose={onClose} testId="scan-badge-listen">
       <div className="scan-tray-body">
-        <ListenPulse checking={step === 'checking'} />
+        <ListenPulse checking={step === 'checking'} nfc={nfc} />
         <p className="scan-listen-title">{COPY.showBadge}</p>
         <BadgeNote line={line} />
         {/* The camera decodes from this; the pulse is the only picture. */}
         <video ref={video} className="scan-sr" muted playsInline aria-hidden />
       </div>
       <div className="grid gap-2 pt-3">
+        {onTapToRead ? (
+          <button
+            type="button"
+            className="scan-tray-btn"
+            data-testid="scan-badge-tap"
+            disabled={step === 'checking'}
+            onClick={onTapToRead}
+          >
+            <Nfc aria-hidden size={20} />
+            {TAG_EXTRA_COPY.tapToRead}
+          </button>
+        ) : null}
         {onName ? (
           <button
             type="button"
@@ -64,14 +84,14 @@ export function ListenTray({
  */
 export function PinTray({
   step,
-  pinAt,
+  until,
   shake,
   line,
   onPin,
   onClose,
 }: {
   step: BadgeStep;
-  pinAt: number;
+  until: number;
   shake: number;
   line: BadgeLine | null;
   onPin: (pin: string) => void;
@@ -81,7 +101,7 @@ export function PinTray({
   const pin = usePinDraft({ length: LENGTH, idleMs: IDLE_MS, disabled: busy, onFull: onPin });
   return (
     <Tray label={COPY.enterPin} onClose={onClose} height={560} testId="scan-badge-pin">
-      <ChallengeBar at={pinAt} />
+      <ChallengeBar until={until} />
       <fieldset className="scan-tray-body scan-pin" aria-label={COPY.enterPin} data-secret-input>
         <div className="scan-pin-head">
           <span className="scan-pin-tile" aria-hidden>

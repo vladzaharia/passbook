@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -25,8 +26,10 @@ export interface BadgeLine {
 export const SIGNED_HOLD_MS = 1200;
 export const SHAKE_MS = 420;
 
-/** The server sends no expiry code yet; these are the names BL12 may use (client-side mapping). */
-const EXPIRED = new Set(['BADGE_CODE_EXPIRED', 'ROLLING_EXPIRED', 'CODE_EXPIRED']);
+/** A lock without `retryAfter` lasts this long; never less than a second. */
+const LOCK_MS = 60_000;
+const lockMs = (retryAfterMs?: number) =>
+  retryAfterMs === undefined ? LOCK_MS : Math.max(1000, retryAfterMs);
 
 export interface BadgeSignInState {
   view: SignInView;
@@ -34,8 +37,10 @@ export interface BadgeSignInState {
   line: BadgeLine | null;
   /** Bumped on a wrong PIN: the dots shake. */
   shake: number;
-  /** When the PIN step began: the 60 s challenge bar counts from here. */
-  pinAt: number;
+  /** When the server's PIN challenge ends: the challenge bar drains to here. */
+  until: number;
+  /** While `locked`, when the lock ends. */
+  lockUntil: number;
   signed: ScanSession | null;
 }
 
@@ -44,17 +49,18 @@ const IDLE: BadgeSignInState = {
   step: 'listening',
   line: null,
   shake: 0,
-  pinAt: 0,
+  until: 0,
+  lockUntil: 0,
   signed: null,
 };
 
-/** The line a refusal leaves in the tray, or null when it ends on the stage. */
-export function refusalLine(code: string, misses: number): BadgeLine | null {
+/**
+ * The line a refusal leaves in the tray, or null when it ends on the stage. The server has no stable
+ * code for an expired or out-of-window rolling code (BL12 folds it into BADGE_NOT_ACCEPTED), so those
+ * end on the generic refusal.
+ */
+export function refusalLine(code: string): BadgeLine | null {
   if (code === 'BADGE_CODE_USED') return { tone: 'warn', text: COPY.codeUsed };
-  if (EXPIRED.has(code)) {
-    const text = misses > 1 ? `${COPY.codeExpired} ${COPY.codeExpiredClock}` : COPY.codeExpired;
-    return { tone: 'warn', text };
-  }
   if (code === 'PIN_INVALID') return { tone: 'bad', text: COPY.wrongPin };
   return null;
 }
@@ -71,7 +77,6 @@ export function useBadgeSignIn(
 ) {
   const [state, setState] = useState<BadgeSignInState>({ ...IDLE, ...initial });
   const flow = useRef<BadgeFlow | null>(null);
-  const misses = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(true);
   const patch = useCallback((next: Partial<BadgeSignInState>) => {
@@ -90,10 +95,14 @@ export function useBadgeSignIn(
   const open = useCallback(
     (line: BadgeLine | null = null) => {
       flow.current?.cancel();
-      patch({ view: 'listen', step: 'listening', line, signed: null });
+      patch({ view: 'listen', step: 'listening', line, signed: null, shake: 0 });
       const ui = {
-        step: (step: BadgeStep) =>
-          patch(step === 'pin' ? { step, view: 'pin', pinAt: badgeClock.now() } : { step }),
+        step: (step: BadgeStep, _summary?: unknown, until?: number) =>
+          patch(
+            step === 'pin'
+              ? { step, view: 'pin', until: until ?? badgeClock.now() + BADGE_LIMITS.challengeMs }
+              : { step },
+          ),
         notice: (why: BadgeNotice) => {
           if (why === 'not_badge') patch({ line: { tone: 'warn', text: COPY.notBadge } });
         },
@@ -118,25 +127,26 @@ export function useBadgeSignIn(
       case 'grant':
         return patch({ view: 'choose', line: null });
       case 'session':
-        misses.current = 0;
         patch({ view: 'signed', signed: result.session, line: null });
         return later(SIGNED_HOLD_MS, () => void refetch());
       case 'refused':
-        return refused(result.code);
+        return refused(result.code, result.retryAfterMs);
     }
   }
 
-  function refused(code: string) {
-    if (EXPIRED.has(code)) misses.current += 1;
+  function refused(code: string, retryAfterMs?: number) {
     if (code === 'PIN_INVALID') {
       setState((s) => ({ ...s, step: 'pin', shake: s.shake + 1 }));
-      return later(SHAKE_MS, () => open(refusalLine(code, misses.current)));
+      return later(SHAKE_MS, () => open(refusalLine(code)));
     }
-    const line = refusalLine(code, misses.current);
+    const line = refusalLine(code);
     if (line) return open(line);
     if (code === 'BADGE_CHALLENGE_INVALID') return open();
-    if (code === 'PIN_LOCKED' || code === 'RATE_LIMITED')
-      return patch({ view: 'locked', line: { tone: 'bad', text: COPY.pinLocked } });
+    if (code === 'PIN_LOCKED' || code === 'RATE_LIMITED') {
+      const ms = lockMs(retryAfterMs);
+      patch({ view: 'locked', lockUntil: badgeClock.now() + ms, line: null });
+      return later(ms, () => patch({ view: 'choose', line: null }));
+    }
     if (code === 'INPUT_BUSY') return patch({ view: 'choose', line: null });
     patch({ view: 'refused', line: { tone: 'bad', text: COPY.cantSignIn } });
   }
@@ -161,5 +171,16 @@ export function useBadgeSignIn(
 
   const submitPin = useCallback((pin: string) => flow.current?.submitPin(pin), []);
 
-  return { ...state, open: () => open(), close, submitPin };
+  /** The camera cannot open: Name and PIN when it meets the level, else the refusal. */
+  const cameraLost = useCallback(
+    (toName: (() => void) | undefined) => {
+      flow.current?.cancel();
+      flow.current = null;
+      if (toName) return toName();
+      patch({ view: 'refused', line: { tone: 'bad', text: COPY.cantSignIn } });
+    },
+    [patch],
+  );
+
+  return { ...state, open: () => open(), close, submitPin, cameraLost };
 }
