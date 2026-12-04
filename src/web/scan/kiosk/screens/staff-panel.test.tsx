@@ -20,6 +20,7 @@ const base = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {})
     refusals: 0,
     error: null,
     who: { name: 'Dana', role: 'Desk' },
+    challenge: null,
     touchedAt: 0,
     ...over,
   }) as Extract<KioskState['screen'], { s: 'staff' }>;
@@ -192,5 +193,16 @@ describe('staff entry', () => {
     act(() => void vi.advanceTimersByTime(5000));
     expect(dispatch).not.toHaveBeenCalled();
     vi.useRealTimers();
+  });
+});
+
+describe('badge sign-in on the pad', () => {
+  it('offers the badge until a read asks for the PIN, then titles the pad for the PIN', () => {
+    show({}, { phase: 'pin', who: null });
+    expect(screen.getByText(S.badgeScan)).toBeTruthy();
+    cleanup();
+    show({}, { phase: 'pin', who: null, challenge: 'ch1' });
+    expect(screen.queryByText(S.badgeScan)).toBeNull();
+    expect(screen.getAllByText(S.badgePinTitle).length).toBeGreaterThan(0);
   });
 });

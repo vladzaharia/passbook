@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
-import { createScanApi, type ScanApiDeps } from '../api/scan-api.ts';
+import { createScanApi } from '../api/scan-api.ts';
+import type { ScanApiDeps } from '../api/scan-api-support.ts';
 import {
   type BadgeNotice,
   type BadgePurpose,

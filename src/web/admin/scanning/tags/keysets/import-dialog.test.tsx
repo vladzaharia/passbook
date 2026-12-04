@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
@@ -137,7 +137,12 @@ describe('Import tags', () => {
       dryRun: true,
       replace: true,
     });
-    release(json({ ...dry, ok: 1 }));
+    // The stale answer is taken in before anything is asserted.
+    await act(async () => {
+      release(json({ ...dry, ok: 1 }));
+      await held;
+      await new Promise((r) => setTimeout(r, 0));
+    });
     await toCheck(user, dialog);
     expect(await within(dialog).findByText('2 of 3 rows will re-key a tag')).toBeInTheDocument();
     await toReview(user, dialog, 'Check and re-key');

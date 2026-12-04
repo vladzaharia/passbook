@@ -70,6 +70,9 @@ export function ImportDialog({
       setName(file.name);
       await dryRun(text, now.current.replace);
     } catch (cause) {
+      // A check still running for the previous file must not land on an empty one.
+      now.current.check += 1;
+      setChecking(false);
       now.current.csv = '';
       setCsv('');
       setName('');

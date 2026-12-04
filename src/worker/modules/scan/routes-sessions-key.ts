@@ -136,7 +136,7 @@ const WRITE = {
  * The caller of a write on one session: a console session by membership, or an org-bound
  * `scanning:write` key under its own principal. A key of another org finds no such session.
  */
-async function writer(c: C, id: string) {
+export async function writer(c: C, id: string) {
   const ctx = serviceContext(c);
   const auth = authOf(c);
   if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
