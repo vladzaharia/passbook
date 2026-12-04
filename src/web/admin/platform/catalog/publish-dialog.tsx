@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { Button, toast, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
@@ -31,7 +32,7 @@ import {
 } from './queries.ts';
 
 /** A step-up answer opens the shared dialog; its Confirmed state offers the publish again. */
-const STEP_UP = { label: 'Publishing the catalog', retry: 'Publish' } as const;
+const STEP_UP = STEP_UP_ACTIONS.publishCatalog;
 
 /** Publish: changes, prices, review, then the run until it is done. */
 export function PublishDialog({

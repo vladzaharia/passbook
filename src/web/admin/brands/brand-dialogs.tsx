@@ -1,4 +1,5 @@
 import type { Brand } from '@/shared/contracts/brands.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { archiveBrandConfirm, retireAppleIdConfirm } from '@/web/lib/confirms-brands.ts';
 import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { ConfirmDialog, confirmWord, TypedConfirmDialog, toast } from '@/web/ui/index.ts';
@@ -48,10 +49,11 @@ export function BrandDialogs({
               if (!isStepUp(cause)) throw cause;
               // The dialog closes; Confirmed offers the retire the person already typed the name for.
               requestStepUp({
-                label: 'Retiring the Apple ID',
+                label: STEP_UP_ACTIONS.retireApple.label,
                 retry: {
-                  label: 'Retire',
-                  run: () => retireNow().catch((e) => toast.error(e, 'Could not retire')),
+                  label: STEP_UP_ACTIONS.retireApple.retry,
+                  run: () =>
+                    retireNow().catch((e) => toast.error(e, STEP_UP_ACTIONS.retireApple.failed)),
                 },
               });
             }

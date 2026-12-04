@@ -1,3 +1,4 @@
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { useCreateBrand } from './api.ts';
@@ -38,10 +39,10 @@ export function NewBrandDialog({
     } catch (cause) {
       if (!isStepUp(cause)) throw cause;
       requestStepUp({
-        label: 'Creating the brand',
+        label: STEP_UP_ACTIONS.createBrand.label,
         retry: {
-          label: 'Create brand',
-          run: () => finish().catch((e) => toast.error(e, 'Could not create')),
+          label: STEP_UP_ACTIONS.createBrand.retry,
+          run: () => finish().catch((e) => toast.error(e, STEP_UP_ACTIONS.createBrand.failed)),
         },
       });
     }
