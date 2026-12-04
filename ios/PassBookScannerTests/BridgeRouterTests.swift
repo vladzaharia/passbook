@@ -163,7 +163,7 @@ final class BridgeRouterTests: XCTestCase {
     func testPlaceholdersClaimOnlyCrashReportsAck() {
         let (router, emitter) = make()
         router.registerPlaceholders()
-        XCTAssertEqual(router.handlers.count, 5)
+        XCTAssertEqual(router.handlers.count, 3)
         XCTAssertEqual(router.handlers.flatMap(\.ops), ["crashReportsAck"])
         XCTAssertEqual(router.handlers.flatMap(\.features), ["crashReports"])
         hello(router)
