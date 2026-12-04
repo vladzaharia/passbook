@@ -3533,6 +3533,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.bulkSetType", "POST", "/api/v1/scanning-sessions/id1/devices/type", false,
+		`{"deviceIds":["x"],"type":"scanner"}`, `{"dryRun":false,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"typeStatus":{"state":"pending","requestedAt":0,"appliedAt":0,"reason":"unknown-type"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","resolved":{"type":"scanner","shows":"scanner","reason":"plan"},"warnings":[{"code":"kiosk-settings-required"}],"refusal":{"code":"DEVICE_TYPE_UNSUPPORTED"}}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsDevicesBulkSetTypeBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.Devices.BulkSetType(ctx, "id1", &b)
+		},
+	},
+	{
 		"scanningSessions.devices.update", "PATCH", "/api/v1/scanning-sessions/id1/devices/id2", false,
 		`{}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

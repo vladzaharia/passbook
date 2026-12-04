@@ -87,8 +87,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -113,7 +117,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -147,8 +153,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -173,7 +183,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -211,8 +223,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -237,7 +253,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -280,8 +298,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -306,7 +328,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -368,8 +392,12 @@
           "deviceRole": "scan",
           "name": "Front desk",
           "accepts": {
-            "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-            "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+            "templateIds": [
+              "0193a1b2-7c00-7000-8000-0000000000b1"
+            ],
+            "eventIds": [
+              "0193a1b2-7c00-7000-8000-0000000000e1"
+            ]
           },
           "settings": {
             "checkIn": {
@@ -394,7 +422,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -421,11 +451,17 @@
             "name": "Sam Rivera"
           },
           "watch": {
-            "scannerIds": ["0193a1b2-7c00-7000-8000-000000000031"],
+            "scannerIds": [
+              "0193a1b2-7c00-7000-8000-000000000031"
+            ],
             "allOrg": false,
-            "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
+            "sessionIds": [
+              "0193a1b2-7c00-7000-8000-000000000091"
+            ],
             "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-            "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
+            "zoneIds": [
+              "0193a1b2-7c00-7000-8000-000000000081"
+            ]
           }
         }
       ],
@@ -442,8 +478,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -468,7 +508,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -495,11 +537,17 @@
         "name": "Sam Rivera"
       },
       "watch": {
-        "scannerIds": ["0193a1b2-7c00-7000-8000-000000000031"],
+        "scannerIds": [
+          "0193a1b2-7c00-7000-8000-000000000031"
+        ],
         "allOrg": false,
-        "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
+        "sessionIds": [
+          "0193a1b2-7c00-7000-8000-000000000091"
+        ],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-        "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
+        "zoneIds": [
+          "0193a1b2-7c00-7000-8000-000000000081"
+        ]
       }
     }
   },
@@ -515,8 +563,12 @@
           "name": "Evening shift",
           "status": "active",
           "accepts": {
-            "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-            "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+            "templateIds": [
+              "0193a1b2-7c00-7000-8000-0000000000b1"
+            ],
+            "eventIds": [
+              "0193a1b2-7c00-7000-8000-0000000000e1"
+            ]
           },
           "settings": {
             "checkIn": {
@@ -541,7 +593,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -557,7 +611,9 @@
               "showDraft": false
             }
           },
-          "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+          "zoneIds": [
+            "0193a1b2-7c00-7000-8000-000000000081"
+          ],
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
@@ -581,8 +637,12 @@
       "name": "Evening shift",
       "status": "active",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -607,7 +667,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -623,7 +685,9 @@
           "showDraft": false
         }
       },
-      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "zoneIds": [
+        "0193a1b2-7c00-7000-8000-000000000081"
+      ],
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
@@ -672,7 +736,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -704,7 +770,9 @@
                 "available": false,
                 "reading": false,
                 "continuous": false,
-                "formats": ["ndef"]
+                "formats": [
+                  "ndef"
+                ]
               },
               "haptics": false,
               "lock": "manual",
@@ -770,7 +838,9 @@
               "source": "device"
             },
             "draftFailures": 1,
-            "surfaces": ["phone"],
+            "surfaces": [
+              "phone"
+            ],
             "preferred": "phone"
           },
           "reportedAt": 1795570500000,
@@ -799,8 +869,12 @@
       "name": "Evening shift",
       "status": "active",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -825,7 +899,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -841,7 +917,9 @@
           "showDraft": false
         }
       },
-      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "zoneIds": [
+        "0193a1b2-7c00-7000-8000-000000000081"
+      ],
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
@@ -890,7 +968,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -922,7 +1002,9 @@
                 "available": false,
                 "reading": false,
                 "continuous": false,
-                "formats": ["ndef"]
+                "formats": [
+                  "ndef"
+                ]
               },
               "haptics": false,
               "lock": "manual",
@@ -988,7 +1070,9 @@
               "source": "device"
             },
             "draftFailures": 1,
-            "surfaces": ["phone"],
+            "surfaces": [
+              "phone"
+            ],
             "preferred": "phone"
           },
           "reportedAt": 1795570500000,
@@ -1018,8 +1102,12 @@
       "name": "Evening shift",
       "status": "active",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1044,7 +1132,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1060,7 +1150,9 @@
           "showDraft": false
         }
       },
-      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "zoneIds": [
+        "0193a1b2-7c00-7000-8000-000000000081"
+      ],
       "timeZone": "America/Los_Angeles",
       "hold": {
         "state": "closed",
@@ -1112,7 +1204,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -1144,7 +1238,9 @@
                 "available": false,
                 "reading": false,
                 "continuous": false,
-                "formats": ["ndef"]
+                "formats": [
+                  "ndef"
+                ]
               },
               "haptics": false,
               "lock": "manual",
@@ -1210,7 +1306,9 @@
               "source": "device"
             },
             "draftFailures": 1,
-            "surfaces": ["phone"],
+            "surfaces": [
+              "phone"
+            ],
             "preferred": "phone"
           },
           "reportedAt": 1795570500000,
@@ -1270,7 +1368,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1302,7 +1402,9 @@
             "available": false,
             "reading": false,
             "continuous": false,
-            "formats": ["ndef"]
+            "formats": [
+              "ndef"
+            ]
           },
           "haptics": false,
           "lock": "manual",
@@ -1368,7 +1470,9 @@
           "source": "device"
         },
         "draftFailures": 1,
-        "surfaces": ["phone"],
+        "surfaces": [
+          "phone"
+        ],
         "preferred": "phone"
       },
       "reportedAt": 1795570500000,
@@ -1427,7 +1531,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1459,7 +1565,9 @@
             "available": false,
             "reading": false,
             "continuous": false,
-            "formats": ["ndef"]
+            "formats": [
+              "ndef"
+            ]
           },
           "haptics": false,
           "lock": "manual",
@@ -1525,7 +1633,9 @@
           "source": "device"
         },
         "draftFailures": 1,
-        "surfaces": ["phone"],
+        "surfaces": [
+          "phone"
+        ],
         "preferred": "phone"
       },
       "reportedAt": 1795570500000,
@@ -1553,8 +1663,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1579,7 +1693,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1614,8 +1730,12 @@
           "deviceRole": "scan",
           "name": "Front desk",
           "accepts": {
-            "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-            "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+            "templateIds": [
+              "0193a1b2-7c00-7000-8000-0000000000b1"
+            ],
+            "eventIds": [
+              "0193a1b2-7c00-7000-8000-0000000000e1"
+            ]
           },
           "settings": {
             "checkIn": {
@@ -1640,7 +1760,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -1692,8 +1814,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1718,7 +1844,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1745,11 +1873,17 @@
         "name": "Sam Rivera"
       },
       "watch": {
-        "scannerIds": ["0193a1b2-7c00-7000-8000-000000000031"],
+        "scannerIds": [
+          "0193a1b2-7c00-7000-8000-000000000031"
+        ],
         "allOrg": false,
-        "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
+        "sessionIds": [
+          "0193a1b2-7c00-7000-8000-000000000091"
+        ],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-        "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
+        "zoneIds": [
+          "0193a1b2-7c00-7000-8000-000000000081"
+        ]
       },
       "pairing": null
     }
@@ -1770,8 +1904,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1796,7 +1934,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1823,11 +1963,17 @@
         "name": "Sam Rivera"
       },
       "watch": {
-        "scannerIds": ["0193a1b2-7c00-7000-8000-000000000031"],
+        "scannerIds": [
+          "0193a1b2-7c00-7000-8000-000000000031"
+        ],
         "allOrg": false,
-        "sessionIds": ["0193a1b2-7c00-7000-8000-000000000091"],
+        "sessionIds": [
+          "0193a1b2-7c00-7000-8000-000000000091"
+        ],
         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-        "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
+        "zoneIds": [
+          "0193a1b2-7c00-7000-8000-000000000081"
+        ]
       }
     }
   },
@@ -1837,8 +1983,12 @@
       "name": "Evening shift",
       "timeZone": "America/Los_Angeles",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1847,7 +1997,9 @@
         },
         "direction": "in"
       },
-      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"]
+      "zoneIds": [
+        "0193a1b2-7c00-7000-8000-000000000081"
+      ]
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000091",
@@ -1857,8 +2009,12 @@
       "name": "Evening shift",
       "status": "active",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -1883,7 +2039,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -1899,7 +2057,9 @@
           "showDraft": false
         }
       },
-      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "zoneIds": [
+        "0193a1b2-7c00-7000-8000-000000000081"
+      ],
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
@@ -1948,7 +2108,9 @@
               "assign": "desk",
               "assignAll": "desk",
               "level": "off",
-              "types": ["generic"],
+              "types": [
+                "generic"
+              ],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
               "offlineRecordMaxAge": 30
@@ -1980,7 +2142,9 @@
                 "available": false,
                 "reading": false,
                 "continuous": false,
-                "formats": ["ndef"]
+                "formats": [
+                  "ndef"
+                ]
               },
               "haptics": false,
               "lock": "manual",
@@ -2046,7 +2210,9 @@
               "source": "device"
             },
             "draftFailures": 1,
-            "surfaces": ["phone"],
+            "surfaces": [
+              "phone"
+            ],
             "preferred": "phone"
           },
           "reportedAt": 1795570500000,
@@ -2204,8 +2370,12 @@
       "deviceRole": "scan",
       "name": "Front desk",
       "accepts": {
-        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+        "templateIds": [
+          "0193a1b2-7c00-7000-8000-0000000000b1"
+        ],
+        "eventIds": [
+          "0193a1b2-7c00-7000-8000-0000000000e1"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -2230,7 +2400,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -2504,30 +2676,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2540,7 +2746,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2570,30 +2778,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2606,7 +2848,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2636,30 +2880,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2672,7 +2950,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2702,30 +2982,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2738,7 +3052,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2768,30 +3084,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2804,7 +3154,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2834,30 +3186,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2870,7 +3256,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2900,30 +3288,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -2936,7 +3358,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -2966,30 +3390,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -3002,7 +3460,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -3032,30 +3492,64 @@
               "walkIn": false,
               "leaving": false
             },
-            "findMeKinds": ["name_phone"],
+            "findMeKinds": [
+              "name_phone"
+            ],
             "direction": "in",
             "hours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "staffedHours": {
-              "mon": ["09:00-21:00"],
-              "tue": ["09:00-21:00"],
-              "wed": ["09:00-21:00"],
-              "thu": ["09:00-21:00"],
-              "fri": ["09:00-21:00"],
-              "sat": ["09:00-21:00"],
-              "sun": ["09:00-21:00"],
+              "mon": [
+                "09:00-21:00"
+              ],
+              "tue": [
+                "09:00-21:00"
+              ],
+              "wed": [
+                "09:00-21:00"
+              ],
+              "thu": [
+                "09:00-21:00"
+              ],
+              "fri": [
+                "09:00-21:00"
+              ],
+              "sat": [
+                "09:00-21:00"
+              ],
+              "sun": [
+                "09:00-21:00"
+              ],
               "dates": {
-                "2026-12-24": ["09:00-21:00"]
+                "2026-12-24": [
+                  "09:00-21:00"
+                ]
               }
             },
             "idle": {
@@ -3068,7 +3562,9 @@
             "kioskExitRole": "door",
             "kioskOverrideRole": "door",
             "network": {
-              "cidrs": ["203.0.113.0/24"]
+              "cidrs": [
+                "203.0.113.0/24"
+              ]
             },
             "signatureRetentionDays": 28,
             "walkIn": {
@@ -3129,7 +3625,9 @@
         "display": {
           "arrangement": "operator-customer"
         },
-        "follows": ["follow"]
+        "follows": [
+          "follow"
+        ]
       },
       "settings": {
         "checkIn": {
@@ -3154,7 +3652,9 @@
           "assign": "desk",
           "assignAll": "desk",
           "level": "off",
-          "types": ["generic"],
+          "types": [
+            "generic"
+          ],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
           "offlineRecordMaxAge": 30
@@ -3186,7 +3686,9 @@
             "available": false,
             "reading": false,
             "continuous": false,
-            "formats": ["ndef"]
+            "formats": [
+              "ndef"
+            ]
           },
           "haptics": false,
           "lock": "manual",
@@ -3252,7 +3754,9 @@
           "source": "device"
         },
         "draftFailures": 1,
-        "surfaces": ["phone"],
+        "surfaces": [
+          "phone"
+        ],
         "preferred": "phone"
       },
       "reportedAt": 1795570500000,
@@ -3275,6 +3779,19 @@
         "reason": "plan",
         "plan": "scanning.desk"
       }
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "description": "Switches up to 50 devices of a session to one type in place, all or nothing. A refused batch names each refused device. Add dryRun to see each device's warnings and refusal without changing any.",
+    "request": {
+      "deviceIds": [
+        "0193a1b2-7c00-7000-8000-000000000012"
+      ],
+      "type": "operator"
+    },
+    "response": {
+      "dryRun": false,
+      "devices": []
     }
   }
 }
