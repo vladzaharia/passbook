@@ -14,7 +14,7 @@ export interface SheetSpace {
 
 const LABEL: Partial<Record<Space, string>> = {
   passes: 'My passes',
-  admin: 'Admin',
+  admin: 'Console',
   developers: 'Developers',
 };
 

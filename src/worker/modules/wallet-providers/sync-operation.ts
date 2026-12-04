@@ -174,7 +174,7 @@ export async function runWalletProviderOperation(
         : 'uncertain';
     }
     if (unconfirmed)
-      ctx.log.warn('wallet.samsung_served_unconfirmed', {
+      ctx.log.error('wallet.samsung_served_unconfirmed', {
         code: 'WALLET_SAMSUNG_SERVED_UNCONFIRMED',
         orgId: op.orgId,
         mode: op.mode,

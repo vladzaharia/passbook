@@ -7,6 +7,7 @@ import {
   PALETTE_LIMIT,
   useConnectionOptions,
   useOrgOptions,
+  usePlatformOrgOptions,
   useRecentPassSearch,
   useTemplateOptions,
   useUserSearch,
@@ -24,6 +25,10 @@ export interface EntityPickerProps {
   placeholder?: string;
   /** A label for the current value when it is not in the results (deep links). */
   valueLabel?: string;
+  /** Orgs only: leave out personal orgs, which belong to one person and take no members. */
+  excludePersonal?: boolean;
+  /** Orgs only: every org of the platform directory (platform administrators) instead of the caller's memberships. */
+  allOrgs?: boolean;
   id?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
@@ -41,13 +46,17 @@ export function EntityPicker({
   onValueChange,
   placeholder,
   valueLabel,
+  excludePersonal,
+  allOrgs,
   ...rest
 }: EntityPickerProps) {
   const [query, setQuery] = useState('');
   const term = useDebounced(query.trim(), 200);
   const users = useUserSearch(kind === 'user' ? term : '');
   const passes = useRecentPassSearch(kind === 'pass' ? term : '');
-  const orgs = useOrgOptions(kind === 'org');
+  const memberOrgs = useOrgOptions(kind === 'org' && !allOrgs);
+  const platformOrgs = usePlatformOrgOptions(kind === 'org' && Boolean(allOrgs), term);
+  const orgs = allOrgs ? platformOrgs : memberOrgs;
   const templates = useTemplateOptions(kind === 'template', term);
   const connections = useConnectionOptions(kind === 'connection', term);
   const Icon = ENTITY[kind].icon;
@@ -72,7 +81,8 @@ export function EntityPicker({
       icon,
     }));
   } else if (kind === 'org') {
-    options = named(orgs.data?.items).map((o) => ({
+    const shown = orgs.data?.items.filter((o) => !(excludePersonal && o.personal));
+    options = named(shown).map((o) => ({
       value: o.id,
       label: o.name,
       icon: <EntityAvatar kind="org" id={o.id} name={o.name} accent={o.branding.accent} />,

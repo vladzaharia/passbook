@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { accessRequestEmail } from './access-request.ts';
 import { renderBundleEmail } from './bundle.ts';
 import { identityLinkedEmail } from './identity-linked.ts';
+import { kioskHostEmail } from './kiosk-host.ts';
 import { orgClosedEmail, orgReopenedEmail } from './org-closed.ts';
 import { renderPassEmail } from './pass.ts';
 import { pinDigestEmail, pinOrgCapEmail } from './pin-digest.ts';
@@ -73,6 +74,16 @@ const EMAILS: Record<string, { html: string; buddy: boolean }> = {
   'org closed': { html: orgClosedEmail(BASE, ORG, 'Jan 3').html, buddy: true },
   'org reopened': { html: orgReopenedEmail(BASE, ORG).html, buddy: true },
   'identity linked': { html: identityLinkedEmail(BASE).html, buddy: true },
+  'kiosk host': {
+    html: kioskHostEmail(BASE, ORG, {
+      guest: 'Sam L.',
+      place: 'Front desk',
+      at: 0,
+      zone: 'UTC',
+      clock24: false,
+    }).html,
+    buddy: true,
+  },
   'pin digest': { html: pinDigestEmail(BASE, ORG, ['PIN shared.']).html, buddy: true },
   'pin cap': { html: pinOrgCapEmail(BASE, ORG).html, buddy: true },
   'pin only off': { html: pinOnlyOffEmail(BASE, ORG).html, buddy: true },

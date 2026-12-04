@@ -9,6 +9,16 @@ type Db = D1Database;
 
 export type { ScanRow } from './repo-scan-map.ts';
 
+/** Which kiosk path wrote a scan (`scans.via`, 0303); a staff scan has none. */
+export type ScanVia =
+  | 'kiosk_scan'
+  | 'kiosk_find'
+  | 'kiosk_code'
+  | 'kiosk_walk_in'
+  | 'kiosk_group'
+  | 'kiosk_leave'
+  | 'kiosk_staff';
+
 export interface Claim {
   id: string;
   orgId: string;
@@ -30,6 +40,8 @@ export interface Claim {
   method: string;
   /** The tag the scan was read from. */
   tagId?: string | null;
+  /** The kiosk path, written only when set. */
+  via?: ScanVia | null;
   /** A SUN read of that tag: the claim consumes its counter in the same batch, or is refused. */
   sun?: SunSeen | null;
   clientTs: number;

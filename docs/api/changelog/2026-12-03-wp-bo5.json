@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite",
+      "change": "new operation",
+      "note": "Sends the badge invite notice again. Three a day per badge; 409 BADGE_READY once the badge is set up."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss new operation",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
+      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss",
+      "change": "new operation",
+      "note": "Closes a Not me review on a badge without changing the PIN."
+    }
+  ]
+}

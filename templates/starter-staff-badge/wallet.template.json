@@ -71,19 +71,6 @@
           "contractor": "Contractor"
         }
       },
-      "zones": {
-        "type": "array",
-        "maxItems": 24,
-        "items": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
-        },
-        "x-label": "Extra zones",
-        "x-group": "Access",
-        "x-order": 60,
-        "x-widget": "access-zones",
-        "x-help": "Pick from the zones in Scanning."
-      },
       "validFrom": {
         "type": "string",
         "format": "date-time",
@@ -296,7 +283,6 @@
     "access": {
       "input": {
         "plan": "plan",
-        "zones": "zones",
         "from": "validFrom",
         "until": "validUntil"
       },

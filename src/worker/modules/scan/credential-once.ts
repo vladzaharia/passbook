@@ -1,7 +1,12 @@
 import type { Context } from 'hono';
 import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { idempotencyKeyHeader, principalOf, withIdempotency } from '../../platform/idempotency.ts';
+import {
+  idempotencyKeyHeader,
+  principalOf,
+  sortedQuery,
+  withIdempotency,
+} from '../../platform/idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 /**
@@ -53,7 +58,7 @@ export async function credentialOnce<T>(
       principal: principalOf(auth),
       operation: `${c.req.method} ${c.req.routePath}`,
       key,
-      request: { method: c.req.method, path: c.req.path, body },
+      request: { method: c.req.method, path: c.req.path, query: sortedQuery(c.req.url), body },
     },
     async () => {
       full = await execute();

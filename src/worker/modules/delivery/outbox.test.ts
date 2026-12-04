@@ -9,6 +9,7 @@ import { jobCtxOf } from './delivery-test-fixtures.ts';
 import { enqueuePassEmail } from './issuance-intent.ts';
 import { dailyDelivery, handleEmailSend, handlePushDeliver, sweepDelivery } from './jobs.ts';
 import { getOutbox } from './repo.ts';
+import { claimOutbox, releaseOutbox } from './repo-outbox-processing.ts';
 import { enqueuePush } from './service.ts';
 
 const job = () => jobCtxOf(kit);
@@ -156,6 +157,7 @@ describe('queue consumer contract', () => {
     expect(failing.calls.retry).toEqual([{ delaySeconds: retryDelaySeconds(1) }]);
 
     kit.apns.results.clear();
+    await run(kit.env.DB, 'UPDATE outbox SET available_at = 0 WHERE id = ?', [row?.id]);
     const ok = batch({ kind: 'push.deliver', outboxId: row?.id }, 2);
     await handleQueue(ok.batch, kit.env, exec);
     expect(ok.calls.ack).toBe(1);
@@ -313,10 +315,12 @@ describe('claim guard', () => {
     );
     kit.apns.results.set('e'.repeat(64), { status: 503 });
     await run(kit.env.DB, 'UPDATE outbox SET max_attempts = 3 WHERE id = ?', [row?.id]);
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < 2; i++) {
       await expect(
         handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx),
       ).rejects.toBeTruthy();
+      kit.clock.advance(10 * 60_000);
+    }
     await handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx);
     expect(await getOutbox(kit.env.DB, row?.id ?? '')).toMatchObject({
       attempts: 3,
@@ -325,5 +329,26 @@ describe('claim guard', () => {
     await handlePushDeliver({ kind: 'push.deliver', outboxId: row?.id ?? '' }, kit.ctx);
     expect((await getOutbox(kit.env.DB, row?.id ?? ''))?.attempts).toBe(3);
     kit.apns.results.clear();
+  });
+});
+
+describe('release backoff', () => {
+  it('refuses a claim before retryAt and grants it after', async () => {
+    const pass = await kit.pass();
+    await enqueuePush(job(), pass.id, 'refresh');
+    await kit.settle();
+    const row = await first<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM outbox WHERE pass_id = ? AND kind = 'push'",
+      [pass.id],
+    );
+    const id = row?.id ?? '';
+    const now = kit.clock.now();
+    const claimed = await claimOutbox(kit.env.DB, id, 'l1', now, 300_000);
+    expect(claimed).not.toBeNull();
+    const retryAt = now + retryDelaySeconds(1) * 1000;
+    await releaseOutbox(kit.env.DB, id, 'l1', retryAt, 'APNS_TRANSIENT');
+    expect(await claimOutbox(kit.env.DB, id, 'l2', retryAt - 1, 300_000)).toBeNull();
+    expect(await claimOutbox(kit.env.DB, id, 'l2', retryAt, 300_000)).not.toBeNull();
   });
 });

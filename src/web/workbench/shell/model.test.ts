@@ -188,7 +188,7 @@ describe('the origin chip', () => {
       'Webhook endpoint',
     );
     expect(originLabel({ from: 'admin', return: '/admin/o/nw/passes/p1?mode=test' })).toBe('Pass');
-    expect(originLabel({ from: 'admin', return: '/admin/o/nw/members' })).toBe('Admin');
+    expect(originLabel({ from: 'admin', return: '/admin/o/nw/members' })).toBe('Console');
     expect(originLabel({ from: 'developers', return: '/developers/errors/PASS_NOT_FOUND' })).toBe(
       'Error',
     );

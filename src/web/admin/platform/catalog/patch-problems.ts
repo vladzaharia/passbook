@@ -2,8 +2,8 @@ import {
   CATALOG_PATCH_ISSUE_CODES,
   type CatalogPatchIssueCode,
 } from '@/shared/contracts/catalog-drafts.ts';
-import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { ENTITLEMENT_KEYS, type EntitlementKey } from '@/shared/contracts/entitlements.ts';
+import { featureLabel } from '@/shared/entitlement-options.ts';
 import { type CellIssue, cellId } from './draft-edits.ts';
 import type { Matrix } from './matrix-model.ts';
 
@@ -54,7 +54,7 @@ export function readPatchProblems(issues: readonly PatchIssue[], matrix: Matrix)
     if (cellArea && plan && key && rest.length === 0 && name && keys.includes(key)) {
       const what = copyFor(issue);
       cells.set(cellId(plan, key), what);
-      list.push(`${ENTITLEMENT_LABEL[key as keyof typeof ENTITLEMENT_LABEL]}, ${name}: ${what}`);
+      list.push(`${featureLabel(key as EntitlementKey)}, ${name}: ${what}`);
     } else if (cellArea && plan && !key) {
       list.push(`${name ?? plan}: ${copyFor(issue)}`);
     } else list.push(issue.message);

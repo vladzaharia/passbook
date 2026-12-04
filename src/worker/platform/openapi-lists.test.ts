@@ -41,6 +41,7 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/platform/apple/identities',
   // Found once the filter read named schemas: each is a capped list, not a collection to page.
   '/api/v1/passes/views',
+  '/api/v1/me/tours',
   '/api/v1/webhook-endpoints/{id}/tests',
   // One row per endpoint of an event: capped by the endpoint limit.
   '/api/v1/events/{id}/deliveries',
@@ -67,8 +68,15 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/passes/{id}/agreements',
   // A staff member's badges: at most 3 active plus a history capped at 50, not a page.
   '/api/v1/scan-staff/{id}/badges',
+  // A holder's own data requests (one open per kind and org) and the orgs where they hold a pass: bounded by the person, not a page.
+  '/api/v1/me/data-requests',
+  // An org's data requests: the newest page of a bounded queue, no cursor.
+  '/api/v1/data-requests',
+  '/api/v1/me/data-requests/orgs',
   // The holder's own approvals: the newest 100, not a page.
   '/api/v1/me/approvals',
+  // The holder's own badges: one per staff link, a handful at most, not a page.
+  '/api/v1/me/badges',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

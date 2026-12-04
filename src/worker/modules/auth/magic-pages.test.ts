@@ -59,8 +59,10 @@ async function verifyLink(requester: Awaited<ReturnType<typeof signedIn>>, email
     cookies: requester.jar,
     headers: { 'x-csrf-token': requester.csrf },
   });
-  expect(h.mail.length).toBe(before + 1);
-  return { email, token: tokenOf(h.mail.at(-1)) };
+  // The link goes to the new address; the account's existing address gets the change notice.
+  const sent = h.mail.slice(before);
+  expect(sent.map((m) => m.to).sort()).toEqual([email, requester.email].sort());
+  return { email, token: tokenOf(sent.find((m) => m.to === email)) };
 }
 
 beforeEach(async () => {

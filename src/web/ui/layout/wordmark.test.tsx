@@ -22,14 +22,38 @@ function expectFace(link: HTMLElement, size: 'size-5' | 'size-6' = 'size-5') {
 }
 
 describe('every wordmark wears the face', () => {
+  it('names its surface after a hidden rule, and the link says both', async () => {
+    await renderApp('/admin', { session: 'admin' });
+    const [link] = await screen.findAllByRole('link', { name: 'PassBook Console' });
+    const spans = Array.from((link as HTMLElement).querySelectorAll(':scope > span[aria-hidden]'));
+    expect(spans).toHaveLength(2);
+    expect(spans[0]).toHaveClass('w-px', 'bg-border');
+    expect(spans[1]).toHaveTextContent('Console');
+    expect(spans[1]).toHaveClass('uppercase', 'text-xs', 'text-fg-muted');
+  });
+
+  it('in the phone top bar, the rule and the surface name drop below sm; the sidebar keeps them', async () => {
+    await renderApp('/admin', { session: 'admin' });
+    const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
+    const hidden = links.map((link) =>
+      Array.from(link.querySelectorAll(':scope > span[aria-hidden]')).map((span) =>
+        span.classList.contains('max-sm:hidden'),
+      ),
+    );
+    expect(hidden).toEqual([
+      [false, false],
+      [true, true],
+    ]);
+  });
+
   it('in the admin sidebar and the nav sheet, which never says hello', async () => {
     await renderApp('/admin', { session: 'admin' });
-    const [sidebar] = await screen.findAllByRole('link', { name: 'PassBook' });
+    const [sidebar] = await screen.findAllByRole('link', { name: 'PassBook Console' });
     expect(sidebar).toHaveAttribute('href', '/admin/platform');
     expectFace(sidebar as HTMLElement);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const sheet = await screen.findByRole('dialog');
-    const mark = expectFace(within(sheet).getByRole('link', { name: 'PassBook' }));
+    const mark = expectFace(within(sheet).getByRole('link', { name: 'PassBook Console' }));
     expect(mark).not.toHaveAttribute('data-hello');
   });
 

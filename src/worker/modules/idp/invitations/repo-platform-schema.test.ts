@@ -80,11 +80,12 @@ describe('platform_invitations CHECKs (provisioning rebuild)', () => {
     expect(await make({ org_invitation_id: inv, new_org: spec() }).result).toMatch(/CHECK/);
   });
 
-  it('lets personal ride on an org, not on support or a group alone', async () => {
+  it('lets personal stand alone, but not carry support alone', async () => {
     await group(f, 'g_0443');
     expect(await make({ personal: 1, new_org: spec() }).result).toBeNull();
+    expect(await make({ personal: 1 }).result).toBeNull();
+    expect(await make({ personal: 1, groups: '["g_0443"]' }).result).toBeNull();
     expect(await make({ personal: 1, support: 1 }).result).toMatch(/CHECK/);
-    expect(await make({ personal: 1, groups: '["g_0443"]' }).result).toMatch(/CHECK/);
     expect(await make({ personal: 2, developer: 1 }).result).toMatch(/CHECK/);
     expect(await make({ support: 2 }).result).toMatch(/CHECK/);
   });

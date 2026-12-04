@@ -33,7 +33,7 @@ async function provision(org: object, email = 'ada@agency.test') {
   const res = await r.h.call('/api/v1/platform/invitations', {
     method: 'POST',
     headers: who.headers,
-    json: { email: r.addr(email), name: 'Ada', org },
+    json: { email: r.addr(email), name: 'Ada', personal: true, org },
   });
   expect(res.status).toBe(201);
   const made = (await res.json()) as { id: string; link: string };

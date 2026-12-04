@@ -25,8 +25,8 @@ export interface IdempotencyScope {
   /** Names the route, e.g. `POST /passes`; the same key on another route never collides. */
   operation: string;
   key: string;
-  /** Method, path, body and principal are hashed; pass the parsed body. */
-  request: { method: string; path: string; body: unknown };
+  /** Method, path, query, body and principal are hashed; pass the parsed body. */
+  request: { method: string; path: string; query: string; body: unknown };
 }
 
 export interface StoredResponse {
@@ -47,7 +47,12 @@ export function principalOf(auth: AuthContext): string {
  * holders' shared reservation. POST /passes stores its client key unprefixed in the same table, so it
  * alone refuses them (`assertKeyNotReserved`); every other route namespaces the client key.
  */
-export const RESERVED_KEY_PREFIXES = ['broadcast-create:', 'bulk-send:', 'rollout-tell:'] as const;
+export const RESERVED_KEY_PREFIXES = [
+  'broadcast-create:',
+  'bulk-send:',
+  'rollout-tell:',
+  'kiosk:',
+] as const;
 
 /** 422 `IDEMPOTENCY_KEY_RESERVED` for a client key that starts with an internal prefix (except `allowed`). */
 export function assertKeyNotReserved(key: string): void {
@@ -96,7 +101,13 @@ export async function withIdempotency(
 ): Promise<StoredResponse & { replayed: boolean }> {
   const db = ctx.env.DB;
   const hash = await sha256Hex(
-    canonical([scope.request.method, scope.request.path, scope.request.body, scope.principal]),
+    canonical([
+      scope.request.method,
+      scope.request.path,
+      scope.request.query,
+      scope.request.body,
+      scope.principal,
+    ]),
   );
   const id: IdempotencyId = [scope.orgId, scope.mode, scope.principal, scope.operation, scope.key];
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -129,6 +140,13 @@ export async function withIdempotency(
   throw new ConflictError('The first request is still running.', 'IDEMPOTENCY_IN_PROGRESS');
 }
 
+/** The query string with its pairs sorted, so the same query in another order is the same request. */
+export function sortedQuery(url: string): string {
+  const params = new URL(url).searchParams;
+  params.sort();
+  return params.toString();
+}
+
 /**
  * Route helper: without the header it just runs; with it, replays set `Idempotent-Replayed: true`.
  * `execute` returns the JSON body; `status` is the success status.
@@ -153,7 +171,12 @@ export async function idempotentJson<T>(
       ...scope,
       key,
       operation: `${c.req.method} ${c.req.routePath}`,
-      request: { method: c.req.method, path: c.req.path, body: scope.body },
+      request: {
+        method: c.req.method,
+        path: c.req.path,
+        query: sortedQuery(c.req.url),
+        body: scope.body,
+      },
     },
     async () => {
       full = await execute();

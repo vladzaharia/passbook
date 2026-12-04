@@ -178,6 +178,7 @@ describe('which scan admin grants a key may hold', () => {
     'org.scan.staff.create',
     'org.scan.staff.pin_reset',
     'org.scan.staff.update',
+    'org_mode.scan.badge.invite',
     'org_mode.scan.pairing.create',
     'org_mode.scan.pairing.token',
     'org_mode.scan.scanner.create',

@@ -35,7 +35,7 @@ const on = (provider: 'google' | 'samsung') =>
     provider,
     state: 'on',
     source: 'platform',
-    prerequisites: { check: true, roundTrip: null },
+    prerequisites: { check: true },
   });
 const orgHandlers = (items = [on('google'), on('samsung')]) => ({
   '/api/v1/wallet-identities': () => json({ items: [], nextCursor: null }),
@@ -128,7 +128,7 @@ describe('wallet reissue', () => {
     await renderOrgAccounts({
       memberships: [member(MANAGE)],
       handlers: orgHandlers([
-        enrolment({ state: 'off', source: 'org', prerequisites: { check: true, roundTrip: null } }),
+        enrolment({ state: 'off', source: 'org', prerequisites: { check: true } }),
         enrolment({ provider: 'samsung' }),
       ]),
     });

@@ -50,6 +50,14 @@ export const orgIsDeveloper = async (db: D1Database, orgId: string): Promise<boo
     orgId,
   ])) !== null;
 
+/** The `personal` preset belongs to personal orgs, and they take no other (a trigger holds the same). */
+export const orgIsPersonal = async (db: D1Database, orgId: string): Promise<boolean> =>
+  (await first<{ x: number }>(
+    db,
+    'SELECT 1 AS x FROM orgs WHERE id = ? AND personal_user_id IS NOT NULL',
+    [orgId],
+  )) !== null;
+
 export const orgEntitlementsRow = (db: D1Database, orgId: string) =>
   first<OrgEntitlementsRow>(
     db,

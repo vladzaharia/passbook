@@ -18,6 +18,7 @@ export function normaliseHealth(h: IdpHealth): IdpHealth {
     setupBlock: old ? [BINDING_OUTDATED] : h.setupBlock,
     signup: h.signup ?? null,
     client: h.client ?? null,
+    features: h.features ?? { protectedMembers: false },
   };
 }
 
@@ -48,6 +49,8 @@ export function idpClient(env: object, log?: Logger): IdpRpc {
     lookup: (subject, opts) => call((r) => r.lookup(subject, opts)),
     apply: (subject, delta, ctx) => call((r) => r.apply(subject, delta, ctx)),
     setDisabled: (subject, disabled, ctx) => call((r) => r.setDisabled(subject, disabled, ctx)),
+    setProtectedMember: (subject, role, member, ctx) =>
+      call((r) => r.setProtectedMember(subject, role, member, ctx)),
     snapshot: (ctx) => call((r) => r.snapshot(ctx)),
     freeze: (reason, ctx) => call((r) => r.freeze(reason, ctx)),
     calls: (since, afterId) => call((r) => r.calls(since, afterId)),

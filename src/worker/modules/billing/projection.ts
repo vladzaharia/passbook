@@ -60,7 +60,11 @@ export async function projectOrg(
     sub && sub.plan_id !== row.preset && sub.starts_at >= row.preset_set_at
       ? metas.find((m) => m.preset === sub.plan_id)
       : undefined;
-  if (target && (target.preset === 'developer') !== (row.preset === 'developer')) {
+  if (
+    target &&
+    ((target.preset === 'developer') !== (row.preset === 'developer') ||
+      (target.preset === 'personal') !== (row.preset === 'personal'))
+  ) {
     ctx.log.error('billing.projection_skipped', { orgId, code: 'PLAN_PRESET_MISMATCH' });
     await markProjection(ctx, orgId, now);
     return false;

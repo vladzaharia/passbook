@@ -45,6 +45,7 @@ const DATA: Partial<Record<string, object>> = {
     deviceRole: 'kiosk',
     status: 'paused',
   },
+  'scanner.type_changed': { scannerId: 's1', sessionId: 'se1', from: 'scanner', to: 'kiosk' },
 };
 
 describe('openapi webhooks', () => {
@@ -61,7 +62,7 @@ describe('openapi webhooks', () => {
     for (const type of WEBHOOK_EVENT_TYPES) {
       const isConnection = type.startsWith('connection.');
       const isHelp = type.startsWith('help_request.');
-      const noPass = isConnection || isHelp || type === 'scanner.status_changed';
+      const noPass = isConnection || isHelp || type.startsWith('scanner.');
       const event =
         type === 'webhook.test'
           ? testEnvelope({ id: 'e1', orgId: 'o1', mode: 'live', now: 1764000000000 })

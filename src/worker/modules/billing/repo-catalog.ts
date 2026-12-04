@@ -6,6 +6,28 @@ import {
   PLAN_IDS,
   type PlanId,
 } from '../../../shared/catalog/types.ts';
+import type { EntitlementPreset } from '../../../shared/contracts/entitlements/presets.ts';
+import { presetValues } from '../../../shared/contracts/entitlements/registry.ts';
+
+/** Published versions only (in a draft an absent key is a removal). A key no plan of the version stores is newer than it and reads the registry's plan value; a key held by some plan stays as stored, so a per-plan removal stays a removal. */
+function withNewerKeys(
+  planValues: Record<string, Record<string, unknown>>,
+): Record<string, Record<string, unknown>> {
+  const stored = new Set(Object.values(planValues).flatMap((own) => Object.keys(own)));
+  return Object.fromEntries(
+    Object.entries(planValues).map(([plan, own]) => [
+      plan,
+      {
+        ...Object.fromEntries(
+          Object.entries(presetValues(plan as EntitlementPreset)).filter(
+            ([key]) => !stored.has(key),
+          ),
+        ),
+        ...own,
+      },
+    ]),
+  );
+}
 
 export interface VersionRow {
   version: number;
@@ -95,7 +117,12 @@ export interface LoadedCatalog {
 }
 
 /** One version as the catalog type (see src/shared/catalog/types.ts) plus its per-plan entitlement values. */
-export async function loadCatalog(db: D1Database, row: VersionRow): Promise<LoadedCatalog> {
+/** `withNewer: false` reads the stored rows only (for comparing a draft with its base). */
+export async function loadCatalog(
+  db: D1Database,
+  row: VersionRow,
+  withNewer = true,
+): Promise<LoadedCatalog> {
   const r = await readRows(db, row.version);
   const doc = JSON.parse(row.doc_json) as Pick<Catalog, 'groups' | 'terms' | 'currency'> & {
     eventPass: Omit<Catalog['eventPass'], 'sizes'>;
@@ -173,7 +200,10 @@ export async function loadCatalog(db: D1Database, row: VersionRow): Promise<Load
     switches: Object.fromEntries(r.switches.map((s) => [s.key, JSON.parse(s.value)])),
     terms: doc.terms,
   } as unknown as Catalog;
-  return { catalog, planValues };
+  return {
+    catalog,
+    planValues: withNewer && row.status === 'published' ? withNewerKeys(planValues) : planValues,
+  };
 }
 
 const ORDER: readonly string[] = PLAN_IDS;

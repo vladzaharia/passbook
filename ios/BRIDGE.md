@@ -42,7 +42,8 @@ The code H is never logged or stored. A tapped `/auth/oidc/start` link in the pa
 - The binding cookie is `__Host-wallet_native`: Secure, HttpOnly, SameSite=Lax, Path=/, host-only, 300 seconds. The app removes it when the exchange page settles (loaded or failed), and on cancel, error, timeout, page change, crash and scene teardown.
 - The web OIDC flow never runs in the web view. A navigation to `/auth/oidc/start` on `passbook.mobile` is cancelled whatever started it (link, form, script, redirect, subframe, new window). It starts a native flow only when the main frame of a bridge page asked; anything else is dropped.
 - Polaris ID (`id.plrs.im`, its subdomains, with or without the root dot) never loads in the web view and never reaches Safari. Every navigation type is checked, including `.other` and new windows, before any load. An end-session navigation (it names `post_logout_redirect_uri`) loads that address in the web view when it is a PassBook page, else `/scan`. Any other issuer address is refused.
-- `signIn` is honoured only from the main frame of a page on a bridge origin.
+- `signIn` is honoured only from the main frame of a page on a bridge origin, at any path (the admin step-up dialog sends it from `/admin`).
+- One helper, `NavigationPolicy.trustsPage`, makes every trust decision (messages, emitted events, camera, capabilities, customer display, sign-in). It reads the main frame's `webView.url`, never a frame's request URL, so all gates see the same page. `hello`, `signIn`, `openSettings`, `openWindow`, `download`, `print` and the events `signInEnded` and `shellResult` work from any page on the bridge origin; `ready` goes to any such page after its `hello`, with the feature names only; `capabilities` and the capability fields stay `/scan`-only. Every other op and event needs `/scan` or `/scan/…`. The path check is defence in depth, not isolation: real isolation needs the scanner on its own `scan.` origin (owner's decision).
 
 ## Event `signInEnded` with `id: "link"`
 
@@ -55,6 +56,18 @@ A link that loads a page while a flow runs ends the flow like any navigation doe
 ## Re-runs on defaults changes
 
 `UserDefaults.didChangeNotification` re-runs the managed pairing check on every change to the app's defaults. The stored fingerprint of an applied `pairUrl` keeps the link from loading again. The scanner page shows `previewPair` and asks for confirmation before it pairs, so a link never pairs on its own.
+
+## One-way upgrade: website data store
+
+Both web views (scanner and customer display) use a dedicated `WKWebsiteDataStore(forIdentifier:)`. On the first launch after upgrading, the old default store is purged once: a paired device must pair again, and scans queued but not yet synced are lost. There is no way back to the old store. Production has no scanners, so this is accepted.
+
+## Legacy NDEF session
+
+`nfcRead` on the legacy NDEF session used to end with `cancelled` on wire v1. It now emits a v2 `nfc-tag` scan with `tech: "unknown"` and no `uid`; on v1 it still emits `cancelled`. Pages that need a uid must use `tagRead`.
+
+## On-tag records
+
+A signed on-tag record must stay under 1024 bytes of decoded text. A larger record is skipped, the app logs `nfc.ndefRecordSkipped`, and the web gets no event for it.
 
 ## Links
 
@@ -79,3 +92,24 @@ Key `com.apple.configuration.managed`:
 | `pairUrl` | `https://passbook.mobile/scan#pair=<code>`, applied once per distinct value |
 
 Anything else is dropped. Only a hash of an applied `pairUrl` is remembered. Launch order: opening link, new `pairUrl`, `startUrl`, `/scan`.
+
+## Displays
+
+Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in `ready.features`; the page gets events and answers only when its `hello` listed `displays`.
+
+| Message | Behaviour |
+| --- | --- |
+| `displays` (event) | after `hello` and on every change: `main` (view minus safe area, CSS px), `outer` (cover, Duo only; `needsCamera` until the camera-capture scene connects, `notOffered` below iOS 27.1), `external` (only while connected). `deviceKind` is `tablet`, `foldable` or `phone` |
+| `assignDisplays` | full mapping, a region left out goes Off. `customer` and `off` only; `UNSUPPORTED_ROLE` for anything else, `REGION_UNAVAILABLE` for a region not listed, `UNSUPPORTED` for a bad map. All or nothing; answers `displaysResult` |
+| `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 8192 bytes (counted as `JSON.stringify` does, `/` unescaped) or null |
+
+The shell loads `/scan?display-role=customer&region=<id>` in a secondary web view with `PassBookCustomerDisplay` and no `PassBookNative`, main frame limited to the bridge origin. The external scene role is `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.plist`. The secondary view shares the scanner data store and may load only `/scan` with `display-role`. Legacy `customerStatus` and `customerBranding` reach role pages as `status`/`branding` plus `onmessage`, and a page that loads later gets the current values. A main reload, disconnect, Off or teardown clears the slot and forgets the role; a role page that crashes more than 3 times a minute closes its region. A display size change sends `displays`. the main web view is never touched.
+
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames` and `responses` are never logged.

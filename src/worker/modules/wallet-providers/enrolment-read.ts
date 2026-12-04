@@ -8,7 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { walletProviderIssuance } from './provider-policy.ts';
 import { credentialById, findActiveCredential } from './repo-credentials.ts';
-import { type EnrolmentRow, enrolmentsOf, freshCheckId, testRoundTrip } from './repo-enrolments.ts';
+import { type EnrolmentRow, enrolmentsOf, freshCheckId } from './repo-enrolments.ts';
 import { enrolmentState } from './wallet-availability.ts';
 
 type Mode = 'live' | 'test';
@@ -22,7 +22,6 @@ function sessionOf(auth: SessionAuth): SessionAuth {
 
 export async function enrolmentView(
   ctx: ServiceContext,
-  orgId: string,
   mode: Mode,
   provider: Provider,
   row: EnrolmentRow | null,
@@ -36,7 +35,6 @@ export async function enrolmentView(
     source?.current_version_id && source.revoked_at === null
       ? (await freshCheckId(db, source.id, source.current_version_id, ctx.clock.now())) !== null
       : false;
-  const roundTrip = mode === 'live' ? (await testRoundTrip(db, orgId, provider)) !== null : null;
   const state = enrolmentState(row);
   return {
     mode,
@@ -46,7 +44,7 @@ export async function enrolmentView(
     platformAvailable: platform?.current_version_id != null,
     state,
     enrolmentRevision: row?.enrolment_revision ?? 0,
-    prerequisites: { check, roundTrip },
+    prerequisites: { check },
     hold:
       row?.platform_hold_at != null
         ? { at: row.platform_hold_at, reason: row.platform_hold_reason ?? '' }
@@ -67,7 +65,6 @@ export async function listEnrolments(
     items.push(
       await enrolmentView(
         ctx,
-        orgId,
         auth.mode,
         provider,
         rows.find((r) => r.provider === provider) ?? null,

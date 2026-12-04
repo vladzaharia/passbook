@@ -69,7 +69,7 @@ describe('AppShell', () => {
       const bar = container.querySelector('[data-menubar]') as HTMLElement;
       expect(within(bar).queryByRole('link', { name: 'Admin' })).toBeNull();
       expect(within(bar).queryByRole('link', { name: 'My passes' })).toBeNull();
-      expect(within(bar).getAllByRole('link', { name: 'PassBook' }).length).toBeGreaterThan(0);
+      expect(within(bar).getAllByRole('link', { name: /^PassBook/ }).length).toBeGreaterThan(0);
       const buttons = within(bar).getAllByRole('button');
       expect(buttons.at(-1)).toHaveAccessibleName('Account menu');
       unmount();

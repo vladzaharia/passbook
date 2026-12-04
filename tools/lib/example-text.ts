@@ -105,6 +105,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     'approval.note': ['I was not at the door at that time.'],
     // passes/bulk-service.ts: the reason a ticket was left out of a print run.
     'skipped.reason': ['Paper is off for Quickstart ticket'],
+    // modules/data-requests: a holder's own words on a request.
+    note: ['I no longer use this venue.'],
   },
   templates: {
     // templates/package/images.ts: the warnings a package check writes.
@@ -115,6 +117,7 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     note: ['Logo and colors match the brand guide.'],
     text: ['Make a day pass with a stamp for each visit.', 'Added the stamp card.'],
     'rollback.reason': ['The new logo is cropped on older iPhones.'],
+    reason: ['The approved logo was withdrawn after review.'],
   },
   rollouts: {
     // templates/rollout.ts and the rebuild's recorded errors.

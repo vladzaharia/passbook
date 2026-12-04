@@ -11,6 +11,7 @@ import { BroadcastsResource } from './resources/broadcasts.ts';
 import { BundlesResource } from './resources/bundles.ts';
 import { ConnectionsResource } from './resources/connections.ts';
 import { ConnectorsResource } from './resources/connectors.ts';
+import { DataRequestsResource } from './resources/data-requests.ts';
 import { DeliveriesResource } from './resources/deliveries.ts';
 import { EventsResource } from './resources/events.ts';
 import { HoldersResource } from './resources/holders.ts';
@@ -68,6 +69,7 @@ export class Resources {
   readonly bundles: BundlesResource;
   readonly connections: ConnectionsResource;
   readonly connectors: ConnectorsResource;
+  readonly dataRequests: DataRequestsResource;
   readonly deliveries: DeliveriesResource;
   readonly events: EventsResource;
   readonly holders: HoldersResource;
@@ -123,6 +125,7 @@ export class Resources {
     this.bundles = new BundlesResource(core);
     this.connections = new ConnectionsResource(core);
     this.connectors = new ConnectorsResource(core);
+    this.dataRequests = new DataRequestsResource(core);
     this.deliveries = new DeliveriesResource(core);
     this.events = new EventsResource(core);
     this.holders = new HoldersResource(core);

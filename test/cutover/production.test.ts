@@ -162,7 +162,7 @@ describe('production shapes: other tables', () => {
       ),
     ).toEqual({
       session_id: 'ss-1',
-      surface: 'auto',
+      surface: 'phone',
       overrides: '{"sound":false}',
       device_key: 'dk-1',
     });

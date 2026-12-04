@@ -9,6 +9,7 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { buildDevicePass } from './device-pass-build.ts';
 import { devicePassEnabled } from './device-pass-identity.ts';
 import { deviceEvent, pushDevicePass } from './device-pass-push.ts';
+import { sealDevicePassPush } from './device-pass-push-seal.ts';
 import { devicePassIdOf, tokenIsValid } from './device-pass-token.ts';
 import {
   type DevicePassRow,
@@ -95,7 +96,7 @@ export async function registerDevicePass(
   const added = await addDevice(ctx.env.DB, {
     devicePassId: row.id,
     deviceId: input.deviceId,
-    pushToken: input.pushToken,
+    pushToken: await sealDevicePassPush(ctx.env, row.id, input.deviceId, input.pushToken),
     now,
     max: DEVICE_PASS_MAX_DEVICES,
   });

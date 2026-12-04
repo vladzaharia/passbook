@@ -438,6 +438,7 @@ describe('L items', () => {
         'lookup',
         'proveSignup',
         'setDisabled',
+        'setProtectedMember',
         'snapshot',
       ].sort(),
     );

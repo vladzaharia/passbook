@@ -16,6 +16,9 @@ export interface RunEnv {
   blocked: ReadonlySet<string>;
   /** Keeps the `idp-sync` lease alive; called after each subject. */
   renew: () => Promise<void>;
+  /** The run's one delegable sweep (`heldRuleTargets`), and whether its failure was logged. */
+  sweep?: Promise<number | null>;
+  heldLogged?: boolean;
 }
 
 /** More owner removals than this in an hour is a fault in the feed, not an owner's edit: they are recorded, not acted on. */

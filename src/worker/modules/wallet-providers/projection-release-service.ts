@@ -3,7 +3,9 @@ import type {
   RollbackTemplateRelease,
   TemplateRelease,
 } from '../../../shared/contracts/template-releases.ts';
+import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { FeatureNotIncludedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { authorizeTemplateWrite } from '../templates/access.ts';
@@ -26,6 +28,12 @@ import {
   storeReleaseArt,
 } from './projection-service-support.ts';
 import { isSystemAuthored, type ProjectionAuthority } from './projection-system-authority.ts';
+import {
+  WalletProviderDisabledError,
+  walletEnrolmentIssues,
+  walletOrgDisabledReason,
+} from './provider-policy.ts';
+import { findEnrolmentGateRowById, walletEntitled } from './repo-enrolment-gate.ts';
 import { writeProjectionRelease } from './repo-projection-release-write.ts';
 import type { ProjectionCandidate, ProjectionScope } from './repo-projection-store.ts';
 import { ensureSamsungCard } from './samsung-verification.ts';
@@ -35,6 +43,37 @@ import { ensureSamsungCard } from './samsung-verification.ts';
  * must outlast that work, or the publish reads the card again.
  */
 export const CARD_STATE_MARGIN_MS = 60_000;
+
+/**
+ * A release or its approval stages nothing for a wallet the org's plan lacks, or whose enrolment is off, revoked
+ * or held. `accountId` is the candidate's own enrolment: a brand account held or off on its own stops it too.
+ */
+export async function assertWalletOpen(
+  db: D1Database,
+  scope: ProjectionScope,
+  accountId?: string | null,
+): Promise<void> {
+  const reason = await walletOrgDisabledReason(db, scope.provider, scope.orgId, scope.mode);
+  if (reason === 'not_included') {
+    const feature = `wallet.${scope.provider}` as const;
+    throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
+  }
+  if (reason) throw new WalletProviderDisabledError(scope.provider, reason);
+  if (
+    accountId &&
+    !walletEnrolmentIssues(
+      await findEnrolmentGateRowById(db, accountId, scope.orgId, scope.mode, scope.provider),
+    )
+  )
+    throw new WalletProviderDisabledError(scope.provider, 'not_enrolled');
+}
+
+/** The plan check alone: a rollback restores an approved release and sends nothing while the wallet is closed. */
+async function assertWalletIncluded(db: D1Database, scope: ProjectionScope): Promise<void> {
+  if (await walletEntitled(db, scope.provider, scope.orgId)) return;
+  const feature = `wallet.${scope.provider}` as const;
+  throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
+}
 
 export async function publish(
   ctx: ServiceContext,
@@ -55,6 +94,7 @@ export async function publish(
   )
     throw changed();
   const db = ctx.env.DB;
+  if (action === 'release') await assertWalletOpen(db, scope, candidate.accountId);
   const head = await getLatestRelease(db, scope);
   if ((head?.generation ?? 0) !== expectedGeneration) throw changed();
   if (!publishableSchema(candidate.provider, candidate.projection.schema))
@@ -119,6 +159,7 @@ export async function publishProjectionRelease(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:publish');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
+  await assertWalletOpen(ctx.env.DB, scope);
   const candidate = await scopedCandidate(ctx, scope, body.candidateId, body.candidateHash);
   const approval = await getApproval(ctx.env.DB, body.approvalId);
   if (!approval) throw changed();
@@ -144,6 +185,7 @@ export async function rollbackProjectionRelease(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:publish');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
+  await assertWalletIncluded(ctx.env.DB, scope);
   const target = await getRelease(ctx.env.DB, body.releaseId);
   if (
     !target ||

@@ -19,7 +19,7 @@ func main() {
 	var body passbook.ScanningSessionsDevicesCreateBody
 	if err := json.Unmarshal([]byte(`{
   "name": "Side door phone",
-  "surface": "auto"
+  "surface": "phone"
 }`), &body); err != nil {
 		panic(err)
 	}
