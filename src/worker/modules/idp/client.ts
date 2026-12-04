@@ -18,6 +18,7 @@ export function normaliseHealth(h: IdpHealth): IdpHealth {
     setupBlock: old ? [BINDING_OUTDATED] : h.setupBlock,
     signup: h.signup ?? null,
     client: h.client ?? null,
+    features: h.features ?? { protectedMembers: false },
   };
 }
 
