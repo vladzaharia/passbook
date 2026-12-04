@@ -22,19 +22,28 @@
       {
         "kind": "photo",
         "box": {
-          "x": 119,
-          "y": 92,
-          "w": 120,
-          "h": 150
+          "x": 0,
+          "y": 0,
+          "w": 358,
+          "h": 304
         },
-        "mask": "arch",
+        "mask": {
+          "kind": "ellipse",
+          "fade": {
+            "bottom": 96
+          }
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.12
+        },
+        "detail": {
+          "order": "over",
+          "opacity": 0.45
+        },
         "treatment": "duotone",
         "ink": "label",
-        "levels": 12,
-        "ring": {
-          "ink": "label",
-          "width": 1.5
-        },
+        "levels": 8,
         "fallback": {
           "kind": "initials",
           "input": "name"

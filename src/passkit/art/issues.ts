@@ -1,7 +1,7 @@
 import type { PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
-import { artManifestSchema, PHOTO_MAX, POSTER, POSTER_SAFE } from './schema.ts';
+import { artManifestSchema, POSTER } from './schema.ts';
 
-/** Manifest-level checks for the `art` block: shape, style, input and the poster's safe area. */
+/** Manifest-level checks for the `art` block: shape, style, input and the box inside the poster. */
 export function artIssues(manifest: TemplateManifest, passJson?: PassJson): ValidationIssue[] {
   const block = manifest.art as unknown;
   if (block === undefined) return [];
@@ -29,21 +29,8 @@ export function artIssues(manifest: TemplateManifest, passJson?: PassJson): Vali
     if (props && !(layer.fallback.input in props))
       issues.push(error('ART_INPUT', `${layer.fallback.input} is not an input.`, `${at}/fallback`));
     const { x, y, w, h } = layer.box;
-    if (
-      x < POSTER_SAFE.x ||
-      y < POSTER_SAFE.y ||
-      x + w > POSTER_SAFE.x + POSTER_SAFE.w ||
-      y + h > POSTER_SAFE.y + POSTER_SAFE.h
-    )
-      issues.push(error('ART_BOX', 'The photo box leaves the poster safe area.', `${at}/box`));
-    if (w > PHOTO_MAX.w || h > PHOTO_MAX.h || x + w > POSTER.w)
-      issues.push(
-        error(
-          'ART_BOX',
-          `The photo box is larger than ${PHOTO_MAX.w}x${PHOTO_MAX.h}.`,
-          `${at}/box`,
-        ),
-      );
+    if (x < 0 || y < 0 || x + w > POSTER.w || y + h > POSTER.h)
+      issues.push(error('ART_BOX', 'The layer box leaves the poster.', `${at}/box`));
   });
   return issues;
 }

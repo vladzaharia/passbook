@@ -2,12 +2,18 @@ import { z } from 'zod';
 
 /** Poster points on the 358x448 artwork canvas; @2x and @3x are derived. */
 export const POSTER = { w: 358, h: 448 } as const;
-/** Apple draws text in the header band and over the footer: a layer stays clear of both. */
-export const POSTER_SAFE = { x: 16, y: 64, w: 326, h: 244 } as const;
-/** A larger box would upscale the 270 px member photo past what posterizing hides. */
-export const PHOTO_MAX = { w: 120, h: 150 } as const;
+/**
+ * Where Apple draws text over the artwork, in poster points: the header fields top right, the code
+ * lower right, the name and fields along the bottom. The scrim keeps these dark under any photo.
+ */
+export const POSTER_ZONES = {
+  header: { x: 150, y: 12, w: 196, h: 52 },
+  qr: { x: 202, y: 262, w: 144, h: 144 },
+  footer: { x: 12, y: 316, w: 334, h: 120 },
+} as const;
 
 const pt = z.number().min(0).max(448);
+const fadePt = z.number().min(0).max(240);
 const ink = z.union([
   z.enum(['foreground', 'label', 'background']),
   z.string().regex(/^#[0-9a-f]{6}$/i),
@@ -16,17 +22,35 @@ const ink = z.union([
 export const photoLayerSchema = z
   .object({
     kind: z.literal('photo'),
+    /** Where the layer lives, in poster points. A box on the poster's edge bleeds off it. */
     box: z.object({ x: pt, y: pt, w: pt.min(16), h: pt.min(16) }).strict(),
-    mask: z.enum(['circle', 'rounded', 'arch']),
-    radius: z.number().min(0).max(60).optional(),
-    treatment: z.enum(['duotone', 'mono', 'natural']),
-    ink: ink.optional(),
-    levels: z.union([z.literal(8), z.literal(12), z.literal(16)]).optional(),
-    ring: z
-      .object({ ink, width: z.number().min(0.5).max(6) })
+    /** The shape of the layer's coverage; `fade` feathers each edge inward, in poster points. */
+    mask: z
+      .object({
+        kind: z.enum(['rect', 'ellipse']),
+        fade: z
+          .object({ top: fadePt, right: fadePt, bottom: fadePt, left: fadePt })
+          .partial()
+          .strict()
+          .optional(),
+      })
+      .strict(),
+    /** Which part of the photo stays in frame when it is cropped to the box; 0..1, top-left origin. */
+    anchor: z
+      .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
       .strict()
       .optional(),
-    /** What the frame holds when the pass has no photo: the holder's initials, from this input. */
+    /** The template's own line art: drawn `over` the layer at `opacity`, or left `under` it. */
+    detail: z
+      .object({ order: z.enum(['over', 'under']), opacity: z.number().min(0).max(1) })
+      .strict()
+      .optional(),
+    /** Strongest coverage of the layer, 0..1. Default 0.92. */
+    opacity: z.number().min(0.2).max(1).optional(),
+    treatment: z.enum(['duotone', 'mono', 'natural']),
+    ink: ink.optional(),
+    levels: z.union([z.literal(8), z.literal(10), z.literal(12), z.literal(16)]).optional(),
+    /** What the layer holds when the pass has no photo: the holder's initials, from this input. */
     fallback: z
       .object({
         kind: z.literal('initials'),
@@ -41,7 +65,7 @@ export const artManifestSchema = z
     v: z.literal(1),
     /** Layers draw in order; P1 has one `photo` layer. */
     layers: z.array(photoLayerSchema).min(1).max(1),
-    /** `auto`: a gradient under the header and footer text bands. Default `auto`. */
+    /** `auto`: a gradient under the header, code and footer text. Default `auto`. */
     scrim: z.enum(['auto', 'none']).optional(),
   })
   .strict();

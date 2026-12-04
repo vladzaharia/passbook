@@ -26,8 +26,8 @@ const manifest = {
     layers: [
       {
         kind: 'photo',
-        box: { x: 119, y: 92, w: 120, h: 150 },
-        mask: 'arch',
+        box: { x: 0, y: 0, w: 358, h: 304 },
+        mask: { kind: 'ellipse', fade: { bottom: 96 } },
         treatment: 'duotone',
         fallback: { kind: 'initials', input: 'name' },
       },
