@@ -176,6 +176,9 @@ describe('New user wizard bodies', () => {
       within(dialog).getByRole('button', { name: 'Send invitation', hidden: true }),
     ).toBeEnabled();
     setStepUpPhase('confirmed');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('Could not send')).toBeNull();
+    expect(within(dialog).getByText('Review')).toBeInTheDocument();
     await runStepUpRetry();
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies).toHaveLength(1);

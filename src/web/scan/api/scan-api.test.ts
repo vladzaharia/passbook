@@ -311,7 +311,6 @@ describe('createScanApi', () => {
         'rollCallMarks',
         'roster',
         'session',
-        'setRole',
         'signOut',
         'signOutPerson',
         'staffNewPin',
