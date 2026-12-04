@@ -23,10 +23,18 @@ final class UncaughtRecorder implements Thread.UncaughtExceptionHandler {
         try {
             String line = clock.getAsLong() + "\t" + CrashReducer.throwable(error.getClass().getName(), error.getStackTrace());
             Files.write(file.toPath(), line.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException | RuntimeException ignored) {
-            // Recording must not hide the crash.
+        } catch (IOException | RuntimeException failure) {
+            android.util.Log.w("PassBook", "diagnostics.record_failed"); // must not hide the crash
         }
         if (previous != null) previous.uncaughtException(thread, error);
+    }
+
+    /** Chains a recorder once per process; false when one is already installed. */
+    static boolean install(File file, LongSupplier clock) {
+        Thread.UncaughtExceptionHandler current = Thread.getDefaultUncaughtExceptionHandler();
+        if (current instanceof UncaughtRecorder) return false;
+        Thread.setDefaultUncaughtExceptionHandler(new UncaughtRecorder(file, current, clock));
+        return true;
     }
 
     /** The recorded crash as a report, removing the file; null when there is none or it is damaged. */
@@ -38,6 +46,7 @@ final class UncaughtRecorder implements Thread.UncaughtExceptionHandler {
             String detail = CrashReducer.code(parts.length > 1 ? parts[1] : "", CrashReducer.MAX_DETAIL);
             return new CrashReport("u" + at, "crash", at, appVersion, os, detail);
         } catch (IOException | RuntimeException damaged) {
+            android.util.Log.w("PassBook", "diagnostics.record_damaged");
             return null;
         } finally {
             //noinspection ResultOfMethodCallIgnored

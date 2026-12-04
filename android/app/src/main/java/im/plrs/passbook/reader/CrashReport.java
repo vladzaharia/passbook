@@ -30,6 +30,7 @@ final class CrashReport {
             return new CrashReport(json.getString("id"), json.getString("kind"), json.getLong("at"),
                 json.getString("appVersion"), json.getString("os"), json.getString("detail"));
         } catch (JSONException damaged) {
+            android.util.Log.w("PassBook", "diagnostics.report_damaged");
             return null;
         }
     }

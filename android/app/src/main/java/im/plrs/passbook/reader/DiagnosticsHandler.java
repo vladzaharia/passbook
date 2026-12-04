@@ -39,8 +39,7 @@ final class DiagnosticsHandler implements BridgeHandler {
         } catch (RuntimeException failure) {
             Log.w("PassBook", "diagnostics.collect_failed");
         }
-        Thread.setDefaultUncaughtExceptionHandler(new UncaughtRecorder(record,
-            Thread.getDefaultUncaughtExceptionHandler(), System::currentTimeMillis));
+        UncaughtRecorder.install(record, System::currentTimeMillis);
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -73,12 +72,21 @@ final class DiagnosticsHandler implements BridgeHandler {
         ctx.send(event);
     }
 
+    /** The ids of a valid ack (1 to 20 strings), or null. */
+    static List<String> ackIds(JSONArray ids) {
+        if (ids == null || ids.length() == 0 || ids.length() > CrashQueue.MAX) return null;
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < ids.length(); i++) {
+            Object id = ids.opt(i);
+            if (id instanceof String && !((String) id).isEmpty()) out.add((String) id);
+        }
+        return out.isEmpty() ? null : out;
+    }
+
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         if (queue == null) return;
-        JSONArray ids = message.optJSONArray("ids");
-        if (ids == null) return;
-        List<String> acknowledged = new ArrayList<>();
-        for (int i = 0; i < ids.length(); i++) acknowledged.add(ids.optString(i));
+        List<String> acknowledged = ackIds(message.optJSONArray("ids"));
+        if (acknowledged == null) { Log.w("PassBook", "diagnostics.ack_refused"); return; }
         queue.ack(acknowledged);
     }
 }

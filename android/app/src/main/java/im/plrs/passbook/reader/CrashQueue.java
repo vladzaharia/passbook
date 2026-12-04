@@ -26,9 +26,9 @@ final class CrashQueue {
         load();
     }
 
-    long lastExit() { return lastExit; }
+    synchronized long lastExit() { return lastExit; }
 
-    List<CrashReport> pending() { return List.copyOf(reports); }
+    synchronized List<CrashReport> pending() { return List.copyOf(reports); }
 
     /** Adds a report. A repeated id is ignored; past {@link #MAX} the oldest is dropped. */
     synchronized boolean add(CrashReport report) {
@@ -48,6 +48,7 @@ final class CrashQueue {
     }
 
     private void load() {
+        if (!file.exists()) return;
         try {
             JSONObject state = new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
             lastExit = state.optLong("lastExit", 0);
@@ -57,8 +58,9 @@ final class CrashQueue {
                 CrashReport report = item == null ? null : CrashReport.fromJson(item);
                 if (report != null) reports.add(report);
             }
-        } catch (IOException | JSONException | RuntimeException absentOrDamaged) {
-            reports.clear(); // a missing or damaged file starts an empty queue
+        } catch (IOException | JSONException | RuntimeException damaged) {
+            android.util.Log.w("PassBook", "diagnostics.queue_damaged");
+            reports.clear();
         }
     }
 

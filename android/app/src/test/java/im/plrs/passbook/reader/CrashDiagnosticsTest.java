@@ -86,6 +86,41 @@ public final class CrashDiagnosticsTest {
         assertEquals(500L, new CrashQueue(file).lastExit());
     }
 
+    @Test public void recorderInstallsOncePerProcess() throws Exception {
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        try {
+            File file = folder.newFile("r.rec");
+            assertTrue(UncaughtRecorder.install(file, () -> 1L));
+            Thread.UncaughtExceptionHandler first = Thread.getDefaultUncaughtExceptionHandler();
+            assertFalse(UncaughtRecorder.install(file, () -> 2L));
+            assertTrue(first == Thread.getDefaultUncaughtExceptionHandler());
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
+    @Test public void ackIdsAreOneToTwentyStrings() {
+        assertNull(DiagnosticsHandler.ackIds(null));
+        assertNull(DiagnosticsHandler.ackIds(new org.json.JSONArray()));
+        org.json.JSONArray many = new org.json.JSONArray();
+        for (int i = 0; i < 21; i++) many.put("i" + i);
+        assertNull(DiagnosticsHandler.ackIds(many));
+        many.remove(20);
+        assertEquals(20, DiagnosticsHandler.ackIds(many).size());
+        assertEquals(List.of("a"), DiagnosticsHandler.ackIds(new org.json.JSONArray(List.of("a", 5, ""))));
+        assertNull(DiagnosticsHandler.ackIds(new org.json.JSONArray(List.of(5))));
+    }
+
+    @Test public void queueReadsWhileAnotherThreadAcks() throws Exception {
+        CrashQueue queue = new CrashQueue(new File(folder.getRoot(), "t.json"));
+        for (int i = 0; i < 20; i++) queue.add(report("t" + i, i));
+        Thread acker = new Thread(() -> { for (int i = 0; i < 20; i++) queue.ack(List.of("t" + i)); });
+        acker.start();
+        for (int i = 0; i < 200; i++) queue.pending();
+        acker.join();
+        assertTrue(queue.pending().isEmpty());
+    }
+
     @Test public void damagedQueueFileStartsEmpty() throws Exception {
         File file = folder.newFile("q.json");
         java.nio.file.Files.write(file.toPath(), "{not json".getBytes());
