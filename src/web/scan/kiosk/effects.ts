@@ -1,5 +1,6 @@
 import { type KioskView, KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { ScanApiError } from '../api/scan-api.ts';
+import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
@@ -149,8 +150,16 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
         );
     case 'staffSignIn':
+    case 'staffBadge':
       try {
-        const session = await api.staffSignIn({ pin: fx.pin });
+        const session =
+          fx.t === 'staffBadge'
+            ? await api.staffBadge({
+                read: { code: fx.code, method: fx.method === 'hid' ? 'wedge' : fx.method },
+              })
+            : fx.challenge
+              ? await api.staffBadgePin({ challenge: fx.challenge, pin: fx.pin })
+              : await api.staffSignIn({ pin: fx.pin });
         if (!session.staff)
           return dispatch({ type: 'staffFail', epoch: fx.epoch, error: 'no_staff' });
         dispatch({
@@ -159,6 +168,8 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           who: { name: session.staff.name, role: session.staff.role },
         });
       } catch (error) {
+        if (error instanceof BadgePinRequired)
+          return dispatch({ type: 'staffChallenge', epoch: fx.epoch, challenge: error.challenge });
         const code = error instanceof ScanApiError ? error.code : 'server_error';
         // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
         const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;

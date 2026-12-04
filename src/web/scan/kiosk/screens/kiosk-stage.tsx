@@ -84,7 +84,9 @@ export function KioskStage({
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
   const refused =
     scr.s === 'view' && (scr.view.screen === 'see_desk' || scr.view.screen === 'locked');
-  useKioskInput(controller, video, readable, useCallback(setCamera, []), refused);
+  // The staff pad reads a badge too (K2g), until a read asks for its PIN.
+  const badgeReadable = scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null;
+  useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const [lockedTitle = '', ...lockedRest] = KIOSK_COPY.findMe.locked.split('. ');
