@@ -323,6 +323,7 @@ describe('step-up route inventory', () => {
         "PATCH /api/v1/broadcasts/:id",
         "PATCH /api/v1/connections/:id",
         "PATCH /api/v1/orgs/:id/memberships/:membershipId",
+        "PATCH /api/v1/orgs/:orgId/brands/:brandId",
         "PATCH /api/v1/platform/billing/quotes/:id",
         "PATCH /api/v1/platform/idp/groups/:key",
         "PATCH /api/v1/platform/idp/groups/:key/claims",
