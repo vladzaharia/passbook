@@ -25,7 +25,7 @@ import {
   withBindings,
 } from './paper-content-bind.ts';
 import { ART_ORDER, plainOnly, wantsPhoto } from './paper-content-util.ts';
-import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
+import { checkInOnce, dateOnlyValues, declaredTimes, plain, printZone } from './paper-declared.ts';
 import { designSlots } from './paper-design-slots.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
 import { type Info, ISO, type Kinded, kindContent, kindOf } from './paper-kinds.ts';
@@ -128,39 +128,6 @@ const text = (v: RoleValue | undefined): string | undefined => {
   if (v.kind === 'text' || v.kind === 'number') return v.text;
   return undefined;
 };
-
-const plain = (v: unknown): string | undefined =>
-  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
-
-const FIELD_GROUPS = [
-  'headerFields',
-  'primaryFields',
-  'secondaryFields',
-  'auxiliaryFields',
-  'backFields',
-  'footerFields',
-];
-
-/** Values of fields the pass declares date-only (a date style, no time style). The day is the one the value is written in, whatever its time or offset. */
-function dateOnlyValues(passJson: PassJson): Set<string> {
-  const out = new Set<string>();
-  const timed = new Set<string>();
-  const block = (passJson as unknown as Record<string, unknown>)[styleOf(passJson) ?? ''];
-  if (!block || typeof block !== 'object') return out;
-  for (const group of FIELD_GROUPS) {
-    const list = (block as Record<string, unknown>)[group];
-    if (!Array.isArray(list)) continue;
-    for (const f of list as Record<string, unknown>[]) {
-      if (typeof f.value !== 'string') continue;
-      if (f.dateStyle && f.dateStyle !== 'PKDateStyleNone' && f.timeStyle === 'PKDateStyleNone')
-        out.add(f.value);
-      else if (f.timeStyle && f.timeStyle !== 'PKDateStyleNone') timed.add(f.value);
-    }
-  }
-  // An instant another field shows a time for (an event's date and time boxes) is still an instant.
-  for (const v of timed) out.delete(v);
-  return out;
-}
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;

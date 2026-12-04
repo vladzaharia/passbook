@@ -1,10 +1,11 @@
 /** What the template itself says about its times and check-in, for the ticket's start, end and one-use line. */
-import type { Personalization, TemplateManifest } from '../types.ts';
+import type { PassJson, Personalization, TemplateManifest } from '../types.ts';
+import { styleOf } from '../wallets/view-fields.ts';
 import { isUtcClock, paperZoneOf } from './paper-format.ts';
 import { ISO } from './paper-kinds-base.ts';
 
 type Manifest = Pick<TemplateManifest, 'behaviors' | 'scan'>;
-const plain = (v: unknown): string | undefined =>
+export const plain = (v: unknown): string | undefined =>
   typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
 /** Every check-in action admits once: only then does the print say "once". */
@@ -57,4 +58,34 @@ export function printZone(
   if (orgZone && isUtcClock(ref) && paperZoneOf(undefined, orgZone) === orgZone)
     return { zone: orgZone, zoneNamed: true };
   return { ...(own ? { zone: own } : {}), zoneNamed: false };
+}
+
+const FIELD_GROUPS = [
+  'headerFields',
+  'primaryFields',
+  'secondaryFields',
+  'auxiliaryFields',
+  'backFields',
+  'footerFields',
+];
+
+/** Values of fields the pass declares date-only (a date style, no time style). The day is the one the value is written in, whatever its time or offset. */
+export function dateOnlyValues(passJson: PassJson): Set<string> {
+  const out = new Set<string>();
+  const timed = new Set<string>();
+  const block = (passJson as unknown as Record<string, unknown>)[styleOf(passJson) ?? ''];
+  if (!block || typeof block !== 'object') return out;
+  for (const group of FIELD_GROUPS) {
+    const list = (block as Record<string, unknown>)[group];
+    if (!Array.isArray(list)) continue;
+    for (const f of list as Record<string, unknown>[]) {
+      if (typeof f.value !== 'string') continue;
+      if (f.dateStyle && f.dateStyle !== 'PKDateStyleNone' && f.timeStyle === 'PKDateStyleNone')
+        out.add(f.value);
+      else if (f.timeStyle && f.timeStyle !== 'PKDateStyleNone') timed.add(f.value);
+    }
+  }
+  // An instant another field shows a time for (an event's date and time boxes) is still an instant.
+  for (const v of timed) out.delete(v);
+  return out;
 }
