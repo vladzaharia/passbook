@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { kit } from '../scan/act-test-fixtures.ts';
 import { beforeRun } from '../scan/help-race-test-fixtures.ts';
@@ -7,7 +7,12 @@ import { RACE_HELP_TRANSITION } from '../scan/race-tags.ts';
 import { codeOf, key } from '../scan/test-kit.ts';
 import { held as heldGuest, helpRow, setupAdmit, tpl } from './admit-test-fixtures.ts';
 
-beforeAll(setupAdmit);
+let t0 = 0;
+beforeAll(async () => {
+  await setupAdmit();
+  t0 = kit.clock.now();
+});
+afterEach(() => kit.clock.set(t0));
 
 const noName = async (res: Response) => {
   const text = await res.clone().text();
@@ -93,5 +98,19 @@ describe('a stale approver shows nothing', () => {
     );
     expect(await code(out.result)).toBe('HELP_STALE');
     expect((await h.poll()).handle).toBeUndefined();
+  });
+
+  it('a grant given after the request expiry is still withdrawn, and its handle admits nobody', async () => {
+    const h = await heldGuest();
+    kit.clock.advance(100_000);
+    await h.approve();
+    const handle = (await h.poll()).handle ?? '';
+    expect(handle).not.toBe('');
+    kit.clock.advance(30_000);
+    const cancelled = await call(h.k.headers, h.id, 'cancel');
+    expect(cancelled.status, await cancelled.clone().text()).toBe(200);
+    const res = await h.confirm(handle);
+    expect(res.status).toBe(409);
+    await noName(res);
   });
 });

@@ -260,7 +260,8 @@ export async function cancelHelp(
       // An approved `kiosk_admit` grant is withdrawn too (K-D18).
       from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
       version: row.version,
-      now: ctx.clock.now(),
+      // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
+      now: row.state === 'approved' ? null : ctx.clock.now(),
     },
     { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
   );

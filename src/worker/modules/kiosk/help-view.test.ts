@@ -9,6 +9,7 @@ import {
   setupActionFixture,
 } from '../scan/help-raise-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
+import { answererSignedIn } from './repo-help-route.ts';
 
 beforeAll(setupActionFixture);
 
@@ -64,5 +65,25 @@ describe('help views for a kiosk device', () => {
     );
     const routed = (await (await bare(k2.headers)).json()) as { onTheWay: boolean };
     expect(routed.onTheWay).toBe(true);
+  });
+
+  it('counts only a connected Desk or Manager signed in, not Door scanners or kiosks (K-D20)', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const door = await s.device('scan');
+    await s.bind(door, 'door');
+    await s.device('kiosk');
+    const ask = (needs: 'desk' | 'manager') =>
+      answererSignedIn(kit.env.DB, {
+        orgId: kit.org.id,
+        mode: 'live',
+        sessionId: s.sessionId,
+        needs,
+        now: kit.clock.now(),
+      });
+    expect(await ask('desk')).toBe(false);
+    const manager = await s.device('scan');
+    await s.bind(manager, 'manager');
+    expect(await ask('desk')).toBe(true);
+    expect(await ask('manager')).toBe(true);
   });
 });
