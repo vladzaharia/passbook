@@ -2535,6 +2535,16 @@ class ScanningSessionsDevicesResource:
         """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
 
+    def set_type(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesSetTypeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesSetTypeResult:
+        """Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/type", body=body, result=m.ScanningSessionsDevicesSetTypeResult, **opts)
+
     def update(
         self,
         id: str,
@@ -3755,6 +3765,15 @@ class PassesAgreementsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def download_signature(
+        self,
+        id: str,
+        aid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/agreements/{_p(aid)}/signature", raw=True, **opts)
+
     def list(
         self,
         id: str,
@@ -4213,7 +4232,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesRotateLinkResult:
-        """Rotate the download link `POST /api/v1/passes/{id}/rotate-link`"""
+        """Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rotate-link", result=m.PassesRotateLinkResult, **opts)
 
     def send_email(
@@ -5317,7 +5336,7 @@ class WebhookEndpointsCapturesResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -5372,7 +5391,7 @@ class WebhookEndpointsDeliveriesResource:
         cursor: str | None = None,
         limit: int | None = None,
         state: _Literal["pending", "delivered", "failed", "cancelled"] | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -5519,7 +5538,7 @@ class ZapierSamplesResource:
 
     def retrieve(
         self,
-        event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"],
+        event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed", "scanner.type_changed"],
         **opts: _Unpack[RequestOptions],
     ) -> m.ZapierSamplesRetrieveResult:
         """A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`"""

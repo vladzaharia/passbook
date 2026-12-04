@@ -10888,6 +10888,30 @@
   }
  },
  {
+  "id": "passes.getPassesByIdAgreementsByAidSignature",
+  "call": "passes.agreements.download_signature",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/agreements/{aid}/signature",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "aid",
+    "py": "aid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "passes.getPassesByIdAssets",
   "call": "passes.assets.list",
   "published": true,
@@ -19792,6 +19816,94 @@
    "scannerId": "x",
    "paused": false,
    "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+  "call": "scanning_sessions.devices.set_type",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "scanner",
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "sessionId": "x",
+   "name": "x",
+   "deviceRole": "scan",
+   "surface": "auto",
+   "effectiveSurface": "phone",
+   "typeStatus": {
+    "state": "pending",
+    "requestedAt": 0,
+    "appliedAt": 0,
+    "reason": "unknown-type"
+   },
+   "overrides": {},
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "capabilities": {
+    "width": 0,
+    "height": 0,
+    "touch": false,
+    "camera": "unknown",
+    "keyboard": false,
+    "nativeBarcode": false,
+    "surfaces": [
+     "phone"
+    ],
+    "preferred": "phone"
+   },
+   "reportedAt": 0,
+   "paired": false,
+   "online": false,
+   "revoked": false,
+   "lastSeenAt": 0,
+   "updatedAt": 0,
+   "configRevision": 0,
+   "signIn": "paired",
+   "adminName": "x",
+   "resolved": {
+    "type": "scanner",
+    "shows": "scanner",
+    "reason": "plan"
+   },
+   "warnings": [
+    {
+     "code": "kiosk-settings-required"
+    }
+   ],
+   "refusal": {
+    "code": "DEVICE_TYPE_UNSUPPORTED"
+   }
   }
  },
  {

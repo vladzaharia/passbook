@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
+import { all, batch, chunk, first, placeholders, stmt } from '../../platform/db.ts';
 import { ORG_SERVES_SQL } from '../orgs/repo.ts';
+import { type SealedPushToken, sealedColumns } from './push-token-seal.ts';
 import {
   type AppleCredential,
   appleCredentialParams,
@@ -73,16 +74,33 @@ export function registrationCountStmt(db: D1Database, passId: string) {
  */
 export async function addRegistration(
   db: D1Database,
-  r: { deviceId: string; pass: AppleCredential; pushToken: string; now: number },
+  r: {
+    deviceId: string;
+    pass: AppleCredential;
+    /** The token sealed for the shared device row (empty pass id) and for this registration. */
+    pushToken: { device: SealedPushToken; registration: SealedPushToken };
+    now: number;
+  },
 ): Promise<boolean> {
   const { pass } = r;
   const results = await batch(db, [
     stmt(
       db,
-      `INSERT INTO devices (device_id, identity_id, push_token, updated_at)
-       SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
-       ON CONFLICT (device_id, identity_id) DO UPDATE SET updated_at = excluded.updated_at`,
-      [r.deviceId, pass.identityId, r.pushToken, r.now, ...appleCredentialParams(pass)],
+      `INSERT INTO devices (device_id, identity_id, push_token, kek_version, iv, wrapped_dek, ciphertext, updated_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
+       ON CONFLICT (device_id, identity_id) DO UPDATE SET updated_at = excluded.updated_at,
+         push_token = CASE WHEN devices.kek_version IS NULL THEN excluded.push_token ELSE devices.push_token END,
+         iv = CASE WHEN devices.kek_version IS NULL THEN excluded.iv ELSE devices.iv END,
+         wrapped_dek = CASE WHEN devices.kek_version IS NULL THEN excluded.wrapped_dek ELSE devices.wrapped_dek END,
+         ciphertext = CASE WHEN devices.kek_version IS NULL THEN excluded.ciphertext ELSE devices.ciphertext END,
+         kek_version = COALESCE(devices.kek_version, excluded.kek_version)`,
+      [
+        r.deviceId,
+        pass.identityId,
+        ...sealedColumns(r.pushToken.device),
+        r.now,
+        ...appleCredentialParams(pass),
+      ],
     ),
     stmt(
       db,
@@ -99,14 +117,14 @@ export async function addRegistration(
     ),
     stmt(
       db,
-      `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, created_at, credential_generation)
-       SELECT ?, ?, ?, ?, ?, ?
+      `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at, credential_generation)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
        WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)`,
       [
         r.deviceId,
         pass.identityId,
         pass.id,
-        r.pushToken,
+        ...sealedColumns(r.pushToken.registration),
         r.now,
         pass.credentialGeneration,
         ...appleCredentialParams(pass),
@@ -114,28 +132,6 @@ export async function addRegistration(
     ),
   ]);
   return (results[2]?.meta.changes ?? 0) > 0;
-}
-
-export async function updatePushToken(
-  db: D1Database,
-  r: { deviceId: string; pass: AppleCredential; pushToken: string },
-): Promise<boolean> {
-  const { pass } = r;
-  const result = await run(
-    db,
-    `UPDATE registrations SET push_token = ?
-     WHERE device_id = ? AND identity_id = ? AND pass_id = ? AND credential_generation = ?
-       AND EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql})`,
-    [
-      r.pushToken,
-      r.deviceId,
-      pass.identityId,
-      pass.id,
-      pass.credentialGeneration,
-      ...appleCredentialParams(pass),
-    ],
-  );
-  return result.changes > 0;
 }
 
 export async function removeRegistration(

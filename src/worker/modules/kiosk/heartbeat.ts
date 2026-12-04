@@ -12,6 +12,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { pausedAtOf } from '../scan/repo-device-pause.ts';
 import { upsertKioskStatus } from './repo-status-write.ts';
+import { kioskBeat } from './status-events.ts';
 
 type Heartbeat = z.infer<typeof KioskHeartbeatSchema>;
 type HeartbeatResult = z.infer<typeof KioskHeartbeatResultSchema>;
@@ -38,6 +39,7 @@ export async function kioskHeartbeat(
     ipPrefix: ipRatePrefix(ip),
     at: now,
   });
+  await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
   const [paused, entitlements] = await Promise.all([
     pausedAtOf(ctx.env.DB, scanner.orgId, scanner.mode, scanner.id),
     entitlementsOf(ctx, scanner.orgId),

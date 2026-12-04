@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEVICE_TYPES } from '../scan-roles.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 import {
   ScanHelpKindSchema,
@@ -19,6 +20,7 @@ export const SCAN_HELP_WEBHOOK_EVENTS = [
   'help_request.resolved',
   'help_request.expired',
   'scanner.status_changed',
+  'scanner.type_changed',
 ] as const;
 export const ScanHelpWebhookEventSchema = z.enum(SCAN_HELP_WEBHOOK_EVENTS);
 export type ScanHelpWebhookEvent = z.infer<typeof ScanHelpWebhookEventSchema>;
@@ -64,10 +66,19 @@ export const ScannerStatusChangedDataSchema = z.object({
   status: ScannerStatusSchema,
 });
 
+/** An admin switched a device's type; `from` and `to` are device types. */
+export const ScannerTypeChangedDataSchema = z.object({
+  scannerId: IdSchema,
+  sessionId: IdSchema,
+  from: z.enum(DEVICE_TYPES),
+  to: z.enum(DEVICE_TYPES),
+});
+
 export const SCAN_HELP_WEBHOOK_DATA = {
   'help_request.opened': HelpRequestOpenedDataSchema,
   'help_request.escalated': HelpRequestEscalatedDataSchema,
   'help_request.resolved': HelpRequestResolvedDataSchema,
   'help_request.expired': HelpRequestExpiredDataSchema,
   'scanner.status_changed': ScannerStatusChangedDataSchema,
+  'scanner.type_changed': ScannerTypeChangedDataSchema,
 } as const satisfies Record<ScanHelpWebhookEvent, z.ZodType>;

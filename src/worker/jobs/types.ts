@@ -41,6 +41,16 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
     attempt: z.number().int().min(0).max(3).optional(),
   }),
+  /** Tells the host of a kiosk guest they have arrived. Ids only: the handler reads the address. */
+  z.object({
+    kind: z.literal('kiosk.host_notice'),
+    orgId: z.string(),
+    mode: ModeSchema,
+    passId: IdSchema,
+    scannerId: IdSchema,
+    hostId: IdSchema.optional(),
+    at: z.number().int(),
+  }),
   z.object({
     kind: z.literal('webhook.deliver'),
     endpointId: z.string(),

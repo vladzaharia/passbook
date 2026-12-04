@@ -1,8 +1,10 @@
 import { expect, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { TryTokenSchema } from '../../../shared/contracts/index.ts';
+import { TURNSTILE_SANDBOX_ACTION } from '../../../shared/turnstile.ts';
 import { createApp } from '../../app.ts';
 import { createAuthStores } from '../../stores.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
 import { makeSandbox } from './sandbox-test-fixtures.ts';
 
@@ -34,7 +36,7 @@ export async function tryKit() {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/'))
-      return Response.json({ success: true });
+      return siteverifyPass(TURNSTILE_SANDBOX_ACTION);
     // A webhook URL is checked to resolve to a public address (safe-fetch DoH).
     if (url.startsWith('https://cloudflare-dns.com/dns-query'))
       return Response.json({

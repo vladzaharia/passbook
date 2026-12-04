@@ -47,7 +47,7 @@ export async function signInToWorkbench(
 ) {
   await page.goto('/workbench/quickstart');
   await signInThroughCard(page);
-  await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
+  await expect(page).toHaveURL((u) => u.pathname === '/workbench/quickstart');
   if (desktop) await page.setViewportSize({ width: 1440, height: 900 });
   const create = page.getByRole('button', { name: 'Create sandbox' });
   // A track already done (an earlier spec's pass) opens on the Done page, with neither.

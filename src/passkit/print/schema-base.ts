@@ -77,6 +77,10 @@ export type Binding = z.infer<typeof Binding>;
 /** A slot shows only while a design option holds one of these values. */
 export const When = z.strictObject({ option: Id, in: z.array(Id).min(1) });
 
+/** The ink a print face uses; a slot's `ink` restricts it to one. */
+export const Ink = z.enum(['colour', 'mono']);
+export type InkName = z.infer<typeof Ink>;
+
 export const FORMATS = ['page', 'half', 'strip', 'card-portrait', 'card-landscape'] as const;
 export type PrintFormat = (typeof FORMATS)[number];
 export const Format = z.enum(FORMATS);

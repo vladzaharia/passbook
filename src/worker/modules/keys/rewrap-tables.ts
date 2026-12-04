@@ -1,4 +1,5 @@
 import { credentialAad } from '../../platform/crypto.ts';
+import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
@@ -29,7 +30,11 @@ export type PlaceTable =
   | 'nfc_tag_keys'
   | 'nfc_tag_sun'
   | 'nfc_tag_programs'
-  | 'nfc_tag_admin_keys';
+  | 'nfc_tag_admin_keys'
+  | 'devices'
+  | 'registrations'
+  | 'connection_file_keys'
+  | 'scan_agreement_acceptances';
 
 /** What a select returns: the key, the envelope's KEK and wrapped DEK, and up to four AAD inputs. */
 export interface Raw {
@@ -55,6 +60,13 @@ export interface Place {
 }
 
 const text = (v: string | number | null): string | null => (v === null ? null : String(v));
+
+/**
+ * Places whose ciphertext is an R2 object: the row holds the KEK version, wrapped DEK and iv, and keys.rewrap
+ * moves the DEK as for any place. keys.reseal skips them, since it rewrites the ciphertext and a rewrap already
+ * leaves nothing on an old KEK.
+ */
+export const R2_BACKED: readonly PlaceTable[] = ['scan_agreement_acceptances'];
 
 export const PLACES: readonly Place[] = [
   {
@@ -160,6 +172,26 @@ export const PLACES: readonly Place[] = [
     table: 'nfc_tag_admin_keys',
     aad: (r) => credentialAad(r.pk, text(r.x1), adminKind(String(r.x2), String(r.x3))),
   },
+  {
+    // Holder push tokens (apple/push-token-seal.ts): x1 identity, x2 device, x3 pass id ('' on a device row).
+    // The key is the row id as zero-padded text; a legacy row has no envelope and is never selected.
+    table: 'devices',
+    aad: (r) => pushTokenAad(String(r.x2), String(r.x1), String(r.x3)),
+  },
+  {
+    table: 'registrations',
+    aad: (r) => pushTokenAad(String(r.x2), String(r.x1), String(r.x3)),
+  },
+  {
+    // The data key of a connection file's R2 objects (connections/file-crypto.ts): x1 org; the file id is the AAD id.
+    table: 'connection_file_keys',
+    aad: (r) => credentialAad(r.pk, text(r.x1), 'connection-file-key'),
+  },
+  // x1 the acceptance's org: the signature's object is `orgs/{org}/agreements/{id}.sig` (kiosk/signature-store.ts).
+  {
+    table: 'scan_agreement_acceptances',
+    aad: (r) => credentialAad(r.pk, text(r.x1), 'agreement-signature'),
+  },
 ];
 
 /** The AAD kind of an enrolment's HMAC envelope; the writer and the opener use it too. */
@@ -183,3 +215,6 @@ export function stampOf(versions: readonly number[]): string {
   const current = sorted.at(-1);
   return `${sorted.slice(0, -1).join(',')}>${current ?? ''}`;
 }
+
+/** The places keys.reseal rewrites: every place that keeps its ciphertext in the row. */
+export const RESEALED_PLACES: readonly Place[] = PLACES.filter((p) => !R2_BACKED.includes(p.table));

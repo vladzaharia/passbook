@@ -1354,7 +1354,7 @@
     "description": "Adds a device to a scanning session.",
     "request": {
       "name": "Side door phone",
-      "surface": "auto"
+      "surface": "phone"
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -3040,6 +3040,185 @@
           }
         }
       ]
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "description": "Switches a paired device to another type in place, with no re-pair. Send the type and the revision you last read. Add dryRun to check without changing it.",
+    "request": {
+      "type": "operator",
+      "revision": 1795572000000
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000031",
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "name": "Front desk tablet",
+      "deviceRole": "scan",
+      "surface": "auto",
+      "effectiveSurface": "phone",
+      "typeStatus": {
+        "state": "applied",
+        "requestedAt": 1795570500000,
+        "appliedAt": 1795570500000,
+        "reason": null,
+        "refusedOffline": 0
+      },
+      "overrides": {
+        "flow": "auto",
+        "reader": "barcode",
+        "direction": "in",
+        "lookup": false,
+        "showPhoto": false,
+        "monitorAudience": "public",
+        "appearance": "system",
+        "display": {
+          "arrangement": "operator-customer"
+        },
+        "follows": ["follow"]
+      },
+      "settings": {
+        "checkIn": {
+          "mode": "daily"
+        },
+        "direction": "in",
+        "showPhoto": false,
+        "acceptAllTemplates": false,
+        "flow": "auto",
+        "defaultActionId": "admit",
+        "roleWithoutSignIn": "door",
+        "staffSignIn": false,
+        "letInAgain": "anyone",
+        "reader": "barcode",
+        "lookup": false,
+        "offline": false,
+        "whenOffline": "stop",
+        "dailyAmount": 30,
+        "hardLimit": false,
+        "approvals": "managers",
+        "tags": {
+          "assign": "desk",
+          "assignAll": "desk",
+          "level": "off",
+          "types": ["generic"],
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
+        },
+        "appearance": "system",
+        "monitorAudience": "public",
+        "sound": false
+      },
+      "capabilities": {
+        "width": 320,
+        "height": 100,
+        "touch": false,
+        "camera": "available",
+        "keyboard": false,
+        "nativeBarcode": false,
+        "native": {
+          "platform": "ios",
+          "appVersion": "1.4.2",
+          "camera": {
+            "available": false,
+            "permission": "prompt"
+          },
+          "keyboard": {
+            "supported": false,
+            "connected": false,
+            "connectionObservable": false
+          },
+          "nfc": {
+            "available": false,
+            "reading": false,
+            "continuous": false,
+            "formats": ["ndef"]
+          },
+          "haptics": false,
+          "lock": "manual",
+          "vas": {
+            "deviceSupported": false,
+            "available": false,
+            "reader": "proximityReader",
+            "reason": ""
+          },
+          "externalReader": {
+            "mode": "keyboard",
+            "connected": false
+          },
+          "customerDisplay": {
+            "supported": false,
+            "available": false,
+            "active": true
+          },
+          "layout": {
+            "posture": "folded",
+            "division": {
+              "x": 38,
+              "y": 19,
+              "width": 320,
+              "height": 100
+            }
+          }
+        },
+        "hardware": [
+          {
+            "kind": "camera",
+            "count": 12,
+            "builtIn": false,
+            "connected": false,
+            "state": "active"
+          }
+        ],
+        "nfcReader": {
+          "state": "ready",
+          "model": "acr1555u",
+          "transport": "usb",
+          "pinned": false,
+          "pinnedBy": "device",
+          "label": "Front desk",
+          "firmware": "1.3.1",
+          "battery": {
+            "percent": 4,
+            "low": false,
+            "charging": false
+          },
+          "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
+        },
+        "draftFailures": 1,
+        "surfaces": ["phone"],
+        "preferred": "phone"
+      },
+      "reportedAt": 1795570500000,
+      "paired": false,
+      "online": false,
+      "revoked": false,
+      "lastSeenAt": 1795570500000,
+      "updatedAt": 1795399200000,
+      "configRevision": 3,
+      "signIn": "paired",
+      "adminName": "Sam Rivera",
+      "resolved": {
+        "type": "scanner",
+        "shows": "scanner",
+        "reason": null
+      },
+      "warnings": [],
+      "refusal": {
+        "code": "DEVICE_TYPE_UNSUPPORTED",
+        "reason": "plan",
+        "plan": "scanning.desk"
+      }
     }
   }
 }

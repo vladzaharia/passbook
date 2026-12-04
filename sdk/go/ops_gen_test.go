@@ -2174,6 +2174,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.agreements.downloadSignature", "GET", "/api/v1/passes/id1/agreements/id2/signature", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.Passes.Agreements.DownloadSignature(ctx, "id1", "id2"))
+		},
+	},
+	{
 		"passes.assets.list", "GET", "/api/v1/passes/id1/assets", false,
 		"", `{"items":[{"name":"x","sha1":"x","size":0,"width":0,"height":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3641,6 +3648,17 @@ var generatedOps = []opCase{
 		"", `{"scannerId":"x","paused":false,"at":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Devices.Resume(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.setType", "POST", "/api/v1/scanning-sessions/id1/devices/id2/type", false,
+		`{"type":"scanner","revision":0}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","typeStatus":{"state":"pending","requestedAt":0,"appliedAt":0,"reason":"unknown-type"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","resolved":{"type":"scanner","shows":"scanner","reason":"plan"},"warnings":[{"code":"kiosk-settings-required"}],"refusal":{"code":"DEVICE_TYPE_UNSUPPORTED"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsDevicesSetTypeBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.Devices.SetType(ctx, "id1", "id2", &b)
 		},
 	},
 	{

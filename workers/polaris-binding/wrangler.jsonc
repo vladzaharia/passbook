@@ -25,6 +25,14 @@
     "ADOPT_GROUPS": "{}",
     // Exact claim keys outside passbook_* the binding may write. Keep empty unless an app needs a bare key.
     "CLAIM_KEYS": "[]",
+    // Shared breaker caps, all runs together, per 10 minutes and per hour. Over a cap, removals and disables freeze (owner thaws); deletes are refused. Raise before a planned large offboarding (docs/operations.md).
+    // Each hourly cap should be at least its 10-minute (burst) cap, because the lower one wins.
+    "BREAKER_BURST_REMOVALS": "50",
+    "BREAKER_BURST_DISABLES": "10",
+    "BREAKER_BURST_DELETES": "20",
+    "BREAKER_HOURLY_REMOVALS": "100",
+    "BREAKER_HOURLY_DISABLES": "20",
+    "BREAKER_HOURLY_DELETES": "60",
     // Role registry by exact group name. placeRoleGroups finds or makes each group and records its id in D1; a protected role may list several names.
     "GROUPS": "{\"aliases\":[\"wallet_org_admins\"],\"console\":{\"name\":\"passbook_console\"},\"developer\":{\"name\":\"passbook_developers\"},\"personal\":{\"name\":\"passbook_personal\",\"friendlyName\":\"PassBook personal org\"},\"platform_admin\":[{\"name\":\"wallet_admins\",\"protected\":true},{\"name\":\"passbook_platform_admins\",\"protected\":true}],\"users\":[{\"name\":\"wallet_users\",\"protected\":true},{\"name\":\"passbook_users\",\"friendlyName\":\"PassBook users\",\"protected\":true}],\"renames\":{\"wallet_admins\":\"passbook_platform_admins\",\"wallet_users\":\"passbook_users\",\"wallet_org_admins\":\"passbook_console\"}}"
   },

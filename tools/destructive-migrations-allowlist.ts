@@ -67,6 +67,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild keeps rows via _keep_ copies: adds name, support and an org to platform invitations.',
   },
   {
+    file: '0483_personal_alone.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may carry personal alone.',
+  },
+  {
     file: '0421_identities_brands.sql',
     kind: 'table-rebuild',
     table: 'identity_runs',
@@ -85,5 +91,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'wallet_credential_versions',
     reason:
       "Backfill copies each version's signer_ref from its credential; every row is the target.",
+  },
+  {
+    file: '0484_authority_holder_badge_pin.sql',
+    kind: 'table-rebuild',
+    table: 'authority_grants',
+    reason:
+      'Rebuild keeps rows via a _keep_ copy: widens the purpose CHECK for the holder badge PIN.',
   },
 ];

@@ -234,6 +234,22 @@ describe('sign-in', () => {
     expect(await orgsOf(plain.userId)).toHaveLength(0);
   });
 
+  it('creates one own-member org for a personal-group holder who is not an admin', async () => {
+    const who = await oidcUser(['passbook_personal']);
+    const first = await who.signIn();
+    expect(first.roles).toEqual(['user', 'personal']);
+    const orgs = await orgsOf(who.userId);
+    expect(orgs).toHaveLength(1);
+    const members = await all<{ user_id: string; roles: string }>(
+      appEnv.DB,
+      'SELECT user_id, roles FROM org_memberships WHERE org_id = ?',
+      [orgs[0]?.id],
+    );
+    expect(members).toEqual([{ user_id: who.userId, roles: '["org_admin"]' }]);
+    await who.signIn();
+    expect(await orgsOf(who.userId)).toHaveLength(1);
+  });
+
   it('still succeeds, and logs the code, when the personal org cannot be written', async () => {
     const who = await oidcUser(['wallet_admins']);
     await run(

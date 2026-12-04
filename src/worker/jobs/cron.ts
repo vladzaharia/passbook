@@ -28,6 +28,8 @@ import { dailyJoin } from '../modules/join/jobs.ts';
 import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
+import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
+import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -121,6 +123,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
+    { name: 'kiosk.offline', run: sweepKioskOffline },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
     { name: 'data_requests.erase_sweep', run: sweepErasures },
@@ -197,6 +200,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     // Near the end: it spends what the other daily hooks left of the query budget.
     { name: 'retention.guest_passes', run: dailyGuestPasses },
     { name: 'kiosk.guest_codes', run: sweepGuestCodes },
+    { name: 'kiosk.signature_retention', run: sweepSignatures },
     // Last: a backlog of test data must never starve the checks above.
     { name: 'sandbox.purge', run: dailySandbox },
   ],

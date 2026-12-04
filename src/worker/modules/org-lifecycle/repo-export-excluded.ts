@@ -32,6 +32,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   entitlement_value_ranks: 'platform rank table, no org_id',
   connection_conflicts: 'open sync conflicts of a connection: detected again on the next sync',
   connection_field_locks: 'field locks of a connection: lock the fields again after a restore',
+  connection_file_keys: SEALED,
   connection_files:
     'uploaded files of a connection, stored in R2: upload them again after a restore',
   connection_hook_registrations: 'upstream hook registrations: registered again after a restore',
@@ -137,6 +138,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
+  scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:
@@ -152,6 +154,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',

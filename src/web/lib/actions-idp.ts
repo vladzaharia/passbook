@@ -49,6 +49,7 @@ export const IDP_ACTIONS = {
   'idp.freeze': a('Polaris ID changes paused', Snowflake, 'warning'),
   'idp.setup': a('Polaris ID set up', Wrench, 'info'),
   'idp.scim_rotate': a('SCIM token rotated', KeyRound, 'warning'),
+  'idp.scim_token_revoked': a('SCIM token revoked', KeyRound, 'warning'),
   'idp.setup.groups': a('Polaris ID groups placed', Users, 'success'),
   'idp.setup.client_groups': a('Polaris ID app groups allowed', Users, 'success'),
   'idp.setup.client_restricted': a('Polaris ID app restricted', ShieldCheck, 'success'),

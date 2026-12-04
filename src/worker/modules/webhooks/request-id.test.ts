@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { TURNSTILE_SANDBOX_ACTION } from '../../../shared/turnstile.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { makeSandbox } from '../developer/sandbox-test-fixtures.ts';
 import { createFakeQueue } from '../passes/pass-test-fixtures.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
@@ -31,7 +33,7 @@ beforeAll(async () => {
   const real = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) =>
     new Request(input, init).url.startsWith('https://challenges.cloudflare.com/')
-      ? Response.json({ success: true })
+      ? siteverifyPass(TURNSTILE_SANDBOX_ACTION)
       : real(input, init),
   );
 });

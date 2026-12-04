@@ -55,6 +55,9 @@ export function requesterGuard(p: Principal, verb: string | null, table: string)
     throw override(`A requester grant only files or withdraws its own request, not ${verb}.`);
 }
 
+/** The grant a requester's lineage conditions are asserted on. */
+type Lineage = { assert(reason: 'lineage', conds: GrantCond[]): unknown };
+
 /** What `requesterBind` also reads: an insert's `from`, an update's `set` and `inc`. */
 export interface BindExtra {
   from?: unknown;
@@ -83,7 +86,7 @@ export const ERASE_GRACE_MS = 15 * 60_000;
 
 /**
  * The columns a write names must be the grant's request and the principal's own user. A filing returns the
- * person-holds-a-pass condition for the grant to assert.
+ * person-holds-a-pass condition, asserted on `lineage`.
  */
 export function requesterBind(
   { principal: p, target }: { principal: Principal; target?: string | undefined },
@@ -91,18 +94,20 @@ export function requesterBind(
   named: Record<string, unknown>,
   now: number,
   { from, set, inc = [] }: BindExtra = {},
-): GrantCond[] {
-  if (p.kind !== 'requester') return [];
+  lineage?: Lineage,
+): void {
+  if (p.kind !== 'requester') return;
   const t = table.toLowerCase();
   if (t === 'data_request_passes') {
     if (named.request_id !== target) throw override("A requester writes its own request's passes.");
-    return [];
+    return;
   }
   if (t !== 'data_requests' || named.id !== target || named.user_id !== p.userId)
     throw override('A requester writes its own request: id is the target and user_id is the user.');
   if (set === undefined) {
     requesterFiling(named, now, from);
-    return [requesterHoldsPass(p.userId)];
+    lineage?.assert('lineage', [requesterHoldsPass(p.userId)]);
+    return;
   }
   // An update is a withdraw: those columns only, so state, phase and the erase lease stay the service's.
   const changed = [...Object.keys(set), ...inc];
@@ -119,7 +124,6 @@ export function requesterBind(
   )
     throw override('A requester withdraw closes as the user and clears the email and note.');
   requesterWithdrawable(named, now);
-  return [];
 }
 
 /** A new request: the filing columns, open, or an erasure still inside its grace. Never a copied row. */
@@ -193,9 +197,10 @@ export function requesterPassConds(
   input: { principal: Principal; target?: string | undefined },
   table: string,
   options: InsertJoinedOptions,
-): GrantCond[] {
+  lineage: Lineage,
+): void {
   const p = input.principal;
-  if (p.kind !== 'requester') return [];
+  if (p.kind !== 'requester') return;
   requesterBind(input, table, options.parents, 0);
   if (options.columns.some((c) => !PASS_COLUMNS.includes(c)))
     throw override(`A requester's pass rows set only ${PASS_COLUMNS.join(', ')}.`);
@@ -224,5 +229,5 @@ export function requesterPassConds(
         [...list, p.userId, p.userId, list.length],
       ),
     );
-  return when;
+  lineage.assert('lineage', when);
 }

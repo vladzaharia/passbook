@@ -76,6 +76,22 @@ export function walletEnrolmentIssues(row: EnrolmentGateRow | null): boolean {
 }
 
 /**
+ * The org layers alone (plan, then the org enrolment in `mode`), for a caller that owns the platform layer
+ * itself. A caller that already read the org's plan passes `entitled` and saves the read.
+ */
+export async function walletOrgDisabledReason(
+  db: D1Database,
+  provider: WalletProvider,
+  orgId: string,
+  mode: Mode,
+  entitled?: boolean,
+): Promise<Extract<WalletProviderDisabledReason, 'not_included' | 'not_enrolled'> | null> {
+  if (!(entitled ?? (await walletEntitled(db, provider, orgId)))) return 'not_included';
+  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
+  return walletEnrolmentIssues(row) ? null : 'not_enrolled';
+}
+
+/**
  * Null when the provider may run for this org and mode, else the first failing layer. A caller that already
  * read the org's plan passes `entitled` and saves the read.
  */
@@ -88,9 +104,7 @@ export async function walletProviderDisabledReason(
 ): Promise<WalletProviderDisabledReason | null> {
   const releaseReason = walletProviderReleaseReason(provider, mode);
   if (releaseReason) return releaseReason;
-  if (!(entitled ?? (await walletEntitled(db, provider, orgId)))) return 'not_included';
-  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
-  return walletEnrolmentIssues(row) ? null : 'not_enrolled';
+  return walletOrgDisabledReason(db, provider, orgId, mode, entitled);
 }
 
 /** The issuance state every DTO and page reports for a provider. */

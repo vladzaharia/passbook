@@ -1,5 +1,6 @@
 import { issueToken } from '../../platform/capability-token.ts';
 import {
+  AppError,
   appSessionScope,
   ConflictError,
   ForbiddenError,
@@ -58,6 +59,35 @@ export async function rotateLink(
   if (!links) throw new ForbiddenError();
   const { publicUrl, downloadUrl } = links;
   await assertPassDetailReadable(ctx, rotated, authority);
+  // The old link is dead: the holder gets the new one at their own address.
+  if (rotated.holderEmail && rotated.removedAt === null) {
+    try {
+      await enqueuePassEmail(ctx, {
+        passId,
+        to: rotated.holderEmail,
+        attach: false,
+        expected: rotated,
+        auditEntry: {
+          orgId: pass.orgId,
+          actorType: actor.type,
+          actorId: actor.id,
+          action: 'pass.resend_email',
+          targetType: 'pass',
+          targetId: passId,
+          detail: { source: 'rotate_link' },
+        },
+        ...(authority ? { authority } : {}),
+      });
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      // The new link is returned to the caller either way; a refused mail is logged, not fatal.
+      ctx.log.warn('pass.rotate_link_mail_failed', {
+        orgId: pass.orgId,
+        code: 'PASS_ROTATE_MAIL_FAILED',
+        cause: error.code,
+      });
+    }
+  }
   return { publicUrl, downloadUrl };
 }
 

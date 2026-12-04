@@ -22,6 +22,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { loadIdentityKey } from '../identities/db-resolver.ts';
 import { clearPushKeyCache, loadPushKey } from '../identities/push-key-store.ts';
 import type { IdentityRow } from '../identities/repo.ts';
+import { getSignature } from '../kiosk/signature-store.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialReferences } from '../passes/credential-references.ts';
 import { remacCapabilityTokens } from '../passes/token-remac.ts';
@@ -40,6 +41,8 @@ import { DONE, rewrapEnvelopes } from './rewrap.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
 import { seedNativeFlow, seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
 import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
+import { seedSealPlaces } from './rotation-seals-test-fixtures.ts';
+import { seedSignature } from './rotation-signature-test-fixtures.ts';
 import { rowsOnKek, type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
@@ -207,6 +210,8 @@ async function rotate(macKeyRotation: boolean) {
   seeded.plain.push(await seedNativeFlow(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
+  await seedSealPlaces(t, kek1);
+  seeded.signatureId = await seedSignature(t);
   const epochsBefore = await epochs(db);
 
   // 3. The rewrap moves every envelope; nothing else changes.
@@ -266,6 +271,27 @@ async function expectEverythingOpens(r: Rotated) {
   const org = kit.org.id;
   const ring = await loadKekRing(kit.env);
   expect([...ring.keys.keys()]).toEqual([2]);
+  const sig = await first<{
+    kek_version: number;
+    wrapped_dek: ArrayBuffer;
+    iv: ArrayBuffer;
+    signature_object: string;
+  }>(
+    db,
+    'SELECT kek_version, wrapped_dek, iv, signature_object FROM scan_agreement_acceptances WHERE id = ?',
+    [seeded.signatureId],
+  );
+  expect(sig?.kek_version).toBe(2);
+  expect(
+    await getSignature(r.jobCtx(), {
+      orgId: org,
+      acceptanceId: seeded.signatureId as string,
+      object: sig?.signature_object as string,
+      kekVersion: 2,
+      wrappedDek: new Uint8Array(sig?.wrapped_dek ?? []),
+      iv: new Uint8Array(sig?.iv ?? []),
+    }),
+  ).not.toBeNull();
 
   // Real readers.
   expect(

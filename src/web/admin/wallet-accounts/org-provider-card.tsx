@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { WalletCredential, WalletEnrolment } from '@/shared/contracts/wallet-providers.ts';
 import { reissueWalletPassesConfirm } from '@/web/lib/confirms-wallet.ts';
 import { useMode } from '@/web/lib/mode.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
   Callout,
@@ -79,7 +80,7 @@ export function OrgProviderCard({
       await work();
       if (done) toast.success(done);
     } catch (cause) {
-      toast.error(safeError(cause), 'Could not save');
+      if (!isStepUp(cause)) toast.error(safeError(cause), 'Could not save');
     } finally {
       setBusy(false);
     }

@@ -2135,6 +2135,12 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
+  "PRINT_STAFF_ISSUED": {
+    "title": "Staff-issued print",
+    "when": "A holder link tried to void or replace a print that staff issued.",
+    "fix": "Ask the organizer to replace it.",
+    "retryable": false
+  },
   "PUSH_KEY_NONE": {
     "title": "No push key",
     "when": "The identity team has no push key to remove.",
@@ -2199,12 +2205,6 @@
     "title": "Retention receipt busy",
     "when": "Another retention job is writing the organization's receipt chain.",
     "fix": "Wait a few seconds and send the request again.",
-    "retryable": false
-  },
-  "ROLE_NOT_ALLOWED": {
-    "title": "Scanner role not allowed",
-    "when": "This device cannot change its role.",
-    "fix": "Change the role from the scanner's setup in the admin console.",
     "retryable": false
   },
   "ROLL_CALL_ENDED": {
@@ -3581,12 +3581,6 @@
     "fix": "Use template ids from GET /api/v1/templates.",
     "retryable": false
   },
-  "UNLOCK_REQUIRED": {
-    "title": "Staff PIN required",
-    "when": "Switching back from this role needs a staff PIN.",
-    "fix": "Enter a staff PIN.",
-    "retryable": false
-  },
   "UNSAFE_URL": {
     "title": "URL not allowed",
     "when": "The URL is invalid, not https, or points to a blocked host.",
@@ -4433,6 +4427,12 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
+  "SIGNATURE_NOT_FOUND": {
+    "title": "Signature not found",
+    "when": "The acceptance has no stored signature: none was captured, or it was deleted by retention.",
+    "fix": "List the pass's acceptances with GET /api/v1/passes/{id}/agreements and check the id.",
+    "retryable": false
+  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",
@@ -5069,6 +5069,18 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_UNSUPPORTED": {
+    "title": "Type not supported by this device",
+    "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
+    "fix": "Pick a type the device supports, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_REQUIRED": {
+    "title": "Kiosk settings required",
+    "when": "The device has no stored kiosk settings and the request sends none.",
+    "fix": "Send kiosk settings with the switch, then repeat the request.",
+    "retryable": false
+  },
   "KIOSK_SETTINGS_INVALID": {
     "title": "Kiosk settings invalid",
     "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
@@ -5265,6 +5277,24 @@
     "title": "Pass is already a badge",
     "when": "The pass already has an active staff badge link.",
     "fix": "Unlink it from the other staff member first.",
+    "retryable": false
+  },
+  "BADGE_HOLDER_MISMATCH": {
+    "title": "Pass holder does not match",
+    "when": "The pass holder is not the person the badge link was confirmed for.",
+    "fix": "Check the holder shown in the preview and link again.",
+    "retryable": false
+  },
+  "BADGE_PASS_NO_HOLDER": {
+    "title": "Pass has no holder",
+    "when": "The pass has no holder, so it cannot become a staff badge.",
+    "fix": "Add a holder to the pass, then link it.",
+    "retryable": false
+  },
+  "BADGE_PIN_ALREADY_SET": {
+    "title": "Badge PIN already set",
+    "when": "The person already has a badge PIN, so no setup code can be issued.",
+    "fix": "Reset the badge PIN to issue a new setup code.",
     "retryable": false
   },
   "BADGE_TAGS_CHANGED": {

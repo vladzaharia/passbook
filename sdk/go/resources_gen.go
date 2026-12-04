@@ -2793,6 +2793,15 @@ func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string,
 	return &out, nil
 }
 
+// SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
+func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
+	var out ScanningSessionsDevicesSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
 func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
 	var out ScanningSessionsDevicesUpdateResult
@@ -4082,6 +4091,11 @@ func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
 	}
 }
 
+// DownloadSignature The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`
+func (r *PassesAgreementsResource) DownloadSignature(ctx context.Context, id string, aid string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements/" + pathEscape(aid) + "/signature"}, opts)
+}
+
 // List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
 func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
 	var out PassesAgreementsListResult
@@ -4569,7 +4583,7 @@ func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
+// RotateLink Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rotate-link"}, &out, opts); err != nil {

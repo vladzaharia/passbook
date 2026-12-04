@@ -229,7 +229,7 @@ describe('B3: what the next packages need', () => {
           values: [s.event.id],
         }),
       ),
-    ).toBe('GRANT_BAD_PURPOSE');
+    ).toBe('GRANT_SCOPE_OVERRIDE');
   });
 
   it('insertJoined inserts several rows in one statement, only under a parent in the tenant', async () => {

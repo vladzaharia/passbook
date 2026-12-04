@@ -84,6 +84,7 @@ export function buildUpsert(
   pin?: string,
   keyed = false,
 ): BuiltStatement {
+  assertDistinctColumns(columns);
   // Rows copied from a tenant source can only be skipped on conflict, never merged into the existing row.
   if (o.from && !o.doNothing) throw bad('upsert takes its values from the caller.');
   const t = tableScope(table);

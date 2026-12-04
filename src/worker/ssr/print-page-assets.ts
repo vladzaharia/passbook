@@ -36,7 +36,7 @@ body{min-height:0;padding:0}
 export const SCRIPT = (nonce: string) => `<script nonce="${nonce}">(()=>{
 const err=document.querySelector('[data-error]');
 const say=(m)=>{if(err){err.textContent=m;err.hidden=false}};
-const post=async(path)=>{if(err)err.hidden=true;try{const r=await fetch(location.pathname+path,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}});if(r.status===429)return say(${JSON.stringify(PRINT_COPY.limited)});if(!r.ok)return say(${JSON.stringify(PRINT_COPY.failed)});location.reload()}catch{say(${JSON.stringify(PRINT_COPY.failed)})}};
+const post=async(path)=>{if(err)err.hidden=true;try{const r=await fetch(location.pathname+path,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}});if(r.status===429)return say(${JSON.stringify(PRINT_COPY.limited)});if(!r.ok){const b=await r.json().catch(()=>null);return say(b&&typeof b.detail==='string'&&b.detail?b.detail:${JSON.stringify(PRINT_COPY.failed)})}location.reload()}catch{say(${JSON.stringify(PRINT_COPY.failed)})}};
 // Records a redraw. A staff session also needs its CSRF token; a holder's link does not.
 const drawn=async(staff)=>{try{const h={};if(staff){const s=await (await fetch('/api/v1/session',{credentials:'same-origin'})).json();h['x-csrf-token']=s.csrfToken}await fetch(location.pathname+'/drawn'+location.search,{method:'POST',credentials:'same-origin',headers:h,keepalive:true})}catch{}};
 const ask=(which)=>{for(const c of document.querySelectorAll('[data-confirm]'))c.hidden=c.dataset.confirm!==which};
