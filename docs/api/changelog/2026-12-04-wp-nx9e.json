@@ -55,7 +55,7 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "body.scopes[]: enum value \"nfc:program\" added",
-      "note": "New key scope nfc:program: runs the Secure tag program calls of a programming station (live key of one org, expiry within 90 days); it cannot make or rotate keysets."
+      "note": "New nfc:program scope: runs Secure tag program calls at a station; live, one org, 90 days at most."
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"nfc:program\" added",
