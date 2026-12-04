@@ -1,4 +1,9 @@
-import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assurance.ts';
+import type { z } from 'zod';
+import {
+  type AssuranceLevel,
+  maxLevel,
+  type StaffAssuranceSchema,
+} from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
@@ -59,6 +64,38 @@ export const stepUpLive = (scanner: ScannerRow, now: number): boolean =>
   now - scanner.staffStepSeenAt <=
     Math.min(BADGE_LIMITS.stepUpIdleMs, staffLimitsOf(scanner.deviceRole).idleMs) &&
   now <= bindingEnd(scanner);
+
+/** When a live step-up lapses unless a gesture touches it, or null when none is live. */
+export const stepUpEnd = (scanner: ScannerRow, now: number): number | null =>
+  stepUpLive(scanner, now) && scanner.staffStepSeenAt !== null
+    ? Math.min(
+        scanner.staffStepSeenAt +
+          Math.min(BADGE_LIMITS.stepUpIdleMs, staffLimitsOf(scanner.deviceRole).idleMs),
+        bindingEnd(scanner),
+      )
+    : null;
+
+/**
+ * The session's `staff.assurance` for a badge binding: its level, and the step-up with its deadline while
+ * one holds. The sign-in factor is not stored on the binding, so `via` is the weakest badge factor.
+ */
+export function assuranceOf(
+  scanner: ScannerRow | null,
+  level: AssuranceLevel | null,
+  now: number,
+): { assurance?: z.infer<typeof StaffAssuranceSchema> } {
+  if (!scanner || !level) return {};
+  const until = stepUpEnd(scanner, now);
+  return {
+    assurance: {
+      level,
+      via: { factor: 'static', pin: null },
+      ...(until !== null && scanner.staffStepLevel
+        ? { stepLevel: scanner.staffStepLevel, stepUntil: until }
+        : {}),
+    },
+  };
+}
 
 /** The level of a badge binding now: its sign-in level, or the live step-up if higher. */
 export function bindingLevel(scanner: ScannerRow, now: number): AssuranceLevel | null {
