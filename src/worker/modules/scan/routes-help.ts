@@ -13,9 +13,15 @@ import {
   ScanHelpRequestSchema,
   ScanHelpResolveSchema,
 } from '../../../shared/contracts/scan-help.ts';
+import {
+  KioskHelpRaiseSchema,
+  KioskHelpViewSchema,
+} from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { AppBindings } from '../../platform/context.ts';
+import { ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { isKioskDevice, kioskHelpView } from '../kiosk/help-view.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
 import { claimHelp, releaseHelp } from './help-claim.ts';
 import { raiseHelp } from './help-raise.ts';
@@ -41,10 +47,27 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
       method: 'post',
       path: '/help',
       summary: 'Ask for approval or help',
-      body: ScanHelpRaiseSchema,
-      response: ScanHelpRaiseResponseSchema,
+      body: z.union([ScanHelpRaiseSchema, KioskHelpRaiseSchema]),
+      response: z.union([ScanHelpRaiseResponseSchema, KioskHelpViewSchema]),
     },
-    async (c) => c.json(await raiseHelp(serviceContext(c), scanActorOf(c), c.req.valid('json'))),
+    async (c) => {
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const body = c.req.valid('json');
+      if ('kind' in body) {
+        const raised = await raiseHelp(ctx, actor, body);
+        return c.json(
+          isKioskDevice(actor) ? await kioskHelpView(ctx, actor, raised.request) : raised,
+        );
+      }
+      // The kiosk's own form has no kind: the topic says it.
+      if (!isKioskDevice(actor)) throw new ValidationError('Send the kind.', []);
+      const raised = await raiseHelp(ctx, actor, {
+        ...body,
+        kind: body.topic === 'kiosk_help' ? 'help' : 'approval',
+      });
+      return c.json(await kioskHelpView(ctx, actor, raised.request));
+    },
   );
 
   register(
@@ -68,9 +91,14 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
       path: '/help/{id}',
       summary: 'Read one help request',
       params: IdParam,
-      response: ScanHelpDetailSchema,
+      response: z.union([ScanHelpDetailSchema, KioskHelpViewSchema]),
     },
-    async (c) => c.json(await getHelp(serviceContext(c), scanActorOf(c), c.req.valid('param').id)),
+    async (c) => {
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const read = await getHelp(ctx, actor, c.req.valid('param').id);
+      return c.json(isKioskDevice(actor) ? await kioskHelpView(ctx, actor, read.request) : read);
+    },
   );
 
   register(
@@ -141,9 +169,13 @@ export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): vo
       summary: 'Withdraw a help request',
       params: IdParam,
       body: ScanHelpCancelSchema,
-      response: ScanHelpRequestSchema,
+      response: z.union([ScanHelpRequestSchema, KioskHelpViewSchema]),
     },
-    async (c) =>
-      c.json(await cancelHelp(serviceContext(c), scanActorOf(c), c.req.valid('param').id)),
+    async (c) => {
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const cancelled = await cancelHelp(ctx, actor, c.req.valid('param').id);
+      return c.json(isKioskDevice(actor) ? await kioskHelpView(ctx, actor, cancelled) : cancelled);
+    },
   );
 }

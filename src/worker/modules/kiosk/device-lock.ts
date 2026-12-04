@@ -4,6 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { MISSES_PER_WINDOW } from '../scan/misses.ts';
 import { countSince, latestStart } from './repo-lookup-limits.ts';
+import { kioskLookupLocked } from './status-events.ts';
 
 export const LOCK_AFTER_MISSES = 3;
 export const LOCK_MS = 60_000;
@@ -45,7 +46,8 @@ export async function kioskLockState(
 }
 
 /** Locks at 3 misses in 60 s and hides at 30 in 10 min: the marks that `kioskLockState` reads. */
-async function settleMisses(ctx: ServiceContext, scannerId: string, now: number): Promise<void> {
+async function settleMisses(ctx: ServiceContext, actor: ScanActor, now: number): Promise<void> {
+  const scannerId = scannerIdOf(actor);
   const k = keys(scannerId);
   const [recent, window, locked, hidden] = await Promise.all([
     countSince(ctx.env.DB, k.miss, now - LOCK_MS),
@@ -53,8 +55,15 @@ async function settleMisses(ctx: ServiceContext, scannerId: string, now: number)
     latestStart(ctx.env.DB, k.lock, now - LOCK_MS),
     latestStart(ctx.env.DB, k.hide, now - HIDE_MS),
   ]);
-  if (recent >= LOCK_AFTER_MISSES && locked === null) await bump(ctx.env.DB, k.lock, now);
-  if (window >= MISSES_PER_WINDOW && hidden === null) await bump(ctx.env.DB, k.hide, now);
+  const kiosk = { scannerId, orgId: actor.orgId, mode: actor.mode };
+  if (recent >= LOCK_AFTER_MISSES && locked === null) {
+    await bump(ctx.env.DB, k.lock, now);
+    await kioskLookupLocked(ctx, kiosk, LOCK_MS);
+  }
+  if (window >= MISSES_PER_WINDOW && hidden === null) {
+    await bump(ctx.env.DB, k.hide, now);
+    await kioskLookupLocked(ctx, kiosk, HIDE_MS);
+  }
 }
 
 /**
@@ -65,7 +74,7 @@ export async function recordKioskMiss(ctx: ServiceContext, actor: ScanActor): Pr
   const now = ctx.clock.now();
   const id = scannerIdOf(actor);
   await bump(ctx.env.DB, keys(id).miss, now);
-  await settleMisses(ctx, id, now);
+  await settleMisses(ctx, actor, now);
 }
 
 export interface MissReservation {
@@ -111,7 +120,7 @@ export async function settleKioskMiss(
   actor: ScanActor,
   at: number,
 ): Promise<void> {
-  await settleMisses(ctx, scannerIdOf(actor), at);
+  await settleMisses(ctx, actor, at);
 }
 
 /** Every lookup counts, a hit too: 60 in any 10 minutes (a sliding window, one row per instant). */

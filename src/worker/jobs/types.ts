@@ -41,6 +41,16 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
     attempt: z.number().int().min(0).max(3).optional(),
   }),
+  /** Tells the host of a kiosk guest they have arrived. Ids only: the handler reads the address. */
+  z.object({
+    kind: z.literal('kiosk.host_notice'),
+    orgId: z.string(),
+    mode: ModeSchema,
+    passId: IdSchema,
+    scannerId: IdSchema,
+    hostId: IdSchema.optional(),
+    at: z.number().int(),
+  }),
   z.object({
     kind: z.literal('webhook.deliver'),
     endpointId: z.string(),
@@ -246,6 +256,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** The operation that shows this job, and its attempt. */
     operationId: z.string().min(1).max(64).optional(),
     attempt: z.number().int().positive().optional(),
+  }),
+  /** Moves one page of rolling seeds off master `fromVersion` (an org's, or all) onto fresh seeds, then queues the next. */
+  z.object({
+    kind: z.literal('passes.rolling_reseed'),
+    fromVersion: z.number().int().positive(),
+    orgId: IdSchema.optional(),
+    after: z.string(),
   }),
   z.object({
     kind: z.literal('template.fork_update'),

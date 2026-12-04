@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePaper, withKind } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 
 async function content(slug: string) {
   const { passJson, manifest, personalization } = await blueprintPass(slug);

@@ -65,7 +65,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - name: Generated files are committed
-        run: git diff --exit-code -- src/generated docs/design/wallet-providers/capabilities.md test/setup/schema-snapshot.generated.json worker-configuration.d.ts src/web/routeTree.gen.ts
+        run: git diff --exit-code -- src/generated docs/design/wallet-providers/capabilities.md test/setup/schema-snapshot.generated.json worker-configuration.d.ts src/web/routeTree.gen.ts tools/authority-scope-pins.generated.json
 
   sdk:
     # The Python and Go SDKs run their own tests; `npm run check` only proves their generated files are current.

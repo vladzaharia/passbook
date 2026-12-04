@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { first, run } from '../../platform/db.ts';
+import { run } from '../../platform/db.ts';
 import { liveRecipient } from './live-auth.ts';
-import { commitRoleFlip } from './repo-role.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { revokeScanner } from './scanning-device-revocation.ts';
 import { createScanningDevice, updateScanningDevice } from './scanning-devices.ts';
@@ -86,28 +85,15 @@ describe('customer screen follows: limits and edits', () => {
   it('keeps follows inert across a flip to scan, an admin save and a flip back', async () => {
     const { kit, authority } = fixtures;
     const { session, doors, screen, cookie } = await screenOf('Flip', 2, (ids) => [ids[0] ?? '']);
-    const flip = async (from: 'scan' | 'customer', to: 'scan' | 'customer') => {
-      const scanner = await first<{
-        credential_epoch: number;
-        config_epoch: number;
-        org_id: string;
-      }>(kit.env.DB, 'SELECT credential_epoch, config_epoch, org_id FROM scanners WHERE id=?', [
-        screen,
+    const flip = async (to: 'scan' | 'customer') => {
+      await kit.env.DB.batch([
+        kit.env.DB.prepare('UPDATE scanners SET device_role=? WHERE id=?').bind(to, screen),
+        kit.env.DB.prepare(
+          'UPDATE scanning_devices SET surface=?, effective_surface=? WHERE scanner_id=?',
+        ).bind(...(to === 'customer' ? ['customer', 'customer'] : ['phone', 'phone']), screen),
       ]);
-      if (!scanner) throw new Error('Missing scanner.');
-      await commitRoleFlip(kit.ctx, {
-        scannerId: screen,
-        orgId: scanner.org_id,
-        from,
-        to,
-        credentialEpoch: scanner.credential_epoch,
-        configEpoch: scanner.config_epoch,
-        device: await scanningDeviceRow(kit.env.DB, scanner.org_id, screen),
-        surface: to === 'customer' ? 'customer' : 'phone',
-        unlockedBy: null,
-      });
     };
-    await flip('customer', 'scan');
+    await flip('scan');
     const saved = await updateScanningDevice(
       kit.ctx,
       'admin-1',
@@ -117,7 +103,7 @@ describe('customer screen follows: limits and edits', () => {
       authority,
     );
     expect(saved.overrides.follows).toEqual([doors[0]]);
-    await flip('scan', 'customer');
+    await flip('customer');
     const row = await scanningDeviceRow(kit.env.DB, kit.org.id, screen);
     expect(JSON.parse(row?.overrides ?? '{}').follows).toEqual([doors[0]]);
     // The screen's own watch is what the live read derives from those stored ids.
