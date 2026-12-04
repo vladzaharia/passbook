@@ -239,8 +239,10 @@ const NOT_ASKED: [string, string, unknown][] = [
 const routeFake = fakeAuth(ORIGIN);
 const apps = new WeakMap<object, ReturnType<typeof createApp>>();
 const appFor = (fake: ReturnType<typeof fakeAuth>) => {
-  let app = apps.get(fake);
-  if (!app) apps.set(fake, (app = createApp({ stores: fake.stores })));
+  const known = apps.get(fake);
+  if (known) return known;
+  const app = createApp({ stores: fake.stores });
+  apps.set(fake, app);
   return app;
 };
 

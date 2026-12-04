@@ -51,7 +51,11 @@ export const INVENTORY_TESTS: string[] = [
 // vitest routes by path (vitest.config.ts): src/worker and test -> worker (workerd), src/web -> web (jsdom),
 // src/passkit, src/shared and tools -> unit (node). One invocation per group keeps each far under 9 minutes.
 const projectOf = (f: string) =>
-  f.startsWith('src/web/') ? 'web' : f.startsWith('src/worker/') || f.startsWith('test/') ? 'worker' : 'unit';
+  f.startsWith('src/web/')
+    ? 'web'
+    : f.startsWith('src/worker/') || f.startsWith('test/')
+      ? 'worker'
+      : 'unit';
 
 export function missingInventoryTests(files = INVENTORY_TESTS, cwd = root): string[] {
   return files.filter((f) => !existsSync(resolve(cwd, f)));
@@ -76,14 +80,26 @@ if (import.meta.main) {
   for (const { project, files } of inventoryGroups()) {
     const run = spawnSync(
       'npx',
-      ['vitest', 'run', '--project', project, '--maxWorkers=4', ...process.argv.slice(2), ...files],
+      [
+        'vitest',
+        'run',
+        '--project',
+        project,
+        '--maxWorkers=4',
+        // Route-wide sweeps and the OpenAPI build take 30 s or more on a loaded machine (load ~100).
+        '--testTimeout=120000',
+        '--hookTimeout=120000',
+        ...process.argv.slice(2),
+        ...files,
+      ],
       { cwd: root, stdio: 'inherit', env },
     );
     if (run.status !== 0) failed = true;
   }
   // The secrets job also fails a PR; run it here where gitleaks is installed (CI installs it).
   const probe = spawnSync('gitleaks', ['version'], { stdio: 'ignore' });
-  if (probe.error) console.log('test:inventories: gitleaks is not installed, skipping the secrets scan');
+  if (probe.error)
+    console.log('test:inventories: gitleaks is not installed, skipping the secrets scan');
   else {
     const scan = spawnSync('gitleaks', ['dir', '.', '--no-banner', '--redact'], {
       cwd: root,
