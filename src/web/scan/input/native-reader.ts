@@ -14,7 +14,6 @@ import {
   type ReaderOutcome,
   type ReadResult,
 } from './native-settle.ts';
-import { type KeyboardTagContext, parseKeyboardTag } from './reader/keyboard-tag.ts';
 import type { RawRead } from './types.ts';
 
 /** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
@@ -86,8 +85,6 @@ export function connectNativeReader(
     /** A one-shot `tagRead` ended without a tag (sheet cancelled or timed out). */
     tagEnded?(why: 'cancelled' | 'timeout'): void;
     shell?: NativeShellHooks;
-    /** The keyboard reader the device names: a prefixed `barcode` value from the app's input field is its tag. */
-    keyboardTag?: () => KeyboardTagContext;
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -220,10 +217,7 @@ export function connectNativeReader(
       options.unsupported();
       return;
     }
-    const typed = options.keyboardTag ? parseKeyboardTag(scan.value, options.keyboardTag()) : null;
-    if (typed === 'drop') settle.dropNative(scan.id, 'duplicate');
-    else if (typed) answerRead(scan.id, options.read({ method: 'nfc', tag: typed }));
-    else answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
+    answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
   };
   bridge.onmessage = onMessage;
   const hello = () => {
