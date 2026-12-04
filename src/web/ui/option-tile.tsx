@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { cn } from '../lib/cn.ts';
+import { Tick } from './checkbox.tsx';
 
 export interface OptionTileProps {
   name: string;
@@ -42,9 +43,11 @@ export function OptionTile({
       htmlFor={id}
       onDoubleClick={() => !disabled && onCommit?.(value)}
       className={cn(
-        'relative flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border bg-surface-raised p-4 wl-colors',
+        'relative flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
         'hover:border-fg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-        checked ? 'border-accent shadow-[0_0_0_1px_var(--pk-accent)]' : 'border-border-strong',
+        checked
+          ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
+          : 'border-border-strong bg-surface-raised',
         disabled && 'cursor-not-allowed opacity-50',
         className,
       )}
@@ -78,6 +81,14 @@ export function OptionTile({
             <Icon className="size-5" />
           </span>
         ) : null)}
+      {checked ? (
+        <span
+          aria-hidden
+          className="absolute top-2.5 right-2.5 inline-flex size-5 items-center justify-center rounded-full bg-accent text-accent-on"
+        >
+          <Tick draw className="size-3.5 wl-check" />
+        </span>
+      ) : null}
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-sm font-medium text-fg-strong">{label}</span>
         {description ? (
