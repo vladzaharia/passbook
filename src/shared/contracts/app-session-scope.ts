@@ -47,6 +47,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/broadcasts',
   '/api/v1/bundles',
   '/api/v1/connectors',
+  '/api/v1/data-requests',
   '/api/v1/delivery',
   '/api/v1/docs',
   '/api/v1/events',

@@ -176,8 +176,7 @@ export async function createBundle(
         { holdersOnly },
       );
     } catch (error) {
-      // The bundle exists and a retry would create a second live link: a failed email is resent
-      // on request, never a failed create.
+      // A retry would create a second live link: a failed email is resent on request, never a failed create.
       const code = error instanceof AppError ? error.code : 'BUNDLE_EMAIL_ENQUEUE';
       ctx.log.warn('bundles.email_not_queued', {
         code,
@@ -318,6 +317,7 @@ export async function sendBundleEmail(
       request: {
         method: 'POST',
         path: `/bundles/${id}/send-email`,
+        query: '',
         body: { to: input.to?.toLowerCase() },
       },
     },

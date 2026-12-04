@@ -1,4 +1,5 @@
 import {
+  FileLock2,
   Gauge,
   Hourglass,
   Inbox,
@@ -55,6 +56,12 @@ const retention: NavSection = {
   icon: Hourglass,
   keywords: ['holds', 'legal hold', 'receipts', 'deletion', 'privacy'],
 };
+const dataRequests: NavSection = {
+  label: 'Data requests',
+  section: '/privacy',
+  icon: FileLock2,
+  keywords: ['erasure', 'delete data', 'export', 'gdpr', 'ccpa', 'privacy'],
+};
 const plan: NavSection = {
   label: 'Plan',
   section: '/plan',
@@ -88,6 +95,7 @@ export const ORG_NAV: readonly (readonly NavSection[])[] = [
     apiKeys,
     audit,
     retention,
+    dataRequests,
     plan,
     { ...settings, keywords: ['organization', 'branding'] },
   ],

@@ -40,7 +40,17 @@ async function linkPolaris(groups: string[], status: 'active' | 'disabled' = 'ac
   );
   return user.primaryEmail;
 }
-const staff = () => linkPolaris(['wallet_admins']);
+/** An admin-group member signs in through Polaris ID only with a live platform_admin grant. */
+async function staff() {
+  const email = await linkPolaris(['wallet_admins']);
+  await run(
+    h.env.DB,
+    `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
+     SELECT 'grant-' || user_id, user_id, 'platform_admin', user_id, 1 FROM auth_identities WHERE email_claim = ?`,
+    [email],
+  );
+  return email;
+}
 
 /** Status, body and headers with the volatile ones removed; the binding cookie keeps its attributes only. */
 async function shape(res: Response) {
@@ -378,6 +388,12 @@ describe('POST /auth/sign-in', () => {
          VALUES ('pocketid', ?, ?, ?, 1, ?, ?)`,
         [sub, user.id, user.primaryEmail, groups, at],
       );
+    await run(
+      h.env.DB,
+      `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
+       VALUES ('grant-pick', ?1, 'platform_admin', ?1, 1)`,
+      [user.id],
+    );
     await ins('old-admin', '["wallet_admins"]', 1);
     await ins('new-empty', '[]', 2);
     expect(await (await signIn(user.primaryEmail)).json()).toMatchObject({ method: 'redirect' });

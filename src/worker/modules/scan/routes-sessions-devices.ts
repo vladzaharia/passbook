@@ -9,11 +9,12 @@ import {
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
-import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
+import { NotFoundError, RequestInvalid, UnauthenticatedError } from '../../platform/errors.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { createKioskDevice } from '../kiosk/device-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
@@ -23,6 +24,13 @@ import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
 type Router = ReturnType<typeof createRouter>;
+
+/** The route accepts the Kiosk or the Staff shape; the Staff rules run here, and a refusal is a 422. */
+function validDevice(input: unknown) {
+  const r = CreateScanningDeviceSchema.safeParse(input);
+  if (!r.success) throw new RequestInvalid(r.error);
+  return r.data;
+}
 
 /**
  * Add a device to a session: a console session, a `scanning:write` key (no code), or a live
@@ -41,6 +49,7 @@ export function registerSessionDevices(router: Router): void {
         scope: ['scanning:admin', 'scanning:write'],
         capability: 'scanning:manage',
         feature: 'scanning.devices',
+        stepUp: { maxAgeSec: STEP_UP_SECONDS },
       },
       params: IdParamSchema,
       body: CreateSessionDeviceSchema,
@@ -84,7 +93,7 @@ export function registerSessionDevices(router: Router): void {
                   actorId,
                   modeOf(auth),
                   row.id,
-                  CreateScanningDeviceSchema.parse(input),
+                  validDevice(input),
                   origin,
                   authority,
                   undefined,

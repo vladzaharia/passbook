@@ -15,6 +15,7 @@ import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
+import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
 
 interface Deps {
   session: () => ScanSession;
@@ -117,6 +118,7 @@ export function createNativeRuntime(d: Deps) {
       });
     },
   });
+  if (native) registerStepUpBridge(native.shell);
   native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
@@ -142,6 +144,7 @@ export function createNativeRuntime(d: Deps) {
     },
     dispose() {
       if (mine) clearHapticSender(mine);
+      clearStepUpBridge();
       native?.dispose();
     },
   };

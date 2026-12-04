@@ -35,7 +35,8 @@ beforeAll(async () => {
   });
 });
 
-const door = () => kit.scanner({ templateIds: [tpl, lookupTpl] });
+const door = () =>
+  kit.scanner({ templateIds: [tpl, lookupTpl], settings: { tags: { confirmBasic: 'none' } } });
 
 async function channel(
   pass: Pass,
