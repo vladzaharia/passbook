@@ -149,16 +149,21 @@ describe('drain: the users group', () => {
   });
 
   it('a dry-run reply to a removal is not a refusal', async () => {
-    const r = await rig({ members: true, mode: 'dry_run' });
+    // Health reports live, then the binding answers dry mid-run.
+    const r = await rig({ members: true });
     const p = await quietPerson(r);
     r.fake.addAccount(p.subject, { class: 'created' });
     r.fake.accounts.get(p.subject)?.roles.add('users');
+    r.fake.setProtectedMember = async () => ({ result: 'removed', dryRun: true });
     await recordUsersPending(env.DB, p.subject, p.id, 1);
     await setUsersState(env.DB, p.subject, 'confirmed');
     await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
     await markDirty(env.DB, p.subject);
     await drainIdp(r.ctx);
-    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({ refused_at: null });
+    expect(await usersMemberOf(env.DB, p.subject)).toMatchObject({
+      state: 'confirmed',
+      refused_at: null,
+    });
   });
 
   it('confirms a pending row when the add answers already (stale lookup)', async () => {
