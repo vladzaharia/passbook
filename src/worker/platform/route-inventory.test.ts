@@ -611,6 +611,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/:id/revoke',
   // P2/P3: PLATFORM_ADMIN_PURPOSES (migration resolve).
   'POST /api/v1/platform/wallet-credentials/migrate/resolve',
+  // D19b-10: revokes a suspended org's credentials; a key may not clean up after a key.
+  'POST /api/v1/orgs/:id/credentials/revoke',
   // P4: moves a person's sign-in identity.
   'POST /api/v1/users/:id/emails',
   // P4: moves a person's sign-in identity.

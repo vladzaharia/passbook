@@ -524,6 +524,12 @@ DELETE /api/v1/orgs/:id
 DELETE /api/v1/orgs/:id
 DELETE /api/v1/orgs/:id
 ALL /api/v1/orgs/*
+POST /api/v1/orgs/:id/credentials/revoke
+POST /api/v1/orgs/:id/credentials/revoke
+POST /api/v1/orgs/:id/credentials/revoke
+POST /api/v1/orgs/:id/credentials/revoke
+POST /api/v1/orgs/:id/credentials/revoke
+ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 GET /api/v1/orgs/:id/workspace
 GET /api/v1/orgs/:id/workspace

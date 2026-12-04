@@ -5387,6 +5387,12 @@
     "ORG_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "orgs post /{id}/credentials/revoke": [
+    "ORG_NOT_FOUND",
+    "ORG_NOT_SUSPENDED",
+    "UNAUTHENTICATED",
+    "VALIDATION"
+  ],
   "orgs post /{id}/status": [
     "FORBIDDEN",
     "MISSING_SCOPE",

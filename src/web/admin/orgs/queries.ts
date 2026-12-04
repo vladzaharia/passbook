@@ -8,6 +8,7 @@ import {
   OrgSummarySchema,
   PersonalOrgLabelsSchema,
   PlatformOrgSummarySchema,
+  RevokeCredentialsResultSchema,
   type UpdateOrgSchema,
 } from '@/shared/contracts/orgs.ts';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
@@ -108,6 +109,14 @@ export function useSetOrgStatus(id: string) {
     mutationFn: (status: 'active' | 'suspended') =>
       api.post(`${orgPath(id)}/status`, PlatformOrgSchema, { status }),
     onSuccess: () => client.invalidateQueries({ queryKey: orgKeys.all }),
+  });
+}
+
+/** Ends what a suspended org gained since a time: keys, scanners, invitations, members, staff and their sessions. */
+export function useRevokeOrgCredentials(id: string) {
+  return useMutation({
+    mutationFn: (since: number) =>
+      api.post(`${orgPath(id)}/credentials/revoke`, RevokeCredentialsResultSchema, { since }),
   });
 }
 

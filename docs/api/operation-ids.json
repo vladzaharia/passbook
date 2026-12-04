@@ -373,6 +373,7 @@
   "orgs.getPlatformPersonalOrgLabels",
   "orgs.patchOrgsById",
   "orgs.postOrgs",
+  "orgs.postOrgsByIdCredentialsRevoke",
   "orgs.postOrgsByIdStatus",
   "orgs.postPlatformOrgsByIdSecurityNotice",
   "orgs.putOrgsByIdBrandingBySlot",

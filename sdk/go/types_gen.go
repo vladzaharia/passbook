@@ -16136,6 +16136,27 @@ type PlatformOrgsRetrieveResponseCounts struct {
 
 type PlatformOrgsRetrieveResult = PlatformOrgsRetrieveResponse
 
+type PlatformOrgsRevokeCredentialsParams struct {
+	Since int64 `json:"since"`
+}
+
+type PlatformOrgsRevokeCredentialsResponse struct {
+	Keys                 int64                                                  `json:"keys"`
+	Scanners             int64                                                  `json:"scanners"`
+	Invitations          int64                                                  `json:"invitations"`
+	DeveloperInvitations int64                                                  `json:"developerInvitations"`
+	Memberships          int64                                                  `json:"memberships"`
+	Staff                int64                                                  `json:"staff"`
+	Sessions             int64                                                  `json:"sessions"`
+	Endpoints            int64                                                  `json:"endpoints"`
+	Connections          []PlatformOrgsRevokeCredentialsResponseConnectionsItem `json:"connections"`
+}
+
+type PlatformOrgsRevokeCredentialsResponseConnectionsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type PlatformOrgsSecurityNoticeCreateParams struct {
 	Subject string `json:"subject"`
 	Body    string `json:"body"`
