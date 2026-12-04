@@ -10,7 +10,8 @@ import {
   problem,
   renderApp,
 } from '../../lib/test-utils.tsx';
-import { ReviewStep } from './new-pass-review.tsx';
+import { WizardReview } from '../../ui/index.ts';
+import { type ReviewFacts, reviewSections } from './new-pass-review.tsx';
 import { actionsFor } from './pass-action-defs.ts';
 import {
   eligibleTemplate,
@@ -71,6 +72,10 @@ function baseHandlers(extra: Record<string, FetchHandler> = {}): Record<string, 
         }
       : {}),
   };
+}
+
+function ReviewBands(f: ReviewFacts) {
+  return <WizardReview sections={reviewSections(f)} onEdit={() => {}} />;
 }
 
 describe('passes list', () => {
@@ -677,31 +682,30 @@ describe('new pass wizard', () => {
       ['one', 'two', 'three', 'four', 'five'].map((key) => [key, { type: 'string', title: key }]),
     );
     render(
-      <ReviewStep
+      <ReviewBands
         org="Example"
         mode="test"
         template="Membership"
+        hasRelease={false}
         schema={{ type: 'object', properties }}
         input={{ one: '1', two: '2', three: '3', four: '4', five: 'fifth value' }}
         email=""
         send={false}
         orgEditable={false}
-        onEdit={() => {}}
-        warnings={[]}
       />,
     );
     expect(screen.getByText('fifth value')).toBeInTheDocument();
-    expect(screen.getByText('Test')).toBeInTheDocument();
-    expect(screen.getByText('Not requested')).toBeInTheDocument();
+    expect(screen.getByText('Test mode')).toBeInTheDocument();
+    expect(screen.getByText('No one yet')).toBeInTheDocument();
   });
 
   it('reviews labels and dates in words, and no release hash', () => {
     render(
-      <ReviewStep
+      <ReviewBands
         org="Example"
         mode="test"
         template="Membership"
-        release={{ id: 'r1', generation: 2, provider: 'apple' }}
+        hasRelease
         schema={{
           type: 'object',
           properties: {
@@ -718,8 +722,6 @@ describe('new pass wizard', () => {
         email=""
         send={false}
         orgEditable={false}
-        onEdit={() => {}}
-        warnings={[]}
       />,
     );
     expect(screen.getByText('Monthly')).toBeInTheDocument();
