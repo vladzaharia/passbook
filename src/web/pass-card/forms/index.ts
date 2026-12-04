@@ -6,6 +6,6 @@ export type { PassFormsProps } from './PassForms.tsx';
 export { PassForms } from './PassForms.tsx';
 export { PageForm } from './page-form.tsx';
 export { PaperForm } from './paper-form.tsx';
-export type { FormKind, FormProps, FormsData, FormsOrg, FormsRow } from './types.ts';
+export type { FormKind, FormProps, FormsData, FormsOrg } from './types.ts';
 export { DEFAULT_SCALE, FORM_KINDS } from './types.ts';
 export { WalletForm } from './wallet-form.tsx';

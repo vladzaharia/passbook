@@ -1,3 +1,4 @@
+import type { PassJson } from '../../../passkit/types.ts';
 import type { PassView } from '../../../shared/pass-view/index.ts';
 import type { TicketProps } from '../../paper/ticket.tsx';
 
@@ -15,36 +16,31 @@ export const DEFAULT_SCALE: Readonly<Record<FormKind, number>> = {
 
 export interface FormsOrg {
   name: string;
-  /** The brand colour on the email's card and the page's mark. */
+  /** The brand colour. */
   color: string;
-  logoUrl?: string | undefined;
 }
 
-export interface FormsRow {
-  label: string;
-  value: string;
-}
-
-/** Everything one template's forms draw, from preview data. Card and Paper need their own print designs. */
+/**
+ * Everything one template's forms draw, from its preview data. One pass drives all five forms:
+ * `view` is `normalize(passJson)`, and Card and Paper come from the same pass through the print engine.
+ */
 export interface FormsData {
   org: FormsOrg;
   /** The template's name: "Day pass". */
   template: string;
   holder: string;
-  /** The facts on the email's card. */
-  rows: FormsRow[];
-  /** Drives the Wallet and Pass page forms. */
+  passJson: PassJson;
   view: PassView;
+  /** The clock and zone for dates on the email and the page. */
+  now: Date;
+  timeZone: string;
   card?: TicketProps | undefined;
   paper?: TicketProps | undefined;
-  /** Shown on the email and the page for a test pass. */
-  testNotice?: string | undefined;
-  /** The org's address line on the page and in the inbox. */
-  sender?: string | undefined;
 }
 
 export interface FormProps {
   data: FormsData;
   /** 1 is natural size: a phone 390 px wide, Card and Paper at their real size. */
   scale?: number | undefined;
+  theme?: 'light' | 'dark' | undefined;
 }

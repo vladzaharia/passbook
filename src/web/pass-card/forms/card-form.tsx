@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { PAPER_SPECS } from '../../../passkit/template/paper.ts';
 import { PAPER_CSS } from '../../paper/css.ts';
 import { PaperTicket } from '../../paper/ticket.tsx';
@@ -11,6 +11,13 @@ export function CardForm({ data, scale = DEFAULT_SCALE.card }: FormProps) {
   const stage = useRef<HTMLDivElement>(null);
   const inline = usePaperCss();
   const ticket = data.card;
+  useLayoutEffect(() => {
+    // PaperTicket draws both faces of a Card; the form shows the front.
+    const faces = stage.current?.querySelectorAll<HTMLElement>('.pp-fit');
+    faces?.forEach((f, i) => {
+      f.hidden = i > 0;
+    });
+  });
   if (!ticket) return null;
   const mm = PAPER_SPECS[ticket.design.size].widthMm;
   return (

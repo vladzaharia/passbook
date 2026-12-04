@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 export const PHONE_W = 390;
 export const PHONE_H = 720;
@@ -17,7 +17,7 @@ export function Phone({ scale, stage, children, overlay }: Props) {
     <div
       ref={stage}
       className="pf-stage"
-      style={{ width: PHONE_W * scale, height: PHONE_H * scale } as CSSProperties}
+      style={{ width: PHONE_W * scale, height: PHONE_H * scale }}
     >
       <div
         className="pf-phone"

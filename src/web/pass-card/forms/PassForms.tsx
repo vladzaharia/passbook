@@ -6,6 +6,7 @@ import { PaperForm } from './paper-form.tsx';
 import { DEFAULT_SCALE, FORM_KINDS, type FormKind, type FormsData } from './types.ts';
 import { WalletForm } from './wallet-form.tsx';
 import './forms.css';
+import './forms-marks.css';
 
 export interface PassFormsProps {
   data: FormsData;
@@ -51,11 +52,13 @@ export function PassForms({
               <strong>{FORMS_COPY.label[kind]}</strong>
               <span>{FORMS_COPY.action[kind]}</span>
             </figcaption>
-            {kind === 'wallet' ? <WalletForm data={data} scale={s} /> : null}
-            {kind === 'email' ? <EmailForm data={data} scale={s} /> : null}
-            {kind === 'page' ? <PageForm data={data} scale={s} /> : null}
-            {kind === 'card' ? <CardForm data={data} scale={s} /> : null}
-            {kind === 'paper' ? <PaperForm data={data} scale={s} loupe={loupe ?? true} /> : null}
+            {kind === 'wallet' ? <WalletForm data={data} scale={s} theme={theme} /> : null}
+            {kind === 'email' ? <EmailForm data={data} scale={s} theme={theme} /> : null}
+            {kind === 'page' ? <PageForm data={data} scale={s} theme={theme} /> : null}
+            {kind === 'card' ? <CardForm data={data} scale={s} theme={theme} /> : null}
+            {kind === 'paper' ? (
+              <PaperForm data={data} scale={s} theme={theme} loupe={loupe ?? true} />
+            ) : null}
           </figure>
         );
       })}

@@ -4,10 +4,11 @@ import type { FormKind } from './types.ts';
 export const FORMS_COPY = {
   code: 'CODE',
   noCode: 'NO CODE HERE',
+  /** What the chips announce. */
+  codeLabel: 'Code here',
+  noCodeLabel: 'No code here',
   loupe: 'Code, actual size',
-  inbox: 'Inbox',
   done: 'Done',
-  open: 'Open your pass',
   label: {
     wallet: 'Wallet',
     email: 'Email',

@@ -33,7 +33,7 @@ export function PaperForm({ data, scale = DEFAULT_SCALE.paper, loupe = true }: P
         <CodeMarker stage={stage} target=".pp-qr, .pp-bar" kind="code" />
       </div>
       {loupe ? (
-        <figure className="pf-loupe">
+        <figure className="pf-loupe" aria-hidden="true">
           <div className="pf-loupe-code">
             {inline ? <style>{PAPER_CSS}</style> : null}
             <CodeMark p={ticket} />

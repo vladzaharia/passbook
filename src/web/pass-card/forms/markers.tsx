@@ -1,7 +1,8 @@
 import { Ban, ScanLine } from 'lucide-react';
-import type { RefObject } from 'react';
+import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { FORMS_COPY } from './copy.ts';
-import { useBox } from './use-box.ts';
+import { placeChip } from './place.ts';
+import { useMeasured } from './use-box.ts';
 
 interface Props {
   stage: RefObject<HTMLElement | null>;
@@ -10,23 +11,44 @@ interface Props {
   kind: 'code' | 'none';
 }
 
-/** The CODE chip and corner brackets over a code, or NO CODE HERE over a form with none. Never scaled. */
+/** The CODE chip and corner brackets over a code, or NO CODE HERE over a form with none. Never scaled; the chip keeps inside the form and off text. */
 export function CodeMarker({ stage, target, kind }: Props) {
-  const box = useBox(stage, target);
-  const style = box
-    ? { left: box.x, top: box.y, width: box.w, height: box.h }
-    : { left: 0, top: 0, width: 0, height: 0 };
+  const m = useMeasured(stage, target);
+  const chip = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState({ w: 96, h: 22 });
+  useLayoutEffect(() => {
+    const el = chip.current;
+    if (el && (el.offsetWidth !== size.w || el.offsetHeight !== size.h)) {
+      setSize({ w: el.offsetWidth, h: el.offsetHeight });
+    }
+  }, [size]);
+  const at = m ? placeChip(m.box, size, m.bounds, m.avoid) : { x: 0, y: 0 };
+  const label = kind === 'code' ? FORMS_COPY.code : FORMS_COPY.noCode;
   return (
-    <span className="pf-marker" data-kind={kind} data-placed={box ? '' : undefined} style={style}>
-      {kind === 'code' ? <span className="pf-brackets" aria-hidden="true" /> : null}
-      <span className="pf-chip">
+    <>
+      <span
+        className="pf-marker"
+        data-kind={kind}
+        data-placed={m ? '' : undefined}
+        style={m ? { left: m.box.x, top: m.box.y, width: m.box.w, height: m.box.h } : undefined}
+      >
+        {kind === 'code' ? <span className="pf-brackets" aria-hidden="true" /> : null}
+      </span>
+      <span
+        ref={chip}
+        className="pf-chip"
+        role="img"
+        aria-label={kind === 'code' ? FORMS_COPY.codeLabel : FORMS_COPY.noCodeLabel}
+        data-placed={m ? '' : undefined}
+        style={{ left: at.x, top: at.y }}
+      >
         {kind === 'code' ? (
           <ScanLine size={12} aria-hidden="true" />
         ) : (
           <Ban size={12} aria-hidden="true" />
         )}
-        {kind === 'code' ? FORMS_COPY.code : FORMS_COPY.noCode}
+        <span aria-hidden="true">{label}</span>
       </span>
-    </span>
+    </>
   );
 }
