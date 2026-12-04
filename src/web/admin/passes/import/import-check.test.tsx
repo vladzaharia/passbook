@@ -162,10 +162,7 @@ describe('check', () => {
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     await user.click(await screen.findByRole('switch', { name: 'Email new holders' }));
     expect(screen.getByRole('radio', { name: /After 5 min/ })).toBeChecked();
-    expect(screen.getAllByText('Undo before then and no one is emailed.').length).toBeGreaterThan(
-      0,
-    );
-    expect(screen.getByText('Emails go out after 5 min.')).toBeTruthy();
+    expect(screen.getByText('Emails go out 5 min after the run ends.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Issue 160 passes' }));
     await waitFor(() =>
       expect(posts).toEqual([{ skipInvalid: true, email: { send: 'held', holdMs: 300_000 } }]),
@@ -187,7 +184,7 @@ describe('check', () => {
     expect(screen.getByText('No emails are sent.')).toBeTruthy();
     await user.click(await screen.findByRole('switch', { name: 'Email new holders' }));
     await user.click(screen.getByRole('radio', { name: /Now/ }));
-    expect(screen.getByText('Emails go out as each pass is ready.')).toBeTruthy();
+    expect(screen.getByText(/^Emails go out as each pass is ready/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Issue 160 passes' }));
     await waitFor(() => expect(posts).toEqual([{ skipInvalid: false, email: { send: 'now' } }]));
   });

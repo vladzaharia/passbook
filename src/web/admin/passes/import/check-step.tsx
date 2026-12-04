@@ -117,7 +117,7 @@ export function CheckStep({
     <ImportBar
       label={C.issue.run(counts.create + counts.update)}
       blocked={blocked}
-      hint={why}
+      hint={undone ? undefined : why}
       onBlocked={() => why && refused.block(why)}
       working={commit.isPending}
       onCancel={onDiscarded}
@@ -128,7 +128,7 @@ export function CheckStep({
     <ImportBar
       label="Next"
       blocked={blocked}
-      hint={why}
+      hint={nothing ? C.issue.nothing : undefined}
       onBlocked={() => why && refused.block(why)}
       onCancel={onDiscarded}
       onBack={() => onStep(STEP.match)}
