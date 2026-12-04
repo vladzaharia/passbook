@@ -38,13 +38,11 @@ afterEach(async () => {
 });
 
 describe('personal group at sign-in', () => {
-  it('refuses the group alone and makes no org', async () => {
+  it('signs in on the group alone and makes exactly their own personal org', async () => {
     const ctx = createServiceContext(h.env, { clock: h.clock });
-    const before = (await personalOrgs()).length;
-    await expect(signInOidc(ctx, claims(['passbook_personal']), sign)).rejects.toMatchObject({
-      code: 'NO_ACCESS',
-    });
-    expect(await personalOrgs()).toHaveLength(before);
+    const holder = await signInOidc(ctx, claims(['passbook_personal']), sign);
+    expect(holder.roles).toEqual(['user', 'personal']);
+    expect(await personalOrgs(holder.userId)).toHaveLength(1);
   });
 
   it('gives a developer with the group the role and exactly their own personal org', async () => {

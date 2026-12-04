@@ -1,8 +1,8 @@
 /** Fixture designs and the stubbed print-design API for the print designer harness. */
-import { PRINT_DESIGNS } from '@/generated/print-designs.ts';
 import { ALTERNATE, EVERY, REGIONS, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import type { PrintDesign } from '@/passkit/print/schema.ts';
 import { getDesign, listDesigns } from '@/worker/modules/print-designs/catalogue.ts';
+import { remember } from './print-design-load.ts';
 
 export type Size = 'cr80' | 'letter';
 
@@ -24,8 +24,7 @@ export const FIXTURE = roomy();
 
 export const FIXTURES: PrintDesign[] = [FIXTURE, SIGNATURE, ALTERNATE, EVERY];
 // Dev only: the generated registry is empty here, so the previews draw the fixture designs.
-for (const d of FIXTURES)
-  if (!PRINT_DESIGNS.some((x) => x.id === d.id)) (PRINT_DESIGNS as PrintDesign[]).push(d);
+for (const d of FIXTURES) remember(d);
 
 const LOCKED = [
   { id: 'v-code', type: 'code', label: 'Door code' },

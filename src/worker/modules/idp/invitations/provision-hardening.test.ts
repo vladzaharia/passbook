@@ -78,7 +78,7 @@ const stateOf = async (id: string, by: Awaited<ReturnType<typeof admin>>) => {
 
 describe('support', () => {
   it('is a platform grant written at accept; Polaris ID never gets a support group', async () => {
-    const inv = await existing({ support: true });
+    const inv = await existing({ support: true, personal: true });
     const p = await signedIn(inv.secret);
     expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
     expect(await grants(p.user.id)).toEqual(['personal', 'support']);

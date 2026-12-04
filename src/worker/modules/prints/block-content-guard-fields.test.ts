@@ -4,7 +4,7 @@ import { EXTRAS, inputFor } from '../../../passkit/print/layout-fixtures.ts';
 import type { SceneItem, SceneText } from '../../../passkit/print/scene.ts';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { layoutContent } from './pdf-spec-input.ts';
 
