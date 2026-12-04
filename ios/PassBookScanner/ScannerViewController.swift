@@ -15,6 +15,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private var lockScriptInstalled = false
     private var barsHidden = false
     private var router: BridgeRouter { kit.router }
+    private var downloads: DownloadHandler? { router.handlers.lazy.compactMap { $0 as? DownloadHandler }.first }
     private var scan: ScanHandler { kit.scan }
     private var customerDisplay: CustomerDisplayHandler { kit.customerDisplay }
     private var capabilities: CapabilitiesHandler { kit.capabilities }
@@ -68,6 +69,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         let content = WKUserContentController()
         content.add(WeakScriptHandler(self), name: "passbookNative")
         content.addUserScript(Self.bridgeShim)
+        downloads?.install(in: content)
         let config = WKWebViewConfiguration()
         config.userContentController = content
         config.websiteDataStore = dataStore
@@ -78,12 +80,15 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         webView.navigationDelegate = navigation
         webView.uiDelegate = navigation
         navigation.webView = webView
+        navigation.downloads = downloads
         #if DEBUG
         webView.isInspectable = true
 #endif
         view = webView
         emitter.webView = webView
         router.context.webView = webView
+        downloads?.bind(webView: webView, context: router.context)
+        downloads?.printController.isPermitted = { [weak self] in self?.deviceMode.profile.navigation != .scanOnly }
         camera.attach(to: webView)
         signInPort = WebViewSignInPort(webView: webView)
         kit.signIn.bind(port: signInPort!)

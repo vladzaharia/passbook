@@ -121,3 +121,29 @@ Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in
 | `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 8192 bytes (counted as `JSON.stringify` does, `/` unescaped) or null |
 
 The shell loads `/scan?display-role=customer&region=<id>` in a secondary web view with `PassBookCustomerDisplay` and no `PassBookNative`, main frame limited to the bridge origin. The external scene role is `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.plist`. The secondary view shares the scanner data store and may load only `/scan` with `display-role`. Legacy `customerStatus` and `customerBranding` reach role pages as `status`/`branding` plus `onmessage`, and a page that loads later gets the current values. A main reload, disconnect, Off or teardown clears the slot and forgets the role; a role page that crashes more than 3 times a minute closes its region. A display size change sends `displays`. the main web view is never touched.
+## Downloads and print
+
+No contract feature names them, so `ready.features` lists neither. Both work without a page handshake.
+
+| Source | Result |
+| --- | --- |
+| https from `passbook.mobile` (or the debug origin) | download |
+| `blob:`, `data:` (≤ 50 MB) from that origin | download |
+| `Content-Disposition: attachment` | download |
+| any other origin | refused |
+
+Files go to `tmp/PassBookDownloads/<id>/`, then the share sheet (iPad popover anchored at the view centre). The folder is deleted when the sheet closes; leftovers are purged once per launch. Names are sanitized (path parts dropped, control and odd characters removed, 100 characters) and the size cap is 50 MB.
+
+`window.print()` is routed by a user script to `PrintController.printPage()`, which opens `UIPrintInteractionController` with the web view's print formatter.
+
+Hooks for kiosk mode (I8), no policy of their own: `DownloadHandler.admit(action:source:shouldPerformDownload:)`, `DownloadHandler.admit(response:canShow:source:)`, `PrintController.printPage()`.
+
+Locked profiles (`navigation: scanOnly`): the navigation delegate skips the download paths (action and response) and `PrintController.isPermitted` refuses `window.print()`, so none of downloads, share or print runs.
+
+## Crash reports
+
+Feature `crashReports`, op `crashReportsAck`. MetricKit crash, hang, CPU and disk-write diagnostics, plus web content terminations, are reduced to `{id, kind, at, appVersion, os, detail}`. Detail keeps only the termination namespace and code; no paths, names or PII. Ids are stable (`mx-<hex>`). The queue is a JSON file in Application Support: at most 20 reports, 100 remembered acked ids. The reports go out as `crashReports` events after `ready` when the page lists the feature, and again on each hello until `crashReportsAck` removes them.
+
+## Downloads and dialogs
+
+Download names with an installable or runnable extension (apk, exe, sh, jar and the rest of Android's list) are renamed to `.bin`. JavaScript alert, confirm and prompt dialogs are not shown: the shell has no `WKUIDelegate` handlers for them.
