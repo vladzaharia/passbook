@@ -96,6 +96,8 @@ final class DeviceModeController {
 
     /// After the page is loading: ask the OS for the lock a persisted profile calls for, then read the type.
     func start() async {
+        // An unmanaged profile with the OS still in our ASAM session: a release was cut short. End it.
+        if !profile.locks, store.identity == nil, lock.state.lock == .asam { await lock.end() }
         await enterLockIfNeeded()
         await refresh()
     }

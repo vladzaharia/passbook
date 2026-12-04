@@ -44,7 +44,8 @@ final class GuidedAccessLock: DeviceLocking {
     /// Ends the session this app entered, also after a relaunch. Guided Access staff started stays.
     func end() async {
         guard asamEntered else { return }
-        asamEntered = false
+        // The flag outlives the call until the OS answers, so a kill in between still relaunches knowing it.
         _ = await withCheckedContinuation { continuation in session(false) { continuation.resume(returning: $0) } }
+        asamEntered = false
     }
 }

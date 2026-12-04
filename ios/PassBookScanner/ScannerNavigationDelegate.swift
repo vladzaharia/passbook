@@ -27,7 +27,7 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         self.openExternally = openExternally
     }
 
-    private var blanking: CheckedContinuation<Void, Never>?
+    private let blankWaiter = BlankWaiter()
     private var blankingAllowed = false
 
     /// Stops the page and loads `about:blank`, then returns once it committed (or after a short grace). The
@@ -37,20 +37,7 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         webView.stopLoading()
         blankingAllowed = true
         defer { blankingAllowed = false }
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            blanking = continuation
-            webView.load(URLRequest(url: URL(string: "about:blank")!))
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
-                self?.finishBlanking()
-            }
-        }
-    }
-
-    private func finishBlanking() {
-        let pending = blanking
-        blanking = nil
-        pending?.resume()
+        await blankWaiter.wait(grace: 1_500_000_000) { webView.load(URLRequest(url: URL(string: "about:blank")!)) }
     }
 
     /// The plan for an action, with the handlers' verdict applied.
@@ -128,7 +115,11 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if blanking != nil { finishBlanking(); return }
+        if blankWaiter.isWaiting {
+            // Only the blank page's own commit ends the wait; any other finish is a stale load.
+            if webView.url?.absoluteString == "about:blank" { blankWaiter.finish() }
+            return
+        }
         pageFinished()
         load.pageFinished()
         router.pageLoaded()
