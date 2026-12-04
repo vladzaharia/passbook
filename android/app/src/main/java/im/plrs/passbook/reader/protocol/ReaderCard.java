@@ -140,7 +140,7 @@ public final class ReaderCard {
                     Intent intent = arms.intent(reader, clock.now());
                     probe = intent == Intent.WRITE && !probed;
                 }
-                if (probe) probeTag(mine);
+                if (probe) probeTag(mine, apdu.startsWith("00"));
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     Intent intent = arms.intent(reader, clock.now());
@@ -219,7 +219,7 @@ public final class ReaderCard {
     }
 
     /** The shell names the Type 2 chip itself from GET_VERSION, and reads page 3 for the CC size and the one-time format guard. */
-    private void probeTag(long mine) throws IOException {
+    private void probeTag(long mine, boolean iso7816) throws IOException {
         String chipName = "unknown";
         if (passThrough) {
             String answer = ApduAllowList.hex(slot.transmit(GET_VERSION));
@@ -228,10 +228,13 @@ public final class ReaderCard {
         Integer size = null;
         boolean blank = false;
         // Fail closed: a probe that fails or times out leaves the gate secure; only a lost card ends the probe.
-        String version;
-        try { version = ApduAllowList.hex(slot.transmit(TYPE4_GET_VERSION)); }
-        catch (CcidSlot.NoCardException gone) { throw gone; }
-        catch (IOException | RuntimeException unanswered) { version = ""; }
+        // Only an ISO 7816 (Type 4) write needs the DESFire probe; a Type 2 tag never sees it.
+        String version = null;
+        if (iso7816) {
+            try { version = ApduAllowList.hex(slot.transmit(TYPE4_GET_VERSION)); }
+            catch (CcidSlot.NoCardException gone) { throw gone; }
+            catch (IOException | RuntimeException unanswered) { version = ""; }
+        }
         String page = ApduAllowList.hex(slot.transmit(READ_PAGE_3));
         if (page.length() == 12 && page.endsWith("9000")) {
             if (page.startsWith("E1")) size = Integer.parseInt(page.substring(4, 6), 16);
@@ -240,7 +243,7 @@ public final class ReaderCard {
         synchronized (this) {
             if (stale(mine)) return;
             chip = chipName; ccSize = size; page3Blank = blank; probed = true;
-            gate = ApduAllowList.probe(gate, version);
+            if (version != null) gate = ApduAllowList.probe(gate, version);
         }
     }
 

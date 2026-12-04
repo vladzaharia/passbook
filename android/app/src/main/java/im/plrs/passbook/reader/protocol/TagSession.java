@@ -121,7 +121,7 @@ public final class TagSession {
             if (state != State.HELD || !forSession.equals(session) || link == null) { out.apdu(id, forSession, responses, true); return; }
             mine = generation;
         }
-        probeType4(mine);
+        if (!apdus.isEmpty() && apdus.get(0).startsWith("00")) probeType4(mine);
         for (String apdu : apdus) {
             byte[] frame;
             Link use;
@@ -159,7 +159,7 @@ public final class TagSession {
     }
 
     /**
-     * Once per held tag, before the first write or program APDU: DESFire {@code GetVersion}, answered by the NXP family and
+     * Once per held tag, before the first ISO 7816 (Type 4) APDU of a write or program: DESFire {@code GetVersion}, answered by the NXP family and
      * ignored by other Type 4 tags. A probe that throws leaves the gate secure, so a Basic write is refused.
      */
     private void probeType4(long mine) {
