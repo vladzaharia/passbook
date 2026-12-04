@@ -38,18 +38,21 @@ describe('RolePicker', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(8);
   });
 
-  it.each([['Admin', 'Admin covers every role.']])('greys out the other roles when %s is picked', async (name, note) => {
-    render(<Harness />);
-    await userEvent.setup().click(screen.getByRole('checkbox', { name }));
-    expect(screen.getByRole('checkbox', { name })).toBeEnabled();
-    expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeDisabled();
-    expect(screen.getByRole('status')).toHaveTextContent(note);
-    await userEvent.setup().click(screen.getByRole('checkbox', { name }));
-    expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeEnabled();
-    expect(screen.queryByRole('status')).toBeNull();
-  });
+  it.each([['Admin', 'Admin covers every role.']])(
+    'greys out the other roles when %s is picked',
+    async (name, note) => {
+      render(<Harness />);
+      await userEvent.setup().click(screen.getByRole('checkbox', { name }));
+      expect(screen.getByRole('checkbox', { name })).toBeEnabled();
+      expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeDisabled();
+      expect(screen.getByRole('status')).toHaveTextContent(note);
+      await userEvent.setup().click(screen.getByRole('checkbox', { name }));
+      expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeEnabled();
+      expect(screen.queryByRole('status')).toBeNull();
+    },
+  );
 
-  it('picking Organization admin clears the roles already chosen', async () => {
+  it('picking Admin clears the roles already chosen', async () => {
     render(<Harness start={['pass_operator', 'template_author']} />);
     await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Admin' }));
     expect(screen.getByRole('checkbox', { name: 'Issuer' })).not.toBeChecked();
