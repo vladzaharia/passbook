@@ -103,15 +103,21 @@ describe('device mode contract', () => {
     expect(DEVICE_MODE_PROFILES.operator.lock).toBe('leave');
   });
 
-  it('releases the lock only on a staff type or a 401 with a reason', () => {
-    expect(releasesLock({ kind: 'type', type: 'scanner' })).toBe(true);
-    expect(releasesLock({ kind: 'type', type: 'operator' })).toBe(true);
-    for (const t of ['kiosk', 'customer', 'monitor'] as const) {
-      expect(releasesLock({ kind: 'type', type: t })).toBe(false);
-    }
-    expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired' })).toBe(true);
-    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' })).toBe(true);
-    expect(releasesLock({ kind: 'unauthorized' })).toBe(false);
-    expect(releasesLock({ kind: 'failed' })).toBe(false);
+  it('releases the lock only for the locked device and org, on a staff type or a 401 with a reason', () => {
+    const locked = { deviceId: 'd1', orgId: 'o1' };
+    const r = (type: 'scanner' | 'operator' | 'kiosk' | 'customer' | 'monitor', over = {}) =>
+      releasesLock({ kind: 'type', deviceId: 'd1', orgId: 'o1', type, ...over }, locked);
+    expect(r('scanner')).toBe(true);
+    expect(r('operator')).toBe(true);
+    for (const t of ['kiosk', 'customer', 'monitor'] as const) expect(r(t)).toBe(false);
+    expect(r('scanner', { deviceId: 'd2' })).toBe(false);
+    expect(r('scanner', { orgId: 'o2' })).toBe(false);
+    expect(releasesLock({ kind: 'type', deviceId: 'd1', orgId: 'o1', type: 'scanner' }, null)).toBe(
+      false,
+    );
+    expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired' }, locked)).toBe(true);
+    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' }, locked)).toBe(true);
+    expect(releasesLock({ kind: 'unauthorized' }, locked)).toBe(false);
+    expect(releasesLock({ kind: 'failed' }, locked)).toBe(false);
   });
 });

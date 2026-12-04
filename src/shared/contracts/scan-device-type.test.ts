@@ -49,8 +49,11 @@ describe('device type switch contracts', () => {
   });
 
   it('reads the stored type for the shell, and the 401 reason that releases its lock', () => {
-    roundTrips(ScanDeviceTypeSchema, { type: 'kiosk', configEpoch: 3, suspended: true });
-    expect(ScanDeviceTypeSchema.safeParse({ type: 'kiosk', configEpoch: 3 }).success).toBe(false);
+    const read = { deviceId: 'd1', orgId: 'o1', type: 'kiosk', configEpoch: 3, suspended: true };
+    roundTrips(ScanDeviceTypeSchema, read);
+    expect(ScanDeviceTypeSchema.safeParse({ ...read, suspended: undefined }).success).toBe(false);
+    for (const k of ['deviceId', 'orgId'])
+      expect(ScanDeviceTypeSchema.safeParse({ ...read, [k]: undefined }).success).toBe(false);
     roundTrips(DeviceTypeUnauthorizedSchema, {
       type: 'about:blank',
       title: 'Unauthorized',

@@ -162,17 +162,29 @@ export const DEVICE_MODE_TEARDOWN = [
   'dropKeepAwake',
 ] as const;
 
-/** What the shell's own read returned: a type, or a 401 with or without a reason. */
+/** The device and org the shell locked, persisted at lock time. */
+export type LockedIdentity = { deviceId: string; orgId: string };
+
+/** What the shell's own read returned: a type for a device, or a 401 with or without a reason. */
 export type ModeRead =
-  | { kind: 'type'; type: (typeof DEVICE_TYPES)[number] }
+  | { kind: 'type'; deviceId: string; orgId: string; type: (typeof DEVICE_TYPES)[number] }
   | { kind: 'unauthorized'; reason?: 'unpaired' | 'removed' }
   | { kind: 'failed' };
 
 /**
- * The lock releases only on an authenticated read whose stored type has a `leave` profile, or a 401
- * with a reason. A network error, a 401 without a reason, a lapsed plan or any page message keeps it.
+ * The lock releases only on an authenticated read, for the device and org the shell locked, whose
+ * stored type has a `leave` profile; or on a 401 with a reason. The page shares the cookie jar, so a
+ * read for another device (or with no locked identity to compare) never releases. A network error,
+ * a 401 without a reason, a lapsed plan or any page message keeps the lock.
  */
-export function releasesLock(read: ModeRead): boolean {
-  if (read.kind === 'type') return DEVICE_MODE_PROFILES[read.type].lock === 'leave';
+export function releasesLock(read: ModeRead, locked: LockedIdentity | null): boolean {
+  if (read.kind === 'type') {
+    return (
+      locked !== null &&
+      read.deviceId === locked.deviceId &&
+      read.orgId === locked.orgId &&
+      DEVICE_MODE_PROFILES[read.type].lock === 'leave'
+    );
+  }
   return read.kind === 'unauthorized' && read.reason !== undefined;
 }

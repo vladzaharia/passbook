@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DEVICE_TYPES } from '../scan-roles.ts';
-import { ProblemSchema, TimestampSchema } from './common.ts';
+import { IdSchema, OrgIdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import { EntitlementPresetSchema } from './entitlements/presets.ts';
 
 /**
@@ -110,6 +110,9 @@ export const DeviceTypeFieldsSchema = DeviceTypeStateSchema.extend({
  */
 export const ScanDeviceTypeSchema = z
   .strictObject({
+    /** The shell releases its lock only for the `deviceId` and `orgId` it locked (`releasesLock`). */
+    deviceId: IdSchema,
+    orgId: OrgIdSchema,
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
