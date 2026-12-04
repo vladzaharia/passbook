@@ -13,7 +13,7 @@ export type RollingChannel = 'G' | 'S' | 'A' | 'W';
 export const ROLLING_PREFIX = 'PBR1';
 export const ROLLING_CHANNELS: readonly RollingChannel[] = ['G', 'S', 'A', 'W'];
 export const ROLLING_DIGITS = 8;
-export const ROLLING_SKEW_MS = 90_000;
+export const ROLLING_LEEWAY_TARGET_S = 120;
 export const APPLE_MIN_PERIOD_S = 1800;
 export const APPLE_ACCEPTED_PERIODS = 3;
 
@@ -197,6 +197,11 @@ export async function totp(
   return String(bin % 10 ** digits).padStart(digits, '0');
 }
 
+// D10: clock leeway in whole steps, as TOTP does: 2 at 60 s, 1 at 300 s and above.
+export function rollingLeewaySteps(intervalSeconds: number): number {
+  return Math.max(1, Math.ceil(ROLLING_LEEWAY_TARGET_S / intervalSeconds));
+}
+
 export function periodFor(
   channel: RollingChannel,
   intervalSeconds: number,
@@ -219,14 +224,8 @@ export function acceptedSteps(
   if (channel === 'A' || (channel === 'S' && !opts.samsungNative)) {
     return Array.from({ length: APPLE_ACCEPTED_PERIODS }, (_, i) => cur - i);
   }
-  const lo = nowMs - intervalSeconds * 1000 - ROLLING_SKEW_MS;
-  const hi = nowMs + ROLLING_SKEW_MS;
-  const out: number[] = [];
-  for (let s = stepFor(lo, period); s <= stepFor(hi, period) + 1; s++) {
-    const t = stepStartMs(s, period);
-    if (t >= lo && t <= hi) out.push(s);
-  }
-  return out;
+  const leeway = rollingLeewaySteps(intervalSeconds);
+  return Array.from({ length: 2 * leeway + 1 }, (_, i) => cur - leeway + i);
 }
 
 function diffChars(a: string, b: string): number {
