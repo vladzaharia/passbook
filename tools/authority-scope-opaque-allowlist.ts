@@ -30,7 +30,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/race-tags.ts',
     ],
-    hash: '3151e9905d5d',
+    hash: '73f61c681eb8',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
@@ -63,7 +63,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: 'db3358e50b13',
+    hash: 'b8d9f0020249',
   },
   'src/worker/modules/events/repo.ts': {
     reason:
