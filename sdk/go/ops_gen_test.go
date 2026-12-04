@@ -2423,6 +2423,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.startRolling", "POST", "/api/v1/passes/id1/rolling", false,
+		"", `{"ok":true}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.StartRolling(ctx, "id1")
+		},
+	},
+	{
 		"passes.rotateLink", "POST", "/api/v1/passes/id1/rotate-link", false,
 		"", `{"downloadUrl":"x","publicUrl":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

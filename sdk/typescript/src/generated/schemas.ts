@@ -9911,6 +9911,10 @@ export type PassesStampsApplyParams = {
   action: "redeem";
 };
 
+export type PassesStartRollingResponse = {
+  ok: true;
+};
+
 export type PassesUpdateParams = {
   input?: Record<string, unknown>;
   templateVersion?: string;

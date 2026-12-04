@@ -11633,6 +11633,12 @@ type PassesStampsApplyParams2 struct {
 
 type PassesStampsApplyResult = PassDetail
 
+type PassesStartRollingResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type PassesStartRollingResult = PassesStartRollingResponse
+
 type PassesUnvoidResult = PassSummary
 
 type PassesUpdateBody = PassesUpdateParams

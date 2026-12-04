@@ -76518,6 +76518,20 @@
           "ok"
         ]
       },
+      "PassesStartRollingResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PassesSendEmailParams": {
         "type": "object",
         "properties": {
@@ -187665,18 +187679,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ]
+                  "$ref": "#/components/schemas/PassesStartRollingResponse"
                 },
                 "example": {
                   "ok": true
@@ -187696,6 +187699,10 @@
           }
         },
         "operationId": "passes.postPassesByIdRolling",
+        "x-sdk": {
+          "resource": "passes",
+          "method": "startRolling"
+        },
         "security": [
           {
             "apiKey": [

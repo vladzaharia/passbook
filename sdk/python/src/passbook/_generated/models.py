@@ -1578,6 +1578,8 @@ __all__ = [
     "PassesStampsApplyParams1",
     "PassesStampsApplyParams2",
     "PassesStampsApplyResult",
+    "PassesStartRollingResponse",
+    "PassesStartRollingResult",
     "PassesUnvoidResult",
     "PassesUpdateBody",
     "PassesUpdateParams",
@@ -13122,6 +13124,9 @@ class PassesStampsApplyParams1(_Model):
 
 class PassesStampsApplyParams2(_Model):
     action: _Literal["redeem"] | str
+
+class PassesStartRollingResponse(_Model):
+    ok: _Literal[True]
 
 class PassesUpdateParams(_Model):
     input: _Dict[str, _Any] | None = None
@@ -26491,6 +26496,8 @@ PassesStampsApplyParams = PassesStampsApplyParams1 | PassesStampsApplyParams2
 PassesStampsApplyBody = PassesStampsApplyParams
 
 PassesStampsApplyResult = PassDetail
+
+PassesStartRollingResult = PassesStartRollingResponse
 
 PassesUnvoidResult = PassSummary
 
