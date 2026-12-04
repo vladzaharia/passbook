@@ -1,5 +1,4 @@
-import { eventsOnly, type SessionDraft } from './draft.ts';
-import { customerOn } from './session-customer-fields.tsx';
+import { customerOn, eventsOnly, type SessionDraft } from './draft.ts';
 import { hoursProblem } from './session-hours.ts';
 
 export const SESSION_STEPS = [
@@ -56,7 +55,7 @@ const RULE_LABEL = {
 } as const;
 
 export const ruleLabel = (draft: SessionDraft) =>
-  draft.checkIn.mode ? RULE_LABEL[draft.checkIn.mode] : 'Pass rules';
+  draft.checkIn.mode ? RULE_LABEL[draft.checkIn.mode] : 'Pass’s rules';
 
 export function sessionSummaries(draft: SessionDraft) {
   const zones = draft.zoneIds?.length ?? 0;
@@ -67,8 +66,8 @@ export function sessionSummaries(draft: SessionDraft) {
       ? 'Event'
       : zones
         ? `${zones} ${zones === 1 ? 'zone' : 'zones'}`
-        : 'No zones',
-    customer: customerOn(draft.customer) ? 'On' : 'Off',
+        : undefined,
+    customer: customerOn(draft) ? 'On' : 'Off',
     defaults: draft.flow === 'choose' ? 'Review first' : 'Automatic',
     requests: draft.approvals === 'desk' ? 'Desk approves' : 'Managers approve',
   };

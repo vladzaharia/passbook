@@ -2,7 +2,15 @@ import { Monitor } from 'lucide-react';
 import { useState } from 'react';
 import { zoneOptions } from '@/web/lib/timezones.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
-import { Button, FormField, Input, SectionHead, Select, SwitchRow } from '@/web/ui/index.ts';
+import {
+  Button,
+  FormField,
+  Input,
+  SectionHead,
+  SegmentedControl,
+  Select,
+  SwitchRow,
+} from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
@@ -75,19 +83,15 @@ function SessionDefaults({
 }) {
   return (
     <SectionHead icon={Monitor} title="Device defaults" id="session-defaults">
-      <FormField label="On scan, tap or entered code">
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.flow}
-            onValueChange={(v) => set({ flow: v as ScannerDraft['flow'] })}
-            options={[
-              { value: 'auto', label: 'Check in automatically' },
-              { value: 'choose', label: 'Review before check-in' },
-            ]}
-          />
-        )}
-      </FormField>
+      <SegmentedControl
+        label="On scan, tap or entered code"
+        value={draft.flow}
+        onValueChange={(flow) => set({ flow })}
+        options={[
+          { value: 'auto', label: 'Check in automatically' },
+          { value: 'choose', label: 'Review before check-in' },
+        ]}
+      />
       <FormField label="Default reader">
         {(p) => (
           <Select
@@ -137,16 +141,17 @@ export function SessionFields({
           onChange={(checkIn) => set({ checkIn })}
         />
         <SessionOfflineFields draft={draft} set={set} />
-        <SessionStaff draft={draft} set={set} />
       </>
     );
   if (step === 'access') return <SessionAccessFields draft={draft} set={set} />;
-  if (step === 'customer')
-    return (
-      <SessionCustomerFields value={draft.customer} onChange={(customer) => set({ customer })} />
-    );
+  if (step === 'customer') return <SessionCustomerFields draft={draft} set={set} />;
   if (step === 'requests') return <RequestsStep draft={draft} set={set} />;
-  return <SessionDefaults draft={draft} set={set} />;
+  return (
+    <>
+      <SessionDefaults draft={draft} set={set} />
+      <SessionStaff draft={draft} set={set} />
+    </>
+  );
 }
 
 function RequestsStep({

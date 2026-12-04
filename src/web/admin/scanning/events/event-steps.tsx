@@ -1,4 +1,5 @@
 import { Ban, DoorClosed, DoorOpen, TriangleAlert, Users } from 'lucide-react';
+import { useState } from 'react';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import type { DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { DateTimeField } from '@/web/ui/date-time-field.tsx';
@@ -74,6 +75,7 @@ export function StepPasses({ orgId, draft, set, errors, clear }: StepProps & { o
           {(p) => (
             <Input
               {...p}
+              placeholder="VIP, Gold"
               value={draft.matchValues}
               onChange={(e) => set({ matchValues: e.target.value })}
             />
@@ -107,11 +109,7 @@ export function StepSchedule({ zone, draft, set, errors, clear }: StepProps & { 
           />
         )}
       </FormField>
-      <FormField
-        label={`Scanning closes · ${zoneLabel(draft.closes?.zone ?? zone)}`}
-        required
-        error={errors.closesAt}
-      >
+      <FormField label="Scanning closes" required error={errors.closesAt}>
         {(p) => (
           <DateTimeField
             {...p}
@@ -148,7 +146,7 @@ const REENTRY = [
 ] as const;
 
 export function StepLimits({ draft, set, errors, clear }: StepProps) {
-  const capped = Boolean(draft.capacity);
+  const [capped, setCapped] = useState(() => Boolean(draft.capacity));
   return (
     <>
       <SectionHead
@@ -160,7 +158,8 @@ export function StepLimits({ draft, set, errors, clear }: StepProps) {
           label: 'Limit capacity',
           onChange: (on) => {
             clear('hardLimit');
-            set(on ? { capacity: '100' } : { capacity: '', hardLimit: false });
+            setCapped(on);
+            if (!on) set({ capacity: '', hardLimit: false });
           },
         }}
       >

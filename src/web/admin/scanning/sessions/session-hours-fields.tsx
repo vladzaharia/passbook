@@ -2,7 +2,7 @@ import { zoneLabel } from '@/web/lib/timezones.ts';
 import { Callout, DependentSettings, SwitchRow, WeekGrid } from '@/web/ui/index.ts';
 import type { SessionDraft } from './draft.ts';
 import { ClosedDates } from './session-closed-dates.tsx';
-import { DEFAULT_HOURS, hoursProblem } from './session-hours.ts';
+import { DEFAULT_HOURS, hoursProblem, runsPastMidnight } from './session-hours.ts';
 
 /** "Open at set hours": the week the session scans, by its own clock; outside it, doors read Closed. */
 export function SessionHoursFields({
@@ -23,7 +23,14 @@ export function SessionHoursFields({
         }
       />
       <DependentSettings open={draft.hoursOn} className="gap-3">
-        <p className="text-xs font-medium text-fg-muted">{zoneLabel(draft.timeZone)}</p>
+        <p className="flex items-center gap-2 text-xs font-medium text-fg-muted">
+          {zoneLabel(draft.timeZone)}
+          {runsPastMidnight(draft.hours) ? (
+            <span className="rounded-full border border-border px-2 py-0.5 text-fg-muted">
+              Ends next day
+            </span>
+          ) : null}
+        </p>
         <WeekGrid
           label="Session"
           hours={draft.hours}

@@ -1,13 +1,8 @@
 import { Ban, TriangleAlert, Users } from 'lucide-react';
-import {
-  ChoiceGroup,
-  FormField,
-  Input,
-  NumberField,
-  SectionHead,
-  SwitchRow,
-} from '@/web/ui/index.ts';
-import { withTrack, type ZoneDraft } from './zone-draft.ts';
+import { zoneLabel } from '@/web/lib/timezones.ts';
+import { ChoiceGroup, FormField, Input, NumberField, SectionHead } from '@/web/ui/index.ts';
+import { InfoSwitchRow } from '../info-tip.tsx';
+import { SESSION_CLOCK, withTrack, type ZoneDraft } from './zone-draft.ts';
 
 export interface OccupancyErrors {
   capacity?: string;
@@ -41,82 +36,89 @@ export function OccupancyFields({
   errors: OccupancyErrors;
   inNow: number | null;
 }) {
+  const clock = draft.timeZone === SESSION_CLOCK ? 'session’s clock' : zoneLabel(draft.timeZone);
   return (
     <div className="@container flex flex-col gap-4">
-      {inNow !== null ? (
-        <p role="status" className="text-xs text-fg-muted">
-          {inNow} inside now.
-        </p>
-      ) : null}
-      <SectionHead
-        icon={Users}
-        title="Count who is inside"
-        id="zone-count"
-        toggle={{
-          checked: draft.track,
-          onChange: (track) => set(withTrack(draft, track)),
-          label: 'Track who’s inside',
-        }}
-      >
-        <SwitchRow
-          label="Require tap out"
-          checked={draft.enforce}
-          onCheckedChange={(enforce) => set({ ...draft, enforce })}
-        />
-        <div className="grid gap-4 @[30rem]:grid-cols-3">
-          <FormField label="Capacity" error={errors.capacity}>
-            {(p) => (
-              <NumberField
-                {...p}
-                unit="people"
-                className="w-full"
-                min={1}
-                max={100000}
-                value={draft.capacity}
-                onValueChange={(capacity) =>
-                  set({
-                    ...draft,
-                    capacity,
-                    hardLimit: capacity === null ? false : draft.hardLimit,
-                  })
-                }
-              />
-            )}
-          </FormField>
-          <FormField label="Max stay" error={errors.maxStay}>
-            {(p) => (
-              <NumberField
-                {...p}
-                unit="min"
-                className="w-full"
-                min={15}
-                max={2880}
-                value={draft.maxStayMinutes}
-                onValueChange={(maxStayMinutes) => set({ ...draft, maxStayMinutes })}
-              />
-            )}
-          </FormField>
-          <FormField label="Clear at" error={errors.clearAt}>
-            {(p) => (
-              <Input
-                {...p}
-                type="time"
-                value={draft.clearAt}
-                onChange={(e) => set({ ...draft, clearAt: e.target.value })}
-              />
-            )}
-          </FormField>
-        </div>
-        {draft.capacity !== null ? (
-          <ChoiceGroup
-            label="When full"
-            idPrefix="zone-full"
-            sections={WHEN_FULL}
-            value={draft.hardLimit ? 'refuse' : 'warn'}
-            onChange={(v) => set({ ...draft, hardLimit: v === 'refuse' })}
-          />
+      <div className="relative">
+        {inNow !== null ? (
+          <p
+            role="status"
+            className="absolute top-0 right-14 flex h-9 items-center text-xs text-fg-muted"
+          >
+            {inNow} inside now
+          </p>
         ) : null}
-      </SectionHead>
+        <SectionHead
+          icon={Users}
+          title="Count who is inside"
+          id="zone-count"
+          toggle={{
+            checked: draft.track,
+            onChange: (track) => set(withTrack(draft, track)),
+            label: 'Count who is inside',
+          }}
+        >
+          <InfoSwitchRow
+            label="Require tap out"
+            info="A second entry waits for a tap-out. Put an Out or Both scanner at the exit."
+            checked={draft.enforce}
+            onCheckedChange={(enforce) => set({ ...draft, enforce })}
+          />
+          <div className="grid gap-4 @[30rem]:grid-cols-3">
+            <FormField label="Capacity" error={errors.capacity}>
+              {(p) => (
+                <NumberField
+                  {...p}
+                  unit="people"
+                  className="w-full"
+                  min={1}
+                  max={100000}
+                  value={draft.capacity}
+                  onValueChange={(capacity) =>
+                    set({
+                      ...draft,
+                      capacity,
+                      hardLimit: capacity === null ? false : draft.hardLimit,
+                    })
+                  }
+                />
+              )}
+            </FormField>
+            <FormField label="Max stay" error={errors.maxStay}>
+              {(p) => (
+                <NumberField
+                  {...p}
+                  unit="min"
+                  className="w-full"
+                  min={15}
+                  max={2880}
+                  value={draft.maxStayMinutes}
+                  onValueChange={(maxStayMinutes) => set({ ...draft, maxStayMinutes })}
+                />
+              )}
+            </FormField>
+            <FormField label={`Clear at · ${clock}`} error={errors.clearAt}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="time"
+                  value={draft.clearAt}
+                  onChange={(e) => set({ ...draft, clearAt: e.target.value })}
+                />
+              )}
+            </FormField>
+          </div>
+          {draft.capacity !== null ? (
+            <ChoiceGroup
+              label="When full"
+              idPrefix="zone-full"
+              sections={WHEN_FULL}
+              value={draft.hardLimit ? 'refuse' : 'warn'}
+              onChange={(v) => set({ ...draft, hardLimit: v === 'refuse' })}
+            />
+          ) : null}
+        </SectionHead>
+      </div>
     </div>
   );
 }

@@ -13,11 +13,21 @@ type Rule = 'inherit' | NonNullable<CheckInPolicy['mode']>;
 const SECTIONS = [
   {
     options: [
-      { value: 'single', label: 'One scan', icon: ScanLine },
-      { value: 'daily', label: 'Once per day', icon: CalendarDays },
-      { value: 'unlimited', label: 'Unlimited scans', icon: Unlimited },
-      { value: 'in_out', label: 'In and out', icon: ArrowLeftRight },
-      { value: 'inherit', label: 'Pass rules', icon: ListChecks },
+      { value: 'single', label: 'One scan', line: 'One entry per pass', icon: ScanLine },
+      { value: 'daily', label: 'Once per day', line: 'Resets each day', icon: CalendarDays },
+      { value: 'unlimited', label: 'Unlimited scans', line: 'Every scan admits', icon: Unlimited },
+      {
+        value: 'in_out',
+        label: 'In and out',
+        line: 'Scans alternate in and out',
+        icon: ArrowLeftRight,
+      },
+      {
+        value: 'inherit',
+        label: 'Use the pass’s rules',
+        line: 'Each pass decides',
+        icon: ListChecks,
+      },
     ],
   },
 ] as const;

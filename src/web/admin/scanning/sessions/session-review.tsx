@@ -7,17 +7,17 @@ import {
   RefreshCw,
   ScanLine,
   Ticket,
+  UserCheck,
   UserSearch,
 } from 'lucide-react';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import { WizardReview } from '@/web/ui/index.ts';
-import type { SessionDraft } from './draft.ts';
-import { customerOn } from './session-customer-fields.tsx';
+import { customerOn, type SessionDraft } from './draft.ts';
 import { ruleLabel, type SessionStepId } from './session-steps.ts';
 
 const DIRECTION = { pass: 'Pass rules', in: 'In', out: 'Out', both: 'Both' } as const;
 
-const CONSEQUENCES = [{ icon: RefreshCw, text: 'Paired devices switch to it at their next sync.' }];
+const CONSEQUENCES = [{ icon: RefreshCw, text: 'Devices added to it follow these rules.' }];
 
 /** What the session will do, by step, each with a way back to change it. */
 export function SessionReview({
@@ -59,10 +59,9 @@ export function SessionReview({
           title: 'Access',
           rows: [
             { icon: ArrowLeftRight, title: DIRECTION[draft.direction], line: 'Direction' },
-            {
-              icon: Layers,
-              title: zones ? `${zones} ${zones === 1 ? 'zone' : 'zones'}` : 'No zones',
-            },
+            ...(zones
+              ? [{ icon: Layers, title: `${zones} ${zones === 1 ? 'zone' : 'zones'}` }]
+              : []),
           ],
         },
         {
@@ -71,7 +70,7 @@ export function SessionReview({
           rows: [
             {
               icon: MonitorSmartphone,
-              title: customerOn(draft.customer) ? 'Customised' : 'Default',
+              title: customerOn(draft) ? 'Customised' : 'Default',
               line: draft.customer?.welcome?.trim() || undefined,
             },
           ],
@@ -86,6 +85,11 @@ export function SessionReview({
               line: draft.reader === 'barcode' ? 'Hardware scanner' : 'Camera',
             },
             { icon: UserSearch, title: draft.lookup ? 'Look up people' : 'No lookup' },
+            {
+              icon: UserCheck,
+              title: draft.staffSignIn ? 'Staff sign in' : 'No staff sign-in',
+              line: draft.hardLimit ? 'Hard limit' : undefined,
+            },
           ],
         },
       ]}

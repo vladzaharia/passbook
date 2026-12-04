@@ -5,8 +5,7 @@ import type { DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { WizardReview } from '@/web/ui/index.ts';
 import type { EventDraft, EventStepId } from './event-draft.ts';
 
-const when = (v: DateTimeValue | null) =>
-  v?.local ? `${formatWallTime(v.local)}, ${zoneLabel(v.zone)}` : 'Not set';
+const when = (v: DateTimeValue | null) => (v?.local ? formatWallTime(v.local) : 'Not set');
 
 const CONSEQUENCES = [{ icon: Ticket, text: 'Holders’ passes show this event.' }];
 
@@ -55,7 +54,12 @@ export function EventReview({
           id: 'schedule',
           title: 'Schedule',
           rows: [
-            { icon: CalendarClock, title: when(draft.opens), line: 'Opens' },
+            {
+              icon: CalendarClock,
+              title: when(draft.opens),
+              line: 'Opens',
+              ...(draft.opens ? { meta: zoneLabel(draft.opens.zone) } : {}),
+            },
             { icon: CalendarClock, title: when(draft.closes), line: 'Closes' },
           ],
         },

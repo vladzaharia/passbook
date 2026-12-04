@@ -1,36 +1,30 @@
 import { MonitorSmartphone } from 'lucide-react';
-import { useState } from 'react';
 import type { SessionCustomerSettings } from '@/shared/contracts/scanning-sessions.ts';
 import { CUSTOMER_COPY } from '@/shared/copy/scan-customer.ts';
 import { FormField, Input, SectionHead, SwitchRow } from '@/web/ui/index.ts';
-
-/** Any line or switch set: the screen is customised. */
-export const customerOn = (c: SessionCustomerSettings | undefined) =>
-  Object.values(c ?? {}).some((v) => v !== undefined && v !== '');
+import { customerOn, type SessionDraft } from './draft.ts';
 
 /** What the session's customer screens say. Empty lines keep the defaults. */
 export function SessionCustomerFields({
-  value,
-  onChange,
+  draft,
+  set: setDraft,
 }: {
-  value: SessionCustomerSettings | undefined;
-  onChange: (next: SessionCustomerSettings) => void;
+  draft: SessionDraft;
+  set: (patch: Partial<SessionDraft>) => void;
 }) {
-  const c = value ?? {};
-  const [on, setOn] = useState(() => customerOn(value));
-  const set = (patch: SessionCustomerSettings) => onChange({ ...c, ...patch });
+  const c = draft.customer ?? {};
+  const set = (patch: SessionCustomerSettings) =>
+    setDraft({ customer: { ...c, ...patch }, customerOpen: true });
   return (
     <SectionHead
       icon={MonitorSmartphone}
       title="Customer screen"
       id="session-customer"
       toggle={{
-        checked: on,
+        checked: customerOn(draft),
         label: 'Customise the customer screen',
-        onChange: (next) => {
-          setOn(next);
-          if (!next) onChange({});
-        },
+        onChange: (next) =>
+          setDraft(next ? { customerOpen: true } : { customer: {}, customerOpen: false }),
       }}
     >
       <FormField label="Welcome">

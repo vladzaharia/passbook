@@ -36,6 +36,7 @@ export function SessionAccessFields({
           label="Zones"
           value={event ? [] : draft.zoneIds}
           disabled={event}
+          {...(event ? { help: 'Zones do not apply to events' } : {})}
           onChange={(zoneIds) => set({ zoneIds })}
         />
       ) : null}

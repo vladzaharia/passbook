@@ -115,7 +115,7 @@ describe('Zones tab', () => {
     expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('front-gate-2');
     expect(within(dialog).queryByRole('spinbutton', { name: 'Capacity' })).toBeNull();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    await user.click(await within(dialog).findByRole('switch', { name: 'Track who’s inside' }));
+    await user.click(await within(dialog).findByRole('switch', { name: 'Count who is inside' }));
     expect(within(dialog).getByRole('spinbutton', { name: 'Max stay' })).toHaveValue(720);
     await user.type(within(dialog).getByRole('spinbutton', { name: 'Capacity' }), '40');
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -144,7 +144,7 @@ describe('Zones tab', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New zone' });
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Vessel');
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    await user.click(await within(dialog).findByRole('switch', { name: 'Track who’s inside' }));
+    await user.click(await within(dialog).findByRole('switch', { name: 'Count who is inside' }));
     expect(within(dialog).queryByRole('radio', { name: /^Refuse/ })).toBeNull();
     const capacity = within(dialog).getByRole('spinbutton', { name: 'Capacity' });
     await user.type(capacity, '90');
