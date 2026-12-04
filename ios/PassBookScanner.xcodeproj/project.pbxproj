@@ -43,6 +43,7 @@
 		977524252D11DA7803192664 /* NativeUserAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF5A094918BBE8642F41C58 /* NativeUserAgent.swift */; };
 		97844894A17352F953ECE2E8 /* BridgeSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5BF697698C8CE5F780D4C1 /* BridgeSessionTests.swift */; };
 		9853FD931B6065A560EC8920 /* WeakScriptHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950F99763A9D3D4FCD5791CD /* WeakScriptHandler.swift */; };
+		9A8813243598956457DA3922 /* ScannerDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB87BBB45D95166626158F7 /* ScannerDataStore.swift */; };
 		9AD2B3D520F9BAD3A0DD2F65 /* TagSessionHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC914AA179741737047C7803 /* TagSessionHandlerTests.swift */; };
 		9CA1E2DBC1AC4CB1ECFA1724 /* BridgeRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204DF88858A95EC17807C9B8 /* BridgeRouterTests.swift */; };
 		9D26D729D5D980DC672A6A62 /* CoreNFCTagSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1F3A9C1C48DFF5B6F90FD0 /* CoreNFCTagSession.swift */; };
@@ -168,6 +169,7 @@
 		EDABD69675BDED9E40571B1E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F07E19DA8BDD3FA46B44DE63 /* BridgeFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeFactory.swift; sourceTree = "<group>"; };
 		F3877A3A520C2C7C2A7E1B4C /* TagWriteHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagWriteHandler.swift; sourceTree = "<group>"; };
+		FFB87BBB45D95166626158F7 /* ScannerDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerDataStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -238,6 +240,7 @@
 				3F4001DB4CE1AA4873899E91 /* PrivacyInfo.xcprivacy */,
 				01873A75FAD25AC3E5D74CE3 /* ScanHandler.swift */,
 				7860361D54F7FF53FF6ABEE8 /* ScannerAudio.swift */,
+				FFB87BBB45D95166626158F7 /* ScannerDataStore.swift */,
 				3044A2068995C6D60B178E54 /* ScannerHardware.swift */,
 				A3063CE5142931CB60162579 /* ScannerNavigationDelegate.swift */,
 				D0E69BD7514EEA2CC8BE4E1D /* ScannerViewController.swift */,
@@ -427,6 +430,7 @@
 				D18C0B04021CCACAD45AFDD7 /* PlaceholderHandlers.swift in Sources */,
 				E0CFC8B0D8FED37450BED455 /* ScanHandler.swift in Sources */,
 				E5CE42BE13C7F18BBDBFDF8B /* ScannerAudio.swift in Sources */,
+				9A8813243598956457DA3922 /* ScannerDataStore.swift in Sources */,
 				FC422B0D93C808F6A4200D61 /* ScannerHardware.swift in Sources */,
 				11FAE63F026E23EAD0FA5BA0 /* ScannerNavigationDelegate.swift in Sources */,
 				6A46AFA4CD128F7FC2A59E31 /* ScannerViewController.swift in Sources */,

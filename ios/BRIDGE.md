@@ -42,7 +42,8 @@ The code H is never logged or stored. A tapped `/auth/oidc/start` link in the pa
 - The binding cookie is `__Host-wallet_native`: Secure, HttpOnly, SameSite=Lax, Path=/, host-only, 300 seconds. The app removes it when the exchange page settles (loaded or failed), and on cancel, error, timeout, page change, crash and scene teardown.
 - The web OIDC flow never runs in the web view. A navigation to `/auth/oidc/start` on `passbook.mobile` is cancelled whatever started it (link, form, script, redirect, subframe, new window). It starts a native flow only when the main frame of a bridge page asked; anything else is dropped.
 - Polaris ID (`id.plrs.im`, its subdomains, with or without the root dot) never loads in the web view and never reaches Safari. Every navigation type is checked, including `.other` and new windows, before any load. An end-session navigation (it names `post_logout_redirect_uri`) loads that address in the web view when it is a PassBook page, else `/scan`. Any other issuer address is refused.
-- `signIn` is honoured only from the main frame of a page on a bridge origin.
+- `signIn` is honoured only from the main frame of a page on a bridge origin, at any path (the admin step-up dialog sends it from `/admin`).
+- One helper, `NavigationPolicy.trustsPage`, makes every trust decision (messages, emitted events, camera, capabilities, customer display, sign-in). It reads the main frame's `webView.url`, never a frame's request URL, so all gates see the same page. `hello`, `signIn`, `openSettings`, `openWindow`, `download`, `print` and the events `signInEnded` and `shellResult` work from any page on the bridge origin; `ready` goes to any such page after its `hello`, with the feature names only; `capabilities` and the capability fields stay `/scan`-only. Every other op and event needs `/scan` or `/scan/…`. The path check is defence in depth, not isolation: real isolation needs the scanner on its own `scan.` origin (owner's decision).
 
 ## Event `signInEnded` with `id: "link"`
 
@@ -55,6 +56,18 @@ A link that loads a page while a flow runs ends the flow like any navigation doe
 ## Re-runs on defaults changes
 
 `UserDefaults.didChangeNotification` re-runs the managed pairing check on every change to the app's defaults. The stored fingerprint of an applied `pairUrl` keeps the link from loading again. The scanner page shows `previewPair` and asks for confirmation before it pairs, so a link never pairs on its own.
+
+## One-way upgrade: website data store
+
+Both web views (scanner and customer display) use a dedicated `WKWebsiteDataStore(forIdentifier:)`. On the first launch after upgrading, the old default store is purged once: a paired device must pair again, and scans queued but not yet synced are lost. There is no way back to the old store. Production has no scanners, so this is accepted.
+
+## Legacy NDEF session
+
+`nfcRead` on the legacy NDEF session used to end with `cancelled` on wire v1. It now emits a v2 `nfc-tag` scan with `tech: "unknown"` and no `uid`; on v1 it still emits `cancelled`. Pages that need a uid must use `tagRead`.
+
+## On-tag records
+
+A signed on-tag record must stay under 1024 bytes of decoded text. A larger record is skipped, the app logs `nfc.ndefRecordSkipped`, and the web gets no event for it.
 
 ## Links
 
