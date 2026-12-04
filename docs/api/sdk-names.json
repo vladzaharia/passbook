@@ -3966,5 +3966,29 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "status.patchStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "updateIncident"
+  },
+  "status.patchStatusIncidentsByIdUpdatesByUpdateId": {
+    "resource": "platform.status",
+    "method": "updateIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdUpdates": {
+    "resource": "platform.status",
+    "method": "addIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdWithdraw": {
+    "resource": "platform.status",
+    "method": "withdrawIncident"
+  },
+  "status.getOrgsByIdNotices": {
+    "resource": "orgs.notices",
+    "method": "list"
+  },
+  "status.putOrgsByIdNoticesByNoticeIdDismissal": {
+    "resource": "orgs.notices",
+    "method": "close"
   }
 }

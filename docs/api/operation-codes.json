@@ -12025,10 +12025,64 @@
   ],
   "status get /incidents": [],
   "status get /workflows": [],
+  "status get /{id}/notices": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "status patch /incidents/{id}": [
+    "INCIDENT_AUDIENCE_FIXED",
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "ORG_NOT_FOUND"
+  ],
+  "status patch /incidents/{id}/updates/{updateId}": [
+    "INCIDENT_EDIT_CLOSED",
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_UPDATE_NOT_FOUND"
+  ],
   "status post /alerts/test": [],
-  "status post /incidents": [],
+  "status post /incidents": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "ORG_NOT_FOUND"
+  ],
   "status post /incidents/{id}/resolve": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/updates": [
+    "INCIDENT_NAMES_ORG",
+    "INCIDENT_NOT_FOUND",
+    "INCIDENT_RESOLVED",
+    "INCIDENT_UPDATES_FULL",
+    "INCIDENT_WITHDRAWN"
+  ],
+  "status post /incidents/{id}/withdraw": [
     "INCIDENT_NOT_FOUND"
+  ],
+  "status put /{id}/notices/{noticeId}/dismissal": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOTICE_CHANGED",
+    "NOTICE_NOT_DISMISSABLE",
+    "NOTICE_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "templates delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",

@@ -8245,6 +8245,42 @@ type OrgsEntitlementsRetrieveResponseItemsItem struct {
 
 type OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
+type OrgsNoticesCloseParams struct {
+	UpdateID string `json:"updateId"`
+}
+
+type OrgsNoticesListResponse struct {
+	Items []OrgsNoticesListResponseItemsItem `json:"items"`
+}
+
+type OrgsNoticesListResponseItemsItem struct {
+	ID            string                                        `json:"id"`
+	Title         string                                        `json:"title"`
+	Note          string                                        `json:"note"`
+	Component     *string                                       `json:"component"`
+	Impact        string                                        `json:"impact"`
+	Status        string                                        `json:"status"`
+	StartedAt     int64                                         `json:"startedAt"`
+	UpdatedAt     int64                                         `json:"updatedAt"`
+	ResolvedAt    *int64                                        `json:"resolvedAt"`
+	TitleEditedAt *int64                                        `json:"titleEditedAt"`
+	Updates       []OrgsNoticesListResponseItemsItemUpdatesItem `json:"updates"`
+	Audience      string                                        `json:"audience"`
+	Dismissed     bool                                          `json:"dismissed"`
+	Dismissible   bool                                          `json:"dismissible"`
+}
+
+type OrgsNoticesListResponseItemsItemUpdatesItem struct {
+	ID       string `json:"id"`
+	Status   string `json:"status"`
+	Impact   string `json:"impact"`
+	Body     string `json:"body"`
+	PostedAt int64  `json:"postedAt"`
+	EditedAt *int64 `json:"editedAt"`
+}
+
+type OrgsNoticesListResult = OrgsNoticesListResponse
+
 type OrgsPlanRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	Preset       *string                                `json:"preset"`
@@ -16380,14 +16416,78 @@ type PlatformSettingsUpdateResponseWarningsItem struct {
 
 type PlatformSettingsUpdateResult = PlatformSettingsUpdateResponse
 
+type PlatformStatusAddIncidentUpdateBody = PlatformStatusAddIncidentUpdateParams
+
+type PlatformStatusAddIncidentUpdateParams struct {
+	Status string  `json:"status"`
+	Impact *string `json:"impact,omitempty"`
+	Body   string  `json:"body"`
+}
+
+type PlatformStatusAddIncidentUpdateResponse struct {
+	ID            string                                               `json:"id"`
+	Title         string                                               `json:"title"`
+	Note          string                                               `json:"note"`
+	Component     *string                                              `json:"component"`
+	Impact        string                                               `json:"impact"`
+	Status        string                                               `json:"status"`
+	StartedAt     int64                                                `json:"startedAt"`
+	UpdatedAt     int64                                                `json:"updatedAt"`
+	ResolvedAt    *int64                                               `json:"resolvedAt"`
+	TitleEditedAt *int64                                               `json:"titleEditedAt"`
+	Updates       []PlatformStatusAddIncidentUpdateResponseUpdatesItem `json:"updates"`
+	Audience      string                                               `json:"audience"`
+	Orgs          []PlatformStatusAddIncidentUpdateResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                               `json:"withdrawnAt"`
+}
+
+type PlatformStatusAddIncidentUpdateResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusAddIncidentUpdateResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
+}
+
+type PlatformStatusAddIncidentUpdateResult = PlatformStatusAddIncidentUpdateResponse
+
 type PlatformStatusListIncidentsItem struct {
-	ID         string  `json:"id"`
-	Title      string  `json:"title"`
-	Note       string  `json:"note"`
-	Component  *string `json:"component"`
-	Impact     string  `json:"impact"`
-	StartedAt  int64   `json:"startedAt"`
-	ResolvedAt *int64  `json:"resolvedAt"`
+	ID            string                                       `json:"id"`
+	Title         string                                       `json:"title"`
+	Note          string                                       `json:"note"`
+	Component     *string                                      `json:"component"`
+	Impact        string                                       `json:"impact"`
+	Status        string                                       `json:"status"`
+	StartedAt     int64                                        `json:"startedAt"`
+	UpdatedAt     int64                                        `json:"updatedAt"`
+	ResolvedAt    *int64                                       `json:"resolvedAt"`
+	TitleEditedAt *int64                                       `json:"titleEditedAt"`
+	Updates       []PlatformStatusListIncidentsItemUpdatesItem `json:"updates"`
+	Audience      string                                       `json:"audience"`
+	Orgs          []PlatformStatusListIncidentsItemOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                       `json:"withdrawnAt"`
+}
+
+type PlatformStatusListIncidentsItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusListIncidentsItemUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
 }
 
 type PlatformStatusListIncidentsQuery struct {
@@ -16400,13 +16500,35 @@ type PlatformStatusListIncidentsResponse struct {
 }
 
 type PlatformStatusListIncidentsResponseItemsItem struct {
-	ID         string  `json:"id"`
-	Title      string  `json:"title"`
-	Note       string  `json:"note"`
-	Component  *string `json:"component"`
-	Impact     string  `json:"impact"`
-	StartedAt  int64   `json:"startedAt"`
-	ResolvedAt *int64  `json:"resolvedAt"`
+	ID            string                                                    `json:"id"`
+	Title         string                                                    `json:"title"`
+	Note          string                                                    `json:"note"`
+	Component     *string                                                   `json:"component"`
+	Impact        string                                                    `json:"impact"`
+	Status        string                                                    `json:"status"`
+	StartedAt     int64                                                     `json:"startedAt"`
+	UpdatedAt     int64                                                     `json:"updatedAt"`
+	ResolvedAt    *int64                                                    `json:"resolvedAt"`
+	TitleEditedAt *int64                                                    `json:"titleEditedAt"`
+	Updates       []PlatformStatusListIncidentsResponseItemsItemUpdatesItem `json:"updates"`
+	Audience      string                                                    `json:"audience"`
+	Orgs          []PlatformStatusListIncidentsResponseItemsItemOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                                    `json:"withdrawnAt"`
+}
+
+type PlatformStatusListIncidentsResponseItemsItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusListIncidentsResponseItemsItemUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
 }
 
 type PlatformStatusListWorkflowRunsItem struct {
@@ -16447,28 +16569,89 @@ type PlatformStatusOpenIncidentParams struct {
 	Note      string  `json:"note"`
 	Component *string `json:"component,omitempty"`
 	Impact    string  `json:"impact"`
+	Status    *string `json:"status,omitempty"`
+	Audience  any     `json:"audience,omitempty"`
+}
+
+type PlatformStatusOpenIncidentParamsAudience1 struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformStatusOpenIncidentParamsAudience2 struct {
+	Kind   string   `json:"kind"`
+	OrgIds []string `json:"orgIds"`
 }
 
 type PlatformStatusOpenIncidentResponse struct {
-	ID         string  `json:"id"`
-	Title      string  `json:"title"`
-	Note       string  `json:"note"`
-	Component  *string `json:"component"`
-	Impact     string  `json:"impact"`
-	StartedAt  int64   `json:"startedAt"`
-	ResolvedAt *int64  `json:"resolvedAt"`
+	ID            string                                          `json:"id"`
+	Title         string                                          `json:"title"`
+	Note          string                                          `json:"note"`
+	Component     *string                                         `json:"component"`
+	Impact        string                                          `json:"impact"`
+	Status        string                                          `json:"status"`
+	StartedAt     int64                                           `json:"startedAt"`
+	UpdatedAt     int64                                           `json:"updatedAt"`
+	ResolvedAt    *int64                                          `json:"resolvedAt"`
+	TitleEditedAt *int64                                          `json:"titleEditedAt"`
+	Updates       []PlatformStatusOpenIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                          `json:"audience"`
+	Orgs          []PlatformStatusOpenIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                          `json:"withdrawnAt"`
+}
+
+type PlatformStatusOpenIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusOpenIncidentResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
 }
 
 type PlatformStatusOpenIncidentResult = PlatformStatusOpenIncidentResponse
 
+type PlatformStatusResolveIncidentBody = PlatformStatusResolveIncidentParams
+
+type PlatformStatusResolveIncidentParams struct {
+	Body *string `json:"body,omitempty"`
+}
+
 type PlatformStatusResolveIncidentResponse struct {
-	ID         string  `json:"id"`
-	Title      string  `json:"title"`
-	Note       string  `json:"note"`
-	Component  *string `json:"component"`
-	Impact     string  `json:"impact"`
-	StartedAt  int64   `json:"startedAt"`
-	ResolvedAt *int64  `json:"resolvedAt"`
+	ID            string                                             `json:"id"`
+	Title         string                                             `json:"title"`
+	Note          string                                             `json:"note"`
+	Component     *string                                            `json:"component"`
+	Impact        string                                             `json:"impact"`
+	Status        string                                             `json:"status"`
+	StartedAt     int64                                              `json:"startedAt"`
+	UpdatedAt     int64                                              `json:"updatedAt"`
+	ResolvedAt    *int64                                             `json:"resolvedAt"`
+	TitleEditedAt *int64                                             `json:"titleEditedAt"`
+	Updates       []PlatformStatusResolveIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                             `json:"audience"`
+	Orgs          []PlatformStatusResolveIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                             `json:"withdrawnAt"`
+}
+
+type PlatformStatusResolveIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusResolveIncidentResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
 }
 
 type PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
@@ -16500,6 +16683,121 @@ type PlatformStatusRetrieveResponseComponentsItem struct {
 }
 
 type PlatformStatusRetrieveResult = PlatformStatusRetrieveResponse
+
+type PlatformStatusUpdateIncidentBody = PlatformStatusUpdateIncidentParams
+
+type PlatformStatusUpdateIncidentParams struct {
+	Title  *string  `json:"title,omitempty"`
+	OrgIds []string `json:"orgIds,omitempty"`
+}
+
+type PlatformStatusUpdateIncidentResponse struct {
+	ID            string                                            `json:"id"`
+	Title         string                                            `json:"title"`
+	Note          string                                            `json:"note"`
+	Component     *string                                           `json:"component"`
+	Impact        string                                            `json:"impact"`
+	Status        string                                            `json:"status"`
+	StartedAt     int64                                             `json:"startedAt"`
+	UpdatedAt     int64                                             `json:"updatedAt"`
+	ResolvedAt    *int64                                            `json:"resolvedAt"`
+	TitleEditedAt *int64                                            `json:"titleEditedAt"`
+	Updates       []PlatformStatusUpdateIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                            `json:"audience"`
+	Orgs          []PlatformStatusUpdateIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                            `json:"withdrawnAt"`
+}
+
+type PlatformStatusUpdateIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusUpdateIncidentResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
+}
+
+type PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
+
+type PlatformStatusUpdateIncidentUpdateBody = PlatformStatusUpdateIncidentUpdateParams
+
+type PlatformStatusUpdateIncidentUpdateParams struct {
+	Body string `json:"body"`
+}
+
+type PlatformStatusUpdateIncidentUpdateResponse struct {
+	ID            string                                                  `json:"id"`
+	Title         string                                                  `json:"title"`
+	Note          string                                                  `json:"note"`
+	Component     *string                                                 `json:"component"`
+	Impact        string                                                  `json:"impact"`
+	Status        string                                                  `json:"status"`
+	StartedAt     int64                                                   `json:"startedAt"`
+	UpdatedAt     int64                                                   `json:"updatedAt"`
+	ResolvedAt    *int64                                                  `json:"resolvedAt"`
+	TitleEditedAt *int64                                                  `json:"titleEditedAt"`
+	Updates       []PlatformStatusUpdateIncidentUpdateResponseUpdatesItem `json:"updates"`
+	Audience      string                                                  `json:"audience"`
+	Orgs          []PlatformStatusUpdateIncidentUpdateResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                                  `json:"withdrawnAt"`
+}
+
+type PlatformStatusUpdateIncidentUpdateResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusUpdateIncidentUpdateResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
+}
+
+type PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
+
+type PlatformStatusWithdrawIncidentResponse struct {
+	ID            string                                              `json:"id"`
+	Title         string                                              `json:"title"`
+	Note          string                                              `json:"note"`
+	Component     *string                                             `json:"component"`
+	Impact        string                                              `json:"impact"`
+	Status        string                                              `json:"status"`
+	StartedAt     int64                                               `json:"startedAt"`
+	UpdatedAt     int64                                               `json:"updatedAt"`
+	ResolvedAt    *int64                                              `json:"resolvedAt"`
+	TitleEditedAt *int64                                              `json:"titleEditedAt"`
+	Updates       []PlatformStatusWithdrawIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                              `json:"audience"`
+	Orgs          []PlatformStatusWithdrawIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                              `json:"withdrawnAt"`
+}
+
+type PlatformStatusWithdrawIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusWithdrawIncidentResponseUpdatesItem struct {
+	ID       string  `json:"id"`
+	Status   string  `json:"status"`
+	Impact   string  `json:"impact"`
+	Body     string  `json:"body"`
+	PostedAt int64   `json:"postedAt"`
+	EditedAt *int64  `json:"editedAt"`
+	PostedBy *string `json:"postedBy"`
+}
+
+type PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 type PlatformTemplatesAssignParams struct {
 	OrgID *string `json:"orgId"`
@@ -21078,12 +21376,22 @@ type ScanSession struct {
 	CsrfToken         *string                    `json:"csrfToken"`
 	UndoWindowMinutes int64                      `json:"undoWindowMinutes"`
 	Counts            ScanCounts                 `json:"counts"`
+	Notices           []ScanSessionNoticesItem   `json:"notices,omitempty"`
 }
 
 type ScanSessionLevels struct {
 	SignIn  string `json:"signIn"`
 	Approve string `json:"approve"`
 	Access  string `json:"access"`
+}
+
+type ScanSessionNoticesItem struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Body      string `json:"body"`
+	Status    string `json:"status"`
+	Impact    string `json:"impact"`
+	UpdatedAt int64  `json:"updatedAt"`
 }
 
 type ScanSessionOrKiosk = any

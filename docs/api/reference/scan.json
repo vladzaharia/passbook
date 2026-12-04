@@ -1226,7 +1226,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-77ab51f3cc25",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.getScanSession": {
@@ -1591,7 +1601,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-542803aa3dda",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.getScanStaff": {
@@ -1977,7 +1997,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-727b71b12c9e",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.deleteScanStaff": {
@@ -2342,7 +2372,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-134291687957",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.postScanStaffPin": {
@@ -2709,7 +2749,17 @@
           ],
           "asOf": 1795570500000,
           "configRev": 7
-        }
+        },
+        "notices": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-c0b422ab9aec",
+            "title": "Evening shift",
+            "body": "Waiver signed on paper; scan it to the file.",
+            "status": "investigating",
+            "impact": "notice",
+            "updatedAt": 1795399200000
+          }
+        ]
       }
     }
   },
@@ -5369,7 +5419,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-783b6ca7339a",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6295,7 +6355,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-c7a4d856bce4",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6664,7 +6734,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-af8cb1aed24a",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7032,7 +7112,17 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "notices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7795f4ff8d15",
+          "title": "Day pass",
+          "body": "Waiver signed on paper; scan it to the file.",
+          "status": "investigating",
+          "impact": "notice",
+          "updatedAt": 1795399200000
+        }
+      ]
     }
   },
   "scan.postScanApprovalsOverride": {
