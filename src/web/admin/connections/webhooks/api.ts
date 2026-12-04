@@ -163,20 +163,13 @@ export function useEndpointActions(id: string) {
       onSuccess: done,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`${BASE}/${id}`), onSuccess: done }),
+    /** The receiver proves it holds the secret; until it does, no event is delivered to it. */
+    verify: useMutation({
+      mutationFn: () => api.post(`${BASE}/${id}/verify`, WebhookVerifyResultSchema),
+      onSuccess: done,
+    }),
     test: useMutation({
-      // The receiver proves it holds the secret first; until then no event is sent, and none is delivered.
-      mutationFn: async (): Promise<z.infer<typeof WebhookTestResultSchema>> => {
-        const proof = await api.post(`${BASE}/${id}/verify`, WebhookVerifyResultSchema);
-        if (!proof.verified)
-          return {
-            ok: false,
-            status: null,
-            durationMs: 0,
-            errorCode: 'UNVERIFIED',
-            captureId: null,
-          };
-        return api.post(`${BASE}/${id}/test`, WebhookTestResultSchema);
-      },
+      mutationFn: () => api.post(`${BASE}/${id}/test`, WebhookTestResultSchema),
       // A test can move the endpoint's last success or failure.
       onSuccess: done,
     }),

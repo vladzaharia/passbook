@@ -189,6 +189,10 @@ export function hooks(
       log(url, init);
       return json({ secret: 'whsec_rotated' });
     },
+    '/api/v1/webhook-endpoints/we1/verify': (url, init) => {
+      log(url, init);
+      return json({ verified: true, reason: null });
+    },
     '/api/v1/webhook-endpoints/we1/test': (url, init) => {
       log(url, init);
       return json({ ok: true, status: 200, durationMs: 140, errorCode: null, captureId: null });

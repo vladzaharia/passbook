@@ -3,6 +3,7 @@ import { ACTION_ICON } from '../../../lib/action-icons.ts';
 import { formatDateTime } from '../../../lib/format.ts';
 import { Button, Card, CardBody, CardHeader, KeyValue, useNow } from '../../../ui/index.ts';
 import { VerifyGuide } from '../../../ui/webhook-setup/index.ts';
+import { VerifyReceiver } from './verify-receiver.tsx';
 
 /**
  * Signing: when the secret was made and whether an old one still signs. The secret itself is
@@ -46,6 +47,9 @@ export function SigningCard({
           >
             Rotate secret
           </Button>
+        ) : null}
+        {canManage && e.target === 'url' && e.ownerConnectionId === null ? (
+          <VerifyReceiver endpointId={e.id} />
         ) : null}
         <section aria-label="Verify requests" className="flex flex-col gap-3">
           <h3 className="text-sm font-medium text-fg-strong">Verify requests</h3>
