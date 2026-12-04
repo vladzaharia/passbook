@@ -84,7 +84,7 @@ describe('POST /{id}/verify', () => {
     );
   });
 
-  it('refuses a bare 2xx, a wrong HMAC, a missing header and a non-2xx answer', async () => {
+  it('refuses a bare 2xx, a wrong HMAC, a missing header, a non-2xx answer and a redirect', async () => {
     const id = await endpoint();
     const cases: [(c: Call) => Response | Promise<Response>, string][] = [
       [() => new Response('ok'), 'BAD_RESPONSE'],
@@ -101,7 +101,7 @@ describe('POST /{id}/verify', () => {
             status: 302,
             headers: { location: 'https://evil.example.net/' },
           }),
-        'BAD_STATUS',
+        'UNREACHABLE',
       ],
     ];
     for (const [respond, reason] of cases) {
