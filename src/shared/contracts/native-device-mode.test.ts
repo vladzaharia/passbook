@@ -4,6 +4,7 @@ import {
   DEVICE_MODE_PROFILES,
   LOCKED_PROFILE_REFUSED_OPS,
   NativeDeviceModeEventSchema,
+  readModeResponse,
   releasesLock,
   reportedLock,
 } from './native-device-mode.ts';
@@ -116,8 +117,41 @@ describe('device mode contract', () => {
       false,
     );
     expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired' }, locked)).toBe(true);
-    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' }, locked)).toBe(true);
+    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' }, locked)).toBe(false);
     expect(releasesLock({ kind: 'unauthorized' }, locked)).toBe(false);
     expect(releasesLock({ kind: 'failed' }, locked)).toBe(false);
+  });
+
+  it('parses the read: a redirect, another code or a bare 401 keeps the lock', () => {
+    const problem = { type: 'about:blank', title: 'x', status: 401, detail: 'x' };
+    const gone = (o: object) => ({ status: 401, redirected: false, body: { ...problem, ...o } });
+    expect(readModeResponse(gone({ code: 'SCANNER_REVOKED', reason: 'unpaired' }))).toEqual({
+      kind: 'unauthorized',
+      reason: 'unpaired',
+    });
+    expect(readModeResponse(gone({ code: 'SCANNER_REVOKED', reason: 'removed' }))).toEqual({
+      kind: 'unauthorized',
+      reason: 'removed',
+    });
+    for (const bad of [
+      gone({ code: 'SCANNER_REVOKED' }),
+      gone({ code: 'UNAUTHENTICATED', reason: 'unpaired' }),
+      { ...gone({ code: 'SCANNER_REVOKED', reason: 'unpaired' }), redirected: true },
+      { status: 403, redirected: false, body: {} },
+      { status: 401, redirected: false, body: '<html>' },
+    ]) {
+      expect(readModeResponse(bad)).toEqual({ kind: 'failed' });
+    }
+    const read = { deviceId: 'd1', orgId: 'o1', type: 'kiosk', configEpoch: 1, suspended: false };
+    expect(readModeResponse({ status: 200, redirected: false, body: read })).toEqual({
+      kind: 'type',
+      ...read,
+    });
+    expect(readModeResponse({ status: 200, redirected: true, body: read })).toEqual({
+      kind: 'failed',
+    });
+    expect(readModeResponse({ status: 200, redirected: false, body: { type: 'kiosk' } })).toEqual({
+      kind: 'failed',
+    });
   });
 });

@@ -58,11 +58,11 @@ describe('device type switch contracts', () => {
       type: 'about:blank',
       title: 'Unauthorized',
       status: 401,
-      code: 'UNAUTHENTICATED',
+      code: 'SCANNER_REVOKED',
       detail: 'Pair this device again.',
       reason: 'removed',
     });
-    expect(DeviceTypeUnauthorizedSchema.shape.reason.unwrap().options).toEqual([
+    expect(DeviceTypeUnauthorizedSchema.shape.reason.options).toEqual([
       'unpaired',
       'removed',
     ]);

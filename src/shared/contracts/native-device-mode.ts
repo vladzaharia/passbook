@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import type { DEVICE_TYPES } from '../scan-roles.ts';
 import type { NativeLockSchema } from './scan-device.ts';
-import { DeviceTypeSchema } from './scan-device-type.ts';
+import {
+  DeviceTypeSchema,
+  DeviceTypeUnauthorizedSchema,
+  ScanDeviceTypeSchema,
+} from './scan-device-type.ts';
 
 /**
  * Device modes in the native shell (wire v2, features `deviceMode` and `power`). The shell, not the
@@ -173,9 +177,9 @@ export type ModeRead =
 
 /**
  * The lock releases only on an authenticated read, for the device and org the shell locked, whose
- * stored type has a `leave` profile; or on a 401 with a reason. The page shares the cookie jar, so a
- * read for another device (or with no locked identity to compare) never releases. A network error,
- * a 401 without a reason, a lapsed plan or any page message keeps the lock.
+ * stored type has a `leave` profile; or on a 401 with reason `unpaired`. The page shares the cookie
+ * jar, so a read for another device (or with no locked identity to compare) never releases. A
+ * network error, a 401 with `removed` or no reason, a lapsed plan or any page message keeps the lock.
  */
 export function releasesLock(read: ModeRead, locked: LockedIdentity | null): boolean {
   if (read.kind === 'type') {
@@ -186,5 +190,28 @@ export function releasesLock(read: ModeRead, locked: LockedIdentity | null): boo
       DEVICE_MODE_PROFILES[read.type].lock === 'leave'
     );
   }
-  return read.kind === 'unauthorized' && read.reason !== undefined;
+  return read.kind === 'unauthorized' && read.reason === 'unpaired';
+}
+
+/**
+ * Shell rule for the read: GET the app origin only, follow no redirect, accept no user-installed CA
+ * for this origin. A 200 body must parse as `ScanDeviceTypeSchema`; a 401 must be problem+json that
+ * parses as `DeviceTypeUnauthorizedSchema`. Everything else (redirect, other status, other body,
+ * network error) is `failed` and keeps the lock.
+ */
+export function readModeResponse(res: {
+  status: number;
+  redirected: boolean;
+  body: unknown;
+}): ModeRead {
+  if (res.redirected) return { kind: 'failed' };
+  if (res.status === 200) {
+    const ok = ScanDeviceTypeSchema.safeParse(res.body);
+    return ok.success ? { kind: 'type', ...ok.data } : { kind: 'failed' };
+  }
+  if (res.status === 401) {
+    const bad = DeviceTypeUnauthorizedSchema.safeParse(res.body);
+    return bad.success ? { kind: 'unauthorized', reason: bad.data.reason } : { kind: 'failed' };
+  }
+  return { kind: 'failed' };
 }
