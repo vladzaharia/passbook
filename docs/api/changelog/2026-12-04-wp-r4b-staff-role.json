@@ -7,7 +7,7 @@
       "operationId": "polaris-operations.deleteUsersByIdHoldsByRole",
       "op": "DELETE /api/v1/users/{id}/holds/{role}",
       "change": "param path:role: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "DELETE /api/v1/users/{id}/holds/{role} param path:role: enum value \"staff\" added",
@@ -15,7 +15,7 @@
       "operationId": "polaris-operations.deleteUsersByIdHoldsByRole",
       "op": "DELETE /api/v1/users/{id}/holds/{role}",
       "change": "param path:role: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "GET /api/v1/users/{id}/access 200.roles[].role: enum value \"beta\" added",
@@ -23,7 +23,7 @@
       "operationId": "polaris-access.getUsersByIdAccess",
       "op": "GET /api/v1/users/{id}/access",
       "change": "200.roles[].role: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "GET /api/v1/users/{id}/access 200.roles[].role: enum value \"staff\" added",
@@ -31,7 +31,7 @@
       "operationId": "polaris-access.getUsersByIdAccess",
       "op": "GET /api/v1/users/{id}/access",
       "change": "200.roles[].role: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/offboard 202.plan.external[]: enum value \"beta\" added",
@@ -39,7 +39,7 @@
       "operationId": "polaris-access.postUsersByIdOffboard",
       "op": "POST /api/v1/users/{id}/offboard",
       "change": "202.plan.external[]: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/offboard 202.plan.external[]: enum value \"staff\" added",
@@ -47,7 +47,7 @@
       "operationId": "polaris-access.postUsersByIdOffboard",
       "op": "POST /api/v1/users/{id}/offboard",
       "change": "202.plan.external[]: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/offboard 202.plan.removes[]: enum value \"beta\" added",
@@ -55,7 +55,7 @@
       "operationId": "polaris-access.postUsersByIdOffboard",
       "op": "POST /api/v1/users/{id}/offboard",
       "change": "202.plan.removes[]: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/offboard 202.plan.removes[]: enum value \"staff\" added",
@@ -63,7 +63,7 @@
       "operationId": "polaris-access.postUsersByIdOffboard",
       "op": "POST /api/v1/users/{id}/offboard",
       "change": "202.plan.removes[]: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles 200.roles[].role: enum value \"beta\" added",
@@ -71,7 +71,7 @@
       "operationId": "polaris-access.postUsersByIdRoles",
       "op": "POST /api/v1/users/{id}/roles",
       "change": "200.roles[].role: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles 200.roles[].role: enum value \"staff\" added",
@@ -79,7 +79,7 @@
       "operationId": "polaris-access.postUsersByIdRoles",
       "op": "POST /api/v1/users/{id}/roles",
       "change": "200.roles[].role: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles/{role}/remove-external 200.roles[].role: enum value \"beta\" added",
@@ -87,7 +87,7 @@
       "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
       "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
       "change": "200.roles[].role: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles/{role}/remove-external 200.roles[].role: enum value \"staff\" added",
@@ -95,7 +95,7 @@
       "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
       "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
       "change": "200.roles[].role: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles/{role}/remove-external param path:role: enum value \"beta\" added",
@@ -103,7 +103,7 @@
       "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
       "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
       "change": "param path:role: enum value \"beta\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     },
     {
       "key": "POST /api/v1/users/{id}/roles/{role}/remove-external param path:role: enum value \"staff\" added",
@@ -111,7 +111,7 @@
       "operationId": "polaris-access.postUsersByIdRolesByRoleRemoveExternal",
       "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
       "change": "param path:role: enum value \"staff\" added",
-      "note": ""
+      "note": "The Polaris ID role list gains staff and beta."
     }
   ]
 }
