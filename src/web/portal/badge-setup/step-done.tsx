@@ -22,11 +22,8 @@ export function DoneStep({
   complete: boolean;
 }) {
   return (
-    <div className="relative flex flex-col gap-3 pt-10">
+    <div className="relative flex flex-col gap-3 pt-2">
       <Buddy size="sm" at="end" scene={complete ? 'cheer' : 'wave'} />
-      <p className="text-sm font-semibold text-fg-strong">
-        {complete ? BADGE_SETUP_COPY.doneReady : BADGE_SETUP_COPY.doneAlmost}
-      </p>
       <ul className="flex max-w-md flex-col">
         {checks.map((c) => (
           <li

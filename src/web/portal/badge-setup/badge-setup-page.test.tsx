@@ -133,7 +133,7 @@ describe('Badge setup wizard', () => {
         [PASS]: () => json(passFixture({ inWallet: true })),
       },
     });
-    expect(await screen.findAllByText(BADGE_SETUP_COPY.doneReady)).not.toHaveLength(0);
+    expect(await screen.findByText(BADGE_SETUP_COPY.doneReady)).toBeVisible();
     expect(screen.getByText(BADGE_SETUP_COPY.doneHint)).toBeVisible();
   });
 
