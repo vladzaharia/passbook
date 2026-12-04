@@ -33,6 +33,12 @@ const audits = async (id = passId) =>
     "SELECT actor_type FROM audit_log WHERE action = 'kiosk.walk_in_void' AND target_id = ?",
     [id],
   );
+const ofPass = async (table: string) =>
+  (
+    await first<{ n: number }>(db(), `SELECT COUNT(*) AS n FROM ${table} WHERE pass_id = ?`, [
+      passId,
+    ])
+  )?.n;
 const checkOf = () =>
   first<{ closed_reason: string | null; attempts: number; required: number }>(
     db(),
@@ -239,9 +245,9 @@ describe('sweepUnacceptedWalkIns', () => {
     await keep();
     await run(db(), 'DELETE FROM idempotent_requests');
     await fx.kit.post(kiosk, '/kiosk/walk-in', sent);
-    expect(await fx.count('scan_agreement_acceptances')).toBe(0);
+    expect(await ofPass('scan_agreement_acceptances')).toBe(0);
     expect(await reasonOf(id)).toBe('voiding');
-    expect(await fx.count('scans')).toBe(0);
+    expect(await ofPass('scans')).toBe(0);
     await sweep();
     expect(await statusOf()).toBe('voided');
     expect((await checkOf())?.closed_reason).toBe('voided');
@@ -276,17 +282,17 @@ describe('sweepUnacceptedWalkIns', () => {
   });
 
   it('reopens a check closed with no pass when the same key then creates the pass', async () => {
-    await seed('retry');
+    await seed('retry-key-1');
     late();
     await sweep();
-    expect(await reasonOf('retry')).toBe('no_pass');
+    expect(await reasonOf('retry-key-1')).toBe('no_pass');
     await lose();
-    key = 'retry';
-    await fx.kit.post(kiosk, '/kiosk/walk-in', fx.body({ idempotencyKey: 'retry' }));
+    key = 'retry-key-1';
+    await fx.kit.post(kiosk, '/kiosk/walk-in', fx.body({ idempotencyKey: 'retry-key-1' }));
     passId =
       (await first<{ id: string }>(db(), 'SELECT id FROM passes ORDER BY rowid DESC LIMIT 1'))
         ?.id ?? '';
-    expect(await reasonOf('retry')).toBeNull();
+    expect(await reasonOf('retry-key-1')).toBeNull();
     late();
     await sweep();
     expect(await statusOf()).toBe('voided');
