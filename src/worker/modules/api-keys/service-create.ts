@@ -36,7 +36,7 @@ export const MAX_LIFETIME_MS = 91 * 86_400_000;
 const MAX_CHILDREN = 50;
 const RESTRICTABLE = /^(passes|nfc):|^templates:read$|^holders:write$/;
 
-/** A credential scope (`scanning:admin`, `nfc:keys`) mints PINs, pairing codes and tag keys: only a live key of one organization, and it expires within 90 days. Refused at mint, not at the first call. */
+/** A credential scope (`scanning:admin`, `nfc:keys`, `nfc:program`) mints PINs, pairing codes and tag keys: only a live key of one organization, and it expires within 90 days. Refused at mint, not at the first call. */
 export function assertCredentialKey(
   scopes: readonly string[],
   kind: ApiKeyKind,
@@ -47,12 +47,12 @@ export function assertCredentialKey(
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
   if (kind === 'platform' || mode !== 'live')
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
+      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write) are for live keys of one organization.',
       [
         {
           path: 'scopes',
           message:
-            'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
+            'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write) are for live keys of one organization.',
         },
       ],
       'API_KEY_CREDENTIAL_LIVE_ORG',

@@ -59,7 +59,7 @@ function registerProgramRoutes(
   router: OpenAPIHono<AppBindings>,
   tag: string,
   authorityOf: AuthorityOf,
-  auth?: { scope: 'nfc:keys'; capability: 'scanning:manage' },
+  auth?: { scope: readonly ['nfc:keys', 'nfc:program']; capability: 'scanning:manage' },
 ): void {
   const base = { ...(auth ? { auth } : {}) };
   register(
@@ -196,7 +196,7 @@ export function registerScanProgramRoutes(scanRoutes: OpenAPIHono<AppBindings>):
 /** `/api/v1/nfc/tag-programs`: a live `nfc:keys` key of the org drives its own reader. */
 export function registerKeyProgramRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
   registerProgramRoutes(nfcRoutes, 'nfc-programs', keyAuthority, {
-    scope: 'nfc:keys',
+    scope: ['nfc:keys', 'nfc:program'],
     capability: 'scanning:manage',
   });
 }

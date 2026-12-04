@@ -132,6 +132,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'scan-setup:read': 'scanning:read',
   'scanning:admin': 'scanning:manage',
   'nfc:keys': 'scanning:manage',
+  'nfc:program': 'scanning:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'api-keys:write': 'integrations:manage',

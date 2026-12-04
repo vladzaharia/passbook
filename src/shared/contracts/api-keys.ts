@@ -80,6 +80,7 @@ export const MINTABLE_SCOPES = [
   'scan-setup:read',
   'scanning:admin',
   'nfc:keys',
+  'nfc:program',
   'nfc:read',
   'nfc:write',
   'api-keys:write',
@@ -96,6 +97,7 @@ export const MINTABLE_SCOPES = [
 export const CREDENTIAL_SCOPES = [
   'scanning:admin',
   'nfc:keys',
+  'nfc:program',
   'members:write',
   'identities:write',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];

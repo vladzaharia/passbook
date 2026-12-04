@@ -42,6 +42,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'scan-setup:write': 'scanning:manage',
   'scanning:admin': 'scanning:manage',
   'nfc:keys': 'scanning:manage',
+  'nfc:program': 'scanning:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'connections:read': 'integrations:read',

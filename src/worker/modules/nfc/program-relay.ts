@@ -84,7 +84,7 @@ export async function scannerProgramAuthority(
 }
 
 /**
- * A live `nfc:keys` key of the org drives the org's own reader. It continues only its own holds and never
+ * A live `nfc:keys` or `nfc:program` key of the org drives the org's own reader. It continues only its own holds and never
  * assigns a tag to a pass or person. Another org's key, a test-mode key and a platform key are refused alike.
  */
 export async function keyProgramAuthority(
@@ -96,6 +96,8 @@ export async function keyProgramAuthority(
   if (!auth.orgId || auth.mode !== 'live') throw refuseRelay(ctx, auth.orgId ?? null, 'key');
   if (transport !== null && !transportAllows('program', transport))
     throw refuseRelay(ctx, auth.orgId, 'transport');
+  if (!auth.scopes.some((s) => s === 'nfc:keys' || s === 'nfc:program'))
+    throw refuseRelay(ctx, auth.orgId, 'key');
   const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'scanning:manage');
   const relay: ProgramRelay = { platform: 'api', transport: transport ?? '' };
   return {
