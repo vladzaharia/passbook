@@ -33,7 +33,7 @@ export async function handleLentWindow(
   job: JobOf<'tags.lent_window'>,
   ctx: ServiceContext,
 ): Promise<void> {
-  const rows = await lentBindings(ctx.env.DB, job.passId, job.orgId);
+  const rows = await lentBindings(ctx.env.DB, job.passId, job.orgId, ctx.clock.now());
   if (rows.length === 0) return;
   const candidate = await candidateById(ctx.env.DB, job.orgId, job.passId);
   const endsAt = candidate ? await guestEnd(ctx, job.orgId, candidate) : null;
@@ -56,5 +56,6 @@ export async function handleLentWindow(
       set: { expires_at: next },
     });
     await g.commit();
+    ctx.log.info('tag.lent_window.moved', { orgId: job.orgId, code: 'TAG_LENT_WINDOW_MOVED' });
   }
 }

@@ -47,7 +47,13 @@ export function NewKeysetDialog({
       ? { name: name.trim(), generate: true, diversify: true }
       : draft.mode === 'own'
         ? { name: name.trim(), perTag: true, metaKey: meta }
-        : { name: name.trim(), diversify: draft.diversify, metaKey: meta, fileKey: file };
+        : {
+            name: name.trim(),
+            diversify: draft.diversify,
+            ...(draft.diversify ? {} : { confirmShared: true as const }),
+            metaKey: meta,
+            fileKey: file,
+          };
   const keysOk = draft.mode === 'generate' || CreateTagKeysetSchema.safeParse(body).success;
   const generate = draft.mode === 'generate';
 

@@ -6,6 +6,9 @@ import { candidateTypeFit, typeFacts } from './policy.ts';
 import { getTagType, passTypeCount } from './repo-tag-types.ts';
 import { listTags, type TagListFilter } from './repo-tags.ts';
 
+/** Pages scanned per call; a call that reaches it returns what it has and a cursor to go on from. */
+const MAX_PAGES = 20;
+
 /**
  * One page of spare tags that `passId`'s policy takes as a `scope` binding: the type fits the pass's template
  * and use, allows that scope, has room on the pass, and the tag's assurance meets the template's. It checks
@@ -22,7 +25,7 @@ export async function listSparesFor(
   const types = new Map<string, Awaited<ReturnType<typeof getTagType>>>();
   const items: Tag[] = [];
   let cursor = filter.cursor;
-  for (;;) {
+  for (let pages = 1; ; pages++) {
     const page = await listTags(ctx.env.DB, { ...filter, cursor });
     for (const tag of page.items) {
       let type = null;
@@ -46,5 +49,6 @@ export async function listSparesFor(
     }
     if (!page.nextCursor) return { items, nextCursor: null };
     cursor = page.nextCursor;
+    if (pages === MAX_PAGES) return { items, nextCursor: cursor };
   }
 }
