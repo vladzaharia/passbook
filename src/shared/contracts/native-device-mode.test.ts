@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEVICE_TYPES } from '../scan-roles.ts';
 import {
   NativeDeviceModeEventSchema,
+  nextLockedIdentity,
   readModeResponse,
   releasesLock,
   reportedLock,
@@ -116,25 +117,45 @@ describe('device mode contract', () => {
     expect(releasesLock({ kind: 'type', deviceId: 'd1', orgId: 'o1', type: 'scanner' }, null)).toBe(
       false,
     );
-    expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired' }, locked)).toBe(true);
-    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' }, locked)).toBe(false);
+    const gone = (over: object) =>
+      releasesLock({ kind: 'unauthorized', reason: 'unpaired', ...over }, locked);
+    expect(gone({ deviceId: 'd1' })).toBe(true);
+    expect(gone({ deviceId: 'd1', orgId: 'o1' })).toBe(true);
+    expect(gone({ deviceId: 'd2' })).toBe(false);
+    expect(gone({ deviceId: 'd1', orgId: 'o2' })).toBe(false);
+    expect(gone({})).toBe(false);
+    expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired', deviceId: 'd1' }, null)).toBe(
+      false,
+    );
+    expect(releasesLock({ kind: 'unauthorized', reason: 'removed', deviceId: 'd1' }, locked)).toBe(
+      false,
+    );
     expect(releasesLock({ kind: 'unauthorized' }, locked)).toBe(false);
     expect(releasesLock({ kind: 'failed' }, locked)).toBe(false);
   });
 
   it('parses the read: a redirect, another code or a bare 401 keeps the lock', () => {
-    const problem = { type: 'about:blank', title: 'x', status: 401, detail: 'x' };
+    const problem = { type: 'about:blank', title: 'x', status: 401, detail: 'x', deviceId: 'd1' };
     const gone = (o: object) => ({ status: 401, redirected: false, body: { ...problem, ...o } });
     expect(readModeResponse(gone({ code: 'SCANNER_REVOKED', reason: 'unpaired' }))).toEqual({
       kind: 'unauthorized',
       reason: 'unpaired',
+      deviceId: 'd1',
+      orgId: undefined,
     });
     expect(readModeResponse(gone({ code: 'SCANNER_REVOKED', reason: 'removed' }))).toEqual({
       kind: 'unauthorized',
       reason: 'removed',
+      deviceId: 'd1',
+      orgId: undefined,
     });
     for (const bad of [
       gone({ code: 'SCANNER_REVOKED' }),
+      {
+        status: 401,
+        redirected: false,
+        body: { ...problem, code: 'SCANNER_REVOKED', reason: 'unpaired', deviceId: undefined },
+      },
       gone({ code: 'UNAUTHENTICATED', reason: 'unpaired' }),
       { ...gone({ code: 'SCANNER_REVOKED', reason: 'unpaired' }), redirected: true },
       { status: 403, redirected: false, body: {} },
@@ -153,5 +174,22 @@ describe('device mode contract', () => {
     expect(readModeResponse({ status: 200, redirected: false, body: { type: 'kiosk' } })).toEqual({
       kind: 'failed',
     });
+  });
+
+  it('never replaces the locked identity: a re-pair into another org keeps the lock', () => {
+    const locked = { deviceId: 'd1', orgId: 'o1' };
+    const other = { deviceId: 'd9', orgId: 'o9' };
+    expect(nextLockedIdentity(null, other, true)).toEqual(other);
+    expect(nextLockedIdentity(null, other, false)).toBeNull();
+    expect(nextLockedIdentity(locked, other, true)).toEqual(locked);
+    expect(nextLockedIdentity(locked, other, false)).toEqual(locked);
+    const repaired = { kind: 'type', ...other, type: 'scanner' } as const;
+    expect(releasesLock(repaired, nextLockedIdentity(locked, other, false))).toBe(false);
+    expect(
+      releasesLock(
+        { kind: 'unauthorized', reason: 'unpaired', ...other },
+        nextLockedIdentity(locked, other, true),
+      ),
+    ).toBe(false);
   });
 });

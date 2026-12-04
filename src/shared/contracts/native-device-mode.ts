@@ -19,6 +19,8 @@ import {
  *   when sent, never from the shell's memory of what it asked for.
  * - `deviceMode`, `lockChanged` and `power` go to the `/scan` main frame of the app origin only: no
  *   secondary WebView, no other frame, no other origin.
+ * - Feature negotiation (`hello`, `ready`, `capabilities`) never relaxes the active profile: a
+ *   profile changes only by a device-mode read.
  * - Recovery for a 401 without a valid `reason` (or with `removed`): the lock stays, the page shows
  *   "Removed. Ask staff." and staff re-pair at the device with a pairing code.
  */
@@ -114,12 +116,17 @@ export type LockedIdentity = { deviceId: string; orgId: string };
 /** What the shell's own read returned: a type for a device, or a 401 with or without a reason. */
 export type ModeRead =
   | { kind: 'type'; deviceId: string; orgId: string; type: (typeof DEVICE_TYPES)[number] }
-  | { kind: 'unauthorized'; reason?: 'unpaired' | 'removed' }
+  | {
+      kind: 'unauthorized';
+      reason?: 'unpaired' | 'removed';
+      deviceId?: string;
+      orgId?: string;
+    }
   | { kind: 'failed' };
 
 /**
  * The lock releases only on an authenticated read, for the device and org the shell locked, whose
- * stored type has a `leave` profile; or on a 401 with reason `unpaired`. The page shares the cookie
+ * stored type has a `leave` profile; or on a 401 with reason `unpaired` that carries the locked `deviceId` (and, when sent, `orgId`). The page shares the cookie
  * jar, so a read for another device (or with no locked identity to compare) never releases. A
  * network error, a 401 with `removed` or no reason, a lapsed plan or any page message keeps the lock.
  */
@@ -132,7 +139,27 @@ export function releasesLock(read: ModeRead, locked: LockedIdentity | null): boo
       DEVICE_MODE_PROFILES[read.type].lock === 'leave'
     );
   }
-  return read.kind === 'unauthorized' && read.reason === 'unpaired';
+  return (
+    read.kind === 'unauthorized' &&
+    read.reason === 'unpaired' &&
+    locked !== null &&
+    read.deviceId === locked.deviceId &&
+    (read.orgId === undefined || read.orgId === locked.orgId)
+  );
+}
+
+/**
+ * The identity persisted at lock time. Once set it is never replaced while locked: a pairing into
+ * another org (or another device) shows up as a read that does not match, and keeps the lock.
+ * Only a release clears it; only an unlocked shell adopts the identity of a read.
+ */
+export function nextLockedIdentity(
+  locked: LockedIdentity | null,
+  read: { deviceId: string; orgId: string },
+  entering: boolean,
+): LockedIdentity | null {
+  if (locked !== null) return locked;
+  return entering ? { deviceId: read.deviceId, orgId: read.orgId } : null;
 }
 
 /**
@@ -153,7 +180,14 @@ export function readModeResponse(res: {
   }
   if (res.status === 401) {
     const bad = DeviceTypeUnauthorizedSchema.safeParse(res.body);
-    return bad.success ? { kind: 'unauthorized', reason: bad.data.reason } : { kind: 'failed' };
+    return bad.success
+      ? {
+          kind: 'unauthorized',
+          reason: bad.data.reason,
+          deviceId: bad.data.deviceId,
+          orgId: bad.data.orgId,
+        }
+      : { kind: 'failed' };
   }
   return { kind: 'failed' };
 }
