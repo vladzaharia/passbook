@@ -31,7 +31,7 @@ export function PublishImpact({
         <ul className="flex flex-col gap-1 text-sm">
           {lines.map((c) => (
             <li key={`${c.preset}:${c.key}`} className="flex justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-start gap-2">
                 {plan(c.preset) ? (
                   <PlanIcon id={plan(c.preset)?.iconId ?? c.preset} className="size-5 shrink-0" />
                 ) : null}
@@ -39,7 +39,7 @@ export function PublishImpact({
                   {label(c.key)}, {plan(c.preset)?.name ?? humanizeStatus(c.preset)}
                 </span>
               </span>
-              <span className="text-fg-muted">
+              <span className="shrink-0 whitespace-nowrap text-fg-muted">
                 {KIND[c.kind]}, {c.orgs} {c.orgs === 1 ? 'organization' : 'organizations'}
               </span>
             </li>
