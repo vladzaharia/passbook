@@ -279,8 +279,14 @@ function ScanBoot() {
   ) : session.phase === 'blocked' ? (
     <Stage
       kind="blocked"
-      title="Scanner unavailable"
-      line="Check the connection and try again."
+      title={
+        session.block === 'wrong_network' ? 'Not allowed on this network' : 'Scanner unavailable'
+      }
+      line={
+        session.block === 'wrong_network'
+          ? 'Use the network this screen was set up for.'
+          : 'Check the connection and try again.'
+      }
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
           {TRY_AGAIN_COPY}

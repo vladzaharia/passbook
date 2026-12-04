@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
 const t = typeSwitchFixture();
@@ -57,6 +57,13 @@ describe('the lock across a device type switch', () => {
     expect(
       (await switchTo(id, 'kiosk', { kiosk: { ...kioskBody, network: { cidrs: [] } } })).status,
     ).toBe(200);
+    expect((await settingsOf(id)).kiosk?.network).toEqual({ cidrs: [] });
+    expect((await switchTo(id, 'monitor')).status).toBe(200);
+    const bare = await fx.call('POST', `${path(id)}/type`, {
+      type: 'kiosk',
+      revision: await t.revisionOf(id),
+    });
+    expect(bare.status).toBe(200);
     expect((await settingsOf(id)).kiosk?.network).toEqual({ cidrs: LAN });
     const other = ['198.51.100.0/24'];
     expect((await switchTo(id, 'customer')).status).toBe(200);
@@ -64,5 +71,15 @@ describe('the lock across a device type switch', () => {
     expect((await switchTo(id, 'kiosk', { kiosk: locked })).status).toBe(200);
     expect((await settingsOf(id)).kiosk?.network).toEqual({ cidrs: LAN });
     expect((await settingsOf(id)).network).toEqual({ cidrs: other });
+  });
+
+  it('keeps an unreadable kiosk list when the device becomes a monitor', async () => {
+    const id = await deviceAs('kiosk', 'carry-broken');
+    await run(fx.kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ kiosk: { network: { cidrs: LAN }, broken: true } }),
+      id,
+    ]);
+    expect((await switchTo(id, 'monitor')).status).toBe(200);
+    expect((await settingsOf(id)).network).toEqual({ cidrs: LAN });
   });
 });

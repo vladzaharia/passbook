@@ -1,10 +1,13 @@
 import type { KioskDeviceSettings } from '../../../shared/contracts/scan-kiosk.ts';
-import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
+import {
+  ScreenNetworkSchema,
+  screenNetworkOf,
+} from '../../../shared/contracts/scan-screen-network.ts';
 import { isScreenRole } from '../../../shared/scan-roles.ts';
 
 /**
  * A network list follows the device across a type switch (D07-05): a screen's `settings.network` and a
- * kiosk's own `kiosk.network` are copied to the target's when that one is empty, never over a list it has.
+ * kiosk's own `kiosk.network` are copied to the target's when that one is empty, never over a list it has. A kiosk list the admin sent is kept as sent.
  * Returns the settings to store, or undefined when nothing moves.
  */
 export function carryNetwork(
@@ -12,11 +15,21 @@ export function carryNetwork(
   stored: Record<string, unknown>,
   kioskStored: KioskDeviceSettings | undefined,
   kioskNext: KioskDeviceSettings | undefined,
+  kioskGiven: boolean,
 ): Record<string, unknown> | undefined {
   const screen = screenNetworkOf(JSON.stringify(stored))?.cidrs ?? [];
-  if (to === 'kiosk' && kioskNext && kioskNext.network.cidrs.length === 0 && screen.length > 0)
+  if (
+    to === 'kiosk' &&
+    !kioskGiven &&
+    kioskNext &&
+    kioskNext.network.cidrs.length === 0 &&
+    screen.length > 0
+  )
     return { ...stored, kiosk: { ...kioskNext, network: { cidrs: screen } } };
-  const kiosk = kioskStored?.network.cidrs ?? [];
+  // Settings that do not parse as a kiosk's still carry their lock: read it from the raw JSON.
+  const rawKiosk = (stored.kiosk as { network?: unknown } | undefined)?.network;
+  const kiosk =
+    kioskStored?.network.cidrs ?? ScreenNetworkSchema.safeParse(rawKiosk).data?.cidrs ?? [];
   if (isScreenRole(to) && screen.length === 0 && kiosk.length > 0)
     return { ...stored, network: { cidrs: kiosk } };
   return undefined;
