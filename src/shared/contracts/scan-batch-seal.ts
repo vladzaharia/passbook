@@ -19,6 +19,7 @@ export const OfflineSealKeySchema = z.object({
   spki: z.string().describe('The key, P-256 SPKI DER, base64.'),
 });
 
+/** A batch item carries `code` (for a `tag` item `t:<recordId>`, `t:-` when none) or `sealed`, never both. */
 export const codeXorSealed = (i: { code?: string | undefined; sealed?: unknown }) =>
   (i.code === undefined) !== (i.sealed === undefined);
 export const CODE_XOR_SEALED = {

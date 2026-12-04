@@ -290,7 +290,6 @@ export const ScanBatchRequestSchema = z.object({
       z
         .object({
           idempotencyKey: UuidV7Schema,
-          /** The raw code, or for a `tag` item `t:<recordId>` (`t:-` when none). One of `code`, `sealed`. */
           code: z.string().min(1).max(1024).optional(),
           sealed: seal.ScanBatchSealSchema.optional(),
           method: ScanMethodSchema,

@@ -19,7 +19,7 @@ import { type ScanActor, scopeSessionId } from './actor.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
-import { unknownOutcome } from './outcome.ts';
+import { bare, unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
 import {
@@ -70,21 +70,6 @@ type Request = z.infer<typeof ScanBatchRequestSchema>;
 type Item = Request['items'][number];
 type Result = z.infer<typeof ScanBatchResultSchema>['items'][number];
 type Door = NonNullable<Item['door']>;
-
-/**
- * What a batch may carry out of the server: the verdict and nothing of the holder. A queued read
- * never sees a card, a value or a screen, so a stolen device learns no more by syncing than by scanning.
- */
-const bare = (o: ScanOutcome): ScanOutcome => ({
-  ...o,
-  card: null,
-  display: null,
-  value: null,
-  access: null,
-  admit: null,
-  tag: null,
-  occupancy: null,
-});
 
 /**
  * How the server will treat the door's own word for a read. Nothing here lets a read in: `act`
