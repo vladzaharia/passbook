@@ -68,6 +68,10 @@ const LIVE_ONLY = new Map([
   ['nfc-programs.postNfcTagProgramsByIdProbe', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdReauth', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdResult', 'MISSING_SCOPE'],
+  // A connection's secret or trust setting needs the connections:credentials scope, which the world's key never holds.
+  ['connections.postConnections', 'CONNECTION_CREDENTIAL_SCOPE_REQUIRED'],
+  ['connections.postConnectionsByIdOauthRevoke', 'CONNECTION_CREDENTIAL_SCOPE_REQUIRED'],
+  ['connections.postConnectionsByIdWebhookSecret', 'CONNECTION_CREDENTIAL_SCOPE_REQUIRED'],
   // Zapier's key routes need the zapier scope, which the world's key never holds.
   ['zapier.deleteZapierHooksById', 'MISSING_SCOPE'],
   ['zapier.getZapierMe', 'MISSING_SCOPE'],
@@ -121,7 +125,7 @@ function parseCurl(text: string, secret: string) {
     headers[m[1] ?? ''] = (m[2] ?? '')
       .replace('$PASSBOOK_KEY', secret)
       .replace('$(date +%s)-$RANDOM', crypto.randomUUID());
-  const body = /-d '([\s\S]*)'\s*$/.exec(line)?.[1];
+  const body = /-d '([\s\S]*)'\s*$/.exec(line)?.[1]?.replaceAll("'\\''", "'");
   return { method, url, headers, body, binary: line.includes('--data-binary') };
 }
 

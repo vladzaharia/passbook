@@ -5075,6 +5075,12 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_CHANGED": {
+    "title": "Device type changed",
+    "when": "The x-scan-type header names a type other than the one stored for this device, because an admin switched it.",
+    "fix": "Call GET /scan/device/type, reload the device as that type, then send new requests. Do not replay this one.",
+    "retryable": false
+  },
   "DEVICE_TYPE_UNSUPPORTED": {
     "title": "Type not supported by this device",
     "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
