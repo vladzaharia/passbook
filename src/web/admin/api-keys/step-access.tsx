@@ -15,6 +15,9 @@ const FLAVOURS = [
   { value: 'all', label: 'All organizations' },
 ] as const;
 
+/** A tile's title is one line; the parenthetical moves to its line. */
+const NO_SECRETS = / \(no secrets\)$/;
+
 /** What the key may do: a preset, a role, or scopes picked one by one. */
 export function StepAccess({
   form,
@@ -90,11 +93,14 @@ export function StepAccess({
           {
             label: 'Presets',
             options: [
-              ...presets.map((p) => ({
-                value: p.id,
-                label: p.label,
-                line: PRESET_FACT[p.id] ?? '',
-              })),
+              ...presets.map((p) => {
+                const bare = p.label.replace(NO_SECRETS, '');
+                return {
+                  value: p.id,
+                  label: bare,
+                  line: `${PRESET_FACT[p.id] ?? ''}${bare === p.label ? '' : ' No secrets.'}`,
+                };
+              }),
               {
                 value: 'custom',
                 label: 'Custom',
