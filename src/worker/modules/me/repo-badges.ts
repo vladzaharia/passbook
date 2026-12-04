@@ -1,6 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { all } from '../../platform/db.ts';
-import { orgTimeZoneOf } from '../scan/repo-org-clock.ts';
+import { parseOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { passVisibleSql } from '../scan/repo-pass-visible.ts';
 
 export interface MyBadgeRow {
@@ -61,9 +61,7 @@ export async function myBadgeRows(db: D1Database, userId: string): Promise<MyBad
   );
   return rows.map((r) => ({
     mode: r.mode,
-    timeZone: orgTimeZoneOf(
-      r.org_tz === null ? undefined : ({ results: [{ value: r.org_tz }] } as unknown as D1Result),
-    ),
+    timeZone: parseOrgTimeZone(r.org_tz),
     onboarding: {
       // The first unmet step. A staged attach counts as not claimed.
       next:
