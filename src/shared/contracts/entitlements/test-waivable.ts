@@ -21,6 +21,7 @@ export const TEST_WAIVABLE: readonly string[] = [
   'messages.scheduled',
   'passes.locations',
   'passes.beacons',
+  'passes.rolling',
   'templates.stylesBlocked',
   'bundles',
 ];

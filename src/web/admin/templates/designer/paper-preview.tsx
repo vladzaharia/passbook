@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   holderClassOf,
   PAPER_SIZES,
@@ -42,9 +42,14 @@ import {
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
 import { paperSizeLabel } from './paper-size-label.ts';
+import { useNeededDesigns } from './print-design-load.ts';
 import { PrintSection } from './print-section.tsx';
 
 /** A code of the print code's shape, so the preview draws a real QR; never a real ticket's. */
+const DesignFailed = lazy(() =>
+  import('./print-design-pending.tsx').then((m) => ({ default: m.DesignFailed })),
+);
+
 const SAMPLE_CODE = DEMO_PRINT_CODE;
 
 const SIZE_OPTIONS = PAPER_SIZES.map((size) => ({ value: size, label: paperSizeLabel(size) }));
@@ -157,10 +162,12 @@ export function PaperPreview({
   const paper = testBand ? undefined : channels.data?.effective.paper;
   // Off for the template is a default a pass can override; the others are not.
   const blocked = paper && !paper.on && paper.reason !== 'template_off' ? paper.reason : undefined;
+  const needed = useNeededDesigns(saved);
   const content = useMemo(() => {
-    if (!passJson) return null;
+    if (!passJson || !needed.settled || needed.failed) return undefined;
     try {
       return paperContent({
+        designs: needed.designs,
         passJson: passJson as unknown as PassJson,
         manifest: manifest as unknown as TemplateManifest,
         personalization: (manifest.sample as Record<string, never> | undefined) ?? {},
@@ -172,7 +179,7 @@ export function PaperPreview({
     } catch {
       return null;
     }
-  }, [passJson, manifest, saved, assets, timeZone]);
+  }, [passJson, manifest, saved, assets, timeZone, needed]);
   const urls = useLoadedUrls(
     useMemo(() => previewAssetMap(assets, assetBase), [assets, assetBase]),
   );
@@ -245,6 +252,10 @@ export function PaperPreview({
               ) : (
                 ticket(content, drawing)
               )
+            ) : needed.failed ? (
+              <Suspense fallback={null}>
+                <DesignFailed retry={needed.retry} />
+              </Suspense>
             ) : passJson && content === null ? (
               <p role="alert" className="text-sm text-danger">
                 This ticket cannot be previewed. See the issues.

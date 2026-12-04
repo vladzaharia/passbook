@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { PrintDesign, PrintDesignInput } from '../print/schema.ts';
 import { PrintDesignSchema } from '../print/schema.ts';
 import type { TemplateManifest } from '../types.ts';
-import { paperManifestIssues, resolvePaper } from './paper.ts';
+import { resolvePaper } from './paper.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const BASE = { schema: 1, size: 'a4', barcode: 'qr' };
 const withPaper = (paper: unknown): TemplateManifest =>
