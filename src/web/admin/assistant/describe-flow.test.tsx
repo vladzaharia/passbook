@@ -22,7 +22,7 @@ async function open(status: AssistantStatus) {
       '/api/v1/assistant/runs/run1': () => json(runFixture()),
     },
   });
-  await screen.findByRole('heading', { name: 'Describe your pass' });
+  await screen.findByRole('heading', { name: 'Describe the pass' });
   return utils;
 }
 
@@ -41,7 +41,7 @@ describe('Describe step', () => {
     await user.click(create());
     expect(posts).toHaveLength(0);
 
-    await user.type(screen.getByRole('textbox', { name: 'Describe your pass' }), '  Gym card ');
+    await user.type(screen.getByRole('textbox', { name: 'Describe the pass' }), '  Gym card ');
     expect(create()).not.toHaveAttribute('aria-disabled');
     await user.click(create());
     await waitFor(() => expect(posts).toHaveLength(1));
@@ -56,8 +56,8 @@ describe('Describe step', () => {
   it('fills the box from an example', async () => {
     const user = userEvent.setup();
     await open(statusFixture());
-    await user.click(screen.getByRole('button', { name: '10-visit punch card' }));
-    expect(screen.getByRole('textbox', { name: 'Describe your pass' })).toHaveValue(
+    await user.click(screen.getByRole('radio', { name: '10-visit punch card' }));
+    expect(screen.getByRole('textbox', { name: 'Describe the pass' })).toHaveValue(
       '10-visit punch card',
     );
     expect(create()).not.toHaveAttribute('aria-disabled');
@@ -73,7 +73,7 @@ describe('Describe step', () => {
     );
     expect(screen.getByRole('link', { name: 'Start from blueprint' })).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Examples' })).toBeNull();
-    await user.type(screen.getByRole('textbox', { name: 'Describe your pass' }), 'x');
+    await user.type(screen.getByRole('textbox', { name: 'Describe the pass' }), 'x');
     expect(create()).toHaveAttribute('aria-disabled', 'true');
     await user.click(create());
     expect(posts).toHaveLength(0);
@@ -84,7 +84,7 @@ describe('Describe step', () => {
     await open(statusFixture({ used: 250, limit: 300 }));
     expect(screen.getByText(/50 credits left until/)).toBeInTheDocument();
     expect(screen.getByText('About 15 credits · 50 left')).toBeInTheDocument();
-    await user.type(screen.getByRole('textbox', { name: 'Describe your pass' }), 'x');
+    await user.type(screen.getByRole('textbox', { name: 'Describe the pass' }), 'x');
     expect(create()).not.toHaveAttribute('aria-disabled');
   });
 
@@ -93,7 +93,7 @@ describe('Describe step', () => {
     await open(statusFixture({ available: false, reason: 'budget_paused', paused: true }));
     expect(screen.getByText(/Assistant is paused until/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Upgrade' })).toBeNull();
-    await user.type(screen.getByRole('textbox', { name: 'Describe your pass' }), 'x');
+    await user.type(screen.getByRole('textbox', { name: 'Describe the pass' }), 'x');
     expect(create()).toHaveAttribute('aria-disabled', 'true');
   });
 

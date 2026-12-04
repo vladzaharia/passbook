@@ -1,8 +1,15 @@
 import { Link } from '@tanstack/react-router';
-import { FlaskConical, Rocket, Smartphone } from 'lucide-react';
+import { FlaskConical, Rocket, Smartphone, Sparkles } from 'lucide-react';
 import type { AssistantRun } from '@/shared/contracts/assistant.ts';
 import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
-import { Badge, Buddy, Button, CreditChip, Skeleton } from '../../ui/index.ts';
+import {
+  Badge,
+  Buddy,
+  Button,
+  Skeleton,
+  WizardReview,
+  type WizardReviewSection,
+} from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from '../templates/api.ts';
 
@@ -35,44 +42,34 @@ export function PassPreviewPair({ templateId, orgId }: { templateId: string; org
 }
 
 /** Step 3: the pass, where it was made, and Release. */
-export function ResultStep({
-  run,
-  orgId,
-  left,
-  limit,
-}: {
-  run: AssistantRun;
-  orgId: string;
-  left: number | null;
-  limit: number | null;
-}) {
+export function ResultStep({ run, orgId }: { run: AssistantRun; orgId: string }) {
   const templateId = run.result?.templateId ?? run.resultTemplateId;
   const testPassId = run.result?.testPassId ?? null;
   const rows = run.summary ?? [];
+  const pick = (labels: readonly string[]) =>
+    rows.filter((r) => labels.includes(r.label)).map(({ label, value }) => ({ label, value }));
+  const bands: WizardReviewSection[] = [
+    { id: 'template', title: AI_UI.bands.template, items: pick(['Blueprint']), edit: false },
+    { id: 'fields', title: AI_UI.bands.fields, items: pick(['Fields', 'Images']), edit: false },
+  ].filter((b) => b.items.length > 0);
   return (
     <div className="flex flex-col gap-5">
       <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
         <Buddy size="sm" at="start" mood="happy" scene="cheer" />
-        <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
-      {templateId ? (
-        <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
-          <PassPreviewPair templateId={templateId} orgId={orgId} />
-        </div>
-      ) : null}
-      {rows.length > 0 ? (
-        <dl
-          aria-label={AI_UI.summary}
-          className="m-0 grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-raised p-4 text-sm"
-        >
-          {rows.map((row) => (
-            <div key={row.label} className="contents">
-              <dt className="text-fg-muted">{row.label}</dt>
-              <dd className="m-0 min-w-0 break-words text-fg-strong">{row.value}</dd>
+      <WizardReview
+        level={3}
+        sections={bands}
+        onEdit={() => undefined}
+        preview={
+          templateId ? (
+            <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
+              <PassPreviewPair templateId={templateId} orgId={orgId} />
             </div>
-          ))}
-        </dl>
-      ) : null}
+          ) : undefined
+        }
+        consequences={[{ icon: Sparkles, text: AI_UI.creditsUsed(run.credits.charged) }]}
+      />
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
         <Badge tone="warning">
           <FlaskConical aria-hidden />

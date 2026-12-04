@@ -21,7 +21,6 @@ import {
 import { templateKeys } from '../templates/keys.ts';
 import { isLive, useAssistantStatus, useRun, useRunEnded, useStartRun, useStopRun } from './api.ts';
 import { BuildAside, BuildStep } from './build-step.tsx';
-import { creditsLeft } from './credits.ts';
 import { DescribeStep } from './describe-step.tsx';
 import { Outcome } from './outcome.tsx';
 import { ResultStep } from './result-step.tsx';
@@ -96,7 +95,6 @@ export function DescribePage() {
     );
   }
 
-  const left = creditsLeft(st);
   const live = data ? isLive(data.status) : false;
   const done = data?.status === 'done' && data.resultTemplateId !== null;
   const index = !runId ? 0 : done ? 2 : 1;
@@ -167,13 +165,13 @@ export function DescribePage() {
       id: 'describe',
       title: AI_UI.steps.describe,
       heading: AI_UI.heading,
-      ...(runId ? { summary: text.trim().slice(0, 28) } : {}),
+      ...(runId ? { summary: text.trim().slice(0, 40) } : {}),
     },
     {
       id: 'build',
       title: AI_UI.steps.build,
       heading: AI_UI.building,
-      ...(done && data?.phaseDetail ? { summary: data.phaseDetail } : {}),
+      ...(done && data ? { summary: `${data.credits.charged} credits` } : {}),
     },
     { id: 'review', title: AI_UI.steps.review, heading: AI_UI.ready },
   ] as const;
@@ -219,7 +217,7 @@ export function DescribePage() {
         ) : !data ? (
           <SkeletonDetail label="Loading" />
         ) : done ? (
-          <ResultStep run={data} orgId={orgId} left={left} limit={st.credits.limit} />
+          <ResultStep run={data} orgId={orgId} />
         ) : live ? (
           <BuildStep run={data} />
         ) : (

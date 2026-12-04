@@ -34,7 +34,7 @@ async function start(current: { run: AssistantRun }) {
     },
   });
   await user.type(
-    await screen.findByRole('textbox', { name: 'Describe your pass' }),
+    await screen.findByRole('textbox', { name: 'Describe the pass' }),
     'Gym membership',
   );
   await user.click(screen.getByRole('button', { name: 'Create pass' }));
@@ -104,7 +104,7 @@ describe('run fields', () => {
         endedAt: Date.now(),
       }),
     );
-    await screen.findByText('Pass is ready');
+    await screen.findByText('Check and create');
     expect(screen.queryByRole('link', { name: 'Open Test pass' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Release' })).toBeInTheDocument();
   });

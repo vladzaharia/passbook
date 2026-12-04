@@ -1,5 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { Sparkles } from 'lucide-react';
+import {
+  BadgeCheck,
+  Coffee,
+  Dumbbell,
+  Gift,
+  type LucideIcon,
+  Sparkles,
+  Stamp,
+  Ticket,
+} from 'lucide-react';
 import type { AssistantStatus } from '@/shared/contracts/assistant.ts';
 import {
   AI_ABOUT_CREATE,
@@ -9,10 +18,12 @@ import {
   aiPaused,
 } from '../../../shared/copy/assistant-ui.ts';
 import { formatShortDateIn } from '../../lib/format.ts';
-import { Button, Callout, CreditChip } from '../../ui/index.ts';
+import { Button, Callout, CreditChip, OptionTile } from '../../ui/index.ts';
 import { creditsLeft, gateOf } from './credits.ts';
 import { DescribeBox } from './describe-box.tsx';
 import { PrivacyNote } from './privacy-note.tsx';
+
+const EXAMPLE_ICONS: readonly LucideIcon[] = [Ticket, Dumbbell, Stamp, Coffee, BadgeCheck, Gift];
 
 /** Step 1: the text, the images, and the Create button with its chip. */
 export function DescribeStep({
@@ -86,12 +97,21 @@ export function DescribeStep({
       </DescribeBox>
       <PrivacyNote />
       {gate.kind === 'ok' ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Examples">
-          {AI_UI.suggestions.map((s) => (
+        <ul
+          className="m-0 grid list-none grid-cols-3 gap-2 p-0 max-sm:grid-cols-1 max-lg:grid-cols-2"
+          aria-label="Examples"
+        >
+          {AI_UI.suggestions.map((s, i) => (
             <li key={s}>
-              <Button variant="outline" onClick={() => onText(s)}>
-                {s}
-              </Button>
+              <OptionTile
+                name="example"
+                value={s}
+                label={s}
+                icon={EXAMPLE_ICONS[i % EXAMPLE_ICONS.length] ?? Gift}
+                checked={text === s}
+                onSelect={onText}
+                disabled={creating}
+              />
             </li>
           ))}
         </ul>

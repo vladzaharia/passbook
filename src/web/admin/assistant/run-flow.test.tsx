@@ -36,7 +36,7 @@ async function start(current: { run: AssistantRun }, extra: Record<string, () =>
     },
   });
   await user.type(
-    await screen.findByRole('textbox', { name: 'Describe your pass' }),
+    await screen.findByRole('textbox', { name: 'Describe the pass' }),
     'Gym membership',
   );
   await user.click(screen.getByRole('button', { name: 'Create pass' }));
@@ -101,7 +101,7 @@ describe('outcomes', () => {
     expect(screen.getByText('run1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Edit description' }));
-    expect(await screen.findByRole('heading', { name: 'Describe your pass' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Describe the pass' })).toBeInTheDocument();
   });
 
   it('c4: capped, refused, killed and question each offer their own way on', async () => {
@@ -143,7 +143,7 @@ describe('result', () => {
   it('d1: shows the pass, what it cost, and the Test links without empty rows', async () => {
     const { queryClient } = await start({ run: runFixture() });
     push(queryClient, done());
-    expect(await screen.findByText('Pass is ready')).toBeInTheDocument();
+    expect(await screen.findByText('Check and create')).toBeInTheDocument();
     expect(screen.getByText('14 credits used · 260 left')).toBeInTheDocument();
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
@@ -171,7 +171,7 @@ describe('result', () => {
       },
     );
     push(queryClient, done());
-    await screen.findByText('Pass is ready');
+    await screen.findByText('Check and create');
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     let dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Start over?')).toBeInTheDocument();
@@ -182,7 +182,7 @@ describe('result', () => {
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: 'Start over' }));
-    expect(await screen.findByRole('heading', { name: 'Describe your pass' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Describe the pass' })).toBeInTheDocument();
     expect(deleted).toEqual(['tpl1']);
   });
 });
