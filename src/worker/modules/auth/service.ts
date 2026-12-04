@@ -85,6 +85,7 @@ const GROUP_VARIABLES = [
   'OIDC_USER_GROUP',
   'OIDC_DEVELOPER_GROUP',
   'OIDC_PERSONAL_GROUP',
+  'OIDC_BETA_GROUP',
   'OIDC_ADMIN_GROUP',
   'OIDC_PLATFORM_ADMIN_GROUP',
 ] as const;
@@ -97,6 +98,7 @@ const GROUP_VARIABLES = [
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
  * The personal group signs in on its own: it yields `user` and `personal`, beside any other role too.
+ * The beta group adds `beta` only to a person who already signs in some other way; platform admins have it implied.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
  * `granted` (a live `platform_admin` grant) or a `subject` on `OIDC_PLATFORM_ADMIN_SUBJECTS` is needed
@@ -145,6 +147,7 @@ export function rolesFromGroups(
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');
   const personal = has('OIDC_PERSONAL_GROUP');
+  const beta = platform || has('OIDC_BETA_GROUP');
   if (!(console || developer || personal || has('OIDC_USER_GROUP'))) return [];
   const roles: Role[] = [];
   if (platform) roles.push('admin');
@@ -152,6 +155,7 @@ export function rolesFromGroups(
   if (developer) roles.push('developer');
   if (console) roles.push('console');
   if (personal) roles.push('personal');
+  if (beta) roles.push('beta');
   return roles;
 }
 

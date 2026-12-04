@@ -17104,7 +17104,7 @@ class PlatformUsersEmailsCreateResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -17145,7 +17145,7 @@ class PlatformUsersEmailsCreateResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsCreateResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -17159,7 +17159,7 @@ class PlatformUsersEmailsDeleteResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -17200,7 +17200,7 @@ class PlatformUsersEmailsDeleteResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsDeleteResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -17214,7 +17214,7 @@ class PlatformUsersEmailsMakePrimaryResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -17255,7 +17255,7 @@ class PlatformUsersEmailsMakePrimaryResponseRecentAuditItem(_Model):
 class PlatformUsersEmailsMakePrimaryResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -17313,7 +17313,7 @@ class PlatformUsersListItem(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     passCount: int | None = None
@@ -17328,7 +17328,7 @@ class PlatformUsersListResponseItemsItem(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     passCount: int | None = None
@@ -17420,7 +17420,7 @@ class PlatformUsersRetrieveResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
     signInMethods: _List[_Literal["oidc", "magic_link", "breakglass"] | str]
@@ -17461,7 +17461,7 @@ class PlatformUsersRetrieveResponseRecentAuditItem(_Model):
 class PlatformUsersRetrieveResponseSessionsItem(_Model):
     id: str
     amr: _Literal["oidc", "magic_link", "breakglass"] | str
-    roles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    roles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastSeenAt: int
     expiresAt: int
@@ -17564,7 +17564,7 @@ class PlatformUsersUpdateResponse(_Model):
     name: str | None
     primaryEmail: str | None
     status: _Literal["active", "disabled"] | str
-    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal"] | str]
+    lastRoles: _List[_Literal["admin", "user", "developer", "console", "personal", "beta"] | str]
     createdAt: int
     lastLoginAt: int | None
 

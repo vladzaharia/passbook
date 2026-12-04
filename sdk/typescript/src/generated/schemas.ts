@@ -13660,7 +13660,7 @@ export type PlatformUsersEmailsCreateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13680,7 +13680,7 @@ export type PlatformUsersEmailsCreateResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13711,7 +13711,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13731,7 +13731,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13762,7 +13762,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13782,7 +13782,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13867,7 +13867,7 @@ export type PlatformUsersListResponse = {
     name: string | null;
     primaryEmail: string | null;
     status: "active" | "disabled";
-    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
@@ -13991,7 +13991,7 @@ export type PlatformUsersRetrieveResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -14011,7 +14011,7 @@ export type PlatformUsersRetrieveResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -14125,7 +14125,7 @@ export type PlatformUsersUpdateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
 };
