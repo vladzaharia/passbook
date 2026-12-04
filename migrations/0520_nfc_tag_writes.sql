@@ -3,6 +3,11 @@
 -- what makes a second writer busy. The tag's password (PWD || PACK, 6 bytes, 22 sealed) is made on the server and
 -- sealed into the four standard envelope columns; it is a place of cron keys.rewrap (modules/keys/rewrap-tables.ts).
 -- The row keeps it after the write, so a later rewrite of a password tag can be served.
+-- A seal may be on a tag whenever an attempt reached start with lock 'password', even one that was aborted or
+-- expired, so such a seal is never cleared while it may still be the tag's. Per tag the code keeps the seal of
+-- the latest completed password write and of the (at most 3) newer attempts, and clears every older one: a
+-- superseded or overflowed row therefore has NULL envelope columns and keeps its other fields. Only a row that
+-- is no longer open may be cleared (write_keys_fixed otherwise).
 -- Deterministic: no time and no random in this file.
 
 -- What a written tag records: the keyed hash of the ref its NDEF URL carries, the chip, when, and the lock applied.
@@ -20,7 +25,8 @@ CREATE TABLE nfc_tag_writes (
   tier TEXT NOT NULL CHECK (tier IN ('secure', 'basic', 'link')),
   lock TEXT NOT NULL CHECK (lock IN ('none', 'password', 'permanent')),
   actor_type TEXT NOT NULL CHECK (actor_type IN ('scanner', 'api_key', 'user')),
-  -- `<type>:<id>`: only this actor continues the hold.
+  -- `<type>:<id>`, for a scanner `scanner:<id>:<staff id>` when a staff member is signed in: only this actor
+  -- continues the hold.
   actor_key TEXT NOT NULL,
   scanner_id TEXT,
   staff_id TEXT,
@@ -46,13 +52,15 @@ CREATE TABLE nfc_tag_writes (
   expires_at INTEGER NOT NULL,
   CHECK ((kek_version IS NULL AND iv IS NULL AND wrapped_dek IS NULL AND ciphertext IS NULL)
     OR (kek_version >= 1 AND length(iv) = 12 AND length(wrapped_dek) = 60 AND length(ciphertext) = 22)),
-  CHECK ((lock = 'password') = (kek_version IS NOT NULL)),
+  -- A seal belongs to a password write; an open row has it, a finished one may have lost it (superseded).
+  CHECK (kek_version IS NULL OR lock = 'password'),
+  CHECK (state <> 'started' OR (lock = 'password') = (kek_version IS NOT NULL)),
   CHECK (state <> 'completed' OR tag_id IS NOT NULL),
   CHECK (expires_at > created_at)
 );
 -- One open row per tag: a second writer is busy.
 CREATE UNIQUE INDEX nfc_tag_writes_open ON nfc_tag_writes (org_id, mode, tag_ref) WHERE state = 'started';
-CREATE UNIQUE INDEX nfc_tag_writes_idem ON nfc_tag_writes (actor_key, idem_key);
+CREATE UNIQUE INDEX nfc_tag_writes_idem ON nfc_tag_writes (org_id, mode, actor_key, idem_key);
 CREATE INDEX nfc_tag_writes_org ON nfc_tag_writes (org_id, mode, created_at);
 CREATE INDEX nfc_tag_writes_tag ON nfc_tag_writes (org_id, mode, tag_ref, created_at);
 CREATE INDEX nfc_tag_writes_expiry ON nfc_tag_writes (expires_at) WHERE state = 'started';
@@ -66,7 +74,8 @@ BEGIN
 END;
 
 -- Who and what never change. A state moves only started -> completed | aborted | expired, and a completed row
--- names a tag of its tenant and ref. The envelope moves only by a rewrap (a higher KEK version, same iv and ciphertext).
+-- names a tag of its tenant and ref. The envelope moves only by a rewrap (a higher KEK version, same iv and ciphertext),
+-- or is cleared whole (all four columns NULL) on a row that is no longer open.
 CREATE TRIGGER nfc_tag_writes_update BEFORE UPDATE ON nfc_tag_writes
 BEGIN
   SELECT RAISE(ABORT, 'write_fixed') WHERE NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id
@@ -81,12 +90,15 @@ BEGIN
   SELECT RAISE(ABORT, 'write_state') WHERE OLD.state <> 'started' AND NEW.state IS NOT OLD.state;
   SELECT RAISE(ABORT, 'write_state') WHERE NEW.state = 'completed' AND NOT EXISTS (
     SELECT 1 FROM nfc_tags t WHERE t.id = NEW.tag_id AND t.org_id = NEW.org_id AND t.mode = NEW.mode AND t.tag_ref = NEW.tag_ref);
-  SELECT RAISE(ABORT, 'write_keys_fixed') WHERE NEW.iv IS NOT OLD.iv OR NEW.ciphertext IS NOT OLD.ciphertext
-    OR (NEW.kek_version IS NOT OLD.kek_version AND (NEW.kek_version < OLD.kek_version OR NEW.wrapped_dek IS OLD.wrapped_dek))
-    OR (NEW.kek_version IS OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek);
+  SELECT RAISE(ABORT, 'write_keys_fixed')
+  WHERE NOT (OLD.kek_version IS NOT NULL AND OLD.state <> 'started' AND NEW.kek_version IS NULL AND NEW.iv IS NULL
+      AND NEW.wrapped_dek IS NULL AND NEW.ciphertext IS NULL)
+    AND (NEW.iv IS NOT OLD.iv OR NEW.ciphertext IS NOT OLD.ciphertext
+      OR (NEW.kek_version IS NOT OLD.kek_version AND (NEW.kek_version < OLD.kek_version OR NEW.wrapped_dek IS OLD.wrapped_dek))
+      OR (NEW.kek_version IS OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek));
 END;
 
--- A row is kept: it holds the tag's password. The org purge, or an org that is gone, may remove it.
+-- A row is kept while it holds a tag's password. The org purge, or an org that is gone, may remove it.
 CREATE TRIGGER nfc_tag_writes_no_delete BEFORE DELETE ON nfc_tag_writes
 WHEN OLD.kek_version IS NOT NULL AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = OLD.org_id)
   AND NOT EXISTS (SELECT 1 FROM authority_grants g WHERE g.purpose = 'platform.job.org.purge' AND g.target_id = OLD.org_id)
