@@ -201,8 +201,11 @@ export async function syncBatch(
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
     // read is taken at server time.
-    const late =
-      door !== 'refused' && item.clientTs < (door === 'listed' ? floor : now) - ONLINE_SLACK_MS;
+    // A rolling read is held to the same floor: its value is re-checked at the time it was read, which only
+    // means something when that time is bounded below by the server's own record of the device.
+    const rolled = classifyRollingRead(item.code);
+    const vouched = door === 'listed' || rolled.kind === 'rolling';
+    const late = door !== 'refused' && item.clientTs < (vouched ? floor : now) - ONLINE_SLACK_MS;
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
@@ -210,7 +213,6 @@ export async function syncBatch(
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
-    const rolled = classifyRollingRead(item.code);
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&

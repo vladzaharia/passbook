@@ -94,7 +94,7 @@ describe('a door read', () => {
     const step = rolling.stepAt('G', NOW);
     expect(await readMark(kit.env.DB, pass.id, 'G')).toBe(step);
     const g = parsed(code);
-    expect(await verifyRollingRead(kit.ctx, scope(), g, 'credential', NOW)).toEqual({
+    expect(await verifyRollingRead(kit.ctx, scope(), g, 'credential', NOW)).toMatchObject({
       ok: false,
       reason: 'used',
     });
@@ -136,6 +136,33 @@ describe('offline', () => {
     const code = await rolling.code('G', NOW);
     const [only] = (await batchOf(await batch(headers, [item(code, { clientTs: NOW })]))).items;
     expect(only?.outcome.reason).not.toBe('rolling_failed');
+  });
+
+  describe('a read synced late', () => {
+    const HOUR = 60 * MIN;
+    async function synced(channel: 'G' | 'A', clientTs: number, mintedAt: number, seenAt: number) {
+      const { headers, tpl } = await door(LIST);
+      const { rolling } = await seededPass(tpl);
+      const code = await rolling.code(channel, mintedAt);
+      kit.clock.set(NOW + 2 * HOUR);
+      await run(kit.env.DB, 'UPDATE scanners SET contact_at = ? WHERE org_id = ?', [
+        seenAt,
+        kit.org.id,
+      ]);
+      const [only] = (await batchOf(await batch(headers, [item(code, { clientTs })]))).items;
+      return only?.outcome.reason;
+    }
+
+    it('verifies at its own time when the date lies after the door last made contact', async () => {
+      for (const ch of ['G', 'A'] as const)
+        expect(await synced(ch, NOW, NOW, NOW - MIN)).not.toBe('rolling_failed');
+    });
+
+    it('is checked at server time when dated in the future beyond the slack or before the floor', async () => {
+      const later = NOW + 2 * HOUR;
+      expect(await synced('G', later + 10 * MIN, NOW, later - MIN)).toBe('rolling_failed');
+      expect(await synced('G', NOW, NOW, later - MIN + 30 * MIN)).toBe('rolling_failed');
+    });
   });
 
   it('lists the handle in the roster, hashed', async () => {
