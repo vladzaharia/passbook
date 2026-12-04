@@ -7,7 +7,7 @@ import { storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveFollows } from './device-follows.ts';
-import { scanningDeviceRows } from './repo-scanning-devices.ts';
+import { scanningDeviceRows, sessionRoomCheck } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import { takenScannerNames } from './repo-setup-intent.ts';
 import {
@@ -18,8 +18,6 @@ import {
 import type { SetupCapture } from './setup-capture.ts';
 import { numberedName } from './setup-names.ts';
 import { planSetup, type SetupPlan, setupStatements } from './setup-statements.ts';
-
-/** A session takes this many live devices. */
 
 /**
  * The reads and rules of a device create under a session: it is active, its scope and settings
@@ -109,6 +107,9 @@ export async function planScanningDevice(
     pairNow,
   );
   capture.devicesBySession.set(parent.id, added + 1);
+  // The count above is a read; the grant counts again at commit, so a parallel add cannot pass the cap.
+  const room = sessionRoomCheck(parent.id, added);
+  plan.checks.push(...(made ? [] : [room]));
   return { plan, scope };
 }
 

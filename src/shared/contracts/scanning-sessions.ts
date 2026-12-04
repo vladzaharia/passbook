@@ -123,10 +123,11 @@ export const SessionHoursSchema = z
     return weekly.length > 0 && spans.every((s) => s !== undefined && s.slice(0, 5) !== s.slice(6));
   }, 'Add at least one span; start and end differ.');
 export type SessionHours = z.infer<typeof SessionHoursSchema>;
-/** A manual override of the hours until `until` (an instant). */
+/** A manual override of the hours until `until` (an instant); `source` is absent on older holds. */
 export const SessionHoldSchema = z.strictObject({
   state: z.enum(['open', 'closed']),
   until: TimestampSchema,
+  source: z.enum(['console', 'door']).optional(),
 });
 export type SessionHold = z.infer<typeof SessionHoldSchema>;
 /** Computed by the server at read time; ignores `status`, which stays the master switch. */

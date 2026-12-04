@@ -1,7 +1,9 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { StoredEffectiveSurface, StoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import { rawCheck } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { RACE_DEVICE_CAPABILITIES } from './race-tags.ts';
@@ -195,3 +197,11 @@ export const addDeviceModeSync = (g: Grant, scannerId: string, mode: string): Gr
 
 export const addAdminDeviceRelease = (g: Grant, scannerId: string): GrantedStatement =>
   g.update('scanning_devices', { set: { device_key: null }, where: { scanner_id: scannerId } });
+
+/** At commit, the session still has room for `adding` more live devices (a read earlier can be raced). */
+export const sessionRoomCheck = (sessionId: string, adding: number) =>
+  rawCheck(
+    'config',
+    `(SELECT count(*) FROM scanning_devices sd JOIN scanners sc ON sc.id = sd.scanner_id WHERE sd.session_id = ? AND sc.revoked_at IS NULL) < ?`,
+    [sessionId, SESSION_DEVICE_CAP - adding],
+  );
