@@ -41,12 +41,14 @@ describe('windows per channel', () => {
     return (await verifyRollingRead(kit.ctx, scope(), parsed(code), 'access', NOW)).ok;
   }
 
-  it('G and W take this step and the one before, nothing older or later', async () => {
+  // D10 leeway at 600 s is one whole step each side (rollingLeewaySteps).
+  it('G and W take one step either side of this one, nothing further', async () => {
     for (const ch of ['G', 'W'] as const) {
       expect(await verdictAt(ch, 0)).toBe(true);
       expect(await verdictAt(ch, -1)).toBe(true);
       expect(await verdictAt(ch, -2)).toBe(false);
-      expect(await verdictAt(ch, 1)).toBe(false);
+      expect(await verdictAt(ch, 1)).toBe(true);
+      expect(await verdictAt(ch, 2)).toBe(false);
     }
   });
 
