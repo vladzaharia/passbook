@@ -9,6 +9,7 @@ import {
   entitledValue,
   parseEntitlementValue,
 } from '../../shared/contracts/entitlements.ts';
+import { ORG_BOUND_PRESETS } from '../../shared/contracts/orgs.ts';
 import type { SqlValue } from './db.ts';
 import { authorityDenied } from './errors.ts';
 import type { Ids } from './ids.ts';
@@ -20,7 +21,7 @@ export { entitled, withinLimit } from './authority-entitled.ts';
 /** The catalog version a new org's first subscription points at: the seed (migration 0265). */
 const FIRST_CATALOG_VERSION = 1;
 /** Plans that are never billed: the account of an org on one of them is not billable. */
-const UNBILLED_PRESETS: readonly string[] = ['legacy', 'developer', 'personal'];
+const UNBILLED_PRESETS: readonly string[] = ['legacy', ...ORG_BOUND_PRESETS];
 
 /** Where the rows go: a grant, or the raw accept batch of a new org that has no principal yet. */
 export interface OrgRowSink {
