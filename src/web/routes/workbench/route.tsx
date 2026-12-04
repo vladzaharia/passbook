@@ -10,7 +10,7 @@ import { useFreshSpace } from '../../workbench/host/fresh-space.ts';
 import { markSessionGone, resetSessionGone } from '../../workbench/host/session-gone.ts';
 import { ToolHostProvider } from '../../workbench/host/tool-host.tsx';
 import { PUBLIC_AREAS } from '../../workbench/shell/nav-model.ts';
-import { setPerson } from '../../workbench/shell/person.ts';
+import { setPerson } from '../../lib/person.ts';
 import { WorkbenchShell } from '../../workbench/shell/workbench-shell.tsx';
 
 // The states only some visits reach load with them (WB_SHELL_BUDGET).
