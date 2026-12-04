@@ -16947,14 +16947,65 @@ const REGISTRY: {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 136.46,
-                  "t": 6,
-                  "w": 25.5,
-                  "h": 25.5
+                  "l": 148.2,
+                  "t": 8.56,
+                  "w": 10.8,
+                  "h": 10.8
                 },
                 "type": "motif",
                 "motif": "sunburst",
                 "opacity": 0.22
+              },
+              {
+                "id": "ring-1",
+                "ink": "mono",
+                "box": {
+                  "l": 150.36,
+                  "t": 10.72,
+                  "w": 6.48,
+                  "h": 6.48
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 3.24,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-2",
+                "ink": "mono",
+                "box": {
+                  "l": 151.66,
+                  "t": 12.01,
+                  "w": 3.89,
+                  "h": 3.89
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 1.95,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-3",
+                "ink": "mono",
+                "box": {
+                  "l": 152.84,
+                  "t": 13.2,
+                  "w": 1.51,
+                  "h": 1.51
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 0.76,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -17253,14 +17304,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 66.86,
-                    "t": 6,
-                    "w": 27.2,
-                    "h": 27.2
+                    "l": 79.46,
+                    "t": 8.7,
+                    "w": 11.5,
+                    "h": 11.5
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 81.76,
+                    "t": 11,
+                    "w": 6.9,
+                    "h": 6.9
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 3.45,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 83.14,
+                    "t": 12.38,
+                    "w": 4.14,
+                    "h": 4.14
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 2.07,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 84.41,
+                    "t": 13.64,
+                    "w": 1.61,
+                    "h": 1.61
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.81,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -17558,14 +17660,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 113.99,
-                    "t": 5,
-                    "w": 20.4,
-                    "h": 20.4
+                    "l": 123.27,
+                    "t": 7.12,
+                    "w": 8.6,
+                    "h": 8.6
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 124.99,
+                    "t": 8.84,
+                    "w": 5.16,
+                    "h": 5.16
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 2.58,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 126.02,
+                    "t": 9.87,
+                    "w": 3.1,
+                    "h": 3.1
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.55,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 126.97,
+                    "t": 10.82,
+                    "w": 1.2,
+                    "h": 1.2
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.6,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -17863,14 +18016,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 130.56,
-                    "t": 6,
-                    "w": 25.5,
-                    "h": 25.5
+                    "l": 142.3,
+                    "t": 8.56,
+                    "w": 10.8,
+                    "h": 10.8
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 144.46,
+                    "t": 10.72,
+                    "w": 6.48,
+                    "h": 6.48
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 3.24,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 145.75,
+                    "t": 12.01,
+                    "w": 3.89,
+                    "h": 3.89
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.95,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 146.94,
+                    "t": 13.2,
+                    "w": 1.51,
+                    "h": 1.51
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.76,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -18168,14 +18372,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 72.96,
-                    "t": 6,
-                    "w": 25.5,
-                    "h": 25.5
+                    "l": 84.7,
+                    "t": 8.56,
+                    "w": 10.8,
+                    "h": 10.8
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 86.86,
+                    "t": 10.72,
+                    "w": 6.48,
+                    "h": 6.48
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 3.24,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 88.16,
+                    "t": 12.01,
+                    "w": 3.89,
+                    "h": 3.89
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.95,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 89.34,
+                    "t": 13.2,
+                    "w": 1.51,
+                    "h": 1.51
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.76,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -18473,14 +18728,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 73.26,
-                    "t": 4,
-                    "w": 15,
-                    "h": 15
+                    "l": 79.66,
+                    "t": 5.7,
+                    "w": 6.5,
+                    "h": 6.5
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 80.96,
+                    "t": 7,
+                    "w": 3.9,
+                    "h": 3.9
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.95,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 81.74,
+                    "t": 7.78,
+                    "w": 2.34,
+                    "h": 2.34
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.17,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 82.46,
+                    "t": 8.5,
+                    "w": 0.91,
+                    "h": 0.91
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.46,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -18709,14 +19015,65 @@ const REGISTRY: {
                   "id": "burst",
                   "ink": "colour",
                   "box": {
-                    "l": 136.46,
-                    "t": 6,
-                    "w": 25.5,
-                    "h": 25.5
+                    "l": 148.2,
+                    "t": 8.56,
+                    "w": 10.8,
+                    "h": 10.8
                   },
                   "type": "motif",
                   "motif": "sunburst",
                   "opacity": 0.22
+                },
+                {
+                  "id": "ring-1",
+                  "ink": "mono",
+                  "box": {
+                    "l": 150.36,
+                    "t": 10.72,
+                    "w": 6.48,
+                    "h": 6.48
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 3.24,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-2",
+                  "ink": "mono",
+                  "box": {
+                    "l": 151.66,
+                    "t": 12.01,
+                    "w": 3.89,
+                    "h": 3.89
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 1.95,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
+                },
+                {
+                  "id": "ring-3",
+                  "ink": "mono",
+                  "box": {
+                    "l": 152.84,
+                    "t": 13.2,
+                    "w": 1.51,
+                    "h": 1.51
+                  },
+                  "type": "fill",
+                  "role": "bg",
+                  "radius": 0.76,
+                  "stroke": {
+                    "width": 0.25,
+                    "role": "ink"
+                  }
                 },
                 {
                   "id": "logo",
@@ -19010,7 +19367,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 4,
                   "w": 46,
-                  "h": 44
+                  "h": 48
                 },
                 "type": "fill",
                 "role": "bg"
@@ -19021,7 +19378,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 4,
                   "w": 46,
-                  "h": 44
+                  "h": 48
                 },
                 "type": "art"
               },
@@ -19029,14 +19386,65 @@ const REGISTRY: {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 8,
-                  "t": 14,
-                  "w": 42,
-                  "h": 42
+                  "l": 38.4,
+                  "t": 6.2,
+                  "w": 9,
+                  "h": 9
                 },
                 "type": "motif",
                 "motif": "sunburst",
                 "opacity": 0.2
+              },
+              {
+                "id": "ring-1",
+                "ink": "mono",
+                "box": {
+                  "l": 40.2,
+                  "t": 8,
+                  "w": 5.4,
+                  "h": 5.4
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 2.7,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-2",
+                "ink": "mono",
+                "box": {
+                  "l": 41.28,
+                  "t": 9.08,
+                  "w": 3.24,
+                  "h": 3.24
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 1.62,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-3",
+                "ink": "mono",
+                "box": {
+                  "l": 42.27,
+                  "t": 10.07,
+                  "w": 1.26,
+                  "h": 1.26
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 0.63,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -19078,7 +19486,7 @@ const REGISTRY: {
                   "l": 6,
                   "t": 19,
                   "w": 42,
-                  "h": 27
+                  "h": 31
                 },
                 "type": "text",
                 "bind": {
@@ -19098,7 +19506,7 @@ const REGISTRY: {
                 "id": "holder",
                 "box": {
                   "l": 4,
-                  "t": 50,
+                  "t": 54,
                   "w": 46,
                   "h": 6
                 },
@@ -19123,9 +19531,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 57,
+                    "t": 61,
                     "w": 46,
-                    "h": 24.6
+                    "h": 20.6
                   }
                 ],
                 "base": 7,
@@ -19377,14 +19785,65 @@ const REGISTRY: {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 26,
-                  "t": 14,
-                  "w": 24,
-                  "h": 24
+                  "l": 40.8,
+                  "t": 15.8,
+                  "w": 7,
+                  "h": 7
                 },
                 "type": "motif",
                 "motif": "sunburst",
                 "opacity": 0.2
+              },
+              {
+                "id": "ring-1",
+                "ink": "mono",
+                "box": {
+                  "l": 42.2,
+                  "t": 17.2,
+                  "w": 4.2,
+                  "h": 4.2
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 2.1,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-2",
+                "ink": "mono",
+                "box": {
+                  "l": 43.04,
+                  "t": 18.04,
+                  "w": 2.52,
+                  "h": 2.52
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 1.26,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-3",
+                "ink": "mono",
+                "box": {
+                  "l": 43.81,
+                  "t": 18.81,
+                  "w": 0.98,
+                  "h": 0.98
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 0.49,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -19425,7 +19884,7 @@ const REGISTRY: {
                 "box": {
                   "l": 5.5,
                   "t": 18.6,
-                  "w": 43,
+                  "w": 38,
                   "h": 9.6
                 },
                 "type": "text",
@@ -19617,14 +20076,65 @@ const REGISTRY: {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 48,
-                  "t": 4,
-                  "w": 31,
-                  "h": 31
+                  "l": 64,
+                  "t": 17.5,
+                  "w": 14,
+                  "h": 14
                 },
                 "type": "motif",
                 "motif": "sunburst",
                 "opacity": 0.22
+              },
+              {
+                "id": "ring-1",
+                "ink": "mono",
+                "box": {
+                  "l": 66.8,
+                  "t": 20.3,
+                  "w": 8.4,
+                  "h": 8.4
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 4.2,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-2",
+                "ink": "mono",
+                "box": {
+                  "l": 68.48,
+                  "t": 21.98,
+                  "w": 5.04,
+                  "h": 5.04
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 2.52,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-3",
+                "ink": "mono",
+                "box": {
+                  "l": 70.02,
+                  "t": 23.52,
+                  "w": 1.96,
+                  "h": 1.96
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 0.98,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -19666,7 +20176,7 @@ const REGISTRY: {
                 "box": {
                   "l": 6,
                   "t": 14.5,
-                  "w": 73.6,
+                  "w": 54,
                   "h": 19
                 },
                 "type": "text",
@@ -20001,14 +20511,65 @@ const REGISTRY: {
                 "id": "burst",
                 "ink": "colour",
                 "box": {
-                  "l": 30,
-                  "t": 14.5,
-                  "w": 20,
-                  "h": 20
+                  "l": 40.8,
+                  "t": 16.3,
+                  "w": 7,
+                  "h": 7
                 },
                 "type": "motif",
                 "motif": "sunburst",
                 "opacity": 0.2
+              },
+              {
+                "id": "ring-1",
+                "ink": "mono",
+                "box": {
+                  "l": 42.2,
+                  "t": 17.7,
+                  "w": 4.2,
+                  "h": 4.2
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 2.1,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-2",
+                "ink": "mono",
+                "box": {
+                  "l": 43.04,
+                  "t": 18.54,
+                  "w": 2.52,
+                  "h": 2.52
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 1.26,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "ring-3",
+                "ink": "mono",
+                "box": {
+                  "l": 43.81,
+                  "t": 19.31,
+                  "w": 0.98,
+                  "h": 0.98
+                },
+                "type": "fill",
+                "role": "bg",
+                "radius": 0.49,
+                "stroke": {
+                  "width": 0.25,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -20050,7 +20611,7 @@ const REGISTRY: {
                 "box": {
                   "l": 5.5,
                   "t": 15.5,
-                  "w": 43,
+                  "w": 38,
                   "h": 13
                 },
                 "type": "text",
