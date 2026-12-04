@@ -326,6 +326,42 @@ describe('ChoiceGroup disabled option', () => {
     expect(screen.getByRole('radio', { name: /Keep/ })).toHaveFocus();
   });
 
+  it('keeps the tab stop on a checked disabled option, and the arrows move to an open one', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Existing tags"
+        idPrefix="t"
+        sections={opts}
+        value="replace"
+        onChange={onChange}
+      />,
+    );
+    const off = screen.getByRole('radio', { name: /Replace/ });
+    expect(off).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveAttribute('tabindex', '-1');
+    off.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveFocus();
+    expect(onChange).toHaveBeenCalledWith('keep');
+  });
+
+  it('keeps one tab stop when every option is disabled', () => {
+    const all = [{ options: opts[0]?.options.map((o) => ({ ...o, disabled: 'Busy' })) ?? [] }];
+    render(
+      <ChoiceGroup
+        label="Tags"
+        idPrefix="a"
+        sections={all}
+        value={undefined}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getAllByRole('radio').filter((r) => r.tabIndex === 0)).toHaveLength(1);
+  });
+
   it('cannot be toggled in a multiple group', async () => {
     const onChange = vi.fn();
     render(

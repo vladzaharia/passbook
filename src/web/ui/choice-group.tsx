@@ -80,9 +80,10 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const flat = sections.flatMap((s) => s.options);
   const isOn = (v: V) => (props.multiple ? props.value.includes(v) : props.value === v);
   const open = (o: ChoiceOption<V>) => !o.gate && !o.disabled;
+  // The checked option holds the tab stop even when it is disabled; else the first open one.
   const tabStop = props.multiple
     ? undefined
-    : (flat.find((o) => open(o) && o.value === props.value) ?? flat.find(open))?.value;
+    : (flat.find((o) => o.value === props.value) ?? flat.find(open) ?? flat[0])?.value;
 
   const pick = (o: ChoiceOption<V>) => {
     if (!open(o)) return;
@@ -94,8 +95,9 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, o: ChoiceOption<V>) => {
-    if (props.multiple || !open(o)) return;
+    if (props.multiple) return;
     if (e.key === 'Enter') {
+      if (!open(o)) return;
       e.preventDefault();
       pick(o);
       onCommit?.();
@@ -108,7 +110,12 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
       ...(root.current?.querySelectorAll<HTMLButtonElement>('[data-choice]:not([aria-disabled])') ??
         []),
     ];
-    const next = items[(items.indexOf(e.currentTarget) + step + items.length) % items.length];
+    const at = items.indexOf(e.currentTarget);
+    // From a disabled checked option, the arrows land on the first or last open one.
+    const next =
+      at < 0
+        ? items[step > 0 ? 0 : items.length - 1]
+        : items[(at + step + items.length) % items.length];
     next?.focus();
     next?.click();
   };
