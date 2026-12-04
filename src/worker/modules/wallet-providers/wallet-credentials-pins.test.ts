@@ -216,11 +216,13 @@ describe('revoking a source with instances pinned to it', () => {
     const { a, instanceId } = await seed();
     const own = await credential({ orgId: a.orgId, provider: 'samsung' });
     await setSource(a, own);
+    await insertOp(instanceId, own.versionId);
     await run(
       db(),
-      `UPDATE wallet_provider_instance_operations SET credential_version_id = ?
-       WHERE id = (SELECT desired_operation_id FROM wallet_provider_instances WHERE id = ?)`,
-      [own.versionId, instanceId],
+      `UPDATE wallet_provider_instances SET desired_operation_id = (
+         SELECT id FROM wallet_provider_instance_operations WHERE instance_id = ? AND credential_version_id = ?)
+       WHERE id = ?`,
+      [instanceId, own.versionId, instanceId],
     );
     const warn = vi.fn();
     const ctx = { ...createServiceContext(env), log: { warn } } as unknown as ServiceContext;
@@ -230,9 +232,11 @@ describe('revoking a source with instances pinned to it', () => {
       expect.objectContaining({ code: 'WALLET_CREDENTIAL_REVOKED_WITH_PINS', count: 1 }),
     );
     warn.mockClear();
-    await run(db(), "UPDATE wallet_provider_instances SET lifecycle = 'revoked' WHERE id = ?", [
-      instanceId,
-    ]);
+    for (const lifecycle of ['revoking', 'revoked'])
+      await run(db(), 'UPDATE wallet_provider_instances SET lifecycle = ? WHERE id = ?', [
+        lifecycle,
+        instanceId,
+      ]);
     await warnUnretiredCredentialPins(ctx, own.id);
     expect(warn).not.toHaveBeenCalled();
   });
