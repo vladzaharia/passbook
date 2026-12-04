@@ -190,7 +190,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     return;
   }
   if (outcome === 'refused') return void (await fail(ctx, runId, lease, 'WALLET_KEY_NOT_RETIRING'));
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     action: 'wallet.google_key_rotated',

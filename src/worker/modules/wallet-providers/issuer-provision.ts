@@ -245,7 +245,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     if (brandId) await createBrandEnrolment(ctx, { orgId, brandId, credential: created });
   }
   await step('finish');
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     orgId,
