@@ -15716,6 +15716,21 @@
           "workspace": {
             "$ref": "#/components/schemas/ScanWorkspace"
           },
+          "offlineSeal": {
+            "type": "object",
+            "properties": {
+              "kid": {
+                "type": "string"
+              },
+              "spki": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kid",
+              "spki"
+            ]
+          },
           "principal": {
             "type": "string",
             "enum": [
@@ -23550,6 +23565,9 @@
                   "$ref": "#/components/schemas/ScanOutcome"
                 },
                 "conflict": {
+                  "type": "boolean"
+                },
+                "unreadable": {
                   "type": "boolean"
                 }
               },
@@ -231931,6 +231949,37 @@
                           "minLength": 1,
                           "maxLength": 1024
                         },
+                        "sealed": {
+                          "type": "object",
+                          "properties": {
+                            "kid": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "epk": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "iv": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "ct": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1500
+                            }
+                          },
+                          "required": [
+                            "kid",
+                            "epk",
+                            "iv",
+                            "ct"
+                          ]
+                        },
                         "method": {
                           "type": "string",
                           "enum": [
@@ -231992,7 +232041,6 @@
                       },
                       "required": [
                         "idempotencyKey",
-                        "code",
                         "method",
                         "clientTs"
                       ]

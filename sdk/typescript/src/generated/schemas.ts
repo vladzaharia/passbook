@@ -16781,6 +16781,7 @@ export type ScanBatchResult = {
     idempotencyKey: string;
     outcome: ScanOutcome;
     conflict?: boolean;
+    unreadable?: boolean;
   }>;
 };
 
@@ -17862,6 +17863,10 @@ export type ScanRoster = {
 
 export type ScanSession = {
   workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;

@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].unreadable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].unreadable: field added",
+      "note": "A sealed offline item that cannot be opened is recorded as unreadable and admits nothing."
+    },
+    {
+      "key": "POST /api/v1/scan/batch body.items[].sealed: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "body.items[].sealed: optional input field added",
+      "note": "A batch item may carry a sealed code instead of a plain one."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.offlineSeal: field added",
+      "note": "The session carries the device public key that offline codes are sealed to."
+    }
+  ]
+}

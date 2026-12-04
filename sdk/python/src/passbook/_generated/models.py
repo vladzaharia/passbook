@@ -2856,6 +2856,7 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
+    "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
@@ -20380,6 +20381,7 @@ class ScanBatchResultItemsItem(_Model):
     idempotencyKey: str
     outcome: ScanOutcome
     conflict: bool | None = None
+    unreadable: bool | None = None
 
 class ScanBranding(_Model):
     accent: str | None
@@ -20851,6 +20853,7 @@ class ScanRosterSubjectsItemPItem(_Model):
 
 class ScanSession(_Model):
     workspace: ScanWorkspace | None = None
+    offlineSeal: ScanSessionOfflineSeal | None = None
     principal: _Literal["scanner", "admin"] | str
     state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
     branding: ScanBranding | None = None
@@ -20875,6 +20878,10 @@ class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
+
+class ScanSessionOfflineSeal(_Model):
+    kid: str
+    spki: str
 
 class ScanSessionOrKiosk2(_Model):
     staff: _Dict[str, _Any] | None

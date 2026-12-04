@@ -1070,6 +1070,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1434,6 +1438,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
       },
       "principal": "scanner",
       "state": "ready",
@@ -1821,6 +1829,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -2185,6 +2197,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
       },
       "principal": "scanner",
       "state": "ready",
@@ -2552,6 +2568,10 @@
             "signIn": "paired",
             "adminName": "Sam Rivera"
           }
+        },
+        "offlineSeal": {
+          "kid": "kid",
+          "spki": "spki"
         },
         "principal": "scanner",
         "state": "ready",
@@ -3664,10 +3684,14 @@
         {
           "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "sealed": {
+            "kid": "kid",
+            "epk": "epk",
+            "iv": "iv",
+            "ct": "ct"
+          },
           "method": "camera",
-          "clientTs": 18,
-          "direction": "in",
-          "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+          "clientTs": 18
         }
       ],
       "roster": {
@@ -3935,7 +3959,8 @@
               }
             }
           },
-          "conflict": false
+          "conflict": false,
+          "unreadable": false
         }
       ]
     }
@@ -5213,6 +5238,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6139,6 +6168,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6508,6 +6541,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6875,6 +6912,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "kid",
+        "spki": "spki"
       },
       "principal": "scanner",
       "state": "ready",
