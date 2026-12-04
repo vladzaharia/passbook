@@ -232,7 +232,7 @@ def test_pulled_tag_never_held_again_exits_nonzero_and_names_it() -> None:
     code = run(Once(t), relay, out=lines.append, sleep=lambda s: None)
     assert code == 1
     assert any(line.startswith("lost  6180") for line in lines)
-    assert lines[-1] == "Stopped."
+    assert lines[-1].startswith("Interrupted, not finished: 6180")
 
 
 def test_ctrl_c_mid_program_names_the_tag() -> None:
