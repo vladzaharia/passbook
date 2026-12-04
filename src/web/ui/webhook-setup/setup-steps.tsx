@@ -33,6 +33,7 @@ export function SetupSteps({
     title: s.title,
     where: s.side === 'passbook' ? 'In PassBook' : provider ? `In ${provider}` : undefined,
     parts: s.parts,
+    verified: s.verified,
   }));
   return (
     <Instructions
@@ -59,7 +60,7 @@ export function SetupSources({
   consoleUrl?: string | null | undefined;
   docs: readonly { label: string; url: string }[];
   checkedAt: string;
-  /** Some labels in the guide were not confirmed against the provider's screen: said once, here. */
+  /** Some topic labels were not confirmed against the provider's screen (a step says its own). */
   labelsMayDiffer?: boolean;
   className?: string;
 }) {

@@ -104,7 +104,7 @@ describe('SetupSteps', () => {
     expect(screen.getByText('(choose this)')).toBeInTheDocument();
     expect(screen.getByText('Subscribe to')).toBeInTheDocument();
     expect(screen.getByText(/Choose/)).toBeInTheDocument();
-    // Said once by the guide's foot (SetupSources), not on the step.
+    // The foot (SetupSources) speaks for topics; a step says its own.
     expect(screen.queryByText('Labels may differ.')).toBeNull();
     expect(screen.getByText('In PassBook')).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
