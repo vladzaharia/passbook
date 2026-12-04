@@ -115,6 +115,23 @@ describe('createReaderSource', () => {
     expect(e.reads).toHaveLength(1);
   });
 
+  it.each(['error', 'standby'] as const)(
+    'a %s relink does not read the card again inside 2 s',
+    async (state) => {
+      const e = setup();
+      const a = fakeSlot();
+      e.source.attach(a.slot);
+      a.tap('04A1B2C3');
+      await flush();
+      a.set({ state });
+      a.set({ state: 'ready' });
+      e.clock.advance(1500);
+      a.tap('04A1B2C3');
+      await flush();
+      expect(e.reads).toHaveLength(1);
+    },
+  );
+
   it('removal then the same card reads again, and so does a reconnect after 2 s', async () => {
     const e = setup();
     const a = fakeSlot();

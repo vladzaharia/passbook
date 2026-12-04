@@ -5,6 +5,15 @@ const named = { role: 'scan' as const, settings: { use: true, connection: 'keybo
 const kb = (uid: string) => ({ uid, tech: 'unknown', source: 'keyboard' });
 
 describe('parseKeyboardTag', () => {
+  it('drops a prefixed code while a slot is active, even a bad UID', () => {
+    expect(parseKeyboardTag('`04A2B3C4', { ...named, slotActive: true })).toBe('drop');
+    expect(parseKeyboardTag('`E0040100AABBCCDD', { ...named, slotActive: true })).toBe('drop');
+  });
+
+  it('a slot does not touch a plain code', () => {
+    expect(parseKeyboardTag('4006381333931', { ...named, slotActive: true })).toBeNull();
+  });
+
   it.each([
     ['`04A2B3C4', kb('04a2b3c4')],
     ['`04A2B3C4D5E6F7', kb('04a2b3c4d5e6f7')],
