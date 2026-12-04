@@ -109,3 +109,15 @@ Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (
 - `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
 - `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
 - `frames` and `responses` are never logged.
+
+## Displays
+
+Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in `ready.features`; the page gets events and answers only when its `hello` listed `displays`.
+
+| Message | Behaviour |
+| --- | --- |
+| `displays` (event) | after `hello` and on every change: `main` (view minus safe area, CSS px), `outer` (cover, Duo only; `needsCamera` until the camera-capture scene connects, `notOffered` below iOS 27.1), `external` (only while connected). `deviceKind` is `tablet`, `foldable` or `phone` |
+| `assignDisplays` | full mapping, a region left out goes Off. `customer` and `off` only; `UNSUPPORTED_ROLE` for anything else, `REGION_UNAVAILABLE` for a region not listed, `UNSUPPORTED` for a bad map. All or nothing; answers `displaysResult` |
+| `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 8192 bytes (counted as `JSON.stringify` does, `/` unescaped) or null |
+
+The shell loads `/scan?display-role=customer&region=<id>` in a secondary web view with `PassBookCustomerDisplay` and no `PassBookNative`, main frame limited to the bridge origin. The external scene role is `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.plist`. The secondary view shares the scanner data store and may load only `/scan` with `display-role`. Legacy `customerStatus` and `customerBranding` reach role pages as `status`/`branding` plus `onmessage`, and a page that loads later gets the current values. A main reload, disconnect, Off or teardown clears the slot and forgets the role; a role page that crashes more than 3 times a minute closes its region. A display size change sends `displays`. the main web view is never touched.

@@ -6,7 +6,7 @@ final class CustomerDisplayHandler: BridgeHandler {
     let ops: Set<String> = ["customerBranding", "customerStatus"]
     let features: [String] = []
 
-    private let model = CustomerDisplayModel()
+    let model = CustomerDisplayModel()
     var status: CustomerScanStatus { model.status }
     private var registration: AnyObject?
     private var expiry: Task<Void, Never>?
