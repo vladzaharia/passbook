@@ -5422,5 +5422,11 @@
     "when": "A sync or backfill is already running on this connection; one runs at a time.",
     "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
   }
 }

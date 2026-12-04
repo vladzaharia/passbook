@@ -149,7 +149,7 @@ describe('a copy that fails mid-run', () => {
 describe('wallet reissue as an operation', () => {
   it('counts the copies it reaches and ends Done', async () => {
     const { f, ctx, scope } = await tapped();
-    const started = await startWalletReissue(ctx, scope, { actor: { type: 'user', id: 'u1' } });
+    const started = await startWalletReissue(ctx, scope, { actor: { type: 'system', id: null } });
     expect(started.operationId).not.toBeNull();
     const queued = f.kit.queue.sent.at(-1) as Parameters<typeof handleWalletReissue>[0];
     expect(queued).toMatchObject({
@@ -168,9 +168,20 @@ describe('wallet reissue as an operation', () => {
     });
   });
 
+  it('ends cancelled when the person who started it no longer holds the right', async () => {
+    const { f, ctx, scope } = await tapped();
+    const started = await startWalletReissue(ctx, scope, { actor: { type: 'user', id: 'gone-1' } });
+    const queued = f.kit.queue.sent.at(-1) as Parameters<typeof handleWalletReissue>[0];
+    const mark = mock.requests.length;
+    await handleWalletReissue(queued, ctx);
+    const row = await rowById(f.kit.env.DB, started.operationId ?? '');
+    expect(toDto(row as never).status).toBe('cancelled');
+    expect(patches(mark)).toHaveLength(0);
+  });
+
   it('a copy skipped after its tries is counted as skipped, and the run still ends', async () => {
     const { f, ctx, scope } = await tapped();
-    const started = await startWalletReissue(ctx, scope, { actor: { type: 'user', id: 'u1' } });
+    const started = await startWalletReissue(ctx, scope, { actor: { type: 'system', id: null } });
     const first1 = f.kit.queue.sent.at(-1) as Parameters<typeof handleWalletReissue>[0];
     const instance = await first<{ id: string }>(
       f.kit.env.DB,

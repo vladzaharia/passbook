@@ -1,4 +1,5 @@
 import { all, first, run } from '../../platform/db.ts';
+import { keyHoldsScope, keyLive } from '../../platform/repo-api-key-sql.ts';
 import type { WalletMode, WalletProvider } from './instance-types.ts';
 
 export interface ReissueScope {
@@ -78,4 +79,22 @@ export async function markReissueStepSent(
 
 export async function purgeReissueSteps(db: D1Database, before: number): Promise<void> {
   await run(db, 'DELETE FROM wallet_reissue_steps WHERE created_at < ?', [before]);
+}
+
+/** A live key with `passes:write` that belongs to this org or to none. */
+export async function keyCanReissue(
+  db: D1Database,
+  keyId: string,
+  orgId: string,
+  now: number,
+): Promise<boolean> {
+  const live = keyLive('k', now);
+  const held = keyHoldsScope('k', 'passes:write');
+  return (
+    (await first(
+      db,
+      `SELECT 1 AS ok FROM api_keys k WHERE k.id = ? AND (k.org_id IS NULL OR k.org_id = ?) AND ${live.sql} AND ${held.sql} LIMIT 1`,
+      [keyId, orgId, ...live.params, ...held.params],
+    )) !== null
+  );
 }

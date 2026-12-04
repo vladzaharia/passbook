@@ -3,7 +3,10 @@ import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
+import { OperationCancelled } from '../operations/progress-types.ts';
+import { rowById } from '../operations/repo.ts';
 import { tryStartOrgOperation } from '../operations/start-org.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getWalletInstanceById } from './instance.ts';
@@ -17,6 +20,7 @@ import {
   purgeReissueSteps,
   type ReissueScope,
 } from './repo-wallet-reissue.ts';
+import { reissueStarterStill } from './wallet-reissue-starter.ts';
 
 /**
  * Queries one copy's reconcile spends, measured in wallet-reissue.test.ts (which fails if it grows past this).
@@ -148,6 +152,15 @@ export async function handleWalletReissue(
     ctx.log.error('wallet.reissue_keyset_unavailable', { code: error.code });
     await progress.fail(new AppError('WALLET_REISSUE_KEYSET', 503, 'Credentials are unavailable.'));
     return;
+  }
+  if (job.operationId) {
+    const row = await rowById(db, job.operationId);
+    const starter = row ? toDto(row).startedBy : null;
+    if (starter && !(await reissueStarterStill(ctx, starter, job.orgId))) {
+      ctx.log.warn('wallet.reissue_starter_revoked', { code: 'OPERATION_STARTER_REVOKED' });
+      await progress.fail(new OperationCancelled());
+      return;
+    }
   }
   const ids = await listReissueInstanceIds(db, scope, job.after ?? '', REISSUE_BATCH);
   let done = job.after ?? '';

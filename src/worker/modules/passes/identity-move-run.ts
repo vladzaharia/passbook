@@ -1,6 +1,7 @@
 import type { OperationDto } from '../../../shared/contracts/operations.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { adminStill } from '../idp/ops-runs.ts';
 import { progressOf } from '../operations/progress.ts';
 import { OperationCancelled } from '../operations/progress-types.ts';
 import { LEASE_MS } from '../operations/start.ts';
@@ -98,9 +99,14 @@ async function runSteps(
       { delaySeconds: LEASE_MS / 1000 + 1 },
     );
   };
+  // A move is a platform row started by a person: they must still be an admin before each page and row.
+  const check = async () => {
+    await adminStill(ctx, op);
+    await progress.checkCancel();
+  };
   await adoptOpen(db, params, ctx.clock.now());
   const planning = progress.step('plan');
-  await plan(ctx, params, () => progress.checkCancel());
+  await plan(ctx, params, check);
   await planning.done();
 
   const issue = progress.step('issue');
@@ -111,7 +117,7 @@ async function runSteps(
     const last = rows[rows.length - 1];
     if (!last) break;
     for (const row of rows) {
-      await progress.checkCancel();
+      await check();
       if (over()) return handOver();
       try {
         await issueReplacement(ctx, row);
@@ -140,7 +146,7 @@ async function runSteps(
     const last = rows[rows.length - 1];
     if (!last) break;
     for (const row of rows) {
-      await progress.checkCancel();
+      await check();
       if (over()) return handOver();
       try {
         await tellOldPass(ctx, row);

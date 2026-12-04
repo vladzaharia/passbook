@@ -1,4 +1,9 @@
-import { makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
+import {
+  makeOrg,
+  makeSession,
+  makeUser,
+  rememberAuthToken,
+} from '../../../../test/helpers/index.ts';
 import type { OperationDto } from '../../../shared/contracts/operations.ts';
 import { first, run } from '../../platform/db.ts';
 import { type BroadcastKit, broadcastKit } from '../broadcasts/test-kit.ts';
@@ -17,6 +22,9 @@ export const ADMIN = { userId: 'admin-1' };
 
 export async function moveKit(): Promise<BroadcastKit> {
   const kit = await broadcastKit();
+  // The run re-proves its starter is an admin with a live Polaris ID session before each page and row.
+  await makeUser(kit.fx, { id: ADMIN.userId });
+  await makeSession(kit.fx, { userId: ADMIN.userId, roles: ['admin'], lifetimeMs: 400 * DAY });
   await run(
     kit.env.DB,
     `INSERT OR IGNORE INTO signing_identities
