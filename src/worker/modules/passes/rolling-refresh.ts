@@ -41,7 +41,7 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
   for (const pass of due) {
     try {
       if (await isPreviewOnlyOrg(db, pass.orgId)) {
-        await advanceApple(db, pass.passId, step, nextAt);
+        await advanceApple(db, pass.passId, pass.nextPushAt, step, nextAt);
         continue;
       }
       const identity = await deps.identities.byId(pass.identityId);
@@ -76,7 +76,7 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
         await countFailures(db, pass.passId, failed);
         await dropGone(db, pass.passId, pass.credentialGeneration, gone);
       }
-      await advanceApple(db, pass.passId, step, nextAt);
+      await advanceApple(db, pass.passId, pass.nextPushAt, step, nextAt);
     } catch (error) {
       counts.errors += 1;
       ctx.log.error('passes.rolling_refresh_pass', {
@@ -85,7 +85,9 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
         passId: pass.passId,
         error,
       });
-      await advanceApple(db, pass.passId, step - 1, now + RETRY_MS).catch(() => undefined);
+      await advanceApple(db, pass.passId, pass.nextPushAt, step - 1, now + RETRY_MS).catch(
+        () => undefined,
+      );
     }
   }
   ctx.log.info('passes.rolling_refresh', { due: due.length, ...counts });

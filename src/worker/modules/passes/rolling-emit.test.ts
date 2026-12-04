@@ -71,6 +71,17 @@ describe('rolling emit', () => {
     ).toThrow('rolling code');
   });
 
+  it('leaves a removed pass with no barcode as it is, and refuses one that keeps the code', () => {
+    const emit = { code: 'ROLL', step: 1, startedAt: 0, scanCode: 'SCAN1' };
+    const removed: Record<string, unknown> = { voided: true, serialNumber: 's' };
+    withRollingCode(removed, emit);
+    expect(removed).toEqual({ voided: true, serialNumber: 's' });
+    expect(() =>
+      withRollingCode({ voided: true, backFields: [{ key: 'c', value: 'SCAN1' }] }, emit),
+    ).toThrow('rolling code');
+    expect(() => withRollingCode({ serialNumber: 's' }, emit)).toThrow('rolling code');
+  });
+
   it('still splices the code into a voided pass', async () => {
     const pass = await kit.pass();
     await startRolling(kit, pass);

@@ -150,14 +150,15 @@ export async function registerDevice(
     });
     throw new RateLimitedError(3600);
   }
+  let added: Awaited<ReturnType<typeof addRegistration>>;
   try {
-    const created = await addRegistration(db, {
+    added = await addRegistration(db, {
       deviceId: input.deviceId,
       pass,
       pushToken,
       now,
     });
-    if (!created) throw unauthorized();
+    if (!added.created) throw unauthorized();
   } catch (error) {
     // The pass is at the cap: the trigger aborts the batch.
     if (classifyD1Error(error)?.kind === 'abort') {
@@ -171,7 +172,7 @@ export async function registerDevice(
     throw error;
   }
   await recordCopy(ctx, pass, 'apple');
-  await takeOverBadgePass(ctx, pass, input.deviceId);
+  await takeOverBadgePass(ctx, pass, added.superseded);
   writeEvent(ctx.env, {
     event: 'pass.registered',
     orgId: pass.orgId,

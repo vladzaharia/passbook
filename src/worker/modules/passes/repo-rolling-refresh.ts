@@ -8,6 +8,8 @@ export interface DueRolling {
   mode: string;
   templateId: string;
   credentialGeneration: number;
+  /** The schedule as read; `advanceApple` writes only while it still holds. */
+  nextPushAt: number;
 }
 
 /** Apple-channel refreshes due now, oldest first, for passes a wallet may still hold and an org that serves. */
@@ -19,9 +21,10 @@ export async function dueApple(db: D1Database, now: number, limit: number): Prom
     mode: string;
     template_id: string;
     credential_generation: number;
+    next_push_at: number;
   }>(
     db,
-    `SELECT s.pass_id, p.org_id, p.identity_id, p.mode, p.template_id, p.credential_generation
+    `SELECT s.pass_id, p.org_id, p.identity_id, p.mode, p.template_id, p.credential_generation, s.next_push_at
      FROM pass_rolling_state s JOIN passes p ON p.id = s.pass_id
      JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
      WHERE s.channel = 'A' AND s.next_push_at <= ? AND p.status = 'active'
@@ -36,6 +39,7 @@ export async function dueApple(db: D1Database, now: number, limit: number): Prom
     mode: r.mode,
     templateId: r.template_id,
     credentialGeneration: r.credential_generation,
+    nextPushAt: r.next_push_at,
   }));
 }
 
@@ -62,17 +66,22 @@ export async function stoppedDevices(
   return stopped;
 }
 
-/** Records the step pushed and when the next one is due. */
+/**
+ * Records the step pushed and when the next one is due, only while the schedule is still the one read
+ * (`observed`): a rotate that set it to 0 meanwhile keeps its immediate push.
+ */
 export async function advanceApple(
   db: D1Database,
   passId: string,
+  observed: number,
   step: number,
   nextAt: number,
 ): Promise<void> {
   await run(
     db,
-    "UPDATE pass_rolling_state SET last_step = ?, next_push_at = ? WHERE pass_id = ? AND channel = 'A'",
-    [step, nextAt, passId],
+    `UPDATE pass_rolling_state SET last_step = ?, next_push_at = ?
+     WHERE pass_id = ? AND channel = 'A' AND next_push_at = ?`,
+    [step, nextAt, passId, observed],
   );
 }
 
