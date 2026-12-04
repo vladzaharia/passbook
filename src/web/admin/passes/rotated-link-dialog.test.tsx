@@ -49,6 +49,25 @@ describe('rotated link email', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('shows the holder as already emailed and offers no second mail', () => {
+    render(
+      <AppProviders queryClient={sessionClient()}>
+        <RotatedLinkDialog
+          url="/p/new"
+          holderEmail="holder@example.com"
+          mailed
+          sendEmail={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </AppProviders>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Link rotated' });
+    expect(within(dialog).getByText('Emailed to holder@example.com')).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole('button', { name: 'Email new link to holder' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('keeps the new link available when the email request is not confirmed', async () => {
     const user = userEvent.setup();
     const sendEmail = vi.fn().mockRejectedValue(new Error('Network unavailable'));

@@ -4,7 +4,7 @@ import { all, first, run } from '../../platform/db.ts';
 import type { Person } from './access-test-fixtures.ts';
 import { SCIM_MARKS_PER_HOUR } from './scim-effects.ts';
 import { captureConsole, type ScimApp, scim, scimRig } from './scim-test-fixtures.ts';
-import { dirtyRow, liveSessions, quietPerson, session } from './sync-test-fixtures.ts';
+import { calls, dirtyRow, liveSessions, quietPerson, session } from './sync-test-fixtures.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -141,7 +141,7 @@ describe('SCIM effects: platform admins taken out of a group', () => {
     expect(drift).toHaveLength(1);
   });
 
-  it('keeps them while the account is still an admin, when the lookup fails, and in dry run', async () => {
+  it('keeps them while the account is still an admin, and when the lookup fails', async () => {
     const s = await scimRig();
     const still = await admin(s, true);
     const gone = await admin(s, false);
@@ -149,10 +149,25 @@ describe('SCIM effects: platform admins taken out of a group', () => {
     await drop(s, [still.id, gone.id]);
     expect(await adminSessions(still.p.id)).toBe(1);
     expect(await adminSessions(gone.p.id)).toBe(1);
-    const dry = await scimRig({ mode: 'dry_run' });
-    const d = await admin(dry, false);
-    await drop(dry, [d.id]);
+  });
+
+  it('ends them in dry run once Polaris ID shows no admin group, writing nothing there', async () => {
+    const s = await scimRig({ mode: 'dry_run' });
+    const d = await admin(s, false);
+    await drop(s, [d.id]);
+    expect(await adminSessions(d.p.id)).toBe(0);
+    expect(s.r.fake.writes).toBe(0);
+  });
+
+  it('leaves them while frozen, looking nothing up, until the thaw', async () => {
+    const s = await scimRig();
+    s.r.fake.frozen = true;
+    const d = await admin(s, false);
+    const looked = calls(s.r.fake, 'lookup');
+    await drop(s, [d.id]);
     expect(await adminSessions(d.p.id)).toBe(1);
+    expect(calls(s.r.fake, 'lookup')).toBe(looked);
+    expect(s.r.fake.writes).toBe(0);
   });
 
   it('reports and revokes nothing when more than five are dropped at once', async () => {

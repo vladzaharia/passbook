@@ -17,6 +17,8 @@ let n = 0;
 const addr = () => `si${++n}${Math.random().toString(36).slice(2, 8)}@example.test`;
 beforeEach(async () => {
   h = await harness();
+  // The default harness widget action is the magic-link one; discovery verifies sign_in.
+  h.turnstileAction.value = 'sign_in';
 });
 afterEach(() => h.restore());
 
@@ -329,6 +331,7 @@ describe('POST /auth/sign-in', () => {
 
   it('answers 429 when the shared per-IP limit is spent', async () => {
     const limited = await harness({ RL_MAGIC_LINK: fakeLimiter(1) as unknown as RateLimit });
+    limited.turnstileAction.value = 'sign_in';
     try {
       const post = () =>
         limited.call('/auth/sign-in', {

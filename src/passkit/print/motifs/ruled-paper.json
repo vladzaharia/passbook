@@ -1,0 +1,11 @@
+{
+  "id": "ruled-paper",
+  "paths": [
+    {
+      "d": "M-100 50 H200",
+      "role": "paper",
+      "fill": false,
+      "stroke": 6
+    }
+  ]
+}

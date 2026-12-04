@@ -2,6 +2,7 @@
 export const ASC_CODES = [
   'ASC_REFUSED',
   'ASC_BUDGET',
+  'ASC_FROZEN',
   'ASC_AUTH',
   'ASC_NOT_FOUND',
   'ASC_CONFLICT',

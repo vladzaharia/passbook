@@ -5,7 +5,7 @@ import type { PaperSize } from '../template/paper-sizes.ts';
 import type { DesignContext } from './check.ts';
 import { hasFrame } from './frames.ts';
 import type { PrintNeed } from './roles.ts';
-import type { PrintDesign } from './schema.ts';
+import type { PrintDesign, PrintMotif } from './schema.ts';
 import { formatOf } from './schema-base.ts';
 
 export interface DesignQuery {
@@ -71,6 +71,9 @@ export function defaultDesign(
 export function printContext(): DesignContext {
   return {
     motifs: new Set(PRINT_MOTIFS.flatMap((m) => [m.id, ...m.aliases])),
+    motifData: new Map(
+      PRINT_MOTIFS.flatMap((m) => [m.id, ...m.aliases].map((n) => [n, m as PrintMotif] as const)),
+    ),
     parts: new Map(PRINT_PARTS.flatMap((p) => [p.id, ...p.aliases].map((n) => [n, p] as const))),
   };
 }

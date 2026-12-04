@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import openapi from '../../docs/api/openapi.v1.json';
+import { TURNSTILE_SANDBOX_ACTION } from '../../src/shared/turnstile.ts';
 import { EXAMPLE_IDS } from '../../src/web/developers/model/ids.ts';
 import { createApp } from '../../src/worker/app.ts';
 import { createApiKeyStore } from '../../src/worker/modules/api-keys/service.ts';
 import { createSessionStore } from '../../src/worker/modules/auth/sessions.ts';
+import { siteverifyPass } from '../../src/worker/modules/auth/turnstile-test-stub.ts';
 import { makeSandbox } from '../../src/worker/modules/developer/sandbox-test-fixtures.ts';
 import {
   type BlueprintKit,
@@ -42,6 +44,8 @@ const SCAN_INPUT = new Set([
   'scan.postScanActions',
   // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
   'scan.postScanHelp',
+  // Device-only: the override starts at the requester's scanner session; a key gets 403 API_KEY_ROUTE.
+  'scan.postScanApprovalsOverride',
 ]);
 
 /** Every POST and PATCH whose example names a template (`templateId`, `templateIds`) or carries an `input` object. */
@@ -122,7 +126,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/'))
-      return Response.json({ success: true });
+      return siteverifyPass(TURNSTILE_SANDBOX_ACTION);
     return realFetch(input, init);
   });
   // The reader's own sandbox, made the way the quickstart makes it.

@@ -1561,6 +1561,7 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
     "PlatformAppleCallsListResult",
@@ -1980,6 +1981,7 @@ __all__ = [
     "PlatformIdpScimBreakerClearResponseOperation",
     "PlatformIdpScimBreakerClearResponseOperationStartedBy",
     "PlatformIdpScimBreakerClearResponseOperationStepsItem",
+    "PlatformIdpScimTokenRevokeResponse",
     "PlatformIdpScimTokenRotateBody",
     "PlatformIdpScimTokenRotateParams",
     "PlatformIdpScimTokenRotateResponse",
@@ -2910,12 +2912,16 @@ __all__ = [
     "ScanStaff",
     "ScanStaffBadgesListResponse",
     "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesListResponseItemsItemOnboarding",
+    "ScanStaffBadgesListResponseItemsItemOnboardingWallet",
     "ScanStaffBadgesListResponseItemsItemTagsItem",
     "ScanStaffBadgesListResponseItemsItemTagsItemBoundBy",
     "ScanStaffBadgesPreviewResponse",
     "ScanStaffBadgesPreviewResponseTagsItem",
     "ScanStaffBadgesPreviewResponseTagsItemBoundBy",
     "ScanStaffBadgesRetrieveResponse",
+    "ScanStaffBadgesRetrieveResponseOnboarding",
+    "ScanStaffBadgesRetrieveResponseOnboardingWallet",
     "ScanStaffBadgesRetrieveResponseTagsItem",
     "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
     "ScanStaffCreateBody",
@@ -3374,6 +3380,7 @@ __all__ = [
     "TerminalActParamsApproval1",
     "TerminalActParamsApproval2",
     "TerminalActParamsApproval3",
+    "TerminalActParamsApproval4",
     "TerminalActParamsInput1",
     "TerminalActParamsInput2",
     "TerminalActParamsInput3",
@@ -3395,6 +3402,7 @@ __all__ = [
     "TerminalScansUndoParamsApproval1",
     "TerminalScansUndoParamsApproval2",
     "TerminalScansUndoParamsApproval3",
+    "TerminalScansUndoParamsApproval4",
     "TerminalScansUndoParamsScope",
     "TerminalScansUndoResult",
     "TerminalSignOutEverywhereBody",
@@ -12856,6 +12864,9 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
 
+class PlatformAlertsSendTestResponse(_Model):
+    ok: _Literal[True]
+
 class PlatformAppleCallsListResponse(_Model):
     items: _List[PlatformAppleCallsListResponseItemsItem]
     available: bool
@@ -15254,6 +15265,9 @@ class PlatformIdpScimBreakerClearResponseOperationStepsItem(_Model):
     group: str | None
     startedAt: int | None
     finishedAt: int | None
+
+class PlatformIdpScimTokenRevokeResponse(_Model):
+    revoked: bool
 
 class PlatformIdpScimTokenRotateParams(_Model):
     dryRun: bool | None = None
@@ -21190,6 +21204,7 @@ class ScanStaff(_Model):
     lastScan: _Dict[str, _Any] | None
     badges: int | None = None
     badgePinSet: bool | None = None
+    badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -21205,6 +21220,23 @@ class ScanStaffBadgesListResponseItemsItem(_Model):
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
     tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
+    onboarding: ScanStaffBadgesListResponseItemsItemOnboarding | None = None
+
+class ScanStaffBadgesListResponseItemsItemOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesListResponseItemsItemOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesListResponseItemsItemOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
 
 class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
     id: str
@@ -21219,6 +21251,8 @@ class ScanStaffBadgesListResponseItemsItemTagsItemBoundBy(_Model):
 class ScanStaffBadgesPreviewResponse(_Model):
     passId: str
     tags: _List[ScanStaffBadgesPreviewResponseTagsItem]
+    holderEmailMasked: str | None = None
+    holderMismatch: bool | None = None
 
 class ScanStaffBadgesPreviewResponseTagsItem(_Model):
     id: str
@@ -21241,6 +21275,23 @@ class ScanStaffBadgesRetrieveResponse(_Model):
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
     tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
+    onboarding: ScanStaffBadgesRetrieveResponseOnboarding | None = None
+
+class ScanStaffBadgesRetrieveResponseOnboarding(_Model):
+    state: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str
+    invitedAt: int | None
+    inviteCount: int
+    claimedAt: int | None
+    pinSetAt: int | None
+    wallet: ScanStaffBadgesRetrieveResponseOnboardingWallet
+    firstSignInAt: int | None
+    setupExpiresAt: int | None
+    review: bool
+
+class ScanStaffBadgesRetrieveResponseOnboardingWallet(_Model):
+    devices: int
+    takeovers: int
+    google: bool
 
 class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
     id: str
@@ -24089,7 +24140,7 @@ class TerminalActParams(_Model):
     confirmed: bool | None = None
     expectedVersion: int | None = None
     group: _Literal["bundle"] | str | None = None
-    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | None = None
+    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | TerminalActParamsApproval4 | None = None
 
 class TerminalActParamsApproval1(_Model):
     staffId: str | None = None
@@ -24100,6 +24151,9 @@ class TerminalActParamsApproval2(_Model):
     requestId: str
 
 class TerminalActParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalActParamsApproval4(_Model):
     approveAs: str
 
 class TerminalActParamsInput1(_Model):
@@ -24192,7 +24246,7 @@ class TerminalResolveParamsScope(_Model):
 class TerminalScansUndoParams(_Model):
     idempotencyKey: str
     scope: TerminalScansUndoParamsScope | None = None
-    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | None = None
+    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | TerminalScansUndoParamsApproval4 | None = None
 
 class TerminalScansUndoParamsApproval1(_Model):
     staffId: str | None = None
@@ -24202,6 +24256,9 @@ class TerminalScansUndoParamsApproval2(_Model):
     requestId: str
 
 class TerminalScansUndoParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalScansUndoParamsApproval4(_Model):
     approveAs: str
 
 class TerminalScansUndoParamsScope(_Model):

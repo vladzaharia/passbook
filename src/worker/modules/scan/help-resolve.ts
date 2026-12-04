@@ -19,6 +19,7 @@ import {
   responderOf,
 } from './help-claim.ts';
 import { requireApprovalsReach } from './help-gate.ts';
+import { levelRefusal, requireNetworkedLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
@@ -165,6 +166,11 @@ export async function resolveHelp(
     throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
   const approving = body.outcome === 'approved';
   if (approving) await assertUnderCap(ctx, actor, who);
+  if (approving && !(await requireNetworkedLevel(ctx, actor, who))) {
+    // The request stays open; the requester's device is told an in-person override is the way.
+    await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state: 'in_person' });
+    throw levelRefusal();
+  }
   const now = ctx.clock.now();
   const epoch = captured?.auth ?? null;
   const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;

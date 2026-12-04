@@ -3,14 +3,11 @@ import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { worstContent } from '@/passkit/print/blocks/worst-case.ts';
 import { type Faces, layoutFaces } from '@/passkit/print/layout.ts';
 import { printContext, resolveId } from '@/passkit/print/registry.ts';
+import { SAMPLE_CODE, sampleContent } from '@/passkit/print/sample-content.ts';
 import type { PrintDesign, PrintMotif } from '@/passkit/print/schema.ts';
 import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
-import {
-  SAMPLE_CODE,
-  sampleContent,
-} from '../../../../worker/modules/print-designs/preview-sample.ts';
 import { drawPaperCode, symbolOnly } from '../../../paper/drawing.ts';
 import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
 import type { PrintLook } from './print-look.ts';
@@ -43,7 +40,7 @@ export function layoutPrint(
       faces: isCard(formatOf(size)) ? look.faces : undefined,
       content: worst
         ? worstContent(Object.keys(look.fields))
-        : { ...sampleContent(), fields: look.fields },
+        : { ...sampleContent(isCard(formatOf(size)) ? 'card' : 'paper'), fields: look.fields },
       options: look.options,
       colours: look.colours,
       ink: look.ink,

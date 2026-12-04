@@ -5,9 +5,11 @@ import { deepFreeze } from '../scan/freeze.ts';
 import { actGroup } from '../scan/group.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
+import { helpById } from '../scan/repo-help.ts';
+import type { ScanVia } from '../scan/repo-scans.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
-import { spendHandles } from './handles.ts';
+import { cancelAdmitOnAct, spendHandles } from './handles.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
 import { confirmOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
@@ -21,12 +23,24 @@ type Body = z.infer<typeof KioskConfirmSchema>;
 const CONFIRMABLE: readonly HandlePurpose[] = ['find', 'leave', 'code', 'group', 'admit'];
 const SEE_DESK: View = { screen: 'see_desk' };
 
+/** The path a confirmed handle came by, for `scans.via`. */
+const VIA: Record<HandlePurpose, ScanVia> = {
+  find: 'kiosk_find',
+  leave: 'kiosk_leave',
+  code: 'kiosk_code',
+  group: 'kiosk_group',
+  staff: 'kiosk_staff',
+  admit: 'kiosk_scan',
+};
+
 /** The scan's own act, once per pass, as at a door: the kiosk learns whether it worked and nothing else. */
 async function actFor(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
   out: boolean,
+  via: ScanVia,
+  redeem?: { requestId: string; overrideOf: string },
 ): Promise<boolean> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
@@ -35,6 +49,8 @@ async function actFor(
     input: { passId, method: 'nfc' },
     clientTs: ctx.clock.now(),
     actionId: 'auto',
+    via,
+    ...(redeem ? { redeem: redeem.requestId, overrideOf: redeem.overrideOf } : {}),
     ...(out ? { direction: 'out' as const } : {}),
   });
   if (!outcome.replay)
@@ -55,7 +71,14 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
   return withFloor(ctx, async () => {
     await requireSelfCheckIn(ctx, actor);
     const used = await spendHandles(ctx, actor, body.handles, CONFIRMABLE);
-    if (!used || !approvalHolds(used, body)) return SEE_DESK;
+    if (!used) {
+      await cancelAdmitOnAct(ctx, actor);
+      return SEE_DESK;
+    }
+    // An admit redeems alone: one handle, its own request, spent by the act that carries the grant (K-D18).
+    const admit = used.find((u) => u.purpose === 'admit');
+    await cancelAdmitOnAct(ctx, actor, admit?.helpRequestId ?? null);
+    if (!approvalHolds(used, body) || (admit && used.length !== 1)) return SEE_DESK;
     const leaving = used.some((u) => u.purpose === 'leave');
     // One direction per confirm: a leave handle beside a find handle is not a request this kiosk makes.
     if (leaving && used.some((u) => u.purpose !== 'leave')) return SEE_DESK;
@@ -70,8 +93,20 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
       actor.mode,
       used.map((u) => u.passId),
     );
+    // The grant's own request names the held scan to override; the act's hash and fences re-prove it.
+    const held = admit?.helpRequestId
+      ? await helpById(ctx.env.DB, actor.orgId, actor.mode, admit.helpRequestId)
+      : null;
+    if (admit && (!held?.scan_id || held.requester_scanner_id !== actor.scanner?.id))
+      return SEE_DESK;
     const done: string[] = [];
-    for (const u of used) if (await actFor(ctx, actor, u.passId, leaving)) done.push(u.passId);
+    for (const u of used) {
+      const redeem =
+        u.purpose === 'admit' && held?.scan_id
+          ? { requestId: held.id, overrideOf: held.scan_id }
+          : undefined;
+      if (await actFor(ctx, actor, u.passId, leaving, VIA[u.purpose], redeem)) done.push(u.passId);
+    }
     const greeted = passes.find((p) => p.id === done[0]);
     if (!greeted) return SEE_DESK;
     const view: View = { screen: leaving ? 'goodbye' : 'welcome', greet: greetName(greeted) };

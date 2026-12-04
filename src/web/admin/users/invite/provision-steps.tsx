@@ -192,6 +192,7 @@ export function OrgStep({
             {(p) => (
               <EntityPicker
                 kind="org"
+                excludePersonal
                 id={p.id}
                 aria-invalid={p['aria-invalid']}
                 aria-describedby={p['aria-describedby']}

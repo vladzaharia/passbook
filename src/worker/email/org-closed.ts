@@ -1,6 +1,6 @@
 import { ORG_LIFECYCLE_COPY as COPY } from '../../shared/copy/org-lifecycle.ts';
 import { safeUrl } from './safe.ts';
-import { EMAIL_LIGHT as c, emailShell, escapeHtml, titleHtml, type } from './shell.ts';
+import { buttonHtml, EMAIL_LIGHT as c, emailShell, escapeHtml, titleHtml, type } from './shell.ts';
 
 interface Rendered {
   subject: string;
@@ -15,13 +15,15 @@ export function notice(
   body: string,
   org?: string,
   title = subject,
+  action?: { href: string; label: string },
 ): Rendered {
+  const link = action && safeUrl(action.href) !== null ? action : undefined;
   const html = `${titleHtml(escapeHtml(title), '0 0 16px')}
-<p style="margin:0;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>`;
+<p style="margin:0;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>${link ? `\n${buttonHtml(link.href, link.label, true)}` : ''}`;
   const images = safeUrl(base) !== null;
   return {
     subject,
-    text: `${title}\n\n${body}`,
+    text: `${title}\n\n${body}${link ? `\n\n${link.label}: ${link.href}` : ''}`,
     html: emailShell({
       lang: 'en',
       title: subject,

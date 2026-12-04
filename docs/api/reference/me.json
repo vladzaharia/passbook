@@ -284,5 +284,68 @@
         }
       ]
     }
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "request": {
+      "note": "I was not at the door at that time."
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.getMeApprovals": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
+          "summary": "Refund approved",
+          "device": "iPhone 15",
+          "at": 1795570500000,
+          "requester": "Sam K.",
+          "state": "granted"
+        }
+      ]
+    }
+  },
+  "me.getMeApprovalsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+      "summary": "Refund approved",
+      "device": "iPhone 15",
+      "at": 1795570500000,
+      "requester": "Sam K.",
+      "state": "granted"
+    }
+  },
+  "me.getMeBadges": {
+    "response": {
+      "items": [
+        {
+          "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "orgName": "Northwind Climbing",
+          "role": "door",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "pinSet": false,
+          "active": true,
+          "mode": "live",
+          "onboarding": {
+            "next": "done",
+            "setupCodeExpiresAt": 1795570500000,
+            "hasTag": true
+          }
+        }
+      ]
+    }
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
+      "setupCode": "7KCM-4XHF",
+      "pin": "303548"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

@@ -103,6 +103,8 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scan/help/:id/claim',
   'POST /api/v1/scan/help/:id/release',
   'POST /api/v1/scan/help/:id/resolve',
+  'POST /api/v1/scan/approvals/override',
+  'POST /api/v1/scan/approvals/override/:id',
   'GET /api/v1/scan/live',
   'GET /api/v1/scan/live/inside',
   'GET /api/v1/scan/live/passes/:passId/assets/member.png',

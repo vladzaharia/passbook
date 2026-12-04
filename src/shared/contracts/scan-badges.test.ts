@@ -54,7 +54,7 @@ describe('badge requests refuse client-stated facts', () => {
     expect(StaffStepUpSchema.safeParse({ pin: '123456' }).success).toBe(true);
     expect(StaffStepUpSchema.safeParse({ read, pin: '123456' }).success).toBe(true);
     expect(StaffStepUpSchema.safeParse({ read, level: 'top' }).success).toBe(false);
-    expect(OverrideConfirmSchema.safeParse({ read, pin: '123456' }).success).toBe(true);
+    expect(OverrideConfirmSchema.safeParse({ read, pin: '123456' }).success).toBe(false);
     expect(OverrideConfirmSchema.safeParse({ read, level: 'high' }).success).toBe(false);
     expect(StaffStepUpSchema.safeParse({ challenge: 'c1', pin: '123456' }).success).toBe(true);
     expect(OverrideConfirmSchema.safeParse({ challenge: 'c1', pin: '123456' }).success).toBe(true);

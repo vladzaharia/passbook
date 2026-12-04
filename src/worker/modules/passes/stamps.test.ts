@@ -55,7 +55,11 @@ async function history(passId: string) {
 describe('stamp actions', () => {
   it('needs a pass writer', async () => {
     const card = await stampCard(kit, release, 0);
-    await expectProblem(await stamp(card.id, { action: 'add' }, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(
+      await stamp(card.id, { action: 'add' }, auth.user()),
+      404,
+      'PASS_NOT_FOUND',
+    );
     const reader = await auth.apiKey({ orgId: kit.org.id, scopes: ['passes:read'] });
     await expectProblem(await stamp(card.id, { action: 'add' }, reader), 403, 'MISSING_SCOPE');
     expect((await stamp(card.id, { action: 'add' })).status).toBe(200);

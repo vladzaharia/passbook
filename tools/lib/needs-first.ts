@@ -4,6 +4,7 @@ type Config = {
   queues?: { consumers?: { queue: string }[] };
   durable_objects?: { bindings?: { class_name: string }[] };
   exports?: Record<string, unknown>;
+  tail_consumers?: { service: string }[];
   routes?: (string | { pattern: string; custom_domain?: boolean })[];
 };
 
@@ -13,6 +14,7 @@ function registered(config: Config): Set<string> {
   for (const c of config.queues?.consumers ?? []) out.add(`queue consumer ${c.queue}`);
   for (const b of config.durable_objects?.bindings ?? []) out.add(`durable object ${b.class_name}`);
   for (const name of Object.keys(config.exports ?? {})) out.add(`export ${name}`);
+  for (const t of config.tail_consumers ?? []) out.add(`tail consumer ${t.service}`);
   for (const r of config.routes ?? [])
     if (typeof r === 'object' && r.custom_domain) out.add(`custom domain ${r.pattern}`);
   return out;

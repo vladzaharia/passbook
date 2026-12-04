@@ -1,6 +1,7 @@
 import { all, batch, type SqlValue, stmt } from '../../platform/db.ts';
 import { type CaptureMove, moveCaptures } from './repo-rewrap-captures.ts';
 import { GOOGLE_MESSAGES_SELECT, GOOGLE_MESSAGES_UPDATE } from './repo-rewrap-messages.ts';
+import { SEALS_CAS, SEALS_SELECT } from './repo-rewrap-seals.ts';
 import type { PlaceTable, Raw } from './rewrap-tables.ts';
 
 // Raw writes of cron keys.rewrap: one literal statement per envelope place, pinned in
@@ -78,6 +79,7 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   nfc_tag_admin_keys: `SELECT t.tag_id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, NULL AS x4
     FROM nfc_tag_admin_keys t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
     WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
+  ...SEALS_SELECT,
 };
 
 export function selectEnvelopes(
@@ -279,6 +281,7 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
        WHERE tag_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING tag_id`,
       params(m),
     ),
+  ...SEALS_CAS,
 };
 
 /** One D1 batch of compare-and-set moves; returns how many rows moved (the rest changed since they were read). */

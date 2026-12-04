@@ -25,6 +25,7 @@ import { identityMoveRoutes } from './modules/passes/routes-identity-moves.ts';
 import { retentionPlatformRoutes } from './modules/retention/routes.ts';
 import { retentionPlatformReleaseRoutes } from './modules/retention/routes-platform-release.ts';
 import { platformSettingsRoutes } from './modules/settings/routes-platform.ts';
+import { alertsPlatformRoutes } from './modules/status/routes-alerts.ts';
 import { usagePlatformRoutes } from './modules/usage/routes.ts';
 import { walletPlatformRoutes } from './modules/wallet-providers/routes-platform-credentials.ts';
 import { devicePassPlatformRoutes } from './modules/workbench/routes-device-pass-platform.ts';
@@ -52,6 +53,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', assistantPlatformRoutes],
     ['/api/v1/platform', devicePassPlatformRoutes],
     ['/api/v1/platform', retentionPlatformReleaseRoutes],
+    ['/api/v1/platform', alertsPlatformRoutes],
     // Polaris ID routes declare their own key access (`{ platform, key? }`); a person-only one refuses a key with PERSON_REQUIRED.
     ['/api/v1/platform', idpOperationRoutes],
     ['/api/v1/platform', idpSetupRoutes],

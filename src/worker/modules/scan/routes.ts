@@ -50,6 +50,7 @@ import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
+import { registerScanOverrideRoutes } from './routes-override.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanRoleRoutes } from './routes-role.ts';
@@ -72,7 +73,6 @@ export const scanRoutes = createRouter({ bodyLimit: false });
 limitScanBodies(scanRoutes);
 // Admin scope rides the query on a GET (`?orgId&eventId&templateIds&timeZone`); the guard reads it.
 const DayStart = z.object({ dayStart: z.coerce.number().int().nonnegative().optional() });
-
 mountScanGuards(scanRoutes);
 ownUse(scanRoutes, async (c, next) => {
   await next();
@@ -114,11 +114,11 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanOverrideRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
-
 register(
   scanRoutes,
   'scan',

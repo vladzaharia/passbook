@@ -113,7 +113,10 @@ describe('wallet sync failure policy', () => {
       disposition: 'retry',
       status: 429,
       retryAfterMs: 7_000,
+      rateLimitHintMs: 7_000,
     });
+    // The raw hint stays the same whatever the attempt, for the breaker.
+    expect(wait(5, 7_000).rateLimitHintMs).toBe(7_000);
     expect(wait(4, 0).retryAfterMs).toBe(8_000);
     expect(wait(4, 1_000).retryAfterMs).toBe(8_000);
     expect(wait(1, 3_600_000).retryAfterMs).toBe(300_000);

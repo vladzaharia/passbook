@@ -11434,6 +11434,10 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAlertsSendTestResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PlatformAppleCallsListQuery struct {
 	Since *int64 `json:"since,omitempty"`
 }
@@ -14371,6 +14375,10 @@ type PlatformIdpScimBreakerClearResponseOperationStepsItem struct {
 	Group         *string `json:"group"`
 	StartedAt     *int64  `json:"startedAt"`
 	FinishedAt    *int64  `json:"finishedAt"`
+}
+
+type PlatformIdpScimTokenRevokeResponse struct {
+	Revoked bool `json:"revoked"`
 }
 
 type PlatformIdpScimTokenRotateBody = PlatformIdpScimTokenRotateParams
@@ -21516,6 +21524,7 @@ type ScanStaff struct {
 	LastScan         map[string]any `json:"lastScan"`
 	Badges           *int64         `json:"badges,omitempty"`
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
+	BadgeState       *string        `json:"badgeState,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -21523,16 +21532,35 @@ type ScanStaffBadgesListResponse struct {
 }
 
 type ScanStaffBadgesListResponseItemsItem struct {
-	ID              string                                         `json:"id"`
-	StaffID         string                                         `json:"staffId"`
-	PassID          string                                         `json:"passId"`
-	TemplateName    *string                                        `json:"templateName"`
-	Mode            string                                         `json:"mode"`
-	CreatedByUserID *string                                        `json:"createdByUserId"`
-	CreatedAt       int64                                          `json:"createdAt"`
-	EndedAt         *int64                                         `json:"endedAt"`
-	EndCause        *string                                        `json:"endCause"`
-	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem `json:"tags,omitempty"`
+	ID              string                                          `json:"id"`
+	StaffID         string                                          `json:"staffId"`
+	PassID          string                                          `json:"passId"`
+	TemplateName    *string                                         `json:"templateName"`
+	Mode            string                                          `json:"mode"`
+	CreatedByUserID *string                                         `json:"createdByUserId"`
+	CreatedAt       int64                                           `json:"createdAt"`
+	EndedAt         *int64                                          `json:"endedAt"`
+	EndCause        *string                                         `json:"endCause"`
+	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem  `json:"tags,omitempty"`
+	Onboarding      *ScanStaffBadgesListResponseItemsItemOnboarding `json:"onboarding,omitempty"`
+}
+
+type ScanStaffBadgesListResponseItemsItemOnboarding struct {
+	State          string                                               `json:"state"`
+	InvitedAt      *int64                                               `json:"invitedAt"`
+	InviteCount    int64                                                `json:"inviteCount"`
+	ClaimedAt      *int64                                               `json:"claimedAt"`
+	PINSetAt       *int64                                               `json:"pinSetAt"`
+	Wallet         ScanStaffBadgesListResponseItemsItemOnboardingWallet `json:"wallet"`
+	FirstSignInAt  *int64                                               `json:"firstSignInAt"`
+	SetupExpiresAt *int64                                               `json:"setupExpiresAt"`
+	Review         bool                                                 `json:"review"`
+}
+
+type ScanStaffBadgesListResponseItemsItemOnboardingWallet struct {
+	Devices   int64 `json:"devices"`
+	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
 }
 
 type ScanStaffBadgesListResponseItemsItemTagsItem struct {
@@ -21548,8 +21576,10 @@ type ScanStaffBadgesListResponseItemsItemTagsItemBoundBy struct {
 }
 
 type ScanStaffBadgesPreviewResponse struct {
-	PassID string                                   `json:"passId"`
-	Tags   []ScanStaffBadgesPreviewResponseTagsItem `json:"tags"`
+	PassID            string                                   `json:"passId"`
+	Tags              []ScanStaffBadgesPreviewResponseTagsItem `json:"tags"`
+	HolderEmailMasked *string                                  `json:"holderEmailMasked,omitempty"`
+	HolderMismatch    *bool                                    `json:"holderMismatch,omitempty"`
 }
 
 type ScanStaffBadgesPreviewResponseTagsItem struct {
@@ -21565,16 +21595,35 @@ type ScanStaffBadgesPreviewResponseTagsItemBoundBy struct {
 }
 
 type ScanStaffBadgesRetrieveResponse struct {
-	ID              string                                    `json:"id"`
-	StaffID         string                                    `json:"staffId"`
-	PassID          string                                    `json:"passId"`
-	TemplateName    *string                                   `json:"templateName"`
-	Mode            string                                    `json:"mode"`
-	CreatedByUserID *string                                   `json:"createdByUserId"`
-	CreatedAt       int64                                     `json:"createdAt"`
-	EndedAt         *int64                                    `json:"endedAt"`
-	EndCause        *string                                   `json:"endCause"`
-	Tags            []ScanStaffBadgesRetrieveResponseTagsItem `json:"tags,omitempty"`
+	ID              string                                     `json:"id"`
+	StaffID         string                                     `json:"staffId"`
+	PassID          string                                     `json:"passId"`
+	TemplateName    *string                                    `json:"templateName"`
+	Mode            string                                     `json:"mode"`
+	CreatedByUserID *string                                    `json:"createdByUserId"`
+	CreatedAt       int64                                      `json:"createdAt"`
+	EndedAt         *int64                                     `json:"endedAt"`
+	EndCause        *string                                    `json:"endCause"`
+	Tags            []ScanStaffBadgesRetrieveResponseTagsItem  `json:"tags,omitempty"`
+	Onboarding      *ScanStaffBadgesRetrieveResponseOnboarding `json:"onboarding,omitempty"`
+}
+
+type ScanStaffBadgesRetrieveResponseOnboarding struct {
+	State          string                                          `json:"state"`
+	InvitedAt      *int64                                          `json:"invitedAt"`
+	InviteCount    int64                                           `json:"inviteCount"`
+	ClaimedAt      *int64                                          `json:"claimedAt"`
+	PINSetAt       *int64                                          `json:"pinSetAt"`
+	Wallet         ScanStaffBadgesRetrieveResponseOnboardingWallet `json:"wallet"`
+	FirstSignInAt  *int64                                          `json:"firstSignInAt"`
+	SetupExpiresAt *int64                                          `json:"setupExpiresAt"`
+	Review         bool                                            `json:"review"`
+}
+
+type ScanStaffBadgesRetrieveResponseOnboardingWallet struct {
+	Devices   int64 `json:"devices"`
+	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
 }
 
 type ScanStaffBadgesRetrieveResponseTagsItem struct {
@@ -25086,6 +25135,10 @@ type TerminalActParamsApproval2 struct {
 }
 
 type TerminalActParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalActParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 
@@ -25213,6 +25266,10 @@ type TerminalScansUndoParamsApproval2 struct {
 }
 
 type TerminalScansUndoParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalScansUndoParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 

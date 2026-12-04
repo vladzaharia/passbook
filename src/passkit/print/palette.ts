@@ -87,3 +87,11 @@ export function cardFill(colour: string, card: boolean): string {
 /** Text under 7 pt is always ink (02 1.1). */
 export const textColour = (palette: Palette, role: Colour, pt: number): string =>
   pt < 7 ? INK : palette[role];
+
+/** `colour` blended towards `backdrop`: `keep` 1 is the colour, 0 the backdrop. */
+export function mix(colour: string, backdrop: string, keep: number): string {
+  if (keep >= 1) return colour;
+  const rgb = (c: string) => [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16));
+  const [a, b] = [rgb(colour), rgb(backdrop)];
+  return hex(a.map((v, i) => v * keep + (b[i] ?? 0) * (1 - keep)));
+}

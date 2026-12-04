@@ -2,6 +2,7 @@
 import type { Check } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
 import { CREATOR_ORG_PURPOSE, PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
+import { HOLDER_BADGE_PIN_PURPOSE } from './authority-pin.ts';
 import {
   actorSql,
   Binds,
@@ -225,8 +226,12 @@ export function assertDeferredContext(isJob: boolean, input: GrantInput): void {
   );
 }
 
-const HOLDER_PURPOSES: Record<HolderProof['via'], readonly string[]> = {
-  session: ['org_mode.pass.holder_remove', 'org_mode.nfc.tag.holder_lost'],
+export const HOLDER_PURPOSES: Record<HolderProof['via'], readonly string[]> = {
+  session: [
+    'org_mode.pass.holder_remove',
+    'org_mode.nfc.tag.holder_lost',
+    HOLDER_BADGE_PIN_PURPOSE,
+  ],
   verified_email: ['org_mode.pass.holder_attach'],
   device: ['org_mode.pass.personalize'],
   link: ['org_mode.pass.holder_print'],
