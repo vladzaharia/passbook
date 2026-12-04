@@ -945,7 +945,7 @@ class PlatformGroupsMembersResource:
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformGroupsMembersListItem]:
-        """List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`"""
+        """List a group's members `GET /api/v1/platform/idp/groups/{key}/members`"""
         return self._core.paginate("GET", f"/api/v1/platform/idp/groups/{_p(key)}/members", query={"cursor": cursor}, result=m.PlatformGroupsMembersListResult, cursor_param="cursor", **opts)
 
 

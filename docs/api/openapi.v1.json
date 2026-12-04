@@ -168657,7 +168657,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "List a group's manual members",
+        "summary": "List a group's members",
         "tags": [
           "polaris-groups"
         ],
