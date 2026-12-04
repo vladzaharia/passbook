@@ -1,4 +1,5 @@
 import XCTest
+import WebKit
 @testable import PassBookScanner
 
 // MARK: fakes
@@ -13,7 +14,14 @@ private final class FakeReader: ModeReading {
     var next: ModeRead
     private(set) var reads = 0
     init(_ next: ModeRead = .failed(.readFailed)) { self.next = next }
-    func read() async -> ModeRead { reads += 1; return next }
+    var gate = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+    func open() { gate = false; waiting.forEach { $0.resume() }; waiting = [] }
+    func read() async -> ModeRead {
+        reads += 1
+        if gate { await withCheckedContinuation { waiting.append($0) } }
+        return next
+    }
 }
 
 @MainActor
@@ -37,9 +45,15 @@ private final class Log {
     var teardowns: [DeviceModeTeardownStep] = []
     var wipes: [DeviceModeWipeStep] = []
     var returns = 0
+    var unloads = 0
+    /// Runs inside every wipe step, to look at what else has happened by then.
+    var duringWipe: () -> Void = {}
+    var order: [String] = []
     var effects: DeviceModeEffects {
         DeviceModeEffects(apply: { self.applied.append($0) }, teardown: { self.teardowns.append($0) },
-                          wipe: { self.wipes.append($0) }, returnToScan: { self.returns += 1 })
+                          wipe: { self.duringWipe(); self.order.append("wipe"); self.wipes.append($0) },
+                          returnToScan: { self.order.append("return"); self.returns += 1 },
+                          unloadPage: { self.order.append("unload"); self.unloads += 1 })
     }
 }
 
@@ -77,9 +91,8 @@ final class DeviceModeProfileTests: XCTestCase {
                    "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
                    "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
                    "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]
-        let allowed: Set<String> = ["hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped", "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode",
-                                    "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
-                                    "readerArm", "tagSession", "tagSessionEnd"]
+        let allowed = Set(ContractOps.locked.map { $0.split(separator: ":").first.map(String.init) ?? $0 })
+        XCTAssertTrue(Set(ContractOps.declared).isSubset(of: Set(ops)), "a contract op the table does not exercise")
         for type in DeviceType.allCases {
             let profile = DeviceModeProfile.profile(for: type)
             for op in ops {
@@ -96,9 +109,7 @@ final class DeviceModeProfileTests: XCTestCase {
             XCTAssertTrue(kiosk.allows(op: op, body: [:]), op)
         }
         XCTAssertFalse(kiosk.allows(op: "scanSettle", body: [:]))
-        XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, ["hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped",
-            "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode", "readerDiscover", "readerPair", "readerForget",
-            "readerMode", "readerCardDone", "readerArm:read", "tagSession:read", "tagSessionEnd"])
+        XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, ContractOps.locked)
     }
 
     func testIntentsOnALockedProfile() {
@@ -220,6 +231,42 @@ final class ScanOnlyNavigationTests: XCTestCase {
         XCTAssertTrue(ScanOnlyNavigation.allowsResponse(canShowMIMEType: true, contentDisposition: nil))
     }
 
+    func testTheLockScriptBlocksShowPickerCalloutAndSelection() {
+        let script = ScanOnlyNavigation.lockScript
+        for needle in ["HTMLInputElement.prototype.showPicker", "-webkit-touch-callout:none", "-webkit-user-select:none"] {
+            XCTAssertTrue(script.contains(needle), needle)
+        }
+    }
+
+    @MainActor
+    func testLinkPreviewAndTextMenusAreOffOnlyWhileLocked() {
+        let web = WKWebView(frame: .zero)
+        ScanOnlyNavigation.configure(webView: web, locked: true)
+        XCTAssertFalse(web.allowsLinkPreview)
+        XCTAssertFalse(web.configuration.preferences.isTextInteractionEnabled)
+        ScanOnlyNavigation.configure(webView: web, locked: false)
+        XCTAssertTrue(web.allowsLinkPreview)
+        XCTAssertTrue(web.configuration.preferences.isTextInteractionEnabled)
+    }
+
+    func testARefusedLoadWithNoScannerPageOffersReload() {
+        let scan = URL(string: "https://passbook.mobile/scan")
+        XCTAssertTrue(ScanOnlyNavigation.showsErrorAfterCancel(currentURL: nil, hasCover: false))
+        XCTAssertTrue(ScanOnlyNavigation.showsErrorAfterCancel(currentURL: URL(string: "about:blank"), hasCover: false))
+        XCTAssertTrue(ScanOnlyNavigation.showsErrorAfterCancel(currentURL: scan, hasCover: true))
+        XCTAssertFalse(ScanOnlyNavigation.showsErrorAfterCancel(currentURL: scan, hasCover: false))
+    }
+
+    func testAFrameOriginThatIsNotABridgeOriginIsRefused() {
+        let page = URL(string: "https://passbook.mobile/scan")
+        XCTAssertTrue(NavigationPolicy.acceptsBridgeMessage(name: "passbookNative", isMainFrame: true, pageURL: page,
+                                                            frameOrigin: URL(string: "https://passbook.mobile"), debugOrigin: nil))
+        XCTAssertFalse(NavigationPolicy.acceptsBridgeMessage(name: "passbookNative", isMainFrame: true, pageURL: page,
+                                                             frameOrigin: URL(string: "https://evil.example"), debugOrigin: nil))
+        XCTAssertFalse(NavigationPolicy.acceptsBridgeMessage(name: "passbookNative", isMainFrame: true, pageURL: page,
+                                                             frameOrigin: URL(string: "http://passbook.mobile"), debugOrigin: nil))
+    }
+
     func testTheLockScriptBlocksFileChooserPrintAndShare() {
         let script = ScanOnlyNavigation.lockScript
         for needle in ["type=file", "'file'", "window, 'print'", "'share'", "'canShare'"] {
@@ -299,17 +346,11 @@ final class DeviceModeControllerTests: XCTestCase {
 
     func testEveryOtherReadKeepsTheLockAndWipesNothing() async {
         let reads: [(String, ModeRead)] = [
-            ("other device", .unauthorized(reason: .unpaired, deviceId: "dev-2", orgId: "org-1")),
-            ("other org", .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-2")),
             ("removed", .unauthorized(reason: .removed, deviceId: "dev-1", orgId: "org-1")),
             ("401 without a reason", .failed(.readFailed)),
             ("network error", .failed(.readFailed)),
-            ("no credential", .failed(.noCredential)),
             ("unknown type", .failed(.unknownType)),
             ("lapsed plan", type(.kiosk, suspended: true)),
-            ("other device type read", type(.kiosk, device: "dev-2")),
-            ("other org type read", type(.kiosk, org: "org-2")),
-            ("other device scanner read", type(.scanner, device: "dev-2")),
         ]
         for (name, read) in reads {
             let r = await releases(read)
@@ -318,6 +359,81 @@ final class DeviceModeControllerTests: XCTestCase {
             XCTAssertEqual(r.store.identity?.deviceId, "dev-1", name)
             XCTAssertTrue(r.handler.profile.locks, name)
         }
+    }
+
+    // MARK: review fixes
+
+    func testReleaseOrderBlanksThenWipesThenForgetsThenEndsTheLock() async {
+        let (handler, store, _, lock, log, _) = make(read: .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"))
+        var seen: [(identity: Bool, ends: Int)] = []
+        log.duringWipe = { seen.append((store.identity != nil, lock.ends)) }
+        await handler.controller.refresh(id: "x")
+        XCTAssertEqual(seen.count, DeviceModeWipeStep.allCases.count)
+        XCTAssertTrue(seen.allSatisfy { $0.identity && $0.ends == 0 }, "the identity and the lock outlive the wipe")
+        XCTAssertEqual(log.order.first, "unload")
+        XCTAssertEqual(log.order.last, "return")
+        XCTAssertNil(store.identity)
+        XCTAssertEqual(lock.ends, 1)
+    }
+
+    func testALostCredentialWipesKeepsTheLockAndWipesOnce() async {
+        let (handler, store, reader, lock, log, _) = make(read: .failed(.noCredential))
+        await handler.controller.refresh(id: "a")
+        XCTAssertEqual(log.wipes.count, DeviceModeWipeStep.allCases.count)
+        XCTAssertEqual(log.unloads, 1)
+        XCTAssertEqual(log.returns, 1)
+        XCTAssertNotNil(store.identity)
+        XCTAssertEqual(lock.ends, 0)
+        XCTAssertTrue(handler.profile.locks)
+        await handler.controller.refresh(id: "b")  // the reload reads again: no second wipe
+        XCTAssertEqual(log.unloads, 1)
+        XCTAssertEqual(reader.reads, 2)
+        reader.next = type(.kiosk)
+        await handler.controller.refresh(id: "c")  // a good read re-arms it
+        reader.next = .failed(.noCredential)
+        await handler.controller.refresh(id: "d")
+        XCTAssertEqual(log.unloads, 2)
+    }
+
+    func testAReadForAnotherDeviceOrOrgStopsThePageButKeepsTheLock() async {
+        let reads: [ModeRead] = [
+            .unauthorized(reason: .unpaired, deviceId: "dev-2", orgId: "org-1"),
+            .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-2"),
+            type(.kiosk, device: "dev-2"), type(.kiosk, org: "org-2"), type(.scanner, device: "dev-2"),
+        ]
+        for read in reads {
+            let (handler, store, _, lock, log, _) = make(read: read)
+            await handler.controller.refresh(id: "x")
+            XCTAssertEqual(log.wipes.count, DeviceModeWipeStep.allCases.count, "\(read)")
+            XCTAssertEqual(log.unloads, 1)
+            XCTAssertEqual(store.identity?.deviceId, "dev-1")
+            XCTAssertEqual(lock.ends, 0)
+            XCTAssertTrue(handler.profile.locks)
+        }
+    }
+
+    func testTenHintsInAFlightCostTwoReadsAndAnEventEach() async {
+        let (handler, _, reader, _, _, emitter) = make(read: type(.kiosk))
+        reader.gate = true
+        let first = Task { await handler.controller.refresh(id: "h0") }
+        for _ in 0..<50 where reader.reads == 0 { await Task.yield() }
+        let rest = (1..<10).map { n in Task { await handler.controller.refresh(id: "h\(n)") } }
+        for _ in 0..<20 { await Task.yield() }
+        reader.open()
+        await first.value
+        for task in rest { await task.value }
+        XCTAssertEqual(reader.reads, 2)
+        let ids = Set(emitter.events.compactMap { $0["id"] as? String })
+        XCTAssertEqual(ids, Set((0..<10).map { "h\($0)" }))
+    }
+
+    func testAsamAlreadyOnForGuidedAccessIsStillRequested() async {
+        let (handler, _, _, lock, _, _) = make(identity: nil, read: type(.kiosk))
+        lock.current = (.guided, .manual)
+        lock.accepts = true
+        await handler.controller.refresh(id: "x")
+        XCTAssertEqual(lock.requests, 1)
+        XCTAssertEqual(lock.current.lock, .asam)
     }
 
     func testAMissingIdentityNeverReleasesAnything() async {
@@ -379,11 +495,11 @@ final class DeviceModeControllerTests: XCTestCase {
         XCTAssertTrue(log.wipes.isEmpty)
     }
 
-    func testTheWipeRunsEveryStepThenReturnsToScan() async {
+    func testTheWipeRunsEveryStepAndReloadsNothing() async {
         let (handler, _, _, _, log, _) = make()
         await handler.wipe()
         XCTAssertEqual(log.wipes, DeviceModeWipeStep.allCases)
-        XCTAssertEqual(log.returns, 1)
+        XCTAssertEqual(log.returns, 0)
         XCTAssertEqual(DeviceModeWipeStep.allCases, [.cookie, .websiteData, .pushToken, .offlineQueue, .cachedRosters])
     }
 
@@ -436,5 +552,76 @@ final class ModeResponseParserTests: XCTestCase {
         XCTAssertEqual(parse(401, problem.replacingOccurrences(of: "unpaired", with: "nope"), type: "application/problem+json"), .failed(.readFailed))
         XCTAssertEqual(parse(401, problem.replacingOccurrences(of: #","reason":"unpaired""#, with: ""), type: "application/problem+json"), .failed(.readFailed))
         XCTAssertEqual(parse(401, problem, type: "application/json"), .failed(.readFailed))
+    }
+}
+
+@MainActor
+final class GuidedAccessLockTests: XCTestCase {
+    private var suite: String!
+    private var defaults: UserDefaults!
+    override func setUp() {
+        suite = "mobile.passbook.tests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+    }
+    override func tearDown() { defaults.removePersistentDomain(forName: suite) }
+
+    private final class OS: @unchecked Sendable {
+        var on = false
+        var accepts = true
+        var requests: [Bool] = []
+    }
+
+    private func lock(_ os: OS) -> GuidedAccessLock {
+        GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { enabled, done in
+            os.requests.append(enabled)
+            if os.accepts { os.on = enabled }
+            done(os.accepts)
+        })
+    }
+
+    func testARelaunchReportsAsamAndEndsIt() async {
+        let os = OS()
+        let first = lock(os)
+        let accepted = await first.request()
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(first.state.lock, .asam)
+        let relaunched = lock(os)  // new process: nothing in memory
+        XCTAssertEqual(relaunched.state.lock, .asam)
+        XCTAssertEqual(relaunched.state.support, .auto)
+        await relaunched.end()
+        XCTAssertEqual(os.requests, [true, false])
+        XCTAssertFalse(os.on)
+        XCTAssertEqual(relaunched.state.lock, .none)
+    }
+
+    func testGuidedAccessStaffStartedIsAskedForAsamButNeverEnded() async {
+        let os = OS()
+        os.on = true
+        let l = lock(os)
+        XCTAssertEqual(l.state.lock, .guided)
+        await l.end()
+        XCTAssertTrue(os.requests.isEmpty)
+        let accepted = await l.request()
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(os.requests, [true])
+    }
+
+    func testARefusedRequestIsNotAsam() async {
+        let os = OS()
+        os.accepts = false
+        let l = lock(os)
+        let accepted = await l.request()
+        XCTAssertFalse(accepted)
+        XCTAssertEqual(l.state.lock, .none)
+    }
+
+    func testTheFlagClearsWhenTheOSDropsTheSession() async {
+        let os = OS()
+        let l = lock(os)
+        _ = await l.request()
+        os.on = false
+        XCTAssertEqual(l.state.lock, .none)
+        os.on = true  // staff start Guided Access afterwards: not ours
+        XCTAssertEqual(l.state.lock, .guided)
     }
 }

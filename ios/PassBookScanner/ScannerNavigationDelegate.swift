@@ -27,8 +27,35 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
         self.openExternally = openExternally
     }
 
+    private var blanking: CheckedContinuation<Void, Never>?
+    private var blankingAllowed = false
+
+    /// Stops the page and loads `about:blank`, then returns once it committed (or after a short grace). The
+    /// release path wipes only after this, so nothing live can write its state back.
+    func blank() async {
+        guard let webView else { return }
+        webView.stopLoading()
+        blankingAllowed = true
+        defer { blankingAllowed = false }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            blanking = continuation
+            webView.load(URLRequest(url: URL(string: "about:blank")!))
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                self?.finishBlanking()
+            }
+        }
+    }
+
+    private func finishBlanking() {
+        let pending = blanking
+        blanking = nil
+        pending?.resume()
+    }
+
     /// The plan for an action, with the handlers' verdict applied.
     func plan(for action: WKNavigationAction) -> NavigationPolicy.Plan {
+        if blankingAllowed, action.request.url?.absoluteString == "about:blank" { return .allow }
         // A locked profile skips the handlers' verdicts and the sign-in intercept altogether.
         if navigationMode() == .scanOnly { return ScanOnlyNavigation.plan(NavigationInfo(action)) }
         return NavigationPolicy.plan(NavigationInfo(action), routed: router.decideNavigation(action), scan: scanURL())
@@ -37,7 +64,10 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     private func perform(_ plan: NavigationPolicy.Plan, original: URLRequest?) {
         switch plan {
         case .allow: break
-        case .cancel: Log.bridge.info("nav.blocked")
+        case .cancel:
+            Log.bridge.info("nav.blocked")
+            if navigationMode() == .scanOnly,
+               ScanOnlyNavigation.showsErrorAfterCancel(currentURL: webView?.url, hasCover: load.hasCover) { load.showError() }
         case .refuse:
             Log.bridge.info("nav.blocked")
             if load.hasCover || !NavigationPolicy.isBridgeURL(webView?.url) { load.showError() }
@@ -98,6 +128,7 @@ final class ScannerNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if blanking != nil { finishBlanking(); return }
         pageFinished()
         load.pageFinished()
         router.pageLoaded()

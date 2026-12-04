@@ -26,8 +26,12 @@ protocol DeviceModePlatform: AnyObject {
     func apply(_ profile: DeviceModeProfile)
     /// Every `DeviceModeTeardownStep`, in order. Runs no wipe.
     func teardownSteps()
-    /// Every `DeviceModeWipeStep`, then back to `/scan`.
+    /// Stops the page and blanks it, so nothing live can write its state back while the data goes.
+    func unloadPage() async
+    /// Every `DeviceModeWipeStep`. Does not reload.
     func wipe() async
+    /// Back to `/scan`.
+    func returnToScan()
     func send(_ event: DeviceModeEvent)
     /// `lockChanged`: the OS lock state, read when sent.
     func sendLockChanged(lock: DeviceModeLock, support: DeviceModeLockSupport)
@@ -109,32 +113,74 @@ final class DeviceModeController {
         platform.apply(profile)
     }
 
-    /// Reads are serialised: a second request waits for the first, so two reads never race a release.
+    /// Reads are serialised: a second request waits for the first, so two reads never race a release. Hints
+    /// that arrive while a read is running share one queued read, so a page loop cannot build a queue.
     func refresh(id: String? = nil) async {
-        let previous = pending
+        if let queued {
+            queued.ids.append(id)
+            await queued.task?.value
+            return
+        }
+        if let inFlight {
+            let batch = Batch(ids: [id])
+            queued = batch
+            let task = Task { @MainActor in
+                await inFlight.value
+                self.queued = nil
+                await self.begin(ids: batch.ids).value
+            }
+            batch.task = task
+            await task.value
+            return
+        }
+        await begin(ids: [id]).value
+    }
+
+    private final class Batch {
+        var ids: [String?]
+        var task: Task<Void, Never>?
+        init(ids: [String?]) { self.ids = ids }
+    }
+    private var inFlight: Task<Void, Never>?
+    private var queued: Batch?
+
+    private func begin(ids: [String?]) -> Task<Void, Never> {
         let task = Task { @MainActor in
-            await previous?.value
-            let event = await self.handle(await self.reader.read(), id: id)
+            let event = await self.handle(await self.reader.read(), id: ids.first ?? nil)
             self.lastEvent = event
             self.platform.send(event)
+            for extra in ids.dropFirst() {
+                var copy = event
+                copy.id = extra
+                self.platform.send(copy)
+            }
+            self.inFlight = nil
         }
-        pending = task
-        await task.value
+        inFlight = task
+        return task
     }
-    private var pending: Task<Void, Never>?
 
     func handle(_ read: ModeRead, id: String?) async -> DeviceModeEvent {
         switch read {
         case .type(let deviceId, let orgId, let type, let epoch, let suspended):
             return await handleType(read, deviceId: deviceId, orgId: orgId, type: type, epoch: epoch, suspended: suspended, id: id)
-        case .unauthorized:
+        case .unauthorized(_, let deviceId, let orgId):
             if DeviceModeRules.releasesLock(read, locked: store.identity) {
                 await release(wipe: true)
                 return event(id: id, ok: false, code: .noCredential)
             }
-            // `removed`, another device and any other 401 keep the lock and wipe nothing.
+            if isForeign(deviceId: deviceId, orgId: orgId) {
+                await clearForeignSession()
+                return event(id: id, ok: false, code: .readFailed)
+            }
+            // `removed` and any other 401 keep the lock and wipe nothing.
             return event(id: id, ok: false, code: .readFailed)
         case .failed(let code):
+            if code == .noCredential, store.identity != nil, !credentialWiped {
+                // The credential is gone while locked: its data goes, the lock and identity stay.
+                credentialWiped = true
+                await clearSession()
+            }
             return event(id: id, ok: false, code: code)
         }
     }
@@ -152,9 +198,11 @@ final class DeviceModeController {
                 return event(id: id, type: type, epoch: epoch, suspended: suspended)
             }
             guard deviceId == locked.deviceId, orgId == locked.orgId else {
-                // The page swapped the cookie, or the tablet was re-paired: the stored profile and lock stay.
+                // The tablet was re-paired under the lock: the stored profile and lock stay, the foreign page does not.
+                await clearForeignSession()
                 return event(id: id, ok: false, code: .readFailed)
             }
+            credentialWiped = false
             if appliedType != type { platform.teardownSteps() }
             store.identity = LockedIdentity(deviceId: locked.deviceId, orgId: locked.orgId, type: type.rawValue, configEpoch: epoch)
         } else if target.locks {
@@ -170,19 +218,48 @@ final class DeviceModeController {
         return event(id: id, type: type, epoch: epoch, suspended: suspended)
     }
 
-    /// Persisted state goes first, so a kill in the middle leaves a shell that is not locked to a lost credential.
+    /// Release order is the safety: blank the page, wipe, then forget the identity, then end the lock. A kill
+    /// in the middle relaunches locked, reads the same `unpaired` and releases again; it never comes back
+    /// unlocked with the old data.
     private func release(wipe: Bool) async {
         platform.teardownSteps()
+        if wipe {
+            await platform.unloadPage()
+            await platform.wipe()
+        }
         store.identity = nil
         await lock.end()
-        if wipe { await platform.wipe() }
         platform.apply(.unmanaged)
         profile = .unmanaged
         appliedType = nil
+        credentialWiped = false
+        if wipe { platform.returnToScan() }
     }
 
+    /// The lock and the identity stay; the page and everything it stored go, and `/scan` loads again.
+    private func clearSession() async {
+        platform.teardownSteps()
+        await platform.unloadPage()
+        await platform.wipe()
+        platform.returnToScan()
+    }
+
+    private func clearForeignSession() async {
+        credentialWiped = true
+        await clearSession()
+    }
+
+    private func isForeign(deviceId: String?, orgId: String?) -> Bool {
+        guard let locked = store.identity else { return false }
+        if let deviceId, deviceId != locked.deviceId { return true }
+        if let orgId, orgId != locked.orgId { return true }
+        return false
+    }
+    private var credentialWiped = false
+
     private func enterLockIfNeeded() async {
-        guard profile.locks, lock.state.lock == .none else { return }
+        // Also when Guided Access is already on: the OS decides whether that session is ours to end.
+        guard profile.locks, lock.state.lock != .asam else { return }
         _ = await lock.request()
     }
 

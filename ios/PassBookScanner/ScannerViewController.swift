@@ -94,7 +94,6 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        customerDisplay.registerAccessory(on: self)
         load.installCover(in: view)
         kit.ready.onReady = { [weak self] in self?.load.removeCover() }
         audio.activate()
@@ -122,6 +121,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         ]
         // The persisted profile is in force before the first load; the read and the lock follow it.
         deviceMode.controller.applyPersisted()
+        customerDisplay.registerAccessory(on: self)
         loadScanner()
         deviceMode.start()
     }
@@ -143,11 +143,14 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private func installScripts(locked: Bool) {
         guard locked != lockScriptInstalled, let content = webView?.configuration.userContentController else { return }
         lockScriptInstalled = locked
+        let loaded = webView.url != nil
         content.removeAllUserScripts()
         content.addUserScript(Self.bridgeShim)
         if locked {
             content.addUserScript(WKUserScript(source: ScanOnlyNavigation.lockScript, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         }
+        // Scripts only reach the next document: a page already up reloads so the lock script is in force.
+        if locked, loaded { loadScanner() }
     }
 
     private func makeEffects() -> DeviceModeEffects {
@@ -161,6 +164,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
             customerDisplay.setExternalDisplayAllowed(profile.secondaries == .preset)
             installScripts(locked: profile.navigation == .scanOnly)
+            ScanOnlyNavigation.configure(webView: webView, locked: profile.navigation == .scanOnly)
             // Orientation `current` is the system's: there is no per-profile rotation to apply here.
         }
         effects.teardown = { [weak self] step in
@@ -188,6 +192,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             }
         }
         effects.returnToScan = { [weak self] in self?.loadScanner() }
+        effects.unloadPage = { [weak self] in await self?.navigation.blank() }
         return effects
     }
 
@@ -243,8 +248,13 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        let origin = message.frameInfo.securityOrigin
+        var parts = URLComponents()
+        parts.scheme = origin.protocol
+        parts.host = origin.host
+        parts.port = origin.port == 0 ? nil : origin.port
         guard NavigationPolicy.acceptsBridgeMessage(
-                name: message.name, isMainFrame: message.frameInfo.isMainFrame, pageURL: webView.url),
+                name: message.name, isMainFrame: message.frameInfo.isMainFrame, pageURL: webView.url, frameOrigin: parts.url),
               let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
         router.receive(raw: raw)
     }

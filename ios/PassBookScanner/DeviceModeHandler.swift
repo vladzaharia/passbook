@@ -6,6 +6,7 @@ struct DeviceModeEffects {
     var teardown: (DeviceModeTeardownStep) -> Void = { _ in }
     var wipe: (DeviceModeWipeStep) async -> Void = { _ in }
     var returnToScan: () -> Void = {}
+    var unloadPage: () async -> Void = {}
 }
 
 /// At most one `power` event a minute, whatever the battery does.
@@ -98,10 +99,13 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
 
     func teardownSteps() { DeviceModeTeardownStep.allCases.forEach(effects.teardown) }
 
+    func unloadPage() async { await effects.unloadPage() }
+
     func wipe() async {
         for step in DeviceModeWipeStep.allCases { await effects.wipe(step) }
-        effects.returnToScan()
     }
+
+    func returnToScan() { effects.returnToScan() }
 
     func send(_ event: DeviceModeEvent) { emitter.emit(event.fields) }
 
