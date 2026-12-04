@@ -39,6 +39,7 @@ describe('PlanPicker', () => {
       'premium',
       'enterprise',
       'legacy',
+      'personal',
     ]);
     expect(screen.queryByText('Developer sandbox')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Season Pass' })).toBeChecked();
