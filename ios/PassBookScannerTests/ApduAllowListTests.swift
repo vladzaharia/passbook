@@ -23,7 +23,7 @@ final class ApduAllowListTests: XCTestCase {
             options.passThrough = c["passThrough"] as? Bool ?? true
             options.chip = (c["chip"] as? String).flatMap(Type2Chip.init(rawValue:)) ?? .unknown
             options.ccSize = c["ccSize"] as? Int
-            options.lock = c["lock"] as? Bool ?? false
+            options.lock = (c["lock"] as? String).flatMap(TagLock.init(rawValue:)) ?? .none
             let want = c["allowed"] as! Bool
             XCTAssertEqual(ApduAllowList.isAllowed(c["apdu"] as! String, intent: intent, options: options), want, "\(c)")
             if want { allowed += 1 } else { refused += 1 }
@@ -35,7 +35,7 @@ final class ApduAllowListTests: XCTestCase {
     func testType2FrameVectors() throws {
         for c in try list("frames") {
             let chip = try XCTUnwrap(Type2Chip(rawValue: c["chip"] as! String))
-            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: c["lock"] as? Bool ?? false),
+            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: (c["lock"] as? String).flatMap(TagLock.init(rawValue:)) ?? .none),
                            c["allowed"] as? Bool, "\(c)")
         }
     }

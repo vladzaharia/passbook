@@ -52,7 +52,7 @@ public class TagWriterTest {
         int checked = 0;
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
-            if (v.optBoolean("lock")) continue; // a lock is never granted to a page: see permanentLockFramesAreRefused
+            if (!"none".equals(v.optString("lock", "none"))) continue; // a lock is never granted to a page: see permanentLockFramesAreRefused
             sent.clear();
             TagWriter.CommandResult result = run(v.getString("chip"), v.getString("frame"));
             if (v.getBoolean("allowed")) {

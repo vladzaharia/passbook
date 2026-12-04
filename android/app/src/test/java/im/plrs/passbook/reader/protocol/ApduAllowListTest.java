@@ -34,7 +34,7 @@ public class ApduAllowListTest {
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
             Options options = new Options(v.optBoolean("passThrough", true), v.optString("chip", "unknown"),
-                v.has("ccSize") ? v.getInt("ccSize") : null, v.optBoolean("lock"), null);
+                v.has("ccSize") ? v.getInt("ccSize") : null, TagLock.of(v.optString("lock")), null);
             assertEquals("apdu " + v, v.getBoolean("allowed"),
                 ApduAllowList.isApduAllowed(v.getString("apdu"), Intent.of(v.getString("intent")), options));
         }
@@ -45,7 +45,7 @@ public class ApduAllowListTest {
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
             assertEquals("frame " + v, v.getBoolean("allowed"),
-                ApduAllowList.isType2FrameAllowed(v.getString("frame"), v.getString("chip"), null, v.optBoolean("lock")));
+                ApduAllowList.isType2FrameAllowed(v.getString("frame"), v.getString("chip"), null, TagLock.of(v.optString("lock"))));
         }
     }
 
@@ -72,7 +72,7 @@ public class ApduAllowListTest {
             JSONArray steps = seq.getJSONArray("steps");
             for (int s = 0; s < steps.length(); s++) {
                 JSONObject step = steps.getJSONObject(s);
-                boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, false, gate));
+                boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, TagLock.NONE, gate));
                 assertEquals(seq.getString("name") + " step " + (s + 1), step.getBoolean("allowed"), got);
                 if (step.getBoolean("allowed")) gate = ApduAllowList.observe(gate, step.getString("apdu"), step.getString("resp"));
             }

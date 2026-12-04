@@ -127,7 +127,7 @@ public final class TagSession {
             synchronized (this) {
                 if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 if (expired()) { String ended = session; finish(false); out.apdu(id, forSession, responses, true); out.lost(ended); return; }
-                options = new Options(false, chip, ccSize, false, gate);
+                options = new Options(false, chip, ccSize, TagLock.NONE, gate);
                 if (!ApduAllowList.isApduAllowed(apdu, intent, options)) { out.apdu(id, forSession, responses, true); return; }
                 frame = bytes(apdu); use = link;
             }
