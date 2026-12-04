@@ -20516,35 +20516,15 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "r-stub",
-                  "type": "region",
-                  "region": "stub",
-                  "boxes": [
-                    {
-                      "l": 103.3,
-                      "t": 13.5,
-                      "w": 30.4,
-                      "h": 12
-                    }
-                  ],
-                  "base": 7,
-                  "max": 8,
-                  "align": [
-                    "left"
-                  ],
-                  "columns": 2,
-                  "gap": 1.5
-                },
-                {
                   "id": "r-details",
                   "type": "region",
                   "region": "details",
                   "boxes": [
                     {
                       "l": 103.3,
-                      "t": 26.5,
+                      "t": 13.5,
                       "w": 30.4,
-                      "h": 8
+                      "h": 18.5
                     }
                   ],
                   "base": 7,
@@ -20561,9 +20541,9 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 103.3,
-                      "t": 35.5,
+                      "t": 34,
                       "w": 30.4,
-                      "h": 11.3
+                      "h": 12.8
                     }
                   ],
                   "base": 7,
@@ -20576,7 +20556,8 @@ const REGISTRY: {
               ],
               "regions": {
                 "cutout": "none",
-                "info": "details"
+                "info": "details",
+                "stub": "omit"
               },
               "baseline": {
                 "lead": [

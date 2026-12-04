@@ -163,6 +163,7 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
         "half-letter/front": 15,
         "half/front": 15,
         "postcard/front": 15,
+        "stub/front": 15,
         "third-letter/front": 15,
       }
     `);
@@ -174,6 +175,7 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
         "half-letter/front": 7,
         "half/front": 7,
         "postcard/front": 7,
+        "stub/front": 7,
         "third-letter/front": 7,
       }
     `);
