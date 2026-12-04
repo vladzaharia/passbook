@@ -7458,6 +7458,15 @@
       ]
     },
     {
+      "code": "SCANNING_SESSION_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCANNING_SESSION_CHANGED",
       "statuses": [
         409
@@ -7493,6 +7502,15 @@
       "code": "SCANNING_SESSION_COUNTS_UNAVAILABLE",
       "statuses": [
         503
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCANNING_SESSION_IN_USE",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"

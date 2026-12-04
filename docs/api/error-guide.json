@@ -2471,6 +2471,12 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
+    "retryable": false
+  },
   "SCANNING_SESSION_CHANGED": {
     "title": "Scanning session changed",
     "when": "Another request changed this session while yours ran.",
@@ -2494,6 +2500,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",

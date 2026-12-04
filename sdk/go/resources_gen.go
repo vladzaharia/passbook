@@ -2823,6 +2823,15 @@ func newScanningSessionsResource(c *core) *ScanningSessionsResource {
 	}
 }
 
+// Archive Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`
+func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsArchiveResult, error) {
+	var out ScanningSessionsArchiveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/archive"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -2841,6 +2850,15 @@ func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSess
 func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
 	var out ScanningSessionsOverrideHoursResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Restore Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`
+func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRestoreResult, error) {
+	var out ScanningSessionsRestoreResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

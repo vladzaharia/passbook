@@ -8,6 +8,8 @@ export const WRITE_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org_mode.scan.session.create',
   'org_mode.scan.session.update',
   'org_mode.scan.session.hold',
+  'org_mode.scan.session.archive',
+  'org_mode.scan.session.restore',
   'org_mode.scan.device.update',
   'org_mode.scan.device.pause',
   'org_mode.scan.device.pin_clear',

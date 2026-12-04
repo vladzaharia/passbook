@@ -151,6 +151,7 @@ async function holdCommitted(
     row.org_id,
     [
       sessionEpoch(id, row.config_epoch),
+      rowIs('scanning_sessions', id, { archived_at: null }, 'stale'),
       ...(input.revision === undefined
         ? []
         : [rowIs('scanning_sessions', id, { updated_at: input.revision }, 'stale')]),

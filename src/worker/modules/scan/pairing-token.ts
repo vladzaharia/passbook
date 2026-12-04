@@ -18,6 +18,7 @@ import {
 } from './repo-scanners-pair.ts';
 import { setupMeta } from './repo-setups.ts';
 import { nameTaken } from './scanner-name.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 
 const DAY = 86_400_000;
 export const TERMINAL_TTL_MS = 365 * DAY;
@@ -36,6 +37,22 @@ export function restoring(scanner: ConsoleScannerRow, restore: boolean): boolean
       'SCANNER_REVOKED',
     );
   return true;
+}
+
+/** Restoring a device whose session is archived would revive a seat on a read-only session. */
+export async function assertRestorable(
+  ctx: ServiceContext,
+  scanner: ConsoleScannerRow,
+  restored: boolean,
+) {
+  if (!restored) return;
+  const row = await ctx.env.DB.prepare(
+    `SELECT s.archived_at FROM scanning_devices d JOIN scanning_sessions s ON s.id = d.session_id AND s.org_id = d.org_id
+     WHERE d.scanner_id = ? AND d.org_id = ?`,
+  )
+    .bind(scanner.id, scanner.orgId)
+    .first<{ archived_at: number | null }>();
+  if (row) assertWritable(row);
 }
 
 export const addRestoreAudit = (
@@ -127,6 +144,7 @@ export async function pairHere(
   )
     throw notPairable();
   const restored = restoring(scanner, restore);
+  await assertRestorable(ctx, scanner, restored);
   return withCredential(ctx, 'device', deviceLabel(agent), async (c) => {
     const g = adminGrant(
       ctx,
@@ -173,6 +191,7 @@ export async function replaceTerminalToken(
   if (scanner.kind !== 'terminal')
     throw new ValidationError('Only tills use a token.', [], 'SCANNER_NOT_TERMINAL');
   const restored = restoring(scanner, restore);
+  await assertRestorable(ctx, scanner, restored);
   return withCredential(ctx, 'terminal', null, async (c) => {
     const g = adminGrant(
       ctx,
