@@ -118,7 +118,7 @@ final class CrashQueue {
     private var claims: [String: ObjectIdentifier] = [:]
 
     func unclaimed(for owner: ObjectIdentifier) -> [CrashReport] {
-        let fresh = stored.reports.filter { claims[$0.id] == nil || claims[$0.id] == owner }
+        let fresh = stored.reports.filter { claims[$0.id] == nil }
         for report in fresh { claims[report.id] = owner }
         return fresh
     }
