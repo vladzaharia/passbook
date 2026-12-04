@@ -30,8 +30,10 @@ export async function openPersonalizationWindow(
   });
   g.include(
     writePart(
-      `INSERT OR REPLACE INTO pass_personalization_windows (pass_id, credential_generation, closes_at)
-       SELECT {pass}, ?, ? WHERE {grant}`,
+      `INSERT INTO pass_personalization_windows (pass_id, credential_generation, closes_at)
+       SELECT {pass}, ?, ? WHERE {grant}
+       ON CONFLICT(pass_id) DO UPDATE SET credential_generation = excluded.credential_generation, closes_at = excluded.closes_at
+         WHERE pass_personalization_windows.pass_id = {pass}`,
       [pass.credentialGeneration, ctx.clock.now() + PERSONALIZE_WINDOW_MS],
     ),
   );

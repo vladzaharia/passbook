@@ -1,7 +1,12 @@
 import * as asn1 from 'asn1js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { deviceToken, fakeAuth, linkToken, persistTemplate } from '../../../../test/helpers/index.ts';
+import {
+  deviceToken,
+  fakeAuth,
+  linkToken,
+  persistTemplate,
+} from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
@@ -149,7 +154,11 @@ describe('personalize', () => {
 
   it('does not honor a window of an earlier credential generation', async () => {
     const pass = await personalizable();
-    await run(kit.env.DB, 'UPDATE passes SET credential_generation = credential_generation + 1 WHERE id = ?', [pass.id]);
+    await run(
+      kit.env.DB,
+      'UPDATE pass_personalization_windows SET credential_generation = credential_generation + 1 WHERE pass_id = ?',
+      [pass.id],
+    );
     await expectProblem(await post(pass), 404, 'PERSONALIZATION_UNAVAILABLE');
   });
 
