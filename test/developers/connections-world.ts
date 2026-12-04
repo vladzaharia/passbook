@@ -42,7 +42,15 @@ export async function world() {
   const live = await makeApiKey(k.f, {
     orgId: api.world.orgId,
     mode: 'live',
-    scopes: ['connections:read', 'connections:write', 'passes:read', 'passes:write'],
+    scopes: [
+      'connections:read',
+      'connections:write',
+      'connections:credentials',
+      'passes:read',
+      'passes:write',
+    ],
+    // A credential scope counts only on a key that expires within 91 days.
+    expiresAt: k.clock.now() + 30 * 86_400_000,
   });
   const call = async (method: string, path: string, body?: unknown): Promise<Answer> => {
     const res = await api.world.fetch(`https://passbook.mobile/api/v1${path}`, {
