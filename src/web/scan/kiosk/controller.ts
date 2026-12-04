@@ -45,7 +45,8 @@ export function createKioskController(deps: KioskDeps) {
   const api = guardKioskApi(deps.api, () => {
     if (exited) return;
     exited = true;
-    deps.onExit?.();
+    // Unpaired or revoked: the credentials are gone, so nothing can go up; the device keeps nothing.
+    void offline.wipe().finally(() => deps.onExit?.());
   });
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
@@ -235,8 +236,14 @@ export function createKioskController(deps: KioskDeps) {
         await new Promise<void>((resolve) => clock.setTimeout(resolve, T.POLL));
       }
       if (stopped) return;
+      await offline.reconcile();
       void offline.start();
-      watch.flush = () => offline.syncNow();
+      watch.flush = async () => {
+        offline.kick();
+        await offline.syncNow();
+        // A cycle already running when this started may have read the queue before the last row landed.
+        if ((await offline.queueRows()).length > 0) await offline.syncNow();
+      };
       watch.pending = async () => (await offline.queueRows()).length;
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
@@ -274,6 +281,9 @@ export function createKioskController(deps: KioskDeps) {
       },
       async exit(pin: string) {
         await staffCall(() => api.staffExit({ pin }));
+        // Send what is queued (30 s at most), then leave nothing of this session on the device.
+        await offline.syncNow();
+        await offline.wipe();
         deps.onExit?.();
       },
     },

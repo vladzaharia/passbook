@@ -2,12 +2,15 @@ import { openScanDb } from '../offline/db.ts';
 import type { QueueRow } from '../offline/queue-store.ts';
 import type { RosterEntry, RosterMeta } from '../offline/roster.ts';
 import { createIdbKeyValue, createMemoryKeyValue, type KeyValue } from '../offline/wipe.ts';
+import { sealQueue } from './offline-seal.ts';
 
 export interface KioskOfflineStores {
   queue: KeyValue<QueueRow>;
   roster: KeyValue<RosterEntry>;
   meta: KeyValue<RosterMeta>;
   counter: KeyValue<number>;
+  /** The scanner and config revision these stores were filled for. */
+  scope: KeyValue<string>;
 }
 
 /** One store whose database opens on first use; where IndexedDB is unavailable it works from memory. */
@@ -34,11 +37,13 @@ export function createKioskStores(
 ): KioskOfflineStores {
   const db = open().catch(() => null);
   return {
-    queue: lazy<QueueRow>(db, 'queue'),
+    // Scan codes are sealed at rest; the key lives in `meta`, so a wipe of it ends them.
+    queue: sealQueue(lazy<QueueRow>(db, 'queue'), lazy<CryptoKey>(db, 'meta')),
     roster: lazy<RosterEntry>(db, 'roster'),
     meta: lazy<RosterMeta>(db, 'meta'),
     // The conflict counter shares `meta`, as the scanner's does.
     counter: lazy<number>(db, 'meta'),
+    scope: lazy<string>(db, 'meta'),
   };
 }
 
@@ -49,5 +54,6 @@ export function createMemoryKioskStores(): KioskOfflineStores {
     roster: createMemoryKeyValue<RosterEntry>(),
     meta: createMemoryKeyValue<RosterMeta>(),
     counter: createMemoryKeyValue<number>(),
+    scope: createMemoryKeyValue<string>(),
   };
 }

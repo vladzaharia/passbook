@@ -11,6 +11,8 @@ import type { ScanActor } from '../scan/guard.ts';
 import { touchRosterAt } from '../scan/repo-roster.ts';
 import { rosterFor } from '../scan/roster.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
+import { openCursor, sealCursor } from './offline-cursor.ts';
+import { countKioskOffline } from './offline-limits.ts';
 
 type Roster = z.infer<typeof KioskRosterSchema>;
 type Batch = z.infer<typeof KioskBatchRequestSchema>;
@@ -32,7 +34,9 @@ export async function kioskRoster(
   query: { cursor?: string; since?: number },
 ): Promise<Roster> {
   requireOfflineKiosk(actor);
-  const full = await rosterFor(ctx, actor, query.cursor ?? null, query.since ?? null);
+  await countKioskOffline(ctx, actor, 'roster');
+  const cursor = query.cursor ? await openCursor(ctx, query.cursor) : null;
+  const full = await rosterFor(ctx, actor, cursor, query.since ?? null);
   if (actor.scanner)
     await touchRosterAt(ctx.env.DB, actor.scanner.id, actor.orgId, ctx.clock.now());
   return {
@@ -42,7 +46,7 @@ export async function kioskRoster(
       state,
       ...(day ? { day } : {}),
     })),
-    cursor: full.cursor,
+    cursor: full.cursor ? await sealCursor(ctx, full.cursor) : null,
     asOf: full.asOf,
     validUntil: full.validUntil,
     ...(full.sig ? { sig: full.sig } : {}),
@@ -61,6 +65,7 @@ export async function kioskBatch(
   body: Batch,
 ): Promise<z.infer<typeof KioskBatchResultSchema>> {
   requireOfflineKiosk(actor);
+  await countKioskOffline(ctx, actor, 'batch');
   const res = await syncBatch(
     ctx,
     actor,

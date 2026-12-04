@@ -6,9 +6,12 @@ import {
 } from '../../../shared/contracts/scan-kiosk-api.ts';
 import { CLIENT_TS_MAX_AGE_MS } from '../../../shared/scan-offline.ts';
 import { all } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { CHECK_IN, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { codeOf, key } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+import { openCursor, sealCursor } from './offline-cursor.ts';
+import { KIOSK_OFFLINE_PER_MINUTE } from './offline-limits.ts';
 
 let tpl: string;
 
@@ -131,12 +134,56 @@ describe('POST /scan/kiosk/batch', () => {
     ]);
   });
 
-  it('keeps a read older than the window from checking anyone in', async () => {
+  it('keeps a read older than the window from checking anyone in, even with a valid stamp', async () => {
     const kiosk = await pair();
     const pass = await kit.scanPass(tpl);
+    const r = (await (await kit.get(kiosk.headers, '/kiosk/roster')).json()) as {
+      asOf: number;
+      validUntil: number;
+      sig: string;
+    };
     const old = item(codeOf(pass).code, { clientTs: kit.clock.now() - CLIENT_TS_MAX_AGE_MS - 1 });
-    const res = await kit.post(kiosk.headers, '/kiosk/batch', { items: [old] });
+    const res = await kit.post(kiosk.headers, '/kiosk/batch', {
+      items: [old],
+      roster: { asOf: r.asOf, validUntil: r.validUntil, sig: r.sig },
+    });
     expect(res.status).toBe(200);
+    expect(await scansOf(pass.id)).toHaveLength(0);
+    const rows = await all<{ door: string }>(
+      kit.env.DB,
+      'SELECT door FROM scan_offline_reads WHERE idempotency_key = ?',
+      [old.idempotencyKey],
+    );
+    // A valid stamp: the guard that turns it away is the age window, not the missing stamp.
+    expect(rows[0]?.door).not.toBe('unverified');
+  });
+
+  it("does not take another kiosk's or a staff scanner's stamp", async () => {
+    const a = await pair();
+    const b = await pair();
+    const pass = await kit.scanPass(tpl);
+    const stamp = async (headers: Record<string, string>) => {
+      const r = (await (await kit.get(headers, '/kiosk/roster')).json()) as {
+        asOf: number;
+        validUntil: number;
+        sig: string;
+      };
+      return { asOf: r.asOf, validUntil: r.validUntil, sig: r.sig };
+    };
+    const fromA = await stamp(a.headers);
+    const staff = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const fromStaff = (await (await kit.get(staff.headers, '/roster')).json()) as {
+      asOf: number;
+      validUntil: number;
+      sig: string;
+    };
+    const one = item(codeOf(pass).code);
+    const two = item(codeOf(pass).code);
+    await kit.post(b.headers, '/kiosk/batch', { items: [one], roster: fromA });
+    await kit.post(b.headers, '/kiosk/batch', {
+      items: [two],
+      roster: { asOf: fromStaff.asOf, validUntil: fromStaff.validUntil, sig: fromStaff.sig },
+    });
     expect(await scansOf(pass.id)).toHaveLength(0);
   });
 
@@ -154,5 +201,38 @@ describe('POST /scan/kiosk/batch', () => {
       items: [item('x', { override: true })],
     });
     expect(res.status).toBe(422);
+  });
+});
+
+describe('kiosk offline limits and cursor', () => {
+  it('limits batch uploads per device per minute', async () => {
+    const kiosk = await pair();
+    const body = { items: [item('x')] };
+    for (let i = 0; i < KIOSK_OFFLINE_PER_MINUTE.batch; i++)
+      expect((await kit.post(kiosk.headers, '/kiosk/batch', body)).status).toBe(200);
+    await expectProblem(await kit.post(kiosk.headers, '/kiosk/batch', body), 429, 'RATE_LIMITED');
+  });
+
+  it('limits roster downloads per device per minute', async () => {
+    const kiosk = await pair();
+    for (let i = 0; i < KIOSK_OFFLINE_PER_MINUTE.roster; i++)
+      expect((await kit.get(kiosk.headers, '/kiosk/roster')).status).toBe(200);
+    await expectProblem(await kit.get(kiosk.headers, '/kiosk/roster'), 429, 'RATE_LIMITED');
+  });
+
+  it('seals the cursor so it shows no pass id, and refuses a forged one', async () => {
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    const plain = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b.2000';
+    const sealed = await sealCursor(ctx, plain);
+    expect(sealed).not.toContain('0193a1b2');
+    expect(sealed.length).toBeLessThanOrEqual(128);
+    expect(await openCursor(ctx, sealed)).toBe(plain);
+    await expect(openCursor(ctx, `${sealed.slice(0, -2)}AA`)).rejects.toThrow('Bad cursor');
+    const kiosk = await pair();
+    await expectProblem(
+      await kit.get(kiosk.headers, '/kiosk/roster?cursor=abc.5'),
+      422,
+      'VALIDATION',
+    );
   });
 });

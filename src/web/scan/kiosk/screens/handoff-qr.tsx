@@ -6,7 +6,7 @@ import {
   loadBarcodeEngine,
   type ToSvg,
 } from '../../../pass-card/barcode-engine.ts';
-import { qrDataUri } from '../../../portal/holder-qr.tsx';
+import { qrDataUri } from '../../../ui/qr-tile.tsx';
 
 /** The handoff code on a white tile. The encoder loads on first use, so it stays out of the scan entry. */
 export function HandoffQr({ url }: { url: string }) {
