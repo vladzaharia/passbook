@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { json } from '@/web/lib/test-utils.tsx';
@@ -159,9 +159,9 @@ it('asks once for a burst of choices, 300 ms after the last', async () => {
         }),
     },
   );
-  await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Google Wallet' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Also issue new codes' }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Google Wallet' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Also issue new codes' }));
   await waitFor(() => expect(calls(fetchMock, 'POST', '/bulk/channels').length).toBeGreaterThan(0));
   await new Promise((r) => setTimeout(r, 450));
   const sent = calls(fetchMock, 'POST', '/bulk/channels').map(([, init]) =>
@@ -178,7 +178,7 @@ it('asks once for a burst of choices, 300 ms after the last', async () => {
 it('shows the rail summaries, the bands and what happens for an email to holders', async () => {
   const { fetchMock } = renderTags(
     <BulkChannelsDialog open onOpenChange={() => {}} orgId="o1" ids={['a', 'b']} onDone={() => {}} />,
-    { '/api/v1/passes/bulk/channels': () => json({ done: 2, skipped: [{ id: 'x' }] }) },
+    { '/api/v1/passes/bulk/channels': () => json({ done: 2, skipped: [{ id: 'x', code: 'x' }] }) },
   );
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
