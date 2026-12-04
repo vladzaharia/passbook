@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type PaperKind, paperManifestIssues, resolvePaper } from './paper.ts';
+import { type PaperKind, resolvePaper } from './paper.ts';
+import { paperManifestIssues } from './paper-static.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 
 const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-event-ticket', 'admission', 'letter'],

@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PRINT_CODE_C128_MODULES } from '../../shared/print-code-layout.ts';
 import type { TemplateManifest } from '../types.ts';
-import {
-  CODE128_MIN_MM,
-  PAPER_SIZES,
-  PAPER_SPECS,
-  type PaperSize,
-  paperManifestIssues,
-  resolvePaper,
-  supportsCode128,
-} from './paper.ts';
+import { CODE128_MIN_MM, PAPER_SIZES, PAPER_SPECS, type PaperSize, resolvePaper, supportsCode128 } from './paper.ts';
+import { paperManifestIssues } from './paper-static.ts';
 import { overlaps, paperBoxes, QR_QUIET_MODULES, sheetLayout } from './paper-geometry.ts';
 import { halfFit } from './paper-geometry-sizes.ts';
 import { forAudience, regionSheet, withRegionSize } from './paper-region.ts';

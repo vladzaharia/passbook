@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_MANIFEST } from './paper-fixtures.ts';
-import { paperManifestIssues } from './paper-issues.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const issuesFor = (block: object) =>
   paperManifestIssues({

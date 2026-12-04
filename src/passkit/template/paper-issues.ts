@@ -1,6 +1,5 @@
 /** Static checks for the `paper` block (see paper.ts). */
 import type { z } from 'zod';
-import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
 import { keepNoFit } from '../../shared/copy/issues-paper.ts';
 import { passFieldKeys } from '../print/blocks/bind.ts';
 import type { PaletteSource } from '../print/palette.ts';
@@ -91,6 +90,7 @@ export function paperManifestIssues(
   manifest: TemplateManifest,
   options: {
     passJson?: unknown;
+    /** The designs the manifest can name: required when the manifest has a print block. */
     designs?: readonly PrintDesign[];
     has?: readonly PrintNeed[];
     images?: readonly string[];
@@ -101,6 +101,8 @@ export function paperManifestIssues(
   if (raw === undefined) return [];
   const parsed = PaperManifestSchema.safeParse(raw);
   if (!parsed.success) return shapeIssues(parsed.error);
+  const designs = options.designs;
+  if (!designs) throw new Error('paperManifestIssues needs the print designs');
 
   const issues: ValidationIssue[] = [];
   const add =
@@ -228,7 +230,7 @@ export function paperManifestIssues(
     kind,
     ...(paper.holder === undefined ? {} : { holder: paper.holder }),
     extras: extra.value,
-    designs: options.designs ?? PRINT_DESIGNS,
+    designs,
     ...(options.has ? { has: options.has } : {}),
     ...(options.images ? { images: options.images } : {}),
     ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),

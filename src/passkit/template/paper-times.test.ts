@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { endsText, faceLines, rangeText } from '../../web/paper/ticket-text.ts';
-import { paperManifestIssues, resolvePaper } from './paper.ts';
+import { resolvePaper } from './paper.ts';
+import { paperManifestIssues } from './paper-static.ts';
 import { blueprintPass } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { paperDate, paperZoneFor } from './paper-format.ts';
 
 async function printed(slug: string, over = {}, orgTimeZone?: string, late = {}) {

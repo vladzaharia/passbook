@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePaper } from './paper.ts';
-import { type PaperContent, paperContent } from './paper-content.ts';
+import { type PaperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
 
 const SCAN = 'SCANCODE-1234567890';

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { hasFrame } from '../../../passkit/print/frames.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PrintDesignSchema } from '../../../passkit/print/schema.ts';
-import { paperManifestIssues } from '../../../passkit/template/paper.ts';
+import { paperManifestIssues } from '../../../passkit/template/paper-static.ts';
 import { slotsOf } from '../../../passkit/template/paper-design-issues.ts';
 import { MAX_CUSTOM_SLOTS } from '../../../passkit/template/paper-extras.ts';
 import { applyOpWith } from '../../../shared/designer-ops/apply.ts';

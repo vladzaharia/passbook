@@ -25,6 +25,7 @@ import {
 } from './paper-content-bind.ts';
 import { ART_ORDER, plainOnly, wantsPhoto } from './paper-content-util.ts';
 import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import { designSlots } from './paper-design-slots.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
 import { type Info, ISO, type Kinded, kindContent, kindOf } from './paper-kinds.ts';
@@ -118,6 +119,8 @@ export interface PaperContentInput {
    * org's edits apply to these only: an edit of an unknown slot, or of a hidden one, binds nothing.
    */
   slots?: Iterable<{ id: string; bind?: Binding }>;
+  /** Where the slots come from when `slots` is absent: the designs a `design.design` can name. */
+  designs?: readonly PrintDesign[];
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -128,6 +131,10 @@ const text = (v: RoleValue | undefined): string | undefined => {
 
 const plain = (v: unknown): string | undefined =>
   typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
+
+const noDesigns = (): never => {
+  throw new Error('paperContent needs slots or designs');
+};
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;
@@ -321,7 +328,9 @@ export function paperContent(input: PaperContentInput): PaperContent {
     evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
-    slots: input.slots ?? designSlots(design, kind),
+    slots:
+      input.slots ??
+      designSlots(design, kind, input.designs ?? noDesigns()),
     design,
   });
 }

@@ -6,12 +6,22 @@ import {
   DEV_FORBIDDEN,
   FORBIDDEN,
   MARKETING_FORBIDDEN,
-  PRINT_BUDGET_BYTES,
+  PRINT_DESIGN_BUDGET_BYTES,
+  PRINT_DESIGN_MARKER,
   PRINT_DESIGNS_MARKER,
+  PRINT_ENGINE_BUDGET_BYTES,
   printRegistryAssets,
   SCAN_FORBIDDEN,
   toolPrintRegistry,
 } from './check-bundle.ts';
+
+function noise(length: number): string {
+  let seed = 1;
+  return Array.from({ length }, () => {
+    seed = (seed * 48271) % 2147483647;
+    return String.fromCharCode(33 + (seed % 90));
+  }).join('');
+}
 
 const html = '<script type="module" src="/assets/index.js"></script>';
 
@@ -35,7 +45,7 @@ describe('check-bundle: print registry', () => {
     ]);
   });
 
-  it('sums the chunks that carry it against the budget, and passes when none does', () => {
+  it('sums the engine chunks against the budget, and passes when none carries it', () => {
     const files: Record<string, string> = {
       '/assets/print-a.js': `${PRINT_DESIGNS_MARKER} small`,
       '/assets/other.js': 'nothing',
@@ -47,18 +57,39 @@ describe('check-bundle: print registry', () => {
     expect(ok.errors).toEqual([]);
     expect(printRegistryAssets((u) => files[u] ?? '', ['/assets/other.js'])).toEqual({
       files: [],
+      designs: {},
       total: 0,
       errors: [],
     });
-    let seed = 1;
-    const noise = Array.from({ length: PRINT_BUDGET_BYTES * 2 }, () => {
-      seed = (seed * 48271) % 2147483647;
-      return String.fromCharCode(33 + (seed % 90));
-    }).join('');
-    files['/assets/print-b.js'] = `${PRINT_DESIGNS_MARKER}${noise}`;
+    files['/assets/print-b.js'] = `${PRINT_DESIGNS_MARKER}${noise(PRINT_ENGINE_BUDGET_BYTES * 2)}`;
     expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toMatch(
-      /exceeds budget 63000 B/,
+      /exceeds budget 60000 B/,
     );
+  });
+
+  it('budgets each design chunk alone', () => {
+    const files: Record<string, string> = {
+      '/assets/ledger.js': `${PRINT_DESIGN_MARKER}ledger small`,
+      '/assets/rail.js': `${PRINT_DESIGN_MARKER}rail${noise(PRINT_DESIGN_BUDGET_BYTES * 2)}`,
+    };
+    const out = printRegistryAssets((u) => files[u] ?? '', Object.keys(files));
+    expect(Object.keys(out.designs)).toEqual(['ledger', 'rail']);
+    expect(out.errors).toHaveLength(1);
+    expect(out.errors[0]).toMatch(/print design rail gzip \d+ B exceeds budget 5000 B/);
+  });
+
+  it('fails a design inside the engine chunk or an entry', () => {
+    const files: Record<string, string> = {
+      '/assets/engine.js': `${PRINT_DESIGNS_MARKER} ${PRINT_DESIGN_MARKER}ledger`,
+    };
+    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors).toEqual([
+      '/assets/engine.js carries a print design and the engine',
+    ]);
+    expect(FORBIDDEN).toContain(PRINT_DESIGN_MARKER);
+    const entry: Record<string, string> = { '/assets/index.js': `${PRINT_DESIGN_MARKER}ledger` };
+    expect(checkBundle((u) => entry[u] ?? '', html, 0, FORBIDDEN).errors).toEqual([
+      `/assets/index.js contains ${PRINT_DESIGN_MARKER}`,
+    ]);
   });
 
   it('flags a tool route chunk that carries the registry', () => {

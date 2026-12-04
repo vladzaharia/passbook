@@ -2,7 +2,6 @@
 import {
   PRINT_DESIGN_INDEX,
   PRINT_DESIGN_LOADERS,
-  PRINT_DESIGNS,
   PRINT_MOTIFS,
   PRINT_PARTS,
 } from '../../generated/print-designs.ts';
@@ -33,7 +32,7 @@ const isSignature = (d: PrintDesign) => d.offers !== undefined;
  */
 export function designsFor(
   q: DesignQuery,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly PrintDesign[],
 ): PrintDesign[] {
   const has = new Set(q.has ?? []);
   const fits = designs.filter(
@@ -65,7 +64,7 @@ export function designsFor(
 export function defaultDesign(
   kind: PaperKind,
   size: PaperSize,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly PrintDesign[],
 ): PrintDesign | undefined {
   const format = formatOf(size);
   return designs.find(
@@ -87,7 +86,7 @@ export function printContext(): DesignContext {
 /** The canonical id for an id or a retired alias. */
 export function resolveId(
   id: string,
-  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  designs: readonly Pick<PrintDesign, 'id' | 'aliases'>[],
 ): string | undefined {
   return (designs.find((d) => d.id === id) ?? designs.find((d) => d.aliases.includes(id)))?.id;
 }
