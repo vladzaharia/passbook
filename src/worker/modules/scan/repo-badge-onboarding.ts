@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, placeholders } from '../../platform/db.ts';
-import { afterCursorSql, type StaffPage, staffNameMatch } from './repo-staff-page.ts';
+import { staffPageSql } from './repo-staff-activity.ts';
+import type { StaffPage } from './repo-staff-page.ts';
 
 /** What the derived onboarding state is worked out from, one row per active link. Nothing here is stored for it. */
 export interface BadgeFacts {
@@ -49,24 +50,12 @@ export async function badgeFacts(
   return rows.map(toFacts);
 }
 
-/**
- * `pg`: the staff list page's own people, in the roster's order, cursor and limit + 1, so the list's badge
- * reads stay on its page. Mirrors `readStaffActivity`'s `scan_staff` read.
- */
+/** `pg`: the staff list page's own people, from the roster's own page fragment, so the badge reads stay on it. */
 function pageStaff(orgId: string, page: StaffPage) {
-  const name = staffNameMatch(page.q);
-  const cursor = afterCursorSql(page.cursor);
+  const pg = staffPageSql(page);
   return {
-    sql: `WITH pg AS (SELECT st.id FROM scan_staff st
-       WHERE st.org_id = ?${page.staffId === undefined ? '' : ' AND st.id = ?'} AND ${name.sql} ${cursor.sql}
-       ORDER BY st.disabled_at IS NOT NULL, st.name COLLATE NOCASE, st.id LIMIT ?) `,
-    params: [
-      orgId,
-      ...(page.staffId === undefined ? [] : [page.staffId]),
-      ...name.params,
-      ...cursor.params,
-      page.limit + 1,
-    ],
+    sql: `WITH pg AS (SELECT st.id FROM scan_staff st WHERE st.org_id = ?${pg.sql}) `,
+    params: [orgId, ...pg.params],
   };
 }
 
