@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { BADGE_WIZARD_COPY as COPY } from '@/shared/copy/badge-wizard.ts';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { CodeField, crockfordCode } from '../../ui/code-field.tsx';
 import { FormField, Input } from '../../ui/index.ts';
@@ -77,7 +76,7 @@ export function PinStep({
             {...control}
             type="password"
             inputMode="numeric"
-            autoComplete="new-password"
+            autoComplete="off"
             maxLength={6}
             value={pin}
             onChange={(e) => onPin(digits(e.target.value))}
@@ -90,14 +89,13 @@ export function PinStep({
             {...control}
             type="password"
             inputMode="numeric"
-            autoComplete="new-password"
+            autoComplete="off"
             maxLength={6}
             value={again}
             onChange={(e) => onAgain(digits(e.target.value))}
           />
         )}
       </FormField>
-      <p className="text-xs text-fg-muted">{COPY.pinShort}</p>
     </form>
   );
 }

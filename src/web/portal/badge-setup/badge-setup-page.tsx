@@ -51,7 +51,7 @@ export function BadgeSetupPage({ badgeId }: { badgeId: string }) {
 function Setup({ badge }: { badge: MyBadge }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [code, setCode] = useState(() => heldCode() ?? '');
+  const [code, setCode] = useState(() => heldCode(badge.badgeId) ?? '');
   const [pin, setPin] = useState('');
   const [again, setAgain] = useState('');
   const [step, setStep] = useState<StepId>(() => resumeStep(badge, code !== ''));
@@ -148,7 +148,10 @@ function Setup({ badge }: { badge: MyBadge }) {
       <WizardFrame
         title={COPY.title}
         wizard={wizard}
-        onCancel={() => void navigate({ to: '/' })}
+        onCancel={() => {
+          spendHeldCode();
+          void navigate({ to: '/' });
+        }}
         bar={
           <SetupBar
             id={step}

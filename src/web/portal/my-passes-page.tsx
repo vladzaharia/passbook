@@ -237,7 +237,7 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
         pending={pages?.[0]?.pendingRemovals.length ?? 0}
         reissue={pages?.[0]?.reissueRequired ?? []}
       />
-      <BadgeSetupCard />
+      {selectedId ? null : <BadgeSetupCard />}
       {body}
     </>
   );

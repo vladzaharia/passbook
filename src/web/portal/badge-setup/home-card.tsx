@@ -14,7 +14,7 @@ export function BadgeSetupCard() {
   const badge = useQuery(myBadgesQuery).data?.items.find(needsSetup);
   if (!badge) return null;
   return (
-    <Link {...to(badge)} className="mb-4 block cursor-pointer">
+    <Link {...to(badge)} className="mb-14 block cursor-pointer">
       <Card>
         <CardBody className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
