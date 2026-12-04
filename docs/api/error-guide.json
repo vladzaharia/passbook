@@ -4529,6 +4529,12 @@
     "fix": "Pick a standard, active org.",
     "retryable": false
   },
+  "IDP_GROUP_NOT_DELEGABLE": {
+    "title": "Group not open to org rules",
+    "when": "The group is adopted from Polaris ID and its owner has not marked it delegable.",
+    "fix": "Ask the Polaris ID owner to mark the group delegable.",
+    "retryable": false
+  },
   "GROUP_NOT_FOUND": {
     "title": "Group not found",
     "when": "No live group has this key.",
