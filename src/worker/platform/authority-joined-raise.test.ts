@@ -13,7 +13,7 @@ vi.mock('./authority-tables.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./authority-tables.ts')>();
   return {
     ...real,
-    restrictedWriteRefusal: (table: string, purpose: string, op: string) =>
+    restrictedWriteRefusal: (table: string, purpose: string, op: 'insert' | 'change') =>
       op === 'change' && purpose === 'org_mode.scan.update'
         ? `${table} is insert-only.`
         : real.restrictedWriteRefusal(table, purpose, op),
