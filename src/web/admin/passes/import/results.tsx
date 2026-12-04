@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { PassImportDto } from '@/shared/contracts/pass-imports.ts';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
 import { orgPath } from '../../../lib/scope.ts';
-import { Button, ConfirmDialog, type ResultSpec, toast, useNow } from '../../../ui/index.ts';
+import { Badge, Button, ConfirmDialog, type ResultSpec, toast, useNow } from '../../../ui/index.ts';
 import { handOffToConnection } from '../../connections/import-handoff.ts';
 import { ChangeTheseLink } from '../change/entry-links.tsx';
 import { downloadImportFile, emailTheRest } from './api.ts';
@@ -13,6 +13,7 @@ import type { UndoResult } from './api-run.ts';
 import { FailedRows } from './failed-rows.tsx';
 import { ImportWizard, useImportSummary } from './import-wizard.tsx';
 import { Counters, RunningCard } from './run-card.tsx';
+import { stateBadge } from './state-tone.ts';
 import { STEP } from './steps.ts';
 import { canUndo, UndoCard, UndoSummary } from './undo-card.tsx';
 
@@ -39,7 +40,7 @@ export function ImportResults({
   const [mailing, setMailing] = useState(false);
   const [confirmMail, setConfirmMail] = useState(false);
   const p = imp.progress;
-  const skipped = imp.counts?.errors ?? 0;
+  const skipped = (imp.counts?.errors ?? 0) + (p?.skipped ?? 0);
   const holding = (imp.emailHoldUntil ?? 0) > now;
   const save = (file: 'errors.csv' | 'results.csv') =>
     downloadImportFile(imp.id, orgId, file).catch((e: unknown) =>
@@ -58,7 +59,7 @@ export function ImportResults({
     }
   }
 
-  const total = p ? p.created + p.updated + p.unchanged : 0;
+  const total = p ? p.created + p.updated : 0;
   const finish = () => void navigate({ href: `${orgPath(orgId, '/passes')}?importId=${imp.id}` });
   const again = () => void navigate({ href: orgPath(orgId, '/passes/import') });
   const emails = imp.email;
@@ -77,6 +78,11 @@ export function ImportResults({
   ];
   const body = p ? (
     <div className="flex flex-col gap-5 text-left">
+      {imp.state === 'failed' && !undo ? (
+        <div>
+          <Badge tone="danger">{stateBadge(imp).label}</Badge>
+        </div>
+      ) : null}
       {undo ? null : <Counters imp={imp} />}
       {undo ? (
         <UndoSummary result={undo} />
@@ -145,7 +151,11 @@ export function ImportResults({
   const result: ResultSpec | undefined = running
     ? undefined
     : {
-        title: undo ? C.undo.undone : C.done.title(total),
+        title: undo
+          ? C.undo.undone
+          : imp.state === 'failed'
+            ? C.done.stoppedTitle(total)
+            : C.done.title(total),
         line: undo
           ? undefined
           : imp.state === 'failed'
@@ -165,6 +175,8 @@ export function ImportResults({
       onStep={(step) => (step === STEP.source ? again() : undefined)}
       onCancel={again}
       result={result}
+      imp={imp}
+      locked={running}
       bar={null}
     >
       <RunningCard imp={imp} />

@@ -19,10 +19,12 @@ export function importModel(
   index: number,
   summary: ImportSummary,
   onStep: (step: number) => void,
+  locked = false,
 ): WizardStaged<ImportStepId> {
   const steps = IMPORT_STEPS.map((s, i) => ({
     ...s,
     summary: i < index ? summary[s.id] : undefined,
+    ...(locked && i < index ? { locked: true } : {}),
     state: i === index ? ('current' as const) : i < index ? ('done' as const) : ('todo' as const),
   }));
   return {

@@ -57,6 +57,8 @@ function Checking({
       summary={summary}
       onStep={onStep}
       onCancel={cancel}
+      locked
+      imp={imp}
       bar={<ImportBar label="Next" blocked onCancel={cancel} onNext={undefined} />}
     >
       <Card>

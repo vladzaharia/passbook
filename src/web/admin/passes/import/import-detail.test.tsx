@@ -42,7 +42,7 @@ describe('progress and results', () => {
     expect(bar.getAttribute('aria-valuenow')).toBe('120');
     done = true;
     await vi.advanceTimersByTimeAsync(2000);
-    expect(await screen.findByText('172 passes issued')).toBeTruthy();
+    expect(await screen.findByText('160 passes issued')).toBeTruthy();
     const settled = calls;
     await vi.advanceTimersByTimeAsync(6000);
     expect(calls).toBe(settled);
