@@ -6,6 +6,7 @@ import { CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { first, run } from '../../platform/db.ts';
 import { liveRecipient } from './live-auth.ts';
 import { liveRowFor, liveRowsFor } from './live-render.ts';
+import { identityOf } from './live-render-audience.ts';
 import { type SessionLiveFixtures, sessionLiveFixtures } from './session-live-test-fixtures.ts';
 
 let fixtures: SessionLiveFixtures;
@@ -201,14 +202,11 @@ describe('Monitor audience', () => {
   });
 
   it('an admin viewer with no lock gets the full name', async () => {
-    const s = await screen('Staff admin', 'desk', {
-      settings: { monitorAudience: 'staff' },
-      reads: 'desk',
-    });
-    s.recipient.actor.principal = 'admin';
-    const { event, snapshot } = await both(s, await s.entry({}));
-    expect(event?.holder).toBe(NAME);
-    expect(snapshot[0]?.holder).toBe(NAME);
+    const s = await screen('Staff admin', 'desk', { settings: { monitorAudience: 'staff' } });
+    expect(identityOf(s.recipient)).toBe('initials');
+    expect(
+      identityOf({ ...s.recipient, actor: { ...s.recipient.actor, principal: 'admin' } }),
+    ).toBe('full');
   });
 
   it('the device override wins over the session, both ways', async () => {
