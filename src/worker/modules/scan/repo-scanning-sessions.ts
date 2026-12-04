@@ -59,7 +59,7 @@ export const scanningSessionForDevice = (db: D1Database, orgId: string, scannerI
 export const dueHoursRows = (db: D1Database, now: number, limit: number, after: string | null) =>
   all<ScanningSessionRow>(
     db,
-    `${SELECT} WHERE s.status='active' AND s.hours_next_at IS NOT NULL AND s.hours_next_at<=?
+    `${SELECT} WHERE s.status='active' AND s.archived_at IS NULL AND s.hours_next_at IS NOT NULL AND s.hours_next_at<=?
     ${after === null ? '' : 'AND s.id>?'} ORDER BY s.id LIMIT ?`,
     [now, ...(after === null ? [] : [after]), limit],
   );

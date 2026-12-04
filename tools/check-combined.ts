@@ -27,6 +27,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
       'src/worker/modules/scan/routes-key-parity.test.ts',
+      'src/worker/modules/scan/scanning-session-archive-fence.test.ts',
       'test/polaris-binding/route-table.test.ts',
     ],
   },

@@ -5,8 +5,11 @@ ALTER TABLE scanning_sessions ADD COLUMN deleted_at INTEGER;
 CREATE INDEX scanning_sessions_archived ON scanning_sessions (org_id, mode, archived_at);
 
 -- A tombstone takes no further UPDATE, and deleted_at is set once.
+-- Deleting the user who created it only clears created_by (as scanning_sessions_fixed_columns allows).
 CREATE TRIGGER scanning_sessions_tombstone BEFORE UPDATE ON scanning_sessions
 WHEN OLD.deleted_at IS NOT NULL
+  AND NOT (OLD.created_by IS NOT NULL AND NEW.created_by IS NULL
+    AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.created_by))
 BEGIN SELECT RAISE(ABORT, 'scanning session deleted'); END;
 
 -- Archiving always ends the session first; an archived session keeps its status until it is restored.
@@ -31,3 +34,10 @@ BEGIN
   WHERE session_id = NEW.id AND org_id = NEW.org_id AND mode = NEW.mode
     AND state IN ('open', 'claimed', 'approved');
 END;
+
+-- A revoked device on an archived session stays revoked (the credential restore paths).
+CREATE TRIGGER scanners_restore_archived BEFORE UPDATE OF revoked_at ON scanners
+WHEN OLD.revoked_at IS NOT NULL AND NEW.revoked_at IS NULL AND EXISTS (
+  SELECT 1 FROM scanning_devices d JOIN scanning_sessions s ON s.id = d.session_id AND s.org_id = d.org_id
+  WHERE d.scanner_id = OLD.id AND s.archived_at IS NOT NULL)
+BEGIN SELECT RAISE(ABORT, 'scanning session archived'); END;

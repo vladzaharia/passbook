@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeOrg } from '../../../../test/helpers/index.ts';
 import { ARCHIVE_IDLE_MS } from './scanning-session-archive.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 
@@ -37,8 +38,8 @@ describe('archive and restore a scanning session', () => {
     const s = await parent('Paused');
     const d = await device(s.id, 'Door');
     await kit.env.DB.prepare(
-      `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, raised_at, expires_at)
-       VALUES ('help-sa1', ?, 'live', ?, ?, 'help', 'scanner_help', 'desk', ?, ?)`,
+      `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, raised_at, expires_at, idempotency_key)
+       VALUES ('help-sa1', ?, 'live', ?, ?, 'help', 'scanner_help', 'desk', ?, ?, 'help-sa1-key')`,
     )
       .bind(kit.org.id, s.id, d.id, kit.clock.now(), kit.clock.now() + DAY)
       .run();
@@ -102,7 +103,7 @@ describe('archive and restore a scanning session', () => {
     const base = `/scanning-sessions/${s.id}`;
     const writes: [string, string, unknown][] = [
       ['PATCH', base, { name: 'x' }],
-      ['POST', `${base}/hold`, { mode: 'open' }],
+      ['POST', `${base}/hold`, { action: 'clear' }],
       ['POST', `${base}/devices`, { name: 'd', surface: 'phone' }],
     ];
     for (const [method, path, body] of writes)
@@ -110,10 +111,33 @@ describe('archive and restore a scanning session', () => {
     expect((await call('GET', base)).status).toBe(200);
   });
 
-  it('gives 404 across orgs and 403 without the capability', async () => {
-    const { parent, userHeaders } = fixture;
+  it('gives 404 to a non-member, 403 with a read-only key and 404 across orgs for a key', async () => {
+    const { kit, fake, parent, userHeaders } = fixture;
     const s = await parent('Guarded');
-    expect((await archive(s.id, userHeaders)).status).toBe(403);
+    expect((await archive(s.id, userHeaders)).status).toBe(404);
+    fake.bindApiKeys(kit.env, kit.clock);
+    const read = fake.apiKey({ orgId: kit.org.id, scopes: ['scan-setup:read'] as never });
+    expect((await archive(s.id, read)).status).toBe(403);
+    const foreign = await makeOrg(kit.fx);
+    const other = fake.apiKey({
+      orgId: foreign.id,
+      scopes: ['scanning:write', 'scanning:manage'] as never,
+    });
+    await expectProblem(await archive(s.id, other), 404, 'SCANNING_SESSION_NOT_FOUND');
+    await status(s.id, 'ended');
+    const own = fake.apiKey({
+      orgId: kit.org.id,
+      scopes: ['scanning:write', 'scanning:manage'] as never,
+    });
+    const r = await archive(s.id, own);
+    expect(r.status, await r.clone().text()).toBe(200);
+    expect(await audits(s.id, 'scanning.session_archive')).toBe(1);
+    const row = await kit.env.DB.prepare(
+      "SELECT actor_type FROM audit_log WHERE target_id = ? AND action = 'scanning.session_archive'",
+    )
+      .bind(s.id)
+      .first<{ actor_type: string }>();
+    expect(row?.actor_type).toBe('api_key');
     expect((await archive('00000000-0000-4000-8000-000000000000')).status).toBe(404);
   });
 
