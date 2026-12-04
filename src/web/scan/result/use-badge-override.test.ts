@@ -30,13 +30,16 @@ const SUMMARY = {
 function setup(act$ = vi.fn().mockResolvedValue({})) {
   const onDone = vi.fn();
   const api = { act: act$, undo: vi.fn() } as never;
-  const h = renderHook(() =>
-    useBadgeOverride({
-      api,
-      claims: {} as InputClaims,
-      start: () => ({ kind: 'act', request }),
-      onDone,
-    }),
+  const h = renderHook(
+    ({ holdKey }: { holdKey: string | null }) =>
+      useBadgeOverride({
+        api,
+        claims: {} as InputClaims,
+        holdKey,
+        start: () => ({ kind: 'act', request }),
+        onDone,
+      }),
+    { initialProps: { holdKey: 'scan-1' as string | null } },
   );
   return { h, act$, onDone };
 }
@@ -55,8 +58,9 @@ describe('useBadgeOverride', () => {
     const { h } = setup();
     act(() => h.result.current.open());
     expect(h.result.current.view).toBe('listen');
-    act(() => flow.ui?.step('listening', SUMMARY));
+    act(() => flow.ui?.step('listening', SUMMARY, 77_000));
     expect(h.result.current.summary).toEqual(SUMMARY);
+    expect(h.result.current.until).toBe(77_000);
     expect(h.result.current.ms).toBe(120_000);
     act(() => flow.ui?.step('pin'));
     expect(h.result.current.view).toBe('pin');
@@ -79,14 +83,81 @@ describe('useBadgeOverride', () => {
     expect(h.result.current.line?.text).toContain(BADGE_REASON_COPY.level_too_low.headline);
   });
 
-  it('a wrong PIN shakes, then reopens with the wrong-PIN line', () => {
-    vi.useFakeTimers();
+  it('a wrong PIN keeps the override and its summary, and clears only the PIN', () => {
     const { h } = setup();
     act(() => h.result.current.open());
-    act(() => flow.ui?.result({ kind: 'refused', code: 'PIN_INVALID', status: 403 }));
+    act(() => flow.ui?.step('listening', SUMMARY, 77_000));
+    act(() => flow.ui?.step('pin', undefined, 50_000));
+    flow.cancel.mockClear();
+    act(() => flow.ui?.notice?.('wrong_pin'));
     expect(h.result.current.shake).toBe(1);
-    act(() => vi.advanceTimersByTime(500));
+    expect(h.result.current.view).toBe('pin');
+    expect(h.result.current.summary).toEqual(SUMMARY);
+    expect(h.result.current.armed).toBe(true);
     expect(h.result.current.line).toEqual({ tone: 'bad', text: COPY.wrongPin });
+    expect(flow.cancel).not.toHaveBeenCalled();
+  });
+
+  it('the keypad is armed only while a flow is open', async () => {
+    const { h } = setup();
+    expect(h.result.current.armed).toBe(false);
+    act(() => h.result.current.open());
+    expect(h.result.current.armed).toBe(true);
+    await settle({ kind: 'network' });
+    expect(h.result.current.armed).toBe(false);
+  });
+
+  it('a timeout closes the override', async () => {
+    const { h } = setup();
+    act(() => h.result.current.open());
+    act(() => flow.ui?.step('listening', SUMMARY, 77_000));
+    await settle({ kind: 'timeout' });
+    expect(h.result.current.view).toBe('idle');
+    expect(h.result.current.armed).toBe(false);
+  });
+
+  it('does not open without a hold', () => {
+    const { h } = setup();
+    h.rerender({ holdKey: null });
+    act(() => h.result.current.open());
+    expect(flow.ui).toBeNull();
+    expect(h.result.current.view).toBe('idle');
+  });
+
+  it.each([
+    ['the hold changes', 'scan-2'],
+    ['the hold ends (offline, badges off, verdict gone)', null],
+  ])('closes the override when %s, and a door read no longer reaches it', async (_n, next) => {
+    const { h, act$ } = setup();
+    act(() => h.result.current.open());
+    act(() => flow.ui?.step('listening', SUMMARY, 77_000));
+    flow.cancel.mockClear();
+    const stale = flow.ui;
+    h.rerender({ holdKey: next });
+    expect(flow.cancel).toHaveBeenCalledOnce();
+    expect(h.result.current.view).toBe('idle');
+    expect(h.result.current.summary).toBe(SUMMARY);
+    // A grant that still arrives for the old hold is not redeemed against the new one.
+    await act(async () => stale?.result({ kind: 'grant', overrideId: 'o1', expiresAt: 0 }));
+    expect(act$).not.toHaveBeenCalled();
+    expect(h.result.current.view).toBe('idle');
+  });
+
+  it('refuses to redeem when the hold changed before the effect ran', async () => {
+    const { h, act$ } = setup();
+    act(() => h.result.current.open());
+    const stale = flow.ui;
+    h.rerender({ holdKey: 'scan-2' });
+    await act(async () => stale?.result({ kind: 'grant', overrideId: 'o1', expiresAt: 0 }));
+    expect(act$).not.toHaveBeenCalled();
+  });
+
+  it('cancels an open flow on unmount', () => {
+    const { h } = setup();
+    act(() => h.result.current.open());
+    flow.cancel.mockClear();
+    h.unmount();
+    expect(flow.cancel).toHaveBeenCalledOnce();
   });
 
   it('done ends the hold', () => {

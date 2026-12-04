@@ -121,6 +121,7 @@ const badge = (over: Partial<BadgeOverride> = {}): BadgeOverride => ({
   ms: 0,
   line: null,
   shake: 0,
+  armed: false,
   approvedAt: null,
   open: vi.fn(),
   close: vi.fn(),
@@ -140,13 +141,18 @@ describe('the dock with badges on', () => {
     expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
   });
 
-  it('a refused badge leaves its line and the PIN', () => {
+  it('a refused badge leaves its line, Use badge and the PIN', () => {
     dock(
       needs(true),
       approval({ badge: badge({ view: 'refused', line: { tone: 'bad', text: 'Needs more.' } }) }),
     );
     expect(screen.getByText('Needs more.')).toBeVisible();
-    expect(screen.queryByTestId('scan-override-badge')).toBeNull();
+    expect(screen.getByTestId('scan-override-badge')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
+  });
+
+  it('shows Use badge when no online manager can approve', () => {
+    dock(needs(false), approval({ badge: badge() }));
+    expect(screen.getByTestId('scan-override-badge')).toBeVisible();
   });
 });

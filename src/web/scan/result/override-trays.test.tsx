@@ -22,6 +22,7 @@ function o(view: BadgeOverride['view'], extra: Partial<BadgeOverride> = {}): Bad
     ms: 120_000,
     line: null,
     shake: 0,
+    armed: true,
     approvedAt: null,
     open: vi.fn(),
     close: vi.fn(),

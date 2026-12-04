@@ -10,7 +10,7 @@ import {
 import type { InputClaims } from '../input/claim.ts';
 import { overrideRefusal } from '../result/use-badge-override.ts';
 import { badgeClock } from './use-badge-input.ts';
-import { type BadgeLine, SHAKE_MS } from './use-badge-sign-in.ts';
+import type { BadgeLine } from './use-badge-sign-in.ts';
 
 /** `listen`: no badge in the session yet, so the badge comes first. `pin`: the badge PIN alone. */
 export type StepUpView = 'idle' | 'listen' | 'pin';
@@ -20,6 +20,8 @@ export interface BadgeStepUpState {
   checking: boolean;
   line: BadgeLine | null;
   shake: number;
+  /** A flow is open: the keypad takes digits only then. */
+  armed: boolean;
 }
 
 export interface BadgeStepUp extends BadgeStepUpState {
@@ -37,13 +39,18 @@ export interface BadgeStepUpDeps {
   onSession: (session: ScanSession) => void;
 }
 
-const IDLE: BadgeStepUpState = { view: 'idle', checking: false, line: null, shake: 0 };
+const IDLE: BadgeStepUpState = {
+  view: 'idle',
+  checking: false,
+  line: null,
+  shake: 0,
+  armed: false,
+};
 
 /** "Needs High. Enter your badge PIN." over the sign-in's keypad (D12); every end wipes the PIN. */
 export function useBadgeStepUp(d: BadgeStepUpDeps): BadgeStepUp {
   const [state, setState] = useState<BadgeStepUpState>(IDLE);
   const flow = useRef<BadgeFlow | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(true);
   const deps = useRef(d);
   deps.current = d;
@@ -55,7 +62,7 @@ export function useBadgeStepUp(d: BadgeStepUpDeps): BadgeStepUp {
   const open = useCallback(() => {
     flow.current?.cancel();
     const first = deps.current.hasBadge ? 'pin' : 'listen';
-    patch({ view: first, checking: false, line: null });
+    patch({ view: first, checking: false, line: null, armed: true });
     flow.current = openBadgeFlow(
       { api: deps.current.api, claims: deps.current.claims, clock: badgeClock },
       { kind: 'step_up' },
@@ -66,9 +73,18 @@ export function useBadgeStepUp(d: BadgeStepUpDeps): BadgeStepUp {
         },
         notice: (why) => {
           if (why === 'not_badge') patch({ line: { tone: 'warn', text: COPY.notBadge } });
+          if (why === 'wrong_pin' && live.current)
+            setState((s) => ({
+              ...s,
+              checking: false,
+              shake: s.shake + 1,
+              line: { tone: 'bad', text: COPY.wrongPin },
+            }));
         },
+        retryPin: true,
         result: (r) => {
           flow.current = null;
+          patch({ armed: false });
           settleRef.current(r);
         },
       },
@@ -84,17 +100,6 @@ export function useBadgeStepUp(d: BadgeStepUpDeps): BadgeStepUp {
     if (r.kind === 'network')
       return patch({ checking: false, line: { tone: 'bad', text: COPY.needsConnection } });
     if (r.kind !== 'refused') return patch(IDLE);
-    if (r.code === 'PIN_INVALID') {
-      setState((s) => ({ ...s, checking: false, shake: s.shake + 1 }));
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => {
-        timer.current = null;
-        if (!live.current) return;
-        open();
-        patch({ line: { tone: 'bad', text: COPY.wrongPin } });
-      }, SHAKE_MS);
-      return;
-    }
     patch({ checking: false, line: overrideRefusal(r.code) });
   };
 
@@ -102,7 +107,6 @@ export function useBadgeStepUp(d: BadgeStepUpDeps): BadgeStepUp {
     live.current = true;
     return () => {
       live.current = false;
-      if (timer.current) clearTimeout(timer.current);
       flow.current?.cancel();
       flow.current = null;
     };

@@ -1,11 +1,9 @@
-import { ShieldCheck } from 'lucide-react';
 import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import {
   ASSURANCE_LEVEL_LABEL,
   SCAN_BADGE_COPY as COPY,
 } from '../../../shared/copy/scan-badges.ts';
-import { requestStepUp } from '../../lib/step-up.ts';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
 import { fill } from '../ui/copy.ts';
@@ -22,7 +20,7 @@ const IDLE_MS = 30_000;
 
 /**
  * "Needs High. Enter your badge PIN." over the sign-in's keypad. Without a badge in the session
- * the badge comes first. The top level is Polaris ID alone, through the shared sheet.
+ * the badge comes first. The top level is an admin's alone: the line says so.
  */
 export function StepUpTray({ s, needs }: { s: BadgeStepUp; needs: AssuranceLevel }) {
   const title = fill(COPY.needsLevel, { level: ASSURANCE_LEVEL_LABEL[needs] });
@@ -33,18 +31,6 @@ export function StepUpTray({ s, needs }: { s: BadgeStepUp; needs: AssuranceLevel
           <p className="scan-ovr-title">{COPY.needsTop}</p>
         </div>
         <div className="grid gap-2 pt-3">
-          <button
-            type="button"
-            className="scan-tray-btn"
-            data-variant="filled"
-            onClick={() => {
-              s.close();
-              requestStepUp();
-            }}
-          >
-            <ShieldCheck aria-hidden size={20} />
-            {COPY.stepUp}
-          </button>
           <button type="button" className="scan-tray-btn" onClick={s.close}>
             {SCAN_COPY.actions.cancel}
           </button>
@@ -69,7 +55,7 @@ export function StepUpTray({ s, needs }: { s: BadgeStepUp; needs: AssuranceLevel
 }
 
 function StepUpPin({ s, title }: { s: BadgeStepUp; title: string }) {
-  const busy = s.checking;
+  const busy = s.checking || !s.armed;
   const pin = usePinDraft({ length: LENGTH, idleMs: IDLE_MS, disabled: busy, onFull: s.submitPin });
   return (
     <Tray label={title} onClose={s.close} height={600} testId="scan-step-up-pin">

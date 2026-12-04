@@ -4,6 +4,7 @@
  * It does not use the shared `api` client: a paired scanner sends no mode header (bound on the server),
  * its CSRF secret stays in memory, and a 429 must surface `Retry-After`.
  */
+
 import type { z } from 'zod';
 import {
   type SignOutRequestSchema,
@@ -78,6 +79,7 @@ import {
   type ScanApiDeps,
   scopeQuery,
 } from './scan-api-support.ts';
+import { noteServerDate } from './server-clock.ts';
 
 export { ScanApiError } from './errors.ts';
 export type { ScanApiDeps } from './scan-api-support.ts';
@@ -120,6 +122,7 @@ export function createScanApi(deps: ScanApiDeps) {
       if (call.signal?.aborted) throw cause;
       throw new ScanApiError({ status: 0, code: 'network', detail: 'No connection.' });
     }
+    noteServerDate(res);
     const text = await res.text();
     let data: unknown;
     try {

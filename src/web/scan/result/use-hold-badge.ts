@@ -21,14 +21,16 @@ export function useHoldBadge(
 ): BadgeOverride | undefined {
   const l = s.loop;
   const hold = l.s === 'verdict' && l.outcome.reason === 'needs_approval' ? l : null;
+  const active = hold !== null && s.online && session.badges === true;
   const badge = useBadgeOverride({
     api,
     claims,
+    holdKey: active ? hold.input.id : null,
     start: () => {
       const act = hold ? helpRaiseOf(hold, s.scope.direction)?.act : undefined;
       return act ? { kind: 'act', request: act } : null;
     },
     onDone: () => dispatch({ type: 'dismiss' }),
   });
-  return hold && s.online && session.badges === true ? badge : undefined;
+  return active ? badge : undefined;
 }

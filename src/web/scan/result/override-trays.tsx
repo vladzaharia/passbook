@@ -66,7 +66,7 @@ export function OverrideListenTray({ o }: { o: BadgeOverride }) {
 
 /** The manager's badge PIN: the summary stays, the read is a row, the digits never leave the draft. */
 export function OverridePinTray({ o }: { o: BadgeOverride }) {
-  const busy = o.step === 'checking';
+  const busy = o.step === 'checking' || !o.armed;
   const pin = usePinDraft({ length: LENGTH, idleMs: IDLE_MS, disabled: busy, onFull: o.submitPin });
   return (
     <Tray label={COPY.enterPin} onClose={o.close} height={640} testId="scan-override-pin">

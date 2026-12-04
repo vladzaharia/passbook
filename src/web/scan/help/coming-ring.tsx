@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { serverNow } from '../api/server-clock.ts';
 import './coming.css';
 
 /** Go to device gives the requester 5:00 (D14). */
 export const COMING_MS = 5 * 60_000;
 
-/** Whole seconds left until `until`, ticking once a second; 0 once it passes. */
-export function useCountdown(until: number, now: () => number = Date.now): number {
+/** Whole seconds left until the server's `until`, on the server's clock, ticking once a second; 0 once it passes. */
+export function useCountdown(until: number, now: () => number = serverNow): number {
   const [secs, setSecs] = useState(() => secsLeft(until, now()));
   useEffect(() => {
     const tick = () => setSecs(secsLeft(until, now()));

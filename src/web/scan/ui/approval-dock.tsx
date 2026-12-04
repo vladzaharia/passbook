@@ -48,7 +48,7 @@ const whoOf = (o: ScanOutcome): string | undefined => {
 /**
  * A `needs_approval` hold on a handheld. With badges on, Use badge leads, then Enter PIN and Ask a
  * manager; a refused badge leaves its line and the other two. Without badges, Manager PIN is the
- * primary. Done is the way out. With nobody who may approve, the dock says to ask an admin.
+ * primary. Done is the way out. With nobody who may approve, the dock says to ask an admin; Use badge stays, since a manager at the device can still use theirs and a refusal leaves it for another try.
  */
 export function ApprovalDock(props: {
   outcome: ScanOutcome;
@@ -86,7 +86,7 @@ function HeldApproval({
   useEffect(() => {
     if (approval.note) setOpen(true);
   }, [approval.note]);
-  const leads = Boolean(badge) && !nobody && badge?.view !== 'refused';
+  const leads = Boolean(badge);
   const pinLabel = badge
     ? SCAN_BADGE_COPY.pinAction
     : approval.code
@@ -127,9 +127,9 @@ function HeldApproval({
         <AskHelp help={approval.help} onPin={() => setOpen(true)} badges={Boolean(badge)} />
       ) : null}
       <DockButton
-        primary={nobody}
-        variant={nobody ? 'filled' : 'gray'}
-        shape={nobody ? undefined : 'fixed'}
+        primary={nobody && !leads}
+        variant={nobody && !leads ? 'filled' : 'gray'}
+        shape={nobody && !leads ? undefined : 'fixed'}
         onClick={() => dispatch({ type: 'dismiss' })}
       >
         {SCAN_HANDHELD_COPY.sheet.done}
@@ -147,7 +147,7 @@ function HeldApproval({
           onCancel={() => setOpen(false)}
         />
       ) : null}
-      {!open && !nobody ? <OverrideTrays o={badge} timeZone={approval.timeZone} /> : null}
+      {!open ? <OverrideTrays o={badge} timeZone={approval.timeZone} /> : null}
     </>
   );
 }

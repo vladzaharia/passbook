@@ -4,11 +4,12 @@ import type {
   OverrideStartSchema,
   OverrideSummarySchema,
 } from '../../../shared/contracts/scan-badges.ts';
+import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { BADGE_REASON_COPY, SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { badgeClock } from '../boot/use-badge-input.ts';
-import { type BadgeLine, refusalLine, SHAKE_MS } from '../boot/use-badge-sign-in.ts';
+import { type BadgeLine, refusalLine } from '../boot/use-badge-sign-in.ts';
 import {
   type BadgeFlow,
   type BadgeResult,
@@ -32,6 +33,8 @@ export interface BadgeOverrideState {
   ms: number;
   line: BadgeLine | null;
   shake: number;
+  /** A flow is open: the keypad takes digits only then. */
+  armed: boolean;
   /** When the held act went through with the grant: the receipt's time. */
   approvedAt: number | null;
 }
@@ -53,6 +56,7 @@ const IDLE: BadgeOverrideState = {
   ms: 0,
   line: null,
   shake: 0,
+  armed: false,
   approvedAt: null,
 };
 
@@ -81,6 +85,8 @@ export interface BadgeOverrideDeps {
     | 'overrideConfirm'
   >;
   claims: InputClaims;
+  /** Which hold the override is for, or null when none can be overridden. A change closes it. */
+  holdKey: string | null;
   /** The held act as the server re-derives it, or null when nothing is held. */
   start: () => OverrideStart | null;
   /** Ends the hold once the receipt is read. */
@@ -96,7 +102,8 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
   const [state, setState] = useState<BadgeOverrideState>(IDLE);
   const flow = useRef<BadgeFlow | null>(null);
   const held = useRef<OverrideStart | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The hold this override started for. */
+  const opened = useRef<string | null>(null);
   const live = useRef(true);
   const deps = useRef(d);
   deps.current = d;
@@ -106,27 +113,51 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
 
   const settleRef = useRef<(r: BadgeResult) => void>(() => undefined);
   const open = useCallback(() => {
-    const start = deps.current.start();
+    const key = deps.current.holdKey;
+    const start = key === null ? null : deps.current.start();
     if (!start) return;
     flow.current?.cancel();
     held.current = start;
-    patch({ view: 'listen', step: 'starting', summary: null, line: null, approvedAt: null });
+    opened.current = key;
+    patch({
+      view: 'listen',
+      step: 'starting',
+      summary: null,
+      line: null,
+      approvedAt: null,
+      armed: true,
+    });
     flow.current = openBadgeFlow(
       { api: deps.current.api, claims: deps.current.claims, clock: badgeClock },
       { kind: 'override', start },
       {
         step: (step, summary, until) => {
           const now = badgeClock.now();
-          if (summary) return patch({ step, summary, until: now + 120_000, ms: 120_000 });
+          if (summary)
+            return patch({
+              step,
+              summary,
+              ms: BADGE_LIMITS.overrideChallengeMs,
+              ...(until !== undefined ? { until } : {}),
+            });
           if (step === 'pin')
             return patch({ step, view: 'pin', until: until ?? now + 60_000, ms: 60_000 });
           patch({ step });
         },
         notice: (why) => {
           if (why === 'not_badge') patch({ line: { tone: 'warn', text: COPY.notBadge } });
+          if (why === 'wrong_pin' && live.current)
+            setState((s) => ({
+              ...s,
+              step: 'pin',
+              shake: s.shake + 1,
+              line: { tone: 'bad', text: COPY.wrongPin },
+            }));
         },
+        retryPin: true,
         result: (r) => {
           flow.current = null;
+          patch({ armed: false });
           settleRef.current(r);
         },
       },
@@ -136,6 +167,10 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
   async function redeem(overrideId: string) {
     const start = held.current;
     if (!start) return;
+    if (opened.current === null || opened.current !== deps.current.holdKey) {
+      held.current = null;
+      return patch({ view: 'idle', line: null });
+    }
     const approval = { overrideId };
     try {
       if (start.kind === 'act') await deps.current.api.act({ ...start.request, approval });
@@ -165,17 +200,6 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
         return void redeem(r.overrideId);
       case 'refused':
         if (r.code === 'INPUT_BUSY') return patch({ view: 'idle', line: null });
-        if (r.code === 'PIN_INVALID') {
-          setState((s) => ({ ...s, step: 'pin', shake: s.shake + 1 }));
-          if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => {
-            timer.current = null;
-            if (!live.current) return;
-            open();
-            patch({ line: { tone: 'bad', text: COPY.wrongPin } });
-          }, SHAKE_MS);
-          return;
-        }
         return patch({ view: 'refused', line: overrideRefusal(r.code) });
     }
   }
@@ -185,7 +209,6 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
     live.current = true;
     return () => {
       live.current = false;
-      if (timer.current) clearTimeout(timer.current);
       flow.current?.cancel();
       flow.current = null;
     };
@@ -194,11 +217,19 @@ export function useBadgeOverride(d: BadgeOverrideDeps): BadgeOverride {
   const close = useCallback(() => {
     flow.current?.cancel();
     flow.current = null;
-    patch({ view: 'idle', line: null });
+    held.current = null;
+    opened.current = null;
+    patch({ view: 'idle', line: null, armed: false });
   }, [patch]);
+  // The hold ended, changed, or the device can no longer override it: nothing of the old one stays.
+  const { holdKey } = d;
+  useEffect(() => {
+    if (opened.current !== null && opened.current !== holdKey) close();
+  }, [holdKey, close]);
   const submitPin = useCallback((pin: string) => flow.current?.submitPin(pin), []);
   const done = useCallback(() => {
     held.current = null;
+    opened.current = null;
     setState(IDLE);
     deps.current.onDone();
   }, []);

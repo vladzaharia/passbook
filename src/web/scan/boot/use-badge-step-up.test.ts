@@ -62,14 +62,25 @@ describe('useBadgeStepUp', () => {
     expect(h.result.current.view).toBe('idle');
   });
 
-  it('a wrong PIN shakes and reopens with the wrong-PIN line', () => {
-    vi.useFakeTimers();
+  it('a wrong PIN shakes, keeps the PIN step and shows the wrong-PIN line', () => {
     const { h } = setup(true);
     act(() => h.result.current.open());
-    act(() => flow.ui?.result({ kind: 'refused', code: 'PIN_INVALID', status: 403 }));
+    flow.cancel.mockClear();
+    act(() => flow.ui?.notice?.('wrong_pin'));
     expect(h.result.current.shake).toBe(1);
-    act(() => vi.advanceTimersByTime(500));
+    expect(h.result.current.view).toBe('pin');
+    expect(h.result.current.armed).toBe(true);
     expect(h.result.current.line).toEqual({ tone: 'bad', text: COPY.wrongPin });
+    expect(flow.cancel).not.toHaveBeenCalled();
+  });
+
+  it('is armed only while a flow is open', () => {
+    const { h } = setup(true);
+    expect(h.result.current.armed).toBe(false);
+    act(() => h.result.current.open());
+    expect(h.result.current.armed).toBe(true);
+    act(() => flow.ui?.result({ kind: 'network' }));
+    expect(h.result.current.armed).toBe(false);
   });
 
   it('no connection leaves a line', () => {

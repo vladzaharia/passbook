@@ -1,12 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
 import { StepUpPill } from '../ui/step-up-pill.tsx';
 import { StepUpTray } from './step-up-tray.tsx';
 import type { BadgeStepUp } from './use-badge-step-up.ts';
-
-const stepUp = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('../../lib/step-up.ts', () => ({ requestStepUp: stepUp.request }));
 
 function s(view: BadgeStepUp['view']): BadgeStepUp {
   return {
@@ -14,6 +11,7 @@ function s(view: BadgeStepUp['view']): BadgeStepUp {
     checking: false,
     line: null,
     shake: 0,
+    armed: true,
     open: vi.fn(),
     close: vi.fn(),
     submitPin: vi.fn(),
@@ -33,12 +31,12 @@ describe('StepUpTray', () => {
     expect(screen.getByTestId('scan-step-up-listen')).toHaveTextContent(COPY.showBadge);
   });
 
-  it('the top level goes to Polaris ID', () => {
+  it('the top level is the plain refusal line with Cancel only', () => {
     const state = s('pin');
     render(<StepUpTray s={state} needs="top" />);
-    fireEvent.click(screen.getByRole('button', { name: COPY.stepUp }));
-    expect(state.close).toHaveBeenCalled();
-    expect(stepUp.request).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('scan-step-up-top')).toHaveTextContent(COPY.needsTop);
+    expect(screen.queryByRole('button', { name: COPY.stepUp })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });
 
