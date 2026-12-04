@@ -28,6 +28,8 @@ export const pinRequired = () =>
 export interface SetupOptions {
   /** Every screen callback throws, as a broken sheet would. */
   uiThrows?: boolean;
+  /** The sheet keeps the flow open on a wrong PIN. */
+  retryPin?: boolean;
   scope?: ScanApiDeps['scope'];
   refreshConfig?: () => Promise<void>;
 }
@@ -78,6 +80,8 @@ export function setup(
   const steps: BadgeStep[] = [];
   /** The PIN deadlines the flow passed with `step('pin')`. */
   const untils: number[] = [];
+  /** The deadlines passed with the override summary. */
+  const summaryUntils: (number | undefined)[] = [];
   const results: BadgeResult[] = [];
   const notices: BadgeNotice[] = [];
   const boom = () => {
@@ -89,10 +93,12 @@ export function setup(
         ? boom
         : (s, _summary, until) => {
             steps.push(s);
+            if (_summary) summaryUntils.push(until);
             if (until !== undefined) untils.push(until);
           },
       result: opts.uiThrows ? boom : (r) => void results.push(r),
       notice: opts.uiThrows ? boom : (n) => void notices.push(n),
+      ...(opts.retryPin ? { retryPin: true } : {}),
     });
   const present = (code = CODE) => claims.route({ method: 'wedge', code });
   const flush = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -109,6 +115,7 @@ export function setup(
     claims,
     steps,
     untils,
+    summaryUntils,
     results,
     notices,
     open,
