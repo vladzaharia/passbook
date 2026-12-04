@@ -63,4 +63,4 @@ export const AccessRequestSchema = z.object({
     ),
 });
 
-export type AccessRequest = z.infer<typeof AccessRequestSchema>;
+export type AccessRequest = Omit<z.infer<typeof AccessRequestSchema>, 'turnstileToken'>;
