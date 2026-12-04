@@ -74,13 +74,17 @@ describe('Instructions', () => {
       s.check ? { ...s, check: { state: 'ok' as const, label: 'Call seen', at: AT } } : s,
     );
     rerender(<Instructions label="Set up the key" steps={passed} />);
-    expect(screen.getByRole('heading', { name: /Wait for it here\s?\(done\)/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Wait for it here\s?\(done\)/ }),
+    ).toBeInTheDocument();
     expect(screen.getByText('3:42 PM')).toBeInTheDocument();
   });
 
   it('remembers Done ticks per key, and still ticks without storage', async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<Instructions label="Set up the key" steps={STEPS} storageKey="k" />);
+    const { unmount } = render(
+      <Instructions label="Set up the key" steps={STEPS} storageKey="k" />,
+    );
     await user.click(screen.getAllByRole('checkbox', { name: 'Done' })[0] as HTMLElement);
     expect(JSON.parse(localStorage.getItem('k') ?? '[]')).toEqual(['store']);
     unmount();
@@ -105,9 +109,9 @@ describe('Instructions', () => {
     setViewport(390);
     const user = userEvent.setup();
     render(<Instructions label="Set up the key" steps={STEPS} />);
-    const heads = within(list()).getAllByRole('button', { expanded: false }).concat(
-      within(list()).getAllByRole('button', { expanded: true }),
-    );
+    const heads = within(list())
+      .getAllByRole('button', { expanded: false })
+      .concat(within(list()).getAllByRole('button', { expanded: true }));
     expect(heads).toHaveLength(3);
     expect(screen.getByRole('button', { name: /Store the key/ })).toHaveAttribute(
       'aria-expanded',

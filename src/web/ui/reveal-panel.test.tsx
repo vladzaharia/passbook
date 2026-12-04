@@ -49,7 +49,12 @@ describe('RevealPanel', () => {
     render(
       <RevealPanel
         values={[
-          { kind: 'qr', label: 'Pairing QR', value: 'https://passbook.mobile/p', caption: 'Scan it' },
+          {
+            kind: 'qr',
+            label: 'Pairing QR',
+            value: 'https://passbook.mobile/p',
+            caption: 'Scan it',
+          },
         ]}
       />,
     );
