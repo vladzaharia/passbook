@@ -516,7 +516,7 @@ describe('a USB reader', () => {
       at(100),
     );
     const cmd = assignCmd(r.cmds, 'assign.inspect');
-    expect(cmd.tag).toEqual({ uid: '04a2b3c4', tech: 'unknown', source: 'native' });
+    expect(cmd.tag).toEqual({ uid: '04a2b3c4', tech: 'unknown', source: 'keyboard' });
     expect(assignOf(r.state)?.tag?.sig).toBe('t:04a2b3c4');
   });
 

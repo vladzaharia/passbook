@@ -43,3 +43,14 @@ describe('tagReaderOf', () => {
     ).toBe(false);
   });
 });
+
+describe('tagReaderOf with a ready external reader', () => {
+  const web = { supported: false, status: 'idle' as const };
+  const ios = { nfc: { formats: ['tag-uid'], continuous: false } } as never;
+  const android = { nfc: { formats: ['tag-uid'], continuous: true } } as never;
+  it('an iPhone with a reader becomes a door reader; the built-in continuous reader stays', () => {
+    expect(tagReaderOf(ios, web, 'none', true).kind).toBe('external');
+    expect(tagReaderOf(ios, web, 'none').kind).toBe('sheet');
+    expect(tagReaderOf(android, web, 'none', true).kind).toBe('continuous');
+  });
+});

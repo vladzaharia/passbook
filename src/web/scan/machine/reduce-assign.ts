@@ -5,8 +5,8 @@
  */
 
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
-import { WEDGE_UID } from '../assign/tag-reader.ts';
 import type { TagRead } from '../assign/types.ts';
+import { parseKeyboardTag } from '../input/reader/keyboard-tag.ts';
 import { isCompleteRead } from '../input/reader/read-tag.ts';
 import type { ScanInput } from '../input/types.ts';
 import {
@@ -119,14 +119,11 @@ export function assignRead(s: MachineState, input: ScanInput, env: Env): Out {
   const a = s.assign;
   if (!a) return same(s);
   const { now } = env;
-  // A USB reader types the tag's ID like a barcode: at the tag step an ID-shaped code is the tag.
+  // A keyboard-mode reader types the tag's ID like a barcode: at the tag step an ID-shaped code is the tag.
   const typed =
-    !input.tag &&
-    (a.step === 'tag' || a.step === 'error') &&
-    input.method === 'wedge' &&
-    input.code !== undefined &&
-    WEDGE_UID.test(input.code)
-      ? ({ uid: input.code.toLowerCase(), tech: 'unknown', source: 'native' } satisfies TagRead)
+    !input.tag && (a.step === 'tag' || a.step === 'error') && input.method === 'wedge' && input.code
+      ? (parseKeyboardTag(input.code, { role: 'scan', settings: null, assignStep: true }) ??
+        undefined)
       : undefined;
   const tag: TagRead | undefined = input.tag ?? typed;
   const noting = (kind: 'is_pass' | 'is_tag'): Out =>
