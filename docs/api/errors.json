@@ -625,6 +625,15 @@
       ]
     },
     {
+      "code": "APPLE_REGISTRATION_RACE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "apple"
+      ]
+    },
+    {
       "code": "APPLE_UNAUTHORIZED",
       "statuses": [
         401
