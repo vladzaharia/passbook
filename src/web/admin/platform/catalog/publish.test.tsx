@@ -36,9 +36,33 @@ const diff = {
   changes: [{ path: 'planValues.starter.templates', before: 10, after: 12 }],
 };
 
+const impact = (over: Record<string, unknown> = {}) => ({
+  version: 2,
+  raises: 0,
+  holdHours: 24,
+  changes: [],
+  ...over,
+});
+
+const hold = (over: Record<string, unknown> = {}) => ({
+  held: true,
+  holdId: 'h1',
+  version: 2,
+  movePrices: 'none',
+  noticeDays: 30,
+  raises: ['templates'],
+  scheduledFor: 1_800_000_000_000,
+  createdAt: 1,
+  cancelledAt: null,
+  startedAt: null,
+  ...over,
+});
+
 function setup(extra: Record<string, FetchHandler> = {}) {
   return {
     ...handlers,
+    [`${BASE}/2/impact`]: () => json(impact()),
+    [`${BASE}/2/publish-hold`]: () => problem(404, 'CATALOG_HOLD_NOT_FOUND', 'No hold.'),
     [`${BASE}/2/validate`]: () => json(valid()),
     [`${BASE}/2/diff`]: () => json(diff),
     ...extra,
@@ -508,5 +532,44 @@ describe('plan icons', () => {
     await next(user);
     await next(user);
     expect(dialog.querySelector('[data-plan-icon="starter"]')).not.toBeNull();
+  });
+});
+
+describe('publish hold', () => {
+  const raising = impact({
+    raises: 1,
+    changes: [{ key: 'templates', preset: 'starter', kind: 'up', orgs: 3 }],
+  });
+
+  it('lists the impact per gate and says a raise applies after 24 h', async () => {
+    const user = await open({ [`${BASE}/2/impact`]: () => json(raising) });
+    const dialog = await openDialog(user);
+    expect(await within(dialog).findByText('Up, 3 organizations')).toBeInTheDocument();
+    await next(user);
+    await next(user);
+    expect(screen.getByText('Applies after 24 h')).toBeInTheDocument();
+  });
+
+  it('shows the hold after a raising publish and cancels it', async () => {
+    let cancelled = 0;
+    const user = await open({
+      [`${BASE}/2/impact`]: () => json(raising),
+      [`${BASE}/2/publish`]: () => json(hold(), 202),
+      [`${BASE}/2/publish/cancel`]: () => {
+        cancelled += 1;
+        return json(hold({ cancelledAt: 2 }));
+      },
+    });
+    await toReview(user);
+    await user.click(publishBtn());
+    expect(await screen.findByText(/^Applies after 24 h, /)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel publish' }));
+    await waitFor(() => expect(cancelled).toBe(1));
+  });
+
+  it('offers the cancel from the page while a hold is open', async () => {
+    const user = await open({ [`${BASE}/2/publish-hold`]: () => json(hold()) });
+    await user.click(await screen.findByRole('button', { name: 'Publish held' }));
+    expect(await screen.findByRole('button', { name: 'Cancel publish' })).toBeInTheDocument();
   });
 });

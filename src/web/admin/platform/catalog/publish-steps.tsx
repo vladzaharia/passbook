@@ -1,4 +1,5 @@
-import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import type { CatalogImpact, PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import { CATALOG_HOLD_COPY } from '@/shared/copy/catalog-hold.ts';
 import {
   FormField,
   NumberField,
@@ -9,6 +10,7 @@ import {
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import type { MatrixPlan } from './matrix-model.ts';
 import { groupChanges, PublishChanges } from './publish-changes.tsx';
+import { PublishImpact } from './publish-impact.tsx';
 import type { CatalogDiff } from './publish-queries.ts';
 
 export type PublishStepId = 'changes' | 'prices' | 'review';
@@ -48,7 +50,9 @@ export function StepChanges({
   failed,
   errors,
   plans,
+  impact,
 }: {
+  impact?: CatalogImpact | undefined;
   diff: CatalogDiff | undefined;
   loading: boolean;
   failed: boolean;
@@ -73,6 +77,7 @@ export function StepChanges({
         <>
           <p className="text-sm text-fg-strong">{word(changes.length, 'change')}</p>
           <PublishChanges changes={changes} plans={plans} />
+          {impact ? <PublishImpact impact={impact} plans={plans} /> : null}
         </>
       ) : loading ? (
         <Skeleton className="h-24" />
@@ -121,6 +126,7 @@ export function reviewSections(
   changes: readonly CatalogDiff['changes'][number][],
   plans: readonly MatrixPlan[],
   options: PublishOptions,
+  impact?: CatalogImpact,
 ): WizardReviewSection<PublishStepId>[] {
   return [
     {
@@ -142,6 +148,9 @@ export function reviewSections(
       items: [
         { label: 'Existing prices', value: MOVE_LABEL[options.movePrices] },
         { label: 'Notice', value: word(options.noticeDays ?? 0, 'day') },
+        ...(impact && impact.raises > 0
+          ? [{ label: 'Applies', value: CATALOG_HOLD_COPY.review }]
+          : []),
       ],
     },
   ];
