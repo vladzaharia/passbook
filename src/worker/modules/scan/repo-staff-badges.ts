@@ -1,5 +1,7 @@
 import type { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { Check } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, classifyD1Error, first } from '../../platform/db.ts';
 import type { SetupCodeColumns } from './repo-badge-setup.ts';
 
@@ -202,3 +204,28 @@ export async function countActiveBadges(
   );
   return row?.n ?? 0;
 }
+
+/** How many badges the staff member ever had, ended ones included. */
+export async function countBadgesEver(
+  db: D1Database,
+  orgId: string,
+  staffId: string,
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT COUNT(*) AS n FROM scan_staff_badges WHERE org_id = ? AND staff_id = ?',
+    [orgId, staffId],
+  );
+  return row?.n ?? 0;
+}
+
+/**
+ * The staff member has never had a badge, in any mode; a link that lands first refuses the batch.
+ * It borrows the `limit` reason: the PIN reset grant has no other limit check, so the caller maps that code alone.
+ */
+export const neverHadBadge = (staffId: string): Check =>
+  tenantCheck(
+    'limit',
+    'NOT EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ? AND b.org_id = {org})',
+    [staffId],
+  );
