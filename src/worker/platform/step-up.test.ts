@@ -450,6 +450,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/scan-staff",
         "POST /api/v1/scan-staff/:id/badge-pin/reset",
         "POST /api/v1/scan-staff/:id/badges",
+        "POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss",
         "POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code",
         "POST /api/v1/scan-staff/:id/reset-pin",
         "POST /api/v1/scanners",

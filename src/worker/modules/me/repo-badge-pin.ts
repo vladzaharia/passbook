@@ -4,6 +4,7 @@ import { first } from '../../platform/db.ts';
 import { passVisibleSql } from '../scan/repo-pass-visible.ts';
 
 export interface OwnedBadge {
+  badgeId: string;
   orgId: string;
   mode: 'live' | 'test';
   passId: string;
@@ -16,14 +17,19 @@ export interface OwnedBadge {
   sessionAt: number | null;
 }
 
-/** The active link of `staffId` on a pass the user owns, with the stored PIN hashes. Null when not theirs. */
+/**
+ * The active link of `staffId` on a pass the user owns, with the stored PIN hashes. Null when not theirs.
+ * With `badgeId` only that link counts (a first set names its link); otherwise a Live link wins.
+ */
 export async function ownedBadge(
   db: D1Database,
   userId: string,
   staffId: string,
   sessionId: string,
+  badgeId?: string,
 ): Promise<OwnedBadge | null> {
   const row = await first<{
+    id: string;
     org_id: string;
     mode: 'live' | 'test';
     pass_id: string;
@@ -35,7 +41,7 @@ export async function ownedBadge(
     session_at: number | null;
   }>(
     db,
-    `SELECT b.org_id, b.mode, b.pass_id, s.name, s.role, s.pin_hash, s.badge_pin_hash, s.badge_pin_set_at,
+    `SELECT b.id, b.org_id, b.mode, b.pass_id, s.name, s.role, s.pin_hash, s.badge_pin_hash, s.badge_pin_set_at,
        (SELECT created_at FROM sessions WHERE id_hash = ? AND user_id = ?) AS session_at
      FROM scan_staff_badges b
      JOIN passes p ON p.id = b.pass_id AND p.org_id = b.org_id
@@ -46,12 +52,13 @@ export async function ownedBadge(
          credential: 'p.credential_generation',
          lifecycle: 'p.lifecycle_generation',
        })}
-       AND s.disabled_at IS NULL AND o.status = 'active'
+       AND s.disabled_at IS NULL AND o.status = 'active' AND (? IS NULL OR b.id = ?)
      ORDER BY (b.mode = 'live') DESC, b.created_at DESC, b.id DESC LIMIT 1`,
-    [sessionId, userId, staffId, userId],
+    [sessionId, userId, staffId, userId, badgeId ?? null, badgeId ?? null],
   );
   if (!row) return null;
   return {
+    badgeId: row.id,
     orgId: row.org_id,
     mode: row.mode,
     passId: row.pass_id,
@@ -81,3 +88,16 @@ export const badgePinWrite = (
     [passId, staffId, verified],
   ),
 ];
+
+/**
+ * What must still hold at the first-set write: the link is active, its code is the verified one, still
+ * unexpired and issued after the person's last PIN change (a seen code never comes back after a reset).
+ */
+export const setupCodeHolds = (badgeId: string, verifiedHash: string, now: number): GrantCond =>
+  tenantSql(
+    `EXISTS (SELECT 1 FROM scan_staff_badges b JOIN scan_staff s ON s.id = b.staff_id AND s.org_id = {org}
+       WHERE b.id = ? AND b.org_id = {org} AND b.mode = {mode} AND b.ended_at IS NULL
+       AND b.setup_code_hash = ? AND b.setup_expires_at > ?
+       AND b.setup_issued_at > COALESCE(s.badge_pin_changed_at, 0))`,
+    [badgeId, verifiedHash, now],
+  );

@@ -1058,6 +1058,15 @@
       ]
     },
     {
+      "code": "BADGE_READY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_TAGS_CHANGED",
       "statuses": [
         409
@@ -8180,6 +8189,15 @@
       ]
     },
     {
+      "code": "SETUP_CODE_EXPIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
       "code": "SETUP_CODE_INVALID",
       "statuses": [
         403
@@ -8466,6 +8484,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },

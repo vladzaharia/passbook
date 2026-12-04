@@ -124631,6 +124631,19 @@
         ],
         "additionalProperties": false
       },
+      "ScanStaffBadgesSendInviteResponse": {
+        "type": "object",
+        "properties": {
+          "invitedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "invitedAt"
+        ],
+        "additionalProperties": false
+      },
       "ScanStaffBadgesPreviewResponse": {
         "type": "object",
         "properties": {
@@ -139169,7 +139182,9 @@
           "RATE_LIMITED",
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -140594,14 +140609,22 @@
                       "enum": [
                         true
                       ]
+                    },
+                    "dryRun": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
                     }
                   },
                   "required": [
                     "ok"
-                  ]
+                  ],
+                  "additionalProperties": false
                 },
                 "example": {
-                  "ok": true
+                  "ok": true,
+                  "dryRun": true
                 }
               }
             }
@@ -140641,7 +140664,112 @@
           "PIN_LOCKED",
           "PIN_WEAK",
           "RATE_LIMITED",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/badges/{staffId}/not-me": {
+      "post": {
+        "summary": "Report a badge PIN that was not mine",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "badgeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "badgeId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeBadgesByStaffIdNotMe",
+        "x-sdk": {
+          "resource": "me.badges",
+          "method": "reportNotMe",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -228603,6 +228731,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229048,6 +229177,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229496,6 +229626,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229865,6 +229996,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230575,6 +230707,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230951,6 +231084,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -242168,6 +242302,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -242496,6 +242631,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -251698,6 +251834,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -252008,6 +252145,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -252318,6 +252456,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -256876,6 +257015,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -257167,6 +257307,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -258171,7 +258312,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -258969,7 +259113,10 @@
                           "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                         },
                         "setupExpiresAt": {
-                          "type": "integer",
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
                           "minimum": 0
                         }
                       },
@@ -259101,7 +259248,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -259157,6 +259307,218 @@
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/invite": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Send the badge invite again",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Optional for an org-bound key, which acts in its own organization."
+            },
+            "required": false,
+            "description": "Optional for an org-bound key, which acts in its own organization.",
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesSendInviteResponse"
+                },
+                "example": {
+                  "invitedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "sendInvite"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BADGE_NOT_FOUND",
+          "BADGE_READY",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Dismiss the review on a staff badge",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "closeReview",
+          "sdk": false,
+          "reason": "Closing a Not me review is a person's call, never a key."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -260297,6 +260659,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -260588,6 +260951,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",

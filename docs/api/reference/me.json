@@ -347,6 +347,15 @@
       "pin": "303548"
     },
     "response": {
+      "ok": true,
+      "dryRun": true
+    }
+  },
+  "me.postMeBadgesByStaffIdNotMe": {
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+    },
+    "response": {
       "ok": true
     }
   },

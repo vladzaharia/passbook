@@ -324,6 +324,7 @@ const HOLDER_ROUTES = [
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/scanner-apps',
   'POST /api/v1/me/approvals/:id/not-me',
+  'POST /api/v1/me/badges/:staffId/not-me',
   'POST /api/v1/me/emails',
   'POST /api/v1/me/emails/:email/primary',
   'POST /api/v1/me/passes/:id/lost-phone',
