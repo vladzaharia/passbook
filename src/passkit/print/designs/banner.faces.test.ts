@@ -156,20 +156,20 @@ describe('banner faces: every size and face, sample and worst case', () => {
   it('QR dots per face and the smallest text per face', () => {
     expect(dots).toMatchInlineSnapshot(`
       {
-        "a4/front": 19,
-        "a6/front": 15,
+        "a4/front": 24,
+        "a6/front": 17,
         "atb/front": 15,
         "cr80/back": 12,
         "cr80/solo": 10,
-        "dl/front": 15,
-        "half-letter/front": 15,
-        "half/front": 15,
-        "ledger/front": 25,
-        "legal/front": 21,
-        "letter/front": 19,
-        "postcard/front": 15,
+        "dl/front": 17,
+        "half-letter/front": 18,
+        "half/front": 19,
+        "ledger/front": 32,
+        "legal/front": 22,
+        "letter/front": 24,
+        "postcard/front": 17,
         "stub/front": 15,
-        "tabloid/front": 25,
+        "tabloid/front": 32,
         "third-letter/front": 15,
       }
     `);
