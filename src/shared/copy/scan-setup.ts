@@ -50,3 +50,7 @@ export type ScanSetupIssueCode = keyof typeof SCAN_SETUP_COPY.issues;
 /** Go live refused: a template's custom scan screen is not in the Live plan. */
 export const SCAN_GO_LIVE_CUSTOM_SCREEN =
   "Your plan doesn't include custom scan screens: remove the screen from {name}, or change plan.";
+
+/** A Staff-audience monitor's note: names need a network lock. */
+export const SCAN_MONITOR_STAFF_NOTE =
+  'Names show as initials until a network lock is set. Anyone who can see the screen sees names.';

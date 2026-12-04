@@ -36,7 +36,7 @@ async function setup() {
   const source = await kit.scanner({ templateIds: [template] });
   const monitor = await kit.scanner({
     deviceRole: 'monitor',
-    settings: { monitorAudience: 'staff' }, // a public Monitor gets no holder or photo (U-SC1)
+    settings: { monitorAudience: 'staff', network: { cidrs: ['203.0.113.0/24'] } }, // a public Monitor gets no holder or photo (U-SC1)
   });
   await setSetupWatchStmt(kit.env.DB, kit.org.id, monitor.id, {
     scannerIds: [source.id],
@@ -131,7 +131,7 @@ describe('live scanner evaluated asset lineage', () => {
       expect(row.photoUrl).not.toContain(ref);
     }
     const path = url.pathname.replace('/api/v1/scan', '') + url.search;
-    const image = await kit.get(monitor.headers, path);
+    const image = await kit.get({ ...monitor.headers, 'cf-connecting-ip': '203.0.113.7' }, path);
     expect(image.status).toBe(200);
     expect(image.headers.get('cache-control')).toBe('private, no-store');
     expect(image.headers.get('etag')).toBeNull();
@@ -146,13 +146,17 @@ describe('live scanner evaluated asset lineage', () => {
       kit.clock.now(),
     ).run();
     await updateScannerStmt(kit.env.DB, source.id, { name: scanner.name }, kit.clock.now()).run();
-    expect((await kit.get(monitor.headers, path)).status).toBe(200);
+    expect(
+      (await kit.get({ ...monitor.headers, 'cf-connecting-ip': '203.0.113.7' }, path)).status,
+    ).toBe(200);
     // The recipient is re-checked, not the source: a configuration change on the source scanner
     // after the scan leaves the row and its photo with the monitor.
     await run(kit.env.DB, "UPDATE scanners SET time_zone = 'Pacific/Honolulu' WHERE id=?", [
       source.id,
     ]);
-    expect((await kit.get(monitor.headers, path)).status).toBe(200);
+    expect(
+      (await kit.get({ ...monitor.headers, 'cf-connecting-ip': '203.0.113.7' }, path)).status,
+    ).toBe(200);
     expect(await publishedRows(fixture)).toMatchObject([{ passId: pass.id }]);
   });
 

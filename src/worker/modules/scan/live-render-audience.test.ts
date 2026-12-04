@@ -67,6 +67,13 @@ async function screen(
   return { recipient, entry };
 }
 
+/** Sets the network lock the recipient's scanner row carries. */
+function lock(s: Awaited<ReturnType<typeof screen>>, cidrs: string[]) {
+  const scanner = s.recipient.actor.scanner;
+  if (!scanner) throw new Error('Missing scanner.');
+  scanner.settings = JSON.stringify({ ...JSON.parse(scanner.settings), network: { cidrs } });
+}
+
 /** The event and the catch-up snapshot for one entry. */
 async function both(
   s: Awaited<ReturnType<typeof screen>>,
@@ -168,10 +175,29 @@ describe('Monitor audience', () => {
       settings: { monitorAudience: 'staff' },
       reads: 'desk',
     });
+    lock(s, ['203.0.113.0/24']);
     const { event, snapshot } = await both(s, await s.entry({}));
     expect(event?.holder).toBe(NAME);
     expect(snapshot[0]?.holder).toBe(NAME);
     expect(event?.passId).not.toBeNull();
+  });
+
+  it('Staff with nobody signed in and no lock gets initials and no photo', async () => {
+    const s = await screen('Staff unlocked', 'desk', { settings: { monitorAudience: 'staff' } });
+    const { event, snapshot } = await both(s, await s.entry({}));
+    for (const row of [event, snapshot[0]]) {
+      expect(row?.holder).toBe('A. P.');
+      expect(row?.photoUrl).toBeNull();
+    }
+  });
+
+  it('Staff with nobody signed in and a lock gets the name, and loses it when the lock is lifted', async () => {
+    const s = await screen('Staff locked', 'desk', { settings: { monitorAudience: 'staff' } });
+    const entry = await s.entry({});
+    lock(s, ['203.0.113.0/24']);
+    expect((await liveRowFor(fixtures.kit.ctx, s.recipient, entry))?.holder).toBe(NAME);
+    lock(s, []);
+    expect((await liveRowFor(fixtures.kit.ctx, s.recipient, entry))?.holder).toBe('A. P.');
   });
 
   it('the device override wins over the session, both ways', async () => {
