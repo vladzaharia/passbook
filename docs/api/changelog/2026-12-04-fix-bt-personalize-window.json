@@ -7,7 +7,7 @@
       "operationId": "passes.getPassesById",
       "op": "GET /api/v1/passes/{id}",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "GET /api/v1/passes/{id}/versions/{version} 200.personalized: field added",
@@ -15,7 +15,7 @@
       "operationId": "passes.getPassesByIdVersionsByVersion",
       "op": "GET /api/v1/passes/{id}/versions/{version}",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "PATCH /api/v1/passes/{id} 200.personalized: field added",
@@ -23,7 +23,7 @@
       "operationId": "passes.patchPassesById",
       "op": "PATCH /api/v1/passes/{id}",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "POST /api/v1/passes 201.personalized: field added",
@@ -31,7 +31,7 @@
       "operationId": "passes.postPasses",
       "op": "POST /api/v1/passes",
       "change": "201.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "POST /api/v1/passes/{id}/personalization/reset new operation",
@@ -47,7 +47,7 @@
       "operationId": "passes.postPassesByIdRenew",
       "op": "POST /api/v1/passes/{id}/renew",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "POST /api/v1/passes/{id}/stamps 200.personalized: field added",
@@ -55,7 +55,7 @@
       "operationId": "passes.postPassesByIdStamps",
       "op": "POST /api/v1/passes/{id}/stamps",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     },
     {
       "key": "PUT /api/v1/passes/{id}/connection 200.personalized: field added",
@@ -63,7 +63,7 @@
       "operationId": "passes.putPassesByIdConnection",
       "op": "PUT /api/v1/passes/{id}/connection",
       "change": "200.personalized: field added",
-      "note": ""
+      "note": "True once the holder has personalized the Apple pass."
     }
   ]
 }

@@ -184215,6 +184215,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -184540,6 +184541,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -184784,6 +184786,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -185386,6 +185389,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187609,6 +187613,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187846,6 +187851,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
