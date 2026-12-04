@@ -1,7 +1,7 @@
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
-import type { Settle } from './idempotent-secret.ts';
 import { assertPlatformMintSession } from './platform-key.ts';
 import { getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';

@@ -6,8 +6,8 @@ import { bump, read } from '../../platform/counters.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { Settle } from '../api-keys/idempotent-secret.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
@@ -89,6 +89,7 @@ export async function createPairing(
   restore = false,
   ip: string | null = null,
   settle?: Settle<Pairing>,
+  committed: () => void = () => undefined,
 ): Promise<Pairing> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
   if (
@@ -132,6 +133,7 @@ export async function createPairing(
   // A restore makes the name active again; another scanner may have taken it meanwhile.
   const made = { code, url: `${origin}/scan#pair=${code}`, expiresAt };
   await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
+  committed();
   return made;
 }
 

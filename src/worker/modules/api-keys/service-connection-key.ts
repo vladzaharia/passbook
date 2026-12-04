@@ -1,8 +1,8 @@
 import { ConnectorError } from '../../connectors/types.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf } from './access.ts';
-import type { Settle } from './idempotent-secret.ts';
 import {
   boundConnectionKey,
   insertConnectionKey,

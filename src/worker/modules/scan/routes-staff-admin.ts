@@ -188,24 +188,33 @@ export function registerStaffAdmin(router: Router): void {
       if (k.auth.kind === 'session' && !(await membershipFor(k.ctx, k.auth, input.orgId)))
         throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
       const authority = await tenantAuthorityOf(k.ctx, k.auth, input.orgId, 'scanning:manage');
-      return credentialOnce(c, k.ctx, {
-        orgId: input.orgId,
-        body: input,
-        status: 201,
-        execute: () =>
-          charged(k.ctx, authority, 1, (committed) =>
-            authority.kind === 'api_key'
-              ? createStaffByKey(k.ctx, authority, k.actorId, input, k.ip, committed)
-              : createStaff(
-                  k.ctx,
-                  sessionOf(k.auth),
-                  sessionAuthorityOf(authority),
-                  modeOf(k.auth),
-                  input,
-                ),
-          ),
-        redact: (v) => ({ staff: v.staff, pin: null }),
-      });
+      return credentialOnce<Awaited<ReturnType<typeof createStaffByKey | typeof createStaff>>>(
+        c,
+        k.ctx,
+        {
+          orgId: input.orgId,
+          body: input,
+          status: 201,
+          execute: (_settle, kept) =>
+            charged(
+              k.ctx,
+              authority,
+              1,
+              (committed) =>
+                authority.kind === 'api_key'
+                  ? createStaffByKey(k.ctx, authority, k.actorId, input, k.ip, committed)
+                  : createStaff(
+                      k.ctx,
+                      sessionOf(k.auth),
+                      sessionAuthorityOf(authority),
+                      modeOf(k.auth),
+                      input,
+                    ),
+              kept,
+            ),
+          redact: (v) => ({ staff: v.staff, pin: null }),
+        },
+      );
     },
   );
   register(
@@ -273,18 +282,27 @@ export function registerStaffAdmin(router: Router): void {
           ? await keyStaff(k, orgId, id)
           : (await authorizedStaff(k.ctx, k.auth, orgId, id)).staff;
       const authority = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'scanning:manage');
-      return credentialOnce(c, k.ctx, {
-        orgId: found.orgId,
-        body: { orgId },
-        status: 200,
-        execute: () =>
-          charged(k.ctx, authority, 1, (committed) =>
-            authority.kind === 'api_key'
-              ? resetStaffPinByKey(k.ctx, authority, k.actorId, found, k.ip, committed)
-              : resetStaffPin(k.ctx, sessionOf(k.auth), sessionAuthorityOf(authority), found),
-          ),
-        redact: (v) => ({ ...v, pin: null }),
-      });
+      return credentialOnce<Awaited<ReturnType<typeof resetStaffPinByKey | typeof resetStaffPin>>>(
+        c,
+        k.ctx,
+        {
+          orgId: found.orgId,
+          body: { orgId },
+          status: 200,
+          execute: (_settle, kept) =>
+            charged(
+              k.ctx,
+              authority,
+              1,
+              (committed) =>
+                authority.kind === 'api_key'
+                  ? resetStaffPinByKey(k.ctx, authority, k.actorId, found, k.ip, committed)
+                  : resetStaffPin(k.ctx, sessionOf(k.auth), sessionAuthorityOf(authority), found),
+              kept,
+            ),
+          redact: (v) => ({ ...v, pin: null }),
+        },
+      );
     },
   );
 }

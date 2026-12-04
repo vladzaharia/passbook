@@ -7,11 +7,12 @@ import {
   sortedQuery,
   withIdempotency,
 } from '../../platform/idempotency.ts';
-import { type IdempotencyId, settleStatement } from '../../platform/repo-idempotency.ts';
+import {
+  type IdempotencyId,
+  type Settle,
+  settleStatement,
+} from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-
-/** The statement that stores the redacted answer: it goes into the batch that commits the work, so the two land together. */
-export type Settle<T> = (full: T) => D1PreparedStatement;
 
 /**
  * `Idempotency-Key` for a call that returns a secret: the first call runs once and gets the secret; the stored
