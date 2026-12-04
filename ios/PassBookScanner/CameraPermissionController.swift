@@ -34,7 +34,7 @@ final class CameraPermissionController {
 
     func requestCapture(origin: WKSecurityOrigin, frame: WKFrameInfo, type: WKMediaCaptureType,
                         decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
-        guard type == .camera, NavigationPolicy.isBridgeOrigin(scheme: origin.protocol, host: origin.host, port: origin.port), frame.isMainFrame,
+        guard type == .camera, frame.isMainFrame, isPageTrusted(),
               UIApplication.shared.applicationState != .background else { decisionHandler(.deny); return }
         // The system alert leaves the app inactive while the grant arrives, so only a background app is refused.
         hardware.requestCameraPermission { [weak self] granted in

@@ -10,6 +10,7 @@ export const PLAN_IDS = [
   'enterprise',
   'legacy',
   'developer',
+  'personal',
 ] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
 

@@ -5,6 +5,7 @@
 export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'branding_gc_queue',
   'dlq_outcomes',
+  'holder_suppressions',
   'credentials',
   'signing_identities',
   'idempotency_keys',

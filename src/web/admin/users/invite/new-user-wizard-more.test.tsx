@@ -1,6 +1,8 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ENTITLEMENT_PRESETS, presetValues } from '@/shared/contracts/entitlements.ts';
+import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { dismissStepUp } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { renderMembers } from '../../orgs/org-access-fixtures.ts';
@@ -74,6 +76,36 @@ describe('New user wizard bodies', () => {
     expect(bodies).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).not.toBe(keys[0]);
+  });
+
+  it('offers no preset that belongs to one kind of org', async () => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/entitlement-presets': () =>
+          json({
+            presets: ENTITLEMENT_PRESETS.map((p) => ({
+              preset: p,
+              label: PRESET_LABEL[p],
+              revision: 1,
+              updatedAt: 1_700_000_000_000,
+              orgCount: 0,
+              pendingOrgs: 0,
+              values: presetValues(p),
+            })),
+          }),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
+    await next(ui, dialog);
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('radio', { name: 'New' }));
+    await ui.click(await within(dialog).findByRole('combobox', { name: /Plan/ }));
+    const names = (await screen.findAllByRole('option')).map((o) => o.textContent);
+    expect(names).toContain(PRESET_LABEL.standard);
+    expect(names).not.toContain(PRESET_LABEL.personal);
+    expect(names).not.toContain(PRESET_LABEL.developer);
   });
 
   it.each([

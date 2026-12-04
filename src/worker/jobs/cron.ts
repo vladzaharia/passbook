@@ -14,6 +14,7 @@ import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.t
 import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
+import { sweepErasures } from '../modules/data-requests/jobs.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
 import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
@@ -127,6 +128,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'kiosk.offline', run: sweepKioskOffline },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
+    { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },

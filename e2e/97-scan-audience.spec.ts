@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
@@ -37,7 +37,7 @@ const read = (page: Page, value: string) =>
 test('public Screens never name a holder or a reason, a staff Monitor does', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: { close: () => Promise<void> }[] = [];
   try {
     const orgId = readSeed().org.id;

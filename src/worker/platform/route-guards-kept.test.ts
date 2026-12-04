@@ -239,6 +239,7 @@ const UNKNOWN_401_GET = [
   '/api/v1/identities',
   '/api/v1/identity-runs',
   '/api/v1/users',
+  '/api/v1/data-requests',
 ];
 
 it('answers an anonymous request to an unknown path under an auth-required prefix with 401', async () => {
