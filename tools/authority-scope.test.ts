@@ -19,6 +19,7 @@ import {
   untenantedChecks,
 } from './authority-scope.ts';
 import { scanBans } from './authority-scope-bans.ts';
+import { PINS } from './authority-scope-pins.ts';
 
 const doc = readFileSync(new URL('../docs/design/authority-epochs.md', import.meta.url), 'utf8');
 const owners = parseAppendixA(doc);
@@ -398,9 +399,10 @@ describe('authority-scope', () => {
 
   it('every pin equals the raw guarded statements in the tree', () => {
     const text = new Map(treeFiles());
-    for (const [rel, entry] of Object.entries(RAW_WRITE_ALLOWLIST))
+    expect(Object.keys(PINS.writes).sort()).toEqual(Object.keys(RAW_WRITE_ALLOWLIST).sort());
+    for (const rel of Object.keys(RAW_WRITE_ALLOWLIST))
       expect(rawWriteStatements(text.get(rel) ?? '', { rel, files: text }), rel).toEqual(
-        [...entry.writes].sort(),
+        [...(PINS.writes[rel] ?? [])].sort(),
       );
   });
 

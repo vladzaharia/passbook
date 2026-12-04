@@ -17,6 +17,7 @@ import {
 import { scanBans } from './authority-scope-bans.ts';
 import { opaqueFindings, opaqueHash } from './authority-scope-opaque.ts';
 import { OPAQUE_ALLOWLIST } from './authority-scope-opaque-allowlist.ts';
+import { PINS } from './authority-scope-pins.ts';
 import { fragmentPlacement } from './authority-scope-placement.ts';
 import {
   type Cx,
@@ -34,7 +35,7 @@ export {
   UNTENANTED_CHECK_ALLOWLIST,
 };
 
-const root = resolve(import.meta.dirname, '..');
+export const root = resolve(import.meta.dirname, '..');
 const DOC = 'docs/design/authority-epochs.md';
 
 export type Rule =
@@ -246,7 +247,7 @@ const skipFile = (rel: string) => notProduction(rel) || rel.startsWith(WALLET_MO
  */
 const WALLET_GUARDED = new Set(Object.keys(GUARDED_TABLES).filter((t) => t.startsWith('wallet_')));
 function scanWalletModule(rel: string, text: string): Finding[] {
-  const pinned = [...(RAW_WRITE_ALLOWLIST[rel]?.writes ?? [])];
+  const pinned = [...(PINS.writes[rel] ?? [])];
   const found: Finding[] = [];
   for (const id of rawWriteStatements(text)) {
     const table = id.slice(0, id.indexOf(':'));
@@ -432,13 +433,14 @@ export function scanFile(
   if (UPDATED_AT_PREDICATE.test(text))
     add('updated-at-predicate', 'updated_at = ? in a WHERE clause (a timestamp is not an epoch)');
   // An allowlisted file may hold exactly the reviewed statements: a new one, or a changed one, is a finding.
-  const pinned = [...(RAW_WRITE_ALLOWLIST[rel]?.writes ?? [])];
+  const pinned = [...(PINS.writes[rel] ?? [])];
   if (rel in RAW_WRITE_ALLOWLIST)
     for (const detail of opaqueFindings(
       rel,
       uninlinedWriteCalls(text, files && { rel, files }).map((c) => c.slice(c.indexOf(':') + 1)),
       OPAQUE_ALLOWLIST[rel],
       files,
+      PINS.opaque[rel],
     ))
       add('raw-guarded-write', detail);
   if (rel in RAW_WRITE_ALLOWLIST)
@@ -453,7 +455,7 @@ export function scanFile(
     add(
       'raw-guarded-write',
       rel in RAW_WRITE_ALLOWLIST
-        ? `raw write ${id} is not one of the statements reviewed in RAW_WRITE_ALLOWLIST`
+        ? `raw write ${id} is not among the pinned statements: run \`npm run gen\` and review the diff of authority-scope-pins.generated.json`
         : `raw write to ${id.slice(0, id.indexOf(':'))}`,
     );
   }
@@ -559,7 +561,7 @@ export function scanBrandImport(rel: string, text: string): Finding[] {
   return found;
 }
 
-function* sources(dir: string): Generator<string> {
+export function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) yield* sources(path);
@@ -571,7 +573,7 @@ function* sources(dir: string): Generator<string> {
 export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
   const found: Finding[] = [];
   const listed = Object.keys(RAW_WRITE_ALLOWLIST);
-  for (const [rel, entry] of Object.entries(RAW_WRITE_ALLOWLIST)) {
+  for (const rel of listed) {
     const actual = rawWriteStatements(files.get(rel) ?? '', { rel, files });
     if (actual.length === 0)
       found.push({
@@ -581,7 +583,7 @@ export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
       });
     else {
       const left = [...actual];
-      const gone = entry.writes.filter((id) => {
+      const gone = (PINS.writes[rel] ?? []).filter((id) => {
         const at = left.indexOf(id);
         if (at !== -1) left.splice(at, 1);
         return at === -1;
@@ -590,7 +592,7 @@ export function scanAllowlist(files: ReadonlyMap<string, string>): Finding[] {
         found.push({
           rule: 'stale-allowlist',
           file: rel,
-          detail: `RAW_WRITE_ALLOWLIST pins statements the file no longer holds (${gone.join(', ')}): update or remove them`,
+          detail: `RAW_WRITE_ALLOWLIST pins statements the file no longer holds (${gone.join(', ')}): run \`npm run gen\` and review the diff`,
         });
     }
   }
