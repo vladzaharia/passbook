@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { baseUrl } from '../../platform/env.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { firstBody, GOOD, NEW_PIN, putPin } from '../me/first-set-fixtures.ts';
-import { formatSetupCode } from './badge-setup.ts';
 import { noticeScene } from './badge-notices-fixtures.ts';
+import { formatSetupCode } from './badge-setup.ts';
 
 const CHANGED_PIN = '715926';
 type Full = { to: string; subject: string; text: string; html?: string };
@@ -28,7 +28,7 @@ beforeAll(async () => {
     acceptedTags: [],
   });
   issuedCode = ((await first.json()) as { setupCode: string }).setupCode;
-  expect(first.status).toBe(200);
+  expect(first.status).toBe(201);
   expect(issuedCode).toBeTruthy();
   await n.adminCall('live', 'POST', `badges/${n.s.badgeId}/invite`);
   await n.s.issue(n.s.badgeId);
@@ -50,7 +50,8 @@ beforeAll(async () => {
 
 const whole = (m: Full) => `${m.subject}\n${m.text}\n${m.html ?? ''}`;
 const decode = (s: string) => s.replaceAll('&amp;', '&');
-const linksOf = (m: Full) => decode(`${m.text}\n${m.html ?? ''}`).match(/https?:\/\/[^\s"'<>)]+/g) ?? [];
+const linksOf = (m: Full) =>
+  decode(`${m.text}\n${m.html ?? ''}`).match(/https?:\/\/[^\s"'<>)]+/g) ?? [];
 
 describe('every Live badge notice', () => {
   it('covers each event, so the checks below read real mail', () => {
@@ -69,7 +70,8 @@ describe('every Live badge notice', () => {
   });
 
   it('never contains a code or PIN a person typed', () => {
-    for (const m of all) for (const secret of [GOOD, NEW_PIN, CHANGED_PIN]) expect(whole(m)).not.toContain(secret);
+    for (const m of all)
+      for (const secret of [GOOD, NEW_PIN, CHANGED_PIN]) expect(whole(m)).not.toContain(secret);
   });
 
   it('puts every link on the canonical origin, on an allowed path, without a fragment', () => {
@@ -91,7 +93,9 @@ describe('every Live badge notice', () => {
   });
 
   it('sends the set-up link to the holder and never to an admin', () => {
-    const withSetup = all.filter((m) => linksOf(m).some((l) => l.includes('/account/badges/setup')));
+    const withSetup = all.filter((m) =>
+      linksOf(m).some((l) => l.includes('/account/badges/setup')),
+    );
     expect(withSetup.length).toBeGreaterThan(0);
     for (const m of withSetup) expect(m.to, m.subject).toBe('holder@org.test');
   });
