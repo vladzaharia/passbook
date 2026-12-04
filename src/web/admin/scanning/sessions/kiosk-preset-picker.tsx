@@ -44,7 +44,7 @@ function Tile({
         className={cn(
           'flex w-full flex-col gap-3 rounded-lg border p-3 wl-colors',
           checked
-            ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
+            ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent),0_1px_6px_-2px_var(--pk-accent)]'
             : 'border-border-strong bg-surface-raised group-hover:border-fg-muted',
         )}
       >
@@ -53,7 +53,7 @@ function Tile({
             aria-hidden
             className={cn(
               'inline-flex size-9 items-center justify-center rounded-md border bg-surface-sunken',
-              checked ? 'border-accent/45 text-accent-fg' : 'border-border text-fg-muted',
+              checked ? 'border-accent bg-accent text-accent-on' : 'border-border text-fg-muted',
             )}
           >
             <Icon className="size-5" />
@@ -63,9 +63,9 @@ function Tile({
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-semibold text-fg-strong">{tile.label}</span>
           <span className="text-xs">{tile.line}</span>
-          <span className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
+          <span title={tile.finds} className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
             <Search aria-hidden className="size-3 shrink-0" />
-            {tile.finds}
+            <span className="truncate">{tile.finds}</span>
           </span>
         </span>
       </span>

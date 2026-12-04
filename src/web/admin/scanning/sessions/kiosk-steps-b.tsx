@@ -1,3 +1,4 @@
+import { ListChecks, Send, Ticket } from 'lucide-react';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import {
@@ -11,6 +12,7 @@ import {
   SwitchRow,
   WeekGrid,
 } from '@/web/ui/index.ts';
+import { SectionHead } from '@/web/ui/section-head.tsx';
 import { useEligibleTemplates } from '../scanner-api.ts';
 import { useKioskAgreements } from './kiosk-api.ts';
 import {
@@ -26,6 +28,10 @@ import { hoursProblem } from './session-hours.ts';
 
 type Set = (patch: Partial<KioskDraft>) => void;
 type Errors = Partial<Record<string, string>>;
+
+/** A row of a walk-in card: the name left, the control right, wrapping on a narrow dialog. */
+const ROW =
+  'flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-1.5 [&>div]:flex-1';
 
 export const FIELD_LABEL = {
   firstName: 'First name',
@@ -67,73 +73,83 @@ export function WalkinStep({
   const forms = [...(agreements.data ?? []), ...(waivers.data ?? [])];
   if (templates.isError) return <QueryFailed error={templates.error} subject="passes" />;
   return (
-    <div className="grid gap-6">
-      <FormField label="Pass for new guests" required error={errors.templateId}>
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.templateId}
-            placeholder="Choose a pass"
-            onValueChange={(templateId) => set({ templateId })}
-            options={items.map((t) => ({ value: t.templateId, label: t.name }))}
-          />
-        )}
-      </FormField>
-      <fieldset className="m-0 grid gap-3 border-0 p-0">
-        <legend className="mb-1 text-sm font-medium text-fg-strong">Ask for</legend>
-        {WALKIN_KEYS.map((key) => (
-          <div key={key} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm">{FIELD_LABEL[key]}</span>
+    <div className="grid gap-5">
+      <SectionHead icon={Ticket} title="Pass" id="kiosk-walkin-pass">
+        <FormField label="Pass for new guests" required error={errors.templateId}>
+          {(p) => (
+            <Select
+              {...p}
+              value={draft.templateId}
+              placeholder="Choose a pass"
+              onValueChange={(templateId) => set({ templateId })}
+              options={items.map((t) => ({ value: t.templateId, label: t.name }))}
+            />
+          )}
+        </FormField>
+      </SectionHead>
+      <SectionHead icon={ListChecks} title="Ask for" id="kiosk-walkin-ask">
+        <ul className="m-0 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised p-0">
+          {WALKIN_KEYS.map((key) => (
+            <li key={key} className={ROW}>
+              <span className="text-sm">{FIELD_LABEL[key]}</span>
+              <SegmentedControl
+                label={FIELD_LABEL[key]}
+                value={draft.fields[key]}
+                onValueChange={(v: FieldMode) => set({ fields: { ...draft.fields, [key]: v } })}
+                options={[
+                  { value: 'required', label: 'Required' },
+                  { value: 'optional', label: 'Optional' },
+                  { value: 'off', label: 'Off' },
+                ]}
+              />
+            </li>
+          ))}
+        </ul>
+        {errors.fields ? <Callout tone="warning">{errors.fields}</Callout> : null}
+      </SectionHead>
+      <SectionHead icon={Send} title="After sign-in" id="kiosk-walkin-after">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised">
+          <div className={ROW}>
+            <span className="text-sm">Pass handoff</span>
             <SegmentedControl
-              label={FIELD_LABEL[key]}
-              value={draft.fields[key]}
-              onValueChange={(v: FieldMode) => set({ fields: { ...draft.fields, [key]: v } })}
-              options={[
-                { value: 'required', label: 'Required' },
-                { value: 'optional', label: 'Optional' },
-                { value: 'off', label: 'Off' },
-              ]}
+              label="Pass handoff"
+              value={draft.handoff}
+              onValueChange={(handoff) => set({ handoff })}
+              options={(['both', 'qr', 'email'] as const).map((value) => ({
+                value,
+                label: HANDOFF_LABEL[value],
+              }))}
             />
           </div>
-        ))}
-        {errors.fields ? <Callout tone="warning">{errors.fields}</Callout> : null}
-      </fieldset>
-      <Titled title="Pass handoff">
-        <SegmentedControl
-          label="Pass handoff"
-          value={draft.handoff}
-          onValueChange={(handoff) => set({ handoff })}
-          options={(['both', 'qr', 'email'] as const).map((value) => ({
-            value,
-            label: HANDOFF_LABEL[value],
-          }))}
-        />
-      </Titled>
-      <SwitchRow
-        label="Email the host"
-        checked={draft.emailHost}
-        onCheckedChange={(emailHost) => set({ emailHost })}
-      />
-      {forms.length ? (
-        <fieldset className="m-0 grid gap-2 border-0 p-0">
-          <legend className="mb-1 text-sm font-medium text-fg-strong">Agreements</legend>
-          {forms.map((a) => (
-            <CheckboxField
-              key={a.id}
-              label={a.title}
-              checked={draft.agreementIds.includes(a.id)}
-              disabled={!draft.agreementIds.includes(a.id) && draft.agreementIds.length >= 5}
-              onCheckedChange={(on) =>
-                set({
-                  agreementIds: on
-                    ? [...draft.agreementIds, a.id]
-                    : draft.agreementIds.filter((id) => id !== a.id),
-                })
-              }
+          <div className={ROW}>
+            <SwitchRow
+              label="Email the host"
+              checked={draft.emailHost}
+              onCheckedChange={(emailHost) => set({ emailHost })}
             />
-          ))}
-        </fieldset>
-      ) : null}
+          </div>
+        </div>
+        {forms.length ? (
+          <fieldset className="m-0 mt-1 grid gap-2 border-0 p-0">
+            <legend className="mb-1 text-sm font-medium text-fg-strong">Agreements</legend>
+            {forms.map((a) => (
+              <CheckboxField
+                key={a.id}
+                label={a.title}
+                checked={draft.agreementIds.includes(a.id)}
+                disabled={!draft.agreementIds.includes(a.id) && draft.agreementIds.length >= 5}
+                onCheckedChange={(on) =>
+                  set({
+                    agreementIds: on
+                      ? [...draft.agreementIds, a.id]
+                      : draft.agreementIds.filter((id) => id !== a.id),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+        ) : null}
+      </SectionHead>
     </div>
   );
 }

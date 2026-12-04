@@ -1,3 +1,15 @@
+import {
+  DoorOpen,
+  LayoutGrid,
+  Mail,
+  Monitor,
+  Plus,
+  QrCode,
+  ScanLine,
+  ShieldCheck,
+  Ticket,
+  UserPlus,
+} from 'lucide-react';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import { WizardReview } from '@/web/ui/index.ts';
 import { type KioskDraft, type KioskStepId, WALKIN_KEYS } from './kiosk-draft.ts';
@@ -5,9 +17,16 @@ import { DIRECTION_LABEL, ENTRY_LABEL, KIND_LABEL } from './kiosk-steps-a.tsx';
 import { FIELD_LABEL, HANDOFF_LABEL, ROLE_LABEL } from './kiosk-steps-b.tsx';
 import { hoursSentence } from './session-hours.ts';
 
+/** The ways in the draft turns on, in the dialog's order. */
+export const waysIn = (draft: KioskDraft) =>
+  (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
+    .filter((k) => draft.entries[k])
+    .map((k) => ENTRY_LABEL[k]);
+
 export function KioskReview({
   draft,
   presetLabel,
+  presetLine,
   templateName,
   agreementNames,
   timeZone,
@@ -16,45 +35,53 @@ export function KioskReview({
 }: {
   draft: KioskDraft;
   presetLabel: string;
+  presetLine: string;
   templateName: string | undefined;
   agreementNames: string[];
   timeZone: string;
   addsToSession: boolean;
   onEdit: (id: KioskStepId) => void;
 }) {
-  const ways = (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
-    .filter((k) => draft.entries[k])
-    .map((k) => ENTRY_LABEL[k])
-    .join(', ');
   const own = (on: boolean, hours: KioskDraft['hours'], fallback: string) =>
     on && hours ? `${hoursSentence({ ...hours, dates: {} })} (${zoneLabel(timeZone)})` : fallback;
+  const asks = WALKIN_KEYS.filter((k) => draft.fields[k] !== 'off').map((k) => FIELD_LABEL[k]);
   return (
     <WizardReview<KioskStepId>
       onEdit={onEdit}
+      consequences={[
+        { icon: QrCode, text: 'A pairing code follows.' },
+        ...(addsToSession
+          ? [{ icon: Plus, text: 'The walk-in pass is added to the session.' }]
+          : []),
+      ]}
       sections={[
-        { id: 'preset', title: 'Preset', items: [{ label: 'Preset', value: presetLabel }] },
+        {
+          id: 'preset',
+          title: 'Preset',
+          rows: [{ icon: LayoutGrid, title: presetLabel, line: presetLine }],
+        },
         {
           id: 'door',
           title: 'Door',
-          items: [
-            { label: 'Name', value: draft.name.trim() },
-            { label: 'Direction', value: DIRECTION_LABEL[draft.direction] },
-            { label: 'Hours', value: own(draft.ownHours, draft.hours, 'Session hours') },
+          rows: [
+            {
+              icon: DoorOpen,
+              title: draft.name.trim(),
+              line: `${DIRECTION_LABEL[draft.direction]} · ${own(draft.ownHours, draft.hours, 'Session hours')}`,
+            },
           ],
         },
         {
           id: 'checkin',
           title: 'Check-in',
-          items: [
-            { label: 'Ways in', value: ways },
-            ...(draft.entries.findMe
-              ? [
-                  {
-                    label: 'Find me',
-                    value: draft.findMeKinds.map((k) => KIND_LABEL[k]).join(', '),
-                  },
-                ]
-              : []),
+          rows: [
+            {
+              icon: ScanLine,
+              title: waysIn(draft).join(', '),
+              ...(draft.entries.findMe
+                ? { line: `Find me by ${draft.findMeKinds.map((k) => KIND_LABEL[k]).join(', ')}` }
+                : {}),
+            },
           ],
         },
         ...(draft.entries.walkIn
@@ -62,20 +89,14 @@ export function KioskReview({
               {
                 id: 'walkin' as const,
                 title: 'Walk-in',
-                items: [
-                  { label: 'Pass', value: templateName ?? '' },
-                  ...(addsToSession
-                    ? [{ label: 'Session', value: 'Adds this pass to the session' }]
-                    : []),
+                rows: [
+                  { icon: Ticket, title: templateName ?? '', line: `Asks for ${asks.join(', ')}` },
+                  { icon: Mail, title: 'Email the host', meta: draft.emailHost ? 'On' : 'Off' },
                   {
-                    label: 'Asks for',
-                    value: WALKIN_KEYS.filter((k) => draft.fields[k] !== 'off')
-                      .map((k) => FIELD_LABEL[k])
-                      .join(', '),
+                    icon: UserPlus,
+                    title: `Pass by ${HANDOFF_LABEL[draft.handoff]}`,
+                    line: agreementNames.length ? agreementNames.join(', ') : 'No agreements',
                   },
-                  { label: 'Handoff', value: HANDOFF_LABEL[draft.handoff] },
-                  { label: 'Email the host', value: draft.emailHost ? 'On' : 'Off' },
-                  { label: 'Agreements', value: agreementNames.join(', ') || 'None' },
                 ],
               },
             ]
@@ -83,21 +104,24 @@ export function KioskReview({
         {
           id: 'screen',
           title: 'Screen',
-          items: [
+          rows: [
             {
-              label: 'Staffed hours',
-              value: own(draft.ownStaffed, draft.staffedHours, 'Same as hours'),
+              icon: Monitor,
+              title: draft.unstaffedText.trim(),
+              line: `Staffed ${own(draft.ownStaffed, draft.staffedHours, 'same as hours')}`,
+              meta: `Reset ${draft.idleReset} s`,
             },
-            { label: 'No one at the desk', value: draft.unstaffedText.trim() },
-            { label: 'Reset after idle', value: `${draft.idleReset} s` },
           ],
         },
         {
           id: 'staff',
           title: 'Staff',
-          items: [
-            { label: 'Leave kiosk mode', value: ROLE_LABEL[draft.exitRole] },
-            { label: 'Override a refusal', value: ROLE_LABEL[draft.overrideRole] },
+          rows: [
+            {
+              icon: ShieldCheck,
+              title: `${ROLE_LABEL[draft.exitRole]} leaves kiosk mode`,
+              line: `${ROLE_LABEL[draft.overrideRole]} overrides a refusal`,
+            },
           ],
         },
       ]}

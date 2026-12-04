@@ -72,15 +72,22 @@ const FIND_SHORT: Record<FindMeKind, string> = {
   member: 'Member no.',
 };
 
+/** The tile's one-line form of the find-me kinds. */
+const FIND_TILE: Record<FindMeKind, string> = {
+  name_phone: 'Name, phone',
+  email: 'Email',
+  member: 'Member no.',
+};
+
 /** What a preset adds to the base (a pass and Find me), so each tile reads differently. */
-function tileOf(p: KioskPreset): PresetTile {
+export function tileOf(p: KioskPreset): PresetTile {
   const extras = EXTRAS.filter((k) => p.settings.entries[k]).map((k) => ENTRY_LABEL[k]);
   return {
     value: p.id,
     label: p.label,
     icon: PRESET_ICON[p.id],
     line: extras.length ? extras.join(', ') : 'Pass and find me',
-    finds: p.settings.findMeKinds.map((k) => FIND_SHORT[k]).join(' or '),
+    finds: p.settings.findMeKinds.map((k) => FIND_TILE[k]).join(' / '),
   };
 }
 

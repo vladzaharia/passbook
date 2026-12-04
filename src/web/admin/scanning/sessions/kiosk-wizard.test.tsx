@@ -102,7 +102,7 @@ describe('KioskWizard', () => {
     await next(); // screen (walk-in skipped)
     await next(); // staff
     await next(); // review
-    expect(within(dialog).getByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Check and pair' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Create pairing code' }));
     await waitFor(() =>
       expect(body).toMatchObject({
