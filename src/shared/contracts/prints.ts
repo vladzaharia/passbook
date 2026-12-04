@@ -86,6 +86,8 @@ export const BulkPrintFitSchema = z.object({
   /** A block left undrawn for want of room. */
   overflow: z.number().int(),
   moved: z.number().int(),
+  /** Blocks of a region the design leaves out at this size, counted apart from drops. */
+  omitted: z.number().int().optional(),
   passes: z.array(z.string()).max(20),
 });
 export type BulkPrintFit = z.infer<typeof BulkPrintFitSchema>;
