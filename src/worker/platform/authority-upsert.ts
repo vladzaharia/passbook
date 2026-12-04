@@ -1,4 +1,5 @@
 // Insert, or change the existing row at the table's fixed conflict target. Contract: builder-ext design 1.C.
+import { assertDistinctColumns } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
 import {
   identifier,

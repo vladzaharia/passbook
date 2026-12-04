@@ -90,6 +90,8 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'scan_agreement_acceptances.minor_name': 'erase',
   'scan_agreement_acceptances.signature_deleted_at': 'erase',
   'scan_agreement_acceptances.signature_key': 'erase',
+  'scan_agreement_acceptances.signature_object': 'erase',
+  'scan_agreement_acceptances.signature_retention_days': 'not-holder',
   'scan_agreement_acceptances.typed_name': 'erase',
   'scan_agreement_versions.body': 'not-holder',
   'scan_events.match_input': 'not-holder',
