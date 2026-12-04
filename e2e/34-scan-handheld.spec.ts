@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { type Api, createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
@@ -7,11 +7,7 @@ import { readSeed } from './helpers/seed.ts';
 
 const PHONE = { width: 390, height: 844 };
 
-async function door(
-  api: Awaited<ReturnType<typeof apiAs>>,
-  settings: Record<string, unknown>,
-  names: string[],
-) {
+async function door(api: Api, settings: Record<string, unknown>, names: string[]) {
   const orgId = readSeed().org.id;
   const template = await cloneMemberBarcode(api, orgId, uid('Handheld template'));
   const release = await publishTemplateVersion(
@@ -78,7 +74,7 @@ const tall = async (locator: Locator) => {
 test('a bundle checks in from the phone dock, and one Undo takes the group back', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const { orgId, passes, created } = await door(api, {}, ['Anna Park', 'Ben Park', 'Cara Park']);
   await api.send('POST', '/api/v1/bundles', {
     orgId,
@@ -117,7 +113,7 @@ test('a bundle checks in from the phone dock, and one Undo takes the group back'
 test('a Both door cycles Auto, In, Out from the thumb row and says so in the state line', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const { created } = await door(api, { direction: 'both' }, ['Dana Out']);
   const context = await browser.newContext({
     reducedMotion: 'reduce',
@@ -147,7 +143,7 @@ test('a Both door cycles Auto, In, Out from the thumb row and says so in the sta
 });
 
 test('a fixed Out door has the word and no button', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const { created } = await door(api, { direction: 'out' }, ['Eli Out']);
   const context = await browser.newContext({
     reducedMotion: 'reduce',
@@ -168,7 +164,7 @@ test('a fixed Out door has the word and no button', async ({ browser }) => {
 test('offline, a saved check-in shows the queue line and View opens the queue', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const { passes, created } = await door(api, { offline: true, whenOffline: 'decide' }, [
     'Fay Queue',
   ]);

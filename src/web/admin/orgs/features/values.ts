@@ -6,7 +6,7 @@ import {
 } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LEVEL_LABEL } from '@/shared/copy/entitlements.ts';
 import type { EntitlementValues } from '@/shared/entitlement-impact.ts';
-import { optionSummary } from '@/shared/entitlement-options.ts';
+import { optionSummary } from '@/shared/entitlement-options-display.ts';
 import { formatCount } from '@/web/lib/format.ts';
 
 /** The Features tab's sections; every registry key is in exactly one (a test holds it). */

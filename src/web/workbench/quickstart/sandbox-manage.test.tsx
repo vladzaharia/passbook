@@ -2,7 +2,15 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { SandboxOperations } from '../../developers/ui/sandbox-operation.tsx';
+import {
+  dismissStepUp,
+  runStepUpRetry,
+  setStepUpPhase,
+  setStepUpSession,
+  stepUpState,
+} from '../../lib/step-up.ts';
 import {
   DEC_2,
   fixtureOperation,
@@ -19,6 +27,8 @@ beforeEach(() => resetOperationCache());
 afterEach(() => {
   vi.unstubAllGlobals();
   assign.mockReset();
+  dismissStepUp();
+  setStepUpSession(null);
 });
 
 const stubLocation = (hash = '') =>
@@ -204,6 +214,9 @@ describe('Start over and Delete sandbox', () => {
       'POST /developer/sandbox/key': json(201, { key: { secret: 'pbp_test_new' } }),
     });
     const onMade = vi.fn();
+    // A step-up sign-in changed the token since the page loaded: the key mint must send the new one.
+    const session = { authenticated: true, csrfToken: 'fresh' } as unknown as SessionResponse;
+    setStepUpSession({ read: () => session, refetch: async () => session });
     render(<Host onMade={onMade} />);
     await userEvent.click(screen.getByRole('button', { name: /Start over/ }));
     await userEvent.click(
@@ -222,6 +235,8 @@ describe('Start over and Delete sandbox', () => {
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(
       '/api/v1/developer/sandbox/recreate',
     );
+    const mint = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/sandbox/key'));
+    expect(new Headers(mint?.[1]?.headers).get('x-csrf-token')).toBe('fresh');
   });
 
   it('shows the server sentence when it refuses, such as the daily limit', async () => {
@@ -316,27 +331,34 @@ describe('Start over and Delete sandbox', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('keeps the choice through the step-up sign-in and reopens the confirm after it', async () => {
+  it('opens the shared step-up dialog and runs the delete once from its retry', async () => {
     stubLocation();
-    sessionStorage.clear();
-    vi.stubGlobal(
-      'fetch',
-      reply(403, {
-        detail: 'Sign in again to do this.',
-        code: 'STEP_UP_REQUIRED',
-        signInUrl: '/auth/oidc/start?prompt=login',
-      }),
-    );
-    const { unmount } = render(<Host />);
+    const mock = api({
+      'DELETE /developer/sandbox': [
+        json(403, {
+          detail: 'Sign in again to do this.',
+          code: 'STEP_UP_REQUIRED',
+          signInUrl: '/auth/oidc/start?prompt=login',
+        }),
+        json(202, {
+          operation: fixtureOperation(SANDBOX_DELETE, { status: 'running', id: 'op-del' }),
+        }),
+      ],
+    });
+    render(<Host />);
     await userEvent.click(screen.getByRole('button', { name: /Delete sandbox/ }));
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Delete sandbox' }).at(-1) as HTMLElement,
     );
-    const link = await screen.findByRole('link', { name: 'Continue to Polaris ID' });
-    link.addEventListener('click', (e) => e.preventDefault());
-    await userEvent.click(link);
-    unmount();
-    render(<Host />);
-    expect(screen.getByText('Delete this sandbox?')).toBeTruthy();
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(stepUpState().signInUrl).toBe('/auth/oidc/start?prompt=login');
+    expect(screen.queryByRole('link', { name: 'Continue to Polaris ID' })).toBeNull();
+    expect(mock.mock.calls.filter(([, init]) => init?.method === 'DELETE')).toHaveLength(1);
+    setStepUpPhase('confirmed');
+    await act(async () => {
+      await runStepUpRetry();
+    });
+    const deletes = mock.mock.calls.filter(([, init]) => init?.method === 'DELETE');
+    expect(deletes).toHaveLength(2);
   });
 });

@@ -1,0 +1,333 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/data-requests new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequests",
+      "op": "GET /api/v1/data-requests",
+      "change": "new operation",
+      "note": "List the org's data requests."
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id} new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequestsById",
+      "op": "GET /api/v1/data-requests/{id}",
+      "change": "new operation",
+      "note": "Read one data request."
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id}/receipt new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequestsByIdReceipt",
+      "op": "GET /api/v1/data-requests/{id}/receipt",
+      "change": "new operation",
+      "note": "Read the retention receipt of an erased request."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/me/data-requests new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequests",
+      "op": "GET /api/v1/me/data-requests",
+      "change": "new operation",
+      "note": "List your own data requests."
+    },
+    {
+      "key": "GET /api/v1/me/data-requests/{id}/export new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequestsByIdExport",
+      "op": "GET /api/v1/me/data-requests/{id}/export",
+      "change": "new operation",
+      "note": "Download your finished export for a week."
+    },
+    {
+      "key": "GET /api/v1/me/data-requests/orgs new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequestsOrgs",
+      "op": "GET /api/v1/me/data-requests/orgs",
+      "change": "new operation",
+      "note": "List the orgs where you hold a pass."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"data-requests:read\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"data-requests:write\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"data-requests:read\" added",
+      "class": "notable",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"data-requests:read\" added",
+      "note": "New API key scope data-requests:read for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"data-requests:write\" added",
+      "class": "notable",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"data-requests:write\" added",
+      "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/data-requests new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequests",
+      "op": "POST /api/v1/data-requests",
+      "change": "new operation",
+      "note": "File an export or erasure request for a person."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/approve new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdApprove",
+      "op": "POST /api/v1/data-requests/{id}/approve",
+      "change": "new operation",
+      "note": "Approve a request: an erasure starts, an export is written."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/decline new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdDecline",
+      "op": "POST /api/v1/data-requests/{id}/decline",
+      "change": "new operation",
+      "note": "Decline a request with a reason and a message."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/extend new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdExtend",
+      "op": "POST /api/v1/data-requests/{id}/extend",
+      "change": "new operation",
+      "note": "Extend the due date once."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/withdraw new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/data-requests/{id}/withdraw",
+      "change": "new operation",
+      "note": "Withdraw an open request."
+    },
+    {
+      "key": "POST /api/v1/me/data-requests new operation",
+      "class": "additive",
+      "operationId": "me.postMeDataRequests",
+      "op": "POST /api/v1/me/data-requests",
+      "change": "new operation",
+      "note": "File an export or erasure request for yourself."
+    },
+    {
+      "key": "POST /api/v1/me/data-requests/{id}/withdraw new operation",
+      "class": "additive",
+      "operationId": "me.postMeDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/me/data-requests/{id}/withdraw",
+      "change": "new operation",
+      "note": "Withdraw your open request."
+    }
+  ]
+}

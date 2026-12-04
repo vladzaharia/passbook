@@ -651,6 +651,38 @@
     "resource": "connectors.recipeSetup",
     "method": "retrieve"
   },
+  "data-requests.getDataRequests": {
+    "resource": "dataRequests",
+    "method": "list"
+  },
+  "data-requests.getDataRequestsById": {
+    "resource": "dataRequests",
+    "method": "retrieve"
+  },
+  "data-requests.getDataRequestsByIdReceipt": {
+    "resource": "dataRequests",
+    "method": "retrieveReceipt"
+  },
+  "data-requests.postDataRequests": {
+    "resource": "dataRequests",
+    "method": "create"
+  },
+  "data-requests.postDataRequestsByIdApprove": {
+    "resource": "dataRequests",
+    "method": "approve"
+  },
+  "data-requests.postDataRequestsByIdDecline": {
+    "resource": "dataRequests",
+    "method": "decline"
+  },
+  "data-requests.postDataRequestsByIdExtend": {
+    "resource": "dataRequests",
+    "method": "extend"
+  },
+  "data-requests.postDataRequestsByIdWithdraw": {
+    "resource": "dataRequests",
+    "method": "withdraw"
+  },
   "delivery.getDelivery": {
     "resource": "deliveries",
     "method": "list"
@@ -1025,6 +1057,24 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsByIdExport": {
+    "resource": "me.dataRequests",
+    "method": "download",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsOrgs": {
+    "resource": "me.dataRequests",
+    "method": "listOrgs",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeApprovals": {
     "resource": "me.approvals",
     "method": "list",
@@ -1084,6 +1134,18 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "resource": "me.dataRequests",
+    "method": "withdraw",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeApprovalsByIdNotMe": {
     "resource": "me.approvals",
@@ -2386,6 +2448,12 @@
   "scan.getScanApprovers": {
     "resource": "terminal.approvers",
     "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanDeviceType": {
+    "resource": "terminal.devices",
+    "method": "retrieveType",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

@@ -24,23 +24,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('route guards in the app', () => {
-  it('sends signed-out visitors to /login with next', async () => {
-    const { router } = await renderApp('/account?tab=emails', { session: 'anon' });
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.search).toEqual({ next: '/account?tab=emails' });
+  // The guard's redirect is a full document load (jsdom cannot follow it): see guards.test.ts.
+  it('renders sign-in for a signed-out visitor with next', async () => {
+    const { router } = await renderApp('/login?next=%2Faccount%3Ftab%3Demails', {
+      session: 'anon',
+    });
     expect(await screen.findByRole('heading', { name: 'Sign in', level: 1 })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ next: '/account?tab=emails' });
   });
 
   it('does not require a session for /login', async () => {
     const { router } = await renderApp('/login', { session: 'anon' });
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
-  });
-
-  it('sends signed-out visitors of /admin to /login', async () => {
-    const { router } = await renderApp('/admin/passes', { session: 'anon' });
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.search).toEqual({ next: '/admin/passes' });
   });
 
   it('shows the forbidden page to a signed-in non-admin on /admin', async () => {
@@ -493,7 +489,8 @@ describe('route guards in the app', () => {
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
     const admin = await screen.findByRole('menuitem', { name: 'Admin' });
     expect(admin).toHaveAttribute('href', '/admin');
-    await user.click(admin);
+    // Crossing into the console is a full document load (its CSP differs); the destination is routed here.
+    await router.navigate({ to: '/admin' });
     // The only organization there is opens, and the URL names it.
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/o/o1'));
     expect(await screen.findByRole('heading', { name: 'Overview', level: 1 })).toBeInTheDocument();
@@ -515,7 +512,7 @@ describe('route guards in the app', () => {
     await user.click(await screen.findByRole('button', { name: 'Account menu' }));
     const admin = await screen.findByRole('menuitem', { name: 'Admin' });
     expect(admin).toHaveAttribute('href', '/admin');
-    await user.click(admin);
+    await router.navigate({ to: '/admin' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
     expect(
       await screen.findByRole('heading', { name: 'Choose an organization', level: 1 }),
