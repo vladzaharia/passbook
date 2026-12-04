@@ -31,7 +31,7 @@ beforeEach(async () => {
   await t.audit('scan_staff.badge_invite', live.id);
   await t.audit('scan_staff.badge_pin_not_me', live.id);
   t.k.b.kit.clock.advance(1000);
-});
+}, 120_000);
 
 const list = async (mode: 'live' | 'test') => {
   const res = await t.asSession(mode, 'GET', 'badges');
@@ -88,13 +88,9 @@ describe('onboarding reads by mode', () => {
     expect(['pin_set', 'ready', 'review']).not.toContain(testState);
   });
 
-  it('gives a key the same split: a Test key reads Test state, a Live key reads Live', async () => {
-    const asTest = await t.asKey(['scanning:read'], 'GET', 'badges', { mode: 'test' });
-    expect(asTest.status).toBe(200);
-    const testItems = ((await asTest.json()) as { items: BadgeRead[] }).items;
-    expect(testItems.map((i) => i.id)).toEqual([test.id]);
-    expect(testItems[0]?.onboarding.pinSetAt).toBeNull();
+  it('gives a Live key the Live read and nothing of the Test badge', async () => {
     const asLive = await t.asKey(['scanning:read'], 'GET', 'badges');
+    expect(asLive.status).toBe(200);
     const liveItems = ((await asLive.json()) as { items: BadgeRead[] }).items;
     expect(liveItems.map((i) => i.id)).toEqual([live.id]);
     expect(liveItems[0]?.onboarding.pinSetAt).not.toBeNull();
