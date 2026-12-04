@@ -99,7 +99,7 @@ export async function withIdempotency(
     canonical([
       scope.request.method,
       scope.request.path,
-      scope.request.query ?? '',
+      scope.request.query,
       scope.request.body,
       scope.principal,
     ]),
