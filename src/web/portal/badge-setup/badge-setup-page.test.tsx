@@ -211,19 +211,24 @@ describe('Badge setup wizard', () => {
     expect(await screen.findByText(BADGE_SETUP_COPY.codeExpired)).toBeVisible();
   });
 
-  it('stays on the PIN step when it is locked', async () => {
+  it.each([
+    ['the org zone', { timeZone: 'Europe/London' }, /Try again at 8:01\s?PM\./],
+    ['Los Angeles with no zone', {}, /Try again at 12:01\s?PM\./],
+  ])('stays on the PIN step when it is locked, at a time in %s', async (_, extra, time) => {
     mocks.take.mockReturnValue('CFHJ-KMPR');
     const user = userEvent.setup();
     await renderApp(ROUTE, {
       handlers: {
-        '/api/v1/me/badges': () => json(badge('pin')),
+        '/api/v1/me/badges': () => json(badge('pin', extra)),
         [PIN]: () => problem(429, 'PIN_LOCKED', 'Locked'),
       },
     });
     await user.type(await screen.findByLabelText(BADGE_SETUP_COPY.pinTitle), '482915');
     await user.type(screen.getByLabelText(BADGE_SETUP_COPY.pinAgain), '482915');
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 4, 20, 0));
     await user.click(screen.getByRole('button', { name: BADGE_SETUP_COPY.setPin }));
-    expect(await screen.findByText(/Too many tries/)).toBeVisible();
+    expect(await screen.findByText(time)).toBeVisible();
+    now.mockRestore();
     expect(screen.getByLabelText(BADGE_SETUP_COPY.pinTitle)).toBeVisible();
   });
 

@@ -52,8 +52,8 @@ export interface PinFailure {
 }
 
 /**
- * A refused PIN write, as one line and the step to go back to. Times show in the org's zone;
- * `/me/badges` carries none yet, so an unknown zone is America/Los_Angeles.
+ * A refused PIN write, as one line and the step to go back to. Times show in the badge's org
+ * zone; an unknown zone is America/Los_Angeles.
  */
 export function pinFailure(
   error: unknown,

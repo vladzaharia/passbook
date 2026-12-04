@@ -80,7 +80,7 @@ function Setup({ badge }: { badge: MyBadge }) {
       go('wallet');
     },
     onError: (e) => {
-      const f = pinFailure(e);
+      const f = pinFailure(e, Date.now(), badge.timeZone);
       setPin('');
       setAgain('');
       setError(f.line);
