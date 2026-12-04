@@ -36,24 +36,31 @@ describe('menuAccess', () => {
   });
 });
 
-describe('addScannerHref', () => {
+describe('Add scanner gating', () => {
   const workspace = { orgId: 'org-1', sessionId: 'sess-1' };
   const pair = '/admin/o/org-1/scanning/sessions/sess-1?pair=1';
-  it('opens the session pairing sheet for an admin', () => {
-    expect(menuAccess({ principal: 'admin', workspace }).addScannerHref).toBe(pair);
+  const manager = { principal: 'scanner' as const, staffRole: 'manager' as const };
+  it('opens the session pairing sheet for an admin with the grant', () => {
+    const access = menuAccess({ principal: 'admin', workspace, manageGrant: true });
+    expect(access.addScanner).toBe(true);
+    expect(access.addScannerHref).toBe(pair);
   });
-  it('signs a manager PIN holder in first', () => {
-    const href = menuAccess({
-      principal: 'scanner',
-      staffRole: 'manager',
-      workspace,
-    }).addScannerHref;
-    expect(href).toBe(`/login?next=${encodeURIComponent(pair)}`);
+  it('shows for a manager with a Polaris ID session, a workspace and the grant', () => {
+    expect(
+      menuAccess({ ...manager, hasPolarisSession: true, workspace, manageGrant: true }).addScanner,
+    ).toBe(true);
   });
-  it('goes to the sessions list without a workspace session', () => {
-    expect(menuAccess({ principal: 'admin' }).addScannerHref).toBe('/admin/scanning?tab=sessions');
-    expect(menuAccess({ principal: 'admin', workspace: null }).addScannerHref).toBe(
-      '/admin/scanning?tab=sessions',
-    );
+  it.each([
+    ['manager without a session', { ...manager, workspace, manageGrant: true }],
+    ['manager without a workspace', { ...manager, hasPolarisSession: true, manageGrant: true }],
+    ['manager without the grant', { ...manager, hasPolarisSession: true, workspace }],
+    ['admin without a workspace', { principal: 'admin' as const, manageGrant: true }],
+    ['admin without the grant', { principal: 'admin' as const, workspace }],
+    [
+      'scanner principal without staff',
+      { principal: 'scanner' as const, hasPolarisSession: true, workspace, manageGrant: true },
+    ],
+  ])('is hidden for %s', (_name, input) => {
+    expect(menuAccess(input).addScanner).toBe(false);
   });
 });
