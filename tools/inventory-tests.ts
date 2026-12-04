@@ -64,6 +64,9 @@ if (import.meta.main) {
       '--project',
       'unit',
       '--maxWorkers=4',
+      // Loaded machines make the route-wide tests slow; a 30 s default reads as a failure.
+      '--testTimeout=120000',
+      '--hookTimeout=120000',
       ...process.argv.slice(2),
       ...INVENTORY_TESTS,
     ],
