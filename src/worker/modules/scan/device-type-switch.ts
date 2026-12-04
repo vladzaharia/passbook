@@ -24,6 +24,7 @@ import { checkKioskReferences, validateKioskSettings } from '../kiosk/settings.t
 import type { TenantPassWrite } from '../passes/http.ts';
 import { commitTypeSwitch } from './device-type-grant.ts';
 import { switchNeeds } from './device-type-needs.ts';
+import { carryNetwork } from './device-type-network.ts';
 import { kickScreen } from './live.ts';
 import { latestTypeStatus } from './repo-device-type.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -162,6 +163,12 @@ export async function switchDeviceType(
   delete nextOverrides.display;
   if (wanted !== undefined && wanted !== 'auto') nextOverrides.display = { arrangement: wanted };
   if (classOf(to) === 'scan') delete nextOverrides.follows;
+  const carried = carryNetwork(to, storedSettings, kioskStored, kioskNext);
+  const settingsOut =
+    carried ??
+    (input.kiosk === undefined || to !== 'kiosk'
+      ? undefined
+      : { ...storedSettings, kiosk: kioskNext });
   await commitTypeSwitch(ctx, {
     userId,
     authority,
@@ -186,10 +193,7 @@ export async function switchDeviceType(
       record: from !== to,
       kind: device.kind,
       unbind: classOf(from) !== classOf(to),
-      settings:
-        input.kiosk === undefined || to !== 'kiosk'
-          ? undefined
-          : JSON.stringify({ ...storedSettings, kiosk: kioskNext }),
+      settings: settingsOut === undefined ? undefined : JSON.stringify(settingsOut),
       overrides: nextOverrides,
       effectiveSurface: columnsOf(to).surface,
       epochBefore: scanner.configEpoch,

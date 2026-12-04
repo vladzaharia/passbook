@@ -57,7 +57,7 @@ const WalkInSettingsSchema = z.strictObject({
   emailHost: z.boolean(),
   handoff: z.enum(['qr', 'email', 'both']),
 });
-const CidrSchema = z
+export const CidrSchema = z
   .string()
   .max(50)
   .regex(/^[0-9a-fA-F:.]+\/\d{1,3}$/, 'Use a range like 203.0.113.0/24.');

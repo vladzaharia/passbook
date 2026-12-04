@@ -94,6 +94,7 @@ function ScanBoot() {
   const [error, setError] = useState('');
   const [failedCode, setFailedCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const screenBeat = useCallback(() => api.screenBeat(), [api]);
   const previewPair = useCallback(
     (code: string) => {
       setBusy(true);
@@ -162,7 +163,7 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return <LiveScreen session={session.session} refetch={session.refetch} />;
+      return <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />;
     if (session.session.state === 'staff_required')
       return (
         <ScanShell

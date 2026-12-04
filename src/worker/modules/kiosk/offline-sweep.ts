@@ -5,7 +5,7 @@ import { claimOffline, OFFLINE_BATCH } from './repo-status-feed.ts';
 export const OFFLINE_AFTER_MS = 75_000;
 const MAX_BATCHES = 5;
 
-/** Per minute: each kiosk silent for 75 s goes offline once; the heartbeat that returns clears it. */
+/** Per minute: each kiosk or screen silent for 75 s goes offline once; the heartbeat that returns clears it. */
 export async function sweepKioskOffline(ctx: ServiceContext): Promise<void> {
   try {
     const now = ctx.clock.now();

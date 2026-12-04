@@ -247,6 +247,7 @@ export function createScanApi(deps: ScanApiDeps) {
     summary: (since: number, call?: Call, scope: 'device' | 'session' = 'device') =>
       request('GET', `/summary?since=${since}&scope=${scope}`, ScanSummarySchema, undefined, call),
     signOut: () => request('POST', '/unpair', null),
+    screenBeat: () => request('POST', '/live/beat', null),
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
       request('POST', '/staff', ScanSessionSchema, body),
     staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
