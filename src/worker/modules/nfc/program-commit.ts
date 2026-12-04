@@ -24,6 +24,8 @@ import {
   scopeOf,
 } from './program-hold.ts';
 import { programError } from './program-recover.ts';
+import { loadRekey } from './program-rekey.ts';
+import { commitRekey } from './program-rekey-commit.ts';
 import { checkBatch, sessionOf } from './program-script.ts';
 import { openIntended, sealAdmin } from './program-seal.ts';
 import { insertAdminKeys } from './repo-admin-keys.ts';
@@ -109,6 +111,8 @@ export async function resultProgram(
   // The read names the tag the keys were released for, not another one the device holds.
   if ((await tagRef(ctx.env, row.orgId, row.mode, read.read.uid)).ref !== row.tagRef)
     return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
+  if (row.purpose === 'rekey')
+    return finishRekey(ctx, a, ring, row, keys, keyset.slug, read.read.counter);
   if ((await orgTagCount(ctx.env.DB, row.orgId, row.mode)) >= TAGS_PER_ORG_MODE)
     throw new ConflictError('This organization has the most tags allowed.', 'TAG_LIMIT');
 
@@ -141,6 +145,29 @@ export async function resultProgram(
     await commit(ctx, a, ring, made(keyset.typeId), spare);
     return doneOf(ctx, { ...row, state: 'programmed', tagId }, spare.refusal);
   }
+}
+
+/** A rekey makes no tag: the keys that verified are swapped in on the org's own, and the row ends. */
+async function finishRekey(
+  ctx: ServiceContext,
+  a: ProgramAuthority,
+  ring: Awaited<ReturnType<typeof loadKekRing>>,
+  row: ProgramRow,
+  keys: Uint8Array[],
+  slug: string,
+  ctr: number,
+): Promise<Done> {
+  const old = await loadRekey(ctx, row);
+  if (!old) return endHold(ctx, a, row, 'TAG_NOT_REKEYABLE');
+  try {
+    await commitRekey(ctx, a, ring, { row, keys, slug, ctr, tagId: old.tagId, gen: old.gen });
+  } catch (error) {
+    // The tag changed or the row went stale in the meantime: nothing was swapped, the old keys stay.
+    if (error instanceof AppError) throw error;
+    if (classifyD1Error(error)?.kind) throw programError('TAG_PROGRAM_FAILED');
+    throw error;
+  }
+  return doneOf(ctx, { ...row, state: 'programmed', tagId: old.tagId }, null);
 }
 
 interface Made {

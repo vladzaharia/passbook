@@ -30,6 +30,7 @@ import {
   oldKeysFromProbe,
   programError,
 } from './program-recover.ts';
+import { loadRekey, rekeyByte, rekeyProbePlan } from './program-rekey.ts';
 import { checkBatch, scriptBatch, sesOf, sessionOf } from './program-script.ts';
 import {
   hex,
@@ -83,22 +84,38 @@ export async function probeProgram(
   const keys = await openIntended(ring, scopeOf(row), row.id, row.intended);
   // Keys were released to another device, yet the slots do not read as a genuine tear (all factory, or a factory slot before a changed one: the script
   // changes 1 to 4 in order): the tag in the field is probably a clone or a relay's, and a Manager's resume would write the real keys onto it. Only a console abandon clears it.
-  if (row.releasedBy !== null && row.releasedBy !== session.by && cloneSuspected(checked.bodies))
+  if (
+    row.purpose !== 'rekey' &&
+    row.releasedBy !== null &&
+    row.releasedBy !== session.by &&
+    cloneSuspected(checked.bodies)
+  )
     return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED', {
       to: 'failed',
       audit: 'TAG_CLONE_SUSPECTED',
     });
-  const old = oldKeysFromProbe(checked.bodies, keys, row.keyVersion);
+  // A rekey's tag authenticated under its stored K0, so it is ours whatever it reads; its slots are told apart by the
+  // alternating version byte instead of by the factory zeros.
+  const rekeyed = row.purpose === 'rekey' ? await loadRekey(ctx, row) : null;
+  const newByte = rekeyed ? rekeyByte(row.keyVersion, rekeyed.gen) : null;
+  if (row.purpose === 'rekey' && (!rekeyed || newByte === null))
+    return endHold(ctx, a, row, 'TAG_NOT_REKEYABLE');
+  const plan =
+    rekeyed && newByte !== null ? rekeyProbePlan(checked.bodies, keys, rekeyed, newByte) : null;
+  const old = rekeyed
+    ? (plan?.old ?? null)
+    : oldKeysFromProbe(checked.bodies, keys, row.keyVersion);
   if (!old) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED', { to: 'failed' });
   const keyset = await programKeyset(ctx.env.DB, row.orgId, row.mode, row.keysetId);
   if (!keyset) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
   const script = await guarded(ctx, a, row, () =>
     scriptBatch(ses, {
       keys,
-      version: row.keyVersion,
+      version: newByte ?? row.keyVersion,
       host: new URL(ctx.env.PUBLIC_BASE_URL).host,
       slug: keyset.slug,
       old,
+      skip: plan?.skip,
       keyed: false,
     }),
   );
