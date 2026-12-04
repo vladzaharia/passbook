@@ -88,7 +88,7 @@ const SPACE_ICON: Record<Space, LucideIcon> = {
 export const SPACE_LABEL: Record<Space, string> = {
   passes: 'My passes',
   account: 'Account',
-  admin: 'Admin',
+  admin: 'Console',
   workbench: 'Workbench',
   developers: 'Developers',
 };

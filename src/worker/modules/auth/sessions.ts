@@ -180,3 +180,17 @@ export const revokeOne = (ctx: ServiceContext, idHash: string) =>
 
 export const revokeAllForUser = (ctx: ServiceContext, userId: string, exceptIdHash?: string) =>
   repo.revokeUserSessions(ctx.env.DB, userId, ctx.clock.now(), exceptIdHash);
+
+/**
+ * Ends a person's sessions, keeping `except`. A caller who signed in by email link ends only email-link
+ * sessions: an inbox alone cannot end the same person's Polaris ID sessions.
+ */
+export const revokeSessionsFor = (
+  ctx: ServiceContext,
+  userId: string,
+  strong: boolean,
+  except?: string,
+) =>
+  strong
+    ? revokeAllForUser(ctx, userId, except)
+    : repo.revokeMagicLinkSessions(ctx.env.DB, userId, ctx.clock.now(), except);

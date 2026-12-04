@@ -45,6 +45,7 @@ export function registerMySessionList(router: Router): void {
           serviceContext(c),
           currentUserId(c),
           c.var.auth?.kind === 'session' ? c.var.auth.sessionId : '',
+          c.var.auth?.kind === 'session' ? c.var.auth.amr : 'magic_link',
         ),
       ),
   );

@@ -3,6 +3,7 @@ import { ChannelSchema } from '../../shared/contracts/channels.ts';
 import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
+import { BadgeNoticePayloadSchema } from '../modules/delivery/badge-notice-payload.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -71,6 +72,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** channel_off: the digital channels whose copies stopped working, for the mail's line. */
     channels: z.array(z.enum(['mobile', 'apple', 'google', 'samsung'])).optional(),
   }),
+  /** Files a staff-badge notice of a Test pass in the Test inbox; names and ids only. */
+  z.object({
+    kind: z.literal('badge.notice_test'),
+    orgId: z.string(),
+    passId: z.string(),
+    notice: BadgeNoticePayloadSchema,
+  }),
   /** Tells an org's admins that a retention class shortens. One job per org and class. */
   z.object({
     kind: z.literal('retention.notice'),
@@ -78,6 +86,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     cls: z.enum(RETENTION_CLASSES),
     days: z.number().int().positive(),
     from: z.number().int().nonnegative(),
+  }),
+  /** Erases the passes of one approved erasure request, then writes its receipt. */
+  z.object({
+    kind: z.literal('data_request.erase'),
+    requestId: z.string().min(1),
+    /** The pass ref a continued run starts past. */
+    after: z.string().optional(),
   }),
   z.object({
     kind: z.literal('pass.refresh'),

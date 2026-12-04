@@ -75,7 +75,7 @@ export async function activeBadgeOf(
 
 /**
  * Replaces the code on one link. The write checks, in the same batch, that the link is still active and
- * the person still has no personal PIN. Issuing a code is not an authority change: no epoch moves.
+ * (for a Live link) the person still has no personal PIN. Issuing a code is not an authority change: no epoch moves.
  */
 export async function replaceSetupCode(
   ctx: ServiceContext,
@@ -104,14 +104,19 @@ export async function replaceSetupCode(
         undefined,
         'config',
       ),
-      exactlyOne('scan_staff', { id: staffId, badge_pin_hash: null }, undefined, 'proof'),
-      // A PIN change that raced the issue would kill the code at birth: the issue fails and the caller retries.
-      exactlyOne(
-        'scan_staff',
-        { id: staffId, badge_pin_changed_at: orNull(lt(prepared.columns.issuedAt)) },
-        undefined,
-        'config',
-      ),
+      // Live only: a Test code never sets a PIN, so the Live PIN state is not its business.
+      ...(authority.mode === 'live'
+        ? [
+            exactlyOne('scan_staff', { id: staffId, badge_pin_hash: null }, undefined, 'proof'),
+            // A PIN change that raced the issue would kill the code at birth: the issue fails and the caller retries.
+            exactlyOne(
+              'scan_staff',
+              { id: staffId, badge_pin_changed_at: orNull(lt(prepared.columns.issuedAt)) },
+              undefined,
+              'config',
+            ),
+          ]
+        : []),
     ],
   );
   addSetupCodeSet(g, { badgeId, ...prepared.columns });
@@ -140,8 +145,8 @@ export async function newSetupCode(
 ): Promise<SetupIssue> {
   const { authority } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const row = await activeBadgeOf(ctx, authority, staffId, badgeId);
-  const pin = await getBadgePin(ctx.env.DB, orgId, staffId);
-  if (pin?.hash)
+  // A Test badge rehearses setup: the person's Live PIN neither blocks it nor shows through it.
+  if (authority.mode === 'live' && (await getBadgePin(ctx.env.DB, orgId, staffId))?.hash)
     throw new ConflictError('This person already has a badge PIN.', 'BADGE_PIN_ALREADY_SET');
   const had = Boolean((await getBadgeSetup(ctx.env.DB, orgId, row.id))?.hash);
   return replaceSetupCode(ctx, authority, staffId, row.id, had);

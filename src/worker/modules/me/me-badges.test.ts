@@ -66,6 +66,8 @@ describe('GET /me/badges', () => {
           passId: own.id,
           pinSet: false,
           active: true,
+          mode: 'live',
+          onboarding: { next: 'pin', setupCodeExpiresAt: null, hasTag: false },
         },
       ],
     });

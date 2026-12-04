@@ -26,7 +26,11 @@ beforeEach(async () => {
   session = await makeSession(kit, { userId: kit.actor.id, roles: ['admin', 'user'] });
   await addMembership(kit, kit.actor.id, ['org_admin']);
   orgB = (await makeOrg(kit)).id;
-  keyB = await makeApiKey(kit, { orgId: orgB, scopes: ['connections:read', 'connections:write'] });
+  keyB = await makeApiKey(kit, {
+    orgId: orgB,
+    scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+    expiresAt: kit.clock.now() + 30 * 86_400_000,
+  });
   app = createApp({
     stores: {
       ...denyAllStores,

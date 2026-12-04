@@ -65,7 +65,7 @@ describe('the developer site account island', () => {
     expect(items(menu)).toEqual([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Developers',
       'Terms',
@@ -76,7 +76,10 @@ describe('the developer site account island', () => {
       'aria-current',
       'page',
     );
-    expect(within(menu).getByRole('menuitem', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+    expect(within(menu).getByRole('menuitem', { name: 'Console' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
     expect(within(menu).getByRole('menuitem', { name: 'My passes' })).toHaveAttribute('href', '/');
   });
 
@@ -87,7 +90,7 @@ describe('the developer site account island', () => {
     expect(items(await screen.findByRole('menu'))).toEqual([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Terms',
       'Privacy',

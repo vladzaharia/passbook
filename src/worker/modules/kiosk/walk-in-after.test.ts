@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
+import { insertHost } from './repo-hosts.ts';
 import { walkInSeams } from './walk-in.ts';
 import { setupWalkIn } from './walk-in-test-fixtures.ts';
 
@@ -117,7 +118,7 @@ describe('a pre-commit failure', () => {
 
 describe('the K7 seams', () => {
   it('a failing seam keeps the welcome and the spent cap; a replay reissues only the handoff', async () => {
-    const handoff = vi.spyOn(walkInSeams, 'handoff').mockRejectedValueOnce(new Error('x'));
+    const handoff = vi.spyOn(walkInSeams, 'handoff').mockRejectedValue(new Error('x'));
     const notice = vi.spyOn(walkInSeams, 'hostNotice').mockRejectedValueOnce(new Error('y'));
     const b = fx.body();
     const res = await post(b);
@@ -131,8 +132,13 @@ describe('the K7 seams', () => {
   });
 
   it('the stored body never holds a handoff URL, and no seam runs for a guest who was not entered', async () => {
-    const url = 'https://handoff.example/abc';
-    const handoff = vi.spyOn(walkInSeams, 'handoff').mockResolvedValue(url as never);
+    const issued = {
+      id: 'h1',
+      token: 't',
+      url: 'https://handoff.example/abc',
+      expiresAt: 1,
+    };
+    const handoff = vi.spyOn(walkInSeams, 'handoff').mockResolvedValue(issued);
     await post(fx.body());
     const stored = await all<{ body: string }>(
       fx.kit.env.DB,
@@ -146,6 +152,59 @@ describe('the K7 seams', () => {
     );
     expect(await (await post(fx.body())).json()).toEqual(SEE_DESK);
     expect(handoff).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the real seams', () => {
+  it('a walk-in issues one handoff and queues one host notice; a replay reissues the link and mails nobody', async () => {
+    const send = vi.spyOn(fx.kit.env.JOBS, 'send');
+    const hostId = 'host-seam-1';
+    await insertHost(fx.kit.env.DB, {
+      id: hostId,
+      orgId: fx.kit.org.id,
+      mode: 'live',
+      displayName: 'Sam Host',
+      email: 'sam.host@corp.test',
+      notify: true,
+      active: true,
+      createdAt: 1,
+    });
+    const paired = await fx.pair(
+      [fx.agreement.agreement],
+      {},
+      {
+        emailHost: true,
+        fields: [
+          { key: 'firstName', required: true },
+          { key: 'lastName', required: true },
+          { key: 'email', required: true },
+          { key: 'visiting', required: true },
+        ],
+      },
+    );
+    const b = fx.body({ hostId });
+    const first = (await (await post(b, paired)).json()) as {
+      screen: string;
+      hostNotified?: boolean;
+      handoff?: { id: string; url: string };
+    };
+    expect(first).toMatchObject({ screen: 'welcome', hostNotified: true });
+    expect(first.handoff?.url).toMatch(/^https:\/\/.+\/h\/[^/]+$/);
+    const notices = () =>
+      send.mock.calls.filter((c) => (c[0] as { kind: string }).kind === 'kiosk.host_notice');
+    const open = () =>
+      all<{ id: string }>(
+        fx.kit.env.DB,
+        'SELECT id FROM scan_kiosk_handoffs WHERE scanner_id = ? AND revoked_at IS NULL AND opened_at IS NULL',
+        [fx.scannerId()],
+      );
+    expect(await open()).toHaveLength(1);
+    expect(notices()).toHaveLength(1);
+    const again = (await (await post(b, paired)).json()) as typeof first;
+    expect(again.hostNotified).toBeUndefined();
+    expect(again.handoff?.id).not.toBe(first.handoff?.id);
+    expect(await open()).toEqual([{ id: again.handoff?.id }]);
+    expect(notices()).toHaveLength(1);
   });
 });
 

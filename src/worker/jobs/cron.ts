@@ -14,12 +14,17 @@ import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.t
 import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
+import { sweepErasures } from '../modules/data-requests/jobs.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
 import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
 import { dailyEvents } from '../modules/events/jobs.ts';
 import { resumeVerifiedHolderAttachments } from '../modules/holders/transfer-jobs.ts';
-import { dailyApnsProbe, dailyIdentities } from '../modules/identities/jobs.ts';
+import {
+  dailyApnsProbe,
+  dailyIdentities,
+  dailyProvisionerBeat,
+} from '../modules/identities/jobs.ts';
 import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
@@ -126,6 +131,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'kiosk.offline', run: sweepKioskOffline },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
+    { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
@@ -179,6 +185,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },
     { name: 'identities.expiry', run: dailyIdentities },
+    { name: 'identities.provisioner_beat', run: dailyProvisionerBeat },
     { name: 'identities.apns_probe', run: dailyApnsProbe },
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },

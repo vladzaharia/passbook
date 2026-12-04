@@ -93,7 +93,7 @@ const FACTS = '$facts';
 
 export type HealthCore = Omit<
   Health,
-  'budget' | 'layout' | 'transport' | 'ok' | 'mode' | 'frozen' | 'setupBlock'
+  'budget' | 'layout' | 'transport' | 'ok' | 'mode' | 'frozen' | 'setupBlock' | 'features'
 > & {
   keySubject: string | null;
   /** Targets (`g:<key>`) whose group is renamed, gone or refused: writes to them stop. */

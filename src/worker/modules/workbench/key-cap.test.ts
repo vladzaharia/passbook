@@ -26,7 +26,7 @@ async function adminKey(m: Member, scopes: string[], expiresAt: number | null) {
 }
 
 describe('H1: a key made or rotated under a token holds Test data only and is short-lived', () => {
-  it('refuses shared-state scopes, role presets, no expiry and an expiry past 30 days', async () => {
+  it('refuses shared-state scopes, role presets, no expiry and an expiry past 24 hours', async () => {
     const m = await t.member();
     const { token } = await t.wbMint(m.browser, m.orgId);
     const now = t.kit.clock.now();
@@ -36,7 +36,7 @@ describe('H1: a key made or rotated under a token holds Test data only and is sh
         name: 'CI',
         kind: 'service',
         scopes: ['passes:read'],
-        expiresAt: now + 7 * day,
+        expiresAt: now + day,
         ...body,
       });
     // The R1 probe: each of these minted a durable key that wrote the brand kit or reached members.
@@ -89,9 +89,9 @@ describe('H1: a key made or rotated under a token holds Test data only and is sh
   it('rotates only a key it could have made: a wider or longer-lived one is not found', async () => {
     const m = await t.member();
     const now = t.kit.clock.now();
-    const wide = await adminKey(m, ['passes:read', 'brand:manage'], now + 7 * day);
+    const wide = await adminKey(m, ['passes:read', 'brand:manage'], now + day);
     const forever = await adminKey(m, ['passes:read'], null);
-    const capped = await adminKey(m, ['passes:read'], now + 7 * day);
+    const capped = await adminKey(m, ['passes:read'], now + day);
     const { token } = await t.wbMint(m.browser, m.orgId);
     const rotate = (id: string) =>
       t.call('POST', `/api-keys/${id}/rotate`, t.asClient(token), {

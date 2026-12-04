@@ -115,7 +115,7 @@ describe('option lines', () => {
 
   it('limits a connector type to recipes', async () => {
     const { user, patches } = await open();
-    expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/: Limited: webhook$/);
+    expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/: Limited: Webhook$/);
     await user.click(cell('Stripe', 'Admit One'));
     await user.click(await screen.findByRole('radio', { name: 'Limited' }));
     await user.type(screen.getByRole('textbox', { name: 'Recipes' }), 'checkout, refund');
@@ -162,7 +162,7 @@ describe('option lines', () => {
     await user.click(cell('Shopify', 'Admit One'));
     await user.click(await screen.findByRole('button', { name: 'Revert' }));
     await waitFor(() =>
-      expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/Limited: webhook$/),
+      expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/Limited: Webhook$/),
     );
     expect(cell('Stripe', 'Admit One').getAttribute('aria-label')).toMatch(/On, was Off/);
     expect(screen.getByText('1 change')).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe('option lines', () => {
     cell('Shopify', 'Admit One').focus();
     await user.keyboard('{Delete}');
     await waitFor(() =>
-      expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/Limited: webhook$/),
+      expect(cell('Shopify', 'Admit One').getAttribute('aria-label')).toMatch(/Limited: Webhook$/),
     );
     expect(cell('Stripe', 'Admit One').getAttribute('aria-label')).toMatch(/On, was Off/);
   });

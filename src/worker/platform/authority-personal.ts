@@ -7,7 +7,7 @@ import { AuthorityError } from './authority-error.ts';
 export const PERSONAL_ORG_PURPOSE = 'platform.org.personal';
 /**
  * `platform.org.create_admin`: a platform admin creates an org and joins it as `org_admin` in one batch.
- * The rules are the personal org's, except the org is not marked personal and takes any preset but developer.
+ * The rules are the personal org's, except the org is not marked personal and takes any preset but developer and personal.
  */
 export const CREATOR_ORG_PURPOSE = 'platform.org.create_admin';
 export const PERSONAL_ORG_TABLES = [
@@ -18,8 +18,8 @@ export const PERSONAL_ORG_TABLES = [
   'billing_accounts',
   'billing_subscriptions',
 ] as const;
-/** Unlimited: the plan id `legacy`. A personal org never changes plan. */
-const PERSONAL_PRESET = 'legacy';
+/** The Personal plan. A personal org never changes plan. */
+const PERSONAL_PRESET = 'personal';
 const ADMIN_ROLES = '["org_admin"]';
 
 /** The part of a `Principal` this purpose reads; a narrow shape keeps the tooling's import graph free of db types. */
@@ -76,10 +76,12 @@ export function personalOrgInsert(
   }
   if (
     t === 'org_entitlements' &&
-    (personal ? at('preset') !== PERSONAL_PRESET : at('preset') === 'developer')
+    (personal
+      ? at('preset') !== PERSONAL_PRESET
+      : at('preset') === 'developer' || at('preset') === PERSONAL_PRESET)
   )
     throw refuse(
-      personal ? 'A personal org has the unlimited preset.' : 'A sandbox is not made here.',
+      personal ? 'A personal org has the personal preset.' : 'A sandbox is not made here.',
     );
   if (t === 'org_invitations') {
     if (typeof at('accepted_at') !== 'number')
