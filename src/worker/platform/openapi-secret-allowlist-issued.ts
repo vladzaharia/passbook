@@ -1,0 +1,175 @@
+import { type Allowed, once } from './openapi-secret-allowlist.ts';
+
+const SHOWN_ONCE = 'issued once, in the response that creates it';
+const API_KEY_OPS = [
+  'api-keys.postApiKeysByIdRotate',
+  'api-keys.postApiKeysMeRotate',
+  'developer.postSandboxKey',
+  'developer.postSandboxReopen',
+];
+const BADGE_RESET = 'scan-staff.postScanStaffByIdBadgePinReset';
+const BADGE_CODE_OPS = [
+  'scan-staff.postScanStaffByIdBadges',
+  'scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode',
+];
+
+export const ISSUED: readonly Allowed[] = [
+  // One-time secrets: allowed only on the operation that issues them.
+  once('setupCode', [BADGE_RESET], `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
+    at: ['setup'],
+  }),
+  once('setupCode', BADGE_CODE_OPS, `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
+    at: [''],
+  }),
+  once('setup', [BADGE_RESET], 'holds the setup code and its expiry, shown once', {
+    types: ['object'],
+  }),
+  once(
+    'setup',
+    ['metrics.getMetricsOverview', 'metrics.getMetricsPlatformOverview'],
+    'setup progress counts, no credential',
+    {
+      types: ['object'],
+    },
+  ),
+  once(
+    'pin',
+    ['scan-staff.postScanStaff', 'scan-staff.postScanStaffByIdResetPin', 'scan.postScanStaffPin'],
+    `staff PIN, ${SHOWN_ONCE}; null on an Idempotency-Key replay`,
+    {
+      at: [''],
+    },
+  ),
+  once(
+    'pin',
+    ['scanners.postScanningSessionsSetup'],
+    `first staff PIN, ${SHOWN_ONCE}; null on a replay`,
+    {
+      at: ['staff'],
+    },
+  ),
+  once(
+    'secret',
+    [
+      'api-keys.postApiKeys',
+      'connections.postConnectionsByIdZapierKey',
+      'webhooks.postWebhookEndpoints',
+      'webhooks.postWebhookEndpointsByIdCapturesSecret',
+      'webhooks.postWebhookEndpointsByIdSecret',
+      'webhooks.postWebhookEndpointsCapture',
+    ],
+    `API key or webhook signing secret, ${SHOWN_ONCE}`,
+    {
+      at: [''],
+    },
+  ),
+  once('secret', API_KEY_OPS, `API key secret, ${SHOWN_ONCE}`, { at: ['key'] }),
+  once('key', API_KEY_OPS, `minted or rotated API key; its secret is ${SHOWN_ONCE}`, {
+    types: ['object'],
+  }),
+  once(
+    'previousKey',
+    ['developer.postSandboxReopen'],
+    'id and name of the replaced key, no secret',
+    {
+      types: ['object'],
+    },
+  ),
+  once(
+    'webhookSecret',
+    [
+      'connections.patchConnectionsById',
+      'connections.postConnections',
+      'connections.postConnectionsByIdWebhookSecret',
+    ],
+    'webhook signing secret, only in the response that generated it (create, rotate, or a PATCH that switches to a generated one)',
+  ),
+  once(
+    'token',
+    [
+      'cli.postSessionsToken',
+      'developer.postTryToken',
+      'scanners.postScannersByIdToken',
+      'workbench.postToken',
+    ],
+    `CLI, try, scanner or Workbench token, ${SHOWN_ONCE}`,
+    {
+      at: [''],
+    },
+  ),
+  once(
+    'token',
+    ['me.getMePasses'],
+    'bundle `token` holds the pass ids of the bundle, returned on every read of the holder own passes',
+    {
+      at: ['bundle'],
+    },
+  ),
+  once('deviceCode', ['cli.postSessions'], `CLI sign-in poll secret, ${SHOWN_ONCE}`),
+  once(
+    'userCode',
+    ['cli.postSessions'],
+    'CLI sign-in code the person types; short-lived, not a credential alone',
+  ),
+  once('setupUrl', ['invitations.postInvitationsSetup'], `invitation setup link, ${SHOWN_ONCE}`),
+  once(
+    'code',
+    [
+      'passes.postPassesByIdGuestCode',
+      'passes.postPassesByIdPrints',
+      'scanners.postScannersByIdPairing',
+    ],
+    `guest code or scanner pairing code, ${SHOWN_ONCE}`,
+    {
+      at: [''],
+    },
+  ),
+  once(
+    'code',
+    [
+      'scanners.postScanSetups',
+      'scanners.postScanners',
+      'scanners.postScanningSessionsByIdDevices',
+      'scanners.postScanningSessionsSetup',
+    ],
+    `device pairing code, ${SHOWN_ONCE}`,
+    {
+      at: ['pairing'],
+    },
+  ),
+  once(
+    'code',
+    [
+      'developer.deleteDevicePassesById',
+      'developer.getDevicePasses',
+      'developer.postDevicePasses',
+      'developer.postDevicePassesByIdAgain',
+      'developer.postDevicePassesByIdCode',
+    ],
+    'device pass install link; issued once on create, again and code, and null on every read and replay',
+    {
+      at: ['devicePass', 'items'],
+      types: ['object'],
+    },
+  ),
+  once(
+    'fileKey',
+    ['nfc-keysets.postNfcKeysets', 'nfc-keysets.postNfcKeysetsByIdRotate'],
+    `NFC file key, ${SHOWN_ONCE}`,
+    { at: ['keys'] },
+  ),
+  once(
+    'metaKey',
+    ['nfc-keysets.postNfcKeysets', 'nfc-keysets.postNfcKeysetsByIdRotate'],
+    `NFC meta key, ${SHOWN_ONCE}`,
+    { at: ['keys'] },
+  ),
+  once(
+    'keys',
+    ['nfc-keysets.postNfcKeysets', 'nfc-keysets.postNfcKeysetsByIdRotate'],
+    `holds the NFC file and meta keys, ${SHOWN_ONCE}`,
+    {
+      types: ['object'],
+    },
+  ),
+];
