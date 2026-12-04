@@ -131,7 +131,8 @@ export async function requireSession(
             next: target,
             ...(/^\/passes\/[^/?#]+/.test(target) ? { reason: 'pass' as const } : {}),
           };
-    throw redirect({ to: '/login', search });
+    // A full document load: the admin CSP has no Turnstile origin, and the sign-in page needs it.
+    throw redirect({ to: '/login', search, reloadDocument: true });
   }
   return session;
 }

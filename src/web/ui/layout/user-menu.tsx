@@ -25,7 +25,9 @@ export function UserMenu({ extra }: { extra?: ReactNode } = {}) {
     if (isPending) return null;
     return (
       <SignInButton>
-        <Link to="/login">{AUTH_PAGE_COPY.signIn}</Link>
+        <Link to="/login" reloadDocument>
+          {AUTH_PAGE_COPY.signIn}
+        </Link>
       </SignInButton>
     );
   }
