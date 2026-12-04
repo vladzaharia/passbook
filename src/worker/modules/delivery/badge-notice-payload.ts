@@ -12,5 +12,7 @@ export const BadgeNoticePayloadSchema = z.object({
   staffId: z.string().optional(),
   badgeId: z.string().optional(),
   pass: z.string().optional(),
+  /** One per send: a replayed job finds its row and files nothing more. */
+  messageId: z.string().optional(),
 });
 export type BadgeNoticePayload = z.infer<typeof BadgeNoticePayloadSchema>;

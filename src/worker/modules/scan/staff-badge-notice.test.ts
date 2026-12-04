@@ -178,7 +178,7 @@ describe('staff badge notices, Test', () => {
       aboutPassId: s.passId,
       ready: true,
     });
-    expect(await drain(s.passId)).toBe(5);
+    expect(await drain(s.passId)).toBe(2);
     expect(rk.mail).toHaveLength(0);
     const rows = await captures(s.passId);
     expect(
@@ -187,11 +187,9 @@ describe('staff badge notices, Test', () => {
       [
         `${s.holderEmail}|Set up your staff badge`,
         `${s.holderEmail}|Your badge PIN was reset`,
-        `${s.adminEmail}|Badge PIN reset`,
-        `${s.adminEmail}|Badge PIN reported as not theirs`,
-        `${s.adminEmail}|Badge ready`,
       ].sort(),
     );
+    expect(rows.some((r) => r.recipient === s.adminEmail)).toBe(false);
     for (const row of rows) {
       const html = await openBody(rk.kit.env, row.id, row.org_id, row.html);
       const text = await openBody(rk.kit.env, row.id, row.org_id, row.text);
@@ -211,7 +209,42 @@ describe('staff badge notices, Test', () => {
       passIds: [],
       aboutPassId: s.passId,
     });
+    expect(jobs).toEqual([]);
     expect(await drain(s.passId)).toBe(0);
     expect(await captures(s.passId)).toHaveLength(0);
+  });
+
+  it('files a replayed job once', async () => {
+    const s = await scene('test');
+    await mailBadgeNotice(rk.kit.ctx, {
+      ...base,
+      orgId: s.orgId,
+      mode: 'test',
+      kind: 'pin_reset',
+      passIds: [s.passId],
+      badgeIds: { [s.passId]: 'badge-9' },
+      admins: false,
+    });
+    const [job] = jobs;
+    expect(job?.notice.messageId).toBeTruthy();
+    expect(JSON.stringify(job)).not.toContain(s.holderEmail);
+    for (const again of [job, job]) if (again) await handleBadgeNoticeTest(again, jobCtxOf(rk.kit));
+    jobs.length = 0;
+    expect(await drain(s.passId)).toBe(1);
+    expect(await captures(s.passId)).toHaveLength(1);
+  });
+
+  it('a Live badge never mails a Test pass holder', async () => {
+    const s = await scene('test');
+    rk.mail.length = 0;
+    await mailBadgeNotice(rk.kit.ctx, {
+      ...base,
+      orgId: s.orgId,
+      mode: 'live',
+      kind: 'pin_reset',
+      passIds: [s.passId],
+      admins: false,
+    });
+    expect(rk.mail).toEqual([]);
   });
 });

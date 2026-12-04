@@ -40,14 +40,14 @@ async function drain(orgId: string): Promise<Captured[]> {
 }
 
 describe('Test badge notices', () => {
-  it('link: no real mail, and the invite and the admin notice land in the test inbox', async () => {
+  it('link: no real mail, and only the invite lands in the test inbox', async () => {
     const n = await noticeScene(h);
     const linked = await n.link('test');
     expect(linked.res.status).toBe(201);
     expect(jobs.length).toBeGreaterThan(0);
     expect(n.mail).toEqual([]);
     const captured = await drain(n.s.org.id);
-    expect(captured.map((c) => c.recipient).sort()).toEqual([n.adminEmail, HOLDER].sort());
+    expect(captured.map((c) => c.recipient)).toEqual([HOLDER]);
     expect(n.mail).toEqual([]);
   });
 
@@ -79,7 +79,7 @@ describe('Test badge notices', () => {
     expect(n.mail).toEqual([]);
   });
 
-  it('unlink: the holder and the admin are filed in the test inbox, nobody is mailed', async () => {
+  it('unlink: only the holder is filed in the test inbox, nobody is mailed', async () => {
     const n = await noticeScene(h);
     const linked = await n.link('test');
     await drain(n.s.org.id);
@@ -89,7 +89,7 @@ describe('Test badge notices', () => {
     const res = await n.adminCall('test', 'DELETE', `badges/${linked.body.id}`);
     expect(res.status).toBeLessThan(300);
     const added = (await drain(n.s.org.id)).slice(before);
-    expect(added.map((c) => c.recipient).sort()).toEqual([n.adminEmail, HOLDER].sort());
+    expect(added.map((c) => c.recipient)).toEqual([HOLDER]);
     expect(n.mail).toEqual([]);
   });
 

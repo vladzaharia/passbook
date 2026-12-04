@@ -67,7 +67,6 @@ export const JobSchema = z.discriminatedUnion('kind', [
     kind: z.literal('badge.notice_test'),
     orgId: z.string(),
     passId: z.string(),
-    to: z.string(),
     notice: BadgeNoticePayloadSchema,
   }),
   /** Tells an org's admins that a retention class shortens. One job per org and class. */

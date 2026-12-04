@@ -62,7 +62,7 @@ async function messagesOf(ctx: ServiceContext, input: NoticeInput): Promise<Mess
   const messages: Message[] = [];
   const holders = new Set<string>();
   for (const passId of input.passIds) {
-    const pass = await badgePassNotice(db, input.orgId, passId);
+    const pass = await badgePassNotice(db, input.orgId, passId, input.mode);
     if (!pass?.holderEmail || holders.has(pass.holderEmail)) continue;
     holders.add(pass.holderEmail);
     messages.push({
@@ -78,9 +78,11 @@ async function messagesOf(ctx: ServiceContext, input: NoticeInput): Promise<Mess
       },
     });
   }
-  if (input.admins === false) return messages;
+  // A Test change never reaches the admins: real addresses stay out of the Test inbox.
+  if (input.admins === false || input.mode === 'test') return messages;
   const about = input.aboutPassId
-    ? ((await badgePassNotice(db, input.orgId, input.aboutPassId))?.templateName ?? undefined)
+    ? ((await badgePassNotice(db, input.orgId, input.aboutPassId, input.mode))?.templateName ??
+      undefined)
     : undefined;
   const notice: BadgeNoticePayload = {
     kind: input.ready ? 'ready' : input.kind,
@@ -161,8 +163,7 @@ async function captureForTestInbox(ctx: ServiceContext, message: Message): Promi
     kind: 'badge.notice_test',
     orgId: pass.orgId,
     passId: pass.id,
-    to: message.to,
-    notice: message.notice,
+    notice: { ...message.notice, messageId: ctx.ids.id() },
   });
   return true;
 }
