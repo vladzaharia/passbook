@@ -17,9 +17,10 @@ function spaceOf(pathname: string): Space {
   return isAdminPath(pathname) ? 'admin' : 'passes';
 }
 
-/** The developer site is its own document: a full page load, not a route. */
+/** The developer site, the Workbench and a crossing into the console are each their own document (their CSPs differ): a full page load, not a route. */
 function SpaLink({ href, space, ...props }: LinkProps) {
-  if (space === 'developers') return <a href={href} {...props} />;
+  if (space === 'developers' || space === 'workbench') return <a href={href} {...props} />;
+  if (space === 'admin' && props['aria-current'] !== 'page') return <a href={href} {...props} />;
   return <Link to={href} {...props} />;
 }
 

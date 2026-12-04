@@ -4,6 +4,7 @@ import { classifyApns } from '../delivery/push.ts';
 import { type PassEventInput, recordPassEvents } from '../events/record.ts';
 import { depsOf } from '../passes/deps.ts';
 import { deviceTestIdentity } from './device-pass-identity.ts';
+import { envelopeOf, openDevicePassPush } from './device-pass-push-seal.ts';
 import { getDevicePass } from './repo-device-pass.ts';
 import { devicesOf, removeDevice } from './repo-device-pass-devices.ts';
 
@@ -32,7 +33,23 @@ export async function pushDevicePass(ctx: ServiceContext, id: string): Promise<v
   try {
     const row = await getDevicePass(ctx.env.DB, id);
     if (!row) return;
-    const devices = await devicesOf(ctx.env.DB, id);
+    const stored = await devicesOf(ctx.env.DB, id);
+    if (stored.length === 0) return;
+    const devices: { device_id: string; token: string }[] = [];
+    for (const d of stored) {
+      try {
+        devices.push({
+          device_id: d.device_id,
+          token: await openDevicePassPush(ctx.env, id, d.device_id, d.push_token, envelopeOf(d)),
+        });
+      } catch (error) {
+        ctx.log.error('device_pass.push_token_unsealable', {
+          code: 'PUSH_TOKEN_UNSEALABLE',
+          devicePassId: id,
+          error,
+        });
+      }
+    }
     if (devices.length === 0) return;
     const identity = await deviceTestIdentity(ctx);
     const target = {
@@ -55,11 +72,11 @@ export async function pushDevicePass(ctx: ServiceContext, id: string): Promise<v
     }
     const results = await apns.send(
       target,
-      [...new Set(devices.map((d) => d.push_token))],
+      [...new Set(devices.map((d) => d.token))],
       ctx.clock.now(),
     );
     for (const result of results)
-      for (const device of devices.filter((d) => d.push_token === result.token)) {
+      for (const device of devices.filter((d) => d.token === result.token)) {
         const outcome = classifyApns(result);
         const data = {
           version: row.source_version,

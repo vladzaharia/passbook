@@ -111,7 +111,7 @@ final class ScanHandler: BridgeHandler {
     }
 
     private func sendScan(_ value: String, method: String) {
-        guard method == "nfc" || method == "wedge", value.utf8.count <= 2048,
+        guard method == "wedge", value.utf8.count <= 2048,
               !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
             Log.bridge.error("scan.invalid")
             return

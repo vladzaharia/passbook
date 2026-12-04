@@ -208,13 +208,18 @@ const FitEventSchema = z.object({
   block: z.string().describe('The block id.'),
   event: z
     .string()
-    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped or demoted.'),
+    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped, demoted or omitted.'),
   face: z.string(),
   size: z.string(),
   pt: z.number().optional().describe('The final size of a shrunk block.'),
   rows: z.number().optional().describe('For cut: entries or lines still shown.'),
   to: z.string().optional().describe('For moved: the region slot the block went to.'),
-  region: z.string().optional().describe('For unmapped: the stored region no slot maps.'),
+  region: z
+    .string()
+    .optional()
+    .describe(
+      'For unmapped: the stored region no slot maps. For omitted: the region this size leaves out.',
+    ),
 });
 
 export const PrintDesignFitResponseSchema = z.object({

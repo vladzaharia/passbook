@@ -8,7 +8,7 @@ import {
   PLAN_COPY,
   PLAN_PLACES,
 } from '@/shared/copy/plans.ts';
-import { optionLines, readOption } from '@/shared/entitlement-options.ts';
+import { optionLines, readOption, recipeText } from '@/shared/entitlement-options.ts';
 import { planFacts } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
@@ -40,7 +40,7 @@ function Cell({ row, plan }: { row: CompareRow; plan: PresetOptionDto }) {
       const line = optionLines(row.key)?.find((l) => l.id === row.option);
       const read = line ? readOption(line, value) : undefined;
       if (!read || read.state === 'off') return off;
-      return read.state === 'limited' ? read.recipes.join(', ') : on;
+      return read.state === 'limited' ? recipeText(read) : on;
     }
     case 'footer':
       return <>{FOOTER_SAMPLE[planFacts(plan.values).footer]}</>;
