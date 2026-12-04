@@ -61,11 +61,9 @@ describe('device type switch contracts', () => {
       code: 'SCANNER_REVOKED',
       detail: 'Pair this device again.',
       reason: 'removed',
+      deviceId: 'd1',
     });
-    expect(DeviceTypeUnauthorizedSchema.shape.reason.options).toEqual([
-      'unpaired',
-      'removed',
-    ]);
+    expect(DeviceTypeUnauthorizedSchema.shape.reason.options).toEqual(['unpaired', 'removed']);
   });
 
   it('names the fence header and the lock states', () => {

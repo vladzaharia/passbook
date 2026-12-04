@@ -133,6 +133,9 @@ export type ScanDeviceType = z.infer<typeof ScanDeviceTypeSchema>;
 export const DeviceTypeUnauthorizedSchema = ProblemSchema.extend({
   code: z.literal('SCANNER_REVOKED'),
   reason: z.enum(['unpaired', 'removed']),
+  /** The revoked device. `unpaired` releases a lock only for the `deviceId` (and `orgId`, when sent) it locked. */
+  deviceId: IdSchema,
+  orgId: OrgIdSchema.optional(),
 });
 
 /** Every device request, native ones too, names the type it runs as. */
