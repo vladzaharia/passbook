@@ -130,7 +130,7 @@ async function ownAccountRelease(
       older.version !== scope.templateVersion
     )
       continue;
-    const candidate = await getProjectionCandidate(ctx.env.DB, releaseScope, older.candidateId);
+    const candidate = await getProjectionCandidate(ctx.env.DB, scope, older.candidateId);
     if (candidate?.accountId === scope.accountId) return { row: older as ReleaseRow, candidate };
   }
   return null;
