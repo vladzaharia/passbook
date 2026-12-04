@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { adminActorOf, audited } from './repo-admin-grant.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
-import { assertDatesInRange, nextEdgeAt, pruneDates } from './session-hours.ts';
+import { assertDatesInRange, nextEdgeAt, pruneDates, storedHours } from './session-hours.ts';
 
 type Edit = Pick<z.infer<typeof UpdateScanningSessionSchema>, 'hours' | 'status' | 'timeZone'>;
 
@@ -50,6 +50,7 @@ export function addHoursAudit(
   userId: string,
   authority: TenantPassWrite,
   hours: Edit['hours'],
+  stored: string | null,
 ): void {
   if (hours === undefined) return;
   g.add(
@@ -61,8 +62,8 @@ export function addHoursAudit(
       targetId: row.id,
       detail: {
         set: hours !== null,
-        before: row.hours ? JSON.parse(row.hours) : null,
-        after: hours,
+        before: storedHours(row.hours),
+        after: storedHours(stored),
       },
     }),
   );

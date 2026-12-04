@@ -236,6 +236,7 @@ export async function applyScanningSessionUpdate(
     SESSION_CODES,
     id,
   );
+  const timing = timingPatch(row, input, now);
   addScanningSessionUpdate(
     g,
     id,
@@ -248,7 +249,7 @@ export async function applyScanningSessionUpdate(
       ...(accepted === undefined ? {} : { accepts: next.accepts }),
       ...(settings ? { settings: next.settings } : {}),
       ...remoteApprovalPatch(input),
-      ...timingPatch(row, input, now),
+      ...timing,
     },
     now,
   );
@@ -286,7 +287,7 @@ export async function applyScanningSessionUpdate(
       detail: { status: next.status },
     }),
   );
-  addHoursAudit(g, ctx, row, actorId, authority, input.hours);
+  addHoursAudit(g, ctx, row, actorId, authority, input.hours, timing.hours);
   try {
     await g.commit();
   } catch (error) {

@@ -15,14 +15,12 @@ import { onlyApproverCheck } from './repo-staff.ts';
 import { tagBindingCheck } from './repo-tags-resolve.ts';
 import { type ScanPassFacts, scanPassChecks } from './scan-pass-checks.ts';
 
-/** Who an audit row names: the key when one acts as the till, else the scanner or the signed-in admin. */
+/** Who an audit row names: the scanner, or the signed-in admin. A key acting as the till is named by `detail.viaKeyId`, as `mark-out.ts` does. */
 export const scanAuditActor = (actor: ScanActor) =>
-  actor.apiKeyId
-    ? ({ actorType: 'api_key', actorId: actor.apiKeyId } as const)
-    : ({
-        actorType: actor.actor.type === 'scanner' ? 'scanner' : 'user',
-        actorId: actor.actor.id,
-      } as const);
+  ({
+    actorType: actor.actor.type === 'scanner' ? 'scanner' : 'user',
+    actorId: actor.actor.id,
+  }) as const;
 
 /** A manager whose PIN was verified. `sole`: they approved their own request as the only approver (re-counted at commit). */
 export interface ScanApprover {

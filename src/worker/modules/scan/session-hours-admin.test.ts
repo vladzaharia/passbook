@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { ScanningSessionDetailSchema } from '../../../shared/contracts/scanning-sessions.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 import { sweepSessionHours } from './session-hours-job.ts';
@@ -83,6 +83,7 @@ describe('session hours in the console', () => {
       hours: { thu: ['10:00-12:00'] },
     });
     expect(res.status).toBe(200);
+    expect((await audits(s.id, 'scanning.session_hours'))[0]?.actor_type).toBe('user');
     const after = await row(s.id);
     expect(after?.config_epoch).toBeGreaterThan(before?.config_epoch ?? 0);
     expect(after?.hours_next_at).toBe(at(4, 10));
@@ -94,6 +95,23 @@ describe('session hours in the console', () => {
       { set: true, after: { thu: ['10:00-12:00'] } },
       { set: false, before: { thu: ['10:00-12:00'] }, after: null },
     ]);
+  });
+
+  it('edits hours over a stored schedule that no longer parses, and audits it', async () => {
+    const s = await session();
+    await run(fixture.kit.env.DB, "UPDATE scanning_sessions SET hours = '{bad' WHERE id = ?", [
+      s.id,
+    ]);
+    const res = await fixture.call('PATCH', `/scanning-sessions/${s.id}`, {
+      hours: { thu: ['10:00-12:00'] },
+    });
+    expect(res.status).toBe(200);
+    const [audit] = await audits(s.id, 'scanning.session_hours');
+    expect(JSON.parse(audit?.detail ?? '{}')).toEqual({
+      set: true,
+      before: 'invalid',
+      after: { thu: ['10:00-12:00'] },
+    });
   });
 
   it('closes now until the next opening and goes back to hours', async () => {
