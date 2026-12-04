@@ -90,8 +90,6 @@ export function KioskStage({
   useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
-  const [lockedTitle = '', ...lockedRest] = KIOSK_COPY.findMe.locked.split('. ');
-  const lockedNote = lockedRest.join('. ');
   const body = (() => {
     if (state.halt === 'closed')
       return (
@@ -134,7 +132,7 @@ export function KioskStage({
           : v.screen === 'paused'
             ? KIOSK_COPY.state.paused
             : v.screen === 'locked'
-              ? lockedTitle
+              ? KIOSK_COPY.findMe.lockedTitle
               : v.screen === 'see_desk' ||
                   ((v.screen === 'choose' || v.screen === 'partial') && !panelOpen(state))
                 ? KIOSK_COPY.failure.seeDesk
@@ -150,7 +148,13 @@ export function KioskStage({
                   : 'refused'
             }
             title={title}
-            note={v.screen === 'closed' ? opens : v.screen === 'locked' ? lockedNote : null}
+            note={
+              v.screen === 'closed'
+                ? opens
+                : v.screen === 'locked'
+                  ? KIOSK_COPY.findMe.lockedNote
+                  : null
+            }
             brand={brand}
             dispatch={dispatch}
             panels={panels}
