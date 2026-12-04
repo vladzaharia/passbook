@@ -37,19 +37,23 @@ export function useNewBrandForm() {
     setAccentCustom(next === 'custom');
     if (next === 'default') setAccent('');
     else if (next !== 'custom') setAccent(next);
+    else if (pickOf(accent, false) !== 'custom') setAccent('');
   };
-  const toggleColors = (on: boolean) => {
-    setColorsOn(on);
-    if (!on) setColors({ background: '', foreground: '', label: '' });
-  };
+  /** Turning colours off keeps what was typed, so turning them on again restores it. */
+  const toggleColors = (on: boolean) => setColorsOn(on);
   const setColor = (key: ColorKey, value: string) => setColors((c) => ({ ...c, [key]: value }));
-  const anyColor = COLORS.some((k) => colors[k] !== '');
+  const anyColor = colorsOn && COLORS.some((k) => colors[k] !== '');
   const colorErrors: Partial<Record<ColorKey, string>> = {};
-  for (const k of COLORS) {
+  for (const k of colorsOn ? COLORS : []) {
     if (colors[k] !== '' && !HEX.test(colors[k])) colorErrors[k] = 'Use a hex colour.';
     else if (anyColor && colors[k] === '') colorErrors[k] = 'Set all three.';
   }
-  const accentError = accent !== '' && !HEX.test(accent) ? 'Use a hex colour.' : undefined;
+  const accentError =
+    accent !== '' && !HEX.test(accent)
+      ? 'Use a hex colour.'
+      : accentCustom && accent === ''
+        ? 'Pick a colour.'
+        : undefined;
   const errors = {
     look: {
       ...(name.trim() ? {} : { name: 'Name the brand.' }),
@@ -83,7 +87,7 @@ export function useNewBrandForm() {
     setAccent,
     accentPick: pickOf(accent, accentCustom),
     pickAccent,
-    colorsOn: colorsOn || anyColor,
+    colorsOn,
     toggleColors,
     colors,
     setColor,
