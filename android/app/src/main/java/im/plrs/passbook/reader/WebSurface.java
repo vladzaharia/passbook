@@ -200,8 +200,8 @@ public final class WebSurface implements BridgeEmitter {
     }
 
     /**
-     * Under a locked mode: a main-frame navigation must be the app origin's /scan; a subframe navigation must stay on
-     * the app origin (or the bundled local one). Anything else is dropped, so no link, redirect or iframe leaves the scanner.
+     * Under a locked mode: a main-frame navigation must be the app origin's /scan; a subframe navigation must be an
+     * app-origin /scan path, data: or blob:. Anything else is dropped, so no link, redirect or iframe leaves the scanner.
      * Subresources (scripts, fetches) are not navigations and stay with the page's own policy.
      */
     private boolean scanAllowed(WebResourceRequest request) {
@@ -210,8 +210,13 @@ public final class WebSurface implements BridgeEmitter {
             if (!ReaderConfig.originOf(url).equals(origin())) return false;
             return PageGate.isScanPath(request.getUrl().getPath());
         }
-        String origin = ReaderConfig.originOf(url);
-        return origin.equals(origin()) || origin.equals(ReaderConfig.LOCAL_ORIGIN) || url.startsWith("data:") || url.startsWith("blob:");
+        return subframeAllowed(url, origin(), request.getUrl().getPath());
+    }
+
+    /** A locked subframe: the app origin's /scan paths, data: or blob: (review-a10 L6). */
+    static boolean subframeAllowed(String url, String appOrigin, String path) {
+        if (url.startsWith("data:") || url.startsWith("blob:")) return true;
+        return ReaderConfig.originOf(url).equals(appOrigin) && PageGate.isScanPath(path);
     }
 
     private static WebResourceResponse blocked() {

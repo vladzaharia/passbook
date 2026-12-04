@@ -19,7 +19,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import im.plrs.passbook.reader.DeviceModePolicy.Profile;
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,7 +47,10 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private final ExecutorService reads = Executors.newSingleThreadExecutor();
     private boolean reading;
     private boolean again;
-    private String againHint;
+    private final List<String> againHints = new ArrayList<>();
+    /** Hint ids that coalesced into one read: answered with the first id's event (review-a10 L3). */
+    private final Map<String, List<String>> extraHints = new HashMap<>();
+    private final LockPolicy lockPolicy = new LockPolicy();
     private boolean quiet;
     private final Delayer delayer;
     private final BlankWaiter blanks;
@@ -53,7 +59,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private long lastPower = -POWER_MS;
     private BroadcastReceiver battery;
     private final Runnable poll = new Runnable() {
-        @Override public void run() { request(null); ctx.handler.postDelayed(this, POLL_MS); }
+        @Override public void run() { request((String) null); ctx.handler.postDelayed(this, POLL_MS); }
     };
 
     DeviceModeHandler(ReaderContext ctx, SecondaryDisplayHandler secondary) {
@@ -108,14 +114,15 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         request(id == null || id.isEmpty() ? null : id);
     }
 
-    @Override public void onHello() { request(null); }
-    @Override public void onPageStarted() { if (!quiet) request(null); }
+    @Override public void onHello() { request((String) null); }
+    @Override public void onPageStarted() { if (!quiet) request((String) null); }
     @Override public void onStart() { registerBattery(); }
     @Override public void onStop() { unregisterBattery(); }
 
     @Override public void onResume() {
+        lockPolicy.foreground();
         controller.foreground();
-        request(null);
+        request((String) null);
         checkLock();
         ctx.handler.removeCallbacks(poll);
         ctx.handler.postDelayed(poll, POLL_MS);
@@ -141,28 +148,33 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
 
     // Reads: one at a time. A request that arrives mid-read queues one more; its hint id is kept.
 
-    private void request(String hint) {
+    private void request(String hint) { request(hint == null ? List.of() : List.of(hint)); }
+
+    private void request(List<String> hints) {
         if (ctx.config == null) return;
         String origin = ctx.config.origin();
         if (!DeviceModeReader.readable(origin)) {
-            if (hint != null) emit(hint, null, null, null, false, "UNSUPPORTED");
+            for (String hint : hints) emit(hint, null, null, null, false, "UNSUPPORTED");
             return;
         }
-        if (reading) { again = true; if (hint != null) againHint = hint; return; }
+        if (reading) { again = true; againHints.addAll(hints); return; }
         reading = true;
         try {
             reads.execute(() -> {
                 DeviceModeRead read = DeviceModeReader.read(origin);
-                ctx.handler.post(() -> done(origin, read, hint));
+                ctx.handler.post(() -> done(origin, read, hints));
             });
         } catch (java.util.concurrent.RejectedExecutionException closed) { reading = false; }
     }
 
-    private void done(String origin, DeviceModeRead read, String hint) {
+    private void done(String origin, DeviceModeRead read, List<String> hints) {
         reading = false;
+        String first = hints.isEmpty() ? null : hints.get(0);
+        if (hints.size() > 1) extraHints.put(first, new ArrayList<>(hints.subList(1, hints.size())));
         // The origin changed while the read ran: its answer is about another server.
-        if (ctx.config != null && origin.equals(ctx.config.origin())) controller.onRead(read, hint);
-        if (again) { again = false; String next = againHint; againHint = null; request(next); }
+        if (ctx.config != null && origin.equals(ctx.config.origin())) controller.onRead(read, first);
+        else if (first != null) { extraHints.remove(first); }
+        if (again) { again = false; List<String> next = new ArrayList<>(againHints); againHints.clear(); request(next); }
     }
 
     // Host
@@ -197,7 +209,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     @Override public long now() { return SystemClock.elapsedRealtime(); }
 
     @Override public void applyProfile(Profile profile) {
+        boolean entering = profile.scanOnly() && !ctx.webHooks.scanOnly;
         ctx.webHooks.scanOnly = profile.scanOnly();
+        if (entering && ctx.web != null) ctx.web.view.clearHistory();
         ctx.awake = profile.awake();
         secondary.setSecondariesOff(profile.secondariesOff());
         refreshBars();
@@ -206,9 +220,13 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public boolean startLock() {
-        if ("none".equals(lockSupport())) return false;
-        try { ctx.activity.startLockTask(); return true; }
-        catch (RuntimeException refused) { return false; }
+        String support = lockSupport();
+        if ("none".equals(support)) return false;
+        // Screen pinning asks the person first: ask once per foreground, and report no lock until they accept (L4).
+        if (!"auto".equals(support) && !lockHeld() && !lockPolicy.mayPrompt()) return false;
+        try { ctx.activity.startLockTask(); }
+        catch (RuntimeException refused) { lockPolicy.probeRefused(); return false; }
+        return "auto".equals(support) || lockHeld();
     }
 
     @Override public void endLock() {
@@ -229,12 +247,19 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     @Override public void loadScan() {
         quiet = false;
         ctx.web.load(ctx.config, ctx.config.origin() + "/scan");
+        if (ctx.webHooks.scanOnly) ctx.web.view.clearHistory();
     }
 
     @Override public void emit(String id, String type, Long epoch, Boolean suspended, boolean ok, String code) {
         String lock = lockState();
         lastLock = lock;
+        List<String> extra = id == null ? null : extraHints.remove(id);
         if (!eventsOpen() || !ctx.feature("deviceMode")) return;
+        send(id, type, epoch, suspended, ok, code, lock);
+        if (extra != null) for (String other : extra) send(other, type, epoch, suspended, ok, code, lock);
+    }
+
+    private void send(String id, String type, Long epoch, Boolean suspended, boolean ok, String code, String lock) {
         JSONObject event = ctx.message("deviceMode");
         if (id != null) ReaderContext.put(event, "id", id);
         if (type != null) ReaderContext.put(event, "type", type);
@@ -289,8 +314,10 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     /** {@code auto}: device policy allows this app to lock itself. {@code manual}: screen pinning is on. Else {@code none}. */
     String lockSupport() {
         DevicePolicyManager policy = (DevicePolicyManager) ctx.activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (policy != null && policy.isLockTaskPermitted(ctx.activity.getPackageName())) return "auto";
-        return Settings.System.getInt(ctx.activity.getContentResolver(), "lock_to_app_enabled", 0) != 0 ? "manual" : "none";
+        Integer pin;
+        try { pin = Settings.System.getInt(ctx.activity.getContentResolver(), "lock_to_app_enabled"); }
+        catch (Settings.SettingNotFoundException | RuntimeException missing) { pin = null; }
+        return lockPolicy.support(policy != null && policy.isLockTaskPermitted(ctx.activity.getPackageName()), pin);
     }
 
     /** Staff pinned or unpinned: say so, never act on it. */

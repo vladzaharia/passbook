@@ -158,6 +158,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     }
     @Override public void onBackPressed() {
         if (router.backPressed()) return;
+        if (ctx.webHooks.scanOnly) return;
         if (web.view.canGoBack()) web.view.goBack();
         else super.onBackPressed();
     }
