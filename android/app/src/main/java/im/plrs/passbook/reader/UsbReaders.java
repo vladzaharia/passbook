@@ -309,7 +309,7 @@ final class UsbReaders {
                 catch (IOException unanswered) { /* a reader that does not answer the escape still reads; pass-through stays off */ }
                 String fw = version;
                 boolean pass = ReaderModel.passThrough(kind, fw);
-                ReaderCard made = new ReaderCard(id, link0, this, SystemClock::elapsedRealtime, System::currentTimeMillis, () -> UUID.randomUUID().toString(), arms, pass);
+                ReaderCard made = new ReaderCard(id, link0, this, SystemClock::elapsedRealtime, () -> UUID.randomUUID().toString(), arms, pass);
                 main.post(() -> ready(made, kind, fw, pass));
             });
         }

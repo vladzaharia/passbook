@@ -61,9 +61,9 @@ public final class ReaderCardTest {
         int next;
         final ReaderCard card;
         Rig(boolean passThrough) {
-            card = new ReaderCard(READER, slot, out, () -> mono, () -> wall, () -> "s" + (++next), arms, passThrough);
+            card = new ReaderCard(READER, slot, out, () -> mono, () -> "s" + (++next), arms, passThrough);
         }
-        void arm(Intent intent) { assertTrue(arms.arm(READER, intent, "hold-1", wall + 60_000, wall).ok()); }
+        void arm(Intent intent) { assertTrue(arms.arm(READER, intent, "hold-1", wall + 60_000, wall, mono).ok()); }
         void send(String id, String... apdus) { card.apdus(id, "s" + next, List.of(apdus)); }
     }
 
@@ -108,7 +108,7 @@ public final class ReaderCardTest {
         assertFalse(rig.out.lastRefused);
         assertTrue(rig.slot.sent.contains("FFD600040401020304"));
         int before = rig.slot.sent.size();
-        rig.wall += 60_000;
+        rig.mono += 60_000;
         rig.send("a2", "FFD600040401020304");
         assertTrue(rig.out.lastRefused);
         assertEquals(before, rig.slot.sent.size());
@@ -176,7 +176,7 @@ public final class ReaderCardTest {
         assertFalse(rig.out.lastRefused);
         assertEquals(List.of("9071000000"), rig.slot.sent);
         rig.card.done("s1");
-        assertEquals(Intent.READ, rig.arms.intent(READER, rig.wall));
+        assertEquals(Intent.READ, rig.arms.intent(READER, rig.mono));
     }
 
     @Test public void escapesAndKeyLoadsAreNeverRelayed() {

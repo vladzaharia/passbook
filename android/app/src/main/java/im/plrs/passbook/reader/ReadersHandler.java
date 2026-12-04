@@ -1,6 +1,7 @@
 package im.plrs.passbook.reader;
 
 import android.content.pm.PackageManager;
+import android.os.SystemClock;
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
 import im.plrs.passbook.reader.protocol.ReaderArms;
 import java.util.ArrayList;
@@ -103,7 +104,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
         };
         String hold = message.optString("hold", null);
         long expires = message.opt("expiresAt") instanceof Number number ? number.longValue() : 0;
-        ReaderArms.Result result = arms.arm(reader, intent, hold, expires, System.currentTimeMillis());
+        ReaderArms.Result result = arms.arm(reader, intent, hold, expires, System.currentTimeMillis(), SystemClock.elapsedRealtime());
         if (!result.ok()) readerError(reader, "APDU_REFUSED");
         readers();
     }

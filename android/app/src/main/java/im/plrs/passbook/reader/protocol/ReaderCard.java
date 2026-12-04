@@ -6,7 +6,6 @@ import im.plrs.passbook.reader.protocol.ApduAllowList.Options;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -14,7 +13,7 @@ import java.util.function.Supplier;
  * against the allow-list of the reader's current intent and relayed, and the session ends on {@code done}, on 10 s
  * without a page message, when the card leaves, or when the reader is detached. A card held still is one session; after
  * {@code done} the next one waits for removal. Pure: the transport is a {@link Slot}, events leave through {@link Out},
- * time is injected ({@link Clock} is monotonic, {@code wall} is the epoch the arm's {@code expiresAt} is measured against).
+ * time is injected ({@link Clock} is monotonic and also times the arm's window).
  * <p>
  * Threads: {@link #poll}, {@link #apdus}, {@link #done}, {@link #expire} and {@link #cancel} run on the reader's one IO
  * thread and are the only callers of the slot. {@link #detach} may come from any thread: it ends the session and tells
@@ -51,7 +50,6 @@ public final class ReaderCard {
     private final Slot slot;
     private final Out out;
     private final Clock clock;
-    private final LongSupplier wall;
     private final Supplier<String> ids;
     private final ReaderArms arms;
     private final boolean passThrough;
@@ -72,8 +70,8 @@ public final class ReaderCard {
     private Gate gate = Gate.fresh();
     private byte[] challenge;
 
-    public ReaderCard(String reader, Slot slot, Out out, Clock clock, LongSupplier wall, Supplier<String> ids, ReaderArms arms, boolean passThrough) {
-        this.reader = reader; this.slot = slot; this.out = out; this.clock = clock; this.wall = wall; this.ids = ids;
+    public ReaderCard(String reader, Slot slot, Out out, Clock clock, Supplier<String> ids, ReaderArms arms, boolean passThrough) {
+        this.reader = reader; this.slot = slot; this.out = out; this.clock = clock; this.ids = ids;
         this.arms = arms; this.passThrough = passThrough;
     }
 
@@ -111,7 +109,7 @@ public final class ReaderCard {
                 session = ids.get(); lastAtr = hex; generation++;
                 probed = false; chip = "unknown"; ccSize = null; page3Blank = false; gate = Gate.fresh();
                 deadline = clock.now() + SESSION_MS;
-                arms.seen(reader, wall.getAsLong());
+                arms.seen(reader, clock.now());
                 out.deadline(deadline);
                 out.card(session, hex);
                 out.changed();
@@ -137,13 +135,13 @@ public final class ReaderCard {
                 boolean probe;
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
-                    Intent intent = arms.intent(reader, wall.getAsLong());
+                    Intent intent = arms.intent(reader, clock.now());
                     probe = intent == Intent.WRITE && !probed;
                 }
                 if (probe) probeTag(mine);
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
-                    Intent intent = arms.intent(reader, wall.getAsLong());
+                    Intent intent = arms.intent(reader, clock.now());
                     Options options = new Options(passThrough, chip, ccSize, false, gate);
                     int[] values = ApduAllowList.toBytes(apdu);
                     if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)) {
