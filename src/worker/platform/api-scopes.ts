@@ -40,8 +40,9 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'scanning:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',
   'scan-setup:write': 'scanning:manage',
-  'scanning:admin': 'scanning:manage',
-  'nfc:keys': 'scanning:manage',
+  // Credentials (PINs, pairing codes, tag keys): only an org admin names these on a key.
+  'scanning:admin': 'org:manage',
+  'nfc:keys': 'org:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'connections:read': 'integrations:read',
@@ -68,11 +69,13 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'assistant:run': 'templates:author',
 };
 
-/** A write scope that has always served the read capability of its area too. */
+/** A scope that has always served a second capability of its area too (a read, or door setup). */
 const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
   'webhooks:manage': 'integrations:read',
   'messages:write': 'messages:read',
   'brand:manage': 'org:read',
+  // Door setup stays with scanning:manage; only who may hold the scope moved.
+  'scanning:admin': 'scanning:manage',
 };
 
 /**

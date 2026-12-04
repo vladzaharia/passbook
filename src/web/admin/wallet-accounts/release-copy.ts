@@ -59,7 +59,6 @@ export const BLOCK_WORDS: Record<WalletReleaseBlock, string> = {
   source: 'No source picked',
   verified: 'Credentials not verified',
   check: 'Check has not passed',
-  round_trip: 'No Test pass saved',
   hold: 'Held by PassBook',
   revoked: 'Revoked',
   legacy: 'Legacy account with no source',

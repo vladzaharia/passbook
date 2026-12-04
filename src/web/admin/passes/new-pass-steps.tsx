@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { ENTITY } from '../../lib/entities.ts';
@@ -6,12 +7,7 @@ import { useMediaQuery } from '../../lib/media.ts';
 import { useArrival } from '../../lib/motion.ts';
 import {
   Button,
-  Card,
-  CardBody,
-  CheckboxField,
   EntityAvatar,
-  FormField,
-  Input,
   OptionTile,
   Skeleton,
   SkeletonRows,
@@ -37,7 +33,7 @@ const TILE_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))
 const NAME_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3';
 
 /** A required choice: the group is invalid and says so under the tiles until one is picked. */
-function ChoiceGroup({
+function TileGrid({
   label,
   error,
   className,
@@ -91,7 +87,7 @@ export function OrgStep({
   if (error) return <QueryFailed subject="organizations" compact error={error} />;
   if (orgs.length === 0) return <StateView art="building" title="No active organizations" />;
   return (
-    <ChoiceGroup label="Organization" error={choiceError}>
+    <TileGrid label="Organization" error={choiceError}>
       {orgs.map((o) => (
         <OptionTile
           key={o.id}
@@ -107,7 +103,7 @@ export function OrgStep({
           description={o.slug}
         />
       ))}
-    </ChoiceGroup>
+    </TileGrid>
   );
 }
 
@@ -203,7 +199,7 @@ export function TemplateStep({
   let i = 0;
   const groups = groupTemplates(templates, orgName);
   return (
-    <ChoiceGroup label="Template" error={choiceError} className="flex flex-col gap-6">
+    <TileGrid label="Template" error={choiceError} className="flex flex-col gap-6">
       <LinkedBlueprint orgId={orgId} listed={templates} />
       {groups.map((g) => (
         <fieldset key={g.key} className="min-w-0">
@@ -252,56 +248,17 @@ export function TemplateStep({
       ))}
       {/* Enters with the rows, so it does not sit alone while they rise. */}
       <div className={cn(arrived && 'wl-stagger')}>
-        <p className="text-sm" style={{ '--i': i } as CSSProperties}>
-          <Link
-            to="/admin/blueprints"
-            className="text-accent-fg underline-offset-2 hover:underline"
-          >
-            Browse blueprints
-          </Link>
-        </p>
+        <Link
+          to="/admin/blueprints"
+          style={{ '--i': i } as CSSProperties}
+          className="flex min-h-14 items-center gap-3 rounded-lg border border-dashed border-border-strong p-3 text-sm font-medium text-fg-muted wl-colors hover:border-accent hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+        >
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-dashed border-current">
+            <Plus aria-hidden className="size-4" />
+          </span>
+          New template
+        </Link>
       </div>
-    </ChoiceGroup>
-  );
-}
-
-/** Holder: an optional email, and whether to send the pass there now. */
-export function HolderStep({
-  email,
-  onEmail,
-  error,
-  valid,
-  send,
-  onSend,
-}: {
-  email: string;
-  onEmail: (email: string) => void;
-  error: string | undefined;
-  valid: boolean;
-  send: boolean;
-  onSend: (send: boolean) => void;
-}) {
-  return (
-    <Card>
-      <CardBody className="flex flex-col gap-4">
-        <FormField label="Holder email" help="Leave empty to add a holder later." error={error}>
-          {(c) => (
-            <Input
-              {...c}
-              type="email"
-              autoComplete="off"
-              value={email}
-              onChange={(e) => onEmail(e.target.value)}
-            />
-          )}
-        </FormField>
-        <CheckboxField
-          label={valid ? `Email the pass to ${email.trim()}` : 'Email the pass'}
-          checked={send && valid}
-          disabled={!valid}
-          onCheckedChange={(c) => onSend(c === true)}
-        />
-      </CardBody>
-    </Card>
+    </TileGrid>
   );
 }

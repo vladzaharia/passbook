@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/templates/{id}/releases/revoke new operation",
+      "class": "additive",
+      "operationId": "templates.postTemplatesByIdReleasesRevoke",
+      "op": "POST /api/v1/templates/{id}/releases/revoke",
+      "change": "new operation",
+      "note": "Withdraw an approved template release so a rollback can no longer restore it."
+    }
+  ]
+}

@@ -196,7 +196,7 @@ export const PASS_SETUP_COPY = {
     issuerId: 'Issuer ID',
     issuerError: 'Digits only.',
     addAs: 'Add this address as a user of your issuer in the Google Pay & Wallet Console.',
-    steps: ['Create the issuer', 'Account check', 'Test round trip'],
+    steps: ['Create the issuer', 'Account check'],
     waiting: 'PassBook is finishing the setup.',
     failed: 'Setup failed.',
     retry: 'Retry',
