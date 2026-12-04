@@ -14,9 +14,13 @@ function Harness({ start = [] as OrgRole[] }) {
 }
 
 describe('toggleRole', () => {
-  it('lets Organization admin replace the rest and Read only stand alone', () => {
+  it('lets Admin replace the rest and one level replace another', () => {
     expect(toggleRole(['template_author'], 'org_admin', true)).toEqual(['org_admin']);
-    expect(toggleRole(['pass_operator'], 'read_only', true)).toEqual(['read_only']);
+    expect(toggleRole(['pass_operator', 'billing'], 'read_only', true)).toEqual([
+      'billing',
+      'read_only',
+    ]);
+    expect(toggleRole(['org_admin'], 'billing', true)).toEqual(['billing']);
     expect(toggleRole(['pass_operator'], 'template_author', true)).toEqual([
       'pass_operator',
       'template_author',
@@ -31,28 +35,25 @@ describe('RolePicker', () => {
     for (const blurb of Object.values(ROLE_BLURBS)) {
       expect(screen.getByText(blurb)).toBeInTheDocument();
     }
-    expect(screen.getAllByRole('checkbox')).toHaveLength(7);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(8);
   });
 
-  it.each([
-    ['Organization admin', 'Organization admin covers every role.'],
-    ['Read only', 'Read only cannot combine with other roles.'],
-  ])('greys out the other roles when %s is picked', async (name, note) => {
+  it.each([['Admin', 'Admin covers every role.']])('greys out the other roles when %s is picked', async (name, note) => {
     render(<Harness />);
     await userEvent.setup().click(screen.getByRole('checkbox', { name }));
     expect(screen.getByRole('checkbox', { name })).toBeEnabled();
-    expect(screen.getByRole('checkbox', { name: 'Pass operator' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent(note);
     await userEvent.setup().click(screen.getByRole('checkbox', { name }));
-    expect(screen.getByRole('checkbox', { name: 'Pass operator' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'Issuer' })).toBeEnabled();
     expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('picking Organization admin clears the roles already chosen', async () => {
     render(<Harness start={['pass_operator', 'template_author']} />);
-    await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Organization admin' }));
-    expect(screen.getByRole('checkbox', { name: 'Pass operator' })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Organization admin' })).toBeChecked();
+    await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Admin' }));
+    expect(screen.getByRole('checkbox', { name: 'Issuer' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Admin' })).toBeChecked();
   });
 
   it('has no axe violations', async () => {

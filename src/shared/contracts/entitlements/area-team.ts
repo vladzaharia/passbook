@@ -1,12 +1,8 @@
+import { ORG_ADD_ONS } from '../org-membership.ts';
 import { type EntitlementDef, flag, limit } from './kinds.ts';
 
-/** Roles outside the basic set (org admin, pass operator, read only); assigning one needs `roles.advanced`. */
-export const ADVANCED_ORG_ROLES: readonly string[] = [
-  'integration_admin',
-  'template_author',
-  'template_reviewer',
-  'template_publisher',
-];
+/** Add-ons; assigning one needs `roles.advanced`. Levels (Admin, Manager, Issuer, Viewer) are base on every plan. */
+export const ADVANCED_ORG_ROLES: readonly string[] = ORG_ADD_ONS;
 
 export const AREA_TEAM = {
   members: limit([2, 5, 8, 40, 250, null, null, 1]),

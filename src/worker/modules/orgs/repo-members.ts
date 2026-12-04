@@ -1,3 +1,4 @@
+import { OrgRoleSchema } from '../../../shared/contracts/org-membership.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { authorityPredicate } from '../../platform/authority-read.ts';
@@ -51,12 +52,15 @@ const managerSql = (admin: AdminFence) => `EXISTS (SELECT 1 FROM users u JOIN or
  WHERE u.id = ? AND u.status = 'active' AND o.status = 'active' AND
  ((o.personal_user_id IS NULL AND (${admin.sql})) OR EXISTS (SELECT 1 FROM org_memberships m, json_each(m.roles) r
  WHERE m.org_id = o.id AND m.user_id = u.id AND m.revoked_at IS NULL AND r.value = 'org_admin'
- AND NOT EXISTS (SELECT 1 FROM json_each(m.roles) x WHERE x.type != 'text' OR x.value NOT IN ('org_admin','integration_admin','template_author','template_reviewer','template_publisher','pass_operator','read_only'))
+ AND NOT EXISTS (SELECT 1 FROM json_each(m.roles) x WHERE x.type != 'text' OR x.value NOT IN (SELECT value FROM json_each(?)))
  AND (SELECT count(*) FROM json_each(m.roles)) = (SELECT count(DISTINCT value) FROM json_each(m.roles))))) `;
 /** SQL plus its parameters, in order: org, user, then the admin fence. */
 const manager = (orgId: string, userId: string, admin: AdminFence | boolean) => {
   const fence = adminFence(admin);
-  return { sql: managerSql(fence), params: [orgId, userId, ...fence.params] as SqlValue[] };
+  return {
+    sql: managerSql(fence),
+    params: [orgId, userId, ...fence.params, JSON.stringify(OrgRoleSchema.options)] as SqlValue[],
+  };
 };
 export function activeMembership(db: D1Database, userId: string, orgId: string) {
   return first<MembershipRow>(
