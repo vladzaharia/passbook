@@ -65,10 +65,11 @@ export const WB_KIT_BUDGET_BYTES = 25_000;
 export const WB_KIT_CHUNK = 'wb-kit';
 /**
  * The console tour engine (ui/tour/engine/**: spotlight, coach card, welcome, Tours menu), loaded on
- * first use, on top of the console entry, in gzip bytes: the chunk the build names `tour`.
+ * first use, on top of the console entry, in gzip bytes: its lazy `engine` chunk and what it imports
+ * (the Radix popover and dialog the entry does not load). 53.0 kB measured.
  */
-export const TOUR_BUDGET_BYTES = 20_000;
-export const TOUR_CHUNK = 'tour';
+export const TOUR_BUDGET_BYTES = 58_000;
+export const TOUR_CHUNK = 'engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
 /**
