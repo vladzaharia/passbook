@@ -7,7 +7,7 @@ import { handleCapabilityChange, onChannelsMaybeChanged } from './capability.ts'
 
 vi.mock('../wallet-providers/provider-policy.ts', async (original) => ({
   ...(await original<typeof import('../wallet-providers/provider-policy.ts')>()),
-  walletProviderDisabledReason: () => null,
+  walletProviderGate: async () => ({ reason: null, off: false }),
 }));
 
 /** A copy of the pass's template version under another name, with a google wallets block or without. */
