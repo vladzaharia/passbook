@@ -4,6 +4,7 @@ import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { insertAdminKeys } from './repo-admin-keys.ts';
 import { audited, type KeysetAuthority, keysetGrant } from './repo-keysets-write.ts';
 import { tagSlot } from './repo-tags-write.ts';
 
@@ -56,6 +57,8 @@ export interface ImportedTag {
   hint: string;
   /** The tag's own file key, sealed for this tag, keyset, mode and org. */
   envelope: Envelope;
+  /** The tag's admin keys (its supplied K0; K3 and K4 unknown), when the supplier gave K0: what a rekey authenticates with. */
+  admin?: Envelope;
 }
 
 /**
@@ -83,7 +86,7 @@ export function importGrant(
         'keyset_id',
       ),
     ],
-    ['nfc_tags', 'nfc_tag_sun'],
+    ['nfc_tags', 'nfc_tag_sun', 'nfc_tag_admin_keys'],
   );
   const inserts = tags.map((t) => {
     g.upsert(
@@ -92,7 +95,7 @@ export function importGrant(
       [t.tagId, t.ref, 'sun', t.hint, null, now],
       { doNothing: true },
     );
-    return g.insertJoined('nfc_tag_sun', {
+    const sun = g.insertJoined('nfc_tag_sun', {
       parents: { tag_id: t.tagId },
       columns: [
         'keyset_id',
@@ -116,6 +119,8 @@ export function importGrant(
       ],
       returning: ['tag_id'],
     });
+    if (t.admin) insertAdminKeys(g, t.tagId, keyset, t.admin, now);
+    return sun;
   });
   audited(g, {
     ctx,

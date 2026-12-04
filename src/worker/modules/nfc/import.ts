@@ -10,6 +10,8 @@ import { recordAudit } from '../audit/service.ts';
 import { type ImportProblem, parseImportCsv } from './import-csv.ts';
 import { openVersion, sealTagKey } from './keyset-seal.ts';
 import { commitKeyset, conflict, keysetIn, scopeOf } from './keysets.ts';
+import { ZERO16 } from './ntag424/bytes.ts';
+import { sealAdmin } from './program-seal.ts';
 import {
   existingRefs,
   type ImportedTag,
@@ -91,11 +93,16 @@ export async function importTags(
       const tags: ImportedTag[] = [];
       for (const r of fresh.slice(i, i + CHUNK)) {
         const tagId = own?.get(r.ref) ?? ctx.ids.id();
+        // A supplier's K0 makes the tag rekeyable; K3 and K4 are unknown (zeros), so a rekey skips them.
+        const k0 = !replace && r.row.k0 ? (hexToBytes(r.row.k0) as Uint8Array) : null;
         tags.push({
           tagId,
           ref: r.ref,
           hint: r.hint,
           envelope: await sealTagKey(ring, scope, tagId, hexToBytes(r.row.key) as Uint8Array),
+          ...(k0
+            ? { admin: await sealAdmin(ring, scope, tagId, [k0, ZERO16, ZERO16, ZERO16, ZERO16]) }
+            : {}),
         });
       }
       const target = { id: keyset.id, version: active.version };

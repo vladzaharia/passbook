@@ -3,6 +3,7 @@ import { parseImportCsv } from './import-csv.ts';
 
 const K1 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
 const K2 = '0f1e2d3c4b5a69788796a5b4c3d2e1f0';
+const K3 = '5a4b3c2d1e0f90817263544536271809';
 
 describe('parseImportCsv', () => {
   it('reads a header in any order, and a file without one', () => {
@@ -57,6 +58,20 @@ describe('parseImportCsv', () => {
       [1, 'dup_key'],
       [3, 'dup_key'],
     ]);
+  });
+
+  it('reads an optional K0 (third cell or a named column); a bad one rejects the row, an empty one does not', () => {
+    const named = parseImportCsv(`uid,k0,key\n04aa0000000001,${K2},${K1}\n04aa0000000002,,${K3}`);
+    expect(named.rows).toEqual([
+      { line: 2, uid: '04aa0000000001', key: K1, k0: K2 },
+      { line: 3, uid: '04aa0000000002', key: K3 },
+    ]);
+    const bare = parseImportCsv(
+      `04aa0000000001,${K1},${K2}\n04aa0000000002,${K3},nope\n04aa0000000003,${K3.replace('5', '6')},${'0'.repeat(32)}`,
+    );
+    expect(bare.rows.map((r) => r.k0)).toEqual([K2]);
+    expect(bare.problems.map((p) => p.reason)).toEqual(['bad_key', 'weak_key']);
+    expect(JSON.stringify(bare.problems)).not.toContain(K2);
   });
 
   it('refuses an empty file, a header with no uid or key column, and too many rows', () => {
