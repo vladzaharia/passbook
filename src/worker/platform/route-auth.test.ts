@@ -455,6 +455,35 @@ describe('RouteSpec.auth', () => {
       'x-platform-scope': 'platform:orgs',
     });
     expect(Object.keys(keyCallableOnly(doc as never).paths ?? {})).toEqual(['/keyed']);
+    const schemas = {
+      Used: { properties: { n: { $ref: '#/components/schemas/Nested' } } },
+      Nested: { type: 'object' },
+      Unused: { type: 'object' },
+    };
+    const withRefs = {
+      paths: {
+        '/keyed': {
+          post: {
+            ...doc.paths['/keyed']?.post,
+            responses: { 200: { $ref: '#/components/schemas/Used' } },
+          },
+        },
+      },
+      components: { schemas, securitySchemes: { apiKey: {} } },
+    };
+    const kept = keyCallableOnly(withRefs as never).components as {
+      schemas: object;
+      securitySchemes: object;
+    };
+    expect(Object.keys(kept.schemas).sort()).toEqual(['Nested', 'Used']);
+    expect(kept.securitySchemes).toEqual({ apiKey: {} });
+
+    const hooks = keyCallableOnly({
+      paths: {},
+      webhooks: { ping: { post: { responses: { 200: { $ref: '#/components/schemas/Used' } } } } },
+      components: { schemas },
+    } as never).components as { schemas: object };
+    expect(Object.keys(hooks.schemas).sort()).toEqual(['Nested', 'Used']);
   });
 
   it('refuses a capability the scope does not exercise', () => {

@@ -22,7 +22,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
 import {
@@ -176,7 +176,7 @@ connectionsRoutes.use('/test-config', async (c, next) => {
 // Test reaches outside hosts with user-supplied URLs: paced per user on top of safe fetch.
 connectionsRoutes.use(
   '/test-config',
-  rateLimit('RL_API_KEY', (c) => `test-config:${actor(c).id ?? clientIp(c)}`),
+  rateLimit('RL_API_KEY', (c) => `test-config:${actor(c).id ?? clientBucket(c)}`),
 );
 register(
   connectionsRoutes,

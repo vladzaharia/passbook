@@ -14,7 +14,7 @@ import { type AppBindings, actorOf } from '../../platform/context.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { assertLive, authorizeStoredConnection } from './access.ts';
@@ -47,7 +47,7 @@ export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>):
     '/:id/oauth/start',
     rateLimit(
       'RL_API_KEY',
-      (c) => `connection-oauth-start:${actorOf(c.var.auth).id ?? clientIp(c)}`,
+      (c) => `connection-oauth-start:${actorOf(c.var.auth).id ?? clientBucket(c)}`,
     ),
   );
   router.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
