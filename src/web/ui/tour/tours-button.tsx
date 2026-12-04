@@ -98,8 +98,14 @@ export function ToursMenuItem() {
       onSelect={() => {
         tours.clearPointer();
         toursPick.current = true;
-        // After the account menu has closed and returned focus, or the popover dismisses at once.
-        requestAnimationFrame(() => tours.setMenuOpen(true));
+        // Open once the account menu is gone: while it exits, it takes focus back and the popover
+        // would dismiss as focus-outside.
+        let frames = 0;
+        const open = () => {
+          if (document.querySelector('[role="menu"]') && frames++ < 60) requestAnimationFrame(open);
+          else tours.setMenuOpen(true);
+        };
+        requestAnimationFrame(open);
       }}
     >
       <Compass aria-hidden />

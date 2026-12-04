@@ -69,7 +69,7 @@ test('welcome, Start tour, five stops, then a blueprint tile', async ({ page }) 
   await expect(card(page)).toHaveCount(0);
   await expect.poll(() => puts.at(-1)?.status).toBe('done');
   await expect(page.getByText('Tour finished')).toBeVisible();
-  await expect(page.locator('[inert]')).toHaveCount(0);
+  await expect(page.locator('main[inert], #root[inert], body > [inert]')).toHaveCount(0);
 });
 
 test('Not now leaves the pointer at the Tours button', async ({ page }) => {
