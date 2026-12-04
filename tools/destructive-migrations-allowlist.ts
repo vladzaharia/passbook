@@ -54,6 +54,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via a _keep_ copy: widens the role check to platform_admin.',
   },
   {
+    file: '0501_beta_role.sql',
+    kind: 'table-rebuild',
+    table: 'platform_role_grants',
+    reason: 'Rebuild keeps rows via a _keep_ copy: widens the role check to beta.',
+  },
+  {
     file: '0356_idp_personal.sql',
     kind: 'table-rebuild',
     table: 'idp_target_state',
