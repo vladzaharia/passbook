@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { NATIVE_CAMERA_CODE } from '../tools/lib/camera-fixture.ts';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { pairCamera } from './helpers/camera.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
@@ -9,7 +9,7 @@ import { readSeed } from './helpers/seed.ts';
 test('native getUserMedia camera video decodes and checks in without an injected read', async ({
   page,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   try {
     const template = await cloneMemberBarcode(api, orgId, uid('Native camera'));
@@ -98,7 +98,7 @@ const sentOps = (page: Page) =>
   );
 
 async function settleDoor(page: Page, features: string[]) {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   const template = await cloneMemberBarcode(api, orgId, uid('Settle'));
   const release = await publishTemplateVersion(

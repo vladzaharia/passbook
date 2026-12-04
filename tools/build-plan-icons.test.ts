@@ -19,6 +19,14 @@ describe('plan and row icons', () => {
     expect(Object.keys(icons.rowIcons)).toHaveLength(114);
   });
 
+  it('has 17 role line icons', () => {
+    expect(Object.keys(icons.roleIcons)).toHaveLength(17);
+    for (const [id, svg] of Object.entries(icons.roleIcons)) {
+      expect(svg, id).toContain('viewBox="0 0 24 24"');
+      expect(svg, id).toContain('stroke="currentColor"');
+    }
+  });
+
   it('draws every path from a valid first command', () => {
     for (const [key, icon] of Object.entries(icons.rowIcons))
       for (const [, d] of icon.svg.matchAll(/ d="([^"]*)"/g)) expect(d, key).toMatch(/^M[-\d. ]/);

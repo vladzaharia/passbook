@@ -3,16 +3,11 @@ import { maxNow } from '../../platform/authority-expr.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { deliverPush } from '../delivery/push.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
-import { removePass } from '../passes/remove.ts';
-import { deleteObjects, deletePassRows } from '../passes/repo-ops-retention.ts';
 import { softDeletePass } from '../passes/repo-pass-trusted.ts';
-import { pendingPushId } from '../passes/repo-read-pass.ts';
-import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import { writeReceipt } from '../retention/receipt-service.ts';
-import { prepareScanRetentionDelete } from '../scan/scan-retention-proof.ts';
 import { purgeOrgWalletArt } from '../wallet-providers/projection-art-purge.ts';
+import { deleteOne, voidOne } from './purge-pass.ts';
 import { failOpenExports, lifecycleRow } from './repo.ts';
 import { orgPrefixes, PASSES_AT, PURGE_STEPS, type PurgeStep } from './repo-plan.ts';
 import {
@@ -29,7 +24,6 @@ export type PurgeStart = 'started' | 'resumed' | 'held' | 'not_due' | 'skipped' 
 const PAGE = 50;
 /** Devices get this long to fetch the voided pass before any row goes. */
 export const GRACE_MS = 7 * 86_400_000;
-const SYSTEM = { type: 'system', id: null } as const;
 /** Receipt class of a purge, on the org's own chain. */
 export const PURGE_RECEIPT_CLASS = 'org_purge';
 
@@ -95,9 +89,7 @@ export async function voidPage(ctx: ServiceContext, orgId: string, after: string
   for (const pass of passes) {
     if (pass.removedAt !== null && pass.status === 'voided') continue;
     try {
-      await removePass(ctx, SYSTEM, pass.id, {}, null, undefined, undefined, true);
-      const pushId = await pendingPushId(ctx.env.DB, pass.id);
-      if (pushId) await deliverPush(ctx, pushId);
+      await voidOne(ctx, pass, true);
       voided++;
     } catch (error) {
       failed++;
@@ -146,12 +138,7 @@ export async function deletePassesPage(ctx: ServiceContext, orgId: string, after
   const passes = await orgPasses(ctx.env.DB, orgId, after, PAGE, false);
   let deleted = 0;
   for (const pass of passes) {
-    const retention = await prepareScanRetentionDelete(ctx.env, pass);
-    const removed = await deletePassRows(ctx.env.DB, pass, retention, keyset);
-    if (!removed.deleted) continue;
-    await deleteObjects(ctx.env.BUCKET, removed.objectKeys);
-    await dropPrintPdfs(ctx, pass);
-    deleted++;
+    if ((await deleteOne(ctx, pass, keyset)) !== null) deleted++;
   }
   return { deleted, last: passes.at(-1)?.id ?? null, more: passes.length === PAGE };
 }

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { MailPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { PlatformInvitationCreatedSchema } from '@/shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { api } from '@/web/lib/api.ts';
@@ -41,7 +42,10 @@ export function NewUserWizard({
   const orgName = useOrgNames();
   const presets = usePresets();
   const offered = useOfferedPlanIds();
-  const plans = (presets.data?.presets ?? []).filter((p) => offered.data?.includes(p.preset));
+  const plans = (presets.data?.presets ?? []).filter(
+    (p) =>
+      offered.data?.includes(p.preset) && !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
+  );
   const row = d.orgs[0];
   const firstPlan = plans[0]?.preset;
   const rowPreset = row?.preset;

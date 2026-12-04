@@ -22,7 +22,8 @@ export type SunRefusalCode =
   | 'TAG_SUN_VERIFY'
   | 'TAG_SUN_REPLAY'
   | 'TAG_SUN_VERSION'
-  | 'TAG_SUN_ROW';
+  | 'TAG_SUN_ROW'
+  | 'TAG_SUN_UID_MISMATCH';
 
 /** A read the plugin verified: the tag's identity in this org and mode, and the counter and key that proved it. */
 export type SunProof = TagIdentity &
@@ -34,7 +35,13 @@ export type SunProof = TagIdentity &
 export type SunVerified =
   | { ok: true; proof: SunProof }
   /** `reason` is what the door answers: `test_pass`/`live_pass` when the keyset is the org's other mode. */
-  | { ok: false; code: SunRefusalCode; reason: 'tag_invalid' | 'test_pass' | 'live_pass' };
+  | {
+      ok: false;
+      code: SunRefusalCode;
+      reason: 'tag_invalid' | 'test_pass' | 'live_pass';
+      /** A relayed read (UID mismatch): the tag it names and the counter it carries, which the caller may use up. */
+      burn?: { ref: string; seen: SunSeen };
+    };
 
 const refuse = (
   code: SunRefusalCode,
@@ -80,7 +87,7 @@ function tagKeyLookup(ctx: ServiceContext, keyset: KeysetRow) {
 /**
  * The slug names the keyset, which must be this org's, in this mode and not disabled; then the read is
  * decrypted and checked with its active key, then its retiring one. The tag's identity comes from the
- * decrypted UID only, never from a UID the reader reports. Reads, writes nothing, consumes no counter.
+ * decrypted UID only; the UID a reader reports is compared with it, never used as the identity. Reads, writes nothing, consumes no counter.
  */
 export async function verifySunTap(
   ctx: ServiceContext,
@@ -104,6 +111,31 @@ export async function verifySunTap(
     // Said only once the MAC holds: an unproven slug learns nothing about the org's other mode.
     if (keyset.mode !== mode)
       return refuse('TAG_SUN_MODE', mode === 'live' ? 'test_pass' : 'live_pass');
+    // A relayed URL is a bearer credential: the tag the reader touched must be the one that signed it.
+    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt; a typed UID has no URL.
+    // Residual: a phone emulating the tag reports a random or absent UID and skips this check (register D08-02).
+    if (
+      read.uid !== undefined &&
+      read.uidRandom !== true &&
+      read.source !== 'keyboard' &&
+      read.uid.toLowerCase() !== verified.read.uid.toLowerCase()
+    ) {
+      const { ref } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
+      return {
+        ok: false,
+        code: 'TAG_SUN_UID_MISMATCH',
+        reason: 'tag_invalid',
+        burn: {
+          ref,
+          seen: {
+            keysetId: keyset.id,
+            slug: keyset.slug,
+            keyVersion: key.version,
+            ctr: verified.read.counter,
+          },
+        },
+      };
+    }
     const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
     return {
       ok: true,

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/device/type new operation",
+      "class": "additive",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "new operation",
+      "note": "Reads the type a device is stored as and its config epoch, so a switched device learns it."
+    }
+  ]
+}
