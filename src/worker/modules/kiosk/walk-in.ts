@@ -206,6 +206,7 @@ async function walkIn(
       code: 'KIOSK_WALK_IN_POST_COMMIT',
       cause: error instanceof Error ? error.name : 'unknown',
     });
+    // The pass stays until the sweep voids it if its acceptances did not land (kiosk.walk_in_void).
     await dropSignatures(ctx, actor.orgId, scannerId, keys);
     return SEE_DESK;
   }
