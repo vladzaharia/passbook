@@ -11,7 +11,7 @@ import { canPractise, countsAsPractice } from './live-guard.ts';
 import { currentStepDef, initialRun, reduce, resumePoint } from './machine.ts';
 import { stepsFor } from './steps.ts';
 import type { ProgressSync } from './sync.ts';
-import { firstRealNote, rustyOffered, type SeenNote } from './triggers.ts';
+import { firstRealNote, rustyOffered } from './triggers.ts';
 import {
   type EndReason,
   type PracticeEvent,
@@ -170,4 +170,3 @@ export function createPracticeStore(deps: PracticeStoreDeps) {
 }
 
 export type PracticeStore = ReturnType<typeof createPracticeStore>;
-export type { SeenNote };
