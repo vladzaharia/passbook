@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { snapshotMail } from './helpers/mail.ts';
+import { stubTurnstile } from './helpers/turnstile.ts';
 
 const PAGES = ['/', '/door', '/blueprints', '/build', '/access', '/access/sent'];
 
@@ -59,6 +60,7 @@ test.describe('signed out', () => {
       test('sends the request and shows the sent state', async ({ page }) => {
         const org = `Northside ${motion} ${Date.now()}`;
         const before = snapshotMail();
+        await stubTurnstile(page);
         await page.goto('/access');
         await fill(page, org);
         await page.getByRole('button', { name: 'Send request' }).click();
@@ -70,6 +72,7 @@ test.describe('signed out', () => {
   }
 
   test('a failed send shows the error line and keeps the form', async ({ page }) => {
+    await stubTurnstile(page);
     await page.route('**/access', (route) =>
       route.request().method() === 'POST'
         ? route.fulfill({ status: 503, contentType: 'application/problem+json', body: '{}' })
@@ -87,6 +90,7 @@ test.describe('signed out', () => {
 
   test('invalid fields are named and nothing is sent', async ({ page }) => {
     let posted = false;
+    await stubTurnstile(page);
     page.on('request', (r) => {
       if (r.method() === 'POST') posted = true;
     });
@@ -98,15 +102,20 @@ test.describe('signed out', () => {
 
   test.describe('without script', () => {
     test.use({ javaScriptEnabled: false });
-    test('the form posts and lands on the sent page', async ({ page }) => {
+    test('a post without a token is refused and sends no mail', async ({ page }) => {
       const org = `Plain ${Date.now()}`;
       const before = snapshotMail();
       await page.goto('/access');
       await fill(page, org);
-      await page.getByRole('button', { name: 'Send request' }).click();
-      await expect(page).toHaveURL(/\/access\/sent$/);
-      await expect(page.getByRole('heading', { name: 'Request sent.' })).toBeVisible();
-      await expect.poll(() => newMail(before).some((m) => m.includes(org))).toBe(true);
+      const [res] = await Promise.all([
+        page.waitForResponse((r) => r.request().method() === 'POST'),
+        page.getByRole('button', { name: 'Send request' }).click(),
+      ]);
+      expect(res.status()).toBe(403);
+      await expect(
+        page.getByText('We could not verify this browser. Email support@passbook.mobile.'),
+      ).toBeVisible();
+      expect(newMail(before).some((m) => m.includes(org))).toBe(false);
     });
   });
 });

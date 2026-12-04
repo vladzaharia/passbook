@@ -1,6 +1,7 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
+import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
@@ -20,7 +21,11 @@ import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
 import { dailyEvents } from '../modules/events/jobs.ts';
 import { resumeVerifiedHolderAttachments } from '../modules/holders/transfer-jobs.ts';
-import { dailyApnsProbe, dailyIdentities } from '../modules/identities/jobs.ts';
+import {
+  dailyApnsProbe,
+  dailyIdentities,
+  dailyProvisionerBeat,
+} from '../modules/identities/jobs.ts';
 import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
@@ -154,6 +159,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
+    { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
@@ -181,6 +187,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },
     { name: 'identities.expiry', run: dailyIdentities },
+    { name: 'identities.provisioner_beat', run: dailyProvisionerBeat },
     { name: 'identities.apns_probe', run: dailyApnsProbe },
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },

@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { isApiError } from '@/web/lib/errors.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { Button, toast, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import type { MatrixPlan } from './matrix-model.ts';
 import { PublishProgress } from './publish-progress.tsx';
@@ -29,6 +30,9 @@ import {
   readVersion,
   validateVersion,
 } from './queries.ts';
+
+/** A step-up answer opens the shared dialog; its Confirmed state offers the publish again. */
+const STEP_UP = STEP_UP_ACTIONS.publishCatalog;
 
 /** Publish: changes, prices, review, then the run until it is done. */
 export function PublishDialog({
@@ -78,13 +82,18 @@ export function PublishDialog({
   const loading =
     refresh === 'loading' || (!diff.data && !diff.isError) || !validation.data ? 'Loading.' : '';
 
-  const handle = (cause: unknown) => {
+  const handle = (cause: unknown, again: () => unknown = finish) => {
     if (isPublishRunning(cause)) setStarted(true);
     else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict)) setStale(true);
-    else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
+    else if (isStepUp(cause))
+      requestStepUp({ label: STEP_UP.label, retry: { label: STEP_UP.retry, run: again } });
+    else toast.error(cause, 'Could not publish');
   };
   const post = (body: PublishCatalog) =>
-    publish.mutate(body, { onSuccess: () => setStarted(true), onError: handle });
+    publish.mutate(body, {
+      onSuccess: () => setStarted(true),
+      onError: (cause) => handle(cause, () => post(body)),
+    });
 
   const finish = async () => {
     if (posting.current) return;

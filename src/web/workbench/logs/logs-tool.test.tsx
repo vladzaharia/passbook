@@ -351,7 +351,7 @@ describe('Logs on the Workbench token', () => {
     await waitFor(() => expect(rows()).toHaveLength(1));
     fireEvent.click(rows()[0] as HTMLElement);
     expect(await screen.findByText('Bodies off for this org')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Turn on in admin' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Turn on in console' })).toBeNull();
   });
 
   it('shows an org admin where to turn bodies on', async () => {
@@ -365,7 +365,7 @@ describe('Logs on the Workbench token', () => {
     open();
     await waitFor(() => expect(rows()).toHaveLength(1));
     fireEvent.click(rows()[0] as HTMLElement);
-    const link = await screen.findByRole('link', { name: 'Turn on in admin' });
+    const link = await screen.findByRole('link', { name: 'Turn on in console' });
     expect(link.getAttribute('href')).toBe('/admin/o/nw/settings?mode=test');
   });
 

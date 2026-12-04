@@ -4,13 +4,15 @@ import type {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import {
   CLIENT_TS_MAX_AGE_MS,
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
+import { RateLimitedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
-import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
@@ -29,12 +31,32 @@ import {
   sessionChanges,
 } from './repo-roster.ts';
 import { scanByKey } from './repo-scans.ts';
+import { getStaff } from './repo-staff.ts';
+import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
 import {
   captureObservedScanningSession,
   cloneObservedScanActor,
 } from './scanning-workspace-observation.ts';
 import { type HoursFields, openAt } from './session-hours.ts';
+
+/** The staff id a door claims, kept only when it names staff of this org; anything else is stored as no claim. */
+async function claimedStaffOf(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  id: string | undefined,
+  seen: Map<string, boolean>,
+): Promise<string | null> {
+  if (!id) return null;
+  let known = seen.get(id);
+  if (known === undefined) {
+    known = (await getStaff(ctx.env.DB, actor.orgId, id)) !== null;
+    seen.set(id, known);
+    if (!known)
+      ctx.log.info('scan.batch.claim_unknown', { orgId: actor.orgId, code: 'CLAIM_UNKNOWN' });
+  }
+  return known ? id : null;
+}
 
 /**
  * Clock drift between a door and the server, around its last clean contact. The floor is a server time and a
@@ -79,7 +101,13 @@ async function doorOf(
   roster: Request['roster'],
 ): Promise<{ door: Door; expired: boolean }> {
   if (item.door === 'refused') return { door: 'refused', expired: false };
-  if (item.door !== 'listed' || offlineModeOf(actor.settings) !== 'list' || !roster)
+  // A rolling value cannot be checked on the door: it counts as static, whatever the list says (D14).
+  if (
+    item.door !== 'listed' ||
+    offlineModeOf(actor.settings) !== 'list' ||
+    !roster ||
+    classifyRollingRead(code).kind === 'rolling'
+  )
     return { door: 'unverified', expired: false };
   const want = await rosterSig(ctx, actor, roster.asOf, roster.validUntil);
   const enc = new TextEncoder();
@@ -192,22 +220,36 @@ export async function syncBatch(
   const floor = actor.scanner
     ? Math.max(await rosterAtOf(ctx.env.DB, actor.scanner.id), contactFloorOf(actor.scanner, now))
     : 0;
-  for (const [position, { item, index }] of order.entries()) {
-    // The guard charged the request as one read; each further item is a read of its own, so one hit cannot carry 50 acts. A refusal answers 429 and the rest stays queued.
-    if (position > 0) await enforceRateLimit(ctx.env, 'RL_SCAN', actor.actorKey);
+  // The same key the guard charged, so a key's upload spends its own budget and not the terminal's.
+  const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
+  const claimed = new Map<string, boolean>();
+  for (const { item, index } of order) {
+    // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
+    // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
+    // answered is returned, and only a request that answers nothing is a 429.
+    if (
+      !(await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)) &&
+      !(await checkRateLimit(ctx.env, 'RL_SCAN_BATCH', batchKey))
+    ) {
+      if (results.length === 0) throw new RateLimitedError();
+      break;
+    }
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
-    // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
-    // and only after the floor the server keeps (last online contact, last list download). Any other
-    // read is taken at server time.
-    const late =
-      door !== 'refused' && item.clientTs < (door === 'listed' ? floor : now) - ONLINE_SLACK_MS;
-    const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     // A sealed code is opened before anything else reads it; one that does not open is recorded and never acted on.
     const code =
       item.sealed && door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
     const unreadable = door !== 'refused' && item.sealed !== undefined && code === null;
+    // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
+    // and only after the floor the server keeps (last online contact, last list download). Any other
+    // read is taken at server time.
+    // A rolling read is held to the same floor: its value is re-checked at the time it was read, which only
+    // means something when that time is bounded below by the server's own record of the device.
+    const rolled = classifyRollingRead(code);
+    const vouched = door === 'listed' || rolled.kind === 'rolling';
+    const late = door !== 'refused' && item.clientTs < (vouched ? floor : now) - ONLINE_SLACK_MS;
+    const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
     const taken =
@@ -216,6 +258,14 @@ export async function syncBatch(
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null ||
       (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
     if (door === 'refused' || unreadable) outcome = bare(unknownOutcome().outcome);
+    else if (
+      rolled.kind === 'rolling' &&
+      !expired &&
+      taken &&
+      !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
+    )
+      // The value does not hold at the time it was read: recorded, never acted on.
+      outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
     else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
@@ -269,7 +319,7 @@ export async function syncBatch(
       clientTs: item.clientTs,
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
-      claimedStaffId: item.staffId ?? null,
+      claimedStaffId: await claimedStaffOf(ctx, actor, item.staffId, claimed),
     });
     results[index] = {
       idempotencyKey: item.idempotencyKey,
@@ -278,5 +328,6 @@ export async function syncBatch(
       ...(unreadable ? { unreadable: true } : {}),
     };
   }
-  return { items: results };
+  // Compacted: a read left unanswered is simply absent, and the device keeps it queued.
+  return { items: results.filter((r): r is Result => r !== undefined) };
 }

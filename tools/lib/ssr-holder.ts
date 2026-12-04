@@ -23,7 +23,7 @@ export const HOLDER_SOURCES = [
   'src/web/portal/ended-card.tsx',
   'src/web/ui/state-view.tsx',
   'src/web/ui/button-variants.ts',
-  'src/web/portal/holder-qr.tsx',
+  'src/web/ui/qr-tile.tsx',
   'src/web/portal/pass-details.tsx',
   'src/web/ui/card-base.tsx',
   'src/web/ui/key-value.tsx',

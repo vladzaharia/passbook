@@ -1,14 +1,16 @@
+import { LayoutTemplate, Mail, MailX, ToggleLeft, ToggleRight } from 'lucide-react';
 import { isDigital } from '@/shared/channels.ts';
 import { CHANNELS, type Channel } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY, CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { CheckboxField, SegmentedControl } from '../../ui/index.ts';
+import { CheckboxField, ChoiceGroup } from '../../ui/index.ts';
+import { CHANNEL_ICON } from '../brand/channel-row.tsx';
 
 export type BulkAction = 'on' | 'off' | 'reset';
 export type BulkStepId = 'channels' | 'holders' | 'review';
 
 export const BULK_STEPS = [
   { id: 'channels', title: 'Channels', heading: 'Pick the channels' },
-  { id: 'holders', title: 'Holders', heading: 'Tell holders' },
+  { id: 'holders', title: 'Holders', heading: 'Tell holders', skipSummary: 'Not needed' },
   { id: 'review', title: 'Review', heading: 'Check the change' },
 ] as const;
 
@@ -19,9 +21,9 @@ export const BULK_FIELD_STEP: Record<string, BulkStepId> = {
 };
 
 const ACTIONS = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' },
-  { value: 'reset', label: CHANNEL_COPY.useTemplate },
+  { value: 'on', label: 'On', icon: ToggleRight },
+  { value: 'off', label: 'Off', icon: ToggleLeft },
+  { value: 'reset', label: CHANNEL_COPY.useTemplate, icon: LayoutTemplate },
 ] as const;
 
 /** New codes only follow turning a digital channel off. */
@@ -38,7 +40,7 @@ export function StepChannels({
   action,
   onAction,
   picked,
-  onToggle,
+  onPick,
   replace,
   onReplace,
   error,
@@ -46,28 +48,38 @@ export function StepChannels({
   action: BulkAction;
   onAction: (a: BulkAction) => void;
   picked: readonly Channel[];
-  onToggle: (c: Channel, on: boolean) => void;
+  onPick: (next: Channel[]) => void;
   replace: boolean;
   onReplace: (on: boolean) => void;
   error: string | undefined;
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      <SegmentedControl label="Change" options={ACTIONS} value={action} onValueChange={onAction} />
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium text-fg-strong">Channels</legend>
-        {CHANNELS.map((c, i) => (
-          <CheckboxField
-            key={c}
-            label={CHANNEL_LABEL[c]}
-            checked={picked.includes(c)}
-            onCheckedChange={(v) => onToggle(c, v === true)}
-            data-autofocus={i === 0 ? true : undefined}
-            aria-invalid={error ? true : undefined}
-          />
-        ))}
-        {error ? <p className="mt-1 text-xs text-danger">{error}</p> : null}
-      </fieldset>
+    <div className="flex flex-col gap-5">
+      <ChoiceGroup
+        label="Change"
+        idPrefix="bulk-action"
+        layout="tiles"
+        value={action}
+        onChange={onAction}
+        sections={[{ options: ACTIONS }]}
+      />
+      <ChoiceGroup
+        multiple
+        label="Channels"
+        idPrefix="bulk-channel"
+        value={picked}
+        onChange={onPick}
+        error={error}
+        sections={[
+          {
+            options: CHANNELS.map((c) => ({
+              value: c,
+              label: CHANNEL_LABEL[c],
+              icon: CHANNEL_ICON[c],
+            })),
+          },
+        ]}
+      />
       {canReplaceCodes(action, picked) ? (
         <div className="flex flex-col gap-1">
           <CheckboxField
@@ -90,11 +102,20 @@ export function StepHolders({
   onNotify: (on: boolean) => void;
 }) {
   return (
-    <CheckboxField
-      label={CHANNEL_COPY.bulkNotify}
-      checked={notify}
-      onCheckedChange={(v) => onNotify(v === true)}
-      data-autofocus
+    <ChoiceGroup
+      label="Holders"
+      hideLabel
+      idPrefix="bulk-notify"
+      value={notify ? 'email' : 'none'}
+      onChange={(v) => onNotify(v === 'email')}
+      sections={[
+        {
+          options: [
+            { value: 'none', label: 'No message', icon: MailX },
+            { value: 'email', label: 'Email', line: CHANNEL_COPY.bulkNotify, icon: Mail },
+          ],
+        },
+      ]}
     />
   );
 }

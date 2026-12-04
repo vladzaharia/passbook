@@ -1,7 +1,9 @@
+import type { RollingChannel } from '../../../shared/rolling-code.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { type Check, epochIs, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { consumeSun, type SunSeen, sunFreshCheck } from '../nfc/repo-sun.ts';
 import { badgePassVisibleCheck } from './repo-badge-reads.ts';
+import { raiseMark, rollingSeedCheck, rollingStepCheck } from './repo-rolling-marks.ts';
 
 /** What the resolve read and the commit must find unchanged (review-bl4 "What BL5 must be told"). */
 export interface BadgeFence {
@@ -28,9 +30,18 @@ export interface BadgeSunUse {
   seen: SunSeen;
 }
 
+/** A rolling read's step: the seed it was verified against and the step that must still be above the mark (D12). */
+export interface RollingUse {
+  handleRef: string;
+  channel: RollingChannel;
+  step: number;
+}
+
 /** A resolved badge's commit. It has no checks or writer of its own: `badgeCommitGrant` builds both. */
 export interface BadgeCommit<S extends BadgeSunUse | null = BadgeSunUse | null> extends BadgeFence {
   sun: S;
+  /** A rolling read's step, set only for `rolling`; the commit raises the mark. */
+  rolling?: RollingUse | null;
 }
 
 declare const committed: unique symbol;
@@ -49,11 +60,12 @@ export interface BadgeCommitted {
 export function badgeCommit<S extends BadgeSunUse | null>(
   fence: BadgeFence,
   sun: S,
+  rolling: RollingUse | null = null,
 ): BadgeCommit<S> {
-  return { ...fence, sun };
+  return { ...fence, sun, rolling };
 }
 
-/** Link active, staff epoch and PIN, pass visible at its generations, binding active, org and policy revision, SUN fresh. */
+/** Link active, staff epoch and PIN, pass visible at its generations, binding active, org and policy revision, SUN fresh, a rolling step still above its mark. */
 function commitChecks(c: BadgeCommit): Check[] {
   return [
     rowIs('scan_staff_badges', c.linkId, { ended_at: null, pass_id: c.passId }, 'stale'),
@@ -70,6 +82,12 @@ function commitChecks(c: BadgeCommit): Check[] {
     rowIs('orgs', c.orgId, { status: 'active' }, 'org'),
     epochIs('orgs', c.orgId, 'config_revision', c.configRevision),
     ...(c.sun ? sunFreshCheck(c.sun.tagId, c.sun.seen) : []),
+    ...(c.rolling
+      ? [
+          rollingSeedCheck(c.passId, c.rolling.handleRef),
+          rollingStepCheck(c.passId, c.rolling.channel, c.rolling.step),
+        ]
+      : []),
   ];
 }
 
@@ -86,6 +104,11 @@ export function badgeCommitGrant(
   now: number,
 ): BadgeCommitted {
   const g = open(commitChecks(commit));
-  const statements = commit.sun ? [consumeSun(g, commit.sun.tagId, commit.sun.seen, now)] : [];
+  const statements = [
+    ...(commit.sun ? [consumeSun(g, commit.sun.tagId, commit.sun.seen, now)] : []),
+    ...(commit.rolling
+      ? [raiseMark(g, commit.passId, commit.rolling.channel, commit.rolling.step)]
+      : []),
+  ];
   return { g, statements } as unknown as BadgeCommitted;
 }

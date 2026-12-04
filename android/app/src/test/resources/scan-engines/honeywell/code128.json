@@ -1,0 +1,16 @@
+{
+  "vendor": "honeywell",
+  "verified": false,
+  "sender": "com.intermec.datacollectionservice",
+  "action": "im.plrs.passbook.reader.action.HONEYWELL_SCAN",
+  "extras": {
+    "data": "PB0012345678",
+    "codeId": "j",
+    "version": 1,
+    "aimId": "]Q1"
+  },
+  "expect": {
+    "value": "PB0012345678",
+    "symbology": "code128"
+  }
+}

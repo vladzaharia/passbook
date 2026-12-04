@@ -5,6 +5,7 @@ import type { Principal } from '../../platform/authority-principal.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { warnUnretiredCredentialPins } from './repo-credential-pins.ts';
 import { mapWalletWriteError } from './wallet-write-errors.ts';
 
 export interface CredentialRow {
@@ -310,6 +311,7 @@ export async function revokeCredential(
   } catch (error) {
     throw mapWalletWriteError(error);
   }
+  await warnUnretiredCredentialPins(ctx, input.credentialId);
 }
 
 /** A source's row by id, for reading its scope and version; callers pass an id an enrolment names. */

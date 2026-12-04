@@ -19,7 +19,7 @@ export const enrolment = (over: Partial<WalletEnrolment> = {}): WalletEnrolment 
   platformAvailable: true,
   state: 'absent',
   enrolmentRevision: 0,
-  prerequisites: { check: false, roundTrip: null },
+  prerequisites: { check: false },
   hold: null,
   issuance: { state: 'disabled', reason: 'not_released' },
   ...over,

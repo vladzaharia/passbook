@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-health 200.items[].unconfirmedClosed: field added",
+      "class": "additive",
+      "operationId": "wallet-health.getOrgsByOrgIdWalletHealth",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-health",
+      "change": "200.items[].unconfirmedClosed: field added",
+      "note": "Count of Samsung passes closed as never issued although a card had been served and not confirmed."
+    }
+  ]
+}

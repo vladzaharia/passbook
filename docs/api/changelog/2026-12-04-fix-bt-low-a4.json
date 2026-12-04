@@ -2,6 +2,30 @@
   "date": "2026-12-04",
   "changes": [
     {
+      "key": "GET /api/v1/scan/roster 200.entries[].gone: field added",
+      "class": "additive",
+      "operationId": "scan.getScanRoster",
+      "op": "GET /api/v1/scan/roster",
+      "change": "200.entries[].gone: field added",
+      "note": "Entries a door should drop (rotated code, pass left the filter) carry gone: true."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].claimedStaffName: field added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].claimedStaffName: field added",
+      "note": "The staff id the door says read the scan, shown as unverified."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.claimedStaffName: field added",
+      "class": "additive",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.claimedStaffName: field added",
+      "note": "The staff id the door says read the scan, shown as unverified."
+    },
+    {
       "key": "POST /api/v1/scan/batch body.items[].staffId: optional input field added",
       "class": "additive",
       "operationId": "scan.postScanBatch",

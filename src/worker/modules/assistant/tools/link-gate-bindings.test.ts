@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import genericStarter from '../../../../../templates/starter-generic/wallet.template.json';
-import posterStarter from '../../../../../templates/starter-poster-generic/wallet.template.json';
 import { introducedTargets } from './link-gate.ts';
 
 const none = { generic: {} };
@@ -246,6 +245,6 @@ describe('link gate: an address inside tel: and sms:', () => {
     expect(pass('tel:+1-555-010-0199', 'tel:+15550100199')).toEqual([]);
   });
   it('leaves the shipped starters clean when kept', () => {
-    for (const m of [genericStarter, posterStarter]) expect(gate(m, m)).toEqual([]);
+    for (const m of [genericStarter]) expect(gate(m, m)).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { KeyRound } from 'lucide-react';
 import { WizardReview, type WizardReviewSection } from '@/web/ui/index.ts';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
 import { EXPIRY, PLATFORM_KEY_NEVER, RATE_TIERS } from './key-kind-fields.ts';
@@ -82,7 +83,7 @@ export function KeyReview({
     <WizardReview
       sections={sections}
       onEdit={onEdit}
-      note="The key is shown once, after you create it."
+      consequences={[{ icon: KeyRound, text: 'The key is shown once, after you create it.' }]}
     />
   );
 }

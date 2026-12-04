@@ -100,7 +100,7 @@ describe('device creation from Devices', () => {
       within(dialog).getByRole('heading', { name: 'Name it and pick passes' }),
     ).toBeInTheDocument();
     const steps = within(dialog).getByRole('navigation', { name: 'Steps' });
-    for (const title of ['Passes', 'Admission', 'Device defaults'])
+    for (const title of ['Passes', 'Admission', 'Devices'])
       expect(within(steps).getByText(title)).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('new'));
   });

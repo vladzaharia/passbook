@@ -56,7 +56,7 @@ struct Type2Context {
 enum Type2Rules {
     static func pageOk(_ ctx: Type2Context, page: Int, data: [UInt8], lock: Bool) -> Bool {
         let row = ctx.chip.row
-        let userLast = row?.userLast ?? (ctx.ccSize.map { 3 + $0 * 2 } ?? 3)
+        let userLast = row?.userLast ?? (ctx.ccSize.map { min(0x27, 3 + $0 * 2) } ?? 3)
         if page >= 4 && page <= userLast { return true }
         guard let row, data.count == 4 else { return false }
         if page == row.lock {
@@ -70,18 +70,18 @@ enum Type2Rules {
             return false
         }
         guard let c = row.cfg else { return false }
-        if page == c.cfg0 { return data[3] >= 4 }
+        if page == c.cfg0 { return lock && data[3] >= 4 }
         if page == c.cfg1 {
             let access = data[0]
-            return access & 0x80 == 0 && access & 0x07 == 0 && (access & 0x40 == 0 || lock)
+            return lock && access & 0x80 == 0 && access & 0x07 == 0
         }
-        return page == c.pwd || page == c.pack
+        return lock && (page == c.pwd || page == c.pack)
     }
 
     /// One Type 2 write command (command byte first): `A2 page d0..d3` or `1B pwd0..pwd3`.
     static func writeOk(_ cmd: [UInt8], _ ctx: Type2Context, lock: Bool) -> Bool {
         guard let first = cmd.first else { return false }
-        if first == 0x1B { return cmd.count == 5 && ctx.chip != .unknown && ctx.chip != .mf0ulc }
+        if first == 0x1B { return lock && cmd.count == 5 && ctx.chip != .unknown && ctx.chip != .mf0ulc }
         guard first == 0xA2, cmd.count == 6 else { return false }
         return pageOk(ctx, page: Int(cmd[1]), data: Array(cmd[2...]), lock: lock)
     }
@@ -134,9 +134,9 @@ enum Type4 {
         let (cla, ins, p1) = (a[0], a[1], a[2])
         guard cla == 0, ins == 0xA4 || ins == 0xB0 || ins == 0xD6 else { return g }
         if ins == 0xB0 {
-            if !ok { return Type4Gate() }
+            if !ok || p1 & 0x80 != 0 { return Type4Gate() }
             var next = g
-            if g.selected == .cc, let r { next.cc = parseCc(Array(r.dropLast(2))) ?? g.cc }
+            if g.selected == .cc, p1 == 0, a[3] == 0, let r { next.cc = parseCc(Array(r.dropLast(2))) ?? g.cc }
             return next
         }
         if !ok || ins == 0xD6 { return ok ? g : Type4Gate() }

@@ -183,32 +183,6 @@ export function versionRow(
   );
 }
 
-/**
- * Claims a run for one job. `busy`: another job holds an unexpired lease (the caller retries later, so a
- * crashed holder's run is picked up once its lease ends). `closed`: the run is finished or parked.
- */
-export async function claimRun(
-  db: D1Database,
-  id: string,
-  now: number,
-  leaseMs: number,
-): Promise<'claimed' | 'busy' | 'closed'> {
-  const { changes } = await run(
-    db,
-    `UPDATE identity_runs SET state = 'running', lease_until = ?, attempt = attempt + 1, updated_at = ?
-     WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')
-       AND (lease_until IS NULL OR lease_until < ?)`,
-    [now + leaseMs, now, id, now],
-  );
-  if (changes === 1) return 'claimed';
-  const open = await first<{ id: string }>(
-    db,
-    "SELECT id FROM identity_runs WHERE id = ? AND provider = 'google' AND state IN ('queued', 'running')",
-    [id],
-  );
-  return open ? 'busy' : 'closed';
-}
-
 /** Runs whose holder died: running with a lease that ran out. */
 export function expiredLeaseRuns(
   db: D1Database,
@@ -221,10 +195,6 @@ export function expiredLeaseRuns(
      ORDER BY id LIMIT 25`,
     [now],
   );
-}
-
-export async function releaseRun(db: D1Database, id: string): Promise<void> {
-  await run(db, 'UPDATE identity_runs SET lease_until = NULL WHERE id = ?', [id]);
 }
 
 /** Provision runs another job is working on right now. */

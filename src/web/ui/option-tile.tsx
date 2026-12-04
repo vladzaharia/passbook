@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { cn } from '../lib/cn.ts';
+import { TileFace } from './tile-face.tsx';
 
 export interface OptionTileProps {
   name: string;
@@ -16,7 +17,10 @@ export interface OptionTileProps {
   /** Enter or double-click: pick and move on (wizards advance). */
   onCommit?: (value: string) => void;
   disabled?: boolean;
+  /** Merged into the card, after its defaults. */
   className?: string;
+  /** False when the tile acts as a button: no radio dot. */
+  mark?: boolean;
 }
 
 /**
@@ -35,6 +39,7 @@ export function OptionTile({
   onCommit,
   disabled,
   className,
+  mark,
 }: OptionTileProps) {
   const id = useId();
   return (
@@ -42,11 +47,8 @@ export function OptionTile({
       htmlFor={id}
       onDoubleClick={() => !disabled && onCommit?.(value)}
       className={cn(
-        'relative flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border bg-surface-raised p-4 wl-colors',
-        'hover:border-fg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-        checked ? 'border-accent shadow-[0_0_0_1px_var(--pk-accent)]' : 'border-border-strong',
-        disabled && 'cursor-not-allowed opacity-50',
-        className,
+        'group block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       )}
     >
       <input
@@ -66,24 +68,16 @@ export function OptionTile({
         }}
         className="sr-only"
       />
-      {media ??
-        (Icon ? (
-          <span
-            aria-hidden
-            className={cn(
-              'inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken',
-              checked ? 'text-accent-fg' : 'text-fg-muted',
-            )}
-          >
-            <Icon className="size-5" />
-          </span>
-        ) : null)}
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-fg-strong">{label}</span>
-        {description ? (
-          <span className="line-clamp-3 text-xs text-fg-muted">{description}</span>
-        ) : null}
-      </span>
+      <TileFace
+        label={label}
+        description={description}
+        icon={Icon}
+        media={media}
+        checked={checked}
+        gated={disabled}
+        {...(mark === undefined ? {} : { mark })}
+        className={className}
+      />
     </label>
   );
 }

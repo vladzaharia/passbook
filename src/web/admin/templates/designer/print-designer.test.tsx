@@ -67,7 +67,7 @@ describe('print design picker', () => {
     });
     for (const radio of await screen.findAllByRole('radio')) {
       const tile = radio.closest('label') as HTMLElement;
-      expect(tile).toHaveClass('h-full', 'w-full');
+      expect(tile.lastElementChild).toHaveClass('h-full', 'w-full');
       expect(tile.parentElement).toHaveClass('flex');
     }
   });

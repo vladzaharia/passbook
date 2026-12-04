@@ -31,7 +31,7 @@ export const WB_SHELL_COPY = {
   switchGroup: 'Switch',
   goGroup: 'Go',
   goLive: 'Go live',
-  openInAdmin: 'Open in admin',
+  openInAdmin: 'Open in console',
   jump: 'Jump',
   shortcuts: 'Keyboard shortcuts',
   singleKeys: 'Single-key shortcuts',
@@ -60,7 +60,7 @@ export const ATTENTION_LABEL = {
 
 /** Where a launch link came from, as its chip says it (design §2.4). */
 export const ORIGIN_COPY = {
-  admin: { back: 'Back to admin', quiet: 'Admin' },
+  admin: { back: 'Back to console', quiet: 'Console' },
   developers: { back: 'Back to docs', quiet: 'Docs' },
 } as const;
 
