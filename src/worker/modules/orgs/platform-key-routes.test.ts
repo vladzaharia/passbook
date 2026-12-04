@@ -148,7 +148,7 @@ async function resolve(c: Case) {
       path,
       body: {
         expectedRevision: (await readEntitlements(id)).revision,
-        preset: 'trial',
+        preset: 'legacy',
         overrides: {},
       },
     };
@@ -255,7 +255,7 @@ describe("a personal org is not a key's to touch", () => {
       [
         'PUT',
         `${P}/orgs/${id}/entitlements`,
-        { expectedRevision: 1, preset: 'trial', overrides: {} },
+        { expectedRevision: 1, preset: 'personal', overrides: {} },
       ],
     ] as const)
       await expectProblem(await send(method, path, key.headers, body), 403, 'ORG_PERSONAL');
