@@ -249,13 +249,23 @@ const NOT_ASKED: [string, string, unknown][] = [
   ],
 ];
 
+// One app per fake: building the app (every route) costs more than the request.
+const routeFake = fakeAuth(ORIGIN);
+const apps = new WeakMap<object, ReturnType<typeof createApp>>();
+const appFor = (fake: ReturnType<typeof fakeAuth>) => {
+  const known = apps.get(fake);
+  if (known) return known;
+  const app = createApp({ stores: fake.stores });
+  apps.set(fake, app);
+  return app;
+};
+
 async function codeOf(
   fake: ReturnType<typeof fakeAuth>,
   headers: Record<string, string>,
   [method, path, body]: [string, string, unknown?],
 ) {
-  const app = createApp({ stores: fake.stores });
-  const res = await app.request(
+  const res = await appFor(fake).request(
     `${ORIGIN}${path}`,
     {
       method,
@@ -270,9 +280,11 @@ async function codeOf(
   return { status: res.status, code: ((await res.json()) as { code?: string }).code };
 }
 
+type StepUpDoc = { paths: Record<string, Record<string, { 'x-step-up'?: unknown }>> };
+
 describe('step-up route inventory', () => {
   it.each(SENSITIVE)('%s %s asks for a fresh sign-in', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -282,7 +294,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(NOT_ASKED)('%s %s with no sensitive field is not asked', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -292,7 +304,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(SENSITIVE)('%s %s never asks an API key', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(
       fake,
       fake.apiKey({
@@ -305,7 +317,7 @@ describe('step-up route inventory', () => {
   });
 
   // The one list of routes that ask, read from the guards themselves. A new one shows here in review.
-  const app = createApp({ stores: fakeAuth(ORIGIN).stores });
+  const app = appFor(routeFake);
   const declared = app.routes
     .filter((r) => stepUpOf(r.handler))
     .map((r) => `${r.method} ${r.path}`)
@@ -467,10 +479,11 @@ describe('step-up route inventory', () => {
     `);
   });
 
+  let docCache: StepUpDoc | undefined;
+  const openApiDoc = () => (docCache ??= buildOpenApiDocument(app) as unknown as StepUpDoc);
+
   it('marks them in the OpenAPI document', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     expect(doc.paths['/api/v1/api-keys']?.post?.['x-step-up']).toEqual({
       maxAgeSec: 600,
       conditional: false,
@@ -490,9 +503,7 @@ describe('step-up route inventory', () => {
     'POST /api/v1/join-links/{templateId}/rotate': 'join link',
   };
   it('leaves no secret-minting route without it', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     const missing: string[] = [];
     for (const [path, item] of Object.entries(doc.paths))
       for (const [method, op] of Object.entries(item)) {
