@@ -28,7 +28,10 @@ export async function existingRefs(
   return found;
 }
 
-/** The tags of this keyset that hold their own key, by ref: what a replace import may re-key. */
+/**
+ * The tags of this keyset that hold their own key, by ref: what a replace import may re-key. A tag with admin keys
+ * is on the tag's own keys already (programmed, rekeyed or supplied with K0): its stored K2 is what the tag holds.
+ */
 export async function ownKeyTags(
   db: D1Database,
   orgId: string,
@@ -43,6 +46,7 @@ export async function ownKeyTags(
       db,
       `SELECT t.tag_ref, t.id FROM nfc_tags t JOIN nfc_tag_sun s ON s.tag_id = t.id
        WHERE t.org_id = ? AND t.mode = ? AND s.keyset_id = ? AND s.kek_version IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM nfc_tag_admin_keys a WHERE a.tag_id = t.id)
          AND t.tag_ref IN (${part.map(() => '?').join(', ')})`,
       [orgId, mode, keysetId, ...part],
     );

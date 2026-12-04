@@ -35,7 +35,8 @@ const CHUNK = 40;
  * file and the org's tags and reports what would be added; nothing is written. Duplicates (in the file, or
  * a tag the org already has, Basic ones included) and bad rows are listed, never added. The rest go in.
  * With `replace`, rows name tags already on this keyset with keys of their own and swap their sealed key
- * (counters and bindings stay; the tag must be rewritten); anything else is listed as `not_on_keyset`.
+ * (counters and bindings stay; the tag must be rewritten); anything else is listed as `not_on_keyset`, a tag
+ * with admin keys (programmed, rekeyed or supplied with K0) included: its key is the one the tag holds.
  */
 export async function importTags(
   ctx: ServiceContext,
