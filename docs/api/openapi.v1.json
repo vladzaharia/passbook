@@ -16943,6 +16943,12 @@
                 ],
                 "additionalProperties": {}
               },
+              "screenNetwork": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
               },
@@ -27776,6 +27782,12 @@
             ],
             "additionalProperties": {}
           },
+          "screenNetwork": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
           },
@@ -28528,6 +28540,12 @@
               "null"
             ],
             "additionalProperties": {}
+          },
+          "screenNetwork": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -121979,6 +121997,12 @@
               "null"
             ],
             "additionalProperties": {}
+          },
+          "screenNetwork": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -255924,7 +255948,7 @@
         "operationId": "scan.postScanLiveBeat",
         "x-sdk": {
           "resource": "terminal.live",
-          "method": "beat",
+          "method": "sendBeat",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
