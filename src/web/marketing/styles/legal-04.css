@@ -162,3 +162,34 @@
     margin: 0;
   }
 }
+.lg .tile {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--tb);
+  color: var(--ti);
+  font-size: 26px;
+  flex: none;
+  transition: transform 0.35s var(--spring);
+}
+.lg .card .tile {
+  font-size: 23px;
+  border-radius: 14px;
+}
+.lg a.achip,
+.lg a.achip:hover {
+  text-decoration: none;
+}
+@media (max-width: 560px) {
+  .lg .card {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 4px 16px;
+    align-items: start;
+  }
+  .lg .card .tile {
+    grid-row: span 2;
+  }
+}

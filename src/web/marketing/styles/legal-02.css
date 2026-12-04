@@ -12,9 +12,12 @@
 }
 @media (max-width: 520px) {
   .lg .achip {
-    padding: 0 12px;
+    padding: 0 11px;
     gap: 6px;
-    font-size: 14px;
+    font-size: 13.5px;
+  }
+  .lg .lab {
+    display: none;
   }
   .lg .achip .ic {
     display: none;
