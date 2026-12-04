@@ -8,8 +8,8 @@ export interface KioskPanels {
   help: boolean;
 }
 
-/** Find me, Leaving and the code are built; the package that adds another flips its entry. */
-export const KIOSK_PANELS: KioskPanels = { lookup: true, code: true, walkin: false, help: false };
+/** Find me, Leaving, the code and the walk-in are built; the package that adds another flips its entry. */
+export const KIOSK_PANELS: KioskPanels = { lookup: true, code: true, walkin: true, help: false };
 
 export type KioskEntries = ReturnType<typeof entriesOf>;
 

@@ -1,0 +1,267 @@
+/* New here: one panel whose height holds from step to step. */
+.kpanel[data-fixed] {
+  height: 80dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.kpanel[data-fixed] .kpanel-body {
+  min-height: 0;
+  overflow: auto;
+}
+.kwalk-body {
+  flex: 1 0 auto;
+}
+.kwalk-body > .kpanel-foot {
+  position: sticky;
+  bottom: -0.2em;
+  z-index: 1;
+  padding-block: 0.5em 0.2em;
+  background: var(--pk-surface-raised);
+}
+.kwalk-step {
+  color: var(--pk-text-muted);
+  font-size: 1em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.kwalk-bar {
+  flex: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  appearance: none;
+  background: var(--pk-border-strong);
+  overflow: hidden;
+}
+.kwalk-bar::-webkit-progress-bar {
+  background: var(--pk-border-strong);
+}
+.kwalk-bar::-webkit-progress-value {
+  background: var(--signal);
+  transition: width 180ms ease-out;
+}
+.kwalk-bar::-moz-progress-bar {
+  background: var(--signal);
+}
+.kwalk-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8em 1em;
+}
+.kwalk-wide {
+  grid-column: 1 / -1;
+}
+.kwalk-visit {
+  grid-column: 1 / -1;
+}
+.kwalk-visit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  width: 100%;
+  min-height: max(56px, 2.9em);
+  padding: 0 0.8em;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: 1.25em;
+  cursor: pointer;
+}
+.kwalk-visit-btn:focus-visible,
+.kwalk-check input:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.kwalk-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6em;
+  align-items: end;
+}
+.kwalk-hosts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kwalk-hosts .kpanel-row {
+  width: 100%;
+  min-height: max(56px, 2.9em);
+  padding: 0 0.8em;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-size: 1.25em;
+  text-align: start;
+  cursor: pointer;
+}
+.kwalk-text {
+  flex: 0 1 auto;
+  min-height: 6em;
+  max-height: 38%;
+  padding: 0.8em 1em;
+  overflow: auto;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  line-height: 1.45;
+}
+.kwalk-text p + p {
+  margin-top: 0.6em;
+}
+.kwalk-text:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 2px;
+}
+.kwalk-check {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: max(56px, 2.9em);
+  color: var(--pk-text-strong);
+  font-size: 1.25em;
+  font-weight: 650;
+  cursor: pointer;
+}
+.kwalk-check input {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  accent-color: var(--signal);
+  cursor: pointer;
+}
+.kwalk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kwalk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--pk-text-strong);
+}
+.kwalk-row-label {
+  font-weight: 750;
+  font-size: 1.1em;
+}
+.kwalk-row-value {
+  color: var(--pk-text-muted);
+  overflow-wrap: anywhere;
+}
+.kwalk-row .kpanel-link {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  min-height: 48px;
+}
+.kwalk-row-sub {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The signature: white paper and dark ink in both themes, so the record reads the same. */
+.ksign {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+}
+.ksign-paper {
+  position: relative;
+}
+.ksign-pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 3;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.ksign-pad:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.ksign-line {
+  position: absolute;
+  inset-inline: 1em;
+  bottom: 0.5em;
+  border-top: 1px solid #9ca3af;
+  color: #6b7280;
+  font-size: 0.9em;
+  pointer-events: none;
+}
+/* The handoff: a white tile for the code, then one line. */
+.khand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  text-align: center;
+  color: var(--pk-text-strong);
+}
+.khand-qr {
+  display: grid;
+  place-items: center;
+  width: min(14em, 26dvh);
+  max-width: 100%;
+  aspect-ratio: 1;
+  padding: 0.6em;
+  border-radius: 1em;
+  background: #fff;
+}
+.khand-qr img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.khand small {
+  color: var(--pk-text-muted);
+}
+.kiosk-emailed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--pk-text-muted);
+}
+.kiosk-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.kiosk-action small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.kpanel-row {
+  cursor: pointer;
+}
+.kpanel .kbtn:not(:disabled),
+.kwalk-row .kpanel-link,
+.kpanel-link {
+  cursor: pointer;
+}
+.kpanel .kbtn:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .kwalk-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kwalk-bar::-webkit-progress-value {
+    transition: none;
+  }
+}

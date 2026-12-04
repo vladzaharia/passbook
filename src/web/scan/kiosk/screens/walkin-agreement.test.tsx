@@ -1,0 +1,62 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TERMS, WAIVER } from '../fixtures.test-support.ts';
+import { emptyDraft } from '../reduce-walkin.ts';
+import { WalkinAgreement } from './walkin-agreement.tsx';
+
+afterEach(cleanup);
+
+describe('WalkinAgreement', () => {
+  it('an agreement shows its words and one I agree box', () => {
+    const dispatch = vi.fn();
+    render(<WalkinAgreement text={TERMS} draft={emptyDraft()} dispatch={dispatch} />);
+    expect(screen.getByTestId('kiosk-walkin-text')).toHaveTextContent('Wear your badge.');
+    expect(screen.queryByTestId('kiosk-signature')).toBeNull();
+    expect(screen.queryByTestId('kiosk-walkin-minor')).toBeNull();
+    fireEvent.click(screen.getByTestId('kiosk-walkin-agree'));
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'walkInSign',
+      versionId: 'v-terms',
+      patch: { agreed: true },
+    });
+  });
+
+  it('a waiver asks for the typed name and a signature', () => {
+    const dispatch = vi.fn();
+    render(
+      <WalkinAgreement
+        text={{ ...WAIVER, minors: 'none' }}
+        draft={emptyDraft()}
+        dispatch={dispatch}
+      />,
+    );
+    expect(screen.getByTestId('kiosk-signature')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('kiosk-walkin-typed'), { target: { value: 'Ada' } });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'walkInSign',
+      versionId: 'v-waiver',
+      patch: { typedName: 'Ada' },
+    });
+    expect(screen.queryByTestId('kiosk-walkin-minor')).toBeNull();
+  });
+
+  it('a guardian text offers the minor, and the minor name only when on', () => {
+    const dispatch = vi.fn();
+    const draft = emptyDraft();
+    const { rerender } = render(
+      <WalkinAgreement text={WAIVER} draft={draft} dispatch={dispatch} />,
+    );
+    expect(screen.queryByTestId('kiosk-walkin-minor-name')).toBeNull();
+    fireEvent.click(screen.getByTestId('kiosk-walkin-minor'));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'walkInMinor', patch: { on: true } });
+    rerender(
+      <WalkinAgreement
+        text={WAIVER}
+        draft={{ ...draft, minor: { on: true, name: '' } }}
+        dispatch={dispatch}
+      />,
+    );
+    fireEvent.change(screen.getByTestId('kiosk-walkin-minor-name'), { target: { value: 'Byron' } });
+    expect(dispatch).toHaveBeenCalledWith({ type: 'walkInMinor', patch: { name: 'Byron' } });
+  });
+});

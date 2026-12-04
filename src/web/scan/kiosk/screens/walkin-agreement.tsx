@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import type { KioskAgreementText } from '../../../../shared/contracts/scan-agreements.ts';
+import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { FormField } from '../../../ui/field.tsx';
+import { ScanTextField } from '../../input/wedge-field.tsx';
+import type { WalkInDraft } from '../types.ts';
+import type { Dispatch } from './kiosk-chrome.tsx';
+import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
+import { PRIVATE_INPUT } from './panel-shell.tsx';
+import { SignaturePad } from './signature-pad.tsx';
+
+type Typing = 'name' | 'minor' | null;
+
+function Check({
+  checked,
+  onChange,
+  testId,
+  children,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+  testId: string;
+  children: string;
+}) {
+  return (
+    <label className="kwalk-check">
+      <input
+        type="checkbox"
+        checked={checked}
+        data-testid={testId}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+/**
+ * One agreement: its words, then "I agree" (an agreement) or the typed full name and a drawn signature
+ * (a waiver). A guardian text also offers "signing for a minor". Nothing here is stored.
+ */
+export function WalkinAgreement({
+  text,
+  draft,
+  dispatch,
+}: {
+  text: KioskAgreementText;
+  draft: WalkInDraft;
+  dispatch: Dispatch;
+}) {
+  const sign = draft.sign[text.versionId];
+  const [typing, setTyping] = useState<Typing>(null);
+  const waiver = text.kind === 'waiver';
+  const guardian = text.minors === 'guardian';
+  const typed = sign?.typedName ?? '';
+  const patch = (p: { agreed?: boolean; typedName?: string; signature?: string | undefined }) =>
+    dispatch({ type: 'walkInSign', versionId: text.versionId, patch: p });
+  const setName = (v: string) => patch({ typedName: v });
+  const setMinor = (v: string) => dispatch({ type: 'walkInMinor', patch: { name: v } });
+  const value = typing === 'minor' ? draft.minor.name : typed;
+  const write = (v: string) => (typing === 'minor' ? setMinor(v) : setName(v));
+  return (
+    <>
+      <section
+        className="kwalk-text"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a long text must scroll from the keyboard
+        tabIndex={0}
+        aria-label={text.title}
+        data-testid="kiosk-walkin-text"
+      >
+        {text.body.split(/\n+/).map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </section>
+      {guardian ? (
+        <>
+          <Check
+            checked={draft.minor.on}
+            testId="kiosk-walkin-minor"
+            onChange={(on) => dispatch({ type: 'walkInMinor', patch: { on } })}
+          >
+            {KIOSK_COPY.walkIn.forMinor}
+          </Check>
+          {draft.minor.on ? (
+            <FormField label={KIOSK_COPY.walkIn.minorName} required>
+              {(c) => (
+                <ScanTextField
+                  {...c}
+                  {...PRIVATE_INPUT}
+                  className="kpanel-input"
+                  inputMode="none"
+                  type="text"
+                  maxLength={80}
+                  data-testid="kiosk-walkin-minor-name"
+                  value={draft.minor.name}
+                  onFocus={() => setTyping('minor')}
+                  onBlur={() => setTyping(null)}
+                  onChange={(e) => setMinor(e.target.value)}
+                  onValueRestore={setMinor}
+                />
+              )}
+            </FormField>
+          ) : null}
+        </>
+      ) : null}
+      {waiver ? (
+        <>
+          <FormField label={KIOSK_COPY.walkIn.typedName} required>
+            {(c) => (
+              <ScanTextField
+                {...c}
+                {...PRIVATE_INPUT}
+                className="kpanel-input"
+                inputMode="none"
+                type="text"
+                maxLength={80}
+                data-testid="kiosk-walkin-typed"
+                value={typed}
+                onFocus={() => setTyping('name')}
+                onBlur={() => setTyping(null)}
+                onChange={(e) => setName(e.target.value)}
+                onValueRestore={setName}
+              />
+            )}
+          </FormField>
+          <SignaturePad
+            value={sign?.signature}
+            label={KIOSK_COPY.walkIn.signHere}
+            onChange={(signature) => patch({ signature })}
+          />
+        </>
+      ) : (
+        <Check
+          checked={sign?.agreed === true}
+          testId="kiosk-walkin-agree"
+          onChange={(agreed) => patch({ agreed })}
+        >
+          {KIOSK_COPY.walkIn.agree}
+        </Check>
+      )}
+      {typing ? (
+        <KioskKeyboard
+          layout="letters"
+          action={KIOSK_COPY.walkIn.next}
+          actionLabel={KIOSK_COPY.walkIn.next}
+          onAction={() => setTyping(null)}
+          onKey={(k) => write(applyKey(value, k, 'letters', 80))}
+          onBack={() => write(applyKey(value, 'back', 'letters'))}
+        />
+      ) : null}
+    </>
+  );
+}

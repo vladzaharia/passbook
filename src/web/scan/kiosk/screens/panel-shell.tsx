@@ -9,17 +9,26 @@ export function PanelShell({
   onBack,
   aside,
   testId,
+  fixed,
   children,
 }: {
   title: string;
   onBack: () => void;
   aside?: ReactNode;
   testId: string;
+  /** Holds the panel's height from step to step: a flow whose steps differ in length. */
+  fixed?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <section className="kpanel" role="dialog" aria-labelledby={id} data-testid={testId}>
+    <section
+      className="kpanel"
+      role="dialog"
+      aria-labelledby={id}
+      data-testid={testId}
+      data-fixed={fixed ? '' : undefined}
+    >
       <header className="kpanel-head">
         <button
           type="button"

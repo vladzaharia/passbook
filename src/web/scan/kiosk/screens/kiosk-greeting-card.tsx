@@ -1,11 +1,13 @@
-import { Check, DoorOpen, Gift, Smartphone } from 'lucide-react';
+import { Check, DoorOpen, Gift, Mail, Smartphone } from 'lucide-react';
 import type { KioskView } from '../../../../shared/contracts/scan-kiosk.ts';
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { HandoffQr } from './handoff-qr.tsx';
 import {
   type Brand,
   type Dispatch,
   fill,
+  HANDOFF_HOLD,
   KioskBrand,
   KioskBuddy,
   KioskButton,
@@ -17,10 +19,13 @@ export function ResultCard({
   view,
   brand,
   dispatch,
+  now = 0,
 }: {
   view: KioskView;
   brand: Brand;
   dispatch: Dispatch;
+  /** The kiosk clock, for the handoff's minutes left. */
+  now?: number;
 }) {
   const out = view.screen === 'goodbye' || view.card?.band === 'out';
   const name = view.greet ?? '';
@@ -62,9 +67,29 @@ export function ResultCard({
             ) : null}
           </div>
         </div>
-        <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
+        {view.handoff ? (
+          <aside className="khand" data-testid="kiosk-handoff">
+            <HandoffQr url={view.handoff.url} />
+            <p>{KIOSK_COPY.handoff.scanToAdd}</p>
+            <small>
+              {fill(KIOSK_COPY.handoff.expiresIn, {
+                m: String(Math.max(1, Math.ceil((view.handoff.expiresAt - now) / 60_000))),
+              })}
+            </small>
+          </aside>
+        ) : (
+          <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
+        )}
       </section>
       <div className="kview-actions">
+        {view.maskedEmail ? (
+          <p className="kview-note" data-testid="kiosk-emailed">
+            <span aria-hidden className="kview-note-icon">
+              <Mail />
+            </span>
+            {fill(KIOSK_COPY.handoff.emailed, { maskedEmail: view.maskedEmail })}
+          </p>
+        ) : null}
         {view.hostName && view.hostNotified ? (
           <p className="kview-note" data-testid="kiosk-host-told">
             {fill(KIOSK_COPY.code.hostTold, { host: view.hostName })}
@@ -81,7 +106,7 @@ export function ResultCard({
         <KioskButton
           full
           tone="quiet"
-          hold={OK_HOLD}
+          hold={view.handoff ? HANDOFF_HOLD : OK_HOLD}
           onClick={() => dispatch({ type: 'done' })}
           testId="kiosk-done"
         >
