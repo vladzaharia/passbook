@@ -50724,7 +50724,7 @@
           "startedAt"
         ]
       },
-      "PlatformCatalogImpactResponse": {
+      "PlatformCatalogRetrieveImpactResponse": {
         "type": "object",
         "properties": {
           "version": {
@@ -161478,7 +161478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformCatalogImpactResponse"
+                  "$ref": "#/components/schemas/PlatformCatalogRetrieveImpactResponse"
                 },
                 "example": {
                   "version": 3,
@@ -161510,7 +161510,7 @@
         "operationId": "catalog.getPlatformCatalogVersionsByIdImpact",
         "x-sdk": {
           "resource": "platform.catalog",
-          "method": "impact"
+          "method": "retrieveImpact"
         },
         "x-sign-in": "idp",
         "x-codes": [

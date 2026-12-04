@@ -387,7 +387,7 @@
   },
   "catalog.getPlatformCatalogVersionsByIdImpact": {
     "resource": "platform.catalog",
-    "method": "impact"
+    "method": "retrieveImpact"
   },
   "catalog.getPlatformCatalogVersionsByIdPublishHold": {
     "resource": "platform.catalog",
