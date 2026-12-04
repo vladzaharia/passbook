@@ -5,8 +5,8 @@ import Foundation
 /// `TagSessionMachine+Write.swift` and `NdefWrite`.
 extension CoreNFCHeldTag {
     func sendType2(_ frame: [UInt8]) async throws -> [UInt8] {
-        guard case .miFare(let miFare) = tag, miFare.mifareFamily == .ultralight else { throw TagTransportError.unsupported }
-        nonisolated(unsafe) let miFare = miFare
+        guard case .miFare(let found) = tag, found.mifareFamily == .ultralight else { throw TagTransportError.unsupported }
+        nonisolated(unsafe) let miFare = found
         return try await withCheckedThrowingContinuation { continuation in
             miFare.sendMiFareCommand(commandPacket: Data(frame)) { response, error in
                 if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: [UInt8](response)) }
