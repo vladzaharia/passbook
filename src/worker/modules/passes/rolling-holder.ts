@@ -1,4 +1,5 @@
 import { all, chunk, placeholders } from '../../platform/db.ts';
+import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 
 type Db = D1Database;
 
@@ -17,28 +18,6 @@ export async function isRollingPass(db: Db, passIds: readonly string[]): Promise
     for (const row of rows) rolling.add(row.pass_id);
   }
   return rolling;
-}
-
-/**
- * Where the static scan code sits in a pass.json: indexes into `barcodes[]`, with -1 for the legacy single
- * `barcode`. Local twin of the matcher BL14 exports from `passes/rolling-emit.ts` (same name, signature and
- * result); swap the import when it lands.
- */
-export function scanCodeBarcodeIndexes(json: BarcodeJson, scanCode: string): number[] {
-  const out: number[] = [];
-  if (Array.isArray(json.barcodes))
-    json.barcodes.forEach((b: unknown, i: number) => {
-      if (b && typeof b === 'object' && (b as { message?: unknown }).message === scanCode)
-        out.push(i);
-    });
-  const single = json.barcode;
-  if (
-    single &&
-    typeof single === 'object' &&
-    (single as { message?: unknown }).message === scanCode
-  )
-    out.push(-1);
-  return out;
 }
 
 /** Every string that holds the code loses it, wherever it sits: field values, altText, nfc, userInfo, URLs. */

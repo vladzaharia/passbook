@@ -15,11 +15,8 @@ import { run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { fakeLimiter, harness, type TestHarness } from '../auth/test-support.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
-import {
-  holderProjection,
-  isRollingPass,
-  scanCodeBarcodeIndexes,
-} from '../passes/rolling-holder.ts';
+import { scanCodeBarcodeIndexes } from '../passes/rolling-emit.ts';
+import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
 import { prepareRollingSeed } from '../passes/rolling-keys.ts';
 import { pageModel } from './service.ts';
 
