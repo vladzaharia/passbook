@@ -1,10 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { BASE, recentAdminApi, uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
-
-test.use({ storageState: 'e2e/.auth/admin.json' });
 
 async function serious(page: Page) {
   const results = await new AxeBuilder({ page })

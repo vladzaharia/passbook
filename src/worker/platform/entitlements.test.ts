@@ -71,7 +71,7 @@ describe('storage and seed', () => {
     expect(meta.map((m) => m.preset).sort()).toEqual([...ENTITLEMENT_PRESETS].sort());
     for (const m of meta) {
       expect(m.label, m.preset).toBe(PRESET_LABEL[m.preset as EntitlementPreset]);
-      expect(m.is_plan, m.preset).toBe(m.preset === 'developer' ? 0 : 1);
+      expect(m.is_plan, m.preset).toBe(m.preset === 'developer' || m.preset === 'personal' ? 0 : 1);
     }
   });
 

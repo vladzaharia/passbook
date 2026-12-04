@@ -1,9 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, setStepUpPhase } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { releaseReport, walletRelease } from './wallet-accounts-test-fixtures.ts';
 
@@ -180,6 +180,26 @@ describe('release card', () => {
     await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
     expect(await screen.findByText(STEP_UP_COPY.title)).toBeInTheDocument();
     expect(within(live).queryByRole('alert')).toBeNull();
+    dismissStepUp();
+  });
+
+  it('re-runs the dry run once from the step-up Confirmed button', async () => {
+    let calls = 0;
+    const { user, live } = await open(releaseReport('google', 'released'), {
+      [ENABLE]: () => {
+        calls += 1;
+        return calls === 1
+          ? problem(403, 'STEP_UP_REQUIRED', 'Sign in again.')
+          : json({ applied: false, enrolments: READY });
+      },
+    });
+    await user.click(within(live).getByRole('button', { name: 'Run dry run' }));
+    await screen.findByText(STEP_UP_COPY.title);
+    act(() => setStepUpPhase('confirmed'));
+    await user.click(await screen.findByRole('button', { name: 'Run dry run' }));
+    await within(live).findByText('Would turn on 2 accounts');
+    expect(calls).toBe(2);
+    dismissStepUp();
   });
 
   it('says None, not an illustration, when no organization is enrolled and no credential is set', async () => {

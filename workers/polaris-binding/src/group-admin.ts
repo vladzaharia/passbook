@@ -51,8 +51,15 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
           kind: 'role' as const,
           id: e.id,
           name: e.name,
+          delegable: undefined,
         })),
-        ...registry.custom.map((c) => ({ key: c.key, kind: c.kind, id: c.id, name: c.name })),
+        ...registry.custom.map((c) => ({
+          key: c.key,
+          kind: c.kind,
+          id: c.id,
+          name: c.name,
+          delegable: c.kind === 'adopted' ? c.delegable === true : undefined,
+        })),
       ];
       const m = meta('groups');
       const buckets = list.map(() => 'snapshot_group' as const);
@@ -81,6 +88,7 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
           out.push({
             key: e.key,
             kind: e.kind,
+            ...(e.delegable === undefined ? {} : { delegable: e.delegable }),
             name: g.name,
             friendlyName: g.friendlyName,
             members: g.users.length,

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SETUP_ACTIONS, type SetupItem } from '@/shared/contracts/idp-setup.ts';
 import { issueText } from '@/shared/copy/idp-platform.ts';
 import { ApiError, errorMessage, UserMessageError } from '@/web/lib/errors.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
   Card,
@@ -74,7 +74,7 @@ function Blockers({ status }: { status: Status }) {
 /**
  * Set up as a guided run: the steps with what each will change, then Preview (a dry run) and Apply.
  * Apply asks first, carries the count of unverified accounts it was shown, and a step-up answer opens
- * the kit's dialog; the person clicks again once signed in.
+ * the shared dialog, whose Confirmed state offers the run again.
  */
 export function SetupTab({
   status,
@@ -113,7 +113,11 @@ export function SetupTab({
       onStarted(op.id);
       return true;
     } catch (cause) {
-      if (isStepUp(cause)) return false;
+      if (isStepUp(cause)) {
+        const T = dryRun ? SETUP_COPY.stepUp.preview : SETUP_COPY.stepUp.apply;
+        requestStepUp({ label: T.label, retry: { label: T.retry, run: () => again(dryRun) } });
+        return false;
+      }
       if (cause instanceof ApiError && cause.code === 'IDP_SETUP_UNVERIFIED') {
         const n = countIn(cause.message) ?? unverified;
         setSeen(n);
@@ -122,13 +126,17 @@ export function SetupTab({
       throw cause;
     }
   };
-  async function preview() {
+  async function again(dryRun: boolean) {
     try {
-      if (!(await run(true)())) toast.info(SETUP_COPY.stepUp);
+      if ((await run(dryRun)()) && !dryRun) toast.success(SETUP_COPY.applied);
     } catch (cause) {
-      toast.error(errorMessage(cause), SETUP_COPY.couldNotPreview);
+      toast.error(
+        errorMessage(cause),
+        dryRun ? SETUP_COPY.couldNotPreview : SETUP_COPY.couldNotApply,
+      );
     }
   }
+  const preview = () => again(true);
   const body =
     unverified > 0 && signupTodo
       ? `${SETUP_COPY.confirmBody} ${SETUP_COPY.unverified(unverified)}`
@@ -186,7 +194,6 @@ export function SetupTab({
         confirmLabel={SETUP_COPY.confirmLabel}
         onConfirm={async () => {
           if (await run(false)()) toast.success(SETUP_COPY.applied);
-          else toast.info(SETUP_COPY.stepUp);
         }}
       />
     </Card>

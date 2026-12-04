@@ -247,6 +247,18 @@ function added(
           class: side === 'response' ? 'notable' : 'additive',
           text: `${where}: enum value ${JSON.stringify(v)} added`,
         });
+  // A changed default is behaviour a client that omits the field gets without asking: safe to send, worth a note.
+  const [oDef, nDef] = [JSON.stringify(o.default), JSON.stringify(n.default)];
+  if (oDef !== nDef)
+    out.push({
+      class: 'notable',
+      text:
+        oDef === undefined
+          ? `${where}: default ${nDef} added`
+          : nDef === undefined
+            ? `${where}: default removed (was ${oDef})`
+            : `${where}: default changed from ${oDef} to ${nDef}`,
+    });
   const oProps = obj(o.properties);
   const nProps = obj(n.properties);
   for (const [name, schema] of Object.entries(nProps)) {

@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SETUP_ITEMS, type SetupItem } from '@/shared/contracts/idp-setup.ts';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
+import { dismissStepUp, setStepUpPhase } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { fixtureOperation } from '@/web/ui/operation/fixtures.test-support.ts';
 
@@ -147,13 +148,25 @@ describe('Polaris ID Sync actions', () => {
     expect(hits).toHaveLength(1);
   });
 
-  it('says to sign in again when Rotate token meets a step-up', async () => {
-    await open('?tab=sync', {}, post('/api/v1/platform/idp/scim-token/rotate', STEP_UP));
+  it('opens the shared step-up when Rotate token meets one, and its retry rotates once', async () => {
+    let first = true;
+    await open(
+      '?tab=sync',
+      {},
+      post('/api/v1/platform/idp/scim-token/rotate', () => {
+        if (!first) return json({ operation: op }, 202);
+        first = false;
+        return STEP_UP();
+      }),
+    );
     await userEvent.click(await screen.findByRole('button', { name: 'Rotate token' }));
     await userEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rotate' }),
     );
-    expect(await screen.findByText('Sign in again, then run it again.')).toBeInTheDocument();
+    expect(await screen.findByText(STEP_UP_COPY.states.asked.title)).toBeInTheDocument();
+    act(() => setStepUpPhase('confirmed'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Rotate' }));
+    await waitFor(() => expect(hits).toHaveLength(2));
     dismissStepUp();
   });
 
@@ -180,20 +193,27 @@ describe('Polaris ID Set up', () => {
       ...(key === 'signup_settings' ? { counts: { unverifiedUsers: 3 } } : {}),
     }));
 
-  it('says to sign in again when Apply meets a step-up', async () => {
+  it('opens the shared step-up when Apply meets one, and its retry applies once', async () => {
+    let posts = 0;
     await open(
       '?tab=setup',
       {},
       {
-        '/api/v1/platform/idp/setup': (_u: URL, init?: RequestInit) =>
-          init?.method === 'POST' ? STEP_UP() : json({ mode: 'live', items: needed() }),
+        '/api/v1/platform/idp/setup': (_u: URL, init?: RequestInit) => {
+          if (init?.method !== 'POST') return json({ mode: 'live', items: needed() });
+          posts += 1;
+          return posts === 1 ? STEP_UP() : json({ operation: op }, 202);
+        },
       },
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Apply' }));
     await userEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Apply' }),
     );
-    expect(await screen.findByText('Sign in again, then run it again.')).toBeInTheDocument();
+    expect(await screen.findByText(STEP_UP_COPY.states.asked.title)).toBeInTheDocument();
+    act(() => setStepUpPhase('confirmed'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(posts).toBe(2));
     dismissStepUp();
   });
 

@@ -19,7 +19,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private var signInPort: WebViewSignInPort?
     private lazy var load = LoadStateController { [weak self] in self?.loadScanner() }
     private lazy var camera = CameraPermissionController(
-        hardware: hardware, isPageTrusted: { [weak self] in NavigationPolicy.isBridgeURL(self?.webView.url) },
+        hardware: hardware, isPageTrusted: { [weak self] in NavigationPolicy.isScannerPage(self?.webView.url) },
         reload: { [weak self] in self?.loadScanner() })
     private lazy var launch = LaunchRouter(
         links: kit.links, currentURL: { [weak self] in self?.webView.url },
@@ -39,10 +39,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         super.init(nibName: nil, bundle: nil)
         state.inForeground = { UIApplication.shared.applicationState != .background }
         kit.router.context.viewController = self
+        kit.router.trustsPage = { [weak self] name in NavigationPolicy.trustsPage(self?.webView?.url, name: name) }
         capabilities.layout = { [weak self] in self?.layoutCapabilities() ?? [:] }
-        capabilities.pageIsTrusted = { [weak self] in
-            NavigationPolicy.isBridgeURL(self?.webView?.url)
-        }
+        capabilities.pageIsTrusted = { [weak self] in NavigationPolicy.trustsPage(self?.webView?.url, name: "ready") }
+        capabilities.pageIsScanner = { [weak self] in NavigationPolicy.isScannerPage(self?.webView?.url) }
     }
 
     func sceneConnected(_ scene: UIScene) { router.sceneConnected(scene) }
@@ -58,7 +58,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
           """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let config = WKWebViewConfiguration()
         config.userContentController = content
-        config.websiteDataStore = .default()
+        config.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = NativeUserAgent.bundleApplicationName
@@ -168,10 +168,8 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "passbookNative", message.frameInfo.isMainFrame,
-              NavigationPolicy.isBridgeOrigin(scheme: message.frameInfo.securityOrigin.protocol,
-                                              host: message.frameInfo.securityOrigin.host,
-                                              port: message.frameInfo.securityOrigin.port),
+        guard NavigationPolicy.acceptsBridgeMessage(
+                name: message.name, isMainFrame: message.frameInfo.isMainFrame, pageURL: webView.url),
               let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
         router.receive(raw: raw)
     }
