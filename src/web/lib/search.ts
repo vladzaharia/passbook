@@ -90,12 +90,15 @@ export function useOrgOptions(enabled = true) {
 }
 
 /** Platform administrators: every org in the directory (sandboxes are not listed), not only their memberships. */
-export function usePlatformOrgOptions(enabled = true) {
+export function usePlatformOrgOptions(enabled = true, term = '') {
   const { isAdmin } = useSession();
   return useQuery({
-    queryKey: ['orgs', 'list', 'picker'],
+    queryKey: ['orgs', 'list', 'picker', term],
     queryFn: ({ signal }) =>
-      api.get('/api/v1/orgs', PlatformOrgListSchema, { query: { limit: 200 }, signal }),
+      api.get('/api/v1/orgs', PlatformOrgListSchema, {
+        query: { limit: 200, q: term || undefined },
+        signal,
+      }),
     enabled: enabled && isAdmin,
     staleTime: 15_000,
     select: ({ items }) => ({

@@ -71,6 +71,8 @@ export const PROVISION_COPY = {
     personal: { name: 'Personal', meaning: 'Their own personal organization' },
   },
   noRole: 'Choose a role.',
+  required: 'Required.',
+  slugFormat: 'Use 2 to 64 lowercase letters, digits or hyphens.',
   chooseOrg: 'Choose an organization.',
   seats: (used: number, limit: number, plan: string) =>
     `${used} of ${limit} console users \u00b7 ${plan}`,

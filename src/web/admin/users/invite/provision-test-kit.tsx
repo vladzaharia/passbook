@@ -61,7 +61,44 @@ const org = (id: string, name: string, personal = false) => ({
   counts: { passes: 0, templates: 0, connections: 0, apiKeys: 0, members: 1 },
   countsCapped: false,
 });
-export const platformOrgs = [org('acme', 'Acme'), org('mine', 'Admin Personal', true)];
+export const platformOrgs = [
+  org('acme', 'Acme'),
+  org('mine', 'Admin Personal', true),
+  org('zeta', 'Zeta Gym'),
+];
+export const catalog = {
+  version: 1,
+  currency: 'USD',
+  plans: ['starter', 'standard', 'developer', 'legacy', 'personal'].map((id) => ({
+    id,
+    name: id,
+    rank: 1,
+    monthlyMinor: 0,
+    annualMinor: 0,
+    sellable: !['developer', 'legacy', 'personal'].includes(id),
+    quoted: false,
+    billable: id !== 'legacy',
+    iconKey: null,
+    meters: null,
+  })),
+  addons: [],
+  eventPass: {
+    sizes: [],
+    doorDays: 1,
+    plans: [],
+    doorFeaturesOf: 'standard',
+    discountable: false,
+    annual: false,
+    iconKey: 'event',
+  },
+  groups: [],
+  rows: [],
+  terms: {
+    overageCap: { default: 'next_plan_price', alertsPct: [] },
+    discountClass: { pct: 0, onPlan: true, onAddons: true, onExtras: false, withAnnual: false },
+    hold: { months: 1, undoDays: 1 },
+  },
+};
 export const presets = ['starter', 'standard', 'developer', 'legacy'].map((preset) => ({
   preset,
   label: preset[0]?.toUpperCase() + preset.slice(1),
@@ -94,7 +131,14 @@ export const handlers = (
       connected ? json(status(true, mode)) : problem(503, 'IDP_UNAVAILABLE', 'Not connected.'),
     '/api/v1/platform/idp/groups': () => json({ items: [], nextCursor: null }),
     '/api/v1/platform/entitlement-presets': () => json({ presets }),
-    '/api/v1/orgs': () => json({ items: platformOrgs, nextCursor: null }),
+    '/api/v1/orgs': (u: URL) => {
+      const q = u.searchParams.get('q')?.toLowerCase();
+      return json({
+        items: platformOrgs.filter((o) => !q || o.name.toLowerCase().includes(q)),
+        nextCursor: null,
+      });
+    },
+    '/api/v1/catalog': () => json(catalog),
     '/api/v1/platform/orgs/acme/plan': () => json(planOf(1, 5)),
     ...extra,
   } as never,

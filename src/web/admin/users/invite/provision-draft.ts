@@ -11,8 +11,6 @@ import { stashedDraft } from './provision-stash.ts';
 const PRESET = CreateOrgSchema.shape.preset;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
 
-/** Plans a new organization may start on: the sandbox, the unlimited legacy and the personal plans are bound to other kinds of org. */
-export const NOT_OFFERED = ['developer', 'legacy', 'personal'] as const;
 export const DEFAULT_PRESET = 'standard';
 
 export interface OrgRow {
@@ -62,17 +60,22 @@ export interface SeatState {
 export function useProvisionDraft(org?: { id: string; name: string }) {
   const [draft, setDraft] = useState(() => {
     const saved = stashedDraft();
-    return saved && Array.isArray(saved.orgs) ? saved : emptyDraft(org);
+    return saved && Array.isArray(saved.orgs) && saved.roles ? saved : emptyDraft(org);
   });
   const patch = (next: Partial<ProvisionDraft>) => setDraft((d) => ({ ...d, ...next }));
   const setRole = (key: RoleKey, on: boolean) =>
     setDraft((d) => ({ ...d, roles: { ...d.roles, [key]: on } }));
+  const setRoleOn = (key: RoleKey, on: boolean) => {
+    setRole(key, on);
+    // Console Access off drops the organization row with it.
+    if (key === 'console' && !on) setDraft((d) => ({ ...d, orgs: [emptyRow()] }));
+  };
   const patchRow = (index: number, next: Partial<OrgRow>) =>
     setDraft((d) => ({ ...d, orgs: d.orgs.map((o, i) => (i === index ? { ...o, ...next } : o)) }));
   return {
     draft,
     patch,
-    setRole,
+    setRole: setRoleOn,
     patchRow,
     reset: () => setDraft(emptyDraft(org)),
     setNewName: (index: number, newName: string) =>
@@ -114,12 +117,9 @@ export function provisionErrors(d: ProvisionDraft, seat: SeatState, plansLoading
             : undefined,
           wait:
             (existing && row.orgId && seat.loading) || (fresh && plansLoading) ? 'wait' : undefined,
-          roles: existing && row.roles.length === 0 ? 'Choose a role.' : undefined,
-          name: fresh && !row.newName.trim() ? 'Required.' : undefined,
-          slug:
-            fresh && !SLUG.test(row.newSlug)
-              ? 'Use 2 to 64 lowercase letters, digits or hyphens.'
-              : undefined,
+          roles: existing && row.roles.length === 0 ? COPY.noRole : undefined,
+          name: fresh && !row.newName.trim() ? COPY.required : undefined,
+          slug: fresh && !SLUG.test(row.newSlug) ? COPY.slugFormat : undefined,
         })
       : {},
   };

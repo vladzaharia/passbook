@@ -149,6 +149,52 @@ describe('New user wizard', () => {
     expect(within(dialog).queryByRole('button', { name: 'Send invitation' })).toBeNull();
   });
 
+  it('sends all three roles together', async () => {
+    const bodies: unknown[] = [];
+    await renderApp('/admin/users', handlers(true, sendOk(bodies)));
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Developer Access', 'Console Access', 'Personal');
+    await chooseOrg(ui, dialog, 'Acme');
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Pass operator' }));
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await screen.findByText('Invitation sent', {}, { timeout: 4000 });
+    expect(bodies).toEqual([
+      {
+        email: 'new@example.com',
+        groups: [],
+        developer: true,
+        support: false,
+        personal: true,
+        org: { mode: 'existing', orgId: 'acme', roles: ['pass_operator'] },
+      },
+    ]);
+  });
+
+  it('clears the organization row when Console Access is unchecked, and sends no org', async () => {
+    const bodies: unknown[] = [];
+    await renderApp('/admin/users', handlers(true, sendOk(bodies)));
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Console Access');
+    await chooseOrg(ui, dialog, 'Acme');
+    await ui.click(within(dialog).getByRole('button', { name: /Access/ }));
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Console Access' }));
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Personal' }));
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await screen.findByText('Invitation sent', {}, { timeout: 4000 });
+    expect(bodies[0]).not.toHaveProperty('org');
+    await ui.click(screen.getByRole('button', { name: 'Done' }));
+    const again = await open();
+    await toAccess(again.ui, again.dialog);
+    await pickRoles(again.ui, again.dialog, 'Console Access');
+    expect(within(again.dialog).getByRole('combobox', { name: /Organization/ })).toHaveTextContent(
+      /Choose an organization/,
+    );
+  });
+
   it('sends a new organization with the chosen plan tile', async () => {
     const bodies: unknown[] = [];
     await renderApp('/admin/users', handlers(true, sendOk(bodies)));

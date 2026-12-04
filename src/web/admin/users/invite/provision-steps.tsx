@@ -99,6 +99,9 @@ function RoleRow({
         <span id={`${id}-meaning`} className="text-xs text-fg-muted">
           {role.meaning}
         </span>
+        {role.tag && checked ? (
+          <span className="text-xs text-fg-muted sm:hidden">{role.tag}</span>
+        ) : null}
       </span>
       {role.tag && checked ? (
         <span className="hidden shrink-0 text-xs text-fg-muted sm:block">{role.tag}</span>

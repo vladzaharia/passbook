@@ -55,7 +55,7 @@ export function EntityPicker({
   const users = useUserSearch(kind === 'user' ? term : '');
   const passes = useRecentPassSearch(kind === 'pass' ? term : '');
   const memberOrgs = useOrgOptions(kind === 'org' && !allOrgs);
-  const platformOrgs = usePlatformOrgOptions(kind === 'org' && Boolean(allOrgs));
+  const platformOrgs = usePlatformOrgOptions(kind === 'org' && Boolean(allOrgs), term);
   const orgs = allOrgs ? platformOrgs : memberOrgs;
   const templates = useTemplateOptions(kind === 'template', term);
   const connections = useConnectionOptions(kind === 'connection', term);

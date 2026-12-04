@@ -11,15 +11,10 @@ import { useIdpStatus } from '../../idp/status-queries.ts';
 import { usePresets } from '../../orgs/features/preset-queries.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { maskEmail } from './invite-steps.ts';
+import { useOfferedPlanIds } from './offered-plans.ts';
 import { useOrgSeats } from './org-seats.ts';
 import { OrgRowView } from './org-step.tsx';
-import {
-  NOT_OFFERED,
-  needsOrg,
-  provisionBody,
-  provisionErrors,
-  useProvisionDraft,
-} from './provision-draft.ts';
+import { needsOrg, provisionBody, provisionErrors, useProvisionDraft } from './provision-draft.ts';
 import { provisionError } from './provision-errors.ts';
 import { reviewSections } from './provision-review.ts';
 import { ALL_ROLES } from './provision-roles.ts';
@@ -43,17 +38,25 @@ export function NewUserWizard({
   const dry = status.data?.mode === 'dry_run';
   const orgName = useOrgNames();
   const presets = usePresets();
-  const plans = (presets.data?.presets ?? []).filter(
-    (p) => !(NOT_OFFERED as readonly string[]).includes(p.preset),
-  );
+  const offered = useOfferedPlanIds();
+  const plans = (presets.data?.presets ?? []).filter((p) => offered.data?.includes(p.preset));
   const row = d.orgs[0];
+  const firstPlan = plans[0]?.preset;
+  const rowPreset = row?.preset;
+  // The default plan may not be one a new org can start on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the offered list or the pick changes.
+  useEffect(() => {
+    if (firstPlan && rowPreset && !plans.some((p) => p.preset === rowPreset)) {
+      patchRow(0, { preset: plans.find((p) => p.preset === 'standard')?.preset ?? firstPlan });
+    }
+  }, [firstPlan, rowPreset]);
   const seats = useOrgSeats(row?.orgId, needsOrg(d) && row?.mode === 'existing');
   const [sent, setSent] = useState<{ email: string }>();
   // Back from a step-up: the stored draft reopens the wizard at Review.
   const resume = useRef(stashedDraft() !== undefined);
   // One key per distinct request: a retry of the same body replays, a changed one is a new send.
   const key = useRef<{ body: string; id: string } | undefined>(undefined);
-  const errors = provisionErrors(d, seats, presets.isPending);
+  const errors = provisionErrors(d, seats, presets.isPending || offered.isPending);
   const picked = ALL_ROLES.filter((r) => d.roles[r.key]);
 
   const w = useWizard({
@@ -190,7 +193,7 @@ export function NewUserWizard({
           setNewName={(name) => setNewName(0, name)}
           seats={seats}
           plans={plans}
-          plansPending={presets.isPending}
+          plansPending={presets.isPending || offered.isPending}
         />
       ) : null}
       {w.id === 'review' ? (
