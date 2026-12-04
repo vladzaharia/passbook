@@ -6932,42 +6932,42 @@ export type PassDetail = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -8414,7 +8414,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8452,7 +8452,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8490,7 +8490,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8528,7 +8528,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8566,7 +8566,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8604,7 +8604,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8687,42 +8687,42 @@ export type PassSetup = {
       mobile?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       apple?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       google?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       samsung?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       paper?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       nfc?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
@@ -9086,42 +9086,42 @@ export type PassesChannelsRetrieveResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -9130,37 +9130,37 @@ export type PassesChannelsRetrieveResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -9211,42 +9211,42 @@ export type PassesChannelsUpdateResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -9255,37 +9255,37 @@ export type PassesChannelsUpdateResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -20807,42 +20807,42 @@ export type TemplatesChannelsRetrieveResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -20851,37 +20851,37 @@ export type TemplatesChannelsRetrieveResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -20934,42 +20934,42 @@ export type TemplatesChannelsUpdateResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -20978,37 +20978,37 @@ export type TemplatesChannelsUpdateResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };

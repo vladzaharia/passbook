@@ -1,0 +1,1157 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-enrolments 200.items[].prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "wallet-enrolments.getOrgsByOrgIdWalletEnrolments",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-enrolments",
+      "change": "200.items[].prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.apple[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.google[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.mobile[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.nfc[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.paper[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.samsung[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/platform/wallet-release 200.releases[].enrolments[].blocks[]: enum value \"round_trip\" removed",
+      "class": "breaking",
+      "operationId": "wallet-platform.getPlatformWalletRelease",
+      "op": "GET /api/v1/platform/wallet-release",
+      "change": "200.releases[].enrolments[].blocks[]: enum value \"round_trip\" removed",
+      "note": "The release no longer reports round_trip as a block: Live needs only the plan, a source and a fresh check."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.apple[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.google[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.mobile[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.nfc[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.paper[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.samsung[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.account.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.account.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.levels[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.levels[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/disable 200.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderDisable",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/disable",
+      "change": "200.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/enable 200.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderEnable",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/enable",
+      "change": "200.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke 200.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderRevoke",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke",
+      "change": "200.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/wallet-enrolments/{provider} 200.prerequisites.roundTrip: field removed",
+      "class": "breaking",
+      "operationId": "wallet-enrolments.putOrgsByOrgIdWalletEnrolmentsByProvider",
+      "op": "PUT /api/v1/orgs/{orgId}/wallet-enrolments/{provider}",
+      "change": "200.prerequisites.roundTrip: field removed",
+      "note": "A Live enrolment turns on without a Test round trip, so the enrolment prerequisites no longer report it."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.apple[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.google[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.mobile[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.nfc[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.paper[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.samsung[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.apple.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.google.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.mobile.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.nfc.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.paper.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.samsung.reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.apple[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.google[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.mobile[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.nfc[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.paper[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.samsung[].reason: enum value \"off\" added",
+      "class": "notable",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" added",
+      "note": "A channel reason can be off: the organization has an enrolment with a source that is switched Off or held."
+    }
+  ]
+}
