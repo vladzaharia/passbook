@@ -2327,6 +2327,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.personalization.reset", "POST", "/api/v1/passes/id1/personalization/reset", false,
+		"", `{"ok":true}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.Personalization.Reset(ctx, "id1")
+		},
+	},
+	{
 		"passes.prints.retrievePage", "GET", "/api/v1/passes/id1/print", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -11535,6 +11535,28 @@
   }
  },
  {
+  "id": "passes.postPassesByIdPersonalizationReset",
+  "call": "passes.personalization.reset",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/personalization/reset",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "passes.getPassesByIdPrint",
   "call": "passes.prints.retrieve_page",
   "published": true,

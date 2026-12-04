@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/passes/{id}/personalization/reset new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdPersonalizationReset",
+      "op": "POST /api/v1/passes/{id}/personalization/reset",
+      "change": "new operation",
+      "note": "Resets a pass's Apple personalization by rotating its credential to the same holder."
+    }
+  ]
+}

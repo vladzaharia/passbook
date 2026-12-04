@@ -9746,6 +9746,10 @@ export type PassesMemberPhotoUploadResponse = {
   updatedAt: number | null;
 };
 
+export type PassesPersonalizationResetResponse = {
+  ok: true;
+};
+
 export type PassesPrintsCreateResponse = {
   id: string;
   passId: string;

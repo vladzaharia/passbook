@@ -1528,6 +1528,8 @@ __all__ = [
     "PassesMemberPhotoUploadParams",
     "PassesMemberPhotoUploadResponse",
     "PassesMemberPhotoUploadResult",
+    "PassesPersonalizationResetResponse",
+    "PassesPersonalizationResetResult",
     "PassesPrintsCreateResponse",
     "PassesPrintsCreateResult",
     "PassesPrintsListResponse",
@@ -12946,6 +12948,9 @@ class PassesMemberPhotoUploadResponse(_Model):
     includeInPass: bool
     walletSupported: bool
     updatedAt: int | None
+
+class PassesPersonalizationResetResponse(_Model):
+    ok: _Literal[True]
 
 class PassesPrintsCreateResponse(_Model):
     id: str
@@ -26236,6 +26241,8 @@ PassesMemberPhotoUpdateResult = PassesMemberPhotoUpdateResponse
 PassesMemberPhotoUploadBody = PassesMemberPhotoUploadParams
 
 PassesMemberPhotoUploadResult = PassesMemberPhotoUploadResponse
+
+PassesPersonalizationResetResult = PassesPersonalizationResetResponse
 
 PassesPrintsCreateResult = PassesPrintsCreateResponse
 

@@ -2003,5 +2003,10 @@
         }
       ]
     }
+  },
+  "passes.postPassesByIdPersonalizationReset": {
+    "response": {
+      "ok": true
+    }
   }
 }

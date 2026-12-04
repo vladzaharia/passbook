@@ -11407,6 +11407,12 @@ type PassesMemberPhotoUploadResponse struct {
 
 type PassesMemberPhotoUploadResult = PassesMemberPhotoUploadResponse
 
+type PassesPersonalizationResetResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type PassesPersonalizationResetResult = PassesPersonalizationResetResponse
+
 type PassesPrintsCreateResponse struct {
 	ID          string  `json:"id"`
 	PassID      string  `json:"passId"`
