@@ -22,7 +22,7 @@ describe('native step-up', () => {
   it('registers the bridge only under the app user agent', () => {
     const go = vi.spyOn(stepUpExit, 'go').mockImplementation(() => {});
     const open = vi.spyOn(stepUpWindowDeps, 'open').mockReturnValue({} as Window);
-    vi.spyOn(stepUpWindowDeps, 'channel').mockReturnValue({} as BroadcastChannel);
+    vi.spyOn(stepUpWindowDeps, 'channel').mockReturnValue({ close: vi.fn(), onmessage: null });
     installNativeStepUp('Mozilla/5.0 Safari');
     requestStepUp();
     startStepUpSignIn();
