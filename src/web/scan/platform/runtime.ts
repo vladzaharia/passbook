@@ -33,6 +33,7 @@ import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { sessionKey } from './session-key.ts';
+import { systemClock } from './system-clock.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -41,11 +42,7 @@ export async function createRuntime(
   video: () => HTMLVideoElement | null,
   announce: (message: Announcement) => void,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
+  const clock = systemClock;
   const {
     db,
     unsure,

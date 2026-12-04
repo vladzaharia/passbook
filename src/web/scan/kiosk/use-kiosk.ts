@@ -1,14 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ScanApi } from '../api/scan-api.ts';
+import { systemClock as clock } from '../platform/system-clock.ts';
 import { createKioskApi } from './api.ts';
 import { createKioskController, type KioskController } from './controller.ts';
 import { readBattery } from './heartbeat.ts';
-
-const clock = {
-  now: Date.now,
-  setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-  clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-};
 
 /** Starts the kiosk's headless core for one paired device and follows its state. Null until built. */
 export function useKiosk(
