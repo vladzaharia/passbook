@@ -9,6 +9,7 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
@@ -27,6 +28,7 @@ import {
   sessionChanges,
 } from './repo-roster.ts';
 import { rosterSig } from './roster.ts';
+import { rollingHoldsAt } from './rolling-door.ts';
 import {
   captureObservedScanningSession,
   cloneObservedScanActor,
@@ -76,7 +78,13 @@ async function doorOf(
   roster: Request['roster'],
 ): Promise<{ door: Door; expired: boolean }> {
   if (item.door === 'refused') return { door: 'refused', expired: false };
-  if (item.door !== 'listed' || offlineModeOf(actor.settings) !== 'list' || !roster)
+  // A rolling value cannot be checked on the door: it counts as static, whatever the list says (D14).
+  if (
+    item.door !== 'listed' ||
+    offlineModeOf(actor.settings) !== 'list' ||
+    !roster ||
+    classifyRollingRead(item.code).kind === 'rolling'
+  )
     return { door: 'unverified', expired: false };
   const want = await rosterSig(ctx, actor, roster.asOf, roster.validUntil);
   const enc = new TextEncoder();
@@ -202,7 +210,16 @@ export async function syncBatch(
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+    const rolled = classifyRollingRead(item.code);
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
+    else if (
+      rolled.kind === 'rolling' &&
+      !expired &&
+      taken &&
+      !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
+    )
+      // The value does not hold at the time it was read: recorded, never acted on.
+      outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
     else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
