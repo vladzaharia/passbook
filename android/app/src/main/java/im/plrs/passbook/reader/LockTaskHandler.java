@@ -48,7 +48,13 @@ final class LockTaskHandler implements BridgeHandler {
         ctx.handler.postDelayed(changed, 500);
     }
 
-    @Override public void onResume() { policy.reconcile(); }
+    @Override public void onResume() {
+        policy.reconcile();
+        if (policy.autoLock(profile.get())) ctx.handler.postDelayed(changed, 500);
+    }
+
+    /** A device-mode read confirmed the type: a managed dedicated staff device locks itself. */
+    void typeConfirmed() { if (policy.typeConfirmed(profile.get())) ctx.handler.postDelayed(changed, 500); }
 
     private final class AndroidOs implements LockTaskPolicy.Os {
         private DevicePolicyManager policyManager() {
@@ -57,10 +63,6 @@ final class LockTaskHandler implements BridgeHandler {
         @Override public boolean permitted() {
             DevicePolicyManager manager = policyManager();
             return manager != null && manager.isLockTaskPermitted(ctx.activity.getPackageName());
-        }
-        @Override public boolean deviceOwner() {
-            DevicePolicyManager manager = policyManager();
-            return manager != null && manager.isDeviceOwnerApp(ctx.activity.getPackageName());
         }
         @Override public boolean dedicated() { return ManagedConfig.dedicated(ctx.activity); }
         @Override public boolean start() {

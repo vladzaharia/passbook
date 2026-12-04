@@ -180,6 +180,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
             // No credential any more (unpaired or removed): a staff lock ends with it.
             if (read.kind == DeviceModeRead.Kind.UNAUTHORIZED || read.kind == DeviceModeRead.Kind.NO_COOKIE) lockTask.policy().release();
             controller.onRead(read, first);
+            if (read.kind == DeviceModeRead.Kind.TYPE && !controller.wipeOwed()) lockTask.typeConfirmed();
         }
         else if (first != null) { extraHints.remove(first); }
         if (again) { again = false; List<String> next = new ArrayList<>(againHints); againHints.clear(); request(next); }
