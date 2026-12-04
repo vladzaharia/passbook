@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scannerDto } from './dto-console.ts';
+import { DEFAULT_SETTINGS, scannerDto } from './dto-console.ts';
 import type { ConsoleScannerRow } from './repo-scanners.ts';
 import { STAFF_MAX_MS } from './staff-binding.ts';
 
@@ -76,6 +76,6 @@ describe('console settings fallback', () => {
     }
   });
   it('has no flag for a valid blob', () => {
-    expect('settingsInvalid' in flag('{}')).toBe(false);
+    expect('settingsInvalid' in flag(JSON.stringify(DEFAULT_SETTINGS))).toBe(false);
   });
 });
