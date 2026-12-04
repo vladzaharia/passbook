@@ -193,13 +193,16 @@ export class Grant {
 
   /** Insert an org-less child under parents in the tenant; the parent rows supply its foreign keys. */
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
+    // With `raise` it is an upsert: its update half is checked as a change.
+    if (options.raise)
+      this.#refuse(upsertColumnRefusal(table, this.purpose, { update: options.raise.update }));
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
       table,
       (t, pin, keyed) =>
         tagged(buildInsertJoined(this.id, this.scope, t, options, pin, keyed), options.tag),
-      'insert',
+      options.raise ? 'change' : 'insert',
     );
   }
 

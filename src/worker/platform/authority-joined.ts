@@ -173,5 +173,9 @@ export function buildInsertJoined(
   return {
     sql: `INSERT INTO ${table} (${all.join(', ')}) SELECT ${select.join(', ')} FROM ${from} WHERE ${where.join(' AND ')}${gate}${raiseSql(table, edges, o)}${returningSql(o.returning)}`,
     params,
+    // The upsert half is a change: a limited key cannot re-point a reference column through it.
+    ...(keyed && o.raise && setRestriction(table, { update: o.raise.update }).refuse
+      ? { limitRefused: true as const }
+      : {}),
   };
 }
