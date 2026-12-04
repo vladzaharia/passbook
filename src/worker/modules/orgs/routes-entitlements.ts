@@ -93,6 +93,12 @@ register(
   },
 );
 
+// An override sets what an org gets outside its plan: a key needs the money scope and a session a fresh sign-in.
+const setsOverrides = async (c: Context<AppBindings>) => {
+  const { overrides } = await peekBody(c);
+  return overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0;
+};
+
 register(
   platformEntitlementsRoutes,
   'entitlements',
@@ -103,7 +109,7 @@ register(
     params: OrgEntitlementsParamsSchema,
     body: SetOrgEntitlementsSchema,
     response: OrgEntitlementsSchema,
-    auth: { platform: 'platform:orgs', key: true },
+    auth: { platform: 'platform:orgs', key: true, money: { when: setsOverrides } },
   },
   async (c) => {
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);

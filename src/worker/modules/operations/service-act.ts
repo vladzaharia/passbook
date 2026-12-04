@@ -7,14 +7,20 @@ import { workbenchTestOnly } from '../../platform/errors-denial.ts';
 import { principalOf } from '../../platform/idempotency.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
 import { parseSteps, toDto } from './dto.ts';
 import { sendOperationRun } from './jobs.ts';
 import { progressOf } from './progress.ts';
 import { kindOf, runnerOf } from './registry.ts';
 import { activeByDedupe, type OperationRow, rowById } from './repo.ts';
-import { finish, markCancel, resetForRetry, setWorkflowInstance } from './repo-write.ts';
+import {
+  finishStmt,
+  markCancelStmt,
+  resetForRetryStmt,
+  setWorkflowInstance,
+} from './repo-write.ts';
 import { readable } from './service.ts';
 import { KEEP_MS } from './start.ts';
 
@@ -71,41 +77,45 @@ export async function cancelOperation(
   const policy = kindOf(row.kind)?.cancel ?? 'never';
   if (policy === 'never') throw notCancelable();
   const now = ctx.clock.now();
-  let changed = false;
-  if (row.status === 'queued')
-    changed = await finish(ctx.env.DB, {
-      id,
-      attempt: row.attempt,
-      now,
-      status: 'cancelled',
-      steps: JSON.stringify(
-        dto.steps.map(
-          (s): OperationStep => (s.state === 'pending' ? { ...s, state: 'skipped' } : s),
-        ),
-      ),
-      stepKey: row.step_key,
-      error: null,
-      result: null,
-      expiresAt: row.audience === 'starter' ? null : now + KEEP_MS.ended,
-      onlyQueued: true,
-    });
-  // The runner may have claimed the row since we read it: a stop of a running row is for kinds that allow it.
-  if (!changed && (policy === 'between-steps' || policy === 'items'))
-    changed = (await markCancel(ctx.env.DB, id, row.attempt, now)).changes === 1;
-  const fresh = toDto((await rowById(ctx.env.DB, id)) ?? row);
-  if (!changed) {
-    if (fresh.cancelRequested || fresh.status === 'cancelled') return fresh;
-    throw notCancelable();
-  }
-  await runnerOf(row.kind)?.cancel?.(ctx, fresh);
-  await recordAudit(ctx, {
+  const audit = {
     orgId: row.org_id,
     ...auditActor(auth),
     action: 'operation.cancelled',
     targetType: 'operation',
     targetId: id,
     detail: { kind: row.kind },
-  });
+  };
+  let changed = false;
+  if (row.status === 'queued')
+    changed = await withAudit(
+      ctx,
+      finishStmt(ctx.env.DB, {
+        id,
+        attempt: row.attempt,
+        now,
+        status: 'cancelled',
+        steps: JSON.stringify(
+          dto.steps.map(
+            (s): OperationStep => (s.state === 'pending' ? { ...s, state: 'skipped' } : s),
+          ),
+        ),
+        stepKey: row.step_key,
+        error: null,
+        result: null,
+        expiresAt: row.audience === 'starter' ? null : now + KEEP_MS.ended,
+        onlyQueued: true,
+      }),
+      audit,
+    );
+  // The runner may have claimed the row since we read it: a stop of a running row is for kinds that allow it.
+  if (!changed && (policy === 'between-steps' || policy === 'items'))
+    changed = await withAudit(ctx, markCancelStmt(ctx.env.DB, id, row.attempt, now), audit);
+  const fresh = toDto((await rowById(ctx.env.DB, id)) ?? row);
+  if (!changed) {
+    if (fresh.cancelRequested || fresh.status === 'cancelled') return fresh;
+    throw notCancelable();
+  }
+  await runnerOf(row.kind)?.cancel?.(ctx, fresh);
   return fresh;
 }
 
@@ -124,6 +134,19 @@ function stepsForRetry(steps: OperationStep[]): OperationStep[] {
         }
       : s,
   );
+}
+
+/** Runs the state change and its audit row in one batch: the row exists only when the change took (one row). */
+async function withAudit(
+  ctx: ServiceContext,
+  change: D1PreparedStatement,
+  entry: AuditEntry,
+): Promise<boolean> {
+  const [changed] = await ctx.env.DB.batch([
+    change,
+    auditStmtWhere(ctx.env.DB, ctx, entry, 'changes() = 1', []),
+  ]);
+  return (changed?.meta.changes ?? 0) === 1;
 }
 
 /**
@@ -159,18 +182,31 @@ export async function retryOperation(
   const now = ctx.clock.now();
   let reset: boolean;
   try {
-    reset = await resetForRetry(ctx.env.DB, {
-      id,
-      attempt: row.attempt,
-      now,
-      steps: JSON.stringify(stepsForRetry(parseSteps(row.steps))),
-      stepKey: null,
-      retryKey,
-      // The retrying session takes the row over: a step-up revoked the one that started it.
-      actorSession:
-        row.audience === 'starter' && auth.kind === 'session' ? auth.sessionId : row.actor_session,
-      expiresAt: row.audience === 'starter' ? now + KEEP_MS.starter : null,
-    });
+    reset = await withAudit(
+      ctx,
+      resetForRetryStmt(ctx.env.DB, {
+        id,
+        attempt: row.attempt,
+        now,
+        steps: JSON.stringify(stepsForRetry(parseSteps(row.steps))),
+        stepKey: null,
+        retryKey,
+        // The retrying session takes the row over: a step-up revoked the one that started it.
+        actorSession:
+          row.audience === 'starter' && auth.kind === 'session'
+            ? auth.sessionId
+            : row.actor_session,
+        expiresAt: row.audience === 'starter' ? now + KEEP_MS.starter : null,
+      }),
+      {
+        orgId: row.org_id,
+        ...auditActor(auth),
+        action: 'operation.retried',
+        targetType: 'operation',
+        targetId: id,
+        detail: { kind: row.kind, attempt: row.attempt + 1 },
+      },
+    );
   } catch (error) {
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
     const active = row.dedupe_key ? await activeByDedupe(ctx.env.DB, row.dedupe_key) : null;
@@ -203,14 +239,6 @@ export async function retryOperation(
     await progressOf(ctx, id, next).fail(error);
     throw error;
   }
-  await recordAudit(ctx, {
-    orgId: row.org_id,
-    ...auditActor(auth),
-    action: 'operation.retried',
-    targetType: 'operation',
-    targetId: id,
-    detail: { kind: row.kind, attempt: next },
-  });
   return toDto((await rowById(ctx.env.DB, id)) as OperationRow);
 }
 

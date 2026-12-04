@@ -178,3 +178,23 @@ describe('column rules', () => {
     expect(upsertColumnRefusal(t, 'other.purpose', { update: ['doc_json'] })).toBeNull();
   });
 });
+
+describe('the restricted registry is an invariant, not a list', () => {
+  it('names only guarded tables, each with at least one purpose', () => {
+    for (const [table, purposes] of Object.entries(RESTRICTED_TABLES)) {
+      expect(GUARDED_TABLES[table], table).toBeDefined();
+      expect(purposes.length, table).toBeGreaterThan(0);
+    }
+  });
+
+  it('lets only a restricted purpose of the table insert', () => {
+    for (const [table, purposes] of Object.entries(INSERT_ONLY_PURPOSES))
+      for (const purpose of purposes)
+        expect(RESTRICTED_TABLES[table], `${table} ${purpose}`).toContain(purpose);
+  });
+
+  it('keeps every create purpose on a restricted table', () => {
+    for (const purpose of CREATE)
+      expect(RESTRICTED_TABLES.org_entitlements, purpose).toContain(purpose);
+  });
+});
