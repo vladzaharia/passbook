@@ -9151,6 +9151,15 @@
       ]
     },
     {
+      "code": "TOUR_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "TURNSTILE_FAILED",
       "statuses": [
         403

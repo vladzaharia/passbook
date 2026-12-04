@@ -4064,6 +4064,9 @@
   "me get /sessions": [
     "UNAUTHENTICATED"
   ],
+  "me get /tours": [
+    "UNAUTHENTICATED"
+  ],
   "me post /approvals/{id}/not-me": [
     "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
@@ -4163,6 +4166,10 @@
     "TAG_LENT",
     "TAG_NOT_FOUND",
     "TAG_TYPE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "me put /tours/{tourId}": [
+    "TOUR_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
   "message-rules delete /{id}": [
