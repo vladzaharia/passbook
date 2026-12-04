@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.util.Log;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
@@ -22,13 +23,21 @@ import android.widget.Toast;
  */
 @SuppressLint("SetJavaScriptEnabled")
 public final class AuxActivity extends Activity {
+    static final int MAX_OPEN = 3;
+    private static final java.util.concurrent.atomic.AtomicInteger OPEN = new java.util.concurrent.atomic.AtomicInteger();
     private WebView web;
+    private boolean counted;
+
+    /** Second windows alive now; a page cannot open more than {@link #MAX_OPEN}. */
+    static int open() { return OPEN.get(); }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         String url = getIntent().getStringExtra(ShellHandler.EXTRA_URL);
         if (!ShellPolicy.validWindowUrl(url, BuildConfig.DEV_ORIGIN)) { finish(); return; }
         String origin = ReaderConfig.originOf(url);
+        counted = true;
+        OPEN.incrementAndGet();
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -44,7 +53,7 @@ public final class AuxActivity extends Activity {
                 String scheme = target.getScheme();
                 if ("https".equals(scheme)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, target).addCategory(Intent.CATEGORY_BROWSABLE)); }
-                    catch (RuntimeException ignored) { /* no browser: the page stays */ }
+                    catch (RuntimeException failure) { Log.w("PassBook", "aux.no_browser"); }
                 }
                 return true;
             }
@@ -85,6 +94,7 @@ public final class AuxActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (counted) { counted = false; OPEN.decrementAndGet(); }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

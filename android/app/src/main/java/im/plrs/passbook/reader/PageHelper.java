@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.util.Log;
 import android.webkit.WebView;
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
@@ -49,7 +50,7 @@ final class PageHelper {
             try {
                 JSONObject json = new JSONObject(data);
                 if ("print".equals(json.optString("t"))) print.run(); else blob.accept(json);
-            } catch (JSONException exception) { /* not ours */ }
+            } catch (JSONException exception) { Log.w("PassBook", "shell.message_ignored"); }
         });
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, Set.of(origin));

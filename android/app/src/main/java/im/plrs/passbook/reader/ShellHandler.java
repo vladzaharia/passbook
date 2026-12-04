@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.util.Log;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -82,6 +83,7 @@ final class ShellHandler implements BridgeHandler {
         }
 
         @Override public boolean openWindow(String url) {
+            if (AuxActivity.open() >= AuxActivity.MAX_OPEN) { Log.w("PassBook", "shell.windows_capped"); return false; }
             Intent intent = new Intent(ctx.activity, AuxActivity.class).putExtra(EXTRA_URL, url)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
             return start(intent);
@@ -89,7 +91,10 @@ final class ShellHandler implements BridgeHandler {
 
         private boolean start(Intent intent) {
             try { ctx.activity.startActivity(intent); return true; }
-            catch (ActivityNotFoundException | SecurityException exception) { return false; }
+            catch (ActivityNotFoundException | SecurityException exception) {
+                Log.w("PassBook", "shell.start_failed");
+                return false;
+            }
         }
     }
 }

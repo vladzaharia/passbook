@@ -1,5 +1,6 @@
 package im.plrs.passbook.reader;
 
+import android.util.Log;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.net.Uri;
@@ -56,7 +57,10 @@ final class WebChromeHandler implements BridgeHandler {
         if (launcher == null || !ctx.trustedPage()) { callback.onReceiveValue(null); return true; }
         pending = callback;
         try { launcher.launch(params.createIntent()); }
-        catch (ActivityNotFoundException | SecurityException exception) { cancelChooser(); }
+        catch (ActivityNotFoundException | SecurityException exception) {
+            Log.w("PassBook", "chooser.start_failed");
+            cancelChooser();
+        }
         return true;
     }
 
@@ -73,7 +77,10 @@ final class WebChromeHandler implements BridgeHandler {
     };
 
     private boolean show(String url, String message, String promptDefault, JsResult result, boolean cancellable) {
-        if (!ctx.trustedPage() || ctx.activity.isFinishing()) { result.cancel(); return true; }
+        if (!ctx.trustedPage() || ctx.activity.isFinishing() || ctx.config == null || !ctx.config.origin().equals(ReaderConfig.originOf(url))) {
+            result.cancel();
+            return true;
+        }
         if (dialog != null) dialog.cancel();
         String text = message == null ? "" : message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) + "..." : message;
         AlertDialog.Builder builder = new AlertDialog.Builder(ctx.activity).setTitle(ReaderConfig.originOf(url).replace("https://", "")).setMessage(text);
