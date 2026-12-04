@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { DEVICE_TYPES } from '../scan-roles.ts';
+import { DEVICE_MODE_PROFILES } from './native-device-policy.ts';
 import type { NativeLockSchema } from './scan-device.ts';
 import {
   DeviceTypeSchema,
@@ -12,6 +13,14 @@ import {
  * page, decides the mode: it reads the stored type itself (`GET /scan/device/type`, device cookie,
  * app origin only) and applies `DEVICE_MODE_PROFILES`. No page message carries a type, a lock
  * request or a profile, so a compromised page cannot enter or release a lock.
+ *
+ * Shell rules (not schema-checkable):
+ * - `lock` and `lockSupport` come from the OS (Guided Access status, the lock-task state), read
+ *   when sent, never from the shell's memory of what it asked for.
+ * - `deviceMode`, `lockChanged` and `power` go to the `/scan` main frame of the app origin only: no
+ *   secondary WebView, no other frame, no other origin.
+ * - Recovery for a 401 without a valid `reason` (or with `removed`): the lock stays, the page shows
+ *   "Removed. Ask staff." and staff re-pair at the device with a pairing code.
  */
 
 const Id = z.string().min(1).max(100);
@@ -98,73 +107,6 @@ export const NativePowerEventSchema = z.object({
   pct: z.number().int().min(0).max(100),
   charging: z.boolean(),
 });
-
-/** Ops a locking profile refuses, with `shellResult {ok:false, code:'NOT_PERMITTED'}`. */
-export const LOCKED_PROFILE_REFUSED_OPS = [
-  'signIn',
-  'openSettings',
-  'openWindow',
-  'assignDisplays',
-  'tagWrite',
-  'tagProgram',
-  'lockTask',
-] as const;
-
-export type DeviceModeProfile = {
-  /** `enter` the lock when the stored type applies; `leave` releases it. */
-  lock: 'enter' | 'leave';
-  awake: 'armed' | 'foreground' | 'always';
-  bars: 'shown' | 'hidden';
-  orientation: 'current';
-  secondaries: 'preset' | 'off';
-  refuses: readonly string[];
-};
-
-const LOCKED: DeviceModeProfile = {
-  lock: 'enter',
-  awake: 'always',
-  bars: 'hidden',
-  orientation: 'current',
-  secondaries: 'off',
-  refuses: LOCKED_PROFILE_REFUSED_OPS,
-};
-
-/**
- * Keyed on the stored type, never the view: a lapsed Kiosk keeps its lock. A staff profile leaves
- * the lock alone, which keeps `lockTask` usable on A7's dedicated Staff device.
- */
-export const DEVICE_MODE_PROFILES: Record<(typeof DEVICE_TYPES)[number], DeviceModeProfile> = {
-  scanner: {
-    lock: 'leave',
-    awake: 'armed',
-    bars: 'shown',
-    orientation: 'current',
-    secondaries: 'preset',
-    refuses: [],
-  },
-  operator: {
-    lock: 'leave',
-    awake: 'foreground',
-    bars: 'shown',
-    orientation: 'current',
-    secondaries: 'preset',
-    refuses: [],
-  },
-  customer: LOCKED,
-  monitor: LOCKED,
-  kiosk: LOCKED,
-};
-
-/** The shell does these on every type change and main-frame reload, before applying the profile. */
-export const DEVICE_MODE_TEARDOWN = [
-  'disarmScan',
-  'endNfcSession',
-  'stopReaders',
-  'dismissHelpAlert',
-  'dismissAuthSheet',
-  'closeSecondaryWebViews',
-  'dropKeepAwake',
-] as const;
 
 /** The device and org the shell locked, persisted at lock time. */
 export type LockedIdentity = { deviceId: string; orgId: string };

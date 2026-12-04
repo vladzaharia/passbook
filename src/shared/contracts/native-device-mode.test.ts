@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DEVICE_TYPES } from '../scan-roles.ts';
 import {
-  DEVICE_MODE_PROFILES,
-  LOCKED_PROFILE_REFUSED_OPS,
   NativeDeviceModeEventSchema,
   readModeResponse,
   releasesLock,
   reportedLock,
 } from './native-device-mode.ts';
+import { DEVICE_MODE_PROFILES } from './native-device-policy.ts';
 import { NativeShellEventSchema, NativeShellOpSchema } from './native-shell.ts';
 import { NativeLockSchema } from './scan-device.ts';
 
@@ -98,8 +97,9 @@ describe('device mode contract', () => {
         'hidden',
         'off',
       ]);
-      expect(p.refuses).toEqual(LOCKED_PROFILE_REFUSED_OPS);
+      expect(p.navigation).toBe('scanOnly');
     }
+    expect(DEVICE_MODE_PROFILES.scanner.navigation).toBe('app');
     expect(DEVICE_MODE_PROFILES.scanner.lock).toBe('leave');
     expect(DEVICE_MODE_PROFILES.operator.lock).toBe('leave');
   });
