@@ -47,9 +47,7 @@
       "response": {
         "id": "program-1",
         "resume": false,
-        "apdus": [
-          "90af0000200390602b00116fa97e48aafcf2e5060965a340173d1c99a17da7247e2624afea00"
-        ],
+        "apdus": ["90af0000200390602b00116fa97e48aafcf2e5060965a340173d1c99a17da7247e2624afea00"],
         "expiresAt": 1800000000000
       }
     },
@@ -62,9 +60,7 @@
       "t": "server",
       "op": "auth",
       "request": {
-        "responses": [
-          "21bfa482fbfaf38a4a3739242283a97e9f6af78e3dff8114cdfa8871ba7eaa9d9100"
-        ]
+        "responses": ["21bfa482fbfaf38a4a3739242283a97e9f6af78e3dff8114cdfa8871ba7eaa9d9100"]
       },
       "response": {
         "next": "script",
