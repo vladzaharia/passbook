@@ -291,12 +291,9 @@ export async function eligibleWalletProvider(
   if (provider === 'google' && (await googlePassClassRejected(ctx.env.DB, pass))) return null;
   if (approved.projection.schema === 2 && provider === 'samsung') {
     // Compiled cards: the pass must compile to the approved type and the stored card read must be
-    // fresh. A request path never calls Samsung; the sync job keeps the row current.
-    const candidate = await getProjectionCandidate(
-      ctx.env.DB,
-      pass,
-      approved.release.candidateId ?? '',
-    );
+    // fresh; the sync job keeps it current.
+    const candidateId = approved.release.candidateId ?? '';
+    const candidate = await getProjectionCandidate(ctx.env.DB, pass, candidateId);
     if (!candidate || !(await samsungCardFresh(ctx, candidate))) return null;
     try {
       if (
