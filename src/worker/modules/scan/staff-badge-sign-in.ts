@@ -41,6 +41,12 @@ export type BadgePinRequired = z.infer<typeof BadgePinRequiredSchema>;
 export const notAccepted = (): ForbiddenError =>
   new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
 
+/** A refused read answers `notAccepted`, except a code whose step was already read: that one asks for the next code. */
+export const badgeRefusal = (refusal: { code: string }): AppError =>
+  refusal.code === 'BADGE_CODE_USED'
+    ? new AppError('BADGE_CODE_USED', 409, 'That code was already used. Scan the next one.')
+    : notAccepted();
+
 /** A kiosk takes no badge sign-in or step-up: the allowlist refuses it, and so does the service. */
 export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined): void => {
   if (isKioskRole(scanner?.deviceRole))
@@ -206,7 +212,7 @@ export async function signInWithBadge(
   );
   if (!resolved.ok) {
     await auditBadgeRefusal(ctx, actor, 'scan.badge_sign_in_refused', resolved);
-    throw notAccepted();
+    throw badgeRefusal(resolved);
   }
   const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
   if (!staff) throw notAccepted();
