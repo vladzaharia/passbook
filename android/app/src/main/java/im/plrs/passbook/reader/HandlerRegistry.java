@@ -57,6 +57,7 @@ final class HandlerRegistry {
             new DownloadHandler(ctx),
             new DiagnosticsHandler(ctx),
             deviceMode,
+            deviceMode.lockTask,
             new ScanEngineHandler(ctx),
             new ReadersHandler(ctx),
             new IgnoredOpsHandler());

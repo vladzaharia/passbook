@@ -44,6 +44,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private final ReaderContext ctx;
     private final SecondaryDisplayHandler secondary;
     private final DeviceModeController controller;
+    final LockTaskHandler lockTask;
     private final ExecutorService reads = Executors.newSingleThreadExecutor();
     private boolean reading;
     private boolean again;
@@ -73,6 +74,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         ctx.webHooks.pageFinished = url -> { if ("about:blank".equals(url)) blanks.blankFinished(); };
         controller = new DeviceModeController(this, this);
         ctx.wipeOwed = controller::wipeOwed;
+        lockTask = new LockTaskHandler(ctx, controller::profile, this::checkLock);
     }
 
     @Override public Set<String> ops() { return Set.of("deviceMode"); }
@@ -87,6 +89,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     void coldStart() {
         migrateOrigin();
         controller.start();
+        lockTask.policy().reconcile();
         lastLock = lockState();
     }
 
@@ -173,7 +176,11 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         String first = hints.isEmpty() ? null : hints.get(0);
         if (hints.size() > 1) extraHints.put(first, new ArrayList<>(hints.subList(1, hints.size())));
         // The origin changed while the read ran: its answer is about another server.
-        if (ctx.config != null && origin.equals(ctx.config.origin())) controller.onRead(read, first);
+        if (ctx.config != null && origin.equals(ctx.config.origin())) {
+            // No credential any more (unpaired or removed): a staff lock ends with it.
+            if (read.kind == DeviceModeRead.Kind.UNAUTHORIZED || read.kind == DeviceModeRead.Kind.NO_COOKIE) lockTask.policy().release();
+            controller.onRead(read, first);
+        }
         else if (first != null) { extraHints.remove(first); }
         if (again) { again = false; List<String> next = new ArrayList<>(againHints); againHints.clear(); request(next); }
     }
@@ -218,6 +225,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         refreshBars();
         ctx.awakeChanged.run();
         homeAlias(profile.locks() && ManagedConfig.dedicated(ctx.activity));
+        lockTask.policy().profileApplied(profile);
     }
 
     @Override public boolean startLock() {
@@ -231,6 +239,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public void endLock() {
+        lockTask.policy().handOver();
         try { ctx.activity.stopLockTask(); }
         catch (RuntimeException none) { /* not locked */ }
     }
