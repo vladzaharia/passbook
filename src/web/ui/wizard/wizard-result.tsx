@@ -31,6 +31,8 @@ export function doneProps(r: ResultSpec) {
     secondary: r.secondary,
     doneLabel: r.doneLabel,
     onDone: r.onDone,
+    // A body with no Done of its own is a reveal that gates itself: no check beside the buddy.
+    check: !(r.body && !r.onDone),
   };
 }
 
