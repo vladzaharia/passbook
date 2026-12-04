@@ -7,7 +7,7 @@ import type {
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditActor, recordAudit } from '../audit/service.ts';
+import { auditActor } from '../audit/service.ts';
 import { getIdentityRow } from './repo.ts';
 import {
   type CertificateRow,
@@ -85,14 +85,14 @@ export async function requestCertificateRevoke(
     orgId: identity.org_id,
     certId: cert.id,
     createdBy: actor.type === 'user' ? actor.id : null,
-  });
-  await recordAudit(ctx, {
-    ...auditActor(actor),
-    orgId: identity.org_id,
-    action: 'identity.certificate_revoke_requested',
-    targetType: 'identity',
-    targetId: identityId,
-    detail: { certificateId: cert.id, runId: started.runId },
+    audit: (runId) => ({
+      ...auditActor(actor),
+      orgId: identity.org_id,
+      action: 'identity.certificate_revoke_requested',
+      targetType: 'identity',
+      targetId: identityId,
+      detail: { certificateId: cert.id, runId },
+    }),
   });
   return toRunDto(await requireRun(ctx, started.runId));
 }

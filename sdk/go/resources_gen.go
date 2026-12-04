@@ -2684,15 +2684,6 @@ func (r *IdentitiesResource) Create(ctx context.Context, body *IdentitiesCreateB
 	return &out, nil
 }
 
-// Renew Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`
-func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRenewResult, error) {
-	var out IdentitiesRenewResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/renew"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
 func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
 	var out IdentitiesRetireResult
@@ -5047,13 +5038,34 @@ func (r *ScanSetupsResource) Retrieve(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
-type ScanStaffResource struct {
+type ScanStaffBadgesResource struct {
 	c *core
+}
+
+func newScanStaffBadgesResource(c *core) *ScanStaffBadgesResource {
+	return &ScanStaffBadgesResource{
+		c: c,
+	}
+}
+
+// SendInvite Send the badge invite again `POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite`
+func (r *ScanStaffBadgesResource) SendInvite(ctx context.Context, id string, badgeId string, opts ...RequestOption) (*ScanStaffBadgesSendInviteResult, error) {
+	var out ScanStaffBadgesSendInviteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges/" + pathEscape(badgeId) + "/invite"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanStaffResource struct {
+	c      *core
+	Badges *ScanStaffBadgesResource
 }
 
 func newScanStaffResource(c *core) *ScanStaffResource {
 	return &ScanStaffResource{
-		c: c,
+		c:      c,
+		Badges: newScanStaffBadgesResource(c),
 	}
 }
 

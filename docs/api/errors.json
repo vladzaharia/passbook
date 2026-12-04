@@ -948,6 +948,15 @@
       ]
     },
     {
+      "code": "BADGE_CODE_USED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_HOLDER_MISMATCH",
       "statuses": [
         409
@@ -1050,6 +1059,15 @@
     },
     {
       "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_READY",
       "statuses": [
         409
       ],
@@ -5132,6 +5150,7 @@
       ],
       "modules": [
         "api-keys",
+        "brands",
         "broadcasts",
         "connections",
         "orgs",
@@ -8189,6 +8208,15 @@
       ]
     },
     {
+      "code": "SETUP_CODE_EXPIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
       "code": "SETUP_CODE_INVALID",
       "statuses": [
         403
@@ -8475,6 +8503,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },
@@ -9408,6 +9437,15 @@
       ]
     },
     {
+      "code": "TOUR_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "TURNSTILE_FAILED",
       "statuses": [
         403
@@ -9415,7 +9453,8 @@
       "modules": [
         "auth",
         "developer",
-        "idp"
+        "idp",
+        "marketing"
       ]
     },
     {

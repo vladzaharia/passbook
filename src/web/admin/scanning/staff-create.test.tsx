@@ -113,7 +113,7 @@ describe('Scanning staff', () => {
     await user.click(within(form).getByRole('button', { name: 'Add staff' }));
     const reveal = await screen.findByRole('dialog', { name: "Avery's PIN" });
     expect(body).toEqual({ orgId: 'o1', name: 'Avery', role: 'desk' });
-    expect(within(reveal).getByText(/not shown again/)).toBeInTheDocument();
+    expect(within(reveal).getByText(/Shown once/)).toBeInTheDocument();
     expect(within(reveal).getByRole('button', { name: 'Done' })).toBeDisabled();
     expect(within(reveal).getByText('048219')).toBeInTheDocument();
     expect(

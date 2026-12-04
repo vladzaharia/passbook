@@ -66,7 +66,7 @@ describe('signing on the endpoint page', () => {
     await user.click(await screen.findByRole('button', { name: 'Rotate secret' }));
     await user.click(await screen.findByRole('button', { name: 'Rotate' }));
     const dialog = await screen.findByRole('dialog', { name: 'New signing secret' });
-    expect(within(dialog).getByText('Copy the secret now. It is not shown again.')).toBeVisible();
+    expect(within(dialog).getByText('Shown once. Store it before you close this.')).toBeVisible();
     expect(within(dialog).getByRole('button', { name: 'Copy signing secret' })).toBeVisible();
     expect(within(dialog).getByRole('button', { name: 'Done' })).toBeDisabled();
   });

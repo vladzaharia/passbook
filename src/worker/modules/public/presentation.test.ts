@@ -20,7 +20,7 @@ import type { InMemoryTemplateRegistry } from '../../../passkit/template/in-memo
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import { DROP_SCRIPT } from '../../../shared/pass-offline.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { qrDataUri } from '../../../web/portal/holder-qr.tsx';
+import { qrDataUri } from '../../../web/ui/qr-tile.tsx';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { run } from '../../platform/db.ts';

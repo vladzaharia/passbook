@@ -54,6 +54,16 @@ final class ReaderContext implements BridgeEmitter {
     Runnable report = () -> { };
     /** The current {@code capabilities.layout}; set by the layout reporter. */
     Supplier<JSONObject> layout = () -> null;
+    /** The current {@code capabilities.customerDisplay}; set by the secondary display handler. */
+    Supplier<JSONObject> customerDisplay = () -> {
+        JSONObject off = new JSONObject();
+        put(off, "supported", false); put(off, "available", false); put(off, "active", false);
+        return off;
+    };
+    /** {@code display} hardware entries for the secondary regions; set by the secondary display handler. */
+    Supplier<List<Hardware.Entry>> displayHardware = List::of;
+    /** Re-sends the {@code displays} event; set by the layout reporter. */
+    Runnable displaysChanged = () -> { };
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
     /** Feature names the router advertises; set once the router exists. */

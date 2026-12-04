@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DEVICE_TYPES } from '../scan-roles.ts';
-import { ProblemSchema, TimestampSchema } from './common.ts';
+import { IdSchema, OrgIdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import { EntitlementPresetSchema } from './entitlements/presets.ts';
 
 /**
@@ -115,6 +115,9 @@ export const DeviceTypeEmittedSchema = DeviceTypeFieldsSchema.extend({
  */
 export const ScanDeviceTypeSchema = z
   .strictObject({
+    /** The shell releases its lock only for the `deviceId` and `orgId` it locked (`releasesLock`). */
+    deviceId: IdSchema,
+    orgId: OrgIdSchema,
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
@@ -126,11 +129,18 @@ export const ScanDeviceTypeSchema = z
 export type ScanDeviceType = z.infer<typeof ScanDeviceTypeSchema>;
 
 /**
- * 401 from `GET /scan/device/type`. Native releases its lock only on `unpaired` (the kiosk's Unpair)
- * or `removed` (an admin revoke); without a reason, or on any other failure, it keeps the lock.
+ * 401 from `GET /scan/device/type`, parsed by `readModeResponse` (`native-device-mode.ts`). The
+ * shell follows no redirect and trusts only this body: problem+json, `code: SCANNER_REVOKED` and a
+ * `reason`. Native releases its lock only on `unpaired` (the kiosk's Unpair). `removed` (an admin
+ * revoke) keeps the lock and the page shows "Removed. Ask staff."; recovery is re-pairing at the
+ * device. Anything else keeps the lock.
  */
 export const DeviceTypeUnauthorizedSchema = ProblemSchema.extend({
-  reason: z.enum(['unpaired', 'removed']).optional(),
+  code: z.literal('SCANNER_REVOKED'),
+  reason: z.enum(['unpaired', 'removed']),
+  /** The revoked device. `unpaired` releases a lock only for the `deviceId` (and `orgId`, when sent) it locked. */
+  deviceId: IdSchema,
+  orgId: OrgIdSchema.optional(),
 });
 
 /** Every device request, native ones too, names the type it runs as. */

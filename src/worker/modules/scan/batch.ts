@@ -4,6 +4,7 @@ import type {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import {
   CLIENT_TS_MAX_AGE_MS,
   CLIENT_TS_SLACK_MS,
@@ -29,6 +30,7 @@ import {
   type SessionChange,
   sessionChanges,
 } from './repo-roster.ts';
+import { rollingHoldsAt } from './rolling-door.ts';
 import { rosterSig } from './roster.ts';
 import {
   captureObservedScanningSession,
@@ -79,7 +81,13 @@ async function doorOf(
   roster: Request['roster'],
 ): Promise<{ door: Door; expired: boolean }> {
   if (item.door === 'refused') return { door: 'refused', expired: false };
-  if (item.door !== 'listed' || offlineModeOf(actor.settings) !== 'list' || !roster)
+  // A rolling value cannot be checked on the door: it counts as static, whatever the list says (D14).
+  if (
+    item.door !== 'listed' ||
+    offlineModeOf(actor.settings) !== 'list' ||
+    !roster ||
+    classifyRollingRead(item.code).kind === 'rolling'
+  )
     return { door: 'unverified', expired: false };
   const want = await rosterSig(ctx, actor, roster.asOf, roster.validUntil);
   const enc = new TextEncoder();
@@ -203,8 +211,11 @@ export async function syncBatch(
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
     // read is taken at server time.
-    const late =
-      door !== 'refused' && item.clientTs < (door === 'listed' ? floor : now) - ONLINE_SLACK_MS;
+    // A rolling read is held to the same floor: its value is re-checked at the time it was read, which only
+    // means something when that time is bounded below by the server's own record of the device.
+    const rolled = classifyRollingRead(item.code);
+    const vouched = door === 'listed' || rolled.kind === 'rolling';
+    const late = door !== 'refused' && item.clientTs < (vouched ? floor : now) - ONLINE_SLACK_MS;
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
@@ -218,6 +229,15 @@ export async function syncBatch(
     const taken =
       door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
+    else if (
+      rolled.kind === 'rolling' &&
+      !crossed &&
+      !expired &&
+      taken &&
+      !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
+    )
+      // The value does not hold at the time it was read: recorded, never acted on.
+      outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
     else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {

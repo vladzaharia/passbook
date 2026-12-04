@@ -38,12 +38,11 @@ export const job = (x: Fixture) => ({
   version: x.f.kit.template.version,
   provider: 'google',
 });
-// The enable rules are lifted for the one update, as legacyOn does: a Live enable needs a Test round trip.
+// The enable rules are lifted for the one update, as legacyOn does.
 const RULES = [
   'wallet_enrolments_step',
   'wallet_enrolments_enable_source',
   'wallet_enrolments_enable_check',
-  'wallet_enrolments_enable_round_trip',
 ];
 export const bypass = (x: Fixture, set: string, ...params: number[]) =>
   RULES.reduceRight<() => Promise<unknown>>(

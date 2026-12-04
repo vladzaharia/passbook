@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.NFC" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Honeywell scan engines ignore the claim without it (A8). -->
+    <uses-permission android:name="com.honeywell.decode.permission.DECODE" />
     <!-- Only read when already granted (for example by device policy); the app never requests it. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />

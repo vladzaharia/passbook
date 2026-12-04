@@ -246,7 +246,11 @@ describe('breaker', () => {
   });
 
   it('configured caps replace the defaults, and a malformed value is unsafe config', async () => {
-    const caps = { burst: { removals: 3, disables: 1, deletes: 1 }, hourly: DEFAULT_CAPS.hourly };
+    const caps = {
+      burst: { removals: 3, disables: 1, deletes: 1 },
+      hourly: DEFAULT_CAPS.hourly,
+      adminBurst: 3,
+    };
     await claimWith(env.DB, meta('apply', { ref: 'x' }), { removals: 3 }, NOW, {
       caps,
       dry: false,

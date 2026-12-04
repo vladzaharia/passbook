@@ -2433,14 +2433,6 @@ class IdentitiesResource:
         """Upload an Apple identity `POST /api/v1/identities`"""
         return self._core.request("POST", "/api/v1/identities", body=body, result=m.IdentitiesCreateResult, **opts)
 
-    def renew(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.IdentitiesRenewResult:
-        """Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`"""
-        return self._core.request("POST", f"/api/v1/identities/{_p(id)}/renew", result=m.IdentitiesRenewResult, **opts)
-
     def retire(
         self,
         id: str,
@@ -4689,9 +4681,24 @@ class ScanSetupsResource:
         return self._core.request("GET", f"/api/v1/scan-setups/{_p(id)}", result=m.ScanSetupsRetrieveResult, **opts)
 
 
+class ScanStaffBadgesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def send_invite(
+        self,
+        id: str,
+        badge_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanStaffBadgesSendInviteResult:
+        """Send the badge invite again `POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite`"""
+        return self._core.request("POST", f"/api/v1/scan-staff/{_p(id)}/badges/{_p(badge_id)}/invite", result=m.ScanStaffBadgesSendInviteResult, **opts)
+
+
 class ScanStaffResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.badges = ScanStaffBadgesResource(core)
 
     def create(
         self,

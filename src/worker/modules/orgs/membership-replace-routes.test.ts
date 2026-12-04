@@ -10,6 +10,7 @@ import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { ADMINISTERING_ROLES, rolesGranting } from '../../platform/org-role-grants.ts';
 
 const fake = fakeAuth();
 const clock = new ManualClock();
@@ -96,6 +97,34 @@ describe('PATCH /orgs/{id}/memberships/{membershipId}', () => {
       fake.user(operator.person.id),
     );
     expect(res.status).toBe(403);
+  });
+});
+
+describe('roles that administer the org need a fresh sign-in', () => {
+  it('lists billing:manage, so org_admin steps up and other roles do not', () => {
+    expect(ADMINISTERING_ROLES).toContain('org_admin');
+    expect(rolesGranting('billing:manage')).toEqual(['org_admin']);
+    expect(ADMINISTERING_ROLES).not.toContain('read_only');
+  });
+
+  it('asks a stale session to step up when a role change grants org_admin', async () => {
+    const org = await makeOrg(fixtures(env, clock));
+    const { membershipId } = await member(org.id, ['read_only']);
+    const stale = fake.session({
+      userId: 'admin-1',
+      roles: ['admin', 'user'],
+      authTime: clock.now() - 700_000,
+    });
+    await expectProblem(
+      await call(
+        'PATCH',
+        `/${org.id}/memberships/${membershipId}`,
+        { roles: ['org_admin'] },
+        stale,
+      ),
+      403,
+      'STEP_UP_REQUIRED',
+    );
   });
 });
 

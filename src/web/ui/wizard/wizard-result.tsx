@@ -16,7 +16,12 @@ export interface ResultSpec {
   next?: readonly DoneNext[];
   /** An outline button before Done ("Invite another"). */
   secondary?: DoneSecondary;
-  /** The Done button's label. */
+  /**
+   * `reveal` (secret, signing key, pairing code, QR): the value with no buddy, and Done reads
+   * "I saved it". `notice` (not included, nothing made): the buddy with no check. Else `done`.
+   */
+  kind?: 'done' | 'reveal' | 'notice';
+  /** The Done button's label: "I saved it" for a reveal, else "Done". */
   doneLabel?: string;
   /** A Done button under the body. Leave it out when the body has its own gate (SecretReveal). */
   onDone?: () => void;
@@ -24,15 +29,16 @@ export interface ResultSpec {
 
 /** The ResultSpec's part of a DoneView's props. */
 export function doneProps(r: ResultSpec) {
+  const reveal = r.kind === 'reveal';
   return {
     title: r.title,
     line: r.line,
     next: r.next,
     secondary: r.secondary,
-    doneLabel: r.doneLabel,
+    doneLabel: r.doneLabel ?? (reveal ? 'I saved it' : 'Done'),
     onDone: r.onDone,
-    // A body with no Done of its own is a reveal that gates itself: no check beside the buddy.
-    check: !(r.body && !r.onDone),
+    buddy: !reveal,
+    check: r.kind !== 'notice',
   };
 }
 

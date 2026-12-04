@@ -56,10 +56,12 @@ export function assertEditable(
   registry: Registry,
   keySubject: string | null,
   adding: boolean,
+  /** `admin`: a protected-member change (admin or users group), so members of the admin group may be edited. */
+  scope: 'roles' | 'admin' = 'roles',
 ): void {
   if (account.isAdmin) refuse('Polaris ID admin accounts cannot be changed here.');
   if (subject === keySubject) refuse('The binding key user cannot be changed here.');
-  if (account.groups.some((g) => registry.adminIds.includes(g)))
+  if (scope !== 'admin' && account.groups.some((g) => registry.adminIds.includes(g)))
     refuse('Platform admins cannot be changed here.');
   if (adding && account.disabled) refuse('This Polaris ID account is disabled.');
 }

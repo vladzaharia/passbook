@@ -1,9 +1,12 @@
 // A tenant never reads another user's account email (users.primary_email): it sees the user's name, else
 // the email its own org invited them by, else "Account". Only a platform administrator sees the primary.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { fixtures, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { rawCheck } from '../../platform/authority-checks.ts';
 import { run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
+import { platformAdminSessionParams, platformAdminSessionSql } from '../passes/repo-authority.ts';
 import { lastVoidEvent } from '../passes/repo-devices.ts';
 import { userNames } from '../templates/repo-release-names.ts';
 import { orgMembers } from './repo-members.ts';
@@ -103,5 +106,28 @@ describe('an account with no verified email', () => {
       'joined-as@example.test',
     );
     expect(JSON.stringify([tenant, admin, members, asTenant])).not.toContain('unverified.invalid');
+  });
+});
+
+describe('member list admin fence', () => {
+  it('shows the account email while the admin session is live and drops it once revoked', async () => {
+    const fx = fixtures(h.env, h.clock);
+    const adminId = (await makeUser(fx)).id;
+    const session = await makeSession(fx, { userId: adminId, roles: ['admin'] });
+    const sessionId = await sha256Hex(session.cookieValue);
+    const fence = () =>
+      rawCheck(
+        'actor',
+        platformAdminSessionSql,
+        platformAdminSessionParams({ sessionId, userId: adminId }, h.clock.now()),
+      );
+    const live = await orgMembers(h.env.DB, orgId, managerId, fence());
+    expect(live.find((m) => m.user_id === memberId)?.user_email).toBe(primary);
+    await run(h.env.DB, 'UPDATE sessions SET revoked_at = ? WHERE id_hash = ?', [
+      h.clock.now(),
+      sessionId,
+    ]);
+    const revoked = await orgMembers(h.env.DB, orgId, managerId, fence());
+    expect(revoked.find((m) => m.user_id === memberId)?.user_email).toBe(alias);
   });
 });

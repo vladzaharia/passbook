@@ -12,6 +12,7 @@ import { bump } from '../../platform/counters.ts';
 import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
+import { badgeSignInEventStmt } from '../events/repo-badge-sign-in.ts';
 import { cancelAdmitOnAct } from '../kiosk/handles.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
@@ -47,6 +48,12 @@ export type BadgePinRequired = z.infer<typeof BadgePinRequiredSchema>;
 /** The one answer to every refusal of a badge: it says nothing of the person, the pass or the level. */
 export const notAccepted = (): ForbiddenError =>
   new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
+
+/** A refused read answers `notAccepted`, except a code whose step was already read: that one asks for the next code. */
+export const badgeRefusal = (refusal: { code: string }): AppError =>
+  refusal.code === 'BADGE_CODE_USED'
+    ? new AppError('BADGE_CODE_USED', 409, 'That code was already used. Scan the next one.')
+    : notAccepted();
 
 /** A kiosk takes no badge step-up or override: the allowlist refuses it, and so does the service. Only its sign-in is open. */
 export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined): void => {
@@ -116,7 +123,16 @@ async function bind(
     rehash,
   });
   try {
-    await grantedBatchWith(ctx.env.DB, [done.g], []);
+    const at = ctx.clock.now();
+    const firstSignIn = badgeSignInEventStmt(ctx.env.DB, {
+      id: ctx.ids.ordered(at),
+      orgId: commit.orgId,
+      passId: commit.passId,
+      mode: scanner.mode,
+      badgeId: commit.linkId,
+      at,
+    });
+    await grantedBatchWith(ctx.env.DB, [done.g], [], [firstSignIn]);
   } catch (error) {
     const refused = await scannerRefusal(ctx, actor, error);
     if (refused instanceof AppError && refused.code === 'BADGE_NOT_ACCEPTED') throw notAccepted();
@@ -220,7 +236,7 @@ async function signInWithBadgeRead(
   );
   if (!resolved.ok) {
     await auditBadgeRefusal(ctx, actor, 'scan.badge_sign_in_refused', resolved);
-    throw notAccepted();
+    throw badgeRefusal(resolved);
   }
   const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
   if (!staff) throw notAccepted();
