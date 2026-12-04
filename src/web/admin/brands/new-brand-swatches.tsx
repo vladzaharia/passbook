@@ -1,7 +1,7 @@
 import { Pipette } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { cn } from '@/web/lib/cn.ts';
-import { ErrorLine } from '../../ui/index.ts';
+import { ErrorLine } from '@/web/ui/error-line.tsx';
 
 export interface Swatch {
   name: string;
