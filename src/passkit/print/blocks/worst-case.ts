@@ -122,6 +122,7 @@ const WEIGHT: Record<FitEvent['event'], 'loss' | 'warn' | 'none'> = {
   shrunk: 'none',
   unmapped: 'none',
   demoted: 'none',
+  omitted: 'loss',
 };
 
 export interface Finding {

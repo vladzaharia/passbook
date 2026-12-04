@@ -149,12 +149,25 @@ export interface PageReport {
   moved: number;
   /** Block ids dropped or moved, for the table. */
   changes?: string[];
+  /** Block ids of a region this size omits (6E5): not a drop, never fails the run. */
+  omitted?: string[];
   /** Things drawn past the page edge or a block left without room. */
   clipped: string[];
 }
 
 export function reportRows(pages: readonly PageReport[]): string[][] {
-  const head = ['face', 'qr', 'ground', 'dots', 'quiet', 'dropped', 'moved', 'clipped', 'changes'];
+  const head = [
+    'face',
+    'qr',
+    'ground',
+    'dots',
+    'quiet',
+    'dropped',
+    'moved',
+    'clipped',
+    'changes',
+    'omitted',
+  ];
   const fmt = (n: number | null) => (n === null ? '-' : String(Math.round(n * 100) / 100));
   return [
     head,
@@ -168,6 +181,7 @@ export function reportRows(pages: readonly PageReport[]): string[][] {
       String(p.moved),
       p.clipped.length ? p.clipped.join('; ') : '-',
       p.changes?.length ? p.changes.join(' ') : '-',
+      p.omitted?.length ? p.omitted.join(' ') : '-',
     ]),
   ];
 }
