@@ -208202,7 +208202,7 @@
                 },
                 "example": {
                   "verified": false,
-                  "reason": null
+                  "reason": "BAD_RESPONSE"
                 }
               }
             }
@@ -208223,6 +208223,7 @@
           "resource": "webhookEndpoints",
           "method": "verify"
         },
+        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of the challenge under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
         "security": [
           {
             "apiKey": [

@@ -419,11 +419,5 @@
         "timeout": "No answer in time. Answer 2xx first, then do the work."
       }
     }
-  },
-  "webhooks.postWebhookEndpointsByIdVerify": {
-    "response": {
-      "verified": false,
-      "reason": null
-    }
   }
 }
