@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { MyBadgeSchema } from '@/shared/contracts/scan-badges.ts';
 import { BADGE_WIZARD_COPY as COPY } from '@/shared/copy/badge-wizard.ts';
 import { BADGE_SETUP_COPY, SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
-import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { resolveOrgTimeZone } from '@/shared/time-zone.ts';
 import { ApiError } from '../../lib/errors.ts';
 import { formatTime } from '../../lib/format.ts';
 
@@ -51,8 +51,15 @@ export interface PinFailure {
   step: StepId;
 }
 
-/** A refused PIN write, as one line and the step to go back to. Times show in the org's zone, default Seattle. */
-export function pinFailure(error: unknown, now: number = Date.now()): PinFailure {
+/**
+ * A refused PIN write, as one line and the step to go back to. Times show in the org's zone;
+ * `/me/badges` carries none yet, so an unknown zone is America/Los_Angeles.
+ */
+export function pinFailure(
+  error: unknown,
+  now: number = Date.now(),
+  timeZone?: string | null,
+): PinFailure {
   const e = error instanceof ApiError ? error : null;
   switch (e?.code) {
     case 'SETUP_CODE_INVALID':
@@ -62,7 +69,10 @@ export function pinFailure(error: unknown, now: number = Date.now()): PinFailure
     case 'PIN_LOCKED': {
       const until = now + (e.retryAfter ?? 60) * 1000;
       return {
-        line: BADGE_SETUP_COPY.pinLocked.replace('{time}', formatTime(until, DEFAULT_TIME_ZONE)),
+        line: BADGE_SETUP_COPY.pinLocked.replace(
+          '{time}',
+          formatTime(until, resolveOrgTimeZone(timeZone)),
+        ),
         step: 'pin',
       };
     }

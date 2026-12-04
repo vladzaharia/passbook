@@ -86,7 +86,13 @@ describe('pinFailure', () => {
   it('names the time a locked PIN frees', () => {
     const f = pinFailure(apiError('PIN_LOCKED', 600), Date.UTC(2026, 11, 4, 20, 0));
     expect(f.step).toBe('pin');
-    expect(f.line).toMatch(/^Too many tries\. Try again at \d{1,2}:\d{2}\s?[AP]M\.$/);
+    expect(f.line).toMatch(/^Too many tries\. Try again at 12:10\s?PM\.$/);
+  });
+  it('names the lock time in the org zone when one is known', () => {
+    const at = Date.UTC(2026, 11, 4, 20, 0);
+    expect(pinFailure(apiError('PIN_LOCKED', 600), at, 'America/New_York').line).toMatch(
+      /at 3:10\s?PM\.$/,
+    );
   });
   it('keeps a weak PIN on its step and sends a changed badge to the first', () => {
     expect(pinFailure(apiError('PIN_WEAK')).step).toBe('pin');
