@@ -6,7 +6,7 @@ import type { PrintNeed } from '../print/roles.ts';
 import { roleKind } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import { formatOf, isCard } from '../print/schema-base.ts';
-import { SERIAL, slotEditRefusal } from '../print/slot-rules.ts';
+import { DECOR_SLOTS, SERIAL, slotEditRefusal } from '../print/slot-rules.ts';
 import type { Expr } from '../types.ts';
 import { checkExpr, recodingFilter } from './expr.ts';
 import { blockIssues } from './paper-block-issues.ts';
@@ -49,14 +49,18 @@ export interface DesignCheck {
 
 const MIN_CONTRAST = 4.5;
 
-/** Every slot of a design by id, parts expanded. */
+/** Every slot of a design by id, parts expanded. An id a face draws as decor and another as content is content: the editor lists it, so the save accepts it. */
 export function slotsOf(design: PrintDesign): Map<string, string> {
   const { parts } = printContext();
   const out = new Map<string, string>();
+  const put = (s: { id: string; type: string }) => {
+    const had = out.get(s.id);
+    if (had !== undefined && DECOR_SLOTS.has(s.type) && !DECOR_SLOTS.has(had)) return;
+    out.set(s.id, s.type);
+  };
   for (const { frame } of facesOf(design)) {
-    for (const s of frame.slots ?? []) out.set(s.id, s.type);
-    for (const use of frame.parts ?? [])
-      for (const s of parts.get(use.part)?.slots ?? []) out.set(s.id, s.type);
+    for (const s of frame.slots ?? []) put(s);
+    for (const use of frame.parts ?? []) for (const s of parts.get(use.part)?.slots ?? []) put(s);
   }
   return out;
 }
