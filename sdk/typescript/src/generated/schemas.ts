@@ -19906,7 +19906,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -19915,7 +19915,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus: {
