@@ -94,6 +94,14 @@ describe('redaction', () => {
     expect(out).toContain('ok=1');
   });
 
+  it('redacts username-only userinfo, signed-URL parameters and encoded separators', () => {
+    const out = redactString(
+      'https://ghp_abc@github.com/x?X-Goog-Signature=S1&X-Goog-Credential=S2&jwt=S3&session=S4&pwd=S5 u%3Faccess_token%3DS6',
+    );
+    expect(out).not.toMatch(/ghp_abc|S1|S2|S3|S4|S5|S6/);
+    expect(redactString('https://h.test?x=1:2@3')).toBe('https://h.test?x=1:2@3');
+  });
+
   it('redacts encoded setup code links', () => {
     for (const url of [
       'x%23setupCode%3DABCD1234',

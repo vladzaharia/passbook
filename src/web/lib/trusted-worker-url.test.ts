@@ -23,6 +23,20 @@ describe('trustedWorkerUrl', () => {
     expect(trustedWorkerUrl('/scan/sw.js')).toContain('/scan/sw.js');
   });
 
+  it('refuses near-miss same-origin paths', async () => {
+    const { trustedWorkerUrl } = await import('./trusted-worker-url.ts');
+    for (const path of ['/p/sw.js', '/scan/sw.js.map', '/scan/other.js']) {
+      expect(() => trustedWorkerUrl(path), path).toThrow(TypeError);
+    }
+  });
+
+  it('in dev admits any same-origin path but still refuses cross-origin', async () => {
+    vi.stubEnv('DEV', true);
+    const { trustedWorkerUrl } = await import('./trusted-worker-url.ts');
+    expect(trustedWorkerUrl('/src/anything.ts')).toContain('/src/anything.ts');
+    expect(() => trustedWorkerUrl('https://evil.example/x.js')).toThrow(TypeError);
+  });
+
   it('refuses any other address', async () => {
     const { trustedWorkerUrl } = await import('./trusted-worker-url.ts');
     expect(() => trustedWorkerUrl('/assets/index-abc.js')).toThrow(TypeError);

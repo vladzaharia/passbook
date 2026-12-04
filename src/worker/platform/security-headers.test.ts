@@ -170,6 +170,14 @@ describe('the scanner document and its decoder worker', () => {
       expect(csp[0], path).not.toContain('challenges.cloudflare.com');
       expect(csp[0], path).not.toContain('passbook-turnstile');
     }
+    const strip = (csp: string) =>
+      csp
+        .replace(/ https:\/\/challenges\.cloudflare\.com/g, '')
+        .replace(/ passbook-turnstile/g, '');
+    const global = headersFor('/')?.get('content-security-policy')?.[0] ?? '';
+    for (const path of ['/admin', '/admin/orgs']) {
+      expect(headersFor(path).get('content-security-policy')?.[0], path).toBe(strip(global));
+    }
     for (const path of ['/login', '/invite', '/workbench']) {
       expect(headersFor(path).get('content-security-policy')?.[0], path).toContain(
         'challenges.cloudflare.com',
