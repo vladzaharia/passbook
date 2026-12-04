@@ -352,6 +352,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'pass_rolling:4568098fbd07',
       'pass_rolling:4568098fbd07@use',
       'pass_rolling:4568098fbd07@use',
+      'pass_rolling:4568098fbd07@use',
       'settings:de6a9a186a21',
       'wallet_credential_versions:2f7078d8e39f',
       'wallet_credential_versions:2f7078d8e39f@use',
