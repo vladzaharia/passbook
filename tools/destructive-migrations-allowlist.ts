@@ -111,4 +111,11 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       'Rebuild keeps rows via a _keep_ copy: widens the purpose CHECK for the holder badge PIN.',
   },
+  {
+    file: '0514_authority_device_badge_takeover.sql',
+    kind: 'table-rebuild',
+    table: 'authority_grants',
+    reason:
+      'Rebuild keeps rows via a _keep_ copy: widens the device purpose CHECK for the badge takeover.',
+  },
 ];
