@@ -6,11 +6,12 @@ import { composeIcons, planIconsCss } from './build-plan-icons.ts';
 const icons = composeIcons(resolve(import.meta.dirname, '..'));
 
 describe('plan and row icons', () => {
-  it('has 7 plan icons and 114 row icons', () => {
+  it('has 8 plan icons and 114 row icons', () => {
     expect(Object.keys(icons.plans).sort()).toEqual([
       'business',
       'enterprise',
       'legacy',
+      'personal',
       'premium',
       'standard',
       'starter',

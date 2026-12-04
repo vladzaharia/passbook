@@ -241,7 +241,7 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
         principal: `scanner:${actor.scanner.id}`,
         operation: OPERATION,
         key: body.idempotencyKey,
-        request: { method: 'POST', path: '/api/v1/scan/kiosk/walk-in', body },
+        request: { method: 'POST', path: '/api/v1/scan/kiosk/walk-in', query: '', body },
       },
       async () => ({
         status: 200,
