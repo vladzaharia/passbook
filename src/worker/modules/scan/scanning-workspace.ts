@@ -20,6 +20,7 @@ import { snapshotCredentialEnv } from './credential-input.ts';
 import { recordApplied } from './device-type-applied.ts';
 import { deviceView } from './device-view.ts';
 import { scannerHasTemplates } from './repo-device.ts';
+import { latestTypeStatus } from './repo-device-type.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -210,8 +211,8 @@ export async function scanWorkspace(
   // restriction dropped (below) and the device stays paired.
   if (!observed)
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
-  // The plan read rides the session's own trip.
-  const [session, allowedSurfaces] = await Promise.all([
+  // The plan and type-change reads ride the session's own trip.
+  const [session, allowedSurfaces, typeStatus] = await Promise.all([
     sessionDto(ctx, observed.parent, authority).catch(async (error: unknown) => {
       // A lost credential unpairs the device; any other refusal keeps the generic not-found.
       if (
@@ -223,6 +224,12 @@ export async function scanWorkspace(
       throw error;
     }),
     allowedSurfacesFor(ctx, actor.orgId, actor.mode),
+    latestTypeStatus(
+      ctx.env.DB,
+      observed.device.org_id,
+      observed.device.mode,
+      observed.device.scanner_id,
+    ),
   ]);
   const current =
     JSON.stringify(session.accepts) === observed.accepts &&
@@ -232,6 +239,7 @@ export async function scanWorkspace(
       ctx,
       observed.device,
       current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+      Promise.resolve(typeStatus),
     ),
   );
   // Plan keys and switch history are for an admin or a staff device, not a customer screen or monitor.
