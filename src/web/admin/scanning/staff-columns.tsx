@@ -2,7 +2,7 @@ import { Ban, CircleCheck, IdCard, LockOpen, Pencil, RotateCw } from 'lucide-rea
 import { useCallback } from 'react';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowActions, StatusPill } from '@/web/ui/index.ts';
-import { RelTime } from '../../ui/rel-time.tsx';
+import { RelTime } from '@/web/ui/rel-time.tsx';
 import type { ScanStaff } from './staff-dialogs.tsx';
 import { pairPhoneAction } from './staff-pair-phone.tsx';
 import { type PinToolDialog, StaffPinCell, StaffTodayCell } from './staff-pin-cells.tsx';
