@@ -29,6 +29,10 @@ export const LIMITS: Record<Bucket, { perMinute: number; perDay: number }> = {
   scim_sync: { perMinute: 1, perDay: 10 },
   // The one configuration write (sign-up settings): a handful a day is already a wrong loop.
   config_write: { perMinute: 1, perDay: 3 },
+  // Platform admin membership: three in a day is already a wrong loop. Users membership: a person gets half a system job's budget.
+  admin_change: { perMinute: 1, perDay: 3 },
+  users_change: { perMinute: 10, perDay: 50 },
+  users_change_system: { perMinute: 20, perDay: 200 },
 };
 const REFUSALS_PER_MINUTE = 30;
 const MINUTE = 60_000;

@@ -58,6 +58,10 @@ export interface BindingEnv {
   BREAKER_HOURLY_REMOVALS?: string;
   BREAKER_HOURLY_DISABLES?: string;
   BREAKER_HOURLY_DELETES?: string;
+  /** Platform admin membership changes within 10 minutes that trip `breaker_admin` and freeze. Default 3. */
+  BREAKER_BURST_ADMIN_CHANGES?: string;
+  /** JSON list of the protected roles `setProtectedMember` may write. Unset allows both; `[]` is the kill switch. */
+  MEMBER_WRITES?: string;
 }
 
 export type Layout = 'v2' | 'admin';
@@ -66,6 +70,9 @@ export type Layout = 'v2' | 'admin';
 export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
 export type Role = WritableRole | 'platform_admin' | 'users';
+/** The two protected roles `setProtectedMember` alone may write. */
+export const PROTECTED_MEMBER_ROLES = ['platform_admin', 'users'] as const;
+export type ProtectedMemberRole = (typeof PROTECTED_MEMBER_ROLES)[number];
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';
 export const SIGNUP_KINDS: readonly SignupKind[] = [
@@ -126,6 +133,9 @@ export const BUCKETS = [
   'scim_write',
   'scim_sync',
   'config_write',
+  'admin_change',
+  'users_change',
+  'users_change_system',
 ] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
@@ -178,6 +188,8 @@ export interface Health {
   frozen: boolean;
   /** Today's starts per budget bucket against the daily budget. */
   budget: Record<string, { day: number; limit: number }>;
+  /** What this binding version offers: a newer main Worker checks before it calls. */
+  features: { protectedMembers: boolean };
 }
 
 export interface DryRun {
@@ -204,6 +216,10 @@ export interface ApplyResult {
   added: Target[];
   removed: Target[];
   skipped: { role: Target; reason: SkipReason }[];
+  dryRun: boolean;
+}
+export interface ProtectedMemberResult {
+  result: 'added' | 'removed' | 'already';
   dryRun: boolean;
 }
 export type AccountClass = 'created' | 'linked' | 'external';
@@ -319,6 +335,13 @@ export interface IdpRpc extends SetupRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  /** Adds or removes a member of the platform admin or users group. Not `apply`: no signup, claim or rule reaches these groups. */
+  setProtectedMember(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<ProtectedMemberResult>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<Snapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;

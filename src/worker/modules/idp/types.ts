@@ -65,7 +65,11 @@ export interface IdpHealth {
   signup: SignupFacts | null;
   /** PassBook's sign-in app as the binding last read it; null when unread. */
   client: ClientFacts | null;
+  /** Absent on a binding older than the protected-member RPC. */
+  features?: { protectedMembers: boolean };
 }
+
+export type ProtectedMemberRole = 'platform_admin' | 'users';
 
 export interface SignupFacts {
   allowUserSignups: 'disabled' | 'withToken' | 'open';
@@ -282,6 +286,13 @@ export interface IdpRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  /** Optional until the binding that carries it is deployed; no caller yet. */
+  setProtectedMember?(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<{ result: 'added' | 'removed' | 'already'; dryRun: boolean }>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<IdpSnapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;
