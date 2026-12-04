@@ -3,6 +3,7 @@ package im.plrs.passbook.reader;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.InputType;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -21,6 +22,11 @@ public final class SettingsDialog {
         EditText ids = field(activity, fields, "Pass Type IDs (one per line)", String.join("\n", config.passTypeIds()), true);
         EditText action = field(activity, fields, "Scanner broadcast action (optional)", config.barcodeAction(), false);
         EditText extra = field(activity, fields, "Scanner text extra", config.barcodeExtra(), false);
+        CheckBox engines = new CheckBox(activity);
+        engines.setText("Unverified scan engines (Honeywell, Urovo, Newland, Datalogic)");
+        engines.setChecked(config.unverifiedScanners());
+        engines.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
+        fields.addView(engines);
         TextView error = new TextView(activity);
         error.setTextColor(0xffb3261e);
         fields.addView(error);
@@ -31,7 +37,7 @@ public final class SettingsDialog {
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
             try {
                 ReaderConfig next = new ReaderConfig(url.getText().toString(), ReaderConfig.parseIds(ids.getText().toString()),
-                    action.getText().toString().trim(), extra.getText().toString().trim(), config.unverifiedScanners());
+                    action.getText().toString().trim(), extra.getText().toString().trim(), engines.isChecked());
                 if (next.origin().equals(config.origin())) { commit(activity, next, saved, dialog); return; }
                 // A new origin gets this device's pairing and sign-in only if the person confirms it by name.
                 new AlertDialog.Builder(activity).setTitle("Switch verifier?")

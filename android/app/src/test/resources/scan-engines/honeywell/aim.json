@@ -1,0 +1,17 @@
+{
+  "vendor": "honeywell",
+  "verified": false,
+  "sender": "com.intermec.datacollectionservice",
+  "action": "com.honeywell.sample.action.BARCODE_DATA",
+  "extras": {
+    "data": "]Q1PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "codeId": "s",
+    "version": 1,
+    "aimId": "]Q1"
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": "qr"
+  },
+  "note": "leading AIM identifier is stripped"
+}

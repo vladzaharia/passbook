@@ -1,0 +1,17 @@
+{
+  "vendor": "honeywell",
+  "verified": false,
+  "sender": "com.intermec.datacollectionservice",
+  "action": "com.honeywell.sample.action.BARCODE_DATA",
+  "extras": {
+    "data": "PB0012345678\r\n",
+    "codeId": "j",
+    "version": 1,
+    "aimId": "]Q1"
+  },
+  "expect": {
+    "value": "PB0012345678",
+    "symbology": "code128"
+  },
+  "note": "trailing CR LF is stripped"
+}
