@@ -30,11 +30,7 @@ import {
   saveBackfillState,
 } from './repo-lookup-backfill.ts';
 import { deleteOverridesBefore } from './repo-override.ts';
-import {
-  deleteHelpBefore,
-  deleteNotesBefore,
-  pendingScans,
-} from './repo-scans.ts';
+import { deleteHelpBefore, deleteNotesBefore, pendingScans } from './repo-scans.ts';
 
 const DAY = 86_400_000;
 /** Spent and lapsed overrides are kept this long for the approver's receipt and "Not me", then deleted. */

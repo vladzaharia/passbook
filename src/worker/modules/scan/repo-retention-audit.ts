@@ -17,7 +17,8 @@ export type AuditRow = Raw & {
   orgPurged: number;
 };
 
-const QUARANTINE_ROW = 'EXISTS (SELECT 1 FROM scan_quarantine_exclusions q WHERE q.scan_id = z.scan_id)';
+const QUARANTINE_ROW =
+  'EXISTS (SELECT 1 FROM scan_quarantine_exclusions q WHERE q.scan_id = z.scan_id)';
 const PASS_QUARANTINED = `(s.pass_id IS NULL OR EXISTS (SELECT 1 FROM passes p WHERE p.id = s.pass_id AND p.test_data_quarantined = 1))`;
 
 /** The newest sequence ever allocated: a deleted tail still shows as a gap against it. */

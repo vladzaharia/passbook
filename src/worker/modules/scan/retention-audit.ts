@@ -135,10 +135,11 @@ export async function auditChunk(
   after: number,
   upTo: number,
   tally: AuditTally,
+  size = AUDIT_CHUNK,
 ): Promise<{ next: number | null; tally: AuditTally }> {
   const t = { ...tally };
-  const rows = await sealChunk(ctx.env.DB, after, upTo, AUDIT_CHUNK);
-  const end = rows.length < AUDIT_CHUNK ? upTo : (rows.at(-1)?.seq ?? upTo);
+  const rows = await sealChunk(ctx.env.DB, after, upTo, size);
+  const end = rows.length < size ? upTo : (rows.at(-1)?.seq ?? upTo);
   const { seqs: purged, bad } = await verifiedPurged(ctx, await purgedIn(ctx.env.DB, after, end));
   t.mismatched += bad;
   const present = new Set(rows.map((r) => r.seq));
@@ -210,9 +211,10 @@ export async function finishAudit(
 export async function handleScanRetentionAudit(
   job: JobOf<'scan.retention_audit'>,
   ctx: ServiceContext,
+  size = AUDIT_CHUNK,
 ): Promise<void> {
   const upTo = job.upTo ?? (await sealSequenceMax(ctx.env.DB));
-  const { next, tally } = await auditChunk(ctx, job.after, upTo, job.tally ?? EMPTY_TALLY);
+  const { next, tally } = await auditChunk(ctx, job.after, upTo, job.tally ?? EMPTY_TALLY, size);
   const runId = job.runId ?? ctx.ids.id();
   if (next === null) await finishAudit(ctx, tally, upTo, runId);
   else await ctx.env.JOBS.send({ kind: 'scan.retention_audit', after: next, upTo, tally, runId });

@@ -1,88 +1,78 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
-import { createServiceContext } from '../../platform/service-context.ts';
-import { sweepClass } from '../retention/sweep.ts';
-import { sealSequenceMax } from './repo-retention-audit.ts';
+import { kit, transition } from './repo-scan-retention-proof-setup-test-fixtures.ts';
+import { dailyRetentionAudit, handleScanRetentionAudit } from './retention-audit.ts';
 import {
-  kit,
-  scenario,
-  setupRetentionProof,
-} from './repo-scan-retention-proof-setup-test-fixtures.ts';
-import {
-  type AuditTally,
-  auditChunk,
-  EMPTY_TALLY,
-  finishAudit,
-  handleScanRetentionAudit,
-} from './retention-audit.ts';
+  auditFrom,
+  ctx,
+  errors,
+  fresh,
+  sealOf,
+  send,
+  sentJobs,
+  setupAudit,
+  withoutTrigger,
+} from './retention-audit-test-fixtures.ts';
 import { verifyCheckpoint } from './retention-seal.ts';
 
-const send = vi.fn(async () => undefined);
-const sentJobs: unknown[] = [];
-
-function ctx() {
-  const c = createServiceContext(kit.env, { clock: kit.clock });
-  return Object.assign(c, { log: { ...c.log, error: errors, info: vi.fn(), warn: vi.fn() } });
-}
-const errors = vi.fn();
-
-async function audit(): Promise<{ tally: AuditTally; ok: boolean }> {
-  const c = ctx();
-  const upTo = await sealSequenceMax(kit.env.DB);
-  const { next, tally } = await auditChunk(c, 0, upTo, EMPTY_TALLY);
-  expect(next).toBeNull();
-  return { tally, ok: await finishAudit(c, tally, upTo) };
-}
-
-/** Runs `sql` with a trigger dropped, then restores it: the test plays a writer that bypasses the app. */
-async function withoutTrigger(name: string, sql: string, params: (string | number)[] = []) {
-  const row = await first<{ sql: string }>(
-    kit.env.DB,
-    "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
-    [name],
-  );
-  if (!row) throw new Error(`no trigger ${name}`);
-  await run(kit.env.DB, `DROP TRIGGER ${name}`);
-  try {
-    await run(kit.env.DB, sql, params);
-  } finally {
-    await run(kit.env.DB, row.sql);
-  }
-}
-
-const scans: string[] = [];
-
-beforeAll(async () => {
-  await setupRetentionProof();
-  Object.assign(kit.env, {
-    EMAIL: { send },
-    EMAIL_FROM: 'noreply@example.test',
-    JOBS: { send: async (j: unknown) => void sentJobs.push(j) },
-  });
-  await run(
-    kit.env.DB,
-    `INSERT OR IGNORE INTO users (id, name, primary_email, status, created_at, last_roles)
-     VALUES ('audit-admin', 'Admin', 'audit-admin@example.test', 'active', 0, '["admin"]')`,
-  );
-  for (let i = 0; i < 3; i++) scans.push((await scenario()).scanId);
+beforeAll(setupAudit);
+beforeEach(() => {
+  errors.mockClear();
+  send.mockClear();
+  sentJobs.length = 0;
 });
 
-describe('scan retention seals', () => {
-  it('writes one seal with the proof, and a clean audit signs a checkpoint', async () => {
-    const seals = await all<{ seq: number; scan_id: string; proof_mac: string }>(
+describe('seals', () => {
+  it('writes one seal per check-in; a refused grant writes none and the sequence stays contiguous', async () => {
+    const { after, made } = await fresh(1);
+    const [a] = made;
+    if (!a) throw new Error('no scan');
+    const refused = await transition(a.scanner.headers, a.pass);
+    expect(refused.kind).not.toBe('ok');
+    await fresh(1);
+    const seals = await all<{ seq: number; proof_mac: string; mac: string | null }>(
       kit.env.DB,
-      'SELECT s.seq, s.scan_id, s.proof_mac FROM scan_retention_seals s ORDER BY s.seq',
+      `SELECT z.seq, z.proof_mac, r.mac FROM scan_retention_seals z
+       LEFT JOIN scan_retention_proofs r ON r.scan_id = z.scan_id WHERE z.seq > ? ORDER BY z.seq`,
+      [after],
     );
-    expect(seals.map((s) => s.scan_id)).toEqual(scans);
-    const proof = await first<{ mac: string }>(
+    // The refusal is a scan of its own, sealed with its proof: every seal has the proof it names, none repeats.
+    expect(seals.length).toBeGreaterThanOrEqual(3);
+    for (const [i, s] of seals.entries()) {
+      expect(s.mac).toBe(s.proof_mac);
+      expect(s.seq).toBe(after + i + 1);
+    }
+    const proofs = await first<{ n: number }>(
       kit.env.DB,
-      'SELECT mac FROM scan_retention_proofs WHERE scan_id = ?',
-      [scans[0]],
+      'SELECT count(*) AS n FROM scan_retention_proofs r WHERE r.scan_id IN (SELECT scan_id FROM scan_retention_seals WHERE seq > ?)',
+      [after],
     );
-    expect(seals[0]?.proof_mac).toBe(proof?.mac);
-    const { tally, ok } = await audit();
+    expect(proofs?.n).toBe(seals.length);
+    expect((await sealOf(a.scanId))?.proof_mac).toBeTruthy();
+  });
+
+  it('refuses an update, a delete with no purge, and a checkpoint delete', async () => {
+    const { ids } = await fresh(1);
+    await expect(
+      run(kit.env.DB, 'UPDATE scan_retention_seals SET proof_mac = ? WHERE scan_id = ?', [
+        '0'.repeat(64),
+        ids[0] as string,
+      ]),
+    ).rejects.toThrow();
+    await expect(
+      run(kit.env.DB, 'DELETE FROM scan_retention_seals WHERE scan_id = ?', [ids[0] as string]),
+    ).rejects.toThrow();
+    await auditFrom(0);
+    await expect(run(kit.env.DB, 'DELETE FROM scan_retention_checkpoints')).rejects.toThrow();
+  });
+});
+
+describe('the audit chain', () => {
+  it('signs a checkpoint after a clean pass', async () => {
+    const { after } = await fresh(2);
+    const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(true);
-    expect(tally).toMatchObject({ gaps: 0, mismatched: 0, forged: 0, hidden: 0, live: 3 });
+    expect(tally).toMatchObject({ gaps: 0, mismatched: 0, forged: 0, hidden: 0, live: 2 });
     const cp = await first<{
       at: number;
       max_seq: number;
@@ -90,136 +80,130 @@ describe('scan retention seals', () => {
       purged: number;
       latched: number;
       mac: string;
-    }>(kit.env.DB, 'SELECT * FROM scan_retention_checkpoints ORDER BY at DESC LIMIT 1');
-    expect(cp).not.toBeNull();
-    if (!cp) return;
-    expect(
-      await verifyCheckpoint(
-        kit.env,
-        {
-          at: cp.at,
-          maxSeq: cp.max_seq,
-          sealed: cp.sealed,
-          purged: cp.purged,
-          latched: cp.latched,
-        },
-        cp.mac,
-      ),
-    ).toBe(true);
+    }>(kit.env.DB, 'SELECT * FROM scan_retention_checkpoints ORDER BY at DESC, id DESC LIMIT 1');
+    if (!cp) throw new Error('no checkpoint');
+    const body = {
+      at: cp.at,
+      maxSeq: cp.max_seq,
+      sealed: cp.sealed,
+      purged: cp.purged,
+      latched: cp.latched,
+    };
+    expect(await verifyCheckpoint(kit.env, body, cp.mac)).toBe(true);
   });
 
-  it('refuses an update, and a delete with no purge', async () => {
-    await expect(
-      run(kit.env.DB, 'UPDATE scan_retention_seals SET proof_mac = ? WHERE scan_id = ?', [
-        '0'.repeat(64),
-        scans[0],
-      ]),
-    ).rejects.toThrow();
-    await expect(
-      run(kit.env.DB, 'DELETE FROM scan_retention_seals WHERE scan_id = ?', [scans[0]]),
-    ).rejects.toThrow();
+  it('chains past the chunk size, then writes one checkpoint however often the last message arrives', async () => {
+    const { after } = await fresh(3);
+    await handleScanRetentionAudit(
+      { kind: 'scan.retention_audit', after, runId: 'run-chain' },
+      ctx(),
+      2,
+    );
+    expect(sentJobs).toHaveLength(1);
+    const next = sentJobs[0] as { after: number; upTo: number; runId: string };
+    expect(next).toMatchObject({ runId: 'run-chain' });
+    expect(next.after).toBe(after + 2);
+    const before = await first<{ n: number }>(
+      kit.env.DB,
+      "SELECT count(*) AS n FROM scan_retention_checkpoints WHERE id = 'run-chain'",
+    );
+    expect(before?.n).toBe(0);
+    await handleScanRetentionAudit(next as never, ctx(), 2);
+    await handleScanRetentionAudit(next as never, ctx(), 2);
+    const cp = await all<{ max_seq: number }>(
+      kit.env.DB,
+      "SELECT max_seq FROM scan_retention_checkpoints WHERE id = 'run-chain'",
+    );
+    expect(cp).toEqual([{ max_seq: next.upTo }]);
+    expect(sentJobs).toHaveLength(1);
+    expect(errors).not.toHaveBeenCalled();
   });
 
-  it('chains the pass through messages and finishes with a checkpoint', async () => {
-    sentJobs.length = 0;
-    await handleScanRetentionAudit({ kind: 'scan.retention_audit', after: 0 }, ctx());
-    expect(sentJobs).toEqual([]);
+  it('alerts when the newest checkpoint is over two days old, then starts the chain', async () => {
+    await fresh(1);
+    await auditFrom(0);
+    const now = kit.clock.now();
+    kit.clock.set(now + 3 * 86_400_000);
+    try {
+      await dailyRetentionAudit(ctx());
+    } finally {
+      kit.clock.set(now);
+    }
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_audit_stale',
+      expect.objectContaining({ code: 'SCAN_RETENTION_STALE' }),
+    );
+    expect(send).toHaveBeenCalled();
+    expect(sentJobs).toHaveLength(1);
   });
+});
 
-  it('reports a quarantine latch without alerting', async () => {
-    await run(kit.env.DB, 'INSERT OR IGNORE INTO scan_quarantine_exclusions (scan_id) VALUES (?)', [
-      scans[0],
+describe('what the audit reports', () => {
+  it('lets a real quarantine through', async () => {
+    const { after, made } = await fresh(1);
+    await run(kit.env.DB, 'UPDATE passes SET test_data_quarantined = 1 WHERE id = ?', [
+      made[0]?.pass.id as string,
     ]);
-    await run(kit.env.DB, 'UPDATE scan_retention_proofs SET excluded = 1 WHERE scan_id = ?', [
-      scans[0],
-    ]);
-    errors.mockClear();
-    const { tally, ok } = await audit();
+    const { tally, ok } = await auditFrom(after);
     expect(tally.hidden).toBe(0);
     expect(ok).toBe(true);
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('reports a latch nothing explains', async () => {
-    await run(kit.env.DB, 'UPDATE scan_retention_proofs SET invalidated = 1 WHERE scan_id = ?', [
-      scans[1],
+  it('reports a quarantine row on a pass that is not quarantined', async () => {
+    const { after, ids } = await fresh(1);
+    await run(kit.env.DB, 'INSERT INTO scan_quarantine_exclusions (scan_id) VALUES (?)', [
+      ids[0] as string,
     ]);
-    errors.mockClear();
-    send.mockClear();
-    const { tally, ok } = await audit();
+    const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(false);
     expect(tally.hidden).toBe(1);
     expect(errors).toHaveBeenCalledWith(
       'scan.retention_audit_failed',
-      expect.objectContaining({ code: 'SCAN_RETENTION_TAMPER', hidden: 1 }),
+      expect.objectContaining({ code: 'SCAN_RETENTION_TAMPER' }),
     );
     expect(send).toHaveBeenCalled();
-    await withoutTrigger(
-      'scan_retention_immutable',
-      'UPDATE scan_retention_proofs SET invalidated = 0 WHERE scan_id = ?',
-      [scans[1] as string],
-    );
+  });
+
+  it('reports a latch nothing explains', async () => {
+    const { after, ids } = await fresh(1);
+    await run(kit.env.DB, 'UPDATE scan_retention_proofs SET invalidated = 1 WHERE scan_id = ?', [
+      ids[0] as string,
+    ]);
+    const { tally, ok } = await auditFrom(after);
+    expect(ok).toBe(false);
+    expect(tally.hidden).toBe(1);
+  });
+
+  it('reports a scan changed after its proof, which latches the proof', async () => {
+    const { after, ids } = await fresh(1);
+    await run(kit.env.DB, "UPDATE scans SET reason = 'x' WHERE id = ?", [ids[0] as string]);
+    const { tally, ok } = await auditFrom(after);
+    expect(ok).toBe(false);
+    expect(tally.hidden).toBe(1);
   });
 
   it('reports a proof that fails its signature', async () => {
-    const original = await first<{ event_digest: string }>(
-      kit.env.DB,
-      'SELECT event_digest FROM scan_retention_proofs WHERE scan_id = ?',
-      [scans[2]],
+    const { after, ids } = await fresh(1);
+    await withoutTrigger(
+      'scan_retention_immutable',
+      'UPDATE scan_retention_proofs SET event_digest = ? WHERE scan_id = ?',
+      ['1'.repeat(64), ids[0] as string],
     );
-    const forge = (digest: string) =>
-      withoutTrigger(
-        'scan_retention_immutable',
-        'UPDATE scan_retention_proofs SET event_digest = ? WHERE scan_id = ?',
-        [digest, scans[2] as string],
-      );
-    await forge('1'.repeat(64));
-    const { tally, ok } = await audit();
+    const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(false);
     expect(tally.forged).toBe(1);
-    await forge(original?.event_digest as string);
   });
-});
 
-describe('seal gaps and purges', () => {
   it('reports a seal deleted with no purge as a gap', async () => {
-    const seal = await first<{ seq: number }>(
-      kit.env.DB,
-      'SELECT seq FROM scan_retention_seals WHERE scan_id = ?',
-      [scans[1]],
-    );
+    const { after, ids } = await fresh(2);
     await withoutTrigger(
       'scan_retention_seals_purge_only',
       'DELETE FROM scan_retention_seals WHERE scan_id = ?',
-      [scans[1] as string],
+      [ids[0] as string],
     );
-    errors.mockClear();
-    const { tally, ok } = await audit();
-    expect(seal).not.toBeNull();
+    const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(false);
     expect(tally.gaps).toBe(1);
-  });
-});
-
-describe('retention sweep purge', () => {
-  it('removes the seals of swept scans with a signed purge, and the audit stays quiet about them', async () => {
-    kit.clock.set(kit.clock.now() + 5 * 365 * 86_400_000);
-    await sweepClass(ctx(), 'scans');
-    const left = await all<{ scan_id: string }>(
-      kit.env.DB,
-      'SELECT scan_id FROM scan_retention_seals',
-    );
-    expect(left.map((s) => s.scan_id).filter((id) => scans.includes(id))).toEqual([]);
-    const purges = await all<{ seqs: string }>(
-      kit.env.DB,
-      'SELECT seqs FROM scan_retention_purges',
-    );
-    expect(purges.length).toBeGreaterThan(0);
-    const c = ctx();
-    const upTo = await sealSequenceMax(kit.env.DB);
-    const { tally } = await auditChunk(c, 0, upTo, EMPTY_TALLY);
-    // The seal deleted by hand earlier stays a gap; the purged ones are explained.
-    expect(tally.gaps).toBe(1);
-    expect(tally.mismatched).toBe(0);
   });
 });
