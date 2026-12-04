@@ -61,6 +61,9 @@ public final class TagSession {
 
     public synchronized State state() { return state; }
 
+    /** An open session holds a write or program window. */
+    public synchronized boolean windowed() { return state != State.IDLE && intent != Intent.READ; }
+
     /**
      * Arms a session. {@code wallNow} is the epoch time that {@code expires} is measured against; the deadline itself
      * runs on the {@link Clock}. False when refused: another session is open (the live session's own id is refused

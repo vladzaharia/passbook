@@ -58,6 +58,7 @@ final class HandlerRegistry {
             new DiagnosticsHandler(ctx),
             new LockTaskHandler(ctx),
             new ScanEngineHandler(ctx),
+            new ReadersHandler(ctx),
             new IgnoredOpsHandler());
     }
 }
