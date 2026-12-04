@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.util.Base64;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.IntentCompat;
 import im.plrs.passbook.reader.protocol.Ccid;
 import im.plrs.passbook.reader.protocol.CcidSlot;
 import im.plrs.passbook.reader.protocol.ReaderArms;
@@ -73,7 +74,7 @@ final class UsbReaders {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
-            UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice.class);
+            UsbDevice device = IntentCompat.getParcelableExtra(intent, UsbManager.EXTRA_DEVICE, UsbDevice.class);
             String action = intent.getAction();
             if (device == null || !isReader(device)) return;
             if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) attach(device);
