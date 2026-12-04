@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { type ComponentProps, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { FormField } from '../field.tsx';
+import { Input } from '../input.tsx';
 import { useWizard } from './use-wizard.ts';
 import { WizardFrame } from './wizard-frame.tsx';
 
@@ -17,8 +19,10 @@ function Harness({
   reveal = false,
   onCancel = () => undefined,
   extra = {},
+  fields = false,
 }: {
   reveal?: boolean;
+  fields?: boolean;
   onCancel?: () => void;
   extra?: Partial<
     Pick<
@@ -56,6 +60,16 @@ function Harness({
       }
     >
       <p>{w.id}</p>
+      {fields ? (
+        <>
+          <FormField label="Name" required>
+            {(p) => <Input {...p} />}
+          </FormField>
+          <FormField label="Note" optional>
+            {(p) => <Input {...p} />}
+          </FormField>
+        </>
+      ) : null}
     </WizardFrame>
   );
 }
@@ -63,6 +77,13 @@ function Harness({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('WizardFrame', () => {
+  it('marks Optional fields and stars nothing inside the step', () => {
+    render(<Harness fields />);
+    expect(screen.getByText('Optional')).toBeInTheDocument();
+    expect(document.querySelector('[data-required-mark]')).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-required', 'true');
+  });
+
   it('puts the title in the h1, shows the rail from 43.5rem by container query and Cancel in the page', async () => {
     const onCancel = vi.fn();
     render(<Harness onCancel={onCancel} />);

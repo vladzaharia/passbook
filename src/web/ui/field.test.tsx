@@ -1,30 +1,40 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../lib/test-utils.tsx';
-import { FormField } from './field.tsx';
+import { FieldConventionProvider, FormField } from './field.tsx';
 import { InfoTip } from './info-tip.tsx';
 import { Input } from './input.tsx';
 
 describe('FormField', () => {
-  it('marks a required field for assistive tech only, with no asterisk', () => {
+  it('stars a required field by default, and never says Optional', () => {
     render(
-      <FormField label="Name" required>
-        {(p) => <Input {...p} />}
-      </FormField>,
+      <>
+        <FormField label="Name" required>
+          {(p) => <Input {...p} />}
+        </FormField>
+        <FormField label="Note">{(p) => <Input {...p} />}</FormField>
+      </>,
     );
     const input = screen.getByRole('textbox', { name: 'Name' });
     expect(input).toHaveAttribute('aria-required', 'true');
-    expect(document.querySelector('[data-field]')?.textContent).not.toContain('*');
+    expect(screen.getByText('Name').parentElement?.textContent).toMatch(/^Name\s*\*/);
     expect(screen.queryByText('Optional')).toBeNull();
   });
 
-  it('says Optional beside the label, outside the control name', () => {
+  it('in a wizard, says Optional beside the label and stars nothing', () => {
     render(
-      <FormField label="Email" optional>
-        {(p) => <Input {...p} />}
-      </FormField>,
+      <FieldConventionProvider value="optional">
+        <FormField label="Name" required>
+          {(p) => <Input {...p} />}
+        </FormField>
+        <FormField label="Email" optional>
+          {(p) => <Input {...p} />}
+        </FormField>
+      </FieldConventionProvider>,
     );
-    expect(screen.getByText('Optional')).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-required', 'true');
+    expect(document.querySelector('[data-required-mark]')).toBeNull();
+    expect(screen.getAllByText('Optional')).toHaveLength(1);
     expect(screen.getByRole('textbox', { name: 'Email' })).not.toHaveAttribute('aria-required');
   });
 
