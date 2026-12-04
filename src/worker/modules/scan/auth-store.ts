@@ -43,6 +43,8 @@ export async function assertScannerUsable(
   if (row.revokedAt !== null)
     throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED', {
       reason: (await readRevokedReason(db, row.id)) === 'unpaired' ? 'unpaired' : 'removed',
+      deviceId: row.id,
+      orgId: row.orgId,
     });
   if (scannerExpired(row, now))
     throw new UnauthenticatedError('This scanner needs to be paired again.', 'SCANNER_EXPIRED');

@@ -15,6 +15,7 @@ export const printsBulk = defineOperationKind({
   failTitle: 'Could not print tickets',
   errors: {
     PRINT_BULK_EMPTY: 'No ticket could be printed. Check the passes, then print again.',
+    OPERATION_STARTER_REVOKED: 'Whoever started this can no longer print. Start a new print.',
     PRINT_BULK_VOIDED: 'A ticket was voided while printing. Print again.',
     PRINT_JOB_NOT_FOUND: 'The print job is gone. Print again.',
   },

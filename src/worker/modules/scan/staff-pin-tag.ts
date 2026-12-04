@@ -1,6 +1,6 @@
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScannerRow } from './repo-device.ts';
 import {
   fillPinTag,
@@ -17,14 +17,12 @@ async function flagSharedPin(
   scanner: ScannerRow,
   ids: readonly string[],
 ): Promise<void> {
-  const db = ctx.env.DB;
   const { orgId } = scanner;
   const g = pinStateGrant(ctx, scanner);
-  for (const id of ids) flagPinReset(g, id);
-  await g.commit();
-  await db.batch(
-    ids.map((id) =>
-      auditStmt(db, ctx, {
+  for (const id of ids) {
+    flagPinReset(g, id);
+    g.add(
+      grantedAudit(g, ctx, {
         orgId,
         actorType: 'scanner',
         actorId: scanner.id,
@@ -32,8 +30,9 @@ async function flagSharedPin(
         targetType: 'scan_staff',
         targetId: id,
       }),
-    ),
-  );
+    );
+  }
+  await g.commit();
 }
 
 /**
