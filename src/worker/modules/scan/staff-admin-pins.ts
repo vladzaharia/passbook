@@ -1,9 +1,10 @@
+import { writePart } from '../../platform/authority-include.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { RACE_PIN_UNLOCK } from './race-tags.ts';
 import { adminGrant, audited } from './repo-admin-grant.ts';
-import { clearNamedDayStatement } from './repo-pin-tag.ts';
+import { namedDayKey } from './repo-pin-tag.ts';
 import { untaggedCountStatement, untaggedFlagUpdate } from './repo-pin-untagged.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { STAFF_CODES } from './staff-statements.ts';
@@ -16,10 +17,26 @@ export async function unlockStaffPin(
   authority: StaffAuthority,
   staff: ScanStaffRow,
 ): Promise<void> {
-  const db = ctx.env.DB;
-  await db.batch([
-    clearNamedDayStatement(db, staff.id),
-    auditStmt(db, ctx, {
+  const g = adminGrant(
+    ctx,
+    'org.scan.staff.pin_unlock',
+    authority.userId,
+    authority,
+    staff.orgId,
+    [],
+    STAFF_CODES,
+    staff.id,
+    ['counters'],
+  );
+  g.include(
+    writePart(
+      'DELETE FROM counters WHERE key = ? AND {grant}',
+      [namedDayKey(staff.id)],
+      RACE_PIN_UNLOCK,
+    ),
+  );
+  g.add(
+    audited(g, ctx, {
       orgId: staff.orgId,
       actorType: 'user',
       actorId: authority.userId,
@@ -27,7 +44,8 @@ export async function unlockStaffPin(
       targetType: 'scan_staff',
       targetId: staff.id,
     }),
-  ]);
+  );
+  await g.commit();
 }
 
 /**
