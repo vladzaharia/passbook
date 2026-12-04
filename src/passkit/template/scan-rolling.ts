@@ -40,7 +40,7 @@ export function rollingIssues(manifest: TemplateManifest, rolling: unknown, erro
     return;
   }
   for (const key of Object.keys(rolling))
-    if (key !== 'interval')
+    if (key !== 'interval' && !(key === 'createdScan' && rolling[key] === true))
       error('SCAN_ROLLING', `rolling.${key} is not a rolling setting.`, `scan.rolling.${key}`);
   if (!allowedInterval(rolling.interval))
     error(

@@ -153,7 +153,7 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
     case 'scan-lookup':
       return setLookupInput(doc, o.input);
     case 'scan-rolling':
-      return setRolling(doc, o.interval, o.dropScan);
+      return setRolling(doc, o.interval);
     case 'list':
       return setList(doc, o.key, o.items);
     case 'paper': {

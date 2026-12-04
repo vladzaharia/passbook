@@ -26,25 +26,28 @@ const bareCheckIn = (scan: Dict): boolean =>
   JSON.stringify(scan.actions) === JSON.stringify([DEFAULT_SCAN_ACTION]);
 
 /**
- * Sets or (null) removes `scan.rolling`; a new scan block starts with the standard check-in, as Lookup ID
- * does. `dropScan` on removal also drops a block left as that bare check-in: the caller turned scanning on
- * with Rolling and nothing else changed since.
+ * Sets or (null) removes `scan.rolling`. A new scan block starts with the standard check-in, as Lookup ID
+ * does, and `rolling.createdScan` records that, so turning Rolling off (even after a reload) takes the block
+ * away again while it is still just that check-in.
  */
-export function setRolling(
-  doc: DesignDoc,
-  interval: RollingInterval | null,
-  dropScan = false,
-): DesignDoc {
+export function setRolling(doc: DesignDoc, interval: RollingInterval | null): DesignDoc {
   if (interval !== null && !isInterval(interval)) return doc;
   const next = copy(doc);
   const scan = isRecord(next.manifest.scan) ? next.manifest.scan : undefined;
   if (interval !== null) {
-    next.manifest.scan = { actions: [DEFAULT_SCAN_ACTION], ...scan, rolling: { interval } };
+    const rolling = isRecord(scan?.rolling) ? scan.rolling : undefined;
+    const created = scan === undefined || rolling?.createdScan === true;
+    next.manifest.scan = {
+      actions: [DEFAULT_SCAN_ACTION],
+      ...scan,
+      rolling: { interval, ...(created ? { createdScan: true } : {}) },
+    };
     return next;
   }
   if (scan?.rolling === undefined) return doc;
+  const created = isRecord(scan.rolling) && scan.rolling.createdScan === true;
   delete scan.rolling;
-  if (dropScan && bareCheckIn(scan)) delete next.manifest.scan;
+  if (created && bareCheckIn(scan)) delete next.manifest.scan;
   else next.manifest.scan = scan;
   return next;
 }

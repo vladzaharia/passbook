@@ -233,7 +233,7 @@ export interface ScanManifest {
   tags?: { min?: 'basic' | 'secure'; uses?: ('member' | 'staff' | 'visitor')[] };
   checkIn?: ScanCheckIn;
   roles?: { guestCode?: string; hostEmail?: string };
-  rolling?: { interval: 60 | 300 | 600 | 1800 }; // seconds; needs a scan-code barcode
+  rolling?: { interval: 60 | 300 | 600 | 1800; createdScan?: true }; // seconds; needs a scan-code barcode; createdScan: the designer added this scan block with Rolling
 }
 
 /** A card that fills a strip with stamps; the compositor draws one strip pair per count at save. */

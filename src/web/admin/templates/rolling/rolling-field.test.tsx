@@ -92,7 +92,7 @@ it('shows Google and Apple with their window, no Samsung, and changes the interv
   await user.click(screen.getByRole('radio', { name: '30 min' }));
   expect(edit).toHaveBeenCalledWith({ op: 'scan-rolling', interval: 1800 });
   await user.click(toggle());
-  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null, dropScan: false });
+  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null });
 });
 
 it('turning Rolling off takes away the scanning it turned on', async () => {
@@ -101,7 +101,7 @@ it('turning Rolling off takes away the scanning it turned on', async () => {
   await user.click(toggle());
   expect(doc().manifest.scan).toBeDefined();
   await user.click(toggle());
-  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null, dropScan: true });
+  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null });
   expect(doc().manifest).toEqual(start.manifest);
 });
 
@@ -144,7 +144,7 @@ it('keeps the plan badge after a downgrade, and Rolling can still turn off', asy
   expect(screen.getByText(/^Included from /)).toBeTruthy();
   expect(toggle()).toBeChecked();
   await user.click(toggle());
-  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null, dropScan: false });
+  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null });
 });
 
 it('shows an interval it does not allow as on, refused, and lets it turn off', async () => {
@@ -153,7 +153,7 @@ it('shows an interval it does not allow as on, refused, and lets it turn off', a
   expect(screen.getByRole('alert')).toHaveTextContent('This interval is not allowed.');
   expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   await user.click(toggle());
-  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null, dropScan: false });
+  expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null });
 });
 
 it('cannot change a read-only template', async () => {

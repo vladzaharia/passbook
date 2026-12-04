@@ -14,7 +14,7 @@ it('sets the interval and starts a new scan block with the standard check-in', (
   const next = applyOp(doc(), { op: 'scan-rolling', interval: 300 });
   expect(next.manifest.scan).toEqual({
     actions: [DEFAULT_SCAN_ACTION],
-    rolling: { interval: 300 },
+    rolling: { interval: 300, createdScan: true },
   });
   expect(rollingInterval(next.manifest)).toBe(300);
 });
@@ -50,10 +50,11 @@ it('reads an unknown interval as on with no interval, and turns it off', () => {
   });
 });
 
-it('restores a template without scanning when Rolling turned scanning on', () => {
+it('restores a template without scanning when Rolling turned scanning on, also after a reload', () => {
   const on = applyOp(doc(), { op: 'scan-rolling', interval: 60 });
-  const off = applyOp(on, { op: 'scan-rolling', interval: null, dropScan: true });
-  expect(off.manifest).toEqual({});
+  const reloaded: DesignDoc = JSON.parse(JSON.stringify(on));
+  const changed = applyOp(reloaded, { op: 'scan-rolling', interval: 600 });
+  expect(applyOp(changed, { op: 'scan-rolling', interval: null }).manifest).toEqual({});
 });
 
 it('keeps scanning that Rolling did not turn on, or that changed since', () => {
@@ -61,8 +62,12 @@ it('keeps scanning that Rolling did not turn on, or that changed since', () => {
   const on = applyOp(scanning, { op: 'scan-rolling', interval: 300 });
   expect(applyOp(on, { op: 'scan-rolling', interval: null }).manifest).toEqual(scanning.manifest);
   const changed = doc({
-    scan: { actions: [DEFAULT_SCAN_ACTION], lookup: { input: 'name' }, rolling: { interval: 300 } },
+    scan: {
+      actions: [DEFAULT_SCAN_ACTION],
+      lookup: { input: 'name' },
+      rolling: { interval: 300, createdScan: true },
+    },
   });
-  const off = applyOp(changed, { op: 'scan-rolling', interval: null, dropScan: true });
+  const off = applyOp(changed, { op: 'scan-rolling', interval: null });
   expect(off.manifest.scan).toEqual({ actions: [DEFAULT_SCAN_ACTION], lookup: { input: 'name' } });
 });

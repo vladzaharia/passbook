@@ -55,8 +55,6 @@ export const ScanSchemas = {
   'scan-rolling': z.strictObject({
     op: z.literal('scan-rolling'),
     interval: z.literal(ROLLING_INTERVALS).nullable(),
-    /** On removal, also drop a scan block left as the bare check-in Rolling started. */
-    dropScan: z.boolean().optional(),
   }),
   'scan-display': z.strictObject({ op: z.literal('scan-display'), display: ScanDisplayDocSchema }),
   'scan-enable': z.strictObject({ op: z.literal('scan-enable') }),

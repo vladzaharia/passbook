@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 import { messageIsScanCode } from '@/passkit/template/scan-rolling.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
 import { ROLLING_COPY } from '@/shared/copy/template-rolling.ts';
@@ -32,21 +32,13 @@ export function RollingField() {
   const { doc, edit, readOnly, orgId } = useDesigner();
   const entitled = useEntitled(orgId, KEY);
   const errorId = useId();
-  // Whether turning Rolling on here created the scan block, so turning it off can take it away again.
-  const createdScan = useRef(false);
   const on = hasRolling(doc.manifest);
   const interval = rollingInterval(doc.manifest);
   const scanCode =
     readBarcode(doc).enabled && messageIsScanCode(doc.manifest as unknown as TemplateManifest);
   const plan = entitled ? undefined : firstPlan(KEY);
   const toggle = (next: boolean) => {
-    if (next) {
-      createdScan.current = doc.manifest.scan === undefined;
-      edit({ op: 'scan-rolling', interval: DEFAULT_INTERVAL });
-    } else {
-      edit({ op: 'scan-rolling', interval: null, dropScan: createdScan.current });
-      createdScan.current = false;
-    }
+    edit({ op: 'scan-rolling', interval: next ? DEFAULT_INTERVAL : null });
   };
   const error = !on
     ? null

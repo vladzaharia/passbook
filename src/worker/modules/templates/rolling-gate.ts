@@ -20,10 +20,16 @@ export async function assertRollingEntitled(
   template: { id: string; orgId: string | null },
   manifest: TemplateManifest,
   parentVersion: string | null | undefined,
+  headVersion: string | null | undefined = parentVersion,
 ): Promise<void> {
   if (manifest.scan?.rolling === undefined || !template.orgId) return;
-  const parent = parentVersion ? await getVersion(ctx.env.DB, template.id, parentVersion) : null;
-  if (parent && rollingOf(parent.manifest) === rollingOf(manifest)) return;
+  const at = (v: string | null | undefined) =>
+    v ? getVersion(ctx.env.DB, template.id, v) : Promise.resolve(null);
+  // Unchanged means the same as the version edited and as the head, so an old parent cannot bring back a dropped setting.
+  const [parent, head] = await Promise.all([at(parentVersion), at(headVersion)]);
+  const same = rollingOf(manifest);
+  if (parent && rollingOf(parent.manifest) === same && head && rollingOf(head.manifest) === same)
+    return;
   if (await entitledIn(ctx, template.orgId, 'passes.rolling', modeOf(auth))) return;
   throw new FeatureNotIncludedError('passes.rolling', featureNotIncluded('passes.rolling'));
 }

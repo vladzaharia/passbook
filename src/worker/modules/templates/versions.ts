@@ -79,6 +79,7 @@ export async function saveVersion(
     row,
     analysis.manifest,
     body.parentVersion ?? row.headVersion,
+    row.headVersion,
   );
   // Cheap early refusal before any file is stored; the insert re-checks atomically.
   if (freshAfter && row.headVersion !== freshAfter) throw staleBase(row.headVersion);

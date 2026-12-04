@@ -43,7 +43,7 @@ export type Op =
   | { op: 'barcode'; settings: BarcodeSettings }
   | { op: 'scan-lookup'; input: string }
   /** Sets the rolling code interval in seconds; null turns rolling off. */
-  | { op: 'scan-rolling'; interval: RollingInterval | null; dropScan?: boolean }
+  | { op: 'scan-rolling'; interval: RollingInterval | null }
   | { op: 'list'; key: ListKey; items: Record<string, unknown>[] }
   | { op: 'paper'; patch: PaperPatch }
   | { op: 'paper-slot'; slot: string; edit: SlotEdit | null }
