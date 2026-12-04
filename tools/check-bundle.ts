@@ -134,9 +134,12 @@ export function printRegistryAssets(
     total > PRINT_ENGINE_BUDGET_BYTES
       ? [`print engine gzip ${total} B exceeds budget ${PRINT_ENGINE_BUDGET_BYTES} B`]
       : [];
-  for (const url of hits)
-    if (read(url).includes(PRINT_DESIGN_MARKER))
-      errors.push(`${url} carries a print design and the engine`);
+  for (const url of hits) {
+    const ids = [
+      ...new Set([...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1])),
+    ];
+    if (ids.length > 0) errors.push(`${url} carries print design ${ids.join('+')} and the engine`);
+  }
   const designs: Record<string, number> = {};
   for (const url of js.filter((f) => !hits.includes(f))) {
     const ids = new Set(
@@ -431,6 +434,8 @@ if (import.meta.main) {
   process.stdout.write(`print engine gzip: ${print.total} B (${print.files.length} files)\n`);
   for (const [name, size] of Object.entries(print.designs))
     process.stdout.write(`print design ${name} gzip: ${size} B\n`);
+  const [largest] = Object.entries(print.designs).sort(([, a], [, b]) => b - a);
+  if (largest) process.stdout.write(`largest print design ${largest[0]} gzip: ${largest[1]} B\n`);
   if (print.errors.length > 0) {
     process.stderr.write(`${print.errors.join('\n')}\n`);
     failed = true;

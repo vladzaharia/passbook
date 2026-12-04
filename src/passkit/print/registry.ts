@@ -98,31 +98,13 @@ export function loadDesign(id: string): Promise<PrintDesign> {
     return Promise.reject(new Error(`unknown print design ${id}`));
   let p = loaded.get(canonical);
   if (!p) {
-    p = load().then((m) => m.design);
-    loaded.set(canonical, p);
+    const made = load().then((m) => m.design);
+    p = made;
+    loaded.set(canonical, made);
+    // A rejection is not kept: the next call imports again.
+    made.catch(() => {
+      if (loaded.get(canonical) === made) loaded.delete(canonical);
+    });
   }
   return p;
-}
-
-/** Designs loaded up front, for code that cannot await: a design that was not loaded throws. */
-export class DesignSet {
-  private readonly byId = new Map<string, PrintDesign>();
-  constructor(designs: readonly PrintDesign[]) {
-    for (const d of designs) {
-      this.byId.set(d.id, d);
-      for (const a of d.aliases) this.byId.set(a, d);
-    }
-  }
-  get(id: string): PrintDesign {
-    const d = this.byId.get(id);
-    if (!d) throw new Error(`print design ${id} was not loaded`);
-    return d;
-  }
-  list(): PrintDesign[] {
-    return [...new Set(this.byId.values())];
-  }
-}
-
-export async function loadDesigns(ids: readonly string[]): Promise<DesignSet> {
-  return new DesignSet(await Promise.all([...new Set(ids)].map(loadDesign)));
 }

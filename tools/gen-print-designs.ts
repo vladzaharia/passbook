@@ -244,10 +244,13 @@ export function buildPrintDesignFiles(
       HEADER,
       "import type { PrintDesign } from '../../passkit/print/schema.ts';",
       '',
-      '/** Found by text in a bundle: the design is in this chunk (`tools/check-bundle.ts`). */',
-      `export const PRINT_DESIGN_MARKER = 'print-design-module:${d.id}';`,
+      '/** `marker` rides along with the design, so the chunk that holds it is found by text (`tools/check-bundle.ts`), imported statically or not. */',
+      'const MODULE: { marker: string; design: PrintDesign } = {',
+      `  marker: 'print-design-module:${d.id}',`,
+      `  design: ${json(d).replace(/\n/g, '\n  ')},`,
+      '};',
       '',
-      `export const design: PrintDesign = ${json(d)};`,
+      'export const design = MODULE.design;',
       '',
     ].join('\n');
   const names = r.designs.map((d, i) => ({ id: d.id, local: `d${i}` }));

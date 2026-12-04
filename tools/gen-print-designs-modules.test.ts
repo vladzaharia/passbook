@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { PRINT_DESIGN_INDEX, PRINT_DESIGNS } from '../src/generated/print-designs.ts';
 import { hasFrame } from '../src/passkit/print/frames.ts';
-import { DesignSet, loadDesign, loadDesigns } from '../src/passkit/print/registry.ts';
+import { loadDesign } from '../src/passkit/print/registry.ts';
 import { PAPER_SIZES } from '../src/passkit/template/paper-sizes.ts';
 import { collectPrintDesigns } from './gen-print-designs.ts';
 
@@ -55,6 +55,23 @@ describe('print design modules', () => {
     expect(got).toEqual(PINNED);
   });
 
+  it('indexes the fields the picker reads as the design has them', () => {
+    for (const d of PRINT_DESIGNS) {
+      const e = PRINT_DESIGN_INDEX.find((x) => x.id === d.id);
+      expect(e).toMatchObject({
+        name: d.name,
+        aliases: d.aliases,
+        rank: d.rank,
+        defaultFor: d.defaultFor,
+        fits: d.fits,
+      });
+      expect(e?.offers).toEqual(d.offers);
+      expect(e?.options).toEqual(d.options);
+      expect(e?.mono).toEqual(d.mono);
+      expect(e?.punch).toEqual(d.punch);
+    }
+  });
+
   it('indexes what hasFrame and the picker read', () => {
     for (const d of built.designs) {
       const e = PRINT_DESIGN_INDEX.find((x) => x.id === d.id);
@@ -74,14 +91,11 @@ describe('print design modules', () => {
     }
   });
 
-  it('loads by alias, caches, and fails loudly on an unknown or unloaded design', async () => {
+  it('loads by alias, caches, and fails loudly on an unknown design', async () => {
     const first = PRINT_DESIGNS[0];
     if (!first) throw new Error('no designs');
     expect(await loadDesign(first.id)).toBe(await loadDesign(first.id));
     await expect(loadDesign('no-such-design')).rejects.toThrow(/unknown print design/);
-    const set = await loadDesigns([first.id]);
-    expect(set).toBeInstanceOf(DesignSet);
-    expect(set.get(first.id)).toBe(first);
-    expect(() => set.get('no-such-design')).toThrow(/was not loaded/);
+    expect(await loadDesign(first.id)).toBe(first);
   });
 });

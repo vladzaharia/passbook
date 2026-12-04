@@ -83,7 +83,7 @@ describe('check-bundle: print registry', () => {
       '/assets/engine.js': `${PRINT_DESIGNS_MARKER} ${PRINT_DESIGN_MARKER}ledger`,
     };
     expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors).toEqual([
-      '/assets/engine.js carries a print design and the engine',
+      '/assets/engine.js carries print design ledger and the engine',
     ]);
     expect(FORBIDDEN).toContain(PRINT_DESIGN_MARKER);
     const entry: Record<string, string> = { '/assets/index.js': `${PRINT_DESIGN_MARKER}ledger` };
