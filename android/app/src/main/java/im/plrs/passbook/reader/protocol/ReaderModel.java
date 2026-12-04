@@ -19,6 +19,15 @@ public final class ReaderModel {
 
     private ReaderModel() {}
 
+    /**
+     * Whether an ACS device is a contactless reader we serve. Product ids are unknown (G5), so this is by product name:
+     * ACR1555, ACR1552, ACR1252 and ACR122. Contact-card readers and tokens from the same vendor are not claimed.
+     */
+    public static boolean isKnownProduct(String productName) {
+        String name = productName == null ? "" : productName.toUpperCase(Locale.ROOT);
+        return name.contains("ACR1555") || name.contains("ACR1552") || name.contains("ACR1252") || name.contains("ACR122");
+    }
+
     /** The contract's {@code model}: "acr1555u", "acr1552u", else "ccid". */
     public static String model(String productName) {
         String name = productName == null ? "" : productName.toUpperCase(Locale.ROOT);

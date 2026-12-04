@@ -198,6 +198,16 @@ final class UsbReaders {
     }
 
     private void open(UsbDevice device, Reader provisional) {
+        // The product name is readable only once permission is granted, so this is the first place to refuse a contact reader or token.
+        String product;
+        try { product = device.getProductName(); }
+        catch (SecurityException noPermission) { product = null; }
+        if (!ReaderModel.isKnownProduct(product)) {
+            if (provisional != null) readers.values().remove(provisional);
+            forgotten.add(device.getDeviceName());
+            changed();
+            return;
+        }
         String serial;
         try { serial = device.getSerialNumber(); }
         catch (SecurityException noPermission) { serial = null; }

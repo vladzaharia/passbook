@@ -17,6 +17,16 @@ public final class ReaderModelTest {
         assertEquals("ccid", ReaderModel.model(null));
     }
 
+    @Test public void onlyKnownContactlessProductsAreClaimed() {
+        assertTrue(ReaderModel.isKnownProduct("ACS ACR1555U-A1 Reader"));
+        assertTrue(ReaderModel.isKnownProduct("ACR1552 CL Reader"));
+        assertTrue(ReaderModel.isKnownProduct("ACR1252 CL Reader"));
+        assertTrue(ReaderModel.isKnownProduct("ACS ACR122U PICC Interface"));
+        assertFalse(ReaderModel.isKnownProduct("ACR39U ICC Reader"));
+        assertFalse(ReaderModel.isKnownProduct("CryptoMate64"));
+        assertFalse(ReaderModel.isKnownProduct(null));
+    }
+
     @Test public void idIsOpaqueAndStable() {
         byte[] salt = new byte[16];
         String id = ReaderModel.readerId(salt, "SN12345678");
