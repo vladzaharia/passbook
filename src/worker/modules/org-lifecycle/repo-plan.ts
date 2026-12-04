@@ -290,6 +290,7 @@ export const orgPrefixes = (orgId: string): string[] => [
   `templates/${orgId}/`,
   `uploads/pass-imports/${orgId}/`,
   `uploads/connection-files/${orgId}/`,
+  `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
   `assistant-images/${orgId}/`,
