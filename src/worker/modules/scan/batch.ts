@@ -9,6 +9,7 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
+import { AppError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
@@ -195,6 +196,7 @@ export async function syncBatch(
     actor,
     order[0]?.item.clientTs ?? now,
     ONLINE_SLACK_MS,
+    floor,
   );
   for (const { item, index } of order) {
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
@@ -207,11 +209,14 @@ export async function syncBatch(
     let outcome: ScanOutcome;
     let scanId: string | null = null;
     // A read made under a type the device has since been switched out of, outside the rule for its change.
-    const crossed = door === 'refused' ? null : typeWindow(item.clientTs);
+    // A replay of a read acted before the switch answers its first run, not `ended`.
+    const replay =
+      door === 'refused'
+        ? null
+        : await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey);
+    const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
     const taken =
-      door === 'refused' ||
-      sessionAcceptsAt(actor, clientTs, changes) ||
-      (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
     else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
@@ -267,7 +272,14 @@ export async function syncBatch(
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
     });
-    if (crossed && inserted > 0) await recordRefused(ctx, actor, crossed.id);
+    // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
+    if (crossed && inserted > 0)
+      await recordRefused(ctx, actor, crossed.id).catch((error) =>
+        ctx.log.warn('scan.batch.refused_not_counted', {
+          orgId: actor.orgId,
+          code: error instanceof AppError ? error.code : 'REFUSED_COUNT_FAILED',
+        }),
+      );
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
   return { items: results };

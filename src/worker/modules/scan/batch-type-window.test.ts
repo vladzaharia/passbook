@@ -117,4 +117,66 @@ describe('queued reads across a type switch', () => {
       'ok',
     );
   });
+
+  it.each(['paused', 'ended'])(
+    'a crossed read in a %s session still answers its outcomes',
+    async (status) => {
+      const at = TEST_NOW - 10 * MIN;
+      const { tpl, scanner, id } = await switched('scanner', 'customer', at, TEST_NOW - 60 * MIN);
+      const sessionId = (
+        await first<{ session_id: string }>(
+          kit.env.DB,
+          'SELECT session_id FROM scanner_type_changes WHERE id = ?',
+          [id],
+        )
+      )?.session_id;
+      const pass = await kit.scanPass(tpl);
+      const it = item(pass.scanCode ?? '', { clientTs: at - 5 * MIN });
+      await run(kit.env.DB, 'UPDATE scanning_sessions SET status = ? WHERE id = ?', [
+        status,
+        sessionId ?? '',
+      ]);
+      try {
+        const res = await batch(scanner.headers, [it]);
+        expect(res.status, await res.clone().text()).toBe(200);
+        const [only] = (await batchOf(res)).items;
+        expect(only?.outcome).toMatchObject({ kind: 'heads_up', reason: 'ended' });
+      } finally {
+        await run(kit.env.DB, "UPDATE scanning_sessions SET status = 'active' WHERE id = ?", [
+          sessionId ?? '',
+        ]);
+      }
+      expect(
+        (
+          await first<{ reason: string }>(
+            kit.env.DB,
+            'SELECT reason FROM scan_offline_reads WHERE idempotency_key = ?',
+            [it.idempotencyKey],
+          )
+        )?.reason,
+      ).toBe('DEVICE_TYPE_CHANGED');
+    },
+  );
+
+  it('a contact after the switch closes a same-class window; a pre-switch cross-class read stays refused', async () => {
+    const at = TEST_NOW - 3 * 60 * MIN;
+    const same = await switched('scanner', 'operator', at, TEST_NOW - 5 * 60 * MIN);
+    await run(kit.env.DB, 'UPDATE scanners SET contact_at = ? WHERE id = ?', [
+      TEST_NOW - 2 * 60 * MIN,
+      same.scanner.id,
+    ]);
+    const p1 = await kit.scanPass(same.tpl);
+    expect((await sync(same.scanner.headers, p1.scanCode ?? '', TEST_NOW - 30 * MIN)).kind).toBe(
+      'ok',
+    );
+    const cross = await switched('scanner', 'customer', at, TEST_NOW - 5 * 60 * MIN);
+    await run(kit.env.DB, 'UPDATE scanners SET contact_at = ? WHERE id = ?', [
+      TEST_NOW - 2 * 60 * MIN,
+      cross.scanner.id,
+    ]);
+    const p2 = await kit.scanPass(cross.tpl);
+    expect((await sync(cross.scanner.headers, p2.scanCode ?? '', at - 10 * MIN)).recorded).toBe(
+      'DEVICE_TYPE_CHANGED',
+    );
+  });
 });

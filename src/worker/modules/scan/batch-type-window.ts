@@ -17,11 +17,16 @@ export type TypeWindow = (clientTs: number) => OpenTypeChange | null;
  * server keeps no first-contact stamp (`contact_at` moves on every contact), so the bound stands in for it.
  */
 export const MAX_WINDOW_MS = 24 * 60 * 60 * 1000;
-const closeOf = (c: OpenTypeChange) =>
+/**
+ * `floor` is the server's own last contact with the device (see `syncBatch`): a contact after the switch closes
+ * the window a slack later. A read dated before the switch is never closed by it (`close >= at`).
+ */
+const closeOf = (c: OpenTypeChange, floor: number, slackMs: number) =>
   Math.min(
     c.applied_at ?? Number.POSITIVE_INFINITY,
     c.next_at ?? Number.POSITIVE_INFINITY,
     c.at + MAX_WINDOW_MS,
+    floor > c.at ? floor + slackMs : Number.POSITIVE_INFINITY,
   );
 
 export async function loadTypeWindow(
@@ -29,12 +34,14 @@ export async function loadTypeWindow(
   actor: ScanActor,
   oldestTs: number,
   slackMs: number,
+  floor: number,
 ): Promise<TypeWindow> {
   const scanner = actor.scanner;
   const changes = scanner ? await openTypeChanges(db, scanner, oldestTs, MAX_WINDOW_MS) : [];
   return (ts) => {
-    const c = changes.find((x) => ts < closeOf(x));
+    const c = changes.find((x) => ts < closeOf(x, floor, slackMs));
     if (!c) return null;
+    // With no `contact_before` there is no lower bound on a same-class back-dated read.
     const inside = (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;
     return trustClass(c.from_type) === trustClass(c.to_type) && inside ? null : c;
   };

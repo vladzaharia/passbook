@@ -10,7 +10,8 @@ vi.mock('../scan/device-type-applied.ts', async (original) => {
   return {
     ...real,
     recordApplied: (...args: Parameters<typeof real.recordApplied>) => {
-      if (refuse.code) return Promise.reject(new AppError(refuse.code, 403, 'refused'));
+      if (refuse.code === 'NOT_AN_APP_ERROR') return Promise.reject(new Error('boom'));
+      if (refuse.code) return Promise.reject(new AppError(refuse.code, 409, 'refused'));
       return real.recordApplied(...args);
     },
   };
