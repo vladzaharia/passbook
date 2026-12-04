@@ -92,6 +92,7 @@ export function NewKeysetDialog({
           ? {
               title: `Keys of ${made.name}`,
               icon: <KeyRound aria-hidden />,
+              kind: 'reveal',
               body: (
                 <SecretReveal
                   savedLabel="I saved the keys"
