@@ -120,7 +120,7 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
     data: { printId: print.id },
   });
   ctx.log.info('prints.claimed', { orgId: pass.orgId, passId: pass.id, printId: print.id });
-  await notifyClaimed(ctx, pass);
+  ctx.waitUntil(notifyClaimed(ctx, pass));
   const buttons: PrintClaim['buttons'] = [
     ...(effective.apple.on
       ? [{ provider: 'apple' as const, href: `${BASE}/${grant}/pass.pkpass` }]

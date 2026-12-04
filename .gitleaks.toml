@@ -45,13 +45,18 @@ keywords = ["pbtry_"]
 
 [[rules]]
 id = "passbook-print-code"
-description = "A PassBook print pass code: 32 characters, flat or as eight groups of four split by spaces or by dashes, in any case"
-regex = '''(?i)(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMPRTVWX]{4} ){7}[2-9CFHJKMPRTVWX]{4}|(?:[2-9CFHJKMPRTVWX]{4}-){7}[2-9CFHJKMPRTVWX]{4})(?:[^A-Za-z0-9_-]|$)'''
+description = "A PassBook print pass code: 32 characters, flat or as eight groups of four split by one separator (space, dash or dot) or a mix of them, in any case"
+regex = '''(?i)(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMPRTVWX]{4}[ .-]){7}[2-9CFHJKMPRTVWX]{4})(?:[^A-Za-z0-9_-]|$)'''
 secretGroup = 1
 keywords = []
 
 [allowlist]
 description = "Demo shapes, identifiers and public keys, each anchored"
+# Generated icon sets: SVG path data (dotted numbers) reads like a dotted print code.
+paths = [
+  '''^assets/icons/rows/glyphs-[^/]*\.json$''',
+  '''^src/generated/plan-icons\.ts$''',
+]
 regexes = [
   # The demo print code (DEMO_PRINT_CODE, src/shared/print-code.ts), flat and grouped, and the mint vector in
   # prints/codes.test.ts (derived from a test key).

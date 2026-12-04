@@ -173,7 +173,7 @@ describe('bulk PDF access and deletion', () => {
     expect((await api('GET', path, undefined, readOnly)).status).toBe(403);
   });
 
-  it('serves the requesting user (every user's for an org admin), in the org and mode, for 24 hours', async () => {
+  it("serves the requesting user (every user's for an org admin), in the org and mode, for 24 hours", async () => {
     const { kit, api, path, started } = await ready();
     expect((await api('GET', path)).status).toBe(200);
     const testMode = await api('GET', path, undefined, {

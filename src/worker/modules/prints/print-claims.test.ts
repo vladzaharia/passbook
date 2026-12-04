@@ -110,8 +110,9 @@ describe('claiming', () => {
     const { print } = await printed(undefined, 'holder@example.test');
     const before = kit.mailer.sent.length;
     expect((await claim(print.code)).status).toBe(200);
+    // The mail is handed to waitUntil, so the 200 never waits for it.
+    await vi.waitFor(() => expect(kit.mailer.sent.length).toBe(before + 1));
     const sent = kit.mailer.sent.slice(before);
-    expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toBe('holder@example.test');
     expect(sent[0]?.subject).toBe('Your pass was added to a phone');
     expect(JSON.stringify(sent[0])).not.toContain(print.code);

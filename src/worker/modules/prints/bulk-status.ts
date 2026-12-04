@@ -1,7 +1,16 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { BulkPrintStatus, PrintFace } from '../../../shared/contracts/prints.ts';
+import type { AuthContext } from '../../platform/auth.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import type { StoredPart } from './bulk-parts.ts';
 import { bulkKey } from './pdf-store.ts';
+
+/** A job belongs to the user or the key that started it. */
+export function bulkPrincipalOf(auth: AuthContext): string {
+  if (auth.kind === 'session') return auth.userId;
+  if (auth.kind === 'api_key') return `key:${auth.keyId}`;
+  throw new ForbiddenError();
+}
 
 /** A pending job older than this has lost its message (the queue gave up): report it failed. */
 const PENDING_LIMIT_MS = 30 * 60_000;
