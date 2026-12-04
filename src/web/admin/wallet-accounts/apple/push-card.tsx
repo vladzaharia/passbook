@@ -8,8 +8,9 @@ import {
   Card,
   CardBody,
   CardHeader,
-  CodeBlock,
   ConfirmDialog,
+  type InstructionStep,
+  Instructions,
   KeyValue,
   toast,
 } from '@/web/ui/index.ts';
@@ -19,9 +20,48 @@ import { useRemovePushKey } from './queries.ts';
 
 type Identity = z.infer<typeof IdentitySchema>;
 
-const MTLS_STEPS = `npx wrangler mtls-certificate upload --cert cert.pem --key key.pem --name <identity>
-# wrangler.jsonc
-"mtls_certificates": [{ "binding": "APNS_<IDENTITY>", "certificate_id": "<id from upload>" }]`;
+/** Certificate binding: upload the pair to Cloudflare, bind it in wrangler, deploy. */
+function mtlsSteps(identity: Identity): InstructionStep[] {
+  const slug = identity.label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const name = slug || 'identity';
+  const binding = `APNS_${name.toUpperCase().replace(/-/g, '_')}`;
+  return [
+    {
+      id: 'upload',
+      title: 'Upload the certificate',
+      where: 'On your machine',
+      parts: [
+        {
+          t: 'command',
+          label: 'Upload command',
+          lang: 'sh',
+          code: `npx wrangler mtls-certificate upload --cert cert.pem --key key.pem --name ${name}`,
+        },
+      ],
+    },
+    {
+      id: 'bind',
+      title: 'Bind it',
+      where: 'In wrangler.jsonc',
+      parts: [
+        {
+          t: 'command',
+          label: 'Binding',
+          code: `"mtls_certificates": [{ "binding": "${binding}", "certificate_id": "<id from upload>" }]`,
+        },
+      ],
+    },
+    {
+      id: 'deploy',
+      title: 'Deploy',
+      where: 'Through CI',
+      parts: [{ t: 'text', text: 'Merge the change so CI deploys the Worker.' }],
+    },
+  ];
+}
 
 /** How pushes reach Apple for this identity: its mTLS binding, else the team's .p8 key. */
 export function PushCard({
@@ -111,7 +151,11 @@ export function PushCard({
           <details className="text-sm text-fg-muted">
             <summary className="cursor-pointer text-fg">Certificate binding steps</summary>
             <div className="mt-2">
-              <CodeBlock code={MTLS_STEPS} label="APNs binding steps" maxHeight="max-h-40" />
+              <Instructions
+                label="APNs binding steps"
+                steps={mtlsSteps(identity)}
+                storageKey={`passbook:apns-binding:${identity.id}`}
+              />
             </div>
           </details>
         ) : null}
