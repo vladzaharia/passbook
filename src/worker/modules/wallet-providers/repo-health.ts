@@ -9,6 +9,7 @@ export interface WalletHealthRow {
   failed24h: number;
   uncertain: number;
   uncertainWaiting: number;
+  unconfirmedClosed: number;
   callbackAt: number | null;
 }
 
@@ -32,11 +33,16 @@ export function readWalletHealthRows(
         WHERE u.instance_id = i.id AND u.state = 'uncertain')), 0) AS uncertain,
       COALESCE(SUM(EXISTS (SELECT 1 FROM wallet_provider_instance_operations u
         WHERE u.instance_id = i.id AND u.state = 'uncertain' AND u.last_attempt_at > ?)), 0) AS uncertainWaiting,
+      COALESCE(SUM(EXISTS (SELECT 1 FROM wallet_provider_instance_operations c
+        WHERE c.instance_id = i.id AND c.kind = 'revoke' AND c.state = 'succeeded'
+          AND c.reason_code = 'not_issued' AND c.last_result_at >= ?)
+        AND EXISTS (SELECT 1 FROM wallet_samsung_fetch_refs r WHERE r.instance_id = i.id
+          AND r.served_at IS NOT NULL AND r.promoted_at IS NULL)), 0) AS unconfirmedClosed,
       NULLIF(MAX(MAX(COALESCE(i.saved_at, 0), COALESCE(i.holder_removed_at, 0))), 0) AS callbackAt
     FROM wallet_provider_instances i
     LEFT JOIN wallet_provider_instance_operations cur ON cur.id = i.desired_operation_id
     WHERE i.org_id = ? AND i.mode = ?
     GROUP BY i.provider`,
-    [now - DAY_MS, now - UNCERTAIN_GRACE_MS, orgId, mode],
+    [now - DAY_MS, now - UNCERTAIN_GRACE_MS, now - DAY_MS, orgId, mode],
   );
 }

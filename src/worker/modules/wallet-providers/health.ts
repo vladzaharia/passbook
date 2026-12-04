@@ -57,6 +57,7 @@ async function healthOf(
       failed24h: 0,
       uncertain: 0,
       uncertainWaiting: 0,
+      unconfirmedClosed: 0,
       callbackAt: null,
     };
     items.push({
@@ -64,7 +65,7 @@ async function healthOf(
       mode,
       tone: failing
         ? 'failing'
-        : counts.failed24h > 0 || counts.uncertain > 0
+        : counts.failed24h > 0 || counts.uncertain > 0 || counts.unconfirmedClosed > 0
           ? 'attention'
           : counts.lastSuccessAt === null && counts.queued === 0
             ? 'idle'
@@ -74,6 +75,7 @@ async function healthOf(
       failed24h: counts.failed24h,
       uncertain: counts.uncertain,
       uncertainWaiting: counts.uncertainWaiting,
+      unconfirmedClosed: counts.unconfirmedClosed,
       callbackAt: counts.callbackAt,
     });
   }

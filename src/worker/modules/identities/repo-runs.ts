@@ -117,12 +117,19 @@ export async function enterStep(db: D1Database, id: string, step: string, now: n
   return changes === 1;
 }
 
-export async function parkRun(db: D1Database, id: string, waitingFor: string, now: number) {
+/** With `attempt`, only the holder of that claim may park the run. */
+export async function parkRun(
+  db: D1Database,
+  id: string,
+  waitingFor: string,
+  now: number,
+  attempt?: number,
+) {
   await run(
     db,
     `UPDATE identity_runs SET state = 'waiting', waiting_for = ?, updated_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [waitingFor, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined ? [waitingFor, now, id] : [waitingFor, now, id, attempt],
   );
 }
 
@@ -133,14 +140,17 @@ export async function patchRunRef(
   patch: Record<string, unknown>,
   now: number,
   pubkeySha256?: string,
+  attempt?: number,
 ) {
   await run(
     db,
     `UPDATE identity_runs
      SET external_ref = json_patch(COALESCE(external_ref, '{}'), ?), updated_at = ?,
          csr_pubkey_sha256 = COALESCE(?, csr_pubkey_sha256)
-     WHERE id = ?`,
-    [JSON.stringify(patch), now, pubkeySha256 ?? null, id],
+     WHERE id = ?${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [JSON.stringify(patch), now, pubkeySha256 ?? null, id]
+      : [JSON.stringify(patch), now, pubkeySha256 ?? null, id, attempt],
   );
 }
 
@@ -150,12 +160,15 @@ export async function finishRun(
   state: 'succeeded' | 'failed',
   errorCode: string | null,
   now: number,
+  attempt?: number,
 ) {
   await run(
     db,
     `UPDATE identity_runs SET state = ?, error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [state, errorCode, now, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [state, errorCode, now, now, id]
+      : [state, errorCode, now, now, id, attempt],
   );
 }
 
