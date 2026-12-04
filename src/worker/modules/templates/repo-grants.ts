@@ -15,6 +15,7 @@ const TEMPLATE_TABLES = [
   'template_candidates',
   'template_approvals',
   'template_releases',
+  'template_release_revocations',
   'template_forks',
   'template_version_bases',
   'template_versions',

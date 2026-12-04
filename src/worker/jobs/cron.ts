@@ -1,6 +1,7 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
+import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
@@ -34,6 +35,7 @@ import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
 import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
+import { sweepUnacceptedWalkIns } from '../modules/kiosk/walk-in-void.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -129,6 +131,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
     { name: 'kiosk.offline', run: sweepKioskOffline },
+    { name: 'kiosk.walk_in_void', run: sweepUnacceptedWalkIns },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
     { name: 'data_requests.erase_sweep', run: sweepErasures },
@@ -158,6 +161,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
+    { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],

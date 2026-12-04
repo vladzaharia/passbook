@@ -152,10 +152,12 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `AUTH_DENIED_CAP` | wallet | The denied-request cap was hit. |
 | `DENIED_AUDIT` | wallet | Five or more denied-action audit failures in the window. |
 | `IDP_SCIM_BREAKER` | wallet | The SCIM breaker latched. |
+| `IDP_RULES_SWEEP_FAILED` | wallet | Five or more failed Polaris ID group listings in 30 minutes: adopted rule groups are held, not added. |
 | `CRON_HOOK_FAILED` | wallet | A cron hook threw. |
 | `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
 | `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
 | `IDENTITY_ROTATION_FAILED` | wallet | A managed identity rotation failed. |
+| `WALLET_SAMSUNG_SERVED_UNCONFIRMED` | wallet | A Samsung revoke closed a card that was served but never confirmed; the card may still be on a device. |
 | `ALERT_TEST` | wallet | `POST /api/v1/platform/alerts/test` (platform admin, recent sign-in) sends a test alert. |
 | `binding.unsafe_config` | polaris-binding | The binding refused an unsafe config. |
 | `binding.drift` | polaris-binding | Polaris ID state drifted from the ledger. |
@@ -421,7 +423,7 @@ passes keep the old one until a template change or Identities, Re-sign all rebui
 
 ### Request access inbox
 
-`vars.ACCESS_REQUEST_EMAIL` in `wrangler.jsonc` (`support@passbook.mobile`) receives the site's Request access form. Mail goes out through the `EMAIL` binding from `EMAIL_FROM`, with reply-to set to the person who asked, so replying answers them. `npm run deploy:check` refuses an empty or invalid value. If the form reports "Your request was not sent", check the logs for `marketing.access_unconfigured` (binding or address missing) or `marketing.access_failed` (send refused). Spam is limited by a hidden field and two rate limits (`RL_ACCESS`, `RL_ACCESS_ALL`); `marketing.access_limited` shows a burst.
+`vars.ACCESS_REQUEST_EMAIL` in `wrangler.jsonc` (`support@passbook.mobile`) receives the site's Request access form. Mail goes out through the `EMAIL` binding from `EMAIL_FROM`, with reply-to set to the person who asked, so replying answers them. `npm run deploy:check` refuses an empty or invalid value. If the form reports "Your request was not sent", check the logs for `marketing.access_unconfigured` (binding or address missing) or `marketing.access_failed` (send refused). Spam is limited by a hidden field, a Turnstile check (`marketing.turnstile_failed`: a post with no valid token gets 403, so a browser without script or with the widget blocked cannot send) and two rate limits (`RL_ACCESS`, `RL_ACCESS_ALL`); `marketing.access_limited` shows a burst.
 
 ## Cutover from schema 0024
 

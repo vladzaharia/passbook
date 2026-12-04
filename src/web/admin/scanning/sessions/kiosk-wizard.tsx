@@ -157,6 +157,7 @@ export function KioskWizard({
         result={{
           title: 'Not included',
           icon: <ShieldCheck aria-hidden />,
+          kind: 'notice',
           body: <IncludedGate feature={KIOSK} orgId={session.orgId} />,
         }}
       >
@@ -244,6 +245,7 @@ export function KioskWizard({
           ? {
               title: `Pair ${made.name}`,
               icon: <QrCode aria-hidden />,
+              kind: 'reveal',
               body: (
                 <PairingFace
                   scanner={{ ...made, mode: session.mode }}
@@ -256,6 +258,7 @@ export function KioskWizard({
             ? {
                 title: 'Not included',
                 icon: <ShieldCheck aria-hidden />,
+                kind: 'notice',
                 body: <QueryFailed error={gated} subject="kiosk" />,
               }
             : undefined

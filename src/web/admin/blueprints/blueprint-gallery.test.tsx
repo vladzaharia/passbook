@@ -368,7 +368,9 @@ describe('quick setup', () => {
     expect(await within(dialog).findByText('logo.png')).toBeInTheDocument();
     fireColor(within(dialog).getByLabelText('Custom colour'), '#aa3311');
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText('logo.png', { selector: 'dd, dd *' })).toBeInTheDocument();
+    expect(
+      within(await screen.findByRole('region', { name: 'Look' })).getByText('logo.png'),
+    ).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Create template' }));
     await waitFor(() => expect(bodies).toHaveLength(1));
     const [body] = bodies;
@@ -431,17 +433,18 @@ describe('quick setup', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     // Review lists every choice the request carries.
     const review = await screen.findByRole('region', { name: 'Look' });
-    const shown = Object.fromEntries(
-      within(review)
-        .getAllByRole('term')
-        .map((t) => [t.textContent, t.nextElementSibling?.textContent]),
-    );
-    expect(shown).toMatchObject({
-      Logo: 'logo.png',
-      Colour: '#aa3311',
-      'Stamps for a reward': '8',
-      Currency: 'CAD',
-    });
+    const rows = within(review)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent ?? '');
+    for (const [title, value] of [
+      ['Logo', 'logo.png'],
+      ['Colour', '#aa3311'],
+      ['Stamps for a reward', '8'],
+      ['Currency', 'CAD'],
+    ])
+      expect(rows.some((r) => r.includes(title as string) && r.includes(value as string))).toBe(
+        true,
+      );
     await user.click(await screen.findByRole('button', { name: 'Create template' }));
     await waitFor(() => expect(bodies).toHaveLength(1));
     const sent = bodies[0]?.version.manifest as {
@@ -536,7 +539,7 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     await screen.findByRole('heading', { name: 'Make it yours', level: 1 });
     expect((await axe(document.body)).violations).toEqual([]);
     await user.click(await screen.findByRole('button', { name: 'Next' }));
-    await screen.findByRole('heading', { name: 'Logo and colour' });
+    await screen.findByRole('heading', { name: 'Pick the look' });
     expect((await axe(document.body)).violations).toEqual([]);
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     await screen.findByRole('heading', { name: 'Check and create' });

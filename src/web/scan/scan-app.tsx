@@ -15,6 +15,8 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
+import { requestTypeCheck, watch } from './type-switch/state.ts';
+import { useTypeWatch } from './type-switch/use-type-watch.ts';
 import { pausedLine, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
@@ -74,6 +76,8 @@ function ScanBoot() {
         csrf: csrf.get,
         scope: () => scope.current,
         refreshConfig: () => refresh.current(),
+        type: () => watch.type,
+        typeChanged: requestTypeCheck,
       }),
     [csrf],
   );
@@ -83,6 +87,12 @@ function ScanBoot() {
   const { refetch } = session;
   const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
+  const unknownType = useTypeWatch(
+    api,
+    session.session,
+    session.phase === 'error',
+    session.refetch,
+  );
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
     code: string;
@@ -118,6 +128,7 @@ function ScanBoot() {
       previewPair(session.pairCode);
     }
   }, [session.pairCode, previewPair]);
+  if (unknownType) return unknownType;
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {
     if (session.session.workspace && session.session.workspace.session.status !== 'active')
       return (

@@ -1,3 +1,4 @@
+import type { AppliedType } from '../../../shared/contracts/scan-device-type.ts';
 import type { KioskStaffSession } from '../../../shared/contracts/scan-kiosk.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -38,7 +39,8 @@ export async function reportDeviceView(
   ctx: ServiceContext,
   actor: ScanActor,
   capabilities: Parameters<typeof reportScanDevice>[2],
+  applied?: AppliedType,
 ) {
-  const workspace = await reportScanDevice(ctx, actor, capabilities);
+  const workspace = await reportScanDevice(ctx, actor, capabilities, applied);
   return isKioskRole(actor.scanner?.deviceRole) ? await kioskStaffSession(ctx, actor) : workspace;
 }

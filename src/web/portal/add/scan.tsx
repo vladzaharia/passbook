@@ -2,7 +2,7 @@ import { Smartphone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { HOLDER_COPY } from '../../../shared/copy/holder.ts';
 import type { BuddyProps } from '../../ui/art/buddy-art.tsx';
-import { QrTile } from '../holder-qr.tsx';
+import { QrTile } from '../../ui/qr-tile.tsx';
 import './add.css';
 
 /** The buddy as the page draws it: the app's (its scene in view, click replay) or /p's (on load). */

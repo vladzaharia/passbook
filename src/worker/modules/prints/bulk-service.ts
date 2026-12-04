@@ -65,7 +65,7 @@ export async function startBulkPrint(
     try {
       if (oldKey) {
         // Key rotation: only a print under an older version is re-minted; the rest stay as they are.
-        const active = await activePrint(ctx.env.DB, pass.id);
+        const active = await activePrint(ctx.env.DB, pass.orgId, pass.id);
         if (!active || active.codeKeyVersion >= currentPrintKeyVersion(ctx.env)) {
           skipped.push({ id: pass.id, code: 'PRINT_CURRENT' });
           continue;
@@ -139,7 +139,7 @@ export async function startBulkPrint(
   return { jobId, count: printed.length, skipped, operationId: op?.id ?? null };
 }
 
-type Who = { orgId: string; userId: string; mode: Mode };
+type Who = { orgId: string; userId: string; mode: Mode; seeAll?: boolean };
 
 /** The job's state for the user who started it, in its org and mode; anyone else gets "not found". */
 export async function bulkPrintStatus(
