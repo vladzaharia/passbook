@@ -1,7 +1,7 @@
 import { claim, claimAdmin } from './breaker.ts';
 import { parseGroup } from './group-dto.ts';
 import { assertEditable, readGroups, readUser, writeGroups } from './groups.ts';
-import { ctxMeta, meta, noteCall, refund } from './ledger.ts';
+import { alert, ctxMeta, meta, noteCall, refund } from './ledger.ts';
 import { withLock } from './lock.ts';
 import { failure, ok, type Req } from './pocket-http.ts';
 import { assertCtx, assertSubject, memberWrites, refuse } from './policy.ts';
@@ -58,7 +58,7 @@ export function protectedApi(s: Shared): Pick<IdpRpc, 'setProtectedMember'> {
       if (!target) throw new IdpError('IDP_MISCONFIGURED', `The ${role} group is not placed.`);
       const dry = s.dry(c.dryRun);
       // `system` is self-declared by the caller, so the system ceiling is the effective one for users changes.
-      const bucket = c.dryRun
+      const bucket = dry
         ? 'preview'
         : admin
           ? member
@@ -70,22 +70,35 @@ export function protectedApi(s: Shared): Pick<IdpRpc, 'setProtectedMember'> {
 
       return call.ledgered(bucket, m, async (req, callId) => {
         let release = async () => {};
+        let sent = false;
         // What an unsent change gives back: its breaker claim and its budget. A dry run spends only `preview`.
+        // A failed refund must not replace the outcome it follows: it is alerted and the original goes on.
         const giveBack = async () => {
-          await release();
-          if (!c.dryRun) await refund(db, callId, bucket, m, deps.now());
+          try {
+            await release();
+            if (!dry) await refund(db, callId, bucket, m, deps.now());
+          } catch {
+            alert('error', 'binding.ledger_write_failed', { method: m.method, callId });
+          }
         };
         try {
           const out = await withLock(db, `s:${sub}`, deps.now, () =>
-            locked(req, callId, (f) => {
-              release = f;
-            }),
+            locked(
+              req,
+              callId,
+              (f) => {
+                release = f;
+              },
+              () => {
+                sent = true;
+              },
+            ),
           );
           if (out.result === 'already') await giveBack();
           return out;
         } catch (error) {
-          // A drift is found after the PUT went out, so that change counts; any earlier failure does not.
-          if (!(error instanceof IdpError && error.code === 'IDP_DRIFT')) await giveBack();
+          // Once the PUT went out the change counts, whatever came back (timeout, 5xx, failed read-back, drift).
+          if (!sent) await giveBack();
           throw error;
         }
       });
@@ -94,6 +107,7 @@ export function protectedApi(s: Shared): Pick<IdpRpc, 'setProtectedMember'> {
         req: Req,
         callId: string,
         onClaim: (release: () => Promise<void>) => void,
+        onSend: () => void,
       ) {
         const user = await readUser(req, r, sub);
         const check = (groups: string[]) =>
@@ -134,6 +148,7 @@ export function protectedApi(s: Shared): Pick<IdpRpc, 'setProtectedMember'> {
         check(fresh);
         const held = heldIn(fresh);
         if (done(held)) return { result: 'already' as const, dryRun: false };
+        onSend();
         await writeGroups(req, r, sub, fresh, member ? [target as string] : [], member ? [] : held);
         return { result, dryRun: false };
       }
