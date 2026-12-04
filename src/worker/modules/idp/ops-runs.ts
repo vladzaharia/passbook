@@ -106,7 +106,7 @@ export const notReady = () =>
 
 /** The stop for a gate that did not open: each reason says what is wrong and what fixes it. */
 export function gateStop(gate: Exclude<GateResult, { ok: true }>): AppError {
-  if (gate.why === 'frozen')
+  if (gate.why === 'frozen' || (gate.why === 'unsafe' && gate.frozen))
     return new AppError(
       'IDP_FROZEN',
       503,

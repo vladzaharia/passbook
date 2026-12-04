@@ -5,7 +5,7 @@ import {
   type SavedImportMappingSchema,
   SavedImportMappingsSchema,
 } from '../../../shared/contracts/pass-imports.ts';
-import { ValidationError } from '../../platform/errors.ts';
+import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from './http.ts';
 import type { ImportPlan } from './import-plan.ts';
@@ -26,7 +26,16 @@ export async function readMappings(
   orgId: string,
   templateId: string,
 ): Promise<Mappings> {
+  return (await loadMappings(ctx, orgId, templateId)).mappings;
+}
+
+/** `readMappings` with the stored text, which a write passes back to prove nothing changed since. */
+async function loadMappings(ctx: ServiceContext, orgId: string, templateId: string) {
   const json = await savedPlan(ctx.env.DB, orgId, templateId);
+  return { mappings: parseMappings(ctx, json), raw: json };
+}
+
+function parseMappings(ctx: ServiceContext, json: string | null): Mappings {
   if (json === null) return { saved: [], last: null };
   let raw: unknown = null;
   try {
@@ -48,9 +57,14 @@ async function writeMappings(
   a: TenantPassWrite,
   templateId: string,
   m: Mappings,
+  expected: string | null,
 ): Promise<void> {
   const value = { v: 2, saved: m.saved, ...(m.last ? { last: m.last } : {}) };
-  await savePlan(ctx, a, templateId, JSON.stringify(value), who(a));
+  if (!(await savePlan(ctx, a, templateId, JSON.stringify(value), who(a), expected)))
+    throw new ConflictError(
+      'The saved mappings changed. Reload and try again.',
+      'IMPORT_MAPPINGS_CHANGED',
+    );
 }
 
 /** Remembers the plan of a check as the unnamed last one; cell fixes belong to one file and are dropped. */
@@ -61,8 +75,23 @@ export async function rememberPlan(
   plan: ImportPlan,
 ): Promise<void> {
   const { overrides: _fixes, ...rest } = plan;
-  const m = await readMappings(ctx, a.orgId, templateId);
-  await writeMappings(ctx, a, templateId, { saved: m.saved, last: rest });
+  // The last plan is a convenience: a concurrent check that wins the write is retried once on its result.
+  for (let attempt = 0; ; attempt++) {
+    const { mappings: m, raw } = await loadMappings(ctx, a.orgId, templateId);
+    try {
+      await writeMappings(ctx, a, templateId, { saved: m.saved, last: rest }, raw);
+      return;
+    } catch (error) {
+      if (!(error instanceof ConflictError)) throw error;
+      if (attempt > 0) {
+        ctx.log.warn('pass_import.plan_not_remembered', {
+          orgId: a.orgId,
+          code: 'IMPORT_MAPPINGS_CHANGED',
+        });
+        return;
+      }
+    }
+  }
 }
 
 const fold = (h: string) => h.trim().toLowerCase();
@@ -89,7 +118,7 @@ export async function putSaved(
   templateId: string,
   mapping: Omit<SavedMapping, 'savedAt'>,
 ): Promise<SavedMapping[]> {
-  const m = await readMappings(ctx, a.orgId, templateId);
+  const { mappings: m, raw } = await loadMappings(ctx, a.orgId, templateId);
   const { overrides: _fixes, ...plan } = mapping.plan;
   const next: SavedMapping = { ...mapping, plan, savedAt: ctx.clock.now() };
   const others = m.saved.filter((s) => s.name !== mapping.name);
@@ -100,7 +129,7 @@ export async function putSaved(
       'IMPORT_MAPPINGS_FULL',
     );
   const saved = [...others, next];
-  await writeMappings(ctx, a, templateId, { saved, last: m.last });
+  await writeMappings(ctx, a, templateId, { saved, last: m.last }, raw);
   return saved;
 }
 
@@ -110,9 +139,9 @@ export async function deleteSaved(
   templateId: string,
   name: string,
 ): Promise<SavedMapping[]> {
-  const m = await readMappings(ctx, a.orgId, templateId);
+  const { mappings: m, raw } = await loadMappings(ctx, a.orgId, templateId);
   const saved = m.saved.filter((s) => s.name !== name);
   if (saved.length !== m.saved.length)
-    await writeMappings(ctx, a, templateId, { saved, last: m.last });
+    await writeMappings(ctx, a, templateId, { saved, last: m.last }, raw);
   return saved;
 }

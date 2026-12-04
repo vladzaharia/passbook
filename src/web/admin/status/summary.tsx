@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { RefreshCw } from 'lucide-react';
+import { BellRing, RefreshCw } from 'lucide-react';
 import { cn } from '@/web/lib/cn.ts';
 import { useChangeCount } from '@/web/lib/motion.ts';
 import { statusOf } from '@/web/lib/status.ts';
@@ -16,6 +16,8 @@ export function Summary({
   checks,
   rechecking,
   onRecheck,
+  onTestAlert,
+  testingAlert = false,
 }: {
   components: readonly Component[];
   checkedAt: number;
@@ -23,6 +25,9 @@ export function Summary({
   checks: number;
   rechecking: boolean;
   onRecheck: () => void;
+  /** Set for platform admins only. */
+  onTestAlert?: () => void;
+  testingAlert?: boolean;
 }) {
   const tone = overallTone(components);
   const t = OVERALL_TONE[tone];
@@ -76,6 +81,17 @@ export function Summary({
         >
           Recheck
         </Button>
+        {onTestAlert ? (
+          <Button
+            variant="outline"
+            busy="spin"
+            loading={testingAlert}
+            iconStart={<BellRing aria-hidden />}
+            onClick={onTestAlert}
+          >
+            Send test alert
+          </Button>
+        ) : null}
         <Button asChild variant="outline">
           <Link to="/admin/audit">View audit log</Link>
         </Button>

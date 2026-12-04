@@ -46,6 +46,8 @@ const FILTERS: Record<string, (value: string) => string> = {
   url: (value) => encodeURIComponent(value),
   // Forces a string, e.g. for semantic amounts that must not be numbers.
   str: (value) => value,
+  // Opts out of the automatic escaping of markup targets such as attributedValue.
+  raw: (value) => value,
 };
 
 const BLOCKED = new Set(['__proto__', 'constructor', 'prototype']);
@@ -126,7 +128,9 @@ export function checkExpr(expr: Expr): string | null {
 export function recodingFilter(expr: Expr): string | undefined {
   if (typeof expr !== 'string') return undefined;
   try {
-    return parse(expr).find((p) => p.filter !== undefined && p.filter !== 'str')?.filter;
+    return parse(expr).find(
+      (p) => p.filter !== undefined && p.filter !== 'str' && p.filter !== 'raw',
+    )?.filter;
   } catch (error) {
     if (error instanceof ExprError) return undefined;
     throw error;
@@ -193,17 +197,26 @@ function stringify(value: Json | undefined): string {
 }
 
 /** Interpolation and lookups only; no loops or functions, so evaluation is bounded. */
-export function evaluate(expr: Expr, scope: ExprScope): Json | undefined {
+export function evaluate(
+  expr: Expr,
+  scope: ExprScope,
+  opts: { escapeHtml?: boolean } = {},
+): Json | undefined {
   if (typeof expr !== 'string') return expr.const;
   const parts = parse(expr);
   const first = parts[0];
-  if (parts.length === 1 && first?.path && !first.filter) return lookupPath(first.path, scope);
+  if (parts.length === 1 && first?.path && !first.filter) {
+    const found = lookupPath(first.path, scope);
+    return opts.escapeHtml && typeof found === 'string' ? FILTERS.html?.(found) : found;
+  }
   let out = '';
   for (const part of parts) {
     if (part.literal !== undefined) out += part.literal;
     else if (part.path) {
       const text = stringify(lookupPath(part.path, scope));
-      out += part.filter ? (FILTERS[part.filter]?.(text) ?? text) : text;
+      const filtered = part.filter ? (FILTERS[part.filter]?.(text) ?? text) : text;
+      const skip = part.filter === 'html' || part.filter === 'raw';
+      out += opts.escapeHtml && !skip ? (FILTERS.html?.(filtered) ?? filtered) : filtered;
     }
     if (out.length > EXPR_LIMITS.output)
       throw new ExprError(`Result is longer than ${EXPR_LIMITS.output} characters`, expr);

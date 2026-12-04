@@ -6,10 +6,12 @@ import type {
 } from '../../../shared/contracts/scan-badges.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { spendOutstandingLinks } from '../passes/linked-delivery.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
 import { audited } from './repo-admin-grant.ts';
+import { disownedLinkOf } from './repo-approvals.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
 import { badgeTags, badgeTagsAre, passesByMember } from './repo-staff-badge-admin.ts';
 import {
@@ -84,6 +86,18 @@ async function passOf(
   return facts;
 }
 
+/** A pass whose holder said "Not me" is linked again only after its code is rotated: the old static code is dead then. */
+async function refuseDisowned(ctx: ServiceContext, passId: string): Promise<void> {
+  const link = await disownedLinkOf(ctx.env.DB, passId);
+  if (!link) return;
+  const now = link.scanCode ? await sha256Hex(link.scanCode) : null;
+  if (link.codeHash === null || link.codeHash === now)
+    throw new ConflictError(
+      'The holder said an approval was not them. Rotate the pass code, then link it again.',
+      'BADGE_PASS_DISOWNED',
+    );
+}
+
 function linkRefused(error: unknown): never {
   const refusal = classifyBadgeLinkError(error);
   if (refusal === 'pass_linked')
@@ -109,6 +123,7 @@ export async function linkBadge(
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const pass = await passOf(ctx, authority, input);
   const passId = pass.id;
+  await refuseDisowned(ctx, passId);
   const tags = await badgeTags(ctx.env.DB, orgId, authority.mode, passId);
   const tagIds = tags.map((t) => t.id);
   const accepted = [...new Set(input.acceptedTags ?? [])];

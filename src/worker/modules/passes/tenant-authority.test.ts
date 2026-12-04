@@ -1521,10 +1521,10 @@ describe('bulk selection and reissue authority', () => {
       operator.session.headers,
       action([foreign.id, unique()]),
     );
-    expect(foreignFirst.status).toBe(403);
-    expect(foreignFirstMissing.status).toBe(403);
-    expect(await foreignFirst.json()).toMatchObject({ code: 'FORBIDDEN' });
-    expect(await foreignFirstMissing.json()).toMatchObject({ code: 'FORBIDDEN' });
+    expect(foreignFirst.status).toBe(404);
+    expect(foreignFirstMissing.status).toBe(404);
+    expect(await foreignFirst.json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
+    expect(await foreignFirstMissing.json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
     expect(
       (await bulk('bulk', operator.session.headers, action([live.id, foreign.id]))).status,
     ).toBe(404);

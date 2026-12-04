@@ -11434,6 +11434,10 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAlertsSendTestResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PlatformAppleCallsListQuery struct {
 	Since *int64 `json:"since,omitempty"`
 }
@@ -14371,6 +14375,10 @@ type PlatformIdpScimBreakerClearResponseOperationStepsItem struct {
 	Group         *string `json:"group"`
 	StartedAt     *int64  `json:"startedAt"`
 	FinishedAt    *int64  `json:"finishedAt"`
+}
+
+type PlatformIdpScimTokenRevokeResponse struct {
+	Revoked bool `json:"revoked"`
 }
 
 type PlatformIdpScimTokenRotateBody = PlatformIdpScimTokenRotateParams
@@ -25086,6 +25094,10 @@ type TerminalActParamsApproval2 struct {
 }
 
 type TerminalActParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalActParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 
@@ -25213,6 +25225,10 @@ type TerminalScansUndoParamsApproval2 struct {
 }
 
 type TerminalScansUndoParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalScansUndoParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 

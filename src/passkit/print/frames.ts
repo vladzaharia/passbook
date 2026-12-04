@@ -54,6 +54,12 @@ export const pageRect = (size: PaperSize): Rect => ({
   h: PAPER_SPECS[size].heightMm,
 });
 
+/**
+ * The page a frame is written on. Frames are portrait pages, so a Ledger frame is a Tabloid frame
+ * that the sheet turns a quarter; layout and `checkDesign` both place it on the Tabloid page.
+ */
+export const layoutPage = (size: PaperSize): Rect => pageRect(size === 'ledger' ? 'tabloid' : size);
+
 export interface Placed {
   slot: Slot;
   rect: Rect;

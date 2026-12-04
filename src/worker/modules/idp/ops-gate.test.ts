@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { idpCheck } from '../../../shared/operations/kinds/idp.ts';
 import { idpOffboard } from '../../../shared/operations/kinds/idp-offboard.ts';
@@ -27,17 +27,37 @@ describe('openGate', () => {
     expect(await gateOf()).toEqual({ ok: false, why: 'frozen' });
     rig.idp.frozen = false;
     reportUnsafe(['role_unplaced:platform_admin']);
-    expect(await gateOf()).toEqual({ ok: false, why: 'unsafe', setupBlock: [] });
+    expect(await gateOf()).toEqual({ ok: false, why: 'unsafe', setupBlock: [], frozen: false });
     reportUnsafe(['group_not_found:console'], ['group_not_found:console']);
     expect(await gateOf()).toEqual({
       ok: false,
       why: 'unsafe',
       setupBlock: ['group_not_found:console'],
+      frozen: false,
     });
     reportUnsafe([]);
     rig.idp.failNext('IDP_UPSTREAM', 'health');
     expect(await gateOf()).toEqual({ ok: false, why: 'unavailable' });
   });
+});
+
+it('logs IDP_FROZEN when frozen and unsafe at once', async () => {
+  rig.idp.frozen = true;
+  reportUnsafe(['role_unplaced:platform_admin']);
+  const logs: unknown[] = [];
+  const ctx = createJobContext(rig.h.env, 'test', { clock: rig.h.clock });
+  const warn = vi.spyOn(ctx.log, 'warn').mockImplementation((...a: unknown[]) => void logs.push(a));
+  expect(await openGate(ctx, idpClient(rig.h.env, ctx.log), 'idp.test')).toEqual({
+    ok: false,
+    why: 'unsafe',
+    setupBlock: [],
+    frozen: true,
+  });
+  expect(logs).toContainEqual([
+    'idp.test.not_ready',
+    expect.objectContaining({ code: 'IDP_FROZEN' }),
+  ]);
+  warn.mockRestore();
 });
 
 describe('a check that cannot start', () => {
@@ -56,6 +76,14 @@ describe('a check that cannot start', () => {
     });
     expect(error).toMatchObject({ code: 'IDP_FROZEN', step: 'connect' });
     expect(text('IDP_FROZEN')).toBe('Polaris ID changes are paused. Ask the PassBook owner.');
+  });
+
+  it('says the changes are paused when frozen and unsafe at once', async () => {
+    const error = await failure(() => {
+      rig.idp.frozen = true;
+      reportUnsafe(['role_unplaced:platform_admin']);
+    });
+    expect(error).toMatchObject({ code: 'IDP_FROZEN', step: 'connect' });
   });
 
   it('says Set up is not finished', async () => {

@@ -309,6 +309,24 @@
       ]
     },
     {
+      "code": "ALERTS_SYNC_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "ALERTS_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "ALREADY_PERSONALIZED",
       "statuses": [
         409
@@ -626,6 +644,24 @@
       ]
     },
     {
+      "code": "APPROVAL_LEVEL",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "APPROVAL_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403
@@ -690,6 +726,15 @@
     },
     {
       "code": "ASC_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "ASC_FROZEN",
       "statuses": [
         409
       ],
@@ -935,10 +980,6 @@
         403,
         409
       ],
-      "primary": [
-        403,
-        409
-      ],
       "modules": [
         "scan"
       ]
@@ -954,6 +995,15 @@
     },
     {
       "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_DISOWNED",
       "statuses": [
         409
       ],
@@ -1149,6 +1199,24 @@
     },
     {
       "code": "BREAKGLASS_DISABLED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "BREAKGLASS_EMAIL_TAKEN",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "BREAKGLASS_UNLINKED",
       "statuses": [
         403
       ],
@@ -1820,6 +1888,15 @@
       "code": "CONNECTION_DISABLED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_FILE_UNREADABLE",
+      "statuses": [
+        500
       ],
       "modules": [
         "connections"
@@ -3971,6 +4048,15 @@
       ]
     },
     {
+      "code": "IMPORT_FILE_TOO_LARGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "IMPORT_HAS_ERRORS",
       "statuses": [
         409
@@ -3999,6 +4085,15 @@
     },
     {
       "code": "IMPORT_ID_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "IMPORT_MAPPINGS_CHANGED",
       "statuses": [
         409
       ],
@@ -5499,6 +5594,24 @@
       ]
     },
     {
+      "code": "OVERRIDE_FACTOR",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "OVERRIDE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "OVER_NEW_LIMIT",
       "statuses": [
         409
@@ -6135,6 +6248,15 @@
       ]
     },
     {
+      "code": "PRINT_STAFF_ISSUED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
       "code": "PRINT_STAFF_ONLY",
       "statuses": [
         403
@@ -6241,6 +6363,15 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "PUSH_TOKEN_UNSEALABLE",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "apple"
       ]
     },
     {

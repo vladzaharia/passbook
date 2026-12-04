@@ -18,6 +18,7 @@
       "migrations_dir": "migrations"
     }
   ],
+  "tail_consumers": [{ "service": "alerts" }],
   "secrets": { "required": ["ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID"] },
   "observability": { "enabled": true }
 }

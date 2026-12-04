@@ -15,8 +15,9 @@ const dist = join(root, 'dist/client');
  * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
 export const BUDGET_BYTES = 230_000;
 /** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
- * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan. */
-export const SCAN_BUDGET_BYTES = 134_500;
+ * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
+ * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy). */
+export const SCAN_BUDGET_BYTES = 135_000;
 /**
  * The developer portal's initial load (developers.html), scripts and stylesheets, in gzip bytes.
  * The pages are prerendered, so this is only the enhancement script and the page CSS; the console,
@@ -87,7 +88,8 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   console: WB_TOOL_BUDGET_BYTES,
   events: WB_TOOL_BUDGET_BYTES,
   // 81_000 since 2026-12-03: shared chunks the route loads grew from 80,447 to 80,530 B across sweeps 18 to 22
-  // (sign-in, connectors, print), with no change in the tool itself. The limit left 18 B of room.
+  // (sign-in, connectors, print), with no change in the tool itself; the portal approvals route (BL6) adds its
+  // registration to the entry every tool route loads (+265 B).
   home: 81_000,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,

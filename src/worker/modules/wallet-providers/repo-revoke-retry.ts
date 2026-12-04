@@ -1,5 +1,6 @@
 import { all, run } from '../../platform/db.ts';
 import type { WalletMode, WalletProvider } from './instance-types.ts';
+import { breakerOpenSql } from './repo-rate-breaker.ts';
 
 export interface StrandedRevoke {
   instanceId: string;
@@ -36,10 +37,11 @@ export function listStrandedRevokes(
       LEFT JOIN wallet_revoke_retries r ON r.instance_id = i.id
         AND r.lifecycle_generation = op.lifecycle_generation
       WHERE i.lifecycle = 'revoking' AND op.kind = 'revoke' AND op.state = 'failed'
-        AND op.last_result_at IS NOT NULL AND r.stopped_at IS NULL)
+        AND op.last_result_at IS NOT NULL AND r.stopped_at IS NULL
+        AND NOT ${breakerOpenSql('i.id')})
     WHERE dueAt <= ?
     ORDER BY dueAt, instanceId LIMIT ?`,
-    [now, limit],
+    [now, now, limit],
   );
 }
 

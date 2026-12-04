@@ -4140,7 +4140,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesRotateLinkResult:
-        """Rotate the download link `POST /api/v1/passes/{id}/rotate-link`"""
+        """Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rotate-link", result=m.PassesRotateLinkResult, **opts)
 
     def send_email(

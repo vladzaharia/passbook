@@ -60177,6 +60177,20 @@
           "ok"
         ]
       },
+      "PlatformAlertsSendTestResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PlatformIdpCheckParams": {
         "type": "object",
         "properties": {
@@ -61606,6 +61620,18 @@
         "required": [
           "operation"
         ]
+      },
+      "PlatformIdpScimTokenRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "additionalProperties": false
       },
       "PlatformIdpRetrieveResponse": {
         "type": "object",
@@ -113392,6 +113418,20 @@
               {
                 "type": "object",
                 "properties": {
+                  "overrideId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "overrideId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
                   "approveAs": {
                     "type": "string",
                     "minLength": 1,
@@ -113490,6 +113530,20 @@
                 },
                 "required": [
                   "requestId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "overrideId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "overrideId"
                 ],
                 "additionalProperties": false
               },
@@ -133060,7 +133114,8 @@
         "x-public": true,
         "x-codes": [
           "BREAKGLASS_DISABLED",
-          "EMAIL_CONFLICT",
+          "BREAKGLASS_EMAIL_TAKEN",
+          "BREAKGLASS_UNLINKED",
           "NOT_FOUND",
           "RATE_LIMITED"
         ]
@@ -135677,6 +135732,324 @@
           "NO_RECIPIENT",
           "PASS_NOT_FOUND",
           "PASS_VOIDED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/approvals": {
+      "get": {
+        "summary": "Overrides approved with my badge",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "device": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "requester": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "granted",
+                              "used",
+                              "disowned"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "summary",
+                          "device",
+                          "at",
+                          "requester",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
+                      "summary": "Refund approved",
+                      "device": "iPhone 15",
+                      "at": 1795570500000,
+                      "requester": "Sam K.",
+                      "state": "granted"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeApprovals",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "list",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/me/approvals/{id}": {
+      "get": {
+        "summary": "One override approved with my badge",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "requester": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "granted",
+                        "used",
+                        "disowned"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "summary",
+                    "device",
+                    "at",
+                    "requester",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+                  "summary": "Refund approved",
+                  "device": "iPhone 15",
+                  "at": 1795570500000,
+                  "requester": "Sam K.",
+                  "state": "granted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeApprovalsById",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "retrieve",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/approvals/{id}/not-me": {
+      "post": {
+        "summary": "Say an approval made with my badge was not me",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "note": "I was not at the door at that time."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeApprovalsByIdNotMe",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "revoke",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -162118,6 +162491,63 @@
         ]
       }
     },
+    "/api/v1/platform/alerts/test": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:status",
+        "summary": "Send a test alert to the alert recipients",
+        "tags": [
+          "status"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAlertsSendTestResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.postPlatformAlertsTest",
+        "x-sdk": {
+          "resource": "platform.alerts",
+          "method": "sendTest"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/platform/idp/reconcile": {
       "post": {
         "security": [
@@ -162758,6 +163188,64 @@
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/idp/scim-token/revoke": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:settings",
+        "summary": "Emergency stop: retire the active SCIM token now. A person signed in with Polaris ID only, never a key. Rotate afterwards to give Polaris ID a new one.",
+        "operationId": "polaris-setup.postPlatformIdpScimTokenRevoke",
+        "tags": [
+          "polaris-setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformIdpScimTokenRevokeResponse"
+                },
+                "example": {
+                  "revoked": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.idp.scimToken",
+          "method": "revoke"
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED"
         ]
       }
     },
@@ -178334,6 +178822,7 @@
           "MATCH_NEEDS_TEMPLATE",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "ORG_SCOPE_TOO_WIDE",
@@ -178696,6 +179185,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179014,6 +179504,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179116,6 +179607,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179410,6 +179902,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -179978,6 +180471,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -180087,6 +180581,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -180187,6 +180682,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -180267,6 +180763,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -180281,7 +180778,7 @@
     },
     "/api/v1/passes/{id}/rotate-link": {
       "post": {
-        "summary": "Rotate the download link",
+        "summary": "Rotate the download link and email it to the holder",
         "tags": [
           "passes"
         ],
@@ -180345,22 +180842,38 @@
           "conditional": true
         },
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
           "BADGE_LINKED_ADMIN_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
           "PASS_TRANSFER_PENDING",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
           "STEP_UP_REQUIRED",
+          "TEMPLATE_RELEASE_CHANGED",
           "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -180558,6 +181071,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -180671,6 +181185,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -181021,6 +181536,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -181366,6 +181882,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -181834,6 +182351,7 @@
           "MEMBER_PHOTO_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -182024,6 +182542,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -182136,6 +182655,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -182362,6 +182882,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -183531,6 +184052,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -184004,6 +184526,7 @@
           "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
+          "PRINT_STAFF_ISSUED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -184352,6 +184875,7 @@
           "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
+          "PRINT_STAFF_ISSUED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -184460,6 +184984,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -184585,6 +185110,7 @@
           "PRINT_CLAIMED",
           "PRINT_NOT_ACTIVE",
           "PRINT_NOT_FOUND",
+          "PRINT_STAFF_ISSUED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -184671,6 +185197,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
@@ -184775,6 +185302,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
@@ -184871,6 +185399,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "PRINT_NOT_FOUND",
@@ -184957,6 +185486,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -185042,6 +185572,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -185677,6 +186208,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -185980,6 +186512,7 @@
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_MAPPINGS_FULL",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -186079,6 +186612,7 @@
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "IMPORT_MAPPINGS_CHANGED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MODE_LIVE_REQUIRED",
@@ -186528,7 +187062,9 @@
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_COLUMN_MISSING",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
           "IMPORT_PLAN_INVALID",
           "INVALID_API_KEY",
@@ -187090,6 +187626,7 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
           "IMPORT_NOT_FOUND",
           "INVALID_API_KEY",
@@ -187496,7 +188033,9 @@
           "IMPORT_COLUMN_MISSING",
           "IMPORT_EXPIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
           "IMPORT_PLAN_INVALID",
           "IMPORT_STATE",
@@ -192703,6 +193242,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -206860,6 +207400,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -223180,6 +223721,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -223188,6 +223731,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -223230,6 +223774,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -223615,6 +224161,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -223623,6 +224171,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -223666,6 +224215,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -224053,6 +224604,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -224061,6 +224614,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -224104,6 +224658,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -224412,6 +224968,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -224420,6 +224978,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -224463,6 +225022,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -225112,6 +225673,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -225120,6 +225683,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -225163,6 +225727,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -225478,6 +226044,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -225486,6 +226054,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -225529,6 +226098,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -228311,6 +228882,20 @@
                             },
                             "required": [
                               "requestId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "overrideId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "overrideId"
                             ],
                             "additionalProperties": false
                           },
@@ -231338,6 +231923,7 @@
         ],
         "x-codes": [
           "ACTOR_CHANGED",
+          "APPROVAL_LEVEL",
           "AUTHORITY_DENIED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -231345,6 +231931,7 @@
           "LINEAGE_CHANGED",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -231788,6 +232375,816 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/approvals/override": {
+      "post": {
+        "summary": "Open an in-person override for an action",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "act"
+                        ]
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "idempotencyKey": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                          },
+                          "input": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1024
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "camera",
+                                      "wedge",
+                                      "nfc",
+                                      "manual"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "method"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "passId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "manual"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "passId",
+                                  "method"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tag": {
+                                    "type": "object",
+                                    "properties": {
+                                      "uid": {
+                                        "type": "string",
+                                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                                      },
+                                      "uidRandom": {
+                                        "type": "boolean"
+                                      },
+                                      "tech": {
+                                        "type": "string",
+                                        "enum": [
+                                          "a",
+                                          "b",
+                                          "isodep",
+                                          "v",
+                                          "f",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "type2",
+                                          "type3",
+                                          "type4",
+                                          "type5",
+                                          "classic",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "chip": {
+                                        "type": "string",
+                                        "maxLength": 40,
+                                        "pattern": "^[\\x20-\\x7E]*$"
+                                      },
+                                      "ndefWritable": {
+                                        "type": "boolean"
+                                      },
+                                      "capacity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 65535
+                                      },
+                                      "locked": {
+                                        "type": "boolean"
+                                      },
+                                      "ndef": {
+                                        "type": "object",
+                                        "properties": {
+                                          "type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "U",
+                                              "T"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "type",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "incomplete": {
+                                        "type": "boolean"
+                                      },
+                                      "record": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200,
+                                        "pattern": "^[A-Za-z0-9_-]+$"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "native",
+                                          "webnfc",
+                                          "reader",
+                                          "keyboard"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "tech",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "nfc"
+                                    ]
+                                  },
+                                  "passId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "chooseOf": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "choice": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 7
+                                  }
+                                },
+                                "required": [
+                                  "tag",
+                                  "method"
+                                ]
+                              }
+                            ]
+                          },
+                          "clientTs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "dayStart": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "scope": {
+                            "type": "object",
+                            "properties": {
+                              "setupId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "orgId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "eventId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "templateIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "maxItems": 100
+                              },
+                              "timeZone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "orgId",
+                              "timeZone"
+                            ]
+                          },
+                          "actionId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "auto"
+                                ]
+                              }
+                            ]
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "value": {},
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out"
+                            ]
+                          },
+                          "overrideOf": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "expectedVersion": {
+                            "type": "integer"
+                          },
+                          "group": {
+                            "type": "string",
+                            "enum": [
+                              "bundle"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "idempotencyKey",
+                          "input",
+                          "clientTs",
+                          "actionId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "undo"
+                        ]
+                      },
+                      "scanId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "idempotencyKey": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                          },
+                          "scope": {
+                            "type": "object",
+                            "properties": {
+                              "setupId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "orgId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "eventId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "templateIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "maxItems": 100
+                              },
+                              "timeZone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "orgId",
+                              "timeZone"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "idempotencyKey"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "scanId",
+                      "request"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "example": {
+                "kind": "act",
+                "request": {
+                  "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                  "input": {
+                    "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                    "method": "camera"
+                  },
+                  "clientTs": 18,
+                  "dayStart": 34,
+                  "scope": {
+                    "setupId": "0193a1b2-7c00-7000-8000-7a96cd10b8d2",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "timeZone": "America/Los_Angeles"
+                  },
+                  "actionId": "admit"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "challenge": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "max": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "holder": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "device": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "action",
+                        "amount",
+                        "max",
+                        "reason",
+                        "holder",
+                        "device"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "challenge",
+                    "summary",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "challenge": "0193a1b2-7c00-7000-8000-000000000081",
+                  "summary": {
+                    "action": "issue",
+                    "amount": 14,
+                    "max": 2,
+                    "reason": null,
+                    "holder": "Ada Example",
+                    "device": "iPhone 15"
+                  },
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanApprovalsOverride",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "openOverride",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ASSET_SLOT",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_ALLOWED",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/approvals/override/{id}": {
+      "post": {
+        "summary": "Present a Manager badge, then the PIN, to grant an override",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "read": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "camera",
+                                  "wedge",
+                                  "nfc"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "method"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "tag": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string",
+                                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                                  },
+                                  "uidRandom": {
+                                    "type": "boolean"
+                                  },
+                                  "tech": {
+                                    "type": "string",
+                                    "enum": [
+                                      "a",
+                                      "b",
+                                      "isodep",
+                                      "v",
+                                      "f",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "type2",
+                                      "type3",
+                                      "type4",
+                                      "type5",
+                                      "classic",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "chip": {
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "pattern": "^[\\x20-\\x7E]*$"
+                                  },
+                                  "ndefWritable": {
+                                    "type": "boolean"
+                                  },
+                                  "capacity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 65535
+                                  },
+                                  "locked": {
+                                    "type": "boolean"
+                                  },
+                                  "ndef": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "U",
+                                          "T"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "incomplete": {
+                                    "type": "boolean"
+                                  },
+                                  "record": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "native",
+                                      "webnfc",
+                                      "reader",
+                                      "keyboard"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "tech",
+                                  "source"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "nfc"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "tag",
+                              "method"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "read"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "challenge": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "challenge",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "example": {
+                "read": {
+                  "code": "NW7K2Q",
+                  "method": "camera"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "overrideId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "overrideId",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "overrideId": "0193a1b2-7c00-7000-8000-71cf3b5eb920",
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanApprovalsOverrideById",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "confirmOverride",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -234714,6 +236111,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -234722,6 +236121,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -234765,6 +236165,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -235032,6 +236434,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -235040,6 +236444,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -235083,6 +236488,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -243890,6 +245297,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -243898,6 +245307,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -243942,6 +245352,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -244190,6 +245602,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -244198,6 +245612,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244242,6 +245657,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -244490,6 +245907,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -244498,6 +245917,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244542,6 +245962,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -249038,6 +250460,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -249046,6 +250470,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -249090,6 +250515,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -249319,6 +250746,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -249327,6 +250756,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -249371,6 +250801,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -250279,6 +251711,7 @@
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -251982,6 +253415,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -251990,6 +253425,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -252034,6 +253470,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -252263,6 +253701,8 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -252271,6 +253711,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -252315,6 +253756,8 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",

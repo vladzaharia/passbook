@@ -81,7 +81,7 @@ describe('member photo writes as grants', () => {
     await assertNoLeakedGrants(kit.env.DB);
   });
 
-  it('refuses a revoked membership with 403 and writes nothing', async () => {
+  it('refuses a revoked membership with 404 and writes nothing', async () => {
     const actor = await operator();
     const pass = await kit.pass();
     await run(kit.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE id = ?', [
@@ -89,7 +89,7 @@ describe('member photo writes as grants', () => {
       actor.membershipId,
     ]);
     const put = await fx.api(pass.id, 'PUT', { png: encoded, includeInPass: false }, actor.headers);
-    await expectProblem(put, 403, 'FORBIDDEN');
+    await expectProblem(put, 404, 'PASS_NOT_FOUND');
     expect(await row(pass.id)).toBeNull();
   });
 
