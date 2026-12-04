@@ -13,35 +13,20 @@ const existing = {
 const created = { mode: 'new', name: 'Rain City Fit', slug: 'rain-city-fit' } as const;
 
 describe('CreatePlatformInvitationSchema personal', () => {
-  it('defaults to on with developer or an org, off otherwise', () => {
-    expect(CreatePlatformInvitationSchema.parse({ ...base, developer: true }).personal).toBe(true);
-    expect(CreatePlatformInvitationSchema.parse({ ...base, org: existing }).personal).toBe(true);
-    expect(CreatePlatformInvitationSchema.parse({ ...base, groups: ['staff'] }).personal).toBe(
-      false,
-    );
-    expect(
-      CreatePlatformInvitationSchema.parse({ ...base, developer: true, support: true }).personal,
-    ).toBe(true);
+  it('defaults to off', () => {
+    expect(CreatePlatformInvitationSchema.parse({ ...base, developer: true }).personal).toBe(false);
+    expect(CreatePlatformInvitationSchema.parse({ ...base, org: existing }).personal).toBe(false);
   });
 
-  it('can be turned off with developer', () => {
-    const r = CreatePlatformInvitationSchema.parse({ ...base, developer: true, personal: false });
-    expect(r.personal).toBe(false);
+  it('is valid on its own', () => {
+    const r = CreatePlatformInvitationSchema.safeParse({ ...base, personal: true });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.personal).toBe(true);
   });
 
   it('is accepted with an org instead of developer', () => {
     const r = CreatePlatformInvitationSchema.safeParse({ ...base, org: created, personal: true });
     expect(r.success).toBe(true);
-  });
-
-  it('is refused without developer or an org, even beside a group', () => {
-    const r = CreatePlatformInvitationSchema.safeParse({
-      ...base,
-      groups: ['staff'],
-      personal: true,
-    });
-    expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0]?.path).toEqual(['personal']);
   });
 });
 

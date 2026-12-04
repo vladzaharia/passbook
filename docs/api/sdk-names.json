@@ -2279,6 +2279,12 @@
     "sdk": false,
     "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
   },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
+    "resource": "scanStaff.badges",
+    "method": "newSetupCode",
+    "sdk": false,
+    "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
+  },
   "scan-staff.postScanStaffByIdBadgePinReset": {
     "resource": "scanStaff",
     "method": "resetBadgePin",
@@ -3816,5 +3822,17 @@
     "method": "unpairDevice",
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "me.getMeBadges": {
+    "resource": "me.badges",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "resource": "me.badges",
+    "method": "setPin",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   }
 }

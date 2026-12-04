@@ -28,9 +28,15 @@ export const Frame = z.strictObject({
   drop: z.array(Id).optional(),
   /** Overrides the design's `punch` for this frame. */
   punch: z.boolean().optional(),
-  /** Regions without a `region` slot: an alias of another region (they share its space) or `none` (03 3.2). */
+  /**
+   * Regions without a `region` slot: an alias of another region (they share its space), `none` (03 3.2),
+   * or `omit`: the region exists and keeps its blocks at every size, but this short strip draws none.
+   */
   regions: z
-    .partialRecord(BlockRegionName, z.union([BlockRegionName, z.literal('none')]))
+    .partialRecord(
+      BlockRegionName,
+      z.union([BlockRegionName, z.literal('none'), z.literal('omit')]),
+    )
     .optional(),
   /** The design's own block list per region, drawn until the org saves one (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block).max(8)).optional(),
