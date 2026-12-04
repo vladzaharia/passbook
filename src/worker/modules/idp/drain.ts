@@ -151,11 +151,6 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
   for (const part of chunk(adds, BATCH))
     await send(env, who, { add: part }, 'drain', touched, grants, open);
 
-  await usersStep(env, who, {
-    wanted: !wantsNothing && desired.users,
-    present: lookup.roles.includes('users'),
-    ready: account === 'ready',
-  });
   if (wantsNothing && lookup.class === 'created' && !lookup.disabled) await disable(env, who);
   if (!dry) {
     const wantsDeveloper = !wantsNothing && desired.targets.has('developer');
@@ -173,6 +168,11 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
         adding: adds.includes('personal'),
       });
   }
+  await usersStep(env, who, {
+    wanted: !wantsNothing && desired.users,
+    present: lookup.roles.includes('users'),
+    ready: account === 'ready',
+  });
   return everyTarget.size;
 }
 
