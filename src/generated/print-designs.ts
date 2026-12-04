@@ -96,7 +96,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "title",
+                "id": "event",
                 "box": {
                   "l": 29,
                   "t": 17.09,
@@ -198,11 +198,11 @@ const REGISTRY: {
                   {
                     "l": 12,
                     "t": 88.98,
-                    "w": 58.38,
+                    "w": 46.7,
                     "h": 71.02
                   }
                 ],
-                "base": 17,
+                "base": 22,
                 "max": 22,
                 "align": [
                   "left"
@@ -215,9 +215,9 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 75.38,
+                    "l": 63.7,
                     "t": 88.98,
-                    "w": 58.38,
+                    "w": 71.06,
                     "h": 71.02
                   }
                 ],
@@ -226,7 +226,7 @@ const REGISTRY: {
                 "align": [
                   "left"
                 ],
-                "gap": 1.5
+                "gap": 4
               },
               {
                 "id": "panel",
@@ -299,7 +299,7 @@ const REGISTRY: {
                     "l": 12,
                     "t": 166,
                     "w": 60.61,
-                    "h": 76.4
+                    "h": 53.48
                   },
                   {
                     "l": 77.61,
@@ -313,7 +313,7 @@ const REGISTRY: {
                 "align": [
                   "left"
                 ],
-                "gap": 1.5,
+                "gap": 5,
                 "overflow": "foot"
               },
               {
@@ -322,14 +322,14 @@ const REGISTRY: {
                   "l": 143.22,
                   "t": 166,
                   "w": 60.61,
-                  "h": 36
+                  "h": 61.2
                 },
                 "type": "facts",
                 "bind": {
                   "role": "extras"
                 },
                 "columns": 1,
-                "size": 13,
+                "size": 17,
                 "rules": "rows",
                 "frame": false,
                 "pad": 2.2,
@@ -535,7 +535,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 29,
                     "t": 17.09,
@@ -637,11 +637,11 @@ const REGISTRY: {
                     {
                       "l": 12,
                       "t": 88.98,
-                      "w": 55.43,
+                      "w": 44.34,
                       "h": 77.02
                     }
                   ],
-                  "base": 17,
+                  "base": 22,
                   "max": 22,
                   "align": [
                     "left"
@@ -654,9 +654,9 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 72.43,
+                      "l": 61.34,
                       "t": 88.98,
-                      "w": 55.43,
+                      "w": 67.52,
                       "h": 77.02
                     }
                   ],
@@ -665,7 +665,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5
+                  "gap": 4
                 },
                 {
                   "id": "panel",
@@ -738,7 +738,7 @@ const REGISTRY: {
                       "l": 12,
                       "t": 172,
                       "w": 58.63999999999999,
-                      "h": 88
+                      "h": 61.6
                     },
                     {
                       "l": 75.64,
@@ -752,7 +752,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5,
+                  "gap": 5,
                   "overflow": "foot"
                 },
                 {
@@ -761,14 +761,14 @@ const REGISTRY: {
                     "l": 139.28,
                     "t": 172,
                     "w": 58.63999999999999,
-                    "h": 36
+                    "h": 61.2
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
                   "columns": 1,
-                  "size": 13,
+                  "size": 17,
                   "rules": "rows",
                   "frame": false,
                   "pad": 2.2,
@@ -973,7 +973,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 33,
                     "t": 18.46,
@@ -1075,11 +1075,11 @@ const REGISTRY: {
                     {
                       "l": 12,
                       "t": 121.92,
-                      "w": 79.25,
+                      "w": 63.4,
                       "h": 118.08
                     }
                   ],
-                  "base": 22,
+                  "base": 30,
                   "max": 30,
                   "align": [
                     "left"
@@ -1092,9 +1092,9 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 96.25,
+                      "l": 80.4,
                       "t": 121.92,
-                      "w": 79.25,
+                      "w": 98.09,
                       "h": 118.08
                     }
                   ],
@@ -1103,7 +1103,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5
+                  "gap": 4
                 },
                 {
                   "id": "panel",
@@ -1176,7 +1176,7 @@ const REGISTRY: {
                       "l": 12,
                       "t": 246,
                       "w": 81.78,
-                      "h": 144.8
+                      "h": 101.36
                     },
                     {
                       "l": 98.78,
@@ -1190,7 +1190,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5,
+                  "gap": 5,
                   "overflow": "foot"
                 },
                 {
@@ -1199,14 +1199,14 @@ const REGISTRY: {
                     "l": 185.56,
                     "t": 246,
                     "w": 81.78,
-                    "h": 56
+                    "h": 95.2
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
                   "columns": 1,
-                  "size": 17,
+                  "size": 22,
                   "rules": "rows",
                   "frame": false,
                   "pad": 2.8,
@@ -1411,7 +1411,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 29,
                     "t": 17.09,
@@ -1513,11 +1513,11 @@ const REGISTRY: {
                     {
                       "l": 12,
                       "t": 98.98,
-                      "w": 55.59,
+                      "w": 44.47,
                       "h": 91.02
                     }
                   ],
-                  "base": 17,
+                  "base": 22,
                   "max": 22,
                   "align": [
                     "left"
@@ -1530,9 +1530,9 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 72.59,
+                      "l": 61.47,
                       "t": 98.98,
-                      "w": 55.59,
+                      "w": 67.7,
                       "h": 91.02
                     }
                   ],
@@ -1541,7 +1541,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5
+                  "gap": 4
                 },
                 {
                   "id": "panel",
@@ -1614,7 +1614,7 @@ const REGISTRY: {
                       "l": 12,
                       "t": 196,
                       "w": 60.61,
-                      "h": 122.6
+                      "h": 85.82
                     },
                     {
                       "l": 77.61,
@@ -1628,7 +1628,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5,
+                  "gap": 5,
                   "overflow": "foot"
                 },
                 {
@@ -1637,14 +1637,14 @@ const REGISTRY: {
                     "l": 143.22,
                     "t": 196,
                     "w": 60.61,
-                    "h": 36
+                    "h": 61.2
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
                   "columns": 1,
-                  "size": 13,
+                  "size": 17,
                   "rules": "rows",
                   "frame": false,
                   "pad": 2.2,
@@ -1849,7 +1849,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 33,
                     "t": 18.46,
@@ -1951,11 +1951,11 @@ const REGISTRY: {
                     {
                       "l": 12,
                       "t": 121.92,
-                      "w": 79.25,
+                      "w": 63.4,
                       "h": 118.08
                     }
                   ],
-                  "base": 22,
+                  "base": 30,
                   "max": 30,
                   "align": [
                     "left"
@@ -1968,9 +1968,9 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 96.25,
+                      "l": 80.4,
                       "t": 121.92,
-                      "w": 79.25,
+                      "w": 98.09,
                       "h": 118.08
                     }
                   ],
@@ -1979,7 +1979,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5
+                  "gap": 4
                 },
                 {
                   "id": "panel",
@@ -2052,7 +2052,7 @@ const REGISTRY: {
                       "l": 12,
                       "t": 246,
                       "w": 81.78,
-                      "h": 144.8
+                      "h": 101.36
                     },
                     {
                       "l": 98.78,
@@ -2066,7 +2066,7 @@ const REGISTRY: {
                   "align": [
                     "left"
                   ],
-                  "gap": 1.5,
+                  "gap": 5,
                   "overflow": "foot"
                 },
                 {
@@ -2075,14 +2075,14 @@ const REGISTRY: {
                     "l": 185.56,
                     "t": 246,
                     "w": 81.78,
-                    "h": 56
+                    "h": 95.2
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
                   "columns": 1,
-                  "size": 17,
+                  "size": 22,
                   "rules": "rows",
                   "frame": false,
                   "pad": 2.8,
@@ -2290,7 +2290,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "title",
+                "id": "event",
                 "box": {
                   "l": 21,
                   "t": 12.17,
@@ -2704,7 +2704,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 21,
                     "t": 12.17,
@@ -3120,7 +3120,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "title",
+                "id": "event",
                 "box": {
                   "l": 16.4,
                   "t": 10.57,
@@ -3312,6 +3312,12 @@ const REGISTRY: {
                   "kind": "field",
                   "label": "Time",
                   "text": "{{event.start|time}}"
+                },
+                {
+                  "id": "gate",
+                  "kind": "field",
+                  "label": "Gate",
+                  "text": "{{fields.gate}}"
                 }
               ],
               "details": [
@@ -3322,10 +3328,27 @@ const REGISTRY: {
                   "text": "{{pass.seat}}"
                 },
                 {
+                  "id": "arrives",
+                  "kind": "field",
+                  "label": "Arrives",
+                  "text": "{{event.end|time}}"
+                },
+                {
+                  "id": "party",
+                  "kind": "field",
+                  "label": "Party",
+                  "text": "{{fields.party}}"
+                },
+                {
                   "id": "stops",
                   "kind": "list",
                   "title": "Stops",
                   "role": "stops"
+                },
+                {
+                  "id": "fields",
+                  "kind": "columns",
+                  "source": "fields"
                 }
               ],
               "foot": [
@@ -3398,7 +3421,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 16.4,
                     "t": 10.57,
@@ -3590,6 +3613,12 @@ const REGISTRY: {
                     "kind": "field",
                     "label": "Time",
                     "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "gate",
+                    "kind": "field",
+                    "label": "Gate",
+                    "text": "{{fields.gate}}"
                   }
                 ],
                 "details": [
@@ -3600,10 +3629,27 @@ const REGISTRY: {
                     "text": "{{pass.seat}}"
                   },
                   {
+                    "id": "arrives",
+                    "kind": "field",
+                    "label": "Arrives",
+                    "text": "{{event.end|time}}"
+                  },
+                  {
+                    "id": "party",
+                    "kind": "field",
+                    "label": "Party",
+                    "text": "{{fields.party}}"
+                  },
+                  {
                     "id": "stops",
                     "kind": "list",
                     "title": "Stops",
                     "role": "stops"
+                  },
+                  {
+                    "id": "fields",
+                    "kind": "columns",
+                    "source": "fields"
                   }
                 ],
                 "foot": [
@@ -3675,7 +3721,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 16.4,
                     "t": 10.57,
@@ -3867,6 +3913,12 @@ const REGISTRY: {
                     "kind": "field",
                     "label": "Time",
                     "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "gate",
+                    "kind": "field",
+                    "label": "Gate",
+                    "text": "{{fields.gate}}"
                   }
                 ],
                 "details": [
@@ -3877,10 +3929,27 @@ const REGISTRY: {
                     "text": "{{pass.seat}}"
                   },
                   {
+                    "id": "arrives",
+                    "kind": "field",
+                    "label": "Arrives",
+                    "text": "{{event.end|time}}"
+                  },
+                  {
+                    "id": "party",
+                    "kind": "field",
+                    "label": "Party",
+                    "text": "{{fields.party}}"
+                  },
+                  {
                     "id": "stops",
                     "kind": "list",
                     "title": "Stops",
                     "role": "stops"
+                  },
+                  {
+                    "id": "fields",
+                    "kind": "columns",
+                    "source": "fields"
                   }
                 ],
                 "foot": [
@@ -3952,7 +4021,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 16.4,
                     "t": 10.57,
@@ -4144,6 +4213,12 @@ const REGISTRY: {
                     "kind": "field",
                     "label": "Time",
                     "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "gate",
+                    "kind": "field",
+                    "label": "Gate",
+                    "text": "{{fields.gate}}"
                   }
                 ],
                 "details": [
@@ -4154,10 +4229,27 @@ const REGISTRY: {
                     "text": "{{pass.seat}}"
                   },
                   {
+                    "id": "arrives",
+                    "kind": "field",
+                    "label": "Arrives",
+                    "text": "{{event.end|time}}"
+                  },
+                  {
+                    "id": "party",
+                    "kind": "field",
+                    "label": "Party",
+                    "text": "{{fields.party}}"
+                  },
+                  {
                     "id": "stops",
                     "kind": "list",
                     "title": "Stops",
                     "role": "stops"
+                  },
+                  {
+                    "id": "fields",
+                    "kind": "columns",
+                    "source": "fields"
                   }
                 ],
                 "foot": [
@@ -4176,7 +4268,7 @@ const REGISTRY: {
                     "l": 0,
                     "t": 0,
                     "w": 88,
-                    "h": 14.5
+                    "h": 10.6
                   },
                   "type": "fill",
                   "role": "bg",
@@ -4186,9 +4278,9 @@ const REGISTRY: {
                   "id": "band-edge",
                   "box": {
                     "l": 0,
-                    "t": 13.5,
+                    "t": 10.1,
                     "w": 88,
-                    "h": 1
+                    "h": 0.5
                   },
                   "type": "fill",
                   "role": "accent",
@@ -4199,8 +4291,8 @@ const REGISTRY: {
                   "box": {
                     "l": 4,
                     "t": 4,
-                    "w": 7,
-                    "h": 7
+                    "w": 5.8,
+                    "h": 5.8
                   },
                   "type": "logo",
                   "plate": "bg"
@@ -4208,10 +4300,10 @@ const REGISTRY: {
                 {
                   "id": "brand",
                   "box": {
-                    "l": 13,
+                    "l": 12,
                     "t": 4,
-                    "w": 40,
-                    "h": 3.6
+                    "w": 38,
+                    "h": 3.1
                   },
                   "type": "text",
                   "bind": {
@@ -4229,12 +4321,12 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
-                    "l": 13,
-                    "t": 8,
-                    "w": 45,
-                    "h": 3.6
+                    "l": 12,
+                    "t": 7.1,
+                    "w": 38,
+                    "h": 3.1
                   },
                   "type": "text",
                   "bind": {
@@ -4250,34 +4342,12 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
-                  "box": {
-                    "l": 56,
-                    "t": 4,
-                    "w": 30,
-                    "h": 3.6
-                  },
-                  "type": "text",
-                  "bind": {
-                    "role": "type"
-                  },
-                  "font": "medium",
-                  "size": [
-                    8,
-                    8
-                  ],
-                  "lines": 1,
-                  "align": "right",
-                  "valign": "top",
-                  "colour": "fg"
-                },
-                {
                   "id": "hero",
                   "box": {
-                    "l": 4,
-                    "t": 15.5,
-                    "w": 82,
-                    "h": 8
+                    "l": 52,
+                    "t": 4,
+                    "w": 35,
+                    "h": 6.2
                   },
                   "type": "text",
                   "bind": {
@@ -4285,24 +4355,14 @@ const REGISTRY: {
                   },
                   "font": "bold",
                   "size": [
-                    30,
+                    22,
                     13
                   ],
                   "lines": 1,
                   "ls": -0.01,
+                  "align": "right",
                   "valign": "middle",
-                  "colour": "ink"
-                },
-                {
-                  "id": "rule",
-                  "box": {
-                    "l": 4,
-                    "t": 23.8,
-                    "w": 82,
-                    "h": 0.9
-                  },
-                  "type": "fill",
-                  "role": "accent"
+                  "colour": "fg"
                 },
                 {
                   "id": "r-lead",
@@ -4311,15 +4371,21 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 4,
-                      "t": 25.2,
-                      "w": 26,
-                      "h": 8.8
+                      "t": 11.2,
+                      "w": 21,
+                      "h": 8
                     },
                     {
-                      "l": 32,
-                      "t": 25.2,
-                      "w": 26,
-                      "h": 8.8
+                      "l": 26,
+                      "t": 11.2,
+                      "w": 20,
+                      "h": 8
+                    },
+                    {
+                      "l": 47,
+                      "t": 11.2,
+                      "w": 20,
+                      "h": 8
                     }
                   ],
                   "base": 7,
@@ -4336,10 +4402,28 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 60,
-                      "t": 25.2,
+                      "l": 68,
+                      "t": 11.2,
+                      "w": 20,
+                      "h": 8
+                    },
+                    {
+                      "l": 4,
+                      "t": 19.25,
                       "w": 26,
-                      "h": 8.8
+                      "h": 8
+                    },
+                    {
+                      "l": 31,
+                      "t": 19.25,
+                      "w": 26,
+                      "h": 8
+                    },
+                    {
+                      "l": 4,
+                      "t": 27.3,
+                      "w": 83,
+                      "h": 8
                     }
                   ],
                   "base": 7,
@@ -4357,9 +4441,9 @@ const REGISTRY: {
                   "boxes": [
                     {
                       "l": 49,
-                      "t": 35,
-                      "w": 37,
-                      "h": 11.8
+                      "t": 35.5,
+                      "w": 38,
+                      "h": 11.3
                     }
                   ],
                   "base": 7,
@@ -4373,9 +4457,9 @@ const REGISTRY: {
                   "id": "typed",
                   "box": {
                     "l": 4,
-                    "t": 34.8,
+                    "t": 35.5,
                     "w": 43,
-                    "h": 12
+                    "h": 11.3
                   },
                   "type": "typed",
                   "lines": 2,
@@ -4429,6 +4513,12 @@ const REGISTRY: {
                     "kind": "field",
                     "label": "Time",
                     "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "gate",
+                    "kind": "field",
+                    "label": "Gate",
+                    "text": "{{fields.gate}}"
                   }
                 ],
                 "details": [
@@ -4439,10 +4529,27 @@ const REGISTRY: {
                     "text": "{{pass.seat}}"
                   },
                   {
+                    "id": "arrives",
+                    "kind": "field",
+                    "label": "Arrives",
+                    "text": "{{event.end|time}}"
+                  },
+                  {
+                    "id": "party",
+                    "kind": "field",
+                    "label": "Party",
+                    "text": "{{fields.party}}"
+                  },
+                  {
                     "id": "stops",
                     "kind": "list",
                     "title": "Stops",
                     "role": "stops"
+                  },
+                  {
+                    "id": "fields",
+                    "kind": "columns",
+                    "source": "fields"
                   }
                 ],
                 "foot": [
@@ -4514,7 +4621,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "title",
+                  "id": "event",
                   "box": {
                     "l": 16.4,
                     "t": 10.57,
@@ -4706,6 +4813,12 @@ const REGISTRY: {
                     "kind": "field",
                     "label": "Time",
                     "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "gate",
+                    "kind": "field",
+                    "label": "Gate",
+                    "text": "{{fields.gate}}"
                   }
                 ],
                 "details": [
@@ -4716,10 +4829,27 @@ const REGISTRY: {
                     "text": "{{pass.seat}}"
                   },
                   {
+                    "id": "arrives",
+                    "kind": "field",
+                    "label": "Arrives",
+                    "text": "{{event.end|time}}"
+                  },
+                  {
+                    "id": "party",
+                    "kind": "field",
+                    "label": "Party",
+                    "text": "{{fields.party}}"
+                  },
+                  {
                     "id": "stops",
                     "kind": "list",
                     "title": "Stops",
                     "role": "stops"
+                  },
+                  {
+                    "id": "fields",
+                    "kind": "columns",
+                    "source": "fields"
                   }
                 ],
                 "foot": [
@@ -4753,7 +4883,7 @@ const REGISTRY: {
                   "l": 0,
                   "t": 0,
                   "r": 0,
-                  "h": 13
+                  "h": 15
                 },
                 "type": "fill",
                 "role": "bg",
@@ -4763,7 +4893,7 @@ const REGISTRY: {
                 "id": "band-edge",
                 "box": {
                   "l": 0,
-                  "t": 12.2,
+                  "t": 14.2,
                   "r": 0,
                   "h": 0.8
                 },
@@ -4775,9 +4905,9 @@ const REGISTRY: {
                 "id": "logo",
                 "box": {
                   "l": 4,
-                  "t": 3.5,
-                  "w": 7,
-                  "h": 7
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo",
                 "plate": "bg"
@@ -4785,10 +4915,10 @@ const REGISTRY: {
               {
                 "id": "brand",
                 "box": {
-                  "l": 12.5,
-                  "t": 3,
-                  "w": 17,
-                  "h": 8
+                  "l": 13.5,
+                  "t": 3.5,
+                  "w": 16.7,
+                  "h": 9
                 },
                 "type": "text",
                 "bind": {
@@ -4809,9 +4939,9 @@ const REGISTRY: {
                 "id": "kind",
                 "box": {
                   "l": 56,
-                  "t": 3,
+                  "t": 3.5,
                   "w": 25.6,
-                  "h": 8
+                  "h": 9
                 },
                 "type": "text",
                 "bind": {
@@ -4831,9 +4961,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 15,
+                  "t": 17.6,
                   "w": 77.6,
-                  "h": 12
+                  "h": 12.6
                 },
                 "type": "text",
                 "bind": {
@@ -4841,7 +4971,7 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  22,
+                  30,
                   13
                 ],
                 "lines": 2,
@@ -4853,7 +4983,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 28,
+                  "t": 31.4,
                   "w": 77.6,
                   "h": 0.8
                 },
@@ -4867,25 +4997,25 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 30,
+                    "t": 34,
                     "w": 37.4,
-                    "h": 9
+                    "h": 8.5
                   },
                   {
                     "l": 43.4,
-                    "t": 30,
+                    "t": 34,
                     "w": 37.6,
-                    "h": 9
+                    "h": 8.5
                   },
                   {
                     "l": 4.6,
-                    "t": 40,
+                    "t": 43,
                     "w": 76.4,
-                    "h": 11
+                    "h": 8
                   }
                 ],
-                "base": 8,
-                "max": 8,
+                "base": 10,
+                "max": 10,
                 "align": [
                   "left"
                 ],
@@ -24155,4 +24285,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"banner":{"aliases":[],"slots":["band","band-edge","bg","brand","code","credit","cv","extras","fold","foot-rule","hero","kind","logo","low-rule","meta","panel","r-details","r-foot","r-info","r-lead","rule","table","title","typed"]},"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"banner":{"aliases":[],"slots":["band","band-edge","bg","brand","code","credit","cv","event","extras","fold","foot-rule","hero","kind","logo","low-rule","meta","panel","r-details","r-foot","r-info","r-lead","rule","table","typed"]},"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};

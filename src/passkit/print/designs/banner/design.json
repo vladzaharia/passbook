@@ -2,16 +2,7 @@
   "id": "banner",
   "name": "Banner",
   "fits": {
-    "kinds": [
-      "admission",
-      "journey",
-      "booking",
-      "stay",
-      "permit",
-      "membership",
-      "coupon",
-      "pickup"
-    ]
+    "kinds": ["admission", "journey", "booking", "stay", "permit", "membership", "coupon", "pickup"]
   },
   "rank": 35,
   "punch": true,
@@ -62,10 +53,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              10,
-              8
-            ],
+            "size": [10, 8],
             "colour": "fg",
             "box": {
               "l": 29,
@@ -79,16 +67,13 @@
             "valign": "top"
           },
           {
-            "id": "title",
+            "id": "event",
             "type": "text",
             "bind": {
               "role": "title"
             },
             "font": "bold",
-            "size": [
-              22,
-              8
-            ],
+            "size": [22, 8],
             "colour": "fg",
             "box": {
               "l": 29,
@@ -106,10 +91,7 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              13,
-              8
-            ],
+            "size": [13, 8],
             "colour": "fg",
             "box": {
               "l": 146.33,
@@ -128,10 +110,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              88,
-              30
-            ],
+            "size": [88, 30],
             "colour": "ink",
             "box": {
               "l": 12,
@@ -181,11 +160,11 @@
               {
                 "l": 12,
                 "t": 88.98,
-                "w": 58.38,
+                "w": 46.7,
                 "h": 71.02
               }
             ],
-            "base": 17,
+            "base": 22,
             "max": 22,
             "gap": 1.5
           },
@@ -195,15 +174,15 @@
             "region": "details",
             "boxes": [
               {
-                "l": 75.38,
+                "l": 63.7,
                 "t": 88.98,
-                "w": 58.38,
+                "w": 71.06,
                 "h": 71.02
               }
             ],
             "base": 17,
             "max": 22,
-            "gap": 1.5
+            "gap": 4
           },
           {
             "id": "panel",
@@ -276,7 +255,7 @@
                 "l": 12,
                 "t": 166,
                 "w": 60.61,
-                "h": 76.4
+                "h": 53.48
               },
               {
                 "l": 77.61,
@@ -287,7 +266,7 @@
             ],
             "base": 17,
             "max": 22,
-            "gap": 1.5,
+            "gap": 5,
             "overflow": "foot"
           },
           {
@@ -300,12 +279,12 @@
               "l": 143.22,
               "t": 166,
               "w": 60.61,
-              "h": 36
+              "h": 61.2
             },
             "rules": "rows",
             "frame": false,
             "columns": 1,
-            "size": 13,
+            "size": 17,
             "pad": 2.2,
             "ruleWeight": 0.25
           },
@@ -365,9 +344,7 @@
         },
         "baselineFrom": {
           "part": "baseline-journeys",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         }
       },
       "sizes": {
@@ -415,10 +392,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 29,
@@ -432,16 +406,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                22,
-                8
-              ],
+              "size": [22, 8],
               "colour": "fg",
               "box": {
                 "l": 29,
@@ -459,10 +430,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                13,
-                8
-              ],
+              "size": [13, 8],
               "colour": "fg",
               "box": {
                 "l": 146.33,
@@ -481,10 +449,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                88,
-                30
-              ],
+              "size": [88, 30],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -534,11 +499,11 @@
                 {
                   "l": 12,
                   "t": 98.98,
-                  "w": 55.59,
+                  "w": 44.47,
                   "h": 91.02
                 }
               ],
-              "base": 17,
+              "base": 22,
               "max": 22,
               "gap": 1.5
             },
@@ -548,15 +513,15 @@
               "region": "details",
               "boxes": [
                 {
-                  "l": 72.59,
+                  "l": 61.47,
                   "t": 98.98,
-                  "w": 55.59,
+                  "w": 67.7,
                   "h": 91.02
                 }
               ],
               "base": 17,
               "max": 22,
-              "gap": 1.5
+              "gap": 4
             },
             {
               "id": "panel",
@@ -629,7 +594,7 @@
                   "l": 12,
                   "t": 196,
                   "w": 60.61,
-                  "h": 122.6
+                  "h": 85.82
                 },
                 {
                   "l": 77.61,
@@ -640,7 +605,7 @@
               ],
               "base": 17,
               "max": 22,
-              "gap": 1.5,
+              "gap": 5,
               "overflow": "foot"
             },
             {
@@ -653,12 +618,12 @@
                 "l": 143.22,
                 "t": 196,
                 "w": 60.61,
-                "h": 36
+                "h": 61.2
               },
               "rules": "rows",
               "frame": false,
               "columns": 1,
-              "size": 13,
+              "size": 17,
               "pad": 2.2,
               "ruleWeight": 0.25
             },
@@ -718,9 +683,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder"
-            ]
+            "drop": ["holder"]
           }
         },
         "tabloid": {
@@ -767,10 +730,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                13,
-                8
-              ],
+              "size": [13, 8],
               "colour": "fg",
               "box": {
                 "l": 33,
@@ -784,16 +744,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                30,
-                8
-              ],
+              "size": [30, 8],
               "colour": "fg",
               "box": {
                 "l": 33,
@@ -811,10 +768,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                17,
-                8
-              ],
+              "size": [17, 8],
               "colour": "fg",
               "box": {
                 "l": 190.78,
@@ -833,10 +787,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                88,
-                42
-              ],
+              "size": [88, 42],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -886,11 +837,11 @@
                 {
                   "l": 12,
                   "t": 121.92,
-                  "w": 79.25,
+                  "w": 63.4,
                   "h": 118.08
                 }
               ],
-              "base": 22,
+              "base": 30,
               "max": 30,
               "gap": 1.5
             },
@@ -900,15 +851,15 @@
               "region": "details",
               "boxes": [
                 {
-                  "l": 96.25,
+                  "l": 80.4,
                   "t": 121.92,
-                  "w": 79.25,
+                  "w": 98.09,
                   "h": 118.08
                 }
               ],
               "base": 22,
               "max": 30,
-              "gap": 1.5
+              "gap": 4
             },
             {
               "id": "panel",
@@ -981,7 +932,7 @@
                   "l": 12,
                   "t": 246,
                   "w": 81.78,
-                  "h": 144.8
+                  "h": 101.36
                 },
                 {
                   "l": 98.78,
@@ -992,7 +943,7 @@
               ],
               "base": 22,
               "max": 30,
-              "gap": 1.5,
+              "gap": 5,
               "overflow": "foot"
             },
             {
@@ -1005,12 +956,12 @@
                 "l": 185.56,
                 "t": 246,
                 "w": 81.78,
-                "h": 56
+                "h": 95.2
               },
               "rules": "rows",
               "frame": false,
               "columns": 1,
-              "size": 17,
+              "size": 22,
               "pad": 2.8,
               "ruleWeight": 0.25
             },
@@ -1070,9 +1021,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder"
-            ]
+            "drop": ["holder"]
           }
         },
         "ledger": {
@@ -1119,10 +1068,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                13,
-                8
-              ],
+              "size": [13, 8],
               "colour": "fg",
               "box": {
                 "l": 33,
@@ -1136,16 +1082,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                30,
-                8
-              ],
+              "size": [30, 8],
               "colour": "fg",
               "box": {
                 "l": 33,
@@ -1163,10 +1106,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                17,
-                8
-              ],
+              "size": [17, 8],
               "colour": "fg",
               "box": {
                 "l": 190.78,
@@ -1185,10 +1125,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                88,
-                42
-              ],
+              "size": [88, 42],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -1238,11 +1175,11 @@
                 {
                   "l": 12,
                   "t": 121.92,
-                  "w": 79.25,
+                  "w": 63.4,
                   "h": 118.08
                 }
               ],
-              "base": 22,
+              "base": 30,
               "max": 30,
               "gap": 1.5
             },
@@ -1252,15 +1189,15 @@
               "region": "details",
               "boxes": [
                 {
-                  "l": 96.25,
+                  "l": 80.4,
                   "t": 121.92,
-                  "w": 79.25,
+                  "w": 98.09,
                   "h": 118.08
                 }
               ],
               "base": 22,
               "max": 30,
-              "gap": 1.5
+              "gap": 4
             },
             {
               "id": "panel",
@@ -1333,7 +1270,7 @@
                   "l": 12,
                   "t": 246,
                   "w": 81.78,
-                  "h": 144.8
+                  "h": 101.36
                 },
                 {
                   "l": 98.78,
@@ -1344,7 +1281,7 @@
               ],
               "base": 22,
               "max": 30,
-              "gap": 1.5,
+              "gap": 5,
               "overflow": "foot"
             },
             {
@@ -1357,12 +1294,12 @@
                 "l": 185.56,
                 "t": 246,
                 "w": 81.78,
-                "h": 56
+                "h": 95.2
               },
               "rules": "rows",
               "frame": false,
               "columns": 1,
-              "size": 17,
+              "size": 22,
               "pad": 2.8,
               "ruleWeight": 0.25
             },
@@ -1422,9 +1359,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder"
-            ]
+            "drop": ["holder"]
           }
         },
         "a4": {
@@ -1471,10 +1406,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 29,
@@ -1488,16 +1420,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                22,
-                8
-              ],
+              "size": [22, 8],
               "colour": "fg",
               "box": {
                 "l": 29,
@@ -1515,10 +1444,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                13,
-                8
-              ],
+              "size": [13, 8],
               "colour": "fg",
               "box": {
                 "l": 142.2,
@@ -1537,10 +1463,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                88,
-                30
-              ],
+              "size": [88, 30],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -1590,11 +1513,11 @@
                 {
                   "l": 12,
                   "t": 88.98,
-                  "w": 55.43,
+                  "w": 44.34,
                   "h": 77.02
                 }
               ],
-              "base": 17,
+              "base": 22,
               "max": 22,
               "gap": 1.5
             },
@@ -1604,15 +1527,15 @@
               "region": "details",
               "boxes": [
                 {
-                  "l": 72.43,
+                  "l": 61.34,
                   "t": 88.98,
-                  "w": 55.43,
+                  "w": 67.52,
                   "h": 77.02
                 }
               ],
               "base": 17,
               "max": 22,
-              "gap": 1.5
+              "gap": 4
             },
             {
               "id": "panel",
@@ -1685,7 +1608,7 @@
                   "l": 12,
                   "t": 172,
                   "w": 58.63999999999999,
-                  "h": 88
+                  "h": 61.6
                 },
                 {
                   "l": 75.64,
@@ -1696,7 +1619,7 @@
               ],
               "base": 17,
               "max": 22,
-              "gap": 1.5,
+              "gap": 5,
               "overflow": "foot"
             },
             {
@@ -1709,12 +1632,12 @@
                 "l": 139.28,
                 "t": 172,
                 "w": 58.63999999999999,
-                "h": 36
+                "h": 61.2
               },
               "rules": "rows",
               "frame": false,
               "columns": 1,
-              "size": 13,
+              "size": 17,
               "pad": 2.2,
               "ruleWeight": 0.25
             },
@@ -1774,9 +1697,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder"
-            ]
+            "drop": ["holder"]
           }
         }
       }
@@ -1826,10 +1747,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 21,
@@ -1843,16 +1761,13 @@
             "valign": "top"
           },
           {
-            "id": "title",
+            "id": "event",
             "type": "text",
             "bind": {
               "role": "title"
             },
             "font": "bold",
-            "size": [
-              13,
-              8
-            ],
+            "size": [13, 8],
             "colour": "fg",
             "box": {
               "l": 21,
@@ -1870,10 +1785,7 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              10,
-              8
-            ],
+            "size": [10, 8],
             "colour": "fg",
             "box": {
               "l": 147.93,
@@ -1892,10 +1804,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              42,
-              22
-            ],
+            "size": [42, 22],
             "colour": "ink",
             "box": {
               "l": 8,
@@ -2104,9 +2013,7 @@
         },
         "baselineFrom": {
           "part": "baseline-journeys",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         }
       },
       "sizes": {
@@ -2154,10 +2061,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 21,
@@ -2171,16 +2075,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                13,
-                8
-              ],
+              "size": [13, 8],
               "colour": "fg",
               "box": {
                 "l": 21,
@@ -2198,10 +2099,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 143.8,
@@ -2220,10 +2118,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                42,
-                22
-              ],
+              "size": [42, 22],
               "colour": "ink",
               "box": {
                 "l": 8,
@@ -2432,9 +2327,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder"
-            ]
+            "drop": ["holder"]
           }
         }
       }
@@ -2484,10 +2377,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 16.4,
@@ -2501,16 +2391,13 @@
             "valign": "top"
           },
           {
-            "id": "title",
+            "id": "event",
             "type": "text",
             "bind": {
               "role": "title"
             },
             "font": "bold",
-            "size": [
-              10,
-              8
-            ],
+            "size": [10, 8],
             "colour": "fg",
             "box": {
               "l": 16.4,
@@ -2528,10 +2415,7 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 96.39,
@@ -2550,10 +2434,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              42,
-              17
-            ],
+            "size": [42, 17],
             "colour": "ink",
             "box": {
               "l": 6.4,
@@ -2672,13 +2553,7 @@
         },
         "baselineFrom": {
           "part": "baseline-journeys",
-          "drop": [
-            "holder",
-            "fields",
-            "party",
-            "arrives",
-            "gate"
-          ]
+          "drop": ["holder"]
         }
       },
       "sizes": {
@@ -2726,10 +2601,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -2743,16 +2615,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -2770,10 +2639,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 116.4,
@@ -2792,10 +2658,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                42,
-                17
-              ],
+              "size": [42, 17],
               "colour": "ink",
               "box": {
                 "l": 6.4,
@@ -2914,13 +2777,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder",
-              "fields",
-              "party",
-              "arrives",
-              "gate"
-            ]
+            "drop": ["holder"]
           }
         },
         "postcard": {
@@ -2967,10 +2824,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -2984,16 +2838,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -3011,10 +2862,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 71.95,
@@ -3033,10 +2881,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                42,
-                17
-              ],
+              "size": [42, 17],
               "colour": "ink",
               "box": {
                 "l": 6.4,
@@ -3155,13 +3000,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder",
-              "fields",
-              "party",
-              "arrives",
-              "gate"
-            ]
+            "drop": ["holder"]
           }
         },
         "a6": {
@@ -3208,10 +3047,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -3225,16 +3061,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -3252,10 +3085,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 68.87,
@@ -3274,10 +3104,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                42,
-                17
-              ],
+              "size": [42, 17],
               "colour": "ink",
               "box": {
                 "l": 6.4,
@@ -3396,13 +3223,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder",
-              "fields",
-              "party",
-              "arrives",
-              "gate"
-            ]
+            "drop": ["holder"]
           }
         },
         "dl": {
@@ -3449,10 +3270,7 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -3466,16 +3284,13 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                10,
-                8
-              ],
+              "size": [10, 8],
               "colour": "fg",
               "box": {
                 "l": 16.4,
@@ -3493,10 +3308,7 @@
                 "role": "type"
               },
               "font": "medium",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
                 "l": 112.27,
@@ -3515,10 +3327,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                42,
-                17
-              ],
+              "size": [42, 17],
               "colour": "ink",
               "box": {
                 "l": 6.4,
@@ -3637,13 +3446,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder",
-              "fields",
-              "party",
-              "arrives",
-              "gate"
-            ]
+            "drop": ["holder"]
           }
         },
         "stub": {
@@ -3656,7 +3459,7 @@
                 "l": 0,
                 "t": 0,
                 "w": 88,
-                "h": 14.5
+                "h": 10.6
               },
               "bleed": true
             },
@@ -3666,9 +3469,9 @@
               "role": "accent",
               "box": {
                 "l": 0,
-                "t": 13.5,
+                "t": 10.1,
                 "w": 88,
-                "h": 1.0
+                "h": 0.5
               },
               "bleed": true
             },
@@ -3678,8 +3481,8 @@
               "box": {
                 "l": 4,
                 "t": 4,
-                "w": 7,
-                "h": 7
+                "w": 5.8,
+                "h": 5.8
               },
               "plate": "bg"
             },
@@ -3690,16 +3493,13 @@
                 "role": "brand"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
-                "l": 13,
+                "l": 12,
                 "t": 4,
-                "w": 40,
-                "h": 3.6
+                "w": 38,
+                "h": 3.1
               },
               "case": "upper",
               "ls": 0.08,
@@ -3707,47 +3507,22 @@
               "valign": "top"
             },
             {
-              "id": "title",
+              "id": "event",
               "type": "text",
               "bind": {
                 "role": "title"
               },
               "font": "bold",
-              "size": [
-                8,
-                8
-              ],
+              "size": [8, 8],
               "colour": "fg",
               "box": {
-                "l": 13,
-                "t": 8,
-                "w": 45,
-                "h": 3.6
+                "l": 12,
+                "t": 7.1,
+                "w": 38,
+                "h": 3.1
               },
               "lines": 1,
               "valign": "top"
-            },
-            {
-              "id": "kind",
-              "type": "text",
-              "bind": {
-                "role": "type"
-              },
-              "font": "medium",
-              "size": [
-                8,
-                8
-              ],
-              "colour": "fg",
-              "box": {
-                "l": 56,
-                "t": 4,
-                "w": 30,
-                "h": 3.6
-              },
-              "align": "right",
-              "valign": "top",
-              "lines": 1
             },
             {
               "id": "hero",
@@ -3756,31 +3531,18 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [
-                30,
-                13
-              ],
-              "colour": "ink",
+              "size": [22, 13],
+              "colour": "fg",
               "box": {
-                "l": 4,
-                "t": 15.5,
-                "w": 82,
-                "h": 8
+                "l": 52,
+                "t": 4,
+                "w": 35,
+                "h": 6.2
               },
               "lines": 1,
               "ls": -0.01,
-              "valign": "middle"
-            },
-            {
-              "id": "rule",
-              "type": "fill",
-              "role": "accent",
-              "box": {
-                "l": 4,
-                "t": 23.8,
-                "w": 82,
-                "h": 0.9
-              }
+              "valign": "middle",
+              "align": "right"
             },
             {
               "id": "r-lead",
@@ -3789,15 +3551,21 @@
               "boxes": [
                 {
                   "l": 4,
-                  "t": 25.2,
-                  "w": 26,
-                  "h": 8.8
+                  "t": 11.2,
+                  "w": 21,
+                  "h": 8
                 },
                 {
-                  "l": 32,
-                  "t": 25.2,
-                  "w": 26,
-                  "h": 8.8
+                  "l": 26,
+                  "t": 11.2,
+                  "w": 20,
+                  "h": 8
+                },
+                {
+                  "l": 47,
+                  "t": 11.2,
+                  "w": 20,
+                  "h": 8
                 }
               ],
               "base": 7,
@@ -3811,10 +3579,28 @@
               "region": "details",
               "boxes": [
                 {
-                  "l": 60,
-                  "t": 25.2,
+                  "l": 68,
+                  "t": 11.2,
+                  "w": 20,
+                  "h": 8
+                },
+                {
+                  "l": 4,
+                  "t": 19.25,
                   "w": 26,
-                  "h": 8.8
+                  "h": 8
+                },
+                {
+                  "l": 31,
+                  "t": 19.25,
+                  "w": 26,
+                  "h": 8
+                },
+                {
+                  "l": 4,
+                  "t": 27.3,
+                  "w": 83,
+                  "h": 8
                 }
               ],
               "base": 7,
@@ -3829,9 +3615,9 @@
               "boxes": [
                 {
                   "l": 49,
-                  "t": 35,
-                  "w": 37,
-                  "h": 11.8
+                  "t": 35.5,
+                  "w": 38,
+                  "h": 11.3
                 }
               ],
               "base": 7,
@@ -3845,9 +3631,9 @@
               "size": 10,
               "box": {
                 "l": 4,
-                "t": 34.8,
+                "t": 35.5,
                 "w": 43,
-                "h": 12
+                "h": 11.3
               }
             },
             {
@@ -3886,13 +3672,7 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": [
-              "holder",
-              "fields",
-              "party",
-              "arrives",
-              "gate"
-            ]
+            "drop": ["holder"]
           }
         }
       }
@@ -3921,7 +3701,7 @@
               "l": 0,
               "t": 0,
               "r": 0,
-              "h": 13
+              "h": 15
             },
             "bleed": true
           },
@@ -3931,7 +3711,7 @@
             "role": "accent",
             "box": {
               "l": 0,
-              "t": 12.2,
+              "t": 14.2,
               "r": 0,
               "h": 0.8
             },
@@ -3942,9 +3722,9 @@
             "type": "logo",
             "box": {
               "l": 4,
-              "t": 3.5,
-              "w": 7,
-              "h": 7
+              "t": 4,
+              "w": 8,
+              "h": 8
             },
             "plate": "bg"
           },
@@ -3955,16 +3735,13 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
-              "l": 12.5,
-              "t": 3,
-              "w": 17,
-              "h": 8
+              "l": 13.5,
+              "t": 3.5,
+              "w": 16.7,
+              "h": 9
             },
             "case": "upper",
             "ls": 0.06,
@@ -3978,16 +3755,13 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 56,
-              "t": 3,
+              "t": 3.5,
               "w": 25.6,
-              "h": 8
+              "h": 9
             },
             "align": "right",
             "valign": "middle",
@@ -4000,16 +3774,13 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              22,
-              13
-            ],
+            "size": [30, 13],
             "colour": "ink",
             "box": {
               "l": 4,
-              "t": 15,
+              "t": 17.6,
               "w": 77.6,
-              "h": 12
+              "h": 12.6
             },
             "lines": 2,
             "ls": -0.01,
@@ -4021,7 +3792,7 @@
             "role": "accent",
             "box": {
               "l": 4,
-              "t": 28,
+              "t": 31.4,
               "w": 77.6,
               "h": 0.8
             }
@@ -4033,25 +3804,25 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 30,
+                "t": 34,
                 "w": 37.4,
-                "h": 9
+                "h": 8.5
               },
               {
                 "l": 43.4,
-                "t": 30,
+                "t": 34,
                 "w": 37.6,
-                "h": 9
+                "h": 8.5
               },
               {
                 "l": 4.6,
-                "t": 40,
+                "t": 43,
                 "w": 76.4,
-                "h": 11
+                "h": 8
               }
             ],
-            "base": 8,
-            "max": 8,
+            "base": 10,
+            "max": 10,
             "gap": 2
           }
         ],
@@ -4064,9 +3835,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         }
       },
       "back": {
@@ -4125,10 +3894,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 12.5,
@@ -4148,10 +3914,7 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 56,
@@ -4262,12 +4025,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "fields",
-            "company",
-            "zone",
-            "host"
-          ]
+          "drop": ["fields", "company", "zone", "host"]
         }
       },
       "solo": {
@@ -4326,10 +4084,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 12.5,
@@ -4349,10 +4104,7 @@
               "role": "type"
             },
             "font": "medium",
-            "size": [
-              8,
-              8
-            ],
+            "size": [8, 8],
             "colour": "fg",
             "box": {
               "l": 56,
@@ -4371,10 +4123,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              17,
-              10
-            ],
+            "size": [17, 10],
             "colour": "ink",
             "box": {
               "l": 4,
@@ -4501,14 +4250,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder",
-            "host",
-            "fields",
-            "contact",
-            "company",
-            "zone"
-          ]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         }
       }
     }
