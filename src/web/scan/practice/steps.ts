@@ -29,10 +29,9 @@ export function stepsFor(
   if (run === 'rusty') return [...RUSTY_STEPS];
   if (run === 'one_more') return [...ONE_MORE_STEPS];
   if (run === 'chapter') {
+    if (!chapter) throw new Error('A chapter run names its chapter.');
     if (chapter === 'approval') return ROUNDS.approval.map((s) => s.id);
-    const own = scannerRoundSteps(chapter ? [chapter] : []).filter((s) =>
-      s.id.startsWith('scanner.m_'),
-    );
+    const own = scannerRoundSteps([chapter]).filter((s) => s.id.startsWith('scanner.m_'));
     return own.map((s) => s.id);
   }
   if (round === 'scanner') return scannerRoundSteps(modulesOn).map((s) => s.id);

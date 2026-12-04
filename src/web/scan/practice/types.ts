@@ -45,6 +45,8 @@ export interface RunState {
   /** The answer to the last Your call step, for its consequence line. */
   lastAnswer: CallAnswer | null;
   lastActivityAt: number;
+  /** When the run was paused; the Your turn clock resumes from here. */
+  pausedAt: number | null;
   /** Two minutes without activity: the Start card offers Continue practice. */
   idle: boolean;
   /** An unsaved note or an open PIN dialog: the coach waits, nothing interrupts. */
@@ -63,7 +65,11 @@ export type PracticeEvent =
       mode: SessionMode;
       now: number;
       /** Continue from here: no `run_start` is sent. */
-      resume?: { index: number; stepsDone: readonly PracticeStepId[] };
+      resume?: {
+        index: number;
+        stepsDone: readonly PracticeStepId[];
+        skipped?: readonly PracticeStepId[];
+      };
     }
   | { type: 'exit'; exit: StepExit; now: number }
   | { type: 'answer'; answer: CallAnswer; now: number }
@@ -74,7 +80,7 @@ export type PracticeEvent =
   | { type: 'interrupt'; reason: Exclude<EndReason, 'foreign_code' | 'live_session' | 'user_end'> }
   | { type: 'session'; mode: SessionMode }
   | { type: 'skip'; now: number }
-  | { type: 'pause' }
+  | { type: 'pause'; now: number }
   | { type: 'resume'; now: number }
   | { type: 'resetChapter'; now: number }
   | { type: 'end' };

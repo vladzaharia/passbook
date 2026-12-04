@@ -32,6 +32,7 @@ export const initialRun = (): RunState => ({
   skipped: [],
   lastAnswer: null,
   lastActivityAt: 0,
+  pausedAt: null,
   idle: false,
   busy: false,
   pendingEnd: null,
@@ -60,7 +61,9 @@ function advance(s: RunState, now: number, done: boolean, extra: PracticeProgres
   const skipped = done ? s.skipped : [...s.skipped, id];
   const base = { ...s, stepsDone, skipped, beatsDone: 0, turnScans: 0, lastActivityAt: now };
   if (s.index + 1 >= s.steps.length) {
-    if (s.run === 'round' && skipped.length === 0) updates.push({ kind: 'round_complete', round });
+    // Every step done, also across a resume: a skipped step keeps the round open.
+    const all = s.steps.every((x) => stepsDone.includes(x));
+    if (s.run === 'round' && all) updates.push({ kind: 'round_complete', round });
     return { state: { ...base, status: 'finished', turnStartedAt: null }, updates };
   }
   const next = STEP_BY_ID[s.steps[s.index + 1] as PracticeStepId];
@@ -89,6 +92,7 @@ function start(e: Extract<PracticeEvent, { type: 'start' }>): Step {
     steps: e.steps,
     index,
     stepsDone: e.resume?.stepsDone ?? [],
+    skipped: e.resume?.skipped ?? [],
     turnStartedAt: first?.kind === 'turn' ? e.now : null,
     lastActivityAt: e.now,
   };
@@ -132,10 +136,25 @@ export function reduce(s: RunState, e: PracticeEvent): Step {
     return e.on || !s.pendingEnd ? none(next) : end(next, s.pendingEnd);
   }
   if (e.type === 'pause')
-    return s.status === 'running' ? none({ ...s, status: 'paused' }) : none(s);
+    return s.status === 'running' ? none({ ...s, status: 'paused', pausedAt: e.now }) : none(s);
+  // A code outside the kit, or any Live scan, ends a paused run too.
+  if (e.type === 'scan' && s.status === 'paused' && !countsAsPractice(e.mode, e.inKit))
+    return end(s, e.mode === 'live' ? 'live_session' : 'foreign_code');
   if (e.type === 'resume') {
     if (s.status !== 'paused') return none(s);
-    return none({ ...s, status: 'running', idle: false, lastActivityAt: e.now });
+    // The Your turn clock stops while paused.
+    const turnStartedAt =
+      s.turnStartedAt !== null && s.pausedAt !== null
+        ? s.turnStartedAt + (e.now - s.pausedAt)
+        : s.turnStartedAt;
+    return none({
+      ...s,
+      status: 'running',
+      idle: false,
+      lastActivityAt: e.now,
+      turnStartedAt,
+      pausedAt: null,
+    });
   }
   if (e.type === 'tick') {
     if (s.status !== 'running') return none(s);

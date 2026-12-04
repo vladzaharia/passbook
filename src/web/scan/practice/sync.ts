@@ -1,6 +1,7 @@
 import type { PracticeProgressUpdate } from '../../../shared/contracts/scan-practice.ts';
 import type { KeyValue } from '../offline/wipe.ts';
 import type { PracticeApi } from './api.ts';
+import { logPracticeCode } from './log.ts';
 
 export interface QueuedUpdate {
   /** Sort key: send order. */
@@ -12,18 +13,30 @@ export interface QueuedUpdate {
 export interface ProgressSync {
   /** Queue an update and try to send what is queued. */
   send(update: PracticeProgressUpdate): Promise<void>;
-  /** Send the queue, oldest first; stops at the first failure that may pass (offline, 5xx, 429). */
+  /** Send the queue, oldest first; stops at the first failure that may pass (offline, 5xx, 429, 401, 403). */
   flush(): Promise<void>;
   pending(): Promise<number>;
 }
 
-/** A failure that a later try can fix: no answer, a server error or a rate limit. Others are dropped. */
-export function isRetryable(err: unknown): boolean {
+const statusOf = (err: unknown): number | undefined => {
   const status = (err as { status?: unknown } | null)?.status;
-  if (typeof status !== 'number') return true;
-  return status >= 500 || status === 429 || status === 408;
+  return typeof status === 'number' ? status : undefined;
+};
+
+/** A failure that a later try can fix: no answer, a server error or a rate limit. */
+export function isRetryable(err: unknown): boolean {
+  const status = statusOf(err);
+  return status === undefined || status >= 500 || status === 429 || status === 408;
 }
 
+/** The session ended or the staff member changed: keep the row for after the next sign-in. */
+export const isAuthFailure = (err: unknown): boolean => [401, 403].includes(statusOf(err) ?? 0);
+
+/**
+ * The offline queue. The contract carries no idempotency key, so a repeat must be harmless on the server
+ * (`step_done` and `call_answered` are per step, `run_start` restarts the run) and the queue drops an exact
+ * repeat of a row it already holds. A row added while a flush runs goes out in the same flush.
+ */
 export function createProgressSync(deps: {
   api: Pick<PracticeApi, 'sendUpdate'>;
   kv: KeyValue<QueuedUpdate>;
@@ -31,22 +44,51 @@ export function createProgressSync(deps: {
   retryable?: (err: unknown) => boolean;
 }): ProgressSync {
   const retryable = deps.retryable ?? isRetryable;
+  const ready = deps.kv.all().then((rows) => rows.reduce((m, r) => Math.max(m, r.seq), 0));
   let seq = 0;
+  let chain: Promise<unknown> = Promise.resolve();
   let flushing: Promise<void> | null = null;
+  let dirty = false;
 
-  async function run(): Promise<void> {
+  async function enqueue(update: PracticeProgressUpdate): Promise<void> {
+    seq = Math.max(seq, await ready);
+    const key = JSON.stringify(update);
+    const rows = await deps.kv.all();
+    if (rows.some((r) => JSON.stringify(r.update) === key)) return;
+    seq += 1;
+    await deps.kv.set(String(seq), { seq, at: deps.now(), update });
+    dirty = true;
+  }
+
+  /** One pass over the queue; false when it stopped on a failure that a later flush may fix. */
+  async function pass(): Promise<boolean> {
     const rows = (await deps.kv.all()).sort((a, b) => a.seq - b.seq);
     for (const row of rows) {
       try {
         await deps.api.sendUpdate(row.update);
       } catch (err) {
-        if (retryable(err)) return;
+        const status = statusOf(err);
+        if (isAuthFailure(err)) {
+          logPracticeCode('scan.practice_sync_unauthorized', { status });
+          return false;
+        }
+        if (retryable(err)) return false;
+        logPracticeCode('scan.practice_update_dropped', { status, kind: row.update.kind });
       }
       await deps.kv.remove(String(row.seq));
     }
+    return true;
+  }
+
+  async function run(): Promise<void> {
+    do {
+      dirty = false;
+      if (!(await pass())) return;
+    } while (dirty);
   }
 
   const flush = () => {
+    dirty = true;
     flushing ??= run().finally(() => {
       flushing = null;
     });
@@ -55,9 +97,12 @@ export function createProgressSync(deps: {
 
   return {
     async send(update) {
-      const rows = await deps.kv.all();
-      seq = Math.max(seq, ...rows.map((r) => r.seq)) + 1;
-      await deps.kv.set(String(seq), { seq, at: deps.now(), update });
+      const queued = chain.then(() => enqueue(update));
+      chain = queued.then(
+        () => undefined,
+        () => undefined,
+      );
+      await queued;
       await flush();
     },
     flush,

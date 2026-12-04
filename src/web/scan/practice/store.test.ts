@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PracticeProgressUpdate } from '../../../shared/contracts/scan-practice.ts';
 import { verdict } from '../../../shared/staff-training/rule.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
@@ -103,6 +103,8 @@ describe('triggers', () => {
     expect(a.verdictShown('X', verdict('not_found'))).toBe('not_found');
     expect(a.getSnapshot().firstRealNote).toBe('not_found');
     expect(a.verdictShown('X', verdict('not_found'))).toBeNull();
+    a.dismissNote();
+    await vi.waitFor(async () => expect(await kv.all()).toHaveLength(1));
     const b = mk();
     await b.loadSeen();
     expect(b.verdictShown('X', verdict('not_found'))).toBeNull();
@@ -114,5 +116,38 @@ describe('triggers', () => {
       inKit: () => true,
     });
     expect(t.verdictShown('P1', verdict('not_found'))).toBeNull();
+  });
+  it('Continue practice resumes from the run that just ended', () => {
+    const { store, sent } = setup();
+    store.startRun({ round: 'scanner', run: 'round' });
+    const exits = ['verdict', 'verdict', 'verdict', 'verdict'] as const;
+    for (const x of exits) store.dispatch({ type: 'exit', exit: x, now: 1 });
+    const at = store.getSnapshot().run.index;
+    store.dispatch({ type: 'interrupt', reason: 'left_screen' });
+    expect(store.getSnapshot().continueAt?.stepNumber).toBe(at + 1);
+    sent.length = 0;
+    store.startRun({ round: 'scanner', run: 'round', resume: true });
+    const s = store.getSnapshot().run;
+    expect(s.status).toBe('running');
+    expect(s.index).toBe(at);
+    expect(s.stepsDone.length).toBe(at);
+    expect(sent).toEqual([]);
+  });
+  it('the first-real-note check counts steps done in other rounds', () => {
+    const { store } = setup('live');
+    store.hydrate(
+      [
+        {
+          round: 'scanner',
+          run: null,
+          currentStep: null,
+          chapter: null,
+          stepsDone: ['scanner.not_found'],
+          state: 'practised',
+        } as never,
+      ],
+      'desk',
+    );
+    expect(store.verdictShown('X', verdict('not_found'))).toBeNull();
   });
 });

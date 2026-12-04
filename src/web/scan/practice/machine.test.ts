@@ -211,7 +211,7 @@ describe('skip, pause, chapter reset', () => {
     expect(s.status).toBe('finished');
   });
   it('pause holds and resume continues', () => {
-    let s = reduce(run(['scanner.green']).state, { type: 'pause' }).state;
+    let s = reduce(run(['scanner.green']).state, { type: 'pause', now: T0 }).state;
     expect(reduce(s, { type: 'exit', exit: 'verdict', now: T0 }).state.status).toBe('paused');
     s = reduce(s, { type: 'resume', now: T0 + 5 }).state;
     expect(s.status).toBe('running');
@@ -266,5 +266,42 @@ describe('steps and resume', () => {
     });
     expect(resumePoint(row('scanner.future', []), steps)).toBeNull();
     expect(resumePoint(undefined, steps)).toBeNull();
+  });
+});
+
+describe('review fixes', () => {
+  it('a paused run ends on a foreign or Live scan', () => {
+    const paused = reduce(run(['scanner.green']).state, { type: 'pause', now: T0 }).state;
+    const foreign = reduce(paused, { type: 'scan', inKit: false, mode: 'test', now: T0 });
+    expect(foreign.state.endedBy).toBe('foreign_code');
+    const live = reduce(paused, { type: 'scan', inKit: true, mode: 'live', now: T0 });
+    expect(live.state.endedBy).toBe('live_session');
+    const own = reduce(paused, { type: 'scan', inKit: true, mode: 'test', now: T0 });
+    expect(own.state.status).toBe('paused');
+  });
+  it('round_complete waits for every step, also after a resume', () => {
+    const steps: PracticeStepId[] = ['scanner.green', 'scanner.red'];
+    const first = play(
+      run(steps).state,
+      { type: 'skip', now: T0 },
+      { type: 'interrupt', reason: 'left_screen' },
+    ).s;
+    const resumed = run(steps, { resume: { index: 1, stepsDone: first.stepsDone } }).state;
+    const { updates } = play(resumed, { type: 'exit', exit: 'held_3s', now: T0 });
+    expect(updates.map((u) => u.kind)).toEqual(['step_done']);
+    const all = play(run(steps, { resume: { index: 1, stepsDone: ['scanner.green'] } }).state, {
+      type: 'exit',
+      exit: 'held_3s',
+      now: T0,
+    });
+    expect(all.updates.map((u) => u.kind)).toEqual(['step_done', 'round_complete']);
+  });
+  it('the Your turn clock stops while paused', () => {
+    const s0 = run(['scanner.your_turn']).state;
+    const paused = reduce(s0, { type: 'pause', now: T0 + 1000 }).state;
+    const resumed = reduce(paused, { type: 'resume', now: T0 + TURN_MS * 2 }).state;
+    const out = reduce(resumed, { type: 'tick', now: T0 + TURN_MS * 2 + 1000 });
+    expect(out.state.status).toBe('running');
+    expect(out.state.stepsDone).toEqual([]);
   });
 });
