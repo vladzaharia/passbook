@@ -14,6 +14,7 @@ import { ASSIGN_TIMING } from './assign-state.ts';
 import { assignOf, stripOfAssign } from './assign-view.ts';
 import { fixtureState } from './fixtures.test-support.ts';
 import { at, hasCmd, resetIds, step } from './reduce.test-support.ts';
+import { assignRead } from './reduce-assign.ts';
 import type { ScanState } from './types.ts';
 
 beforeEach(resetIds);
@@ -838,5 +839,40 @@ describe('a move and a changed scope under a stored approval', () => {
       at(600),
     );
     expect(assignOf(here.state)).toMatchObject({ step: 'error', approved: null });
+  });
+});
+
+describe('a keyboard reader beside a ready slot', () => {
+  const keyboard = { use: true, connection: 'keyboard' as const };
+  const read = (reader: Parameters<typeof assignRead>[3]) => {
+    const input = {
+      code: '`04A2B3C4',
+      method: 'wedge' as const,
+      sig: 'c:`04A2B3C4',
+      id: 'x',
+      at: at(100),
+    };
+    return assignRead(
+      opened(),
+      input,
+      { now: 100, id: () => 'k1' } as unknown as Parameters<typeof assignRead>[2],
+      reader,
+    );
+  };
+
+  it('drops a prefixed code when a slot is active', () => {
+    const state = opened();
+    const r = assignRead(
+      state,
+      { code: '`04A2B3C4', method: 'wedge', sig: 's', id: 'x', at: at(100) },
+      { now: 100, id: () => 'k1' } as unknown as Parameters<typeof assignRead>[2],
+      { role: 'scan', settings: keyboard, slotActive: true },
+    );
+    expect(r.state).toBe(state);
+    expect(r.cmds).toEqual([]);
+  });
+
+  it('reads it as a tag without a slot', () => {
+    expect(read({ role: 'scan', settings: keyboard }).cmds.length).toBeGreaterThan(0);
   });
 });

@@ -119,7 +119,10 @@ export function assignRead(
   s: MachineState,
   input: ScanInput,
   env: Env,
-  reader: Pick<KeyboardTagContext, 'role' | 'settings'> = { role: 'scan', settings: null },
+  reader: Pick<KeyboardTagContext, 'role' | 'settings' | 'slotActive'> = {
+    role: 'scan',
+    settings: null,
+  },
 ): Out {
   const a = s.assign;
   if (!a) return same(s);
@@ -129,6 +132,8 @@ export function assignRead(
     ...reader,
     assignStep: a.step === 'tag' || a.step === 'error',
   });
+  // A slot already read this card: its typed copy is neither a tag nor a pass code.
+  if (keyboard === 'drop' && !input.tag) return same(s);
   const typed = !input.tag && input.method === 'wedge' && keyboard !== 'drop' ? keyboard : null;
   const tag: TagRead | undefined = input.tag ?? typed ?? undefined;
   const noting = (kind: 'is_pass' | 'is_tag'): Out =>
