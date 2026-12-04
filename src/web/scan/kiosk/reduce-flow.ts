@@ -198,7 +198,7 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
     case 'staffFail':
       return onStaff(s, e);
     case 'opened':
-      return sc.s === 'view' && sc.view.handoff
+      return sc.s === 'view' && sc.view.handoff && sc.view.handoff.id === e.id
         ? { state: { ...s, screen: { s: 'opened', since: e.now } }, effects: [] }
         : { state: s, effects: [] };
     default:
@@ -221,6 +221,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
       return sc.s === 'home' ? keep : toHome(s, e.now);
     case 'scan': {
       if (s.halt === 'paused' || !s.config?.entries.pass) return keep;
+      if (sc.s === 'walkin' && sc.sending) return keep;
       const { state: home, effects } = toHome(s, e.now);
       const checking: KioskScreen = { s: 'checking', source: 'pass', since: e.now, visible: false };
       if (!s.net.online) {

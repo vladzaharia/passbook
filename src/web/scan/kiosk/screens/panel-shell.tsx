@@ -10,6 +10,7 @@ export function PanelShell({
   aside,
   testId,
   fixed,
+  foot,
   children,
 }: {
   title: string;
@@ -18,6 +19,8 @@ export function PanelShell({
   testId: string;
   /** Holds the panel's height from step to step: a flow whose steps differ in length. */
   fixed?: boolean;
+  /** The primary action: a row of its own under the scrolling body, never over it. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
@@ -43,6 +46,11 @@ export function PanelShell({
         {aside}
       </header>
       <div className="kpanel-body">{children}</div>
+      {foot ? (
+        <div className="kpanel-foot kpanel-foot-row" data-solo="">
+          {foot}
+        </div>
+      ) : null}
     </section>
   );
 }

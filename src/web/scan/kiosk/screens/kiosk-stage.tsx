@@ -180,7 +180,9 @@ export function KioskStage({
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>
-      {!state.halt ? <GuestPanel state={state} dispatch={dispatch} panels={panels} /> : null}
+      {!state.halt ? (
+        <GuestPanel state={state} dispatch={dispatch} panels={panels} orgName={brand.name} />
+      ) : null}
       {scr.s === 'staff' && controller.staff ? (
         <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
       ) : null}

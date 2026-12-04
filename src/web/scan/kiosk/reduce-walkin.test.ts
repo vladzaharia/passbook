@@ -50,6 +50,13 @@ describe('walk-in flow', () => {
     expect(walkin(play(fresh(WALKIN_CONFIG), { type: 'open', to: 'walkin' }).state).i).toBe(0);
   });
 
+  it('a badge read while the walk-in is sending changes nothing', () => {
+    const sent = play(toReview(), { type: 'walkInGo', key: 'key-0000-9' }).state;
+    const r = play(sent, { type: 'scan', code: 'P1', method: 'camera' });
+    expect(r.state.screen.s).toBe('walkin');
+    expect(r.effects.map((e) => e.t)).not.toContain('scan');
+  });
+
   it('Next waits for the step to be ready', () => {
     const s = play(
       fresh(WALKIN_CONFIG),
@@ -116,15 +123,16 @@ describe('walk-in flow', () => {
       fresh(WALKIN_CONFIG),
       { type: 'open', to: 'walkin' },
       { type: 'walkInHost', op: { is: 'open' } },
-      { type: 'walkInHost', op: { is: 'query', value: 'gr' } },
+      { type: 'walkInHost', op: { is: 'query', value: 'gra' } },
       { type: 'walkInHost', op: { is: 'search' } },
     );
-    expect(picked.effects).toContainEqual({ t: 'hosts', epoch: picked.state.epoch, q: 'gr' });
+    expect(picked.effects).toContainEqual({ t: 'hosts', epoch: picked.state.epoch, q: 'gra' });
     const found = play(
       picked.state,
       {
         type: 'hostsFound',
         epoch: picked.state.epoch,
+        q: 'gra',
         results: [{ id: 'h1', displayName: 'Grace Hopper' }],
       },
       { type: 'walkInHost', op: { is: 'pick', host: { id: 'h1', displayName: 'Grace Hopper' } } },
@@ -156,7 +164,7 @@ describe('walk-in flow', () => {
       { type: 'walkInHost', op: { is: 'query', value: 'g' } },
     );
     expect(play(s.state, { type: 'walkInHost', op: { is: 'search' } }).effects).toEqual([]);
-    const late = play(s.state, { type: 'hostsFound', epoch: 9, results: [] }).state;
+    const late = play(s.state, { type: 'hostsFound', epoch: 9, q: 'gra', results: [] }).state;
     expect(walkin(late).picker?.results).toBeNull();
   });
 
@@ -201,7 +209,7 @@ describe('walk-in flow', () => {
     expect(done.screen).toMatchObject({ s: 'view', view: { handoff: { id: 'ho2' } } });
   });
 
-  it('an edit makes the next send a new attempt', () => {
+  it('an edit after a lost response keeps the key, so a retry cannot issue a second pass', () => {
     const sent = play(toReview(), { type: 'walkInGo', key: 'key-0000-6' }).state;
     const lost = play(sent, {
       type: 'fail',
@@ -214,7 +222,30 @@ describe('walk-in flow', () => {
       { type: 'walkInJump', i: 0 },
       { type: 'walkInEdit', patch: { phone: '555' } },
     ).state;
-    expect(walkin(back).draft.idempotencyKey).toBeNull();
+    expect(walkin(back).draft.idempotencyKey).toBe('key-0000-6');
+  });
+
+  it('searches need three letters and stop after five', () => {
+    const open = play(
+      fresh(WALKIN_CONFIG),
+      { type: 'open', to: 'walkin' },
+      { type: 'walkInHost', op: { is: 'open' } },
+      { type: 'walkInHost', op: { is: 'query', value: 'gr' } },
+      { type: 'walkInHost', op: { is: 'search' } },
+    );
+    expect(open.effects).toEqual([]);
+    let s = play(open.state, { type: 'walkInHost', op: { is: 'query', value: 'gra' } }).state;
+    for (let n = 0; n < 5; n++) {
+      const step = play(s, { type: 'walkInHost', op: { is: 'search' } });
+      expect(step.effects).toHaveLength(1);
+      s = play(step.state, {
+        type: 'hostsFound',
+        epoch: step.state.epoch,
+        q: 'gra',
+        results: [],
+      }).state;
+    }
+    expect(play(s, { type: 'walkInHost', op: { is: 'search' } }).effects).toEqual([]);
   });
 
   it('does not send offline', () => {

@@ -28,6 +28,7 @@ export const newWalkin = (): Walkin => ({
   sending: false,
   draft: emptyDraft(),
   picker: null,
+  searches: 0,
   failed: false,
 });
 
@@ -108,16 +109,20 @@ export function bodyOf(cfg: WalkInSettings, d: WalkInDraft, key8: string): WalkI
   };
 }
 
+/** Each search spends the device's lookup budget and lists staff names: three letters, five tries. */
+export const HOST_MIN = 3;
+export const HOST_SEARCHES = 5;
+
 const keep = (s: KioskState): Step => ({ state: s, effects: [] });
 const at = (s: KioskState, screen: KioskScreen, effects: KioskEffect[] = []): Step => ({
   state: { ...s, screen },
   effects,
 });
-/** An edit is a new set of answers: a retry after it is a new attempt. */
+/** The key outlives edits: a lost response may have landed, and a retry must never issue a second pass. */
 const edited = (w: Walkin, draft: Partial<WalkInDraft>): Walkin => ({
   ...w,
   failed: false,
-  draft: { ...w.draft, ...draft, idempotencyKey: null },
+  draft: { ...w.draft, ...draft },
 });
 
 function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkInHost' }>['op']) {
@@ -133,14 +138,21 @@ function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkI
         : keep(s);
     case 'search': {
       const q = p?.query.trim() ?? '';
-      if (!p || p.busy || q.length < 2 || !s.net.online) return keep(s);
-      return at(s, { ...w, picker: { ...p, busy: true, failed: false } }, [
-        { t: 'hosts', epoch: s.epoch, q },
-      ]);
+      if (!p || p.busy || q.length < HOST_MIN || w.searches >= HOST_SEARCHES || !s.net.online)
+        return keep(s);
+      return at(
+        s,
+        { ...w, searches: w.searches + 1, picker: { ...p, busy: true, failed: false } },
+        [{ t: 'hosts', epoch: s.epoch, q }],
+      );
     }
     case 'clear': {
       const { hostId: _id, hostName: _name, ...rest } = w.draft;
-      return at(s, { ...edited(w, {}), draft: { ...rest, idempotencyKey: null }, picker: null });
+      return at(s, {
+        ...edited(w, {}),
+        draft: { ...rest, idempotencyKey: w.draft.idempotencyKey },
+        picker: null,
+      });
     }
     case 'pick':
       return at(s, {
@@ -189,7 +201,7 @@ export function reduceWalkin(s: KioskState, e: KioskEvent): Step {
     case 'walkInHost':
       return onHost(s, w, e.op);
     case 'hostsFound': {
-      if (e.epoch !== s.epoch || !w.picker) return keep(s);
+      if (e.epoch !== s.epoch || !w.picker || w.picker.query.trim() !== e.q) return keep(s);
       return at(s, {
         ...w,
         picker: { ...w.picker, busy: false, results: e.results ?? [], failed: e.results === null },

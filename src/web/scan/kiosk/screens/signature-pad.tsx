@@ -4,6 +4,8 @@ import { AGREEMENT_SIGNATURE_MAX_BYTES } from '../../../../shared/contracts/scan
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { KioskButton } from './kiosk-chrome.tsx';
 
+/** A tap or a scratch is not a signature. */
+const MIN_STROKE = 40;
 const W = 600;
 const H = 180;
 const INK = '#111827';
@@ -40,6 +42,7 @@ export function SignaturePad({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
+  const length = useRef(0);
 
   const paper = (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = '#ffffff';
@@ -74,6 +77,7 @@ export function SignaturePad({
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = at(e);
     last.current = p;
+    length.current = 0;
     const ctx = e.currentTarget.getContext('2d');
     ctx?.beginPath();
     ctx?.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
@@ -84,6 +88,7 @@ export function SignaturePad({
     const ctx = e.currentTarget.getContext('2d');
     if (!from || !ctx) return;
     const p = at(e);
+    length.current += Math.hypot(p.x - from.x, p.y - from.y);
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(p.x, p.y);
@@ -93,6 +98,10 @@ export function SignaturePad({
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!last.current) return;
     last.current = null;
+    if (length.current < MIN_STROKE) {
+      clear();
+      return;
+    }
     onChange(exportPng(e.currentTarget));
   };
   const clear = () => {

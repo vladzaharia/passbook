@@ -99,9 +99,15 @@ describe('holds', () => {
     const s = run(fresh(), [
       [T0, scan],
       [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
-      [T0 + 5_000, { type: 'opened' }],
+      [T0 + 5_000, { type: 'opened', id: 'ho1' }],
     ]).state;
     expect(s.screen.s).toBe('opened');
+    const foreign = run(fresh(), [
+      [T0, scan],
+      [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
+      [T0 + 5_000, { type: 'opened', id: 'other' }],
+    ]).state;
+    expect(foreign.screen.s).toBe('view');
     expect(run(s, [[T0 + 8_100, { type: 'tick' }]]).state.screen.s).toBe('home');
   });
 });

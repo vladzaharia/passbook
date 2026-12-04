@@ -59,6 +59,7 @@ const walkin = (over: Partial<Walkin> = {}, draft: Partial<Walkin['draft']> = {}
     i: 0,
     sending: false,
     picker: null,
+    searches: 0,
     failed: false,
     ...over,
     draft: { ...emptyDraft(), details: ADA, ...draft },
@@ -79,7 +80,7 @@ export const WALKIN_CASES: Record<string, () => KioskState> = {
   'walkin-host': () =>
     walkin({
       picker: {
-        query: 'gr',
+        query: 'gra',
         results: [
           { id: 'h1', displayName: 'Grace Hopper' },
           { id: 'h2', displayName: 'Graham Bell' },

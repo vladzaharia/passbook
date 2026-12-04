@@ -1,9 +1,7 @@
-import { LogIn } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { fullName } from '../reduce-walkin.ts';
-import type { KioskScreen, KioskState } from '../types.ts';
-import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
-import { PanelNote } from './panel-shell.tsx';
+import type { KioskScreen } from '../types.ts';
+import type { Dispatch } from './kiosk-chrome.tsx';
 import type { WalkinSettings } from './walkin-panel.tsx';
 
 type Walkin = Extract<KioskScreen, { s: 'walkin' }>;
@@ -40,21 +38,18 @@ function Row({
 
 /** Everything the guest entered, each row with Edit, and the one Check in that sends it. */
 export function WalkinReview({
-  state,
   screen,
   cfg,
+  orgName,
   dispatch,
 }: {
-  state: KioskState;
   screen: Walkin;
   cfg: WalkinSettings;
+  orgName: string;
   dispatch: Dispatch;
 }) {
-  const { draft, sending, failed } = screen;
+  const { draft } = screen;
   const d = draft.details;
-  const org = state.config?.name ?? '';
-  const online = state.net.online;
-  const send = () => dispatch({ type: 'walkInGo', key: globalThis.crypto.randomUUID() });
   const news = cfg.fields.some((f) => f.key === 'news');
   return (
     <>
@@ -104,21 +99,9 @@ export function WalkinReview({
             data-testid="kiosk-walkin-news"
             onChange={(e) => dispatch({ type: 'walkInEdit', patch: { news: e.target.checked } })}
           />
-          <span>{KIOSK_COPY.walkIn.news.replace('{org}', org)}</span>
+          <span>{KIOSK_COPY.walkIn.news.replace('{org}', orgName)}</span>
         </label>
       ) : null}
-      {failed || !online ? <PanelNote>{KIOSK_COPY.walkIn.retry}</PanelNote> : null}
-      <div className="kpanel-foot" data-solo="">
-        <KioskButton
-          full
-          testId="kiosk-walkin-go"
-          icon={<LogIn aria-hidden />}
-          disabled={sending || !online}
-          onClick={send}
-        >
-          {KIOSK_COPY.walkIn.checkIn}
-        </KioskButton>
-      </div>
     </>
   );
 }

@@ -21,10 +21,13 @@ export function GuestPanel({
   state,
   dispatch,
   panels,
+  orgName,
 }: {
   state: KioskState;
   dispatch: Dispatch;
   panels: KioskPanels;
+  /** The brand the guest sees: what they consent to. */
+  orgName?: string;
 }) {
   const sc = state.screen;
   if (sc.s === 'lookup' && panels.lookup)
@@ -38,7 +41,7 @@ export function GuestPanel({
     );
   if (sc.s === 'code' && panels.code) return <CodePanel screen={sc} dispatch={dispatch} />;
   if (sc.s === 'walkin' && panels.walkin)
-    return <WalkinPanel state={state} screen={sc} dispatch={dispatch} />;
+    return <WalkinPanel state={state} screen={sc} orgName={orgName ?? ''} dispatch={dispatch} />;
   if (sc.s === 'view' && isChoice(sc.view))
     return <ChooserPanel view={sc.view} picked={sc.picked} dispatch={dispatch} />;
   return null;

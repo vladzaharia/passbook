@@ -82,6 +82,8 @@ export type KioskScreen =
       sending: boolean;
       draft: WalkInDraft;
       picker: WalkInPicker | null;
+      /** Host searches this walk-in has spent. */
+      searches: number;
       /** The last send did not reach the server: Check in again retries under the same key. */
       failed: boolean;
     }
@@ -161,7 +163,7 @@ export type KioskEvent = { now: number } & (
         | { is: 'query'; value: string }
         | { is: 'pick'; host: WalkInHost };
     }
-  | { type: 'hostsFound'; epoch: number; results: WalkInHost[] | null }
+  | { type: 'hostsFound'; epoch: number; q: string; results: WalkInHost[] | null }
   | { type: 'walkInGo'; key: string }
   | { type: 'view'; epoch: number; source: KioskSource; view: KioskView }
   | {
@@ -178,7 +180,7 @@ export type KioskEvent = { now: number } & (
   | { type: 'staffPin'; pin: string }
   | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
-  | { type: 'opened' }
+  | { type: 'opened'; id?: string }
   | { type: 'done' }
 );
 

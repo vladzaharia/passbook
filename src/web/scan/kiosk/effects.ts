@@ -110,10 +110,13 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     case 'hosts':
       try {
         const { items } = await api.hosts(fx.q, { signal });
-        dispatch({ type: 'hostsFound', epoch: fx.epoch, results: items });
-      } catch {
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, q: fx.q, results: items });
+      } catch (error) {
         if (signal.aborted) return;
-        dispatch({ type: 'hostsFound', epoch: fx.epoch, results: null });
+        const failure = classify(error);
+        if (failure.kind === 'rate')
+          return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', ...failure });
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, q: fx.q, results: null });
       }
       return;
     case 'helpRaise':

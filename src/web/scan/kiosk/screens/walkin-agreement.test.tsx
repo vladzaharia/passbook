@@ -40,6 +40,21 @@ describe('WalkinAgreement', () => {
     expect(screen.queryByTestId('kiosk-walkin-minor')).toBeNull();
   });
 
+  it('each waiver gets its own canvas, so one text never keeps another ink', () => {
+    const dispatch = vi.fn();
+    const b = { ...WAIVER, versionId: 'v-waiver-b', minors: 'none' as const };
+    const { rerender } = render(
+      <WalkinAgreement
+        text={{ ...WAIVER, minors: 'none' }}
+        draft={emptyDraft()}
+        dispatch={dispatch}
+      />,
+    );
+    const first = screen.getByTestId('kiosk-signature');
+    rerender(<WalkinAgreement text={b} draft={emptyDraft()} dispatch={dispatch} />);
+    expect(screen.getByTestId('kiosk-signature')).not.toBe(first);
+  });
+
   it('a guardian text offers the minor, and the minor name only when on', () => {
     const dispatch = vi.fn();
     const draft = emptyDraft();

@@ -124,6 +124,7 @@ export function WalkinAgreement({
             )}
           </FormField>
           <SignaturePad
+            key={text.versionId}
             value={sign?.signature}
             label={KIOSK_COPY.walkIn.signHere}
             onChange={(signature) => patch({ signature })}

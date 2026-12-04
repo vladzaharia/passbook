@@ -67,20 +67,19 @@ export function ResultCard({
             ) : null}
           </div>
         </div>
-        {view.handoff ? (
-          <aside className="khand" data-testid="kiosk-handoff">
-            <HandoffQr url={view.handoff.url} />
-            <p>{KIOSK_COPY.handoff.scanToAdd}</p>
-            <small>
-              {fill(KIOSK_COPY.handoff.expiresIn, {
-                m: String(Math.max(1, Math.ceil((view.handoff.expiresAt - now) / 60_000))),
-              })}
-            </small>
-          </aside>
-        ) : (
-          <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
-        )}
+        {view.handoff ? null : <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />}
       </section>
+      {view.handoff ? (
+        <aside className="khand" data-testid="kiosk-handoff">
+          <HandoffQr url={view.handoff.url} />
+          <p>{KIOSK_COPY.handoff.scanToAdd}</p>
+          <small>
+            {fill(KIOSK_COPY.handoff.expiresIn, {
+              m: String(Math.max(1, Math.ceil((view.handoff.expiresAt - now) / 60_000))),
+            })}
+          </small>
+        </aside>
+      ) : null}
       <div className="kview-actions">
         {view.maskedEmail ? (
           <p className="kview-note" data-testid="kiosk-emailed">

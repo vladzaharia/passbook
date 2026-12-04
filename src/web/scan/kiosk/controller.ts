@@ -192,7 +192,7 @@ export function createKioskController(deps: KioskDeps) {
       setOnline(true);
       pollFails = 0;
       for (const ev of snap.events) {
-        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened' });
+        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened', id: ev.id });
         else if (ev.kind === 'paused') dispatch({ type: 'halt', halt: 'paused' });
         else if (ev.kind === 'resumed') dispatch({ type: 'halt', halt: null });
         else if (ev.kind === 'config_changed') await loadConfig();

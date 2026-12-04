@@ -53,6 +53,16 @@ describe('SignaturePad', () => {
     expect(onChange).toHaveBeenCalledWith('SIGNED');
   });
 
+  it('a tap is not a signature', () => {
+    const onChange = vi.fn();
+    render(<SignaturePad value={undefined} onChange={onChange} label="Sign here" />);
+    const pad = screen.getByTestId('kiosk-signature');
+    fireEvent.pointerDown(pad, { clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 10, clientY: 10, pointerId: 1 });
+    expect(onChange).toHaveBeenCalledWith(undefined);
+    expect(onChange).not.toHaveBeenCalledWith('SIGNED');
+  });
+
   it('ignores a move with no pointer down', () => {
     const onChange = vi.fn();
     render(<SignaturePad value={undefined} onChange={onChange} label="Sign here" />);

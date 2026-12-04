@@ -1,10 +1,10 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, LogIn } from 'lucide-react';
 import type { KioskConfig } from '../../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { lastStep, stepReady } from '../reduce-walkin.ts';
 import type { KioskScreen, KioskState } from '../types.ts';
 import { type Dispatch, fill, KioskButton } from './kiosk-chrome.tsx';
-import { PanelShell } from './panel-shell.tsx';
+import { PanelNote, PanelShell } from './panel-shell.tsx';
 import { WalkinAgreement } from './walkin-agreement.tsx';
 import { WalkinDetails } from './walkin-details.tsx';
 import { WalkinHost } from './walkin-host.tsx';
@@ -18,10 +18,12 @@ export type WalkinSettings = NonNullable<KioskConfig['walkIn']>;
 export function WalkinPanel({
   state,
   screen,
+  orgName,
   dispatch,
 }: {
   state: KioskState;
   screen: Walkin;
+  orgName: string;
   dispatch: Dispatch;
 }) {
   const cfg = state.config?.walkIn;
@@ -37,12 +39,38 @@ export function WalkinPanel({
         ? text.title
         : KIOSK_COPY.walkIn.review;
   const ready = stepReady(state, screen);
+  const online = state.net.online;
+  const footOf = picker ? null : i === last ? (
+    <>
+      {screen.failed || !online ? <PanelNote>{KIOSK_COPY.walkIn.retry}</PanelNote> : null}
+      <KioskButton
+        full
+        testId="kiosk-walkin-go"
+        icon={<LogIn aria-hidden />}
+        disabled={screen.sending || !online}
+        onClick={() => dispatch({ type: 'walkInGo', key: globalThis.crypto.randomUUID() })}
+      >
+        {KIOSK_COPY.walkIn.checkIn}
+      </KioskButton>
+    </>
+  ) : (
+    <KioskButton
+      full
+      testId="kiosk-walkin-next"
+      icon={<ArrowRight aria-hidden />}
+      disabled={!ready}
+      onClick={() => dispatch({ type: 'walkInNext' })}
+    >
+      {KIOSK_COPY.walkIn.next}
+    </KioskButton>
+  );
   const back = () => dispatch(i === 0 && !picker ? { type: 'done' } : { type: 'walkInBack' });
   return (
     <PanelShell
       testId="kiosk-walkin"
       title={title}
       fixed
+      foot={footOf}
       onBack={back}
       aside={
         <p className="kwalk-step" data-testid="kiosk-walkin-step">
@@ -59,26 +87,23 @@ export function WalkinPanel({
       />
       <div className="kpanel-form kwalk-body" data-step={i === last ? 'review' : i}>
         {picker ? (
-          <WalkinHost picker={picker} hostId={screen.draft.hostId} dispatch={dispatch} />
+          <WalkinHost
+            picker={picker}
+            searches={screen.searches}
+            hostId={screen.draft.hostId}
+            dispatch={dispatch}
+          />
         ) : i === 0 ? (
           <WalkinDetails state={state} screen={screen} cfg={cfg} dispatch={dispatch} />
         ) : text ? (
-          <WalkinAgreement text={text} draft={screen.draft} dispatch={dispatch} />
+          <WalkinAgreement
+            key={text.versionId}
+            text={text}
+            draft={screen.draft}
+            dispatch={dispatch}
+          />
         ) : (
-          <WalkinReview state={state} screen={screen} cfg={cfg} dispatch={dispatch} />
-        )}
-        {picker || i === last ? null : (
-          <div className="kpanel-foot" data-solo="">
-            <KioskButton
-              full
-              testId="kiosk-walkin-next"
-              icon={<ArrowRight aria-hidden />}
-              disabled={!ready}
-              onClick={() => dispatch({ type: 'walkInNext' })}
-            >
-              {KIOSK_COPY.walkIn.next}
-            </KioskButton>
-          </div>
+          <WalkinReview screen={screen} cfg={cfg} orgName={orgName} dispatch={dispatch} />
         )}
       </div>
     </PanelShell>

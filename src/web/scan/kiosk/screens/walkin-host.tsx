@@ -2,26 +2,29 @@ import { Search, UserRound } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { FormField } from '../../../ui/field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
+import { HOST_MIN, HOST_SEARCHES } from '../reduce-walkin.ts';
 import type { WalkInPicker } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
 import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
 import { PanelNote, PRIVATE_INPUT } from './panel-shell.tsx';
 
 /**
- * Who the guest is visiting. Nobody is listed until a search of two letters or more runs, and only
+ * Who the guest is visiting. Nobody is listed until a search of three letters or more runs, and only
  * when the guest asks: each search counts against the device's lookup budget.
  */
 export function WalkinHost({
   picker,
+  searches,
   hostId,
   dispatch,
 }: {
   picker: WalkInPicker;
+  searches: number;
   hostId: string | undefined;
   dispatch: Dispatch;
 }) {
   const { query, results, busy, failed } = picker;
-  const ready = query.trim().length >= 2 && !busy;
+  const ready = query.trim().length >= HOST_MIN && !busy && searches < HOST_SEARCHES;
   const set = (value: string) => dispatch({ type: 'walkInHost', op: { is: 'query', value } });
   const search = () => {
     if (ready) dispatch({ type: 'walkInHost', op: { is: 'search' } });
