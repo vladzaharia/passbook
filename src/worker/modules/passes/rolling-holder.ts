@@ -1,7 +1,9 @@
-import type { PassJson } from '../../../passkit/types.ts';
 import { all, chunk, placeholders } from '../../platform/db.ts';
 
 type Db = D1Database;
+
+/** Only the barcode keys matter here, so the parsed pass.json of any caller fits. */
+type BarcodeJson = { barcodes?: unknown; barcode?: unknown };
 
 /** The passes among `passIds` that carry a rolling seed: one batched read per 90 ids. */
 export async function isRollingPass(db: Db, passIds: readonly string[]): Promise<Set<string>> {
@@ -21,11 +23,16 @@ export async function isRollingPass(db: Db, passIds: readonly string[]): Promise
  * Indexes of `json.barcodes` whose message is exactly the scan code.
  * Local twin of the matcher BL14 exports from `passes/rolling-emit.ts`; swap the import when it lands.
  */
-export function scanCodeBarcodeIndexes(json: PassJson, scanCode: string | null): number[] {
+export function scanCodeBarcodeIndexes(json: BarcodeJson, scanCode: string | null): number[] {
   if (!scanCode || !Array.isArray(json.barcodes)) return [];
   const hits: number[] = [];
-  json.barcodes.forEach((barcode, index) => {
-    if (barcode && typeof barcode === 'object' && barcode.message === scanCode) hits.push(index);
+  json.barcodes.forEach((barcode: unknown, index: number) => {
+    if (
+      barcode &&
+      typeof barcode === 'object' &&
+      (barcode as { message?: unknown }).message === scanCode
+    )
+      hits.push(index);
   });
   return hits;
 }
@@ -35,16 +42,16 @@ export function scanCodeBarcodeIndexes(json: PassJson, scanCode: string | null):
  * code (D11): its barcode entries are dropped and any other barcode stays. Returns `json` itself
  * when nothing changes, otherwise a copy.
  */
-export function holderProjection(
-  json: PassJson,
+export function holderProjection<T extends BarcodeJson>(
+  json: T,
   scanCode: string | null,
   rolling: boolean,
-): PassJson {
+): T {
   if (!rolling || !scanCode) return json;
-  const out: PassJson = { ...json };
+  const out: T = { ...json };
   const drop = new Set(scanCodeBarcodeIndexes(json, scanCode));
   if (Array.isArray(json.barcodes)) {
-    const kept = json.barcodes.filter((_, index) => !drop.has(index));
+    const kept = json.barcodes.filter((_: unknown, index: number) => !drop.has(index));
     if (kept.length > 0) out.barcodes = kept;
     else delete out.barcodes;
   }
