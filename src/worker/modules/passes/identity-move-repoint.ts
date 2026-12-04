@@ -31,9 +31,9 @@ function addRepoint(
   // A seed belongs to one pass: the old one's goes (its state with it) and the replacement gets a fresh one.
   g.delete('pass_rolling', { where: { pass_id: old.id } });
   if (a.rolling) {
-    const s = { intervalS: a.rolling.intervalS, expectedVersion: made.version, now };
+    const s = { intervalS: a.rolling.intervalS, now };
     insertRolling(g, a.rolling.plan, s);
-    insertRollingState(g, made.id, made.version);
+    insertRollingState(g, made.id);
   }
   // A bundle holds up to ten passes: the old pass leaves before the replacement joins.
   g.joined('bundle_passes', { via: 'pass_id', where: { pass_id: old.id }, delete: true });

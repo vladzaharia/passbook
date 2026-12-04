@@ -1,0 +1,79 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { setLimit } from '../../../../test/helpers/limits.ts';
+import { first } from '../../platform/db.ts';
+import type { BroadcastKit } from '../broadcasts/test-kit.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { armOnRegister } from './identity-move.ts';
+import { SECOND_ID } from './identity-move-resolver-test-fixtures.ts';
+import { sweepIdentityMoves } from './identity-move-sweep.ts';
+import {
+  DAY,
+  moveKit,
+  orgWithPasses,
+  replacement,
+  count as rows,
+  startAndRun,
+} from './identity-move-test-fixtures.ts';
+import { startRolling } from './rolling-test-fixtures.ts';
+
+vi.mock('../identities/resolver.ts', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../identities/resolver.ts')>();
+  const { wrapResolver } = await import('./identity-move-resolver-test-fixtures.ts');
+  return {
+    ...original,
+    createIdentityResolver: (...a: Parameters<typeof original.createIdentityResolver>) =>
+      wrapResolver(original.createIdentityResolver(...a)),
+  };
+});
+
+vi.mock('../../../passkit/template/scan-rolling.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../passkit/template/scan-rolling.ts')>()),
+  rollingOf: () => ({ interval: 1800 }),
+}));
+
+let kit: BroadcastKit;
+beforeAll(async () => {
+  kit = await moveKit();
+});
+
+const seedRows = (passId: string) =>
+  rows(kit, 'SELECT COUNT(*) AS n FROM pass_rolling WHERE pass_id = ?', passId);
+
+/** Runs the move and lets it void the old pass: the holder adds the replacement, a day passes. */
+async function moveAndVoid(orgId: string, old: Parameters<typeof replacement>[1]) {
+  await startAndRun(kit, orgId);
+  const made = await replacement(kit, old);
+  await kit.device(old, 'dev-1', 'o'.repeat(64));
+  await kit.device(made, 'dev-1', 'a'.repeat(64));
+  await armOnRegister(jobCtxOf(kit), made.id);
+  kit.clock.advance(DAY);
+  await sweepIdentityMoves(jobCtxOf(kit));
+  return made;
+}
+
+describe('identity move and rolling seeds', () => {
+  it('seeds the replacement of a rolling pass and drops the old seed', async () => {
+    const { org, passes } = await orgWithPasses(kit, 1);
+    const [old] = passes;
+    if (!old) throw new Error('Missing seeded pass');
+    await startRolling(kit, old);
+    const made = await moveAndVoid(org.id, old);
+    expect(made.identityId).toBe(SECOND_ID);
+    expect(await seedRows(made.id)).toBe(1);
+    expect(await seedRows(old.id)).toBe(0);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM pass_rolling_state WHERE pass_id = ?', [made.id]),
+    ).not.toBeNull();
+  });
+
+  it('gives an org without passes.rolling a static replacement', async () => {
+    const { org, passes } = await orgWithPasses(kit, 1);
+    const [old] = passes;
+    if (!old) throw new Error('Missing seeded pass');
+    await startRolling(kit, old);
+    await setLimit(kit.env.DB, org.id, 'passes.rolling', 0);
+    const made = await moveAndVoid(org.id, old);
+    expect(await seedRows(made.id)).toBe(0);
+    expect(await seedRows(old.id)).toBe(0);
+  });
+});

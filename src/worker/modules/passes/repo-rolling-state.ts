@@ -1,5 +1,6 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
+import { passFence } from './repo-rolling.ts';
 
 /**
  * `pass_rolling_state` is Apple-only: channel `A` rows. Google (`G`) has none (the phone computes its code and
@@ -11,12 +12,12 @@ import { exists } from '../../platform/authority-cond.ts';
 export function insertRollingState(
   g: Grant,
   passId: string,
-  expectedVersion: number,
+  expectedVersion?: number,
 ): GrantedStatement {
-  return g.insertSelect(
-    'pass_rolling_state',
-    ['pass_id', 'channel', 'next_push_at', 'last_step'],
-    [passId, 'A', 0, -1],
-    { when: [exists('passes', { id: passId, version: expectedVersion })] },
-  );
+  return g.insertJoined('pass_rolling_state', {
+    parents: { pass_id: passId },
+    columns: ['channel', 'next_push_at', 'last_step'],
+    values: ['A', 0, -1],
+    when: [exists('passes', passFence(passId, expectedVersion))],
+  });
 }
