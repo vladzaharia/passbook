@@ -23,7 +23,7 @@
       "operationId": "me.putMeBadgesByStaffIdPin",
       "op": "PUT /api/v1/me/badges/{staffId}/pin",
       "change": "200.dryRun: field added",
-      "note": "Setting a badge PIN accepts a dry run that checks the PIN without saving it."
+      "note": "On a Test badge, setting a PIN checks the setup code and returns dryRun without saving."
     }
   ]
 }

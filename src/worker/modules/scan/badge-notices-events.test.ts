@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BADGE_SETUP_COPY } from '../../../shared/copy/scan-badges.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
-import { firstBody, NEW_PIN, putPin } from '../me/first-set-fixtures.ts';
-import { HOLDER, noticeScene } from './badge-notices-fixtures.ts';
+import { firstBody, NEW_PIN, putPin } from '../me/first-set-test-fixtures.ts';
+import { HOLDER, noticeScene } from './badge-notices-test-fixtures.ts';
 
 let h: TestHarness;
 beforeEach(async () => {

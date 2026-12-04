@@ -39,7 +39,7 @@ describe('New user wizard', () => {
     }
     expect(within(dialog).queryByRole('tablist')).toBeNull();
     expect(within(dialog).queryByText(/Support|Staff|Platform Admin|Beta|passbook_/)).toBeNull();
-    expect(dialog.textContent).not.toMatch(/Pocket ID/);
+    expect(dialog.textContent).not.toMatch(/Pocket\s+ID/);
   });
 
   it('sends developer access alone, with no organization, and shows no link', async () => {

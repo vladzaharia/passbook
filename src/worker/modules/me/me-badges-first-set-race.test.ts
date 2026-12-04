@@ -13,7 +13,7 @@ import {
   setupFirstSet,
   staffRow,
   WRONG,
-} from './first-set-fixtures.ts';
+} from './first-set-test-fixtures.ts';
 
 let h: TestHarness;
 let realDb: D1Database;

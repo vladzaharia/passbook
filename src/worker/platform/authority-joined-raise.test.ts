@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { grant } from './authority.ts';
-import type { AuthorityError } from './authority-error.ts';
+import { AuthorityError } from './authority-error.ts';
 import { buildInsertJoined } from './authority-joined.ts';
 import { setupGrant } from './authority-test-fixtures.ts';
 
@@ -8,6 +8,10 @@ vi.mock('./authority-restricted.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./authority-restricted.ts')>()),
   upsertColumnRefusal: (table: string, _purpose: string, o: { update?: readonly string[] }) =>
     o.update?.includes('template_id') ? `${table}.template_id is restricted.` : null,
+  assertUpsertColumns: (table: string, _purpose: string, o: { update?: readonly string[] }) => {
+    if (o.update?.includes('template_id'))
+      throw new AuthorityError('GRANT_SCOPE_OVERRIDE', `${table}.template_id is restricted.`);
+  },
 }));
 vi.mock('./authority-tables.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./authority-tables.ts')>();

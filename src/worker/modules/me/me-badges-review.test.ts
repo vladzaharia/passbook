@@ -3,7 +3,7 @@ import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { grantScanMembership } from '../scan/test-kit.ts';
-import { captureMail, firstBody, putPin, setupFirstSet } from './first-set-fixtures.ts';
+import { captureMail, firstBody, putPin, setupFirstSet } from './first-set-test-fixtures.ts';
 
 let h: TestHarness;
 beforeEach(async () => {

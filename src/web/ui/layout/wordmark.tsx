@@ -50,6 +50,7 @@ export function Wordmark({
   size = 'md',
   reload = false,
   surface,
+  tight = false,
 }: {
   to?: string;
   hello?: boolean;
@@ -58,6 +59,8 @@ export function Wordmark({
   reload?: boolean;
   /** The surface this lockup sits on (CONSOLE, WORKBENCH, DEVELOPERS): a rule, then the name. */
   surface?: string;
+  /** In the phone top bar: the rule and the surface name drop below `sm`, where the bar has no room. */
+  tight?: boolean;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -76,10 +79,17 @@ export function Wordmark({
       PassBook
       {surface ? (
         <>
-          <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+          {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
           <span
             aria-hidden
-            className="-ml-0.5 text-xs font-medium uppercase leading-none tracking-[0.04em] text-fg-muted"
+            className={cn('h-4 w-px shrink-0 bg-border', tight && 'max-sm:hidden')}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              '-ml-0.5 text-xs font-medium uppercase leading-none tracking-[0.04em] text-fg-muted',
+              tight && 'max-sm:hidden',
+            )}
           >
             {surface}
           </span>
