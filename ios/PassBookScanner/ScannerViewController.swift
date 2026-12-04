@@ -45,6 +45,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         }
     }
 
+    #if DEBUG
+    @objc private func openSpike() { SpikeViewController.present(from: self) }
+    #endif
+
     func sceneConnected(_ scene: UIScene) { router.sceneConnected(scene) }
     func sceneDisconnected(_ scene: UIScene) { router.sceneDisconnected(scene) }
 
@@ -82,6 +86,16 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
+        #if DEBUG
+        let spikeTap = UITapGestureRecognizer(target: self, action: #selector(openSpike))
+        spikeTap.numberOfTouchesRequired = 3
+        spikeTap.numberOfTapsRequired = 2
+        spikeTap.cancelsTouchesInView = false
+        view.addGestureRecognizer(spikeTap)
+        if ProcessInfo.processInfo.arguments.contains(SpikeViewController.launchArgument) {
+            DispatchQueue.main.async { [weak self] in if let self { SpikeViewController.present(from: self) } }
+        }
+        #endif
         customerDisplay.registerAccessory(on: self)
         load.installCover(in: view)
         kit.ready.onReady = { [weak self] in self?.load.removeCover() }
