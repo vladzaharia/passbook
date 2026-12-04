@@ -25800,7 +25800,7 @@ class WebhookTestResult(_Model):
 
 class WebhookVerifyResult(_Model):
     verified: bool
-    reason: _Literal["UNREACHABLE", "BAD_STATUS", "BAD_RESPONSE", None] | str
+    reason: _Literal["UNREACHABLE", "BAD_STATUS", "BAD_RESPONSE", "URL_CHANGED", None] | str
 
 class ZapierHooksCreateParams(_Model):
     hookUrl: str
