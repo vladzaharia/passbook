@@ -7,6 +7,8 @@ export const watch: {
   frozen?: boolean;
   check?: (res?: Response) => void;
   /** The kiosk controller sets this: a result on screen finishes its hold, an input flow is cut short. */
+  /** The kiosk controller sets this: sends its in-memory offline queue before a switch reloads. */
+  flush?: () => Promise<void>;
   busy?: () => 'result' | 'input' | 'idle';
 } = {};
 

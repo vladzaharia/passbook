@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { createScanApi } from '../api/scan-api.ts';
+import { createQueueStore, type QueueStore } from '../offline/queue-store.ts';
+import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { requestTypeCheck, watch } from './state.ts';
 import { createTypeSwitch } from './switch.ts';
 
@@ -26,6 +28,8 @@ export function harness(
     onUnknown?: (slate: unknown) => void;
     flush?: () => Promise<boolean>;
     drain?: () => Promise<void>;
+    queue?: QueueStore;
+    now?: () => number;
   } = {},
 ) {
   const calls: { method: string; path: string; headers: Record<string, string>; body?: unknown }[] =
@@ -52,23 +56,25 @@ export function harness(
   const reload = vi.fn();
   const wipe = vi.fn(async (_target: string) => {});
   const store = memoryStore();
+  const kept = memoryStore();
   sw = createTypeSwitch({
     api,
     reload,
     revoked: vi.fn(),
     wipe,
     drain: opts.drain ?? (async () => {}),
-    flushQueue: opts.flush ?? (async () => true),
+    flushQueue: opts.queue ? undefined : (opts.flush ?? (async () => true)),
+    queue: opts.queue,
     wait: async (ms) => void waits.push(ms),
-    kept: memoryStore(),
+    kept,
     capabilities: () => caps,
     size: () => ({ width: opts.width ?? 1200, height: 800 }),
     store,
-    now: () => 1_000_000,
+    now: opts.now ?? (() => 1_000_000),
     onUnknown: opts.onUnknown,
   });
   const unbind = () => undefined;
-  return { api, calls, fetchFn, reload, wipe, store, sw, unbind, waits };
+  return { api, calls, fetchFn, reload, wipe, store, kept, sw, unbind, waits };
 }
 
 export const appliedOf = (call?: { body?: unknown }) =>
@@ -78,3 +84,19 @@ export const flush = async () => {
   for (let i = 0; i < 20; i++) await Promise.resolve();
   await vi.advanceTimersByTimeAsync(0);
 };
+
+export const rows = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    key: `01900000-0000-7000-8000-${String(i).padStart(12, '0')}`,
+    scannerId: 's1',
+    code: `c${i}`,
+    method: 'camera' as const,
+    clientTs: i,
+    door: 'unverified' as const,
+  }));
+
+export async function queueOf(n: number) {
+  const queue = createQueueStore(createMemoryKeyValue());
+  for (const row of rows(n)) await queue.add(row);
+  return queue;
+}

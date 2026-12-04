@@ -8,7 +8,7 @@ import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../../shared/scan-surf
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
 import { deviceCapabilities } from '../boot/use-device-report.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
+import { createQueueStore, type QueueRow, type QueueStore } from '../offline/queue-store.ts';
 import { syncQueue } from '../offline/sync.ts';
 import { syncBeforeOnline } from '../offline/sync-gate.ts';
 import type { KeyValue } from '../offline/wipe.ts';
@@ -26,6 +26,10 @@ const ReadSchema = z.object({ type: z.string(), configEpoch: z.number().int().mi
 export const RELOADED_KEY = 'passbook.scan.switched';
 /** The last config epoch the server was told about; kept across a closed tab. */
 const EPOCH_KEY = 'passbook.scan.appliedEpoch';
+/** When the unsent-queue hold began; after the offline window reads are refused anyway. */
+const HOLD_KEY = 'passbook.scan.switchHold';
+const HOLD_MAX_MS = 24 * 3_600_000;
+const FLUSH_MS = 10_000;
 const DRAIN_MS = 5000;
 const DESK_MS = 3000;
 const RESULT_WAIT_MS = 15_000;
@@ -44,9 +48,11 @@ export interface TypeSwitchDeps {
   size?: () => { width: number; height: number };
   store?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   /** Survives a closed tab: where the last reported epoch lives. */
-  kept?: Pick<Storage, 'getItem' | 'setItem'>;
+  kept?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   /** Uploads the offline queue; true when nothing is left. */
-  flushQueue?: () => Promise<boolean>;
+  flushQueue?: (giveUp: boolean) => Promise<boolean>;
+  /** The offline queue `defaultFlush` sends; opened from IndexedDB when absent. */
+  queue?: QueueStore;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
   /** A newer server named a type this build does not know: show the update slate. */
@@ -91,21 +97,35 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
   let stopped = false;
   let reportedUnknown = false;
   let rerun = false;
+  let epochKey = EPOCH_KEY;
 
-  /** Sends what is queued through `/batch`; the server answers a read it refuses, which is done. */
-  async function defaultFlush(): Promise<boolean> {
-    const { stores } = await openLocalStores(() => undefined);
-    const queue = createQueueStore(stores.queue as KeyValue<QueueRow>);
+  /**
+   * Sends what is queued through `/batch`. A whole-request refusal is the answer for a cross-class
+   * switch (the new type may not post reads), and so is `giveUp`: those reads are counted and dropped.
+   */
+  async function defaultFlush(giveUp: boolean): Promise<boolean> {
+    const queue =
+      deps.queue ??
+      createQueueStore((await openLocalStores(() => undefined)).stores.queue as KeyValue<QueueRow>);
+    let refused = false;
     try {
       await syncQueue(
         { batch: (body) => deps.api.request('POST', '/batch', ScanBatchResultSchema, body) },
         queue,
         null,
       );
-    } catch {
-      return false;
+    } catch (error) {
+      refused =
+        error instanceof ScanApiError &&
+        (error.status === 403 || (error.status === 401 && !error.reason));
     }
-    return (await queue.all()).length === 0;
+    const left = await queue.all();
+    if (left.length === 0) return true;
+    if (!refused && !giveUp) return false;
+    for (const row of left) await queue.remove(row.key);
+    // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code, a count only
+    console.error('scan.switch.reads_dropped', { count: left.length, refused });
+    return true;
   }
 
   const retry = () => {
@@ -152,12 +172,14 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       deps.onUnknown?.(deskSlate);
       await wait(DESK_MS);
     }
+    // The kiosk's offline queue lives in memory: a reload would drop it.
+    if (watch.flush) await Promise.race([watch.flush().catch(() => undefined), wait(FLUSH_MS)]);
   }
 
   /** A device switched while closed or offline boots into the new type: tell the server once per epoch. */
   async function reportEpoch(type: DeviceType, configEpoch: number): Promise<void> {
-    if (configEpoch <= Number(kept.getItem(EPOCH_KEY) ?? -1)) return;
-    if (await send(appliedFor(type, configEpoch))) kept.setItem(EPOCH_KEY, String(configEpoch));
+    if (configEpoch <= Number(kept.getItem(epochKey) ?? -1)) return;
+    if (await send(appliedFor(type, configEpoch))) kept.setItem(epochKey, String(configEpoch));
   }
 
   async function apply(type: DeviceType, configEpoch: number): Promise<void> {
@@ -168,11 +190,16 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       return;
     }
     await settleKiosk();
-    if (PUBLIC_TYPES.includes(type) && !(await (deps.flushQueue ?? defaultFlush)())) {
+    if (PUBLIC_TYPES.includes(type)) {
       // An unattended screen keeps no unsent read: nothing is wiped or reloaded until the queue has an answer.
-      deps.onUnknown?.(holdSlate);
-      retry();
-      return;
+      const since = Number(kept.getItem(HOLD_KEY) ?? now());
+      kept.setItem(HOLD_KEY, String(since));
+      if (!(await (deps.flushQueue ?? defaultFlush)(now() - since >= HOLD_MAX_MS))) {
+        deps.onUnknown?.(holdSlate);
+        retry();
+        return;
+      }
+      kept.removeItem(HOLD_KEY);
     }
     watch.frozen = true;
     try {
@@ -188,7 +215,7 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
     store.setItem(PENDING_KEY, JSON.stringify(applied));
     if (await send(applied)) {
       store.removeItem(PENDING_KEY);
-      kept.setItem(EPOCH_KEY, String(configEpoch));
+      kept.setItem(epochKey, String(configEpoch));
     }
     store.setItem(RELOADED_KEY, `${type}@${now()}`);
     (deps.reload ?? (() => location.reload()))();
@@ -260,7 +287,12 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
     if (!res || body?.code === 'DEVICE_TYPE_CHANGED') await check();
   }
   /** The session names a type: the first one is believed, a different one or a failed read asks. */
-  async function observe(type: string | undefined, failed: boolean): Promise<void> {
+  async function observe(
+    type: string | undefined,
+    failed: boolean,
+    scannerId?: string,
+  ): Promise<void> {
+    epochKey = `${EPOCH_KEY}.${scannerId ?? ''}`;
     const was = believedType();
     if (was === undefined && type) believe(type);
     if (was === undefined || was !== type || failed) await check();
@@ -291,7 +323,7 @@ export function typeCalls(request: ScanRequest) {
       // An admin principal has no device type: the server refuses it, so nothing is watched.
       if (!session || session.principal === 'admin') return;
       made ??= createTypeSwitch({ ...deps, api: { request } });
-      return made.observe(session.scanner?.type, failed);
+      return made.observe(session.scanner?.type, failed, session.scanner?.id);
     },
   };
 }
