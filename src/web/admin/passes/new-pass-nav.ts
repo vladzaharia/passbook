@@ -108,11 +108,15 @@ export function useNewPassNav({
     ? ['template', 'details', 'holder', 'review']
     : ['org', 'template', 'details', 'holder', 'review'];
   const filled = Object.keys(cleanValues(input)).length;
+  const firstValue = describeSchema(schema)
+    .flatMap((g) => g.fields)
+    .map((f) => input[f.key])
+    .find((v): v is string => typeof v === 'string' && v.trim() !== '');
   const summary: Partial<Record<StepId, string | undefined>> = {
     org: displayOrg?.name,
     template: selectedTemplate ? displayName(selectedTemplate) : undefined,
-    details: filled > 0 ? plural(filled, 'field', 'fields') : undefined,
-    holder: email.trim() || 'No holder',
+    details: firstValue?.trim() ?? (filled > 0 ? plural(filled, 'field', 'fields') : undefined),
+    holder: email.trim() || 'No one yet',
   };
   const steps: WizardStepDef<StepId>[] = ids.map((id) => ({
     id,
