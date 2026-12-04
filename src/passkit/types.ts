@@ -1,4 +1,5 @@
 /** Shared passkit types. No Cloudflare or Hono imports: this module runs in Node and in Workers. */
+import type { ArtManifest } from './art/schema.ts';
 import type { PassJson } from './schema/pass-types.ts';
 import type { PaperManifest } from './template/paper.ts';
 import type { ScanCheckIn } from './template/scan-check-in.ts';
@@ -301,6 +302,8 @@ export interface TemplateManifest {
   nfc?: NfcManifest;
   /** Stamp card: the goal, the art and the count input. */
   stamps?: StampsManifest;
+  /** Poster artwork drawn per pass over the base art (a photo layer). Apple only. */
+  art?: ArtManifest;
   /** Counters by id (lower-case letters, digits, _; up to 4): "7 left", refilled at the scanner. */
   counters?: Record<string, CounterManifest>;
   /** Cross-wallet extras (roles, types, art). Never read by the Apple build. */

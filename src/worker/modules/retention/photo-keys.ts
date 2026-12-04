@@ -1,4 +1,5 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { deletePassArt } from '../passes/pass-art.ts';
 import { sweepOneTransferAssetGc } from '../passes/transfer-asset-gc.ts';
 
 /**
@@ -9,8 +10,10 @@ export async function settlePhotoObjects(
   ctx: ServiceContext,
   keys: readonly { passId: string; key: string }[],
 ): Promise<void> {
-  for (const { key } of keys) {
+  for (const { passId, key } of keys) {
     try {
+      const org = /^member-photos\/([^/]+)\//.exec(key)?.[1];
+      if (org) await deletePassArt(ctx.env.BUCKET, org, passId);
       await sweepOneTransferAssetGc(ctx, key);
     } catch (error) {
       ctx.log.error('retention.photo_object_failed', { code: 'RETENTION_PHOTO_OBJECT', error });

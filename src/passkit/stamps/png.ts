@@ -41,7 +41,8 @@ const paeth = (a: number, b: number, c: number) => {
 
 export { PngError };
 
-export function decodePng(bytes: Uint8Array): Rgba {
+/** `maxPixels` is 1 MP for stamp art; poster artwork (1074x1344) passes 1.5 MP. */
+export function decodePng(bytes: Uint8Array, maxPixels = 1_000_000): Rgba {
   if (bytes.length < 33 || SIG.some((b, i) => bytes[i] !== b)) throw new PngError('Not a PNG.');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint32(16);
@@ -52,7 +53,8 @@ export function decodePng(bytes: Uint8Array): Rgba {
   if (!channels || depth !== 8 || bytes[28] !== 0)
     throw new PngError('Use an 8-bit, non-interlaced PNG.');
   assertPngDimensions(width, height);
-  if (width * height > 1_000_000) throw new PngError('Stamp art is larger than 1 megapixel.');
+  if (width * height > maxPixels)
+    throw new PngError(`The image is larger than ${maxPixels / 1e6} megapixels.`);
   const idat: Uint8Array[] = [];
   let plte: Uint8Array | null = null;
   let trns: Uint8Array | null = null;

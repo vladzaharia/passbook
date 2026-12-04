@@ -16,6 +16,32 @@
     "paper": "off",
     "nfc": "on"
   },
+  "art": {
+    "v": 1,
+    "layers": [
+      {
+        "kind": "photo",
+        "box": {
+          "x": 119,
+          "y": 92,
+          "w": 120,
+          "h": 150
+        },
+        "mask": "arch",
+        "treatment": "duotone",
+        "ink": "label",
+        "levels": 12,
+        "ring": {
+          "ink": "label",
+          "width": 1.5
+        },
+        "fallback": {
+          "kind": "initials",
+          "input": "name"
+        }
+      }
+    ]
+  },
   "blueprint": true,
   "inputs": {
     "type": "object",
