@@ -268091,6 +268091,7 @@
           "IDENTITY_RETIRED",
           "PASS_NOT_FOUND",
           "PRINT_CLAIM_REFUSED",
+          "PRINT_CLAIM_USED",
           "RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
