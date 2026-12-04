@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
+import { flushDeviceModeHint } from '../platform/device-mode-hint.ts';
 import {
   createNativeShell,
   type NativeShellHooks,
@@ -129,6 +130,7 @@ export function connectNativeReader(
       if (message.event === 'ready' || Array.isArray(message.features)) {
         shell.setFeatures(version >= 2 ? message.features : []);
         readers?.setFeatures(version >= 2 ? message.features : []);
+        flushDeviceModeHint();
       }
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');

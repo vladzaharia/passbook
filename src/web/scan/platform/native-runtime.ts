@@ -13,6 +13,7 @@ import type { RawRead, ScanInput } from '../input/types.ts';
 import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
+import { bindDeviceModeHint } from './device-mode-hint.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
@@ -127,6 +128,9 @@ export function createNativeRuntime(d: Deps) {
     },
   });
   if (native) registerStepUpBridge(native.shell);
+  const unbindHint = native
+    ? bindDeviceModeHint(() => native?.shell.deviceModeHint() ?? false)
+    : null;
   native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
@@ -153,6 +157,7 @@ export function createNativeRuntime(d: Deps) {
     dispose() {
       if (mine) clearHapticSender(mine);
       clearStepUpBridge();
+      unbindHint?.();
       native?.dispose();
     },
   };
