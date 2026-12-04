@@ -79,6 +79,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/scan/tag-programs',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status',
+  '/api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/pause',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/reload',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/resume',
