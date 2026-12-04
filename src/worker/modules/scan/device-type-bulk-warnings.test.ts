@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
+import type { Prepared } from './device-type-prepare.ts';
 import { kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
+import { switchWarnings } from './device-type-warnings.ts';
 
 const t = typeSwitchFixture();
 const { fx, deviceAs } = t;
@@ -21,16 +23,6 @@ const caps = (id: string, c: object) =>
     JSON.stringify(c),
     id,
   ]);
-const walkIn = {
-  templateId: 'no-such-template',
-  fields: [
-    { key: 'firstName', required: true },
-    { key: 'email', required: false },
-  ],
-  agreementIds: [],
-  emailHost: false,
-  handoff: 'qr',
-};
 type Out = { devices: { id: string; warnings: { code: string }[] }[] };
 const dry = async (id: string, body: object) => {
   const res = await fx.call('POST', `/scanning-sessions/${t.sessionId}/devices/type`, {
@@ -62,7 +54,6 @@ describe('the dry run’s warnings, per code', () => {
 
   it.each([
     ['kiosk-settings-required', 'scanner', { type: 'kiosk' }, WEB],
-    ['kiosk-reference-missing', 'scanner', { type: 'kiosk', kiosk: { ...kioskBody, walkIn } }, WEB],
     [
       'no-camera',
       'scanner',
@@ -79,4 +70,16 @@ describe('the dry run’s warnings, per code', () => {
       await run(db(), "UPDATE scanning_devices SET capabilities = '{}' WHERE scanner_id = ?", [id]);
     expect(await dry(id, body)).toContain(code);
   });
+});
+
+// A walk-in template missing from the org is refused after the scope check, which already rejects an
+// unknown id, so only the rule itself is reachable here.
+it('kiosk-reference-missing: the rule follows the prepared flag', () => {
+  const p = {
+    to: 'kiosk',
+    from: 'scanner',
+    storedSettings: {},
+    referenceMissing: true,
+  } as Prepared;
+  expect(switchWarnings(p, null).map((w) => w.code)).toEqual(['kiosk-reference-missing']);
 });
