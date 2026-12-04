@@ -24,6 +24,8 @@ export interface TourEngineProps {
   sandbox: boolean;
   onStep: (tour: TourDefinition, step: number) => void;
   onEnd: (tour: TourDefinition, end: TourEnd, step: number) => void;
+  /** The tour's code or data could not load. */
+  onFail?: () => void;
 }
 
 const settle = () =>
@@ -32,7 +34,7 @@ const settle = () =>
   ).activeViewTransition?.finished.catch(() => undefined) ?? Promise.resolve();
 
 /** Runs one tour: route handoff, target lookup, spotlight, card and the page made inert around them. */
-export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngineProps) {
+export function TourEngine({ request, root, sandbox, onStep, onEnd, onFail }: TourEngineProps) {
   const [s, dispatch] = useReducer(tourReducer, IDLE);
   const [tour, setTour] = useState<TourDefinition | null>(null);
   const [box, setBox] = useState<Box | null>(null);
@@ -41,28 +43,41 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const last = useRef({ index: 0 });
+  // Where focus was when the tour began, and the node the card's wrapper is.
+  const opener = useRef<HTMLElement | null>(null);
+  const [cardEl, setCardEl] = useState<HTMLElement | null>(null);
+  const [live, setLive] = useState<HTMLElement | null>(null);
   const step = s.phase === 'idle' ? undefined : s.steps[s.index];
   const showing = s.phase === 'showing' && !s.hidden;
 
   // Load the tour's data and start it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onFail is the host's setter and must not restart the tour
   useEffect(() => {
-    let live = true;
+    let alive = true;
     const load = TOUR_LOADERS[request.tourId as keyof typeof TOUR_LOADERS];
-    void load?.().then((mod: TourModule) => {
-      if (!live) return;
-      const skips = sandbox ? (mod.sandboxSkips ?? []) : [];
-      const steps = mod.tour.steps.filter((x) => !skips.includes(x.target));
-      setTour(mod.tour);
-      dispatch({
-        type: 'start',
-        tourId: mod.tour.id,
-        steps,
-        fallbacks: mod.fallbacks,
-        at: request.at,
-      });
-    });
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    void load?.().then(
+      (mod: TourModule) => {
+        if (!alive) return;
+        const skips = sandbox ? (mod.sandboxSkips ?? []) : [];
+        const steps = mod.tour.steps.filter((x) => !skips.includes(x.target));
+        setTour(mod.tour);
+        dispatch({
+          type: 'start',
+          tourId: mod.tour.id,
+          steps,
+          fallbacks: mod.fallbacks,
+          at: request.at,
+        });
+      },
+      (err: unknown) => {
+        // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+        console.error('tours.load_failed', request.tourId, err);
+        if (alive) onFail?.();
+      },
+    );
     return () => {
-      live = false;
+      alive = false;
     };
   }, [request, sandbox]);
 
@@ -84,7 +99,7 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
       if (ctrl.signal.aborted) return;
       targets.current = els;
       if (els.length) {
-        els[0]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        els[0]?.scrollIntoView({ block: narrow ? 'center' : 'nearest', behavior: 'smooth' });
         dispatch({ type: 'found' });
       } else dispatch({ type: 'missing' });
     })();
@@ -126,14 +141,24 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
       else dispatch({ type: 'modal', open });
     };
     check();
-    const mo = new MutationObserver(check);
+    let frame = 0;
+    const mo = new MutationObserver(() => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        check();
+      });
+    });
     mo.observe(document.body, {
       subtree: true,
       childList: true,
       attributes: true,
       attributeFilter: ['data-state'],
     });
-    return () => mo.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      mo.disconnect();
+    };
   }, [s.phase, step]);
 
   // Leaving the route: a `do` step is done, a `point` step ends the tour.
@@ -161,22 +186,45 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
 
   // Only the card (and a `do` step's target) stay reachable.
   useEffect(() => {
-    if (!showing || !box) return;
-    const wrapper = document.querySelector('[data-tour-own]')?.parentElement;
-    if (!wrapper) return;
-    return inertExcept([wrapper, ...(step?.kind === 'do' ? targets.current : [])]);
-  }, [showing, box, step]);
+    if (!showing || !cardEl) return;
+    return inertExcept([
+      cardEl,
+      ...(live ? [live] : []),
+      ...(step?.kind === 'do' ? targets.current : []),
+    ]);
+  }, [showing, cardEl, live, step]);
+
+  // The announcement lives outside the page, so the inert page does not hide it; it exists before its text.
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.className = 'sr-only';
+    document.body.append(el);
+    setLive(el);
+    return () => el.remove();
+  }, []);
+  useEffect(() => {
+    if (!live) return;
+    const { n, m } = position(s);
+    live.textContent = showing && step ? `Step ${n} of ${m}: ${step.title}` : '';
+  }, [live, showing, step, s]);
 
   // The end: report it once, with the last step shown.
   useEffect(() => {
     if (s.phase !== 'idle' || !s.outcome || !tour) return;
     onEnd(tour, s.outcome, last.current.index);
     setTour(null);
-    // An early end hands focus to the Tours button, where the tour resumes.
-    if (s.outcome === 'dismissed')
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>('[data-tour="tours-button"]')?.focus(),
-      );
+    // An early end hands focus to the Tours button (the avatar on phones), where the tour resumes;
+    // any other end returns it to where it was.
+    requestAnimationFrame(() => {
+      const visible = (el: HTMLElement | null) =>
+        el && (el.checkVisibility?.() ?? true) ? el : null;
+      const home = (id: string) =>
+        visible(document.querySelector<HTMLElement>(`[data-tour="${id}"]`));
+      const back = visible(opener.current?.isConnected ? opener.current : null);
+      (s.outcome === 'dismissed' ? (home('tours-button') ?? home('account-menu')) : back)?.focus();
+    });
   }, [s.phase, s.outcome, tour, onEnd]);
 
   const anchor = useMemo(
@@ -196,9 +244,6 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
   const { n, m } = position(s);
   return (
     <>
-      <div role="status" aria-live="polite" className="sr-only">
-        {showing ? `Step ${n} of ${m}: ${step.title}` : ''}
-      </div>
       <Spotlight box={s.phase === 'showing' ? box : null} hidden={s.hidden} />
       {s.phase === 'showing' && box ? (
         <CoachCard
@@ -210,6 +255,7 @@ export function TourEngine({ request, root, sandbox, onStep, onEnd }: TourEngine
           anchor={anchor}
           look={{ x: box.left + box.width / 2, y: box.top + box.height / 2 }}
           hidden={s.hidden}
+          onWrapper={setCardEl}
           onNext={() => dispatch({ type: 'next' })}
           onBack={() => dispatch({ type: 'back' })}
           onSkip={() => dispatch({ type: 'advance' })}

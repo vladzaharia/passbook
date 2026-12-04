@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   MyToursSchema,
   type SetTourProgress,
@@ -80,7 +80,14 @@ export function useTourProgress(enabled = true): { progress: ProgressMap; settle
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  return { progress: q.data ?? readLocal(), settled: q.isSuccess };
+  // The browser's copy is parsed once per answer, not on every render.
+  const progress = useMemo(() => q.data ?? readLocal(), [q.data]);
+  return { progress, settled: q.isSuccess };
+}
+
+/** Whether "Not now" on the welcome may record a dismissal: only over no row or a bare offer. */
+export function mayDismissWelcome(row: TourProgress | undefined): boolean {
+  return !row || row.status === 'offered';
 }
 
 /** Records a step, an end or a finish at once; the server write follows. */
@@ -96,6 +103,7 @@ export function useSetTourProgress(): (tourId: string, next: SetTourProgress) =>
       qc.setQueryData(TOURS_KEY, map);
       writeLocal(map);
     },
+    // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
     onError: (err) => console.warn('tours.save_failed', err),
   });
   return useCallback(

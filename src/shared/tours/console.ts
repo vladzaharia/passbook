@@ -46,8 +46,8 @@ export const tour: TourDefinition = {
   ],
 };
 
-/** A sandbox has one mode, so it has no switch to show. */
-export const sandboxSkips: readonly string[] = ['mode-switch'];
+/** A sandbox has one mode, so it has no switch to show, and no reach to check (stops 1, 2 and 5). */
+export const sandboxSkips: readonly string[] = ['mode-switch', 'nav-reach'];
 
 /** Once the org has passes the First pass tiles are gone; the last stop points at the Tours button. */
 export const fallbacks: Readonly<Record<string, TourStep>> = {

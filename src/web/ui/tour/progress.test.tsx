@@ -4,7 +4,13 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TourProgress } from '../../../shared/contracts/tours.ts';
 import { setPerson } from '../../lib/person.ts';
-import { mergeProgress, readLocal, useSetTourProgress, useTourProgress } from './progress.ts';
+import {
+  mayDismissWelcome,
+  mergeProgress,
+  readLocal,
+  useSetTourProgress,
+  useTourProgress,
+} from './progress.ts';
 
 const get = vi.fn();
 const put = vi.fn();
@@ -104,5 +110,14 @@ describe('useSetTourProgress', () => {
         version: 1,
       }),
     );
+  });
+});
+
+describe('mayDismissWelcome', () => {
+  it('writes only over no row or an offer, never over progress', () => {
+    expect(mayDismissWelcome(undefined)).toBe(true);
+    expect(mayDismissWelcome(row({ status: 'offered', step: 0 }))).toBe(true);
+    for (const status of ['started', 'done', 'dismissed'] as const)
+      expect(mayDismissWelcome(row({ status }))).toBe(false);
   });
 });

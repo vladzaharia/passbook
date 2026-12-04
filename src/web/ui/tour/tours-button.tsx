@@ -1,11 +1,11 @@
 import { Compass } from 'lucide-react';
 import { lazy, Suspense } from 'react';
-import { TOUR_INDEX } from '../../../generated/tour-index.ts';
 import { cn } from '../../lib/cn.ts';
 import { DropdownMenuItem } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover.tsx';
 import { useTours } from './tour-host.tsx';
+import { tourRows } from './tour-rows.ts';
 import './tours-button.css';
 
 const ToursMenu = lazy(() =>
@@ -89,14 +89,15 @@ export function ToursButton() {
 export function ToursMenuItem() {
   const tours = useTours();
   if (!tours) return null;
-  const rows = TOUR_INDEX.filter((t) => t.scope === 'org');
-  const done = rows.filter((t) => tours.progress[t.id]?.status === 'done').length;
+  const rows = tourRows(tours.progress);
+  const done = rows.filter((r) => r.done).length;
   return (
     <DropdownMenuItem
       className="sm:hidden"
       onSelect={() => {
         tours.clearPointer();
-        tours.setMenuOpen(true);
+        // After the account menu has closed and returned focus, or the popover dismisses at once.
+        requestAnimationFrame(() => tours.setMenuOpen(true));
       }}
     >
       <Compass aria-hidden />

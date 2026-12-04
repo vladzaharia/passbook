@@ -104,3 +104,58 @@ describe('TourEngine', () => {
     await waitFor(() => expect(document.activeElement).toBe(button));
   });
 });
+
+describe('TourEngine page state', () => {
+  const props = {
+    request: { tourId: 't' },
+    root: '/admin/o/1',
+    sandbox: false,
+    onStep: vi.fn(),
+  };
+
+  it('makes the page inert while a step shows, announces it, and restores everything', async () => {
+    const page = document.createElement('main');
+    page.id = 'page';
+    document.body.append(page);
+    const opener = document.createElement('button');
+    page.append(opener);
+    opener.focus();
+    const { unmount } = render(<TourEngine {...props} onEnd={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'First' });
+    await waitFor(() => expect(page.inert).toBe(true));
+    const live = document.body.querySelector('[role="status"]');
+    expect(live?.closest('[inert]')).toBeNull();
+    await waitFor(() => expect(live?.textContent).toBe('Step 1 of 2: First'));
+    unmount();
+    expect(page.inert).toBe(false);
+    expect(document.body.querySelector('[role="status"]')).toBeNull();
+    page.remove();
+  });
+
+  it('returns focus to where it was when the tour finishes', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const onEnd = vi.fn();
+    render(<TourEngine {...props} onEnd={onEnd} />);
+    await screen.findByRole('heading', { name: 'First' });
+    await act(async () => screen.getByRole('button', { name: 'Next' }).click());
+    await screen.findByRole('heading', { name: 'Second' });
+    await act(async () => screen.getByRole('button', { name: 'Done' }).click());
+    await waitFor(() => expect(onEnd).toHaveBeenCalledWith(expect.anything(), 'done', 1));
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+    opener.remove();
+  });
+
+  it('reports a tour that fails to load', async () => {
+    const onFail = vi.fn();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { TOUR_LOADERS } = await import('../../../../generated/tour-loaders.ts');
+    (TOUR_LOADERS as Record<string, unknown>).bad = async () => {
+      throw new Error('chunk 404');
+    };
+    render(<TourEngine {...props} request={{ tourId: 'bad' }} onEnd={vi.fn()} onFail={onFail} />);
+    await waitFor(() => expect(onFail).toHaveBeenCalled());
+    err.mockRestore();
+  });
+});

@@ -4,3 +4,5 @@ export const TOUR_INDEX = [
 ] as const;
 
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
+
+export const TOUR_IDS: readonly string[] = TOUR_INDEX.map((t) => t.id);

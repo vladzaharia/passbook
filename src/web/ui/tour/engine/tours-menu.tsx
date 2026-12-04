@@ -1,21 +1,8 @@
-import { Check, Compass, RotateCcw } from 'lucide-react';
-import { TOUR_INDEX } from '../../../../generated/tour-index.ts';
+import { Check, RotateCcw } from 'lucide-react';
 import { cn } from '../../../lib/cn.ts';
-import { ORG_NAV } from '../../../lib/nav.ts';
 import { ProgressBar } from '../../progress-bar.tsx';
 import type { ToursApi } from '../tour-host.tsx';
-
-/** The tours a person can take here, and how far they got. */
-export function tourRows(progress: ToursApi['progress']) {
-  return TOUR_INDEX.filter((t) => t.scope === 'org').map((t) => {
-    const row = progress[t.id];
-    const done = row?.status === 'done' && row.version >= t.version;
-    // An early end (Esc, close) is saved as dismissed with its step; it still resumes.
-    const started = row && row.status !== 'done' && row.step > 0 ? row.step : null;
-    const icon = ORG_NAV.flat().find((s) => s.section === t.where)?.icon ?? Compass;
-    return { ...t, done, started, icon };
-  });
-}
+import { tourRows } from '../tour-rows.ts';
 
 const ROW =
   'flex min-h-9 w-full items-center gap-2.5 rounded-sm px-2 text-left text-sm text-fg wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus pointer-coarse:min-h-11';

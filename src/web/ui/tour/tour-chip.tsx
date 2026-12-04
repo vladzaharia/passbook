@@ -27,11 +27,13 @@ export function TourChip({ tourId }: { tourId: string }) {
   if (!tours || !entry || tours.active) return null;
   const row = tours.progress[tourId];
   const updated = Boolean(row && row.status !== 'started' && row.version < entry.version);
+  // The same resume rule as the Tours menu: an early end resumes too.
+  const resume = row && row.status !== 'done' && row.step > 0 ? row.step : 0;
   return (
     <button
       type="button"
       data-pulse={pulse || undefined}
-      onClick={() => tours.start(tourId, row?.status === 'started' ? row.step : 0)}
+      onClick={() => tours.start(tourId, resume)}
       className="wl-tour-chip inline-flex h-7 items-center gap-1.5 rounded-full border border-border-strong px-2.5 text-xs font-medium text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-11"
     >
       <Compass aria-hidden className="size-3.5" />

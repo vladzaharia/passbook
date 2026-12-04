@@ -30,6 +30,8 @@ export interface CoachCardProps {
   /** The target's centre, for the buddy's eyes. */
   look: { x: number; y: number } | null;
   hidden: boolean;
+  /** The card's positioned wrapper, for the engine to keep reachable. */
+  onWrapper?: (el: HTMLElement | null) => void;
   onNext: () => void;
   onBack: () => void;
   onSkip: () => void;
@@ -82,6 +84,7 @@ export function CoachCard(props: CoachCardProps) {
         <Primitive.Content
           ref={(node) => {
             card.current = node;
+            props.onWrapper?.(node?.parentElement ?? null);
             nameWrapper(node, 'Tour');
           }}
           data-tour-own

@@ -17,7 +17,8 @@ export function inertOutside(node: HTMLElement): () => void {
 
 /**
  * Marks everything inert except `keep` and their ancestors: from each kept element up to <body>,
- * every sibling that holds no kept element. The returned function undoes only what this call set,
+ * every sibling that holds no kept element. A kept element under an ancestor that is already inert
+ * stays inert. The returned function undoes only what this call set,
  * so nested calls restore in reverse order.
  */
 export function inertExcept(keep: readonly Element[]): () => void {

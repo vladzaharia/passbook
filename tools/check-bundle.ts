@@ -66,7 +66,7 @@ export const WB_KIT_CHUNK = 'wb-kit';
 /**
  * The console tour engine (ui/tour/engine/**: spotlight, coach card, welcome, Tours menu), loaded on
  * first use, on top of the console entry, in gzip bytes: its lazy `engine` chunk and what it imports
- * (the Radix popover and dialog the entry does not load). 53.0 kB measured.
+ * (the Radix dialog the entry does not load; the popover is in the entry already). 53.0 kB measured.
  */
 export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';

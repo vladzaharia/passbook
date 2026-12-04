@@ -34,7 +34,7 @@ export function indexSource(tours: readonly TourDefinition[]): string {
     (t) =>
       `  ${JSON.stringify({ id: t.id, version: t.version, title: t.title, where: t.where, scope: t.scope, offer: t.offer, steps: t.steps.length })},`,
   );
-  return `${HEADER}export const TOUR_INDEX = [\n${rows.join('\n')}\n] as const;\n\nexport type TourId = (typeof TOUR_INDEX)[number]['id'];\n`;
+  return `${HEADER}export const TOUR_INDEX = [\n${rows.join('\n')}\n] as const;\n\nexport type TourId = (typeof TOUR_INDEX)[number]['id'];\n\nexport const TOUR_IDS: readonly string[] = TOUR_INDEX.map((t) => t.id);\n`;
 }
 
 export function loadersSource(tours: readonly TourDefinition[]): string {

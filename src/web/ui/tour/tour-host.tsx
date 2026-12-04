@@ -1,5 +1,6 @@
 import { useRouterState } from '@tanstack/react-router';
 import {
+  Component,
   createContext,
   lazy,
   type ReactNode,
@@ -17,7 +18,12 @@ import { personKey, setPerson } from '../../lib/person.ts';
 import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { toast } from '../toaster.tsx';
-import { type ProgressMap, useSetTourProgress, useTourProgress } from './progress.ts';
+import {
+  mayDismissWelcome,
+  type ProgressMap,
+  useSetTourProgress,
+  useTourProgress,
+} from './progress.ts';
 
 export interface TourRequest {
   tourId: string;
@@ -47,6 +53,25 @@ const Engine = lazy(() => import('./engine/engine.tsx').then((m) => ({ default: 
 const Welcome = lazy(() =>
   import('./engine/welcome-dialog.tsx').then((m) => ({ default: m.WelcomeDialog })),
 );
+
+/** A chunk that fails to load (a stale tab after a deploy) drops the tour quietly instead of the console. */
+export class QuietBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidCatch(err: unknown) {
+    // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+    console.error('tours.chunk_failed', err);
+    this.props.onError();
+  }
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const WELCOME_TOUR = 'console';
 /** The welcome waits for the page to paint and settle. */
@@ -140,31 +165,38 @@ export function TourHost({ children }: { children: ReactNode }) {
     <ToursContext.Provider value={api}>
       {children}
       {request && scope ? (
-        <Suspense fallback={null}>
-          <Engine
-            request={request}
-            root={scopePath(scope)}
-            sandbox={Boolean(membership?.testOnly)}
-            onStep={onStep}
-            onEnd={onEnd}
-          />
-        </Suspense>
+        <QuietBoundary key={request.tourId} onError={() => setRequest(null)}>
+          <Suspense fallback={null}>
+            <Engine
+              request={request}
+              root={scopePath(scope)}
+              sandbox={Boolean(membership?.testOnly)}
+              onStep={onStep}
+              onEnd={onEnd}
+              onFail={() => setRequest(null)}
+            />
+          </Suspense>
+        </QuietBoundary>
       ) : null}
       {welcome ? (
-        <Suspense fallback={null}>
-          <Welcome
-            onStart={() => api.start(WELCOME_TOUR)}
-            onLater={() => {
-              setWelcome(false);
-              save(WELCOME_TOUR, {
-                status: 'dismissed',
-                step: 0,
-                version: versionOf(WELCOME_TOUR),
-              });
-              raisePointer();
-            }}
-          />
-        </Suspense>
+        <QuietBoundary onError={() => setWelcome(false)}>
+          <Suspense fallback={null}>
+            <Welcome
+              onStart={() => api.start(WELCOME_TOUR)}
+              onLater={() => {
+                setWelcome(false);
+                if (mayDismissWelcome(row)) {
+                  save(WELCOME_TOUR, {
+                    status: 'dismissed',
+                    step: 0,
+                    version: versionOf(WELCOME_TOUR),
+                  });
+                  raisePointer();
+                }
+              }}
+            />
+          </Suspense>
+        </QuietBoundary>
       ) : null}
     </ToursContext.Provider>
   );
