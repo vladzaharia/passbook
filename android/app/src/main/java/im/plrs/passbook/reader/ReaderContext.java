@@ -66,6 +66,12 @@ final class ReaderContext implements BridgeEmitter {
     Runnable displaysChanged = () -> { };
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
+    /** Ends the page session (router reset); set by the activity. */
+    Runnable teardown = () -> { };
+    /** How long the screen stays awake for the active device profile. */
+    DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
+    /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */
+    Runnable awakeChanged = () -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 

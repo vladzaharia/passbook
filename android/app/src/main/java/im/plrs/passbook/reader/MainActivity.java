@@ -25,6 +25,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private WebSurface web;
     private ShellViews views;
     private boolean loadFailed;
+    private boolean scanOn;
     private int rendererLosses;
     private long firstRendererLoss;
 
@@ -34,14 +35,14 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
         ManagedConfig managed = ManagedConfig.read(this);
         ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
-        ctx.keepAwake = on -> {
-            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        };
+        ctx.keepAwake = on -> { scanOn = on; applyAwake(); };
+        ctx.awakeChanged = this::applyAwake;
         handlers = new HandlerRegistry(ctx);
         router = new BridgeRouter(handlers.all(), () -> ctx.foreground,
             op -> notice("Verifier requested an unsupported reader operation."));
         ctx.features = router::features;
+        ctx.teardown = router::reset;
+        router.gate(handlers.deviceMode::allows);
         ctx.bindActivity(this);
         router.create(this);
         attachWeb();
@@ -49,7 +50,10 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         setContentView(views.root);
         handlers.insets.attach(views.root);
         boolean fresh = state == null;
-        web.load(ctx.config, handlers.links.coldStart(getIntent(), managed, fresh));
+        // A locked profile applies before the page loads and keeps the shell on /scan.
+        handlers.deviceMode.coldStart();
+        String first = handlers.links.coldStart(getIntent(), managed, fresh);
+        web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, first, ctx.config.origin()));
         handlers.links.coldReturn(getIntent(), fresh);
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
@@ -68,6 +72,20 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         ctx.setWeb(web);
     }
 
+    /** The screen stays on while a scan is armed, or by the device profile (always, or while in the foreground). */
+    private void applyAwake() {
+        boolean on = scanOn || ctx.awake == DeviceModePolicy.Awake.ALWAYS
+            || (ctx.awake == DeviceModePolicy.Awake.FOREGROUND && ctx.foreground);
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /** No text-selection menu on a locked device: it offers share, search and web actions. */
+    @Override public void onActionModeStarted(android.view.ActionMode mode) {
+        super.onActionModeStarted(mode);
+        if (ctx != null && ctx.webHooks.scanOnly) mode.finish();
+    }
+
     /** Keystrokes from a keyboard-wedge scanner reach the page only while the WebView holds focus. */
     private void focusWeb() { if (web != null) web.view.requestFocus(); }
 
@@ -76,7 +94,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private final Runnable launchTimeout = () -> { if (views != null && views.launchShown()) loadFailed("Verifier unavailable. Check the connection and reload."); };
     private void showLaunch() { views.showLaunch(); ctx.handler.removeCallbacks(launchTimeout); ctx.handler.postDelayed(launchTimeout, LAUNCH_TIMEOUT_MS); }
 
-    private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config); }
+    private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin())); }
 
     private void openSettings() {
         web.send(ctx.message("cancelled"));
@@ -168,7 +186,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         focusWeb();
         if (rendererLosses >= 3) { loadFailed("Verifier keeps stopping. Press Reload."); return; }
         showLaunch(); loadFailed = false;
-        web.load(ctx.config);
+        web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin()));
     }
 
     @Override public void external(android.net.Uri url) { handlers.links.openInBrowser(url.toString()); }

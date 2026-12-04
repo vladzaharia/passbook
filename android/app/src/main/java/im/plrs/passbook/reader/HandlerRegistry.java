@@ -15,6 +15,7 @@ final class HandlerRegistry {
     final InsetsHandler insets;
     final LinkRouter links;
     final SignInHandler signIn;
+    final DeviceModeHandler deviceMode;
     private final HandshakeHandler handshake;
     private final SecondaryDisplayHandler secondary;
     private final ReaderContext ctx;
@@ -31,6 +32,7 @@ final class HandlerRegistry {
         signIn = new SignInHandler(ctx);
         links = new LinkRouter(ctx, signIn);
         secondary = new SecondaryDisplayHandler(ctx);
+        deviceMode = new DeviceModeHandler(ctx, secondary);
         handshake = new HandshakeHandler(ctx, nfc, hardware);
     }
 
@@ -54,7 +56,7 @@ final class HandlerRegistry {
             new WebChromeHandler(ctx),
             new DownloadHandler(ctx),
             new DiagnosticsHandler(ctx),
-            new LockTaskHandler(ctx),
+            deviceMode,
             new ScanEngineHandler(ctx),
             new ReadersHandler(ctx),
             new IgnoredOpsHandler());

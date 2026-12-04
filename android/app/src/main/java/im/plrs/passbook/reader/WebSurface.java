@@ -70,6 +70,8 @@ public final class WebSurface implements BridgeEmitter {
         public volatile JsDialogs dialogs;
         /** The main-frame URL of each document as it starts loading. */
         public volatile java.util.function.Consumer<String> pageStarted;
+        /** A locked device mode (NX0d): the main frame stays on the app origin's /scan, and nothing leaves the page. */
+        public volatile boolean scanOnly;
     }
     public final WebView view;
     private final Hooks hooks;
@@ -86,7 +88,12 @@ public final class WebSurface implements BridgeEmitter {
         this.listener = listener;
         this.hooks = hooks;
         view = new WebView(activity);
-        view.setDownloadListener(hooks.download);
+        view.setDownloadListener((url, agent, disposition, mime, length) -> {
+            DownloadListener download = hooks.download;
+            if (download != null && !hooks.scanOnly) download.onDownloadStart(url, agent, disposition, mime, length);
+        });
+        // No text selection menu or link preview under a locked mode: a long press does nothing.
+        view.setOnLongClickListener(v -> hooks.scanOnly);
         view.setContentDescription("PassBook verifier");
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
@@ -107,6 +114,7 @@ public final class WebSurface implements BridgeEmitter {
             @Override public WebResourceResponse shouldInterceptRequest(WebView web, WebResourceRequest request) {
                 // shouldOverrideUrlLoading does not see form POSTs: a main-frame request that would leave the app
                 // is answered "no content" (the page stays) and routed like a link.
+                if (hooks.scanOnly && request.isForMainFrame() && !scanAllowed(request)) return blocked();
                 if (request.isForMainFrame() && NavigationPolicy.decide(request.getUrl().toString(), origin()) != NavigationPolicy.Decision.IN_APP) {
                     Uri url = request.getUrl();
                     view.post(() -> allow(url));
@@ -127,6 +135,7 @@ public final class WebSurface implements BridgeEmitter {
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
                 // Only the configured origin and PassBook hosts load here, and only the configured origin gets
                 // the native bridge or camera. A link elsewhere opens in the browser; blocked frames just stop.
+                if (hooks.scanOnly && !scanAllowed(request)) return true;
                 if (request.isForMainFrame()) return !allow(request.getUrl());
                 return NavigationPolicy.decide(request.getUrl().toString(), origin()) != NavigationPolicy.Decision.IN_APP;
             }
@@ -156,27 +165,52 @@ public final class WebSurface implements BridgeEmitter {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { listener.cameraCancelled(request); }
             @Override public boolean onShowFileChooser(WebView web, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (hooks.scanOnly) { callback.onReceiveValue(null); return true; }
                 Hooks.FileChooser chooser = hooks.fileChooser;
                 return chooser != null ? chooser.choose(web, callback, params) : super.onShowFileChooser(web, callback, params);
             }
             @Override public boolean onCreateWindow(WebView web, boolean dialog, boolean userGesture, Message result) {
+                if (hooks.scanOnly) return false;
                 Hooks.CreateWindow window = hooks.createWindow;
                 return window != null ? window.create(web, dialog, userGesture, result) : super.onCreateWindow(web, dialog, userGesture, result);
             }
             @Override public boolean onJsAlert(WebView web, String url, String message, JsResult result) {
+                if (hooks.scanOnly) { result.cancel(); return true; }
                 Hooks.JsDialogs dialogs = hooks.dialogs;
                 return dialogs != null ? dialogs.alert(web, url, message, result) : super.onJsAlert(web, url, message, result);
             }
             @Override public boolean onJsConfirm(WebView web, String url, String message, JsResult result) {
+                if (hooks.scanOnly) { result.cancel(); return true; }
                 Hooks.JsDialogs dialogs = hooks.dialogs;
                 return dialogs != null ? dialogs.confirm(web, url, message, result) : super.onJsConfirm(web, url, message, result);
             }
             @Override public boolean onJsPrompt(WebView web, String url, String message, String defaultValue, JsPromptResult result) {
+                if (hooks.scanOnly) { result.cancel(); return true; }
                 Hooks.JsDialogs dialogs = hooks.dialogs;
                 return dialogs != null ? dialogs.prompt(web, url, message, defaultValue, result)
                     : super.onJsPrompt(web, url, message, defaultValue, result);
             }
         });
+    }
+
+    /**
+     * Under a locked mode: a main-frame navigation must be the app origin's /scan; a subframe navigation must stay on
+     * the app origin (or the bundled local one). Anything else is dropped, so no link, redirect or iframe leaves the scanner.
+     * Subresources (scripts, fetches) are not navigations and stay with the page's own policy.
+     */
+    private boolean scanAllowed(WebResourceRequest request) {
+        String url = request.getUrl().toString();
+        if (request.isForMainFrame()) {
+            if (!ReaderConfig.originOf(url).equals(origin())) return false;
+            return PageGate.isScanPath(request.getUrl().getPath());
+        }
+        String origin = ReaderConfig.originOf(url);
+        return origin.equals(origin()) || origin.equals(ReaderConfig.LOCAL_ORIGIN) || url.startsWith("data:") || url.startsWith("blob:");
+    }
+
+    private static WebResourceResponse blocked() {
+        return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", java.util.Map.of(),
+            new java.io.ByteArrayInputStream(new byte[0]));
     }
 
     /** Autoplay without a tap only for pages the navigation policy keeps in the app, which are the only main-frame pages. */

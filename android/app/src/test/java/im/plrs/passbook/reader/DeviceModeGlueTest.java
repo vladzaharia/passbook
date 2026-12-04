@@ -1,0 +1,94 @@
+package im.plrs.passbook.reader;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.json.JSONObject;
+import org.junit.Test;
+
+public final class DeviceModeGlueTest {
+    private static final String ORIGIN = "https://passbook.mobile";
+
+    @Test public void lockedStartKeepsScanUrlAndRedirectsEverythingElse() {
+        assertEquals(ORIGIN + "/scan?x=1", DeviceModeHandler.lockedStart(true, ORIGIN + "/scan?x=1", ORIGIN));
+        assertEquals(ORIGIN + "/scan", DeviceModeHandler.lockedStart(true, null, ORIGIN));
+        assertEquals(ORIGIN + "/scan", DeviceModeHandler.lockedStart(true, ORIGIN + "/admin", ORIGIN));
+        assertEquals(ORIGIN + "/scan", DeviceModeHandler.lockedStart(true, "https://evil.example/scan", ORIGIN));
+    }
+
+    @Test public void unlockedStartIsUntouched() {
+        assertNull(DeviceModeHandler.lockedStart(false, null, ORIGIN));
+        assertEquals(ORIGIN + "/admin", DeviceModeHandler.lockedStart(false, ORIGIN + "/admin", ORIGIN));
+    }
+
+    @Test public void deviceCookieIsFoundByName() {
+        assertEquals("__Host-wallet_scan=abc", DeviceModeReader.deviceCookie("a=1; __Host-wallet_scan=abc; b=2"));
+        assertNull(DeviceModeReader.deviceCookie("a=1; wallet_scan=abc"));
+        assertNull(DeviceModeReader.deviceCookie(null));
+    }
+
+    @Test public void onlyHttpsAppOriginsAreReadable() {
+        assertTrue(DeviceModeReader.readable(ORIGIN));
+        assertFalse(DeviceModeReader.readable("http://passbook.mobile"));
+        assertFalse(DeviceModeReader.readable(ReaderConfig.LOCAL_ORIGIN));
+    }
+
+    private static final class Capture implements BridgeEmitter {
+        final List<JSONObject> sent = new ArrayList<>();
+        @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+        @Override public int version() { return 2; }
+        @Override public boolean feature(String name) { return true; }
+        @Override public boolean isReady() { return true; }
+    }
+
+    private static JSONObject op(String op, String id) {
+        JSONObject json = new JSONObject();
+        ReaderContext.put(json, "op", op);
+        if (id != null) ReaderContext.put(json, "id", id);
+        return json;
+    }
+
+    @Test public void refusedOpAnswersNotPermittedBeforeAnyHandler() {
+        List<String> handled = new ArrayList<>();
+        BridgeHandler spy = new BridgeHandler() {
+            @Override public Set<String> ops() { return Set.of("openWindow"); }
+            @Override public void handle(JSONObject message, BridgeEmitter reply) { handled.add("ran"); }
+        };
+        BridgeRouter router = new BridgeRouter(List.of(spy), () -> true, op -> { });
+        router.gate(message -> false);
+        Capture capture = new Capture();
+        router.dispatch(op("openWindow", "w1"), capture);
+        assertTrue(handled.isEmpty());
+        assertEquals(1, capture.sent.size());
+        JSONObject refusal = capture.sent.get(0);
+        assertEquals("shellResult", refusal.optString("event"));
+        assertEquals("w1", refusal.optString("id"));
+        assertFalse(refusal.optBoolean("ok", true));
+        assertEquals("NOT_PERMITTED", refusal.optString("code"));
+    }
+
+    @Test public void refusedOpWithoutIdIsDroppedSilently() {
+        BridgeRouter router = new BridgeRouter(List.of(), () -> true, op -> { });
+        router.gate(message -> false);
+        Capture capture = new Capture();
+        router.dispatch(op("openWindow", null), capture);
+        assertTrue(capture.sent.isEmpty());
+    }
+
+    @Test public void allowedOpReachesItsHandler() {
+        List<String> handled = new ArrayList<>();
+        BridgeHandler spy = new BridgeHandler() {
+            @Override public Set<String> ops() { return Set.of("scanAck"); }
+            @Override public void handle(JSONObject message, BridgeEmitter reply) { handled.add("ran"); }
+        };
+        BridgeRouter router = new BridgeRouter(List.of(spy), () -> true, op -> { });
+        router.gate(message -> true);
+        router.dispatch(op("scanAck", "a"), new Capture());
+        assertEquals(List.of("ran"), handled);
+    }
+}

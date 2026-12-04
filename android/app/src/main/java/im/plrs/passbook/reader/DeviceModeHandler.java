@@ -1,0 +1,311 @@
+package im.plrs.passbook.reader;
+
+import android.app.ActivityManager;
+import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.BatteryManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.webkit.CookieManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import im.plrs.passbook.reader.DeviceModePolicy.Profile;
+import im.plrs.passbook.reader.DeviceModeRead.Identity;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONObject;
+
+/**
+ * Device modes (feature {@code deviceMode}, NX0d). The shell decides from its own read of {@code /scan/device/type}
+ * ({@link DeviceModeReader}); the page's {@code deviceMode} op is only a hint to read now. The decisions live in
+ * {@link DeviceModeController}; this is the Android glue: the OS lock, bars, the wake lock, the wipe and the events.
+ */
+final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Host, DeviceModeController.Store {
+    private static final long POLL_MS = 5 * 60_000L;
+    private static final long POWER_MS = 60_000L;
+    private static final String PREFS = "devicemode";
+    static final String HOME_ALIAS = ".HomeAlias";
+
+    private final ReaderContext ctx;
+    private final SecondaryDisplayHandler secondary;
+    private final DeviceModeController controller;
+    private final ExecutorService reads = Executors.newSingleThreadExecutor();
+    private boolean reading;
+    private boolean again;
+    private String againHint;
+    private boolean quiet;
+    private String lastLock;
+    private long lastPower = -POWER_MS;
+    private BroadcastReceiver battery;
+    private final Runnable poll = new Runnable() {
+        @Override public void run() { request(null); ctx.handler.postDelayed(this, POLL_MS); }
+    };
+
+    DeviceModeHandler(ReaderContext ctx, SecondaryDisplayHandler secondary) {
+        this.ctx = ctx; this.secondary = secondary;
+        controller = new DeviceModeController(this, this);
+    }
+
+    @Override public Set<String> ops() { return Set.of("deviceMode"); }
+    @Override public List<String> features() { return List.of("deviceMode", "power"); }
+
+    /** Whether the active profile lets this message through; the router asks before any handler runs. */
+    boolean allows(JSONObject message) {
+        return DeviceModePolicy.isOpAllowed(controller.profile(), message.optString("op"), message.opt("intent"));
+    }
+
+    /** Cold start, before the first page load: the persisted lock applies from the stored type. */
+    void coldStart() {
+        controller.start();
+        lastLock = lockState();
+    }
+
+    /** The first URL to load: a locked shell starts on /scan whatever it was asked for (review-i8 L6). */
+    static String lockedStart(boolean scanOnly, String first, String origin) {
+        if (!scanOnly) return first;
+        String path = first == null ? null : android.net.Uri.parse(first).getPath();
+        boolean onScan = first != null && ReaderConfig.originOf(first).equals(origin) && PageGate.isScanPath(path);
+        return onScan ? first : origin + "/scan";
+    }
+
+    @Override public void handle(JSONObject message, BridgeEmitter reply) {
+        String id = message.optString("id", null);
+        request(id == null || id.isEmpty() ? null : id);
+    }
+
+    @Override public void onHello() { request(null); }
+    @Override public void onPageStarted() { if (!quiet) request(null); }
+    @Override public void onStart() { registerBattery(); }
+    @Override public void onStop() { unregisterBattery(); }
+
+    @Override public void onResume() {
+        controller.foreground();
+        request(null);
+        checkLock();
+        ctx.handler.removeCallbacks(poll);
+        ctx.handler.postDelayed(poll, POLL_MS);
+        refreshBars();
+        ctx.awakeChanged.run();
+    }
+
+    @Override public void onPause() {
+        ctx.handler.removeCallbacks(poll);
+        ctx.awakeChanged.run();
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        if (!hasFocus) return;
+        refreshBars();
+        checkLock();
+    }
+
+    @Override public void onDestroy() {
+        ctx.handler.removeCallbacks(poll);
+        reads.shutdownNow();
+    }
+
+    // Reads: one at a time. A request that arrives mid-read queues one more; its hint id is kept.
+
+    private void request(String hint) {
+        if (ctx.config == null) return;
+        String origin = ctx.config.origin();
+        if (!DeviceModeReader.readable(origin)) {
+            if (hint != null) emit(hint, null, null, null, false, "UNSUPPORTED");
+            return;
+        }
+        if (reading) { again = true; if (hint != null) againHint = hint; return; }
+        reading = true;
+        try {
+            reads.execute(() -> {
+                DeviceModeRead read = DeviceModeReader.read(origin);
+                ctx.handler.post(() -> done(origin, read, hint));
+            });
+        } catch (java.util.concurrent.RejectedExecutionException closed) { reading = false; }
+    }
+
+    private void done(String origin, DeviceModeRead read, String hint) {
+        reading = false;
+        // The origin changed while the read ran: its answer is about another server.
+        if (ctx.config != null && origin.equals(ctx.config.origin())) controller.onRead(read, hint);
+        if (again) { again = false; String next = againHint; againHint = null; request(next); }
+    }
+
+    // Host
+
+    @Override public void teardown() {
+        ctx.teardown.run();
+        ctx.keepAwake.accept(false);
+    }
+
+    @Override public void blank() {
+        quiet = true;
+        ctx.web.view.loadUrl("about:blank");
+    }
+
+    @Override public boolean wipe() {
+        String origin = ctx.config.origin();
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setCookie(origin, DeviceModeReader.COOKIE + "=; Max-Age=0; Path=/; Secure");
+        ctx.web.clearSiteData();
+        return DeviceModeReader.deviceCookie(cookies.getCookie(origin)) == null;
+    }
+
+    @Override public void applyProfile(Profile profile) {
+        ctx.webHooks.scanOnly = profile.scanOnly();
+        ctx.awake = profile.awake();
+        secondary.setSecondariesOff(profile.secondariesOff());
+        refreshBars();
+        ctx.awakeChanged.run();
+        homeAlias(profile.locks() && ManagedConfig.dedicated(ctx.activity));
+    }
+
+    @Override public boolean startLock() {
+        if ("none".equals(lockSupport())) return false;
+        try { ctx.activity.startLockTask(); return true; }
+        catch (RuntimeException refused) { return false; }
+    }
+
+    @Override public void endLock() {
+        try { ctx.activity.stopLockTask(); }
+        catch (RuntimeException none) { /* not locked */ }
+    }
+
+    @Override public boolean lockHeld() { return !"none".equals(lockState()); }
+
+    @Override public void loadScan() {
+        quiet = false;
+        ctx.web.load(ctx.config, ctx.config.origin() + "/scan");
+    }
+
+    @Override public void emit(String id, String type, Long epoch, Boolean suspended, boolean ok, String code) {
+        String lock = lockState();
+        lastLock = lock;
+        if (!ctx.page.open() || !ctx.feature("deviceMode")) return;
+        JSONObject event = ctx.message("deviceMode");
+        if (id != null) ReaderContext.put(event, "id", id);
+        if (type != null) ReaderContext.put(event, "type", type);
+        if (epoch != null) ReaderContext.put(event, "configEpoch", epoch.longValue());
+        if (suspended != null) ReaderContext.put(event, "suspended", suspended.booleanValue());
+        ReaderContext.put(event, "lock", lock);
+        ReaderContext.put(event, "lockSupport", lockSupport());
+        ReaderContext.put(event, "ok", ok);
+        if (code != null) ReaderContext.put(event, "code", code);
+        ctx.send(event);
+    }
+
+    // Store
+
+    private SharedPreferences prefs() { return ctx.activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
+    @Override public Identity identity() {
+        SharedPreferences p = prefs();
+        String deviceId = p.getString("deviceId", null);
+        String orgId = p.getString("orgId", null);
+        String type = p.getString("type", null);
+        if (deviceId == null || orgId == null || type == null) return null;
+        return new Identity(deviceId, orgId, type, p.getLong("configEpoch", 0));
+    }
+
+    @Override public void saveIdentity(Identity identity) {
+        prefs().edit().putString("deviceId", identity.deviceId()).putString("orgId", identity.orgId())
+            .putString("type", identity.type()).putLong("configEpoch", identity.configEpoch()).commit();
+    }
+
+    @Override public void clearIdentity() { prefs().edit().remove("deviceId").remove("orgId").remove("type").remove("configEpoch").commit(); }
+    @Override public boolean lockMarker() { return prefs().getBoolean("lockMarker", false); }
+    @Override public void lockMarker(boolean held) { prefs().edit().putBoolean("lockMarker", held).commit(); }
+
+    // OS state
+
+    /** {@code none | pinned | lockTask}, from the OS at call time (review-i8 M2). */
+    String lockState() {
+        ActivityManager manager = (ActivityManager) ctx.activity.getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager == null) return "none";
+        return switch (manager.getLockTaskModeState()) {
+            case ActivityManager.LOCK_TASK_MODE_LOCKED -> "lockTask";
+            case ActivityManager.LOCK_TASK_MODE_PINNED -> "pinned";
+            default -> "none";
+        };
+    }
+
+    /** {@code auto}: device policy allows this app to lock itself. {@code manual}: screen pinning is on. Else {@code none}. */
+    String lockSupport() {
+        DevicePolicyManager policy = (DevicePolicyManager) ctx.activity.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (policy != null && policy.isLockTaskPermitted(ctx.activity.getPackageName())) return "auto";
+        return Settings.System.getInt(ctx.activity.getContentResolver(), "lock_to_app_enabled", 0) != 0 ? "manual" : "none";
+    }
+
+    /** Staff pinned or unpinned: say so, never act on it. */
+    private void checkLock() {
+        String now = lockState();
+        if (now.equals(lastLock)) return;
+        lastLock = now;
+        if (!ctx.page.open() || !ctx.feature("deviceMode")) return;
+        JSONObject event = ctx.message("lockChanged");
+        ReaderContext.put(event, "lock", now);
+        ReaderContext.put(event, "lockSupport", lockSupport());
+        ctx.send(event);
+    }
+
+    private void refreshBars() {
+        android.view.Window window = ctx.activity.getWindow();
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+        if (controller.profile().barsHidden()) {
+            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsetsCompat.Type.systemBars());
+        } else {
+            bars.show(WindowInsetsCompat.Type.systemBars());
+        }
+    }
+
+    /** The HOME alias exists for a managed, dedicated device only; everywhere else it stays disabled. */
+    private void homeAlias(boolean enabled) {
+        ComponentName alias = new ComponentName(ctx.activity, ctx.activity.getPackageName() + HOME_ALIAS);
+        PackageManager packages = ctx.activity.getPackageManager();
+        int want = enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        try {
+            if (packages.getComponentEnabledSetting(alias) != want) packages.setComponentEnabledSetting(alias, want, PackageManager.DONT_KILL_APP);
+        } catch (RuntimeException missing) { /* no alias in this build */ }
+    }
+
+    // Battery
+
+    private void registerBattery() {
+        if (battery != null) return;
+        battery = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) { power(intent); }
+        };
+        Intent sticky = ctx.activity.registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (sticky != null) power(sticky);
+    }
+
+    private void unregisterBattery() {
+        if (battery == null) return;
+        try { ctx.activity.unregisterReceiver(battery); } catch (IllegalArgumentException gone) { /* already */ }
+        battery = null;
+    }
+
+    private void power(Intent intent) {
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastPower < POWER_MS || !ctx.page.open() || !ctx.feature("power")) return;
+        int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+        if (level < 0 || scale <= 0) return;
+        int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        lastPower = now;
+        JSONObject event = ctx.message("power");
+        ReaderContext.put(event, "pct", Math.max(0, Math.min(100, Math.round(level * 100f / scale))));
+        ReaderContext.put(event, "charging", charging);
+        ctx.send(event);
+    }
+}
