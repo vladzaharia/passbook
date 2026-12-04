@@ -10,7 +10,13 @@ import {
   zoneDraft,
   zoneErrors,
 } from './zone-draft.ts';
-import { StepOccupancy, StepZone, zoneSummary } from './zone-steps.tsx';
+import {
+  StepOccupancy,
+  StepZone,
+  ZONE_CONSEQUENCES,
+  zoneStepSummary,
+  zoneSummary,
+} from './zone-steps.tsx';
 import { useCreateZone, useUpdateZone } from './zones-api.ts';
 
 interface Props {
@@ -61,14 +67,7 @@ export function ZoneDialog({ orgId, zones, zone, parentId, onClose }: Props) {
   const clock = root ? true : Boolean(parent?.effectiveTimeZone ?? parent?.timeZone);
   const found = zoneErrors(draft, !zone, clock);
   const sections = zoneSummary(draft, zones, root);
-  const summary = (id: 'zone' | 'occupancy') =>
-    id === 'zone'
-      ? draft.name.trim() || undefined
-      : draft.track
-        ? draft.enforce
-          ? 'Tap out required'
-          : 'Tracked'
-        : 'Not tracked';
+  const summary = (id: 'zone' | 'occupancy') => zoneStepSummary(draft, zones, root, id);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
 
   const w = useWizard({
@@ -123,7 +122,9 @@ export function ZoneDialog({ orgId, zones, zone, parentId, onClose }: Props) {
         {w.id === 'occupancy' ? (
           <StepOccupancy draft={draft} set={setDraft} zone={zone} errors={errors} />
         ) : null}
-        {w.id === 'review' ? <WizardReview sections={sections} onEdit={w.go} /> : null}
+        {w.id === 'review' ? (
+          <WizardReview sections={sections} onEdit={w.go} consequences={ZONE_CONSEQUENCES} />
+        ) : null}
       </WizardDialog>
     </div>
   );

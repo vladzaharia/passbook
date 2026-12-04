@@ -3,8 +3,6 @@ import { Button, Callout, OptionTile } from '@/web/ui/index.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import type { ScannerDraft } from '../scanners/scanner-draft.ts';
 import { ZonePicker } from '../zones/zone-picker.tsx';
-import { zoneNodes } from '../zones/zone-tree.ts';
-import { useZones } from '../zones/zones-api.ts';
 import { eventsOnly, type SessionDraft, trackingGap } from './draft.ts';
 
 const DIRECTIONS = [
@@ -27,16 +25,9 @@ export function SessionAccessFields({
   draft: SessionDraft;
   set: (patch: Partial<SessionDraft>) => void;
 }) {
-  const zones = useZones(draft.orgId || undefined, false, Boolean(draft.orgId));
   const event = eventsOnly(draft);
   const events = useScanEvents(draft.orgId || undefined, Boolean(draft.orgId));
   const gap = trackingGap(draft, events.data?.items ?? []);
-  const counted = zoneNodes(zones.data ?? []).find(
-    (n) => draft.zoneIds?.includes(n.zone.id) && n.zone.occupancy !== 'off',
-  )?.zone;
-  const counts = counted
-    ? `Counts people in ${counted.name}${counted.inNow === null ? '.' : ` · ${counted.inNow} inside now.`}`
-    : undefined;
   return (
     <div className="grid gap-6">
       {draft.zoneIds ? (
@@ -45,11 +36,6 @@ export function SessionAccessFields({
           label="Zones"
           value={event ? [] : draft.zoneIds}
           disabled={event}
-          help={
-            event
-              ? 'Events check in once. Zones don’t apply.'
-              : 'Zones gate the pass types. Events ignore them.'
-          }
           onChange={(zoneIds) => set({ zoneIds })}
         />
       ) : null}
@@ -86,10 +72,6 @@ export function SessionAccessFields({
             {gap} does nothing unless the session tracks in / out.
           </Callout>
         ) : null}
-        <p className="text-xs text-fg-muted">
-          A reader at a door: pick In or Out. One phone at the desk: Both.
-          {counts ? ` ${counts}` : ''}
-        </p>
       </fieldset>
     </div>
   );

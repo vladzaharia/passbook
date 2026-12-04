@@ -207,15 +207,8 @@ describe('session configuration flows', () => {
     await reachStep(user, dialog, 'Set check-in rules');
     expect(within(dialog).getByText('Staff access')).toBeInTheDocument();
     const staffSignIn = within(dialog).getByRole('switch', { name: 'Require staff sign-in' });
-    expect(staffSignIn).toHaveAccessibleDescription(
-      /Tills have no staff PINs and use the access level below/i,
-    );
-    expect(within(dialog).getByText(/Admin-as-scanner sessions use/i)).toHaveTextContent(
-      'the signed-in administrator’s Manager permissions',
-    );
     await user.click(staffSignIn);
-    await user.click(within(dialog).getByRole('combobox', { name: 'Check-in type' }));
-    await user.click(screen.getByRole('option', { name: 'Track in / out' }));
+    await user.click(within(dialog).getByRole('radio', { name: /^In and out/ }));
     await reachStep(user, dialog, 'Set device defaults');
     await user.click(
       within(dialog).getByRole('combobox', { name: 'On scan, tap or entered code' }),

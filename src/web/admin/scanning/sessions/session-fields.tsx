@@ -1,7 +1,8 @@
+import { Monitor } from 'lucide-react';
 import { useState } from 'react';
 import { zoneOptions } from '@/web/lib/timezones.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
-import { Button, FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
+import { Button, FormField, Input, SectionHead, Select, SwitchRow } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
@@ -12,6 +13,8 @@ import { SessionCustomerFields } from './session-customer-fields.tsx';
 import { SessionHoursFields } from './session-hours-fields.tsx';
 import { SessionOfflineFields } from './session-offline-fields.tsx';
 import { SessionRequestsFields } from './session-requests-fields.tsx';
+import { SessionRuleTiles } from './session-rule-tiles.tsx';
+import { SessionStaff } from './session-staff-fields.tsx';
 import type { SessionBodyId } from './session-steps.ts';
 
 function SessionScope({
@@ -71,11 +74,8 @@ function SessionDefaults({
   set: (patch: Partial<ScannerDraft>) => void;
 }) {
   return (
-    <div className="grid gap-4">
-      <FormField
-        label="On scan, tap or entered code"
-        help="Name and email lookups always require confirmation."
-      >
+    <SectionHead icon={Monitor} title="Device defaults" id="session-defaults">
+      <FormField label="On scan, tap or entered code">
         {(p) => (
           <Select
             {...p}
@@ -106,69 +106,10 @@ function SessionDefaults({
         checked={draft.lookup}
         onCheckedChange={(lookup) => set({ lookup })}
       />
-    </div>
+    </SectionHead>
   );
 }
 
-function SessionStaff({
-  draft,
-  set,
-}: {
-  draft: ScannerDraft;
-  set: (patch: Partial<ScannerDraft>) => void;
-}) {
-  return (
-    <section className="mt-6 grid gap-4 border-t border-border pt-6">
-      <div>
-        <h3 className="text-sm font-semibold text-fg-strong">Staff access</h3>
-        <p className="mt-1 text-xs text-fg-muted">
-          Admin-as-scanner sessions use the signed-in administrator’s Manager permissions.
-        </p>
-      </div>
-      <SwitchRow
-        label="Require staff sign-in"
-        help="Paired scanners only. Tills have no staff PINs and use the access level below. With several managers, turn it on so a PIN is checked against the manager chosen."
-        checked={draft.staffSignIn}
-        onCheckedChange={(staffSignIn) => set({ staffSignIn })}
-      />
-      <FormField label="Staff access without sign-in">
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.roleWithoutSignIn}
-            onValueChange={(v) =>
-              set({ roleWithoutSignIn: v as ScannerDraft['roleWithoutSignIn'] })
-            }
-            options={[
-              { value: 'door', label: 'Check-in staff' },
-              { value: 'desk', label: 'Desk staff' },
-            ]}
-          />
-        )}
-      </FormField>
-      <FormField label="Who can admit again">
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.letInAgain}
-            onValueChange={(v) => set({ letInAgain: v as ScannerDraft['letInAgain'] })}
-            options={[
-              { value: 'anyone', label: 'Anyone' },
-              { value: 'manager', label: 'Managers' },
-              { value: 'never', label: 'No one' },
-            ]}
-          />
-        )}
-      </FormField>
-      <SwitchRow
-        label="Hard limit"
-        help="Full is final at this door, for everyone. Set it on a zone or an event to cover every door."
-        checked={draft.hardLimit}
-        onCheckedChange={(hardLimit) => set({ hardLimit })}
-      />
-    </section>
-  );
-}
 export type Errors = Record<string, string | undefined>;
 
 /** One step's body: the same for New session, Duplicate and Session rules. */
@@ -187,7 +128,9 @@ export function SessionFields({
   if (step === 'rules')
     return (
       <>
+        <SessionRuleTiles rules={draft.checkIn} onChange={(checkIn) => set({ checkIn })} />
         <CheckInFields
+          hideType
           orgId={draft.orgId}
           timeZone={draft.timeZone}
           rules={draft.checkIn}

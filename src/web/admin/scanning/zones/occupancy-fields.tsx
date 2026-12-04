@@ -1,4 +1,12 @@
-import { DependentSettings, FormField, Input, NumberField, SwitchRow } from '@/web/ui/index.ts';
+import { Ban, TriangleAlert, Users } from 'lucide-react';
+import {
+  ChoiceGroup,
+  FormField,
+  Input,
+  NumberField,
+  SectionHead,
+  SwitchRow,
+} from '@/web/ui/index.ts';
 import { withTrack, type ZoneDraft } from './zone-draft.ts';
 
 export interface OccupancyErrors {
@@ -7,7 +15,21 @@ export interface OccupancyErrors {
   clearAt?: string;
 }
 
-/** The zone wizard's Occupancy step: tracking, tap out, and the limits that need it. */
+const WHEN_FULL = [
+  {
+    options: [
+      {
+        value: 'warn',
+        label: 'Warn',
+        line: 'Staff can still let someone in.',
+        icon: TriangleAlert,
+      },
+      { value: 'refuse', label: 'Refuse', line: 'No one gets in, whatever their role.', icon: Ban },
+    ],
+  },
+] as const;
+
+/** The zone wizard's Occupancy step: the count switch, tap out, capacity and what happens when full. */
 export function OccupancyFields({
   draft,
   set,
@@ -26,31 +48,23 @@ export function OccupancyFields({
           {inNow} inside now.
         </p>
       ) : null}
-      <SwitchRow
-        label="Track who’s inside"
-        checked={draft.track}
-        onCheckedChange={(track) => set(withTrack(draft, track))}
-      />
-      <DependentSettings open={draft.track}>
+      <SectionHead
+        icon={Users}
+        title="Count who is inside"
+        id="zone-count"
+        toggle={{
+          checked: draft.track,
+          onChange: (track) => set(withTrack(draft, track)),
+          label: 'Track who’s inside',
+        }}
+      >
         <SwitchRow
           label="Require tap out"
-          help="A second entry waits for a tap-out. Put an Out or Both scanner at the exit."
           checked={draft.enforce}
           onCheckedChange={(enforce) => set({ ...draft, enforce })}
         />
-        <SwitchRow
-          label="Hard limit"
-          help="Full is final: no one can let anyone in, whatever their role. Needs a capacity."
-          checked={draft.hardLimit}
-          disabled={draft.capacity === null}
-          onCheckedChange={(hardLimit) => set({ ...draft, hardLimit })}
-        />
         <div className="grid gap-4 @[30rem]:grid-cols-3">
-          <FormField
-            label="Capacity"
-            error={errors.capacity}
-            help="Full stops new entries. Staff can let someone in, unless Hard limit is on."
-          >
+          <FormField label="Capacity" error={errors.capacity}>
             {(p) => (
               <NumberField
                 {...p}
@@ -69,11 +83,7 @@ export function OccupancyFields({
               />
             )}
           </FormField>
-          <FormField
-            label="Max stay"
-            error={errors.maxStay}
-            help="Anyone still in after this is tapped out."
-          >
+          <FormField label="Max stay" error={errors.maxStay}>
             {(p) => (
               <NumberField
                 {...p}
@@ -86,11 +96,7 @@ export function OccupancyFields({
               />
             )}
           </FormField>
-          <FormField
-            label="Clear at"
-            error={errors.clearAt}
-            help="Everyone still in is tapped out at this time, in the top zone’s time zone. Needs one. Empty: never."
-          >
+          <FormField label="Clear at" error={errors.clearAt}>
             {(p) => (
               <Input
                 {...p}
@@ -101,7 +107,16 @@ export function OccupancyFields({
             )}
           </FormField>
         </div>
-      </DependentSettings>
+        {draft.capacity !== null ? (
+          <ChoiceGroup
+            label="When full"
+            idPrefix="zone-full"
+            sections={WHEN_FULL}
+            value={draft.hardLimit ? 'refuse' : 'warn'}
+            onChange={(v) => set({ ...draft, hardLimit: v === 'refuse' })}
+          />
+        ) : null}
+      </SectionHead>
     </div>
   );
 }

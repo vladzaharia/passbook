@@ -1,3 +1,4 @@
+import { Clock, DoorOpen, Layers, MapPin } from 'lucide-react';
 import type { ScanZone } from '@/shared/contracts/scan-access.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { zoneOptions } from '@/web/lib/timezones.ts';
@@ -65,12 +66,7 @@ export function StepZone({
           />
         )}
       </FormField>
-      <FormField
-        label="Key"
-        required={!zone}
-        error={errors.key}
-        help={zone ? 'Cannot change.' : undefined}
-      >
+      <FormField label="Key" required={!zone} error={errors.key}>
         {(p) => (
           <Input
             {...p}
@@ -132,6 +128,23 @@ export function StepOccupancy({
 
 const minutes = (n: number) => `${n} min`;
 
+/** The rail's value for each step. */
+export function zoneStepSummary(
+  draft: ZoneDraft,
+  zones: readonly ScanZone[],
+  root: boolean,
+  id: 'zone' | 'occupancy',
+): string | undefined {
+  if (id === 'occupancy') {
+    if (!draft.track) return 'Off';
+    return draft.capacity === null ? 'No cap' : `Cap ${formatCount(draft.capacity)}`;
+  }
+  const name = draft.name.trim();
+  if (!name) return undefined;
+  const parent = root ? undefined : zones.find((z) => z.id === draft.parentId)?.name;
+  return parent ? `${name} in ${parent}` : name;
+}
+
 /** What the zone will be, by step. */
 export function zoneSummary(
   draft: ZoneDraft,
@@ -140,19 +153,24 @@ export function zoneSummary(
 ): WizardReviewSection<'zone' | 'occupancy'>[] {
   const parent = zones.find((z) => z.id === draft.parentId)?.name;
   const clock = zoneOptions().find((o) => o.value === draft.timeZone)?.label;
+  const stay = draft.maxStayMinutes === null ? [] : [`Max stay ${minutes(draft.maxStayMinutes)}`];
   return [
     {
       id: 'zone',
       title: 'Zone',
-      items: [
-        { label: 'Name', value: draft.name.trim() },
-        { label: 'Key', value: draft.key, mono: true },
-        { label: 'Inside', value: root ? 'None' : parent },
+      rows: [
+        { icon: MapPin, title: draft.name.trim(), line: draft.key },
+        {
+          icon: Layers,
+          title: root ? 'Top zone' : (parent ?? ''),
+          line: root ? 'Inside nothing' : 'Inside',
+        },
         ...(root
           ? [
               {
-                label: 'Time zone',
-                value: draft.timeZone === SESSION_CLOCK ? 'Organization’s clock' : clock,
+                icon: Clock,
+                title: draft.timeZone === SESSION_CLOCK ? 'Organization’s clock' : (clock ?? ''),
+                line: 'Time zone',
               },
             ]
           : []),
@@ -161,21 +179,27 @@ export function zoneSummary(
     {
       id: 'occupancy',
       title: 'Occupancy',
-      items: draft.track
+      rows: draft.track
         ? [
-            { label: 'Tracking', value: draft.enforce ? 'On, tap out required' : 'On' },
             {
-              label: 'Capacity',
-              value: draft.capacity === null ? undefined : formatCount(draft.capacity),
+              icon: Users,
+              title:
+                draft.capacity === null ? 'Tracked, no cap' : `Cap ${formatCount(draft.capacity)}`,
+              line: [
+                draft.enforce ? 'Tap out required' : 'Tap out optional',
+                ...(draft.capacity === null
+                  ? []
+                  : [draft.hardLimit ? 'Full refuses' : 'Full warns']),
+                ...stay,
+                ...(draft.clearAt ? [`Clears at ${draft.clearAt}`] : []),
+              ].join(' · '),
             },
-            { label: 'Hard limit', value: draft.hardLimit ? 'On' : 'Off' },
-            {
-              label: 'Max stay',
-              value: draft.maxStayMinutes === null ? undefined : minutes(draft.maxStayMinutes),
-            },
-            { label: 'Clear at', value: draft.clearAt || undefined },
           ]
-        : [{ label: 'Tracking', value: 'Off' }],
+        : [{ icon: Users, title: 'Not tracked' }],
     },
   ];
 }
+
+export const ZONE_CONSEQUENCES = [
+  { icon: DoorOpen, text: 'Scanners can pick it at their next sync.' },
+];

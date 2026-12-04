@@ -17,17 +17,13 @@ export function SessionHoursFields({
     <section className="grid gap-3" aria-label="Hours">
       <SwitchRow
         label="Open at set hours"
-        help="Opens and closes by itself. Pause or end still stops it."
         checked={draft.hoursOn}
         onCheckedChange={(hoursOn) =>
           set({ hoursOn, hours: hoursOn ? (draft.hours ?? DEFAULT_HOURS) : draft.hours })
         }
       />
       <DependentSettings open={draft.hoursOn} className="gap-3">
-        <p className="text-xs text-fg-muted">
-          Times are in {zoneLabel(draft.timeZone)}. A span that ends before it starts runs past
-          midnight.
-        </p>
+        <p className="text-xs font-medium text-fg-muted">{zoneLabel(draft.timeZone)}</p>
         <WeekGrid
           label="Session"
           hours={draft.hours}

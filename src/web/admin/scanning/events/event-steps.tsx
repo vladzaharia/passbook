@@ -1,11 +1,10 @@
-import { formatWallTime } from '@/web/lib/format.ts';
+import { Ban, DoorClosed, DoorOpen, TriangleAlert, Users } from 'lucide-react';
 import { zoneLabel } from '@/web/lib/timezones.ts';
-import { CheckboxField } from '@/web/ui/checkbox.tsx';
 import type { DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { DateTimeField } from '@/web/ui/date-time-field.tsx';
-import { FormField, Input, SwitchRow, WizardReview } from '@/web/ui/index.ts';
+import { ChoiceGroup, FormField, Input, SectionHead } from '@/web/ui/index.ts';
 import { EligibleTemplatePicker } from '../eligible-template-picker.tsx';
-import type { EventDraft, EventStepId } from './event-draft.ts';
+import type { EventDraft } from './event-draft.ts';
 
 type Errors = Record<string, string | undefined>;
 
@@ -31,11 +30,7 @@ export function StepEvent({ draft, set, errors }: StepProps) {
           />
         )}
       </FormField>
-      <FormField
-        label="Note for staff"
-        help="Shown at the start and on heads-up and refused results."
-        error={errors.note}
-      >
+      <FormField label="Note for staff" error={errors.note}>
         {(p) => (
           <Input
             {...p}
@@ -65,7 +60,7 @@ export function StepPasses({ orgId, draft, set, errors, clear }: StepProps & { o
         errorId="event-templates-error"
       />
       <div className="grid gap-3 @md:grid-cols-2">
-        <FormField label="Only passes where" help="Input name; optional" error={errors.match}>
+        <FormField label="Only passes where" error={errors.match}>
           {(p) => (
             <Input
               {...p}
@@ -75,7 +70,7 @@ export function StepPasses({ orgId, draft, set, errors, clear }: StepProps & { o
             />
           )}
         </FormField>
-        <FormField label="Equals" help="Values separated by commas" error={errors.matchValues}>
+        <FormField label="Equals" error={errors.matchValues}>
           {(p) => (
             <Input
               {...p}
@@ -85,7 +80,6 @@ export function StepPasses({ orgId, draft, set, errors, clear }: StepProps & { o
           )}
         </FormField>
       </div>
-      <p className="text-xs text-fg-muted">Leave empty to admit every pass of these templates.</p>
     </>
   );
 }
@@ -99,7 +93,11 @@ export function StepSchedule({ zone, draft, set, errors, clear }: StepProps & { 
   };
   return (
     <>
-      <FormField label="Scanning opens" required error={errors.opensAt}>
+      <FormField
+        label={`Scanning opens · ${zoneLabel(draft.opens?.zone ?? zone)}`}
+        required
+        error={errors.opensAt}
+      >
         {(p) => (
           <DateTimeField
             {...p}
@@ -109,7 +107,11 @@ export function StepSchedule({ zone, draft, set, errors, clear }: StepProps & { 
           />
         )}
       </FormField>
-      <FormField label="Scanning closes" required error={errors.closesAt}>
+      <FormField
+        label={`Scanning closes · ${zoneLabel(draft.closes?.zone ?? zone)}`}
+        required
+        error={errors.closesAt}
+      >
         {(p) => (
           <DateTimeField
             {...p}
@@ -123,99 +125,74 @@ export function StepSchedule({ zone, draft, set, errors, clear }: StepProps & { 
   );
 }
 
+const FULL = [
+  {
+    options: [
+      {
+        value: 'warn',
+        label: 'Warn',
+        line: 'Staff can still let someone in.',
+        icon: TriangleAlert,
+      },
+      { value: 'refuse', label: 'Refuse', line: 'No one gets in, whatever their role.', icon: Ban },
+    ],
+  },
+] as const;
+const REENTRY = [
+  {
+    options: [
+      { value: 'yes', label: 'Allowed', line: 'A holder can scan in again.', icon: DoorOpen },
+      { value: 'no', label: 'Not allowed', line: 'One entry per pass.', icon: DoorClosed },
+    ],
+  },
+] as const;
+
 export function StepLimits({ draft, set, errors, clear }: StepProps) {
+  const capped = Boolean(draft.capacity);
   return (
     <>
-      <FormField label="Capacity" help="Optional" error={errors.capacity}>
-        {(p) => (
-          <Input
-            {...p}
-            type="number"
-            min={1}
-            value={draft.capacity}
-            onChange={(e) => set({ capacity: e.target.value })}
-          />
-        )}
-      </FormField>
-      <SwitchRow
-        label="Hard limit"
-        help="Full is final: no one can let anyone in. Needs a capacity."
-        checked={Boolean(draft.capacity) && draft.hardLimit}
-        disabled={!draft.capacity}
-        onCheckedChange={(hardLimit) => {
-          clear('hardLimit');
-          set({ hardLimit });
+      <SectionHead
+        icon={Users}
+        title="Capacity"
+        id="event-capacity"
+        toggle={{
+          checked: capped,
+          label: 'Limit capacity',
+          onChange: (on) => {
+            clear('hardLimit');
+            set(on ? { capacity: '100' } : { capacity: '', hardLimit: false });
+          },
         }}
-      />
-      <CheckboxField
-        label="Allow re-entry"
-        checked={draft.reentry}
-        onCheckedChange={(value) => set({ reentry: value === true })}
+      >
+        <FormField label="Capacity" error={errors.capacity}>
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              min={1}
+              value={draft.capacity}
+              onChange={(e) => set({ capacity: e.target.value })}
+            />
+          )}
+        </FormField>
+        <ChoiceGroup
+          label="When full"
+          idPrefix="event-full"
+          sections={FULL}
+          value={draft.hardLimit ? 'refuse' : 'warn'}
+          onChange={(v) => {
+            clear('hardLimit');
+            set({ hardLimit: v === 'refuse' });
+          }}
+        />
+      </SectionHead>
+      <ChoiceGroup
+        label="Re-entry"
+        idPrefix="event-reentry"
+        sections={REENTRY}
+        value={draft.reentry ? 'yes' : 'no'}
+        onChange={(v) => set({ reentry: v === 'yes' })}
       />
     </>
-  );
-}
-
-const when = (v: DateTimeValue | null) =>
-  v?.local ? `${formatWallTime(v.local)}, ${zoneLabel(v.zone)}` : 'Not set';
-
-export function EventReview({
-  draft,
-  onEdit,
-}: {
-  draft: EventDraft;
-  onEdit: (id: EventStepId) => void;
-}) {
-  const n = draft.templateIds.length;
-  return (
-    <WizardReview<EventStepId>
-      onEdit={onEdit}
-      sections={[
-        {
-          id: 'event',
-          title: 'Event',
-          items: [
-            { label: 'Name', value: draft.name.trim() },
-            ...(draft.note.trim() ? [{ label: 'Note', value: draft.note.trim() }] : []),
-          ],
-        },
-        {
-          id: 'passes',
-          title: 'Passes',
-          items: [
-            { label: 'Templates', value: `${n} ${n === 1 ? 'template' : 'templates'}` },
-            ...(draft.matchInput.trim()
-              ? [
-                  {
-                    label: 'Only passes where',
-                    value: `${draft.matchInput.trim()} = ${draft.matchValues.trim()}`,
-                  },
-                ]
-              : []),
-          ],
-        },
-        {
-          id: 'schedule',
-          title: 'Schedule',
-          items: [
-            { label: 'Opens', value: when(draft.opens) },
-            { label: 'Closes', value: when(draft.closes) },
-          ],
-        },
-        {
-          id: 'limits',
-          title: 'Limits',
-          items: [
-            {
-              label: 'Capacity',
-              value: draft.capacity
-                ? `${draft.capacity}${draft.hardLimit ? ', hard limit' : ''}`
-                : 'No limit',
-            },
-            { label: 'Re-entry', value: draft.reentry ? 'Allowed' : 'Not allowed' },
-          ],
-        },
-      ]}
-    />
   );
 }
