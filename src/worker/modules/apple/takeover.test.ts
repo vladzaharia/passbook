@@ -87,23 +87,54 @@ describe('badge pass takeover', () => {
     expect(await devicesOf(pass)).toEqual([dev('a'), dev('b')]);
   });
 
+  /** Registers the racers together; each is either kept or refused with a 401, and exactly one is refused. */
+  async function race(pass: Pass, racers: string[]) {
+    const outcomes = await Promise.allSettled(racers.map((d) => register(pass, d)));
+    const refused = racers.filter((_, i) => outcomes[i]?.status === 'rejected');
+    for (const o of outcomes)
+      if (o.status === 'rejected') expect(o.reason).toMatchObject({ status: 401 });
+    expect(refused).toHaveLength(1);
+    return refused;
+  }
+  const supersededOf = async (pass: Pass) =>
+    (
+      await all<{ device_id: string }>(
+        kit.env.DB,
+        'SELECT device_id FROM badge_device_supersedes WHERE pass_id = ? ORDER BY device_id',
+        [pass.id],
+      )
+    ).map((d) => d.device_id);
+
   it('leaves exactly one device when two register at once', async () => {
     const pass = await badgePass();
     await register(pass, dev('a'));
     const racers = [dev('b'), dev('c')];
-    const outcomes = await Promise.allSettled(racers.map((d) => register(pass, d)));
-    // A registration that lost the race is refused, not dropped: it never held the pass.
-    const refused = racers.filter((_, i) => outcomes[i]?.status === 'rejected');
+    const refused = await race(pass, racers);
     const left = await devicesOf(pass);
-    expect(left).toHaveLength(1);
-    const dropped = await all<{ device_id: string }>(
-      kit.env.DB,
-      'SELECT device_id FROM badge_device_supersedes WHERE pass_id = ?',
-      [pass.id],
-    );
-    expect(dropped.map((d) => d.device_id).sort()).toEqual(
-      [dev('a'), ...racers].filter((d) => d !== left[0] && !refused.includes(d)).sort(),
-    );
+    expect(left).toEqual(racers.filter((d) => !refused.includes(d)));
+    // The loser never held the pass, so only the displaced device is recorded.
+    expect(await supersededOf(pass)).toEqual([dev('a')]);
+  });
+
+  it('keeps one device when the first two registrations race', async () => {
+    const pass = await badgePass();
+    const racers = [dev('b'), dev('c')];
+    const refused = await race(pass, racers);
+    expect(await devicesOf(pass)).toEqual(racers.filter((d) => !refused.includes(d)));
+    expect(await supersededOf(pass)).toEqual([]);
+  });
+
+  it('refuses a takeover while the org is suspended', async () => {
+    const pass = await badgePass();
+    await register(pass, dev('a'));
+    await run(kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [pass.orgId]);
+    try {
+      await expect(register(pass, dev('b'))).rejects.toMatchObject({ status: 401 });
+    } finally {
+      await run(kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [pass.orgId]);
+    }
+    expect(await devicesOf(pass)).toEqual([dev('a')]);
+    expect(await supersededOf(pass)).toEqual([]);
   });
 
   it('tells the holder at most once an hour', async () => {

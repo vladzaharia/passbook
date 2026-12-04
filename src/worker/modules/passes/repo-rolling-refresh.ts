@@ -99,7 +99,8 @@ export async function advanceApple(
     await g.commit();
     return true;
   } catch (error) {
-    if (error instanceof ForbiddenError) return false;
+    // Only the org refusal is a pause (Rule 4); any other refusal is a bug the run logs.
+    if (error instanceof ForbiddenError && error.code === 'ORG_ACCESS_CHANGED') return false;
     throw error;
   }
 }

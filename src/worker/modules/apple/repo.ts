@@ -85,10 +85,10 @@ export async function addRegistration(
   const held = `EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`;
   const mine = `EXISTS (SELECT 1 FROM registrations n WHERE n.pass_id = ? AND n.device_id = ? AND n.identity_id = ?)`;
   // A badge pass is held to one device: the devices it displaces are recorded through the device's grant.
-  const others = await badgeDevicesToDisplace(db, pass.id, r.deviceId);
+  const { held: badge, displaced } = await badgeDevicesToDisplace(db, pass.id, r.deviceId);
   // Only the devices recorded below are dropped; the grant refuses if a racer added another.
-  const ids = [...new Set(others.map((o) => o.deviceId))];
-  const scope = ids.length > 0 ? ` AND device_id IN (${placeholders(ids.length)})` : '';
+  const ids = [...new Set(displaced.map((o) => o.deviceId))];
+  const scope = ids.length > 0 ? ` AND device_id IN (${placeholders(ids.length)})` : ' AND 0';
   const statements = [
     stmt(
       db,
@@ -142,19 +142,14 @@ export async function addRegistration(
     ),
     stmt(
       db,
-      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}${scope}
-       RETURNING device_id`,
+      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}${scope}`,
       [pass.id, r.deviceId, pass.id, pass.id, r.deviceId, pass.identityId, ...ids],
     ),
   ];
-  if (others.length > 0) return registerDisplacing(ctx, r, statements, others);
+  if (badge) return registerDisplacing(ctx, r, statements, displaced);
   const results = await batch(db, statements);
-  // Only a registration racing the badge link gets here with another device: it is dropped unrecorded.
-  const dropped = (results[3]?.results ?? []) as { device_id: string }[];
-  return {
-    created: (results[2]?.meta.changes ?? 0) > 0,
-    superseded: dropped.map((row) => row.device_id),
-  };
+  // A badge linked since the read drops nothing here; the next registration records the displacement.
+  return { created: (results[2]?.meta.changes ?? 0) > 0, superseded: [] };
 }
 
 export async function removeRegistration(

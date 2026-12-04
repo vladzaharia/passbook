@@ -20,20 +20,25 @@ export interface Displaced {
   badgeId: string;
 }
 
-/** The other devices of a pass that holds an active staff badge: a new registration displaces them. */
+/** Whether the pass holds an active staff badge, and its other devices a new registration displaces. */
 export async function badgeDevicesToDisplace(
   db: D1Database,
   passId: string,
   deviceId: string,
-): Promise<Displaced[]> {
-  const rows = await all<{ device_id: string; badge_id: string }>(
+): Promise<{ held: boolean; displaced: Displaced[] }> {
+  const rows = await all<{ device_id: string | null; badge_id: string }>(
     db,
-    `SELECT r.device_id, b.id AS badge_id FROM registrations r
-     JOIN scan_staff_badges b ON b.pass_id = r.pass_id AND b.ended_at IS NULL
-     WHERE r.pass_id = ? AND r.device_id != ?`,
-    [passId, deviceId],
+    `SELECT r.device_id, b.id AS badge_id FROM scan_staff_badges b
+     LEFT JOIN registrations r ON r.pass_id = b.pass_id AND r.device_id != ?
+     WHERE b.pass_id = ? AND b.ended_at IS NULL`,
+    [deviceId, passId],
   );
-  return rows.map((row) => ({ deviceId: row.device_id, badgeId: row.badge_id }));
+  return {
+    held: rows.length > 0,
+    displaced: rows.flatMap((row) =>
+      row.device_id ? [{ deviceId: row.device_id, badgeId: row.badge_id }] : [],
+    ),
+  };
 }
 
 const STALE = 'CREDENTIAL_STALE';
@@ -63,21 +68,24 @@ export async function registerDisplacing(
         [pass.id, r.deviceId, pass.identityId, pass.credentialGeneration],
       ),
       // A device registered since the read was not recorded, so it must not be dropped: refuse instead.
+      // A badge that ended since the read leaves an ordinary pass, which keeps every device.
       rawCheck(
         'lineage',
-        'NOT EXISTS (SELECT 1 FROM registrations x WHERE x.pass_id = ? AND x.device_id != ?)',
-        [pass.id, r.deviceId],
+        `NOT EXISTS (SELECT 1 FROM registrations x WHERE x.pass_id = ? AND x.device_id != ?)
+         OR NOT EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`,
+        [pass.id, r.deviceId, pass.id],
       ),
     ],
     codes: { actor: STALE, org: STALE, lineage: STALE },
     tables: ['badge_device_supersedes'],
   });
-  g.insertJoined('badge_device_supersedes', {
-    parents: { pass_id: pass.id },
-    columns: ['device_id', 'badge_id', 'superseded_at'],
-    rows: displaced.map((d) => [d.deviceId, d.badgeId, r.now]),
-    raise: { key: ['device_id', 'badge_id'], update: ['superseded_at'], raise: 'superseded_at' },
-  });
+  if (displaced.length > 0)
+    g.insertJoined('badge_device_supersedes', {
+      parents: { pass_id: pass.id },
+      columns: ['device_id', 'badge_id', 'superseded_at'],
+      rows: displaced.map((d) => [d.deviceId, d.badgeId, r.now]),
+      raise: { key: ['device_id', 'badge_id'], update: ['superseded_at'], raise: 'superseded_at' },
+    });
   try {
     await grantedBatchWith(ctx.env.DB, [g], [], statements);
   } catch (error) {

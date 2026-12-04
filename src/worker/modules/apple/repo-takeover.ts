@@ -15,7 +15,7 @@ export async function badgeStaffOf(
   return row ? { orgId: row.org_id, staffName: row.name } : null;
 }
 
-/** The time of the latest takeover on the pass (`binding: 'moved'`), or null. Whether the holder saw it: `badgeMoveAcknowledgedAt`. */
+/** The time of the latest takeover on the pass (`binding: 'moved'`), or null. Whether the holder saw it: `unacknowledgedBadgeMove`. */
 export async function latestBadgeMove(
   db: D1Database,
   orgId: string,
