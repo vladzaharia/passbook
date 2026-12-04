@@ -80,7 +80,7 @@ public class NdefRecordsTest {
     @Test public void aLongPayloadUsesTheFourByteLength() {
         byte[] message = NdefRecords.encode(parse("T", "a".repeat(300)).records());
         assertEquals(0xC1, message[0] & 0xFF); // MB, ME, well-known; no SR
-        assertEquals(303, ((message[3] & 0xFF) << 8) | (message[4] & 0xFF));
+        assertEquals(303, ((message[4] & 0xFF) << 8) | (message[5] & 0xFF));
         assertEquals(1 + 1 + 4 + 1 + 303, message.length);
     }
 }

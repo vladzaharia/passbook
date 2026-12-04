@@ -57,7 +57,7 @@ public class TagWriterTest {
             TagWriter.CommandResult result = run(v.getString("chip"), v.getString("frame"));
             if (v.getBoolean("allowed")) {
                 assertEquals("frame " + v, Outcome.DONE, result.outcome());
-                assertEquals("frame " + v, List.of(v.getString("frame")), sent);
+                assertEquals("frame " + v, List.of(v.getString("frame").toUpperCase()), sent);
             } else {
                 assertEquals("frame " + v, Outcome.REFUSED, result.outcome());
                 assertTrue("frame " + v, sent.isEmpty());
