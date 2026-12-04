@@ -132,34 +132,23 @@ export function AddRow({ label, onAdd }: { label: string; onAdd: () => void }) {
  * neighbour opens.
  */
 export function useRepeatCards<K extends string | number>(keys: readonly K[], initial?: K) {
-  const [state, setState] = useState<{
-    open: K | undefined;
-    fresh: K | undefined;
-    /** The user collapsed the open card: do not fall back to the first. */
-    closed: boolean;
-  }>({ open: initial, fresh: undefined, closed: false });
-  const open =
-    state.open !== undefined && keys.includes(state.open)
-      ? state.open
-      : state.closed
-        ? undefined
-        : keys[0];
+  const [state, setState] = useState<{ open: K | undefined; fresh: K | undefined }>({
+    open: initial ?? keys[0],
+    fresh: undefined,
+  });
   const toggle = useCallback(
-    (key: K) =>
-      setState({ open: open === key ? undefined : key, fresh: undefined, closed: open === key }),
-    [open],
+    (key: K) => setState((s) => ({ open: s.open === key ? undefined : key, fresh: undefined })),
+    [],
   );
-  const added = useCallback((key: K) => setState({ open: key, fresh: key, closed: false }), []);
-  const removed = useCallback(
-    (key: K) => {
-      if (open !== key) return;
+  const added = useCallback((key: K) => setState({ open: key, fresh: key }), []);
+  const removed = (key: K) =>
+    setState((s) => {
+      if (s.open !== key) return s;
       const i = keys.indexOf(key);
-      setState({ open: keys[i + 1] ?? keys[i - 1], fresh: undefined, closed: false });
-    },
-    [open, keys],
-  );
+      return { open: keys[i + 1] ?? keys[i - 1], fresh: undefined };
+    });
   return {
-    isOpen: (key: K) => open === key,
+    isOpen: (key: K) => state.open === key,
     isFresh: (key: K) => state.fresh === key,
     toggle,
     added,

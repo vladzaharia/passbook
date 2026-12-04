@@ -71,9 +71,6 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const uid = useId();
   const errorId = error ? `${uid}-error` : undefined;
   const tiles = layout === 'tiles';
-  // With section labels each section is its own group; otherwise the fieldset is the group.
-  const labelled = sections.some((s) => s.label);
-  const groupRole = props.multiple ? 'group' : 'radiogroup';
   const kind = props.multiple ? 'check' : 'radio';
   const flat = sections.flatMap((s) => s.options);
   const isOn = (v: V) => (props.multiple ? props.value.includes(v) : props.value === v);
@@ -114,7 +111,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   return (
     <fieldset
       ref={root}
-      role={labelled ? undefined : groupRole}
+      role={props.multiple ? 'group' : 'radiogroup'}
       aria-invalid={error ? true : undefined}
       aria-describedby={errorId}
       className="@container min-w-0"
@@ -129,23 +126,8 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
         )}
       >
         {sections.map((s, i) => (
-          <div
-            key={s.label ?? i}
-            {...(labelled
-              ? {
-                  role: groupRole,
-                  'aria-labelledby': s.label ? `${uid}-s${i}` : undefined,
-                  'aria-label': s.label ? undefined : label,
-                  'aria-invalid': error ? true : undefined,
-                }
-              : {})}
-            className="flex flex-col gap-2"
-          >
-            {s.label ? (
-              <div id={`${uid}-s${i}`} className="text-xs text-fg-muted">
-                {s.label}
-              </div>
-            ) : null}
+          <fieldset key={s.label ?? i} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+            {s.label ? <legend className="mb-2 p-0 text-xs text-fg-muted">{s.label}</legend> : null}
             <div
               className={cn(
                 tiles
@@ -196,7 +178,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                       data-choice=""
                       {...{ role: props.multiple ? 'checkbox' : 'radio', 'aria-checked': on }}
                       aria-disabled={gated || undefined}
-                      aria-describedby={[tagId, errorId].filter(Boolean).join(' ') || undefined}
+                      aria-describedby={tagId}
                       tabIndex={props.multiple || o.value === tabStop ? 0 : -1}
                       onClick={() => pick(o)}
                       onDoubleClick={() => !gated && !props.multiple && onCommit?.()}
@@ -273,7 +255,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                 );
               })}
             </div>
-          </div>
+          </fieldset>
         ))}
       </div>
       {error ? (

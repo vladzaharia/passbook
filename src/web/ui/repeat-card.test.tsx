@@ -143,39 +143,3 @@ describe('useRepeatCards', () => {
     expect(expanded(1)).toBe('true');
   });
 });
-
-function Keyed({ keys, initial }: { keys: string[]; initial?: string }) {
-  const rc = useRepeatCards(keys, initial);
-  return (
-    <div>
-      {keys.map((k) => (
-        <button type="button" key={k} aria-expanded={rc.isOpen(k)} onClick={() => rc.toggle(k)}>
-          {k}
-        </button>
-      ))}
-      <button type="button" onClick={() => rc.removed(keys[0] as string)}>
-        drop first
-      </button>
-    </div>
-  );
-}
-
-describe('useRepeatCards keys', () => {
-  it('opens the first card when keys arrive after mount and when the open key vanishes', () => {
-    const { rerender } = render(<Keyed keys={[]} />);
-    rerender(<Keyed keys={['x', 'y']} />);
-    expect(screen.getByRole('button', { name: 'x' })).toHaveAttribute('aria-expanded', 'true');
-    rerender(<Keyed keys={['y']} />);
-    expect(screen.getByRole('button', { name: 'y' })).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('keeps a card collapsed by the user and opens the next one when the open one is removed', async () => {
-    const user = userEvent.setup();
-    render(<Keyed keys={['x', 'y']} />);
-    await user.click(screen.getByRole('button', { name: 'x' }));
-    expect(screen.getByRole('button', { name: 'x' })).toHaveAttribute('aria-expanded', 'false');
-    await user.click(screen.getByRole('button', { name: 'x' }));
-    await user.click(screen.getByRole('button', { name: 'drop first' }));
-    expect(screen.getByRole('button', { name: 'y' })).toHaveAttribute('aria-expanded', 'true');
-  });
-});

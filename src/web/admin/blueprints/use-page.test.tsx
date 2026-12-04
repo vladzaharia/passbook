@@ -210,4 +210,25 @@ describe('Make it yours', () => {
     expect(bodies[0]?.version?.manifest.brand?.colors).toBeUndefined();
     await waitFor(() => expect(toggle).toBeEnabled());
   });
+
+  it('picks a colour tile, puts it on the rail and says what creating does', async () => {
+    const user = userEvent.setup();
+    await open({ [`/api/v1/orgs/${ORG.id}/pass-setup`]: () => json(viewOf(newOrgFacts())) });
+    await findName();
+    await toLook(user);
+    expect(await screen.findByRole('heading', { name: 'Pick the look' })).toBeVisible();
+    const blueprintColours = screen.getByRole('radio', { name: 'Blueprint' });
+    expect(blueprintColours).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Teal' }));
+    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();
+    expect(blueprintColours).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
+    expect(await screen.findByRole('heading', { name: 'Check and create' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /Look/ })).toHaveTextContent('Teal');
+    const look = screen.getByRole('region', { name: 'Look' });
+    expect(look).toHaveTextContent('#0f766e');
+    expect(
+      screen.getByText('Your copy is yours to edit. The blueprint does not change.'),
+    ).toBeVisible();
+  });
 });
