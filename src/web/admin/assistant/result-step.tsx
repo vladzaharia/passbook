@@ -1,16 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import {
-  FlaskConical,
-  ImageIcon,
-  Layers,
-  ListChecks,
-  Rocket,
-  Smartphone,
-  Sparkles,
-} from 'lucide-react';
+import { FlaskConical, Rocket, Smartphone } from 'lucide-react';
 import type { AssistantRun } from '@/shared/contracts/assistant.ts';
-import { AI_UI, aiLeft, aiUsed } from '../../../shared/copy/assistant-ui.ts';
-import { Button, Skeleton, type WizardFrameReview } from '../../ui/index.ts';
+import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
+import { Badge, Buddy, Button, CreditChip, Skeleton } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from '../templates/api.ts';
 
@@ -42,85 +34,68 @@ export function PassPreviewPair({ templateId, orgId }: { templateId: string; org
   );
 }
 
-export type StepId = 'describe' | 'build' | 'review';
-
-const ICONS: Record<string, typeof Layers> = { Blueprint: Layers, Fields: ListChecks };
-
-/**
- * Step 3 as a review (the band ids are keys only: no band offers Edit, the run is not editable): the made pass, a band each for the template, its fields and its look, and
- * what the run cost. The template already exists in Test; Release opens it.
- */
-export function resultReview({
+/** Step 3: the pass, where it was made, and Release. */
+export function ResultStep({
   run,
   orgId,
   left,
+  limit,
 }: {
   run: AssistantRun;
   orgId: string;
   left: number | null;
-}): Omit<WizardFrameReview<StepId>, 'onEdit' | 'step'> {
+  limit: number | null;
+}) {
   const templateId = run.result?.templateId ?? run.resultTemplateId;
   const testPassId = run.result?.testPassId ?? null;
   const rows = run.summary ?? [];
-  const rowOf = (r: { label: string; value: string }) => ({
-    icon: ICONS[r.label] ?? ImageIcon,
-    title: r.label,
-    line: r.value,
-  });
-  const blueprint = rows.filter((r) => r.label === 'Blueprint');
-  const fields = rows.filter((r) => r.label === 'Fields');
-  const look = rows.filter((r) => !['Blueprint', 'Fields', 'Credits'].includes(r.label));
-  const links = templateId ? (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      {testPassId ? (
-        <Button asChild size="sm" variant="outline" iconStart={<Smartphone aria-hidden />}>
-          <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
-            {AI_UI.openTestPass}
-          </Link>
-        </Button>
-      ) : null}
-      <Button asChild size="sm" variant="outline" iconStart={<Rocket aria-hidden />}>
-        <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
-          {AI_UI.release}
-        </Link>
-      </Button>
-    </span>
-  ) : undefined;
-  return {
-    preview: templateId ? (
-      <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
-        <PassPreviewPair templateId={templateId} orgId={orgId} />
+  return (
+    <div className="flex flex-col gap-5">
+      <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
+        <Buddy size="sm" at="start" mood="happy" scene="cheer" />
+        <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
-    ) : undefined,
-    sections: [
-      {
-        id: 'build',
-        title: 'Template',
-        edit: false,
-        rows: [
-          ...blueprint.map(rowOf),
-          { icon: FlaskConical, title: AI_UI.madeInTest, meta: links },
-        ],
-      },
-      ...(fields.length
-        ? [
-            {
-              id: 'describe' as const,
-              title: 'Fields',
-              edit: false as const,
-              rows: fields.map(rowOf),
-            },
-          ]
-        : []),
-      ...(look.length
-        ? [{ id: 'review' as const, title: 'Look', edit: false as const, rows: look.map(rowOf) }]
-        : []),
-    ],
-    consequences: [
-      {
-        icon: Sparkles,
-        text: `${aiUsed(run.credits.charged)}.${left !== null ? ` ${aiLeft(left)}.` : ''}`,
-      },
-    ],
-  };
+      {templateId ? (
+        <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
+          <PassPreviewPair templateId={templateId} orgId={orgId} />
+        </div>
+      ) : null}
+      {rows.length > 0 ? (
+        <dl
+          aria-label={AI_UI.summary}
+          className="m-0 grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-raised p-4 text-sm"
+        >
+          {rows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-fg-muted">{row.label}</dt>
+              <dd className="m-0 min-w-0 break-words text-fg-strong">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
+        <Badge tone="warning">
+          <FlaskConical aria-hidden />
+          Test
+        </Badge>
+        <span className="me-auto text-sm text-fg-strong">{AI_UI.madeInTest}</span>
+        {templateId ? (
+          <>
+            {testPassId ? (
+              <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
+                <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
+                  {AI_UI.openTestPass}
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
+              <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
+                {AI_UI.release}
+              </Link>
+            </Button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
 }

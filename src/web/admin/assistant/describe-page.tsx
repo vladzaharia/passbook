@@ -24,7 +24,9 @@ import { BuildAside, BuildStep } from './build-step.tsx';
 import { creditsLeft } from './credits.ts';
 import { DescribeStep } from './describe-step.tsx';
 import { Outcome } from './outcome.tsx';
-import { resultReview, type StepId } from './result-step.tsx';
+import { ResultStep } from './result-step.tsx';
+
+type StepId = 'describe' | 'build' | 'review';
 
 /** The create flow: Describe, Build, Review, as one page wizard. */
 export function DescribePage() {
@@ -165,15 +167,15 @@ export function DescribePage() {
       id: 'describe',
       title: AI_UI.steps.describe,
       heading: AI_UI.heading,
-      ...(runId ? { summary: text.trim().slice(0, 40) } : {}),
+      ...(runId ? { summary: text.trim().slice(0, 28) } : {}),
     },
     {
       id: 'build',
       title: AI_UI.steps.build,
       heading: AI_UI.building,
-      ...(done && data ? { summary: `${data.credits.charged} credits` } : {}),
+      ...(done && data?.phaseDetail ? { summary: data.phaseDetail } : {}),
     },
-    { id: 'review', title: AI_UI.steps.review, heading: 'Check and create' },
+    { id: 'review', title: AI_UI.steps.review, heading: AI_UI.ready },
   ] as const;
   const wizard: WizardStaged<StepId> = {
     steps: defs.map((d, i) => ({
@@ -197,15 +199,6 @@ export function DescribePage() {
         wizard={wizard}
         bar={bar}
         onCancel={toTemplates}
-        {...(done && data
-          ? {
-              review: {
-                step: 'review',
-                onEdit: () => undefined,
-                ...resultReview({ run: data, orgId, left }),
-              },
-            }
-          : {})}
         {...(data && (index === 2 || (index === 1 && live))
           ? { aside: <BuildAside run={data} />, asideLabel: AI_UI.preview }
           : {})}
@@ -225,7 +218,9 @@ export function DescribePage() {
           detailError(run, { entity: 'template', to: '/admin/templates' })
         ) : !data ? (
           <SkeletonDetail label="Loading" />
-        ) : done ? null : live ? (
+        ) : done ? (
+          <ResultStep run={data} orgId={orgId} left={left} limit={st.credits.limit} />
+        ) : live ? (
           <BuildStep run={data} />
         ) : (
           <Outcome

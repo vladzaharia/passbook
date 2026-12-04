@@ -84,11 +84,9 @@ describe('run fields', () => {
         endedAt: Date.now(),
       }),
     );
-    const template = await screen.findByRole('region', { name: 'Template' });
-    expect(within(template).getByText('Stamp card')).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Look' })).getByText('Stamps'),
-    ).toBeInTheDocument();
+    const summary = await screen.findByLabelText('Summary');
+    expect(within(summary).getByText('Stamp card')).toBeInTheDocument();
+    expect(within(summary).getByText('Stamps')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Test pass' })).toHaveAttribute(
       'href',
       expect.stringContaining('/passes/pass1'),
@@ -106,7 +104,7 @@ describe('run fields', () => {
         endedAt: Date.now(),
       }),
     );
-    await screen.findByRole('heading', { name: 'Check and create' });
+    await screen.findByText('Pass is ready');
     expect(screen.queryByRole('link', { name: 'Open Test pass' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Release' })).toBeInTheDocument();
   });

@@ -56,7 +56,7 @@ describe('Describe step', () => {
   it('fills the box from an example', async () => {
     const user = userEvent.setup();
     await open(statusFixture());
-    await user.click(screen.getByRole('radio', { name: '10-visit punch card' }));
+    await user.click(screen.getByRole('button', { name: '10-visit punch card' }));
     expect(screen.getByRole('textbox', { name: 'Describe your pass' })).toHaveValue(
       '10-visit punch card',
     );
@@ -72,7 +72,7 @@ describe('Describe step', () => {
       expect.stringContaining('/plan'),
     );
     expect(screen.getByRole('link', { name: 'Start from blueprint' })).toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup', { name: 'Examples' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Examples' })).toBeNull();
     await user.type(screen.getByRole('textbox', { name: 'Describe your pass' }), 'x');
     expect(create()).toHaveAttribute('aria-disabled', 'true');
     await user.click(create());
