@@ -40,8 +40,8 @@ import {
   recordEmailOutcome,
   uncertainEmail,
 } from './email-outcome.ts';
-import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { emailSupport } from './email-support.ts';
+import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
 import { claimOrSettle } from './push.ts';
 import { replyToFor } from './reply-to.ts';
