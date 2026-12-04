@@ -101,8 +101,12 @@ export async function resultOf(
   id: string,
   p: Prepared,
   refusal: Result['refusal'],
+  prefix?: string | null,
 ): Promise<Result> {
-  const warnings = switchWarnings(p, await lastIpPrefix(ctx.env.DB, parent.org_id, id));
+  const warnings = switchWarnings(
+    p,
+    prefix === undefined ? await lastIpPrefix(ctx.env.DB, parent.org_id, id) : prefix,
+  );
   return view(ctx, parent, id, p.to, p.option, refusal, warnings);
 }
 

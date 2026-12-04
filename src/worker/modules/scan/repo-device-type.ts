@@ -8,7 +8,7 @@ import {
 } from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
-import { first } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 
 /** The `display` kind is only for a Customer or Monitor screen (the 0297 CHECK); any other role is a `device`. */
 const isScreenRole = (role: string) => isCustomerRole(role) || isMonitorRole(role);
@@ -166,4 +166,19 @@ export async function lastIpPrefix(
     [scannerId, orgId],
   );
   return row?.p ?? null;
+}
+
+/** `lastIpPrefix` for many devices of one org in one read; a device with no prefix is absent. */
+export async function lastIpPrefixes(
+  db: D1Database,
+  orgId: string,
+  scannerIds: string[],
+): Promise<Map<string, string>> {
+  const rows = await all<{ id: string; p: string }>(
+    db,
+    `SELECT id, last_ip_prefix AS p FROM scanners
+      WHERE org_id = ? AND last_ip_prefix IS NOT NULL AND id IN (SELECT value FROM json_each(?))`,
+    [orgId, JSON.stringify(scannerIds)],
+  );
+  return new Map(rows.map((r) => [r.id, r.p]));
 }
