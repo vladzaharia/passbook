@@ -33,13 +33,6 @@ const IDENTITY: Record<string, { bg: Rgb; fg: Rgb; label: Rgb; text: number; lab
     text: 17.3,
     labels: 11.7,
   },
-  'starter-poster-generic': {
-    bg: [54, 18, 115],
-    fg: [255, 255, 255],
-    label: [216, 199, 249],
-    text: 14.1,
-    labels: 9.0,
-  },
   'starter-store-card': {
     bg: [0, 75, 65],
     fg: [255, 255, 255],
@@ -158,7 +151,6 @@ it('gives every blueprint its own background', async () => {
 it('names each blueprint and gives it a curated glyph', async () => {
   const names: Record<string, [string, string]> = {
     'starter-generic': ['Membership', 'id-card'],
-    'starter-poster-generic': ['Poster card', 'sparkles'],
     'starter-store-card': ['Balance card', 'coins'],
     'starter-coupon': ['Coupon', 'percent'],
     'starter-event-ticket': ['Event ticket', 'music'],
@@ -191,7 +183,6 @@ it('names the store card a Balance card and leads with the balance', async () =>
 const PRE = join(import.meta.dirname, '__fixtures__/pre-blueprint');
 // New blueprints have no earlier build to compare. The Membership upgrade (PS-19) adds status and guests.
 const UPGRADED = [
-  'starter-poster-generic',
   'starter-store-card',
   'starter-coupon',
   'starter-event-ticket',

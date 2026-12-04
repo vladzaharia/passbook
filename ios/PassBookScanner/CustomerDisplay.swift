@@ -88,18 +88,29 @@ final class CustomerDisplayModel: NSObject {
     /// `revision` marks a new verdict; the web replays its cue and animation on a change, so only `status` bumps it.
     var revision = 0
     var branding = CustomerDisplayBranding(name: "PassBook", accent: nil, logoSha: nil) {
-        didSet { onChange?() }
+        didSet { notify(.branding) }
     }
     var sound = false {
-        didSet { onChange?() }
+        didSet { notify(.sound) }
     }
     var status: CustomerScanStatus = .ready {
         didSet {
             revision += 1
-            onChange?()
+            notify(.status)
         }
     }
     var onChange: (() -> Void)?
+
+    enum Change { case status, branding, sound }
+    /// Observers besides the camera-accessory view: the role pages on secondary displays.
+    private var observers: [(Change) -> Void] = []
+
+    func observe(_ observer: @escaping (Change) -> Void) { observers.append(observer) }
+
+    private func notify(_ change: Change) {
+        onChange?()
+        observers.forEach { $0(change) }
+    }
 
     /// Always a Bool: an absent `sound` would leave the web display on its last value.
     static func soundFlag(in request: [String: Any]) -> Bool { request["sound"] as? Bool ?? false }
@@ -133,14 +144,29 @@ final class CustomerDisplayModel: NSObject {
 @MainActor
 final class CustomerSceneDelegate: NSObject, UIWindowSceneDelegate {
     var window: UIWindow?
+    private var surface: SceneSurface?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene,
               let model = connectionOptions.sceneAccessoryUserInfo as? CustomerDisplayModel else { return }
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = CustomerDisplayViewController(model: model)
+        let base = CustomerDisplayViewController(model: model)
+        window.rootViewController = base
         window.makeKeyAndVisible()
         self.window = window
+        let surface = SceneSurface(window: window, base: base)
+        self.surface = surface
+        SecondaryDisplayHosts.shared.add(surface, as: .outer)
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry) {
+        SecondaryDisplayHosts.shared.changed()
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        if let surface { SecondaryDisplayHosts.shared.remove(surface, from: .outer) }
+        surface = nil
+        window = nil
     }
 }
 

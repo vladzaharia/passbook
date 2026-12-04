@@ -64,7 +64,7 @@ describe('scope presets', () => {
       within(scopes)
         .getAllByRole('checkbox')
         .map((c) => c.id),
-    ).toEqual(['scope-webhooks-manage']);
+    ).toEqual(['scope-webhooks-manage', 'scope-webhooks-read']);
     await user.clear(within(scopes).getByRole('searchbox', { name: 'Filter scopes' }));
     await user.type(within(scopes).getByRole('searchbox', { name: 'Filter scopes' }), 'zzz');
     expect(within(scopes).getByText('No scopes match.')).toBeInTheDocument();

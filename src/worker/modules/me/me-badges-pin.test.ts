@@ -34,7 +34,7 @@ afterEach(() => h.restore());
 const STAFF_PIN = '358142';
 const NEW_PIN = '482913';
 
-/** A personal PIN seeded straight into the row: nothing sets a first PIN until BO8. */
+/** A personal PIN seeded straight into the row: a first set has its own test file. */
 async function seedPin(staffId: string, pin: string) {
   await run(
     h.env.DB,
@@ -85,7 +85,7 @@ const row = (id: string) =>
   );
 
 describe('PUT /me/badges/{staffId}/pin', () => {
-  it('refuses every first set until BO8: no counter, no write, no mail', async () => {
+  it('the staff PIN is no first-set proof, and an unknown badge is a 404: no counter, no write, no mail', async () => {
     const { session, staff, org } = await setup('door', false);
     const before = await row(staff.id);
     const viaStaffPin = await put(staff.id, session.headers);
@@ -96,8 +96,8 @@ describe('PUT /me/badges/{staffId}/pin', () => {
       setupCode: '7KCM-4XHF',
       pin: NEW_PIN,
     });
-    expect(viaCode.status).toBe(403);
-    expect(await code(viaCode)).toBe('SETUP_CODE_INVALID');
+    expect(viaCode.status).toBe(404);
+    expect(await code(viaCode)).toBe('BADGE_NOT_FOUND');
     expect(await row(staff.id)).toEqual(before);
     expect(await all(h.env.DB, "SELECT key FROM counters WHERE key LIKE 'scan:%pin%'", [])).toEqual(
       [],

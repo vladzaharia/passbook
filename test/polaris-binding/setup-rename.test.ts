@@ -203,6 +203,15 @@ describe('placeRoleGroups with rename', () => {
     expect(rec.some((g) => String(g.name).startsWith('wallet_'))).toBe(false);
     expect(live(h, 'g-admins')).toBe('renamed');
     expect((await h.api.health()).unsafe).toEqual([]);
+    // #803: the live rename ledgers the old and the new name.
+    expect(
+      (await ledger()).some(
+        (r) =>
+          r.phase === 'end' &&
+          r.delta === 'rename wallet_admins->passbook_platform_admins' &&
+          r.target === 'platform_admin',
+      ),
+    ).toBe(true);
   });
 
   it('a second Apply is a no-op', async () => {

@@ -6,6 +6,7 @@ interface Row {
   status: 'active' | 'disabled' | null;
   groups: string | null;
   holder: number;
+  granted: number;
 }
 
 function parseGroups(raw: string | null): string[] | null {
@@ -23,7 +24,8 @@ export async function findAccount(db: D1Database, email: string): Promise<Discov
   const row = await first<Row>(
     db,
     `SELECT u.id AS user_id, u.status AS status, a.groups AS groups,
-       EXISTS (SELECT 1 FROM passes WHERE holder_email = ?1 AND deleted_at IS NULL) AS holder
+       EXISTS (SELECT 1 FROM passes WHERE holder_email = ?1 AND deleted_at IS NULL) AS holder,
+       EXISTS (SELECT 1 FROM platform_role_grants g WHERE g.user_id = u.id AND g.role = 'platform_admin' AND g.revoked_at IS NULL) AS granted
      FROM (SELECT 1) AS one
      LEFT JOIN user_emails e ON e.email = ?1
      LEFT JOIN users u ON u.id = e.user_id
@@ -37,6 +39,7 @@ export async function findAccount(db: D1Database, email: string): Promise<Discov
     userId: row?.user_id ?? null,
     status: row?.status ?? null,
     pocketidGroups: parseGroups(row?.groups ?? null),
+    platformAdmin: (row?.granted ?? 0) === 1,
     holder: (row?.holder ?? 0) === 1,
   };
 }

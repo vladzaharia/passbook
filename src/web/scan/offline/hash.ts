@@ -6,3 +6,11 @@ export async function rosterHash(code: string): Promise<string> {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
+
+const ROLLING = /PBR1[GSAW]([A-Z2-7]{26})[0-9]{8}/;
+
+/** The form a rolling read has on the roster (D14): `r:` and its handle. The value changes, so only the handle is looked up. */
+export function rollingRosterForm(code: string): string | null {
+  const m = ROLLING.exec(code.toUpperCase());
+  return m ? `r:${m[1]}` : null;
+}
