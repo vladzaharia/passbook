@@ -45,7 +45,7 @@ describe('re-keying a protected tag', () => {
       expect(p.frames[1]).toBe(`30${c.cfg0.toString(16).toUpperCase().padStart(2, '0')}`);
       expect(p.frames[4]).toBe(`1B${NEW.pwd}`);
       expect(p.answers).toEqual({ 1: '000000FF', 4: NEW.pack });
-      for (const f of p.frames) expect(isType2FrameAllowed(f, { chip })).toBe(true);
+      for (const f of p.frames) expect(isType2FrameAllowed(f, { chip }, true)).toBe(true);
     }
   });
 
