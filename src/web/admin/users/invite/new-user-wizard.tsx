@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PlatformInvitationCreatedSchema } from '@/shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { api } from '@/web/lib/api.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
-import { useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
+import { toast, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { usePresets } from '../../orgs/features/preset-queries.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
@@ -100,27 +100,36 @@ export function NewUserWizard({
       'org.slug': 'org',
       'org.preset': 'org',
     },
-    onFinish: async () => {
-      const body = provisionBody(d);
-      const text = JSON.stringify(body);
-      if (key.current?.body !== text) key.current = { body: text, id: crypto.randomUUID() };
-      try {
-        const made = await api.post(
-          '/api/v1/platform/invitations',
-          PlatformInvitationCreatedSchema,
-          body,
-          { headers: { 'Idempotency-Key': key.current.id } },
-        );
-        clearStash();
-        void client.invalidateQueries({ queryKey: ['users', 'pending'] });
-        if (made.org?.mode === 'new') void client.invalidateQueries({ queryKey: ['orgs'] });
-        setSent({ email: d.email.trim() });
-      } catch (cause) {
-        if (isStepUp(cause)) stashDraft(d);
-        throw provisionError(cause);
-      }
-    },
+    onFinish: send,
   });
+  async function send(): Promise<void> {
+    const body = provisionBody(d);
+    const text = JSON.stringify(body);
+    if (key.current?.body !== text) key.current = { body: text, id: crypto.randomUUID() };
+    try {
+      const made = await api.post(
+        '/api/v1/platform/invitations',
+        PlatformInvitationCreatedSchema,
+        body,
+        { headers: { 'Idempotency-Key': key.current.id } },
+      );
+      clearStash();
+      void client.invalidateQueries({ queryKey: ['users', 'pending'] });
+      if (made.org?.mode === 'new') void client.invalidateQueries({ queryKey: ['orgs'] });
+      setSent({ email: d.email.trim() });
+    } catch (cause) {
+      if (!isStepUp(cause)) throw provisionError(cause);
+      // The draft is kept for a full-page sign-in; a window leaves the wizard as it is at Review.
+      stashDraft(d);
+      requestStepUp({
+        label: COPY.stepUp.label,
+        retry: {
+          label: COPY.stepUp.retry,
+          run: () => send().catch((e) => toast.error(provisionError(e), COPY.couldNotSend)),
+        },
+      });
+    }
+  }
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, on return from the step-up.
   useEffect(() => {
     if (resume.current) onOpenChange(true);

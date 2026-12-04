@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { dismissStepUp } from '@/web/lib/step-up.ts';
+import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { renderMembers } from '../../orgs/org-access-fixtures.ts';
 import {
@@ -137,9 +137,9 @@ describe('New user wizard bodies', () => {
     await toAccess(ui, dialog);
     await pickRoles(ui, dialog, 'Developer Access');
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
-    expect(
-      (await within(dialog).findAllByText('Confirm it is you, then send again.')).length,
-    ).toBeGreaterThan(0);
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(stepUpState().label).toBe('Sending the invitation');
+    expect(within(dialog).queryByText(/send again/)).toBeNull();
     expect(sessionStorage.getItem('passbook:provision-user')).toContain('new@example.com');
 
     dismissStepUp();
@@ -155,6 +155,34 @@ describe('New user wizard bodies', () => {
     expect(sessionStorage.getItem('passbook:provision-user')).toBeNull();
   });
 
+  it('sends once from the step-up dialog and keeps the draft meanwhile', async () => {
+    const bodies: unknown[] = [];
+    const keys: (string | null)[] = [];
+    const ok = sendOk(bodies, keys)['/api/v1/platform/invitations'];
+    let calls = 0;
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/invitations': (u: URL, init?: RequestInit) =>
+          ++calls === 1 ? problem(403, 'STEP_UP_REQUIRED', 'Confirm.') : ok(u, init),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Developer Access');
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(
+      within(dialog).getByRole('button', { name: 'Send invitation', hidden: true }),
+    ).toBeEnabled();
+    setStepUpPhase('confirmed');
+    await runStepUpRetry();
+    await screen.findByText('Invitation sent', {}, { timeout: 4000 });
+    expect(bodies).toHaveLength(1);
+    expect(calls).toBe(2);
+    expect(sessionStorage.getItem('passbook:provision-user')).toBeNull();
+  });
+
   it('forgets the stored draft when the dialog closes', async () => {
     await renderApp(
       '/admin/users',
@@ -166,7 +194,7 @@ describe('New user wizard bodies', () => {
     await toAccess(ui, dialog);
     await pickRoles(ui, dialog, 'Developer Access');
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
-    await within(dialog).findAllByText('Confirm it is you, then send again.');
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
     expect(sessionStorage.getItem('passbook:provision-user')).not.toBeNull();
     await ui.keyboard('{Escape}');
     await ui.keyboard('{Escape}');
