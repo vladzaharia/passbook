@@ -61,6 +61,7 @@ function Setup({ badge }: { badge: MyBadge }) {
   const [asking, setAsking] = useState(false);
   const pass = useQuery(myPassQuery(badge.passId));
   const hasCode = code !== '';
+  const walletOk = pass.data?.inWallet === true || badge.onboarding?.hasTag === true;
 
   const go = (to: StepId) => {
     setError(undefined);
@@ -114,7 +115,7 @@ function Setup({ badge }: { badge: MyBadge }) {
 
   const headings = {
     ...COPY.headings,
-    done: complete(pinSet, pass.data?.inWallet)
+    done: complete(pinSet, walletOk)
       ? BADGE_SETUP_COPY.doneReady
       : BADGE_SETUP_COPY.doneAlmost,
   };
@@ -136,8 +137,9 @@ function Setup({ badge }: { badge: MyBadge }) {
     go: () => undefined,
   };
   const checks = [
+    { id: 'badge', label: BADGE_SETUP_COPY.claimed, ok: !claimOrOff },
     { id: 'pin', label: BADGE_SETUP_COPY.pinTitle, ok: pinSet },
-    { id: 'wallet', label: BADGE_SETUP_COPY.walletTitle, ok: pass.data?.inWallet === true },
+    { id: 'wallet', label: BADGE_SETUP_COPY.walletTitle, ok: walletOk },
     { id: 'app', label: BADGE_SETUP_COPY.appTitle, ok: appSeen },
   ] satisfies { id: StepId; label: string; ok: boolean }[];
 
@@ -181,7 +183,7 @@ function Setup({ badge }: { badge: MyBadge }) {
         {step === 'wallet' ? <WalletStep passId={badge.passId} badgeId={badge.badgeId} /> : null}
         {step === 'app' ? <AppStep badgeId={badge.badgeId} /> : null}
         {step === 'done' ? (
-          <DoneStep checks={checks} onFix={go} complete={complete(pinSet, pass.data?.inWallet)} />
+          <DoneStep checks={checks} onFix={go} complete={complete(pinSet, walletOk)} />
         ) : null}
       </WizardFrame>
       <ConfirmDialog
@@ -199,4 +201,4 @@ function Setup({ badge }: { badge: MyBadge }) {
   );
 }
 
-const complete = (pinSet: boolean, inWallet: boolean | undefined) => pinSet && inWallet === true;
+const complete = (pinSet: boolean, walletOk: boolean) => pinSet && walletOk;
