@@ -67,7 +67,9 @@ describe('rekeying a keyed tag in place', () => {
 
   it('a tag the org does not have is not rekeyable', async () => {
     const sim = newSim(uidOf(3));
-    await expect(programTag(f.sendOf(sim), f.port(await f.authority()), 'rekey')).rejects.toMatchObject({
+    await expect(
+      programTag(f.sendOf(sim), f.port(await f.authority()), 'rekey'),
+    ).rejects.toMatchObject({
       code: 'TAG_NOT_REKEYABLE',
     });
   });

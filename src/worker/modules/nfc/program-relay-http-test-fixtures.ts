@@ -4,11 +4,12 @@ type Post = (path: string, body: unknown) => Promise<Response>;
 
 /** The refusal a route answered with, as `programTag` would see an `AppError`. */
 export class HttpRefusal extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string | undefined,
-  ) {
+  readonly status: number;
+  readonly code: string | undefined;
+  constructor(status: number, code: string | undefined) {
     super(`${status} ${code ?? ''}`);
+    this.status = status;
+    this.code = code;
   }
 }
 
