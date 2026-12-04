@@ -116,6 +116,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_rolling: SEALED,
   pass_rolling_marks: BOOKKEEPING,
   pass_rolling_state: BOOKKEEPING,
+  badge_device_supersedes: BOOKKEEPING,
+  badge_move_acks: BOOKKEEPING,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,

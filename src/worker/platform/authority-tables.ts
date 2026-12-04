@@ -53,6 +53,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
+  badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
+  badge_move_acks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_issuance_deliveries: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   templates: { org: 'org_id' },
   template_candidates: { org: 'org_id', mode: 'mode' },

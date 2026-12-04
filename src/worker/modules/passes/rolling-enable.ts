@@ -3,6 +3,7 @@ import { entitled } from '../../platform/authority-entitled.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { BadRequestError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { resolveTemplate } from './builder.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
@@ -55,5 +56,14 @@ export async function enableRolling(
       insertRolling(g, plan, { intervalS: interval, expectedVersion: version, now });
       insertRollingState(g, pass.id, version);
     },
+  });
+  await recordAudit(ctx, {
+    orgId: pass.orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: 'pass.rolling_enabled',
+    targetType: 'pass',
+    targetId: pass.id,
+    detail: { intervalS: interval },
   });
 }
