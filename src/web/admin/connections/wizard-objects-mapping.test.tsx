@@ -73,7 +73,9 @@ function handlers(posts: Record<string, unknown>[]) {
 
 type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
-  user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?)$/ }));
+  user.click(
+    screen.getByRole('button', { name: /^(Next|Create connection|Create without mappings)$/ }),
+  );
 
 async function open(user: User, name: RegExp, posts: Record<string, unknown>[]) {
   await renderApp('/admin/connections/new', {

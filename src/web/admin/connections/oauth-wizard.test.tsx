@@ -59,12 +59,14 @@ describe('oauth connection', () => {
     });
     await user.click(await screen.findByRole('radio', { name: /Mock vendor/ }));
     const next = () =>
-      user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?)$/ }));
+      user.click(
+        screen.getByRole('button', { name: /^(Next|Create connection|Create without mappings)$/ }),
+      );
     await next();
     expect(await screen.findByText('Sign in to Mock vendor next')).toBeVisible();
     await user.type(await screen.findByLabelText(/^Name/), 'Vendor orders');
     for (let i = 0; i < 5; i++) await next();
-    expect(await screen.findByText('Sign in to Mock vendor after Create')).toBeVisible();
+    expect(await screen.findByText('You sign in to Mock vendor next.')).toBeVisible();
     await next();
     expect(await screen.findByText('Waiting for Mock vendor')).toBeVisible();
     await waitFor(() =>
