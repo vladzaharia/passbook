@@ -13,10 +13,12 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
+import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
 import { joinAdminScanningSession } from './scanning-devices.ts';
 import { captureConsoleSessionCountAuthority } from './scanning-session-dto.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 import { createScanningSession, loadScanningSession } from './scanning-sessions.ts';
 import { scopedScanningView } from './scanning-workspace.ts';
 import { consoleSessionSummary } from './summary-session.ts';
@@ -27,6 +29,7 @@ export const scanningSessionsRoutes = createRouter();
 registerScanSetup(scanningSessionsRoutes);
 registerSessionReads(scanningSessionsRoutes);
 registerSessionWrites(scanningSessionsRoutes);
+registerSessionArchive(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
@@ -80,6 +83,7 @@ register(
     const input = c.req.valid('json');
     const row = await loadScanningSession(ctx, input.sessionId, modeOf(c.var.auth));
     const authority = await sessionAuthority(ctx, authOf(c), row.org_id, 'scanning:manage');
+    assertWritable(row);
     return c.json(
       scopedScanningView(
         await joinAdminScanningSession(

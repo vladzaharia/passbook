@@ -10,8 +10,8 @@ import {
   ScanningSessionListSchema,
   type SessionHoldRequestSchema,
   type UpdateScanningDeviceSchema,
-  type UpdateScanningSessionSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '@/shared/contracts/scanning-sessions-lifecycle.ts';
 import { api } from '@/web/lib/api.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { scanningKeys } from '../queries.ts';

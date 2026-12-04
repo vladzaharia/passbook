@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { audited } from './repo-admin-grant.ts';

@@ -1,13 +1,6 @@
 import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
-import {
-  IdSchema,
-  ModeSchema,
-  PageQuerySchema,
-  PlainLineSchema,
-  pageOf,
-  TimestampSchema,
-} from './common.ts';
+import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
 import { SessionTagRulesSchema } from './nfc-tags.ts';
 import {
@@ -163,10 +156,13 @@ export const ScanningSessionSchema = z.object({
   deviceCount: z.number().int(),
   onlineCount: z.number().int(),
   today: z.number().int(),
+  /** Set once archived: hidden from the default list and read-only until restored. */
+  archivedAt: TimestampSchema.nullable().optional(),
+  /** The later of the last change and the newest device check-in. */
+  lastActivityAt: TimestampSchema.optional(),
 });
 export type ScanningSession = z.infer<typeof ScanningSessionSchema>;
 export const ScanningSessionListSchema = pageOf(ScanningSessionSchema);
-export const ScanningSessionQuerySchema = PageQuerySchema.extend({ orgId: IdSchema.optional() });
 export const CreateScanningSessionSchema = z.strictObject({
   orgId: IdSchema,
   name: PlainLineSchema(80),
@@ -175,20 +171,6 @@ export const CreateScanningSessionSchema = z.strictObject({
   settings: ScanningSessionSettingsSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
-});
-/** No defaults: a field that is absent is left as it is (a name-only edit keeps scope and settings). */
-export const UpdateScanningSessionSchema = z.strictObject({
-  name: PlainLineSchema(80).optional(),
-  timeZone: TimeZoneSchema.optional(),
-  accepts: AdmitsSchema.nullable().optional(),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
-  zoneIds: ZoneIdsSchema.optional(),
-  hours: SessionHoursSchema.nullable().optional(),
-  status: ScanningSessionStatusSchema.optional(),
-  remoteApprovals: z.boolean().optional(),
-  /** With status `ended`: revoke every device of the session in the same write. Default false. */
-  removeDevices: z.boolean().optional(),
-  revision: TimestampSchema.optional(),
 });
 /** Close now, Open now (until at most 24 h ahead; default by the schedule) or Back to hours. */
 export const SessionHoldRequestSchema = z.discriminatedUnion('action', [
