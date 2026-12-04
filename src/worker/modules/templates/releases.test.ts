@@ -367,7 +367,7 @@ beforeAll(async () => {
   author = await member(org.id, ['template_author']);
   dual = await member(org.id, ['template_author', 'template_reviewer']);
   reviewer = await member(org.id, ['template_reviewer']);
-  publisher = await member(org.id, ['template_publisher']);
+  publisher = await member(org.id, ['template_reviewer']);
   reader = await member(org.id, ['read_only']);
   admin = await member(org.id, ['org_admin']);
   await addMembership(admin.userId, otherOrg.id, ['org_admin']);
@@ -912,7 +912,7 @@ describe('template release API', () => {
     expect(baseline).toMatchObject({ org_id: null, active_version: null, status: 'active' });
     const authorB = await member(otherOrg.id, ['template_author']);
     const reviewerB = await member(otherOrg.id, ['template_reviewer']);
-    const publisherB = await member(otherOrg.id, ['template_publisher']);
+    const publisherB = await member(otherOrg.id, ['template_reviewer']);
     const readerB = await member(otherOrg.id, ['read_only']);
     const orgB = scope('live', otherOrg.id);
     const assignmentAudits = () =>

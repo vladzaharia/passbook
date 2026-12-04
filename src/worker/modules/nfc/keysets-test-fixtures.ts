@@ -34,7 +34,7 @@ export async function keysetFixture() {
       /** The captured scanning:manage authority, as a route builds it. */
       authority: async (mode: Mode = 'live') =>
         keysetAuthorityOf(
-          await tenantAuthorityOf(kit.ctx, { ...resolved, mode }, orgId, 'scanning:manage'),
+          await tenantAuthorityOf(kit.ctx, { ...resolved, mode }, orgId, 'org:manage'),
         ),
     };
   }

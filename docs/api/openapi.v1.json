@@ -13243,12 +13243,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -14446,12 +14447,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -14631,12 +14633,13 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "default": []
@@ -14890,12 +14893,13 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "default": []
@@ -15147,12 +15151,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 },
                 "default": []
@@ -15408,12 +15413,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -42816,16 +42822,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -42855,12 +42862,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             }
           },
@@ -42926,12 +42934,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   }
                 },
@@ -43035,12 +43044,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   }
                 }
@@ -44445,16 +44455,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "capabilities": {
                   "type": "array",
@@ -44565,16 +44576,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "createdAt": {
                   "type": "integer",
@@ -44635,16 +44647,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -44675,16 +44688,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -44757,16 +44771,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -44811,16 +44826,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "capabilities": {
             "type": "array",
@@ -44913,16 +44929,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -62466,16 +62483,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 }
               },
               "required": [
@@ -62611,16 +62629,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "createdAt": {
                   "type": "integer",
@@ -62661,16 +62680,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -62700,16 +62720,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -62933,16 +62954,17 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "minItems": 1,
-                    "maxItems": 7
+                    "maxItems": 8
                   }
                 },
                 "required": [
@@ -63060,12 +63082,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 }
               }
@@ -63224,12 +63247,13 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       }
                     }
@@ -63407,12 +63431,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 }
               }
@@ -111290,12 +111315,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "default": []
@@ -111502,15 +111528,16 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
-            "maxItems": 7,
+            "maxItems": 8,
             "default": []
           },
           "ipAllow": {
@@ -146443,16 +146470,17 @@
                               "type": "string",
                               "enum": [
                                 "org_admin",
+                                "manager",
+                                "pass_operator",
+                                "read_only",
                                 "integration_admin",
                                 "template_author",
                                 "template_reviewer",
-                                "template_publisher",
-                                "pass_operator",
-                                "read_only"
+                                "billing"
                               ]
                             },
                             "minItems": 1,
-                            "maxItems": 7
+                            "maxItems": 8
                           },
                           "canMintLive": {
                             "type": "boolean",
@@ -152720,6 +152748,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -153186,12 +153215,13 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       }
                     },
@@ -153583,16 +153613,17 @@
                             "type": "string",
                             "enum": [
                               "org_admin",
+                              "manager",
+                              "pass_operator",
+                              "read_only",
                               "integration_admin",
                               "template_author",
                               "template_reviewer",
-                              "template_publisher",
-                              "pass_operator",
-                              "read_only"
+                              "billing"
                             ]
                           },
                           "minItems": 1,
-                          "maxItems": 7
+                          "maxItems": 8
                         },
                         "capabilities": {
                           "type": "array",
@@ -153717,6 +153748,7 @@
           "PROVISION_ORG_INVITATION_ENDED",
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -156248,16 +156280,17 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       },
                       "minItems": 1,
-                      "maxItems": 7
+                      "maxItems": 8
                     },
                     "capabilities": {
                       "type": "array",
@@ -156372,6 +156405,7 @@
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -156521,16 +156555,17 @@
                               "type": "string",
                               "enum": [
                                 "org_admin",
+                                "manager",
+                                "pass_operator",
+                                "read_only",
                                 "integration_admin",
                                 "template_author",
                                 "template_reviewer",
-                                "template_publisher",
-                                "pass_operator",
-                                "read_only"
+                                "billing"
                               ]
                             },
                             "minItems": 1,
-                            "maxItems": 7
+                            "maxItems": 8
                           },
                           "capabilities": {
                             "type": "array",
@@ -156979,6 +157014,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -157290,6 +157326,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
@@ -157395,6 +157432,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -169079,6 +169117,7 @@
           "PROVISION_SLUG_TAKEN",
           "PROVISION_SUPPORT_ALONE",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -169409,6 +169448,7 @@
           "PROVISION_RATE",
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"

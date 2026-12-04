@@ -86,13 +86,13 @@ describe('key type, role and expiry', () => {
     expect(
       await within(dialog).findByRole('checkbox', { name: 'Read passes' }),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('radio', { name: 'Pass operator' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Issuer' }));
     expect(within(dialog).queryByRole('checkbox', { name: 'Read passes' })).toBeNull();
     await next(user, dialog);
     await next(user, dialog);
     expect(
       within(await within(dialog).findByRole('region', { name: 'Access' })).getByText(
-        'Pass operator',
+        'Issuer',
       ),
     ).toBeInTheDocument();
     await createKey(user, dialog);
@@ -156,7 +156,7 @@ describe('key type, role and expiry', () => {
     });
     expect(await screen.findByText('pbp_test_demo0001')).toBeInTheDocument();
     expect(screen.getByText('Personal')).toBeInTheDocument();
-    expect(screen.getByText('Read only')).toBeInTheDocument();
+    expect(screen.getByText('Viewer')).toBeInTheDocument();
     expect(screen.getByText('wlt_zzz99999')).toBeInTheDocument();
   });
 });

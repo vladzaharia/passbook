@@ -18,6 +18,7 @@ import { getOrgAccess } from '../orgs/access.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce } from './credential-once.ts';
 import { charged, orgOf } from './key-credentials.ts';
+import { countActiveBadges } from './repo-staff-badges.ts';
 import { STAFF_PAGE_MAX } from './repo-staff-page.ts';
 import {
   committedStaffOf,
@@ -90,6 +91,9 @@ export async function authorizedStaff(
   const authority = await staffAuthority(ctx, auth, staff.orgId, 'scanning:manage');
   return { staff, authority };
 }
+
+const BADGE_PIN_RESET_COPY =
+  'Resetting the PIN of staff with a badge needs the organization manager role.';
 
 const ADMIN = { scope: 'scanning:admin', capability: 'scanning:manage' } as const;
 /** A PIN is revealed: a session signed in within ten minutes; a key is exempt as before. */
@@ -272,6 +276,12 @@ export function registerStaffAdmin(router: Router): void {
         k.auth.kind === 'api_key'
           ? await keyStaff(k, orgId, id)
           : (await authorizedStaff(k.ctx, k.auth, orgId, id)).staff;
+      if ((await countActiveBadges(k.ctx.env.DB, found.orgId, found.id)) > 0) {
+        await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'org:manage').catch((e: unknown) => {
+          if (e instanceof ForbiddenError) throw new ForbiddenError(BADGE_PIN_RESET_COPY);
+          throw e;
+        });
+      }
       const authority = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'scanning:manage');
       return credentialOnce(c, k.ctx, {
         orgId: found.orgId,

@@ -186,7 +186,7 @@ describe('release state on the template detail', () => {
     const org = await makeOrg(f);
     const author = await member(org.id, ['template_author']);
     const reviewer = await member(org.id, ['template_reviewer']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Team State', org, author);
     expect(await release(t.templateId, author)).toMatchObject({
       alone: false,

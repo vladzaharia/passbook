@@ -264,7 +264,7 @@ describe('Group detail', () => {
     });
     expect(await screen.findByRole('heading', { name: 'Partner apps' })).toBeInTheDocument();
     expect(await screen.findByText('Northwind')).toBeInTheDocument();
-    expect(screen.getByText('Organization admin')).toBeInTheDocument();
+    expect(screen.getByText('Admin')).toBeInTheDocument();
     expect(await screen.findByText('Polaris ID account')).toBeInTheDocument();
     expect(screen.getByText('passbook_plan')).toBeInTheDocument();
     expect(screen.getByText('2 other claims set in Polaris ID.')).toBeInTheDocument();

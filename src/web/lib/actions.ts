@@ -67,6 +67,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'api_key.revoke': a('API key revoked', ENTITY.apiKey.icon, 'warning'),
   'api_key.retire': a('API key retiring', ENTITY.apiKey.icon, 'warning'),
   'api_key.scope_removed': a('API key scope removed', ENTITY.apiKey.icon, 'warning'),
+  'api_key.roles': a('API key roles changed', ENTITY.apiKey.icon, 'info'),
   'api_key.rotate': a('API key replaced', ENTITY.apiKey.icon, 'info'),
   'auth.sign_in': a('Signed in', LogIn, 'success'),
   'auth.sign_out': a('Signed out', I.signOut, 'neutral'),

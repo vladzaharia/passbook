@@ -49,7 +49,7 @@ export async function resendOrgInvitation(
   const row = {
     id: ctx.ids.id(),
     email: old.email,
-    roles: old.roles,
+    roles: JSON.stringify(roles),
     hash: await sha256Hex(token),
     now,
     expires: now + INVITATION_TTL,

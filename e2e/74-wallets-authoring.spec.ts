@@ -100,7 +100,6 @@ test.beforeAll(async () => {
   // Test is where the wallets are open; the reviewer joins the team before anything is released.
   const reviewer = await templateReviewer(admin, org.id, [
     'template_reviewer',
-    'template_publisher',
   ]);
   await reviewer.dispose();
 });
@@ -523,7 +522,6 @@ test('in a two-person organization the author cannot approve their own candidate
   const team = await enrolledOrg(admin, 'pair', [googleCredential()]);
   const reviewer = await templateReviewer(admin, team.id, [
     'template_reviewer',
-    'template_publisher',
   ]);
   await reviewer.dispose();
   const made = await admin.send<{ id: string; versions: { version: string }[] }>(

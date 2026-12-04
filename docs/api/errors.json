@@ -6887,6 +6887,15 @@
       ]
     },
     {
+      "code": "ROLE_SET_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ROLLING_INVALID",
       "statuses": [
         400

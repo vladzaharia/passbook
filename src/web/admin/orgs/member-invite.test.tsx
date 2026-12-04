@@ -42,8 +42,8 @@ describe('Invite wizard on Members', () => {
       'a@example.test, B@Example.test{Enter}c@example.test',
     );
     await next(user, dialog);
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Template author' }));
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Pass operator' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Designer' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
     await next(user, dialog);
     expect(
       within(dialog).getByText('a@example.test, b@example.test, c@example.test'),
@@ -122,7 +122,7 @@ describe('Invite wizard on Members', () => {
     const dialog = await openWizard(user);
     await user.type(within(dialog).getByLabelText('Emails'), 'new@example.test,');
     await next(user, dialog);
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Integration admin' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Integrations' }));
     await next(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     expect(
@@ -149,7 +149,7 @@ describe('Invite wizard on Members', () => {
     const dialog = await openWizard(user);
     await user.type(within(dialog).getByLabelText('Emails'), 'new@example.test,');
     await next(user, dialog);
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Read only' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Viewer' }));
     await next(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     const changed = sessionFixture('admin');
