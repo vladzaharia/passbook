@@ -12,7 +12,9 @@ import android.util.Log;
 import androidx.core.content.ContextCompat;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONObject;
 
 /** Hardware barcode input: the configured intent action and vendor scan services. */
@@ -43,7 +45,11 @@ final class BarcodeHandler implements BridgeHandler {
                     return;
                 }
                 for (Hardware.Vendor vendor : hardware.vendorsPresent()) {
-                    if (vendor.action().equals(intent.getAction())) barcode(intent.getStringExtra(vendor.extra()));
+                    if (!vendor.action().equals(intent.getAction())) continue;
+                    // API 34 names the sender; a known vendor's service is the only one that may send its action.
+                    if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() != null && !vendor.packages().isEmpty()
+                        && !vendor.packages().contains(getSentFromPackage())) continue;
+                    engineRead(vendor, intent);
                 }
             } catch (RuntimeException malformed) {
                 ctx.notice("Invalid barcode. Scan it again.");
@@ -73,6 +79,21 @@ final class BarcodeHandler implements BridgeHandler {
 
     @Override public void onResume() { register(); }
     @Override public void onPause() { unregister(); }
+
+    /** A vendor engine's broadcast: only the extras the vendor table names are read, as plain strings, bytes or chars. */
+    private void engineRead(Hardware.Vendor vendor, Intent intent) {
+        Bundle extras = intent.getExtras();
+        Map<String, Object> wanted = new HashMap<>();
+        if (extras != null) {
+            for (String key : new String[] {vendor.extra(), vendor.typeExtra(), vendor.bytesExtra()}) {
+                if (key != null && extras.containsKey(key)) wanted.put(key, extras.get(key));
+            }
+        }
+        ScanEngines.Read read = ScanEngines.parse(vendor, wanted);
+        if (read == null) { ctx.notice("Invalid barcode. Scan it again."); return; }
+        Log.i("PassBook", "scan.engine_read engine=" + read.engine() + " symbology=" + read.symbology());
+        barcode(read.value());
+    }
 
     void barcode(String value) {
         if (!Hardware.validBarcode(value)) {

@@ -16,6 +16,7 @@ final class HandlerRegistry {
     final LinkRouter links;
     final SignInHandler signIn;
     private final HandshakeHandler handshake;
+    private final SecondaryDisplayHandler secondary;
     private final ReaderContext ctx;
 
     HandlerRegistry(ReaderContext ctx) {
@@ -29,6 +30,7 @@ final class HandlerRegistry {
         insets = new InsetsHandler(ctx);
         signIn = new SignInHandler(ctx);
         links = new LinkRouter(ctx, signIn);
+        secondary = new SecondaryDisplayHandler(ctx);
         handshake = new HandshakeHandler(ctx, nfc, hardware);
     }
 
@@ -43,17 +45,18 @@ final class HandlerRegistry {
             signIn,
             links,
             new ShellHandler(ctx),
-            new LayoutReporter(ctx),
+            new LayoutReporter(ctx, secondary::addRegions),
             insets,
             new NavigationHandler(ctx),
-            new CustomerDisplayHandler(ctx),
+            secondary,
             new TagSessionHandler(ctx, nfc.controller),
             new TagWriteHandler(ctx),
             new WebChromeHandler(ctx),
             new DownloadHandler(ctx),
             new DiagnosticsHandler(ctx),
             new LockTaskHandler(ctx),
-            new ScanEngineHandler(ctx),
+            new ScanEngineHandler(ctx, hardware),
+            new ReadersHandler(ctx),
             new IgnoredOpsHandler());
     }
 }

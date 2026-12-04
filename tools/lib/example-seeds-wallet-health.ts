@@ -13,6 +13,7 @@ export const WALLET_HEALTH_SEEDS: Record<string, unknown> = {
         failed24h: 0,
         uncertain: 4,
         uncertainWaiting: 1,
+        unconfirmedClosed: 0,
         callbackAt: T.now - 3_600_000,
       },
     ],

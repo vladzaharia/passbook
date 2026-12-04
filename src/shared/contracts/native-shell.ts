@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { safeNextPath } from '../next.ts';
 import { TimestampSchema } from './common.ts';
+import {
+  NativeDeviceModeEventSchema,
+  NativeDeviceModeOpSchema,
+  NativeLockChangedEventSchema,
+  NativePowerEventSchema,
+} from './native-device-mode.ts';
 
 /**
  * Native staff app shell features (wire v2, additive like `scanAck`). Both sides list a feature in
@@ -12,6 +18,8 @@ export const NATIVE_SHELL_FEATURES = [
   'insets',
   'crashReports',
   'lockTask',
+  'deviceMode',
+  'power',
 ] as const;
 export const NativeShellFeatureSchema = z.enum(NATIVE_SHELL_FEATURES);
 export type NativeShellFeature = z.infer<typeof NativeShellFeatureSchema>;
@@ -68,7 +76,12 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
     op: z.literal('crashReportsAck'),
     ids: z.array(Id).min(1).max(20),
   }),
+  /**
+   * Deprecated for Kiosk, Customer screen and Monitor: their lock follows the stored type
+   * (`native-device-mode.ts`) and a locking profile refuses this op. Kept for A7's Staff device.
+   */
   z.strictObject({ version: Version, op: z.literal('lockTask'), id: Id, on: z.boolean() }),
+  NativeDeviceModeOpSchema,
 ]);
 export type NativeShellOp = z.infer<typeof NativeShellOpSchema>;
 
@@ -104,7 +117,9 @@ export const NativeShellEventSchema = z.discriminatedUnion('event', [
     event: z.literal('shellResult'),
     id: Id,
     ok: z.boolean(),
-    code: z.enum(['UNSUPPORTED', 'NO_TARGET', 'PATH_REFUSED', 'NO_WINDOW']).optional(),
+    code: z
+      .enum(['UNSUPPORTED', 'NO_TARGET', 'PATH_REFUSED', 'NO_WINDOW', 'NOT_PERMITTED'])
+      .optional(),
   }),
   z.object({
     version: Version,
@@ -128,5 +143,8 @@ export const NativeShellEventSchema = z.discriminatedUnion('event', [
     ok: z.boolean(),
     code: z.enum(['NOT_PERMITTED', 'UNSUPPORTED']).optional(),
   }),
+  NativeDeviceModeEventSchema,
+  NativeLockChangedEventSchema,
+  NativePowerEventSchema,
 ]);
 export type NativeShellEvent = z.infer<typeof NativeShellEventSchema>;

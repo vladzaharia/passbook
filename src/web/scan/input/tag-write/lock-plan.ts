@@ -15,7 +15,8 @@ import {
  * stored PWD is proven before anything depends on it), then ACCESS (PROT 0, CFGLCK 0, AUTHLIM 0, so bad
  * attempts never lock the tag out), then AUTH0 = page 4 last, so a failed write cannot leave the tag
  * protected under a password nobody has. `permanent` sets lock bits and is refused unless the caller passes
- * `permanentAllowed` (the server grants it to Managers only); its frames need the `lock` flag of the allow-list.
+ * `permanentAllowed` (the server grants it to Managers only). Both plans need the `lock` flag of the allow-list
+ * (`lockFlag`, meaning a verified hold): the native layer refuses PWD, PACK, config pages and `1B` without it.
  * Permanent order: CC read-only (page 3) first, because the static lock bit locks page 3 at once on EV1, then
  * the dynamic lock page (only the bits the chip defines; RFUI stays 0), then page 2, then CFGLCK last.
  * CFG0 and CFG1 are read-modify-write: the caller passes both pages as read, so bits this code does not own
@@ -139,7 +140,7 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
     const first = protectedNow ? 1 : 0;
     return done(
       steps,
-      false,
+      true,
       readBackPlan(cfg.cfg0, { [cfg.cfg0]: hex(cfg0), [cfg.cfg1]: hex(cfg1) }),
       [
         { before: first + 2, ...auth },

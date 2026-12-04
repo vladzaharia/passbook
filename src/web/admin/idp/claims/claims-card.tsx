@@ -80,7 +80,16 @@ export function ClaimsCard({
             art="log"
             title={IDP_COPY.claimsStale}
             action={
-              <Button size="sm" variant="outline" onClick={() => requestStepUp(undefined)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  requestStepUp({
+                    label: IDP_COPY.claimsStepUp.label,
+                    retry: { label: IDP_COPY.claimsStepUp.retry, run: () => query.refetch() },
+                  })
+                }
+              >
                 {IDP_COPY.claimsSignIn}
               </Button>
             }

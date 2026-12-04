@@ -9,6 +9,7 @@ import { depsOf } from '../passes/deps.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ApnsResult } from './apns.ts';
 import { pushEvent, recordPushEvents } from './push-events.ts';
+import { goneSpike } from './push-gone-guard.ts';
 import { wireTokens } from './push-wire-token.ts';
 import {
   type DeviceTarget,
@@ -23,6 +24,7 @@ import {
   savePushResults,
   setApnsHealth,
 } from './repo.ts';
+import { enqueuedDueAt } from './repo-email-queue.ts';
 import type { OutboxRow } from './repo-outbox-map.ts';
 import {
   claimOutbox,
@@ -77,6 +79,17 @@ export async function claimOrSettle(
   // exhausted row is failed, in one guarded statement.
   if (await failExhausted(ctx.env.DB, outboxId, ctx.clock.now()))
     ctx.log.warn('outbox.exhausted', { outboxId, code: 'MAX_ATTEMPTS' });
+  else {
+    // A released row that is not yet due (an earlier Worker's release, a resent enqueue) is
+    // re-sent for when it is, so the queue message is not lost to the lost-row sweep.
+    const dueAt = await enqueuedDueAt(ctx.env.DB, outboxId);
+    const wait = dueAt === null ? 0 : dueAt - ctx.clock.now();
+    if (wait > 0)
+      await ctx.env.JOBS.send(
+        { kind: 'push.deliver', outboxId },
+        { delaySeconds: Math.ceil(wait / 1000) },
+      );
+  }
   return null;
 }
 
@@ -275,7 +288,8 @@ export async function deliverPush(ctx: ServiceContext, outboxId: string): Promis
   }
   await savePushResults(db, fence, saved, now);
   // Drop first: the journal counts a pass's devices when each event is written.
-  if (gone.length) await dropRegistrations(db, fence, gone);
+  const spike = await goneSpike(ctx, pass.identityId, { total: saved.length, gone: gone.length });
+  if (gone.length && !spike) await dropRegistrations(db, fence, gone);
   await recordPushEvents(ctx, fence, events);
   if (count.cert > 0) await setApnsHealth(db, fence, 'failing');
   else if (count.ok > 0) await setApnsHealth(db, fence, 'healthy');

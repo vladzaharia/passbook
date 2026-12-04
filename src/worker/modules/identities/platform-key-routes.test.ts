@@ -131,7 +131,6 @@ describe('a Platform key on the identity routes', () => {
       [`/${GHOST}`, 'PATCH', { label: 'x' }],
       [`/${GHOST}/rotate`, 'POST', {}],
       [`/${GHOST}/apns-check`, 'POST'],
-      [`/${GHOST}/renew`, 'POST'],
       [`/${GHOST}/push-key`, 'PUT', { keyId: 'ABC1234567', p8: 'x' }],
       [`/${GHOST}/push-key`, 'DELETE'],
     ];
@@ -143,7 +142,6 @@ describe('a Platform key on the identity routes', () => {
     const other = await platformKey(['platform:groups']);
     await expectProblem(await call('', other.headers), 403, 'MISSING_SCOPE');
     await expectProblem(await call(`/${GHOST}`, other.headers), 403, 'MISSING_SCOPE');
-    await expectProblem(await call(`/${GHOST}/renew`, other.headers, 'POST'), 403, 'MISSING_SCOPE');
   });
 
   it('reaches the handler on the routes it may call: an unknown identity is a 404', async () => {
@@ -153,12 +151,16 @@ describe('a Platform key on the identity routes', () => {
       [`/${GHOST}`, 'PATCH', { label: 'x' }],
       [`/${GHOST}/rotate`, 'POST', { certificatePem: 'x', privateKeyPem: 'x' }],
       [`/${GHOST}/apns-check`, 'POST'],
-      [`/${GHOST}/renew`, 'POST'],
       [`/${GHOST}/push-key`, 'PUT', { keyId: 'ABC1234567', p8: 'x' }],
       [`/${GHOST}/push-key`, 'DELETE'],
     ];
     for (const [path, method, body] of routes)
       expect((await call(path, key.headers, method, body)).status, `${method} ${path}`).toBe(404);
+  });
+
+  it('keeps renew person-only (E6-04): a key holding every platform scope gets PERSON_REQUIRED', async () => {
+    const key = await platformKey([...MINTABLE_PLATFORM_SCOPES]);
+    await expectProblem(await call(`/${GHOST}/renew`, key.headers, 'POST'), 403, 'PERSON_REQUIRED');
   });
 
   it('refuses an org key: the list, the reads and the writes', async () => {

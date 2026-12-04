@@ -48,6 +48,7 @@ import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
+import { verifyDoorRolling } from './rolling-door.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -237,7 +238,10 @@ async function actOnce(
     const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
       | { id?: unknown; at?: unknown }
       | undefined;
-    const candidates = plan.finish(results.slice(0, plan.stmts.length));
+    const found = plan.finish(results.slice(0, plan.stmts.length));
+    const candidates = plan.rolling
+      ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
+      : found;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
