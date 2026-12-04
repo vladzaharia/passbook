@@ -145,7 +145,7 @@ describe('Groups page', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: 'New group' });
     await user.type(within(dialog).getByLabelText(/^Name/), 'North Wing');
-    expect(within(dialog).getByLabelText(/^Key/)).toHaveValue('north_wing');
+    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('north_wing');
     expect(within(dialog).getByText('passbook_g_north_wing')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(await within(dialog).findByText(/No org rules/)).toBeInTheDocument();
@@ -158,6 +158,39 @@ describe('Groups page', () => {
       expect(bodies).toEqual([{ key: 'north_wing', friendlyName: 'North Wing' }]),
     );
     expect(await screen.findByText('Group created')).toBeInTheDocument();
+  });
+
+  it('asks for an organization on a blank rule, then says a dry run changes nothing', async () => {
+    await renderApp('/admin/platform/groups', {
+      session: 'admin',
+      handlers: handlers({
+        '/api/v1/platform/idp': () => json({ ...connected(), mode: 'dry_run' }),
+        '/api/v1/platform/idp/groups': (_u, init) =>
+          init?.method === 'POST'
+            ? json({ key: 'north_wing', dryRun: true }, 201)
+            : json({ items: GROUPS, nextCursor: null }),
+      }),
+    });
+    const user = userEvent.setup();
+    await user.click(
+      (await screen.findAllByRole('button', { name: 'New group' }))[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'New group' });
+    await user.type(within(dialog).getByLabelText(/^Name/), 'North Wing');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add rule' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(
+      await within(dialog).findByText('Pick an organization for each rule.'),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Remove Rule 1' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(
+      await within(dialog).findByText('Dry run: nothing changes in Polaris ID.'),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Create group' }));
+    expect(await screen.findByText('Dry run done')).toBeInTheDocument();
+    expect(screen.getByText(IDP_COPY.dryRun)).toBeInTheDocument();
   });
 
   it('refuses a reserved key and blocks Next with a hint', async () => {
@@ -317,7 +350,7 @@ describe('Group detail', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Add claim' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add claim' });
-    const key = within(dialog).getByLabelText(/^Key/);
+    const key = within(dialog).getByRole('textbox', { name: /^Key/ });
     await user.clear(key);
     await user.type(key, 'passbook_seats');
     await user.click(within(dialog).getByRole('combobox', { name: /Type/ }));

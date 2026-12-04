@@ -20,7 +20,12 @@ export function NewBrandDialog({
     open,
     steps: STEPS.map((s) => ({
       ...s,
-      summary: s.id === 'look' ? form.name.trim() || undefined : undefined,
+      summary:
+        s.id === 'look'
+          ? form.name.trim() || undefined
+          : s.id === 'identity'
+            ? (form.handle ?? undefined)
+            : undefined,
     })),
     errors: form.errors,
     hints: HINTS,
