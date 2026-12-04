@@ -53,7 +53,7 @@ final class HandlerRegistry {
             new DownloadHandler(ctx),
             new DiagnosticsHandler(ctx),
             new LockTaskHandler(ctx),
-            new ScanEngineHandler(ctx),
+            new ScanEngineHandler(ctx, hardware),
             new IgnoredOpsHandler());
     }
 }

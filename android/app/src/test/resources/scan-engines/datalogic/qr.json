@@ -1,0 +1,15 @@
+{
+  "vendor": "datalogic",
+  "verified": false,
+  "sender": "(system service)",
+  "action": "com.datalogic.decodewedge.decode_action",
+  "extras": {
+    "com.datalogic.decode.intentwedge.barcode_string": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "com.datalogic.decode.intentwedge.barcode_type": "QR Code"
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": "qr"
+  },
+  "category": "com.datalogic.decodewedge.decode_category"
+}

@@ -77,7 +77,7 @@ Vendor scan broadcasts: when a vendor scanner service is installed the app also 
 | --- | --- | --- |
 | Zebra DataWedge | `im.plrs.passbook.reader.action.SCAN`, string extra `com.symbol.datawedge.data_string` | Confirmed. The action is chosen in the profile, so the app sends `SET_CONFIG` once (action `com.symbol.datawedge.api.ACTION`, `CONFIG_MODE` `CREATE_IF_NOT_EXIST`, later versions `UPDATE`, no `RESET_CONFIG`) to create its own device-wide profile "PassBook Scanner" bound to this package: barcode input, Intent output as broadcast (`intent_delivery` 2), no intent category, keystroke output off (profile version 2 adds the KEYSTROKE plugin with `keystroke_output_enabled` false through `UPDATE`, so one scan is not delivered twice; version 1 left it on). It asks for `SEND_RESULT`, stores a done flag only on `SUCCESS`, and logs a failure as `scan.datawedge_config_failed code=<RESULT_CODE>`. The profile stays after uninstall. Receivers also accept the `DEFAULT` category, which DataWedge may add. Not yet run on a Zebra device. [Result codes](https://techdocs.zebra.com/datawedge/latest/guide/api/resultinfo/), [tutorial (category left blank, Broadcast delivery)](https://techdocs.zebra.com/datawedge/latest/guide/api/tutorials/) [Set Config](https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig/), [Intent output](https://techdocs.zebra.com/datawedge/latest/guide/output/intent/) |
 | Sunmi | `com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED`, string extra `data` | Confirmed. Broadcast output must be on (the default; mode switch is `com.sunmi.scanner.ACTION_BAR_DEVICES_SETTING`). [Scanner guide](https://file.cdn.sunmi.com/SUNMIDOCS/Barcode-Scanner-User-Guide-20201202.pdf) |
-| Honeywell | `com.honeywell.sample.action.BARCODE_DATA`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
+| Honeywell | `im.plrs.passbook.reader.action.HONEYWELL_SCAN`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
 | Urovo | `android.intent.ACTION_DECODE_DATA`, `barcode_string` | Action and extra confirmed, service package names unverified, so off. Needs the scanner output mode set to intent (`WEDGE_KEYBOARD_ENABLE` 0). [ScanManager](https://en.urovo.com/developer/android/device/ScanManager.html) |
 | Newland | `nlscan.action.SCANNER_RESULT`, `SCAN_BARCODE1` | Action and extra confirmed, service package names unverified, so off. Needs Output Mode "Output via API" in the scanner settings. [ScanDemo](https://github.com/NewlandAutoID/ScanDemo), [API handbook](https://d1bx683snmhtki.cloudfront.net/MobileTerminal/Newland_Android_PDA_API_Handbook.pdf) |
 
@@ -90,7 +90,20 @@ Broadcast hardening, per vendor. The receiver has to be exported because the sen
 
 "Confirmed" means the vendor documentation was checked, not the sender: any app can send these broadcasts, so reads are bounded and still need a valid code at the server.
 
-Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`.
+Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`. A native checkbox in the Settings dialog sets it (no web UI).
+
+Integrated engines (`ScanEngines`, `ScanEngineHandler`): a vendor is detected by an installed service package or by `Build.MANUFACTURER` (Datalogic has no known package, so only the maker finds it). Every read is parsed from the vendor's extras into a value and a symbology name; trailing CR and LF and a leading AIM identifier (`]` letter modifier) are stripped before the usual bounds. The scan event is unchanged: `source:'barcode'`, `value`. The frozen contract has no symbology or engine field, so those only reach the log as `scan.engine_read engine=<name> symbology=<name>`. Duplicates are dropped by `ScanGate` alone (1500 ms), the web's own dedupe is not repeated here. Added since the first vendors:
+
+| Vendor | Action and extras | Status |
+| --- | --- | --- |
+| Zebra | symbology in `com.symbol.datawedge.label_type` (`LABEL-TYPE-QRCODE`, `-CODE128`, `-PDF417`) | Confirmed. Also detected by maker. |
+| Sunmi | raw bytes in `source_byte` when `data` is absent | Confirmed. No symbology. |
+| Honeywell | claim `com.honeywell.aidc.action.ACTION_CLAIM_SCANNER` sent to `com.intermec.datacollectionservice` while resumed (`DPR_DATA_INTENT`, `DPR_DATA_INTENT_ACTION`); `dataBytes`, one-letter `codeId` (`j` Code 128, `s` QR, `r` PDF417, `w` Data Matrix, `z` Aztec, `b` Code 39) | Unverified, off. Extra names remembered, not checked on a device. |
+| Urovo | `barcode_type`, bytes in `barcode`; scan keys 520 to 523 consumed | Unverified, off. |
+| Newland | no symbology read (`SCAN_BARCODE_TYPE` is a number whose table is not confirmed) | Unverified, off. |
+| Datalogic | `com.datalogic.decodewedge.decode_action`, category `com.datalogic.decodewedge.decode_category`, `com.datalogic.decode.intentwedge.barcode_string`, `.barcode_type` | Unverified, off. Found by maker only. |
+
+Vendor scan keys (Zebra 102 to 104, Urovo 520 to 523) are consumed in `onKeyEvent` while that vendor is in use, so they never reach the WebView as typing. No key event is synthesised. The other vendors' trigger keys are not known, so none are consumed for them. Recorded intents and their expected reads are under `app/src/test/resources/scan-engines/<vendor>/` and replayed by `ScanEnginesTest`.
 
 Snapshots are sent at handshake, when NFC is started/stopped or its adapter changes, on activity pause/resume, and after camera permission results or camera availability callbacks. A new page must handshake again. The supplied `ReaderClient` keeps the legacy ready envelope in `reader.capabilities`; on an update it replaces `reader.capabilities.capabilities`, refreshes the legacy `nfc` boolean, and dispatches a `capabilities` event whose `detail` is the nested snapshot.
 
@@ -191,6 +204,9 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - When the page listed `scanSettle` it buzzes itself (a v2 `haptic`) and the app
   adds no native buzz on `result`. For a page without it the app keeps its
   100 ms buzz on `result`.
+
+### Scan engine limits
+Vendor broadcasts come from another app, so the receiver is exported. On API 34 and up a broadcast whose sender package is known and not the vendor's is dropped. Older versions, and vendors with no known package, cannot be checked. On a door device an untrusted app can still forge reads or block scanning by using up the rate limit or holding the scan gate. Managed fleets should block side-loading.
 
 ## Receipt acknowledgement (`scanAck`, additive, still v2)
 

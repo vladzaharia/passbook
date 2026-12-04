@@ -1,0 +1,15 @@
+{
+  "vendor": "urovo",
+  "verified": false,
+  "sender": "com.ubx.scanner",
+  "action": "android.intent.ACTION_DECODE_DATA",
+  "extras": {
+    "barcode_string": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "barcode_type": "QR Code",
+    "length": 0
+  },
+  "expect": {
+    "value": "PB7K-2MQX-9RTA-4HWD-3NVC-8JZE-5XGL-6YBP",
+    "symbology": "qr"
+  }
+}
