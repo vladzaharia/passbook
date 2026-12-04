@@ -1,0 +1,949 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/data-requests operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.getDataRequests",
+      "op": "GET /api/v1/data-requests",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id} operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.getDataRequestsById",
+      "op": "GET /api/v1/data-requests/{id}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id}/receipt operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.getDataRequestsByIdReceipt",
+      "op": "GET /api/v1/data-requests/{id}/receipt",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/data-requests operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeDataRequests",
+      "op": "GET /api/v1/me/data-requests",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/data-requests/{id}/export operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeDataRequestsByIdExport",
+      "op": "GET /api/v1/me/data-requests/{id}/export",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/data-requests/orgs operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeDataRequestsOrgs",
+      "op": "GET /api/v1/me/data-requests/orgs",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].orgId: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].orgId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.orgId: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.orgId: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts[].fit.omitted: field removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesBulkPrintByJobId",
+      "op": "GET /api/v1/passes/bulk-print/{jobId}",
+      "change": "200.parts[].fit.omitted: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/device/type operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/kiosk/config 200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.getScanKioskConfig",
+      "op": "GET /api/v1/scan/kiosk/config",
+      "change": "200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"connections:credentials\" removed",
+      "class": "breaking",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"connections:credentials\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"data-requests:read\" removed",
+      "class": "breaking",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"data-requests:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"data-requests:write\" removed",
+      "class": "breaking",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"data-requests:write\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"webhooks:read\" removed",
+      "class": "breaking",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"webhooks:read\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/data-requests operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.postDataRequests",
+      "op": "POST /api/v1/data-requests",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/approve operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.postDataRequestsByIdApprove",
+      "op": "POST /api/v1/data-requests/{id}/approve",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/decline operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.postDataRequestsByIdDecline",
+      "op": "POST /api/v1/data-requests/{id}/decline",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/extend operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.postDataRequestsByIdExtend",
+      "op": "POST /api/v1/data-requests/{id}/extend",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/withdraw operation removed",
+      "class": "breaking",
+      "operationId": "data-requests.postDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/data-requests/{id}/withdraw",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/me/data-requests operation removed",
+      "class": "breaking",
+      "operationId": "me.postMeDataRequests",
+      "op": "POST /api/v1/me/data-requests",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/me/data-requests/{id}/withdraw operation removed",
+      "class": "breaking",
+      "operationId": "me.postMeDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/me/data-requests/{id}/withdraw",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/heartbeat 200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanKioskHeartbeat",
+      "op": "POST /api/v1/scan/kiosk/heartbeat",
+      "change": "200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.scanner.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].allowedTypes[].includedFrom: enum value \"personal\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].view.suspended.includedFrom: enum value \"personal\" removed",
+      "note": ""
+    }
+  ]
+}
