@@ -192,9 +192,17 @@ describe('the grant', () => {
   });
 
   it('works once, and never after ten minutes', async () => {
-    const { href } = await grantOf((await printed()).print.code);
+    const { print } = await printed();
+    const { href } = await grantOf(print.code);
     const download = await grantGet(href);
     expect(download.status).toBe(200);
+    expect(
+      await first(
+        kit.env.DB,
+        'SELECT 1 FROM pass_personalization_windows w JOIN pass_prints p ON p.pass_id = w.pass_id WHERE p.id = ?',
+        [print.id],
+      ),
+    ).not.toBeNull();
     expect(download.headers.get('cache-control')).toContain('no-store');
     expect(download.headers.get('content-type')).toContain('pkpass');
     expect(await refusal(await grantGet(href))).toContain('PRINT_CLAIM_REFUSED');
