@@ -1,6 +1,6 @@
 import { z } from 'zod';
+import { DEVICE_TYPES } from '../scan-roles.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
-import { DeviceTypeSchema } from './scan-device-type.ts';
 import {
   ScanHelpKindSchema,
   ScanHelpLevelSchema,
@@ -70,8 +70,8 @@ export const ScannerStatusChangedDataSchema = z.object({
 export const ScannerTypeChangedDataSchema = z.object({
   scannerId: IdSchema,
   sessionId: IdSchema,
-  from: DeviceTypeSchema,
-  to: DeviceTypeSchema,
+  from: z.enum(DEVICE_TYPES),
+  to: z.enum(DEVICE_TYPES),
 });
 
 export const SCAN_HELP_WEBHOOK_DATA = {
