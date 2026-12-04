@@ -81,6 +81,7 @@ export function DeviceSheet({
           revision,
         });
         next = switched.configRevision;
+        setRevision(next);
       }
       const rest = {
         ...(name.trim() !== device.name ? { name: name.trim() } : {}),

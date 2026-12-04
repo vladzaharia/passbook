@@ -70,4 +70,56 @@ describe('device sheet layout', () => {
       await within(dialog).findByText('This device is too small for a Console.'),
     ).toBeInTheDocument();
   });
+
+  it('keeps the edits and Save when the switch worked and the PATCH failed', async () => {
+    let switched = false;
+    const current = () => {
+      const next = structuredClone(managedSession);
+      const first = next.devices[0];
+      if (first && switched) {
+        first.configRevision = 2;
+        first.type = 'scanner';
+        first.view = { type: 'scanner' };
+        first.surface = 'phone';
+      }
+      return next;
+    };
+    const { device } = await open({
+      '/api/v1/scanning-sessions/session-1': () => json(current()),
+      '/api/v1/scanning-sessions': () => json({ items: [current()], nextCursor: null }),
+      '/api/v1/scanning-sessions/session-1/devices/device-1/type': () => {
+        switched = true;
+        return json({
+          ...structuredClone(managedSession.devices[0]),
+          type: 'scanner',
+          configRevision: 2,
+          typeStatus: null,
+          resolved: { type: 'scanner', shows: 'scanner', reason: null },
+          warnings: [],
+          refusal: null,
+        });
+      },
+      '/api/v1/scanning-sessions/session-1/devices/device-1': () =>
+        json(
+          {
+            type: 'about:blank',
+            title: 'Bad',
+            status: 422,
+            code: 'INVALID',
+            detail: 'Name taken.',
+          },
+          422,
+        ),
+    });
+    expect(device.configRevision).toBe(1);
+    const dialog = await screen.findByRole('dialog', { name: 'Configure Admin phone' });
+    const name = within(dialog).getByLabelText(/Device name/);
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Renamed');
+    await userEvent.click(within(dialog).getByRole('button', { name: /Handheld/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save device' }));
+    expect(await within(dialog).findAllByText('Name taken.')).toHaveLength(1);
+    expect(name).toHaveValue('Renamed');
+    expect(within(dialog).getByRole('button', { name: 'Save device' })).toBeEnabled();
+  });
 });
