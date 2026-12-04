@@ -39,8 +39,13 @@ describe('days', () => {
     expect(out?.map((d) => d.date)).toEqual(['2027-04-12', '2027-04-13']);
   });
 
-  it('a bare date (midnight Z) is that calendar day in every zone', () => {
-    const out = days({ validFrom: '2027-04-13T00:00:00Z', validUntil: '2027-04-15T00:00:00Z' }, LA);
+  it('an event at midnight UTC is an instant: the evening before in a US zone', () => {
+    const out = days({ start: '2027-04-13T00:00:00Z', end: '2027-04-14T20:00:00Z' }, LA);
+    expect(out?.map((d) => d.date)).toEqual(['2027-04-12', '2027-04-13', '2027-04-14']);
+  });
+
+  it('a plain date is that calendar day in every zone', () => {
+    const out = days({ validFrom: '2027-04-13', validUntil: '2027-04-15' }, LA);
     expect(out?.map((d) => d.date)).toEqual(['2027-04-13', '2027-04-14', '2027-04-15']);
   });
 

@@ -37835,6 +37835,24 @@
               ]
             }
           },
+          "offered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ]
+            }
+          },
           "baseline": {
             "type": "object",
             "properties": {
@@ -42793,6 +42811,7 @@
           "rank",
           "defaultFor",
           "slots",
+          "offered",
           "baseline",
           "regionFaces",
           "regionRules"
@@ -154309,6 +154328,12 @@
                       "locked": false,
                       "hideable": false,
                       "editable": true
+                    }
+                  ],
+                  "offered": [
+                    {
+                      "id": "daypass-bold",
+                      "type": "generic"
                     }
                   ],
                   "baseline": {

@@ -9216,6 +9216,12 @@
      "editable": false
     }
    ],
+   "offered": [
+    {
+     "id": "x",
+     "type": "x"
+    }
+   ],
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}

@@ -18672,6 +18672,7 @@ type PrintDesignsRetrieveResponse struct {
 	Rank        int64                                        `json:"rank"`
 	DefaultFor  []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
 	Slots       []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	Offered     []PrintDesignsRetrieveResponseOfferedItem    `json:"offered"`
 	Baseline    PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
 	RegionFaces PrintDesignsRetrieveResponseRegionFaces      `json:"regionFaces"`
 	RegionRules PrintDesignsRetrieveResponseRegionRules      `json:"regionRules"`
@@ -19541,6 +19542,11 @@ type PrintDesignsRetrieveResponseBaselineStubItem9 struct {
 type PrintDesignsRetrieveResponseDefaultForItem struct {
 	Kind   string `json:"kind"`
 	Format string `json:"format"`
+}
+
+type PrintDesignsRetrieveResponseOfferedItem struct {
+	ID   string `json:"id"`
+	Type string `json:"type"`
 }
 
 type PrintDesignsRetrieveResponseOptionsItem struct {

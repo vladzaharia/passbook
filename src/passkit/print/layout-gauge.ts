@@ -139,8 +139,11 @@ function bar(
 
 export const drawGauge: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'gauge'>;
-  const { times, zone } = ctx.input.content;
-  const g = gaugeSpans(s.scale, times?.[s.from], times?.[s.to], zone);
+  const { times, zone, dateOnly } = ctx.input.content;
+  const g = gaugeSpans(s.scale, times?.[s.from], times?.[s.to], zone, {
+    from: dateOnly?.includes(s.from) === true,
+    to: dateOnly?.includes(s.to) === true,
+  });
   if (!g) return undefined;
   const mono = derivedMono(ctx);
   const items = s.shape === 'ring' ? ring(ctx, s, p.rect, g, mono) : bar(ctx, s, p.rect, g, mono);
