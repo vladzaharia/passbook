@@ -47,7 +47,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -85,7 +85,7 @@
             "valign": "top"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"
@@ -134,7 +134,7 @@
             }
           },
           {
-            "id": "table",
+            "id": "facts-table",
             "type": "facts",
             "bind": {
               "role": "facts"
@@ -386,7 +386,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -424,7 +424,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -473,7 +473,7 @@
               }
             },
             {
-              "id": "table",
+              "id": "facts-table",
               "type": "facts",
               "bind": {
                 "role": "facts"
@@ -724,7 +724,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -762,7 +762,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -811,7 +811,7 @@
               }
             },
             {
-              "id": "table",
+              "id": "facts-table",
               "type": "facts",
               "bind": {
                 "role": "facts"
@@ -1062,7 +1062,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -1100,7 +1100,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -1149,7 +1149,7 @@
               }
             },
             {
-              "id": "table",
+              "id": "facts-table",
               "type": "facts",
               "bind": {
                 "role": "facts"
@@ -1400,7 +1400,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -1438,7 +1438,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -1487,7 +1487,7 @@
               }
             },
             {
-              "id": "table",
+              "id": "facts-table",
               "type": "facts",
               "bind": {
                 "role": "facts"
@@ -1741,7 +1741,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -1779,7 +1779,7 @@
             "valign": "top"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"
@@ -1828,7 +1828,7 @@
             }
           },
           {
-            "id": "table",
+            "id": "facts-table",
             "type": "facts",
             "bind": {
               "role": "facts"
@@ -2055,7 +2055,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -2093,7 +2093,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -2142,7 +2142,7 @@
               }
             },
             {
-              "id": "table",
+              "id": "facts-table",
               "type": "facts",
               "bind": {
                 "role": "facts"
@@ -2371,7 +2371,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -2409,7 +2409,7 @@
             "valign": "top"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"
@@ -2595,7 +2595,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -2633,7 +2633,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -2818,7 +2818,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -2856,7 +2856,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -3041,7 +3041,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -3079,7 +3079,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -3264,7 +3264,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -3302,7 +3302,7 @@
               "valign": "top"
             },
             {
-              "id": "kind",
+              "id": "admission",
               "type": "text",
               "bind": {
                 "role": "type"
@@ -3487,7 +3487,7 @@
               "plate": "bg"
             },
             {
-              "id": "brand",
+              "id": "org-name",
               "type": "text",
               "bind": {
                 "role": "brand"
@@ -3534,9 +3534,9 @@
               "size": [22, 13],
               "colour": "fg",
               "box": {
-                "l": 52,
+                "l": 50,
                 "t": 4,
-                "w": 35,
+                "w": 34,
                 "h": 6.2
               },
               "lines": 1,
@@ -3729,7 +3729,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -3749,7 +3749,7 @@
             "valign": "middle"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"
@@ -3888,7 +3888,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -3908,7 +3908,7 @@
             "valign": "middle"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"
@@ -4078,7 +4078,7 @@
             "plate": "bg"
           },
           {
-            "id": "brand",
+            "id": "org-name",
             "type": "text",
             "bind": {
               "role": "brand"
@@ -4098,7 +4098,7 @@
             "valign": "middle"
           },
           {
-            "id": "kind",
+            "id": "admission",
             "type": "text",
             "bind": {
               "role": "type"

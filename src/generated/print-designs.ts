@@ -73,7 +73,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 29,
                   "t": 12,
@@ -117,7 +117,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 146.33,
                   "t": 12,
@@ -172,7 +172,7 @@ const REGISTRY: {
                 "role": "accent"
               },
               {
-                "id": "table",
+                "id": "facts-table",
                 "box": {
                   "l": 12,
                   "t": 75.08,
@@ -512,7 +512,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 29,
                     "t": 12,
@@ -556,7 +556,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 142.2,
                     "t": 12,
@@ -611,7 +611,7 @@ const REGISTRY: {
                   "role": "accent"
                 },
                 {
-                  "id": "table",
+                  "id": "facts-table",
                   "box": {
                     "l": 12,
                     "t": 75.08,
@@ -950,7 +950,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 33,
                     "t": 12,
@@ -994,7 +994,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 190.78,
                     "t": 12,
@@ -1049,7 +1049,7 @@ const REGISTRY: {
                   "role": "accent"
                 },
                 {
-                  "id": "table",
+                  "id": "facts-table",
                   "box": {
                     "l": 12,
                     "t": 105.12,
@@ -1388,7 +1388,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 29,
                     "t": 12,
@@ -1432,7 +1432,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 146.33,
                     "t": 12,
@@ -1487,7 +1487,7 @@ const REGISTRY: {
                   "role": "accent"
                 },
                 {
-                  "id": "table",
+                  "id": "facts-table",
                   "box": {
                     "l": 12,
                     "t": 85.08,
@@ -1826,7 +1826,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 33,
                     "t": 12,
@@ -1870,7 +1870,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 190.78,
                     "t": 12,
@@ -1925,7 +1925,7 @@ const REGISTRY: {
                   "role": "accent"
                 },
                 {
-                  "id": "table",
+                  "id": "facts-table",
                   "box": {
                     "l": 12,
                     "t": 105.12,
@@ -2267,7 +2267,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 21,
                   "t": 8,
@@ -2311,7 +2311,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 147.93,
                   "t": 8,
@@ -2366,7 +2366,7 @@ const REGISTRY: {
                 "role": "accent"
               },
               {
-                "id": "table",
+                "id": "facts-table",
                 "box": {
                   "l": 8,
                   "t": 45.03,
@@ -2681,7 +2681,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 21,
                     "t": 8,
@@ -2725,7 +2725,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 143.8,
                     "t": 8,
@@ -2780,7 +2780,7 @@ const REGISTRY: {
                   "role": "accent"
                 },
                 {
-                  "id": "table",
+                  "id": "facts-table",
                   "box": {
                     "l": 8,
                     "t": 45.03,
@@ -3097,7 +3097,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 16.4,
                   "t": 6.4,
@@ -3141,7 +3141,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 96.39,
                   "t": 6.4,
@@ -3398,7 +3398,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 16.4,
                     "t": 6.4,
@@ -3442,7 +3442,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 68.87,
                     "t": 6.4,
@@ -3698,7 +3698,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 16.4,
                     "t": 6.4,
@@ -3742,7 +3742,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 112.27,
                     "t": 6.4,
@@ -3998,7 +3998,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 16.4,
                     "t": 6.4,
@@ -4042,7 +4042,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 71.95,
                     "t": 6.4,
@@ -4298,7 +4298,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 12,
                     "t": 4,
@@ -4344,9 +4344,9 @@ const REGISTRY: {
                 {
                   "id": "hero",
                   "box": {
-                    "l": 52,
+                    "l": 50,
                     "t": 4,
-                    "w": 35,
+                    "w": 34,
                     "h": 6.2
                   },
                   "type": "text",
@@ -4598,7 +4598,7 @@ const REGISTRY: {
                   "plate": "bg"
                 },
                 {
-                  "id": "brand",
+                  "id": "org-name",
                   "box": {
                     "l": 16.4,
                     "t": 6.4,
@@ -4642,7 +4642,7 @@ const REGISTRY: {
                   "colour": "fg"
                 },
                 {
-                  "id": "kind",
+                  "id": "admission",
                   "box": {
                     "l": 116.4,
                     "t": 6.4,
@@ -4913,7 +4913,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 13.5,
                   "t": 3.5,
@@ -4936,7 +4936,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 56,
                   "t": 3.5,
@@ -5097,7 +5097,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 12.5,
                   "t": 3,
@@ -5120,7 +5120,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 56,
                   "t": 3,
@@ -5314,7 +5314,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "brand",
+                "id": "org-name",
                 "box": {
                   "l": 12.5,
                   "t": 3,
@@ -5337,7 +5337,7 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "kind",
+                "id": "admission",
                 "box": {
                   "l": 56,
                   "t": 3,
@@ -24285,4 +24285,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"banner":{"aliases":[],"slots":["band","band-edge","bg","brand","code","credit","cv","event","extras","fold","foot-rule","hero","kind","logo","low-rule","meta","panel","r-details","r-foot","r-info","r-lead","rule","table","typed"]},"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"banner":{"aliases":[],"slots":["admission","band","band-edge","bg","code","credit","cv","event","extras","facts-table","fold","foot-rule","hero","logo","low-rule","meta","org-name","panel","r-details","r-foot","r-info","r-lead","rule","typed"]},"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
