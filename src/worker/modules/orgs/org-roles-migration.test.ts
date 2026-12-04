@@ -2,6 +2,8 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { fixtures, makeApiKey, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { rule } from '../idp/access-test-fixtures.ts';
+import { ruleSources } from '../idp/repo-sources.ts';
 
 const ORG_ROLES_MIGRATION = '0520_org_roles.sql';
 const db = env.DB;
@@ -47,6 +49,7 @@ describe(`${ORG_ROLES_MIGRATION}`, () => {
     // The insert guards name the new set; lift them to plant rows as they stood before the migration.
     await run(db, 'DROP TRIGGER org_memberships_roles_valid');
     await run(db, 'DROP TRIGGER org_invitations_roles_valid');
+    await run(db, 'DROP TRIGGER idp_group_rules_valid');
     const publisher = await membership(org.id, ['template_publisher']);
     const both = await membership(org.id, [
       'template_reviewer',
@@ -61,7 +64,54 @@ describe(`${ORG_ROLES_MIGRATION}`, () => {
       roles: ['read_only', 'pass_operator', 'template_publisher'],
     });
 
+    const admin1 = await makeUser(f);
+    await run(
+      db,
+      "INSERT INTO idp_groups (key, kind, friendly_name, created_by, created_at) VALUES ('g_rules', 'custom', 'g', NULL, 1)",
+    );
+    const filter = await rule(f, 'g_rules', org.id, admin1.id, ['pass_operator', 'read_only']);
+    const filterAdmin = await rule(f, 'g_rules', org.id, admin1.id, [
+      'org_admin',
+      'template_publisher',
+      'template_publisher',
+      'template_author',
+    ]);
+    const viewer = await membership(org.id, ['read_only']);
+
     for (const query of queries()) await run(db, query);
+
+    const rules = async (id: string) =>
+      JSON.parse(
+        (
+          await first<{ org_roles: string }>(
+            db,
+            'SELECT org_roles FROM idp_group_rules WHERE id = ?',
+            [id],
+          )
+        )?.org_roles ?? 'null',
+      );
+    // A group rule is an any-of filter: no collapse, Manager joins beside Issuer, a Viewer still matches.
+    expect(await rules(filter)).toEqual(['pass_operator', 'read_only', 'manager']);
+    expect(await rules(filterAdmin)).toEqual(['org_admin', 'template_reviewer', 'template_author']);
+    const viewerUser = await first<{ user_id: string }>(
+      db,
+      'SELECT user_id FROM org_memberships WHERE id = ?',
+      [viewer.id],
+    );
+    expect((await ruleSources(db, viewerUser?.user_id ?? '')).map((r) => r.rule_id)).toContain(
+      filter,
+    );
+    const audits = await all<{ action: string; target_id: string }>(
+      db,
+      "SELECT action, target_id FROM audit_log WHERE json_extract(detail, '$.migration') = '0520'",
+    );
+    expect(
+      audits
+        .filter((a) => a.action === 'org_membership.roles')
+        .map((a) => a.target_id)
+        .sort(),
+    ).toEqual([publisher.id, both.id, levels.id, admin.id].sort());
+    expect(audits.some((a) => a.action === 'api_key.roles' && a.target_id === key.id)).toBe(true);
 
     expect(await rolesOf('org_memberships', publisher.id)).toEqual(['template_reviewer']);
     expect(await rolesOf('org_memberships', both.id)).toEqual([
@@ -106,5 +156,14 @@ describe(`${ORG_ROLES_MIGRATION}`, () => {
     const more = await membership(org.id, ['manager', 'billing']);
     expect(await rolesOf('org_memberships', more.id)).toEqual(['manager', 'billing']);
     await expect(membership(org.id, ['template_publisher'])).rejects.toThrow(/invalid role names/);
+    await expect(membership(org.id, ['manager', 'read_only'])).rejects.toThrow(
+      /invalid role names/,
+    );
+    await expect(membership(org.id, ['org_admin', 'billing'])).rejects.toThrow(
+      /invalid role names/,
+    );
+    await expect(invitation(org.id, ['manager', 'pass_operator'])).rejects.toThrow(
+      /invalid role names/,
+    );
   });
 });

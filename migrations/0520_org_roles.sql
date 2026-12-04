@@ -1,12 +1,31 @@
 -- Org roles become one level (Admin, Manager, Issuer, Viewer) plus add-ons (Designer, Approver, Integrations, Billing).
 -- template_publisher is gone: every stored occurrence is template_reviewer, once. A row that holds several levels keeps the
 -- highest (org_admin > manager > pass_operator > read_only); a row that holds org_admin keeps only org_admin.
+-- An IdP group rule is an any-of filter, not a grant: it only renames template_publisher, dedupes, and adds manager
+-- beside pass_operator (Manager sits above Issuer, so a rule that matched Issuers keeps matching them). Never collapsed.
+-- Every rewritten membership, invitation and key gets one audit row (system actor, the roles before).
+-- Org roles are read live from these rows (access_revision moves with org and user status only), so no revision moves.
 -- The immutability triggers are dropped around the rewrite and recreated as they were (0029, 0142, 0218, joined_at).
 
 DROP TRIGGER org_memberships_immutable;
 DROP TRIGGER org_invitations_immutable;
 DROP TRIGGER idp_group_rules_immutable;
 DROP TRIGGER api_keys_v2_immutable;
+
+INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
+SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'org_membership.roles', 'org_membership', id,
+  json_object('migration', '0520', 'before', json(roles))
+FROM org_memberships WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+
+INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
+SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'org_invitation.roles', 'org_invitation', id,
+  json_object('migration', '0520', 'before', json(roles))
+FROM org_invitations WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
+
+INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
+SELECT CAST(strftime('%s', 'now') AS INTEGER) * 1000, org_id, 'system', NULL, 'api_key.roles', 'api_key', id,
+  json_object('migration', '0520', 'before', json(roles))
+FROM api_keys WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
 
 UPDATE org_memberships SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
     ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
@@ -20,11 +39,14 @@ UPDATE org_invitations SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(rol
       ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END
 WHERE (json_array_length(roles) > 1 OR roles LIKE '%template_publisher%');
 
-UPDATE idp_group_rules SET org_roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(org_roles) WHERE value = 'org_admin') THEN '["org_admin"]'
-    ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(org_roles))
-      WHERE v NOT IN ('org_admin','manager','pass_operator','read_only') OR v = (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(org_roles)) WHERE v IN ('org_admin','manager','pass_operator','read_only') ORDER BY CASE v WHEN 'org_admin' THEN 1 WHEN 'manager' THEN 2 WHEN 'pass_operator' THEN 3 ELSE 4 END LIMIT 1)
-      ORDER BY CASE v WHEN 'manager' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'read_only' THEN 3 WHEN 'template_author' THEN 4 WHEN 'template_reviewer' THEN 5 WHEN 'integration_admin' THEN 6 ELSE 7 END)) END
-WHERE org_roles IS NOT NULL AND (json_array_length(org_roles) > 1 OR org_roles LIKE '%template_publisher%');
+UPDATE idp_group_rules SET org_roles = (
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM json_each(a) WHERE value = 'pass_operator') AND NOT EXISTS (SELECT 1 FROM json_each(a) WHERE value = 'manager')
+    THEN json_insert(a, '$[#]', 'manager') ELSE a END
+  FROM (SELECT json_group_array(v) AS a FROM (
+    SELECT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v, min(key) AS k
+    FROM json_each(org_roles) GROUP BY v ORDER BY k))
+)
+WHERE org_roles IS NOT NULL AND (org_roles LIKE '%template_publisher%' OR org_roles LIKE '%pass_operator%');
 
 UPDATE api_keys SET roles = CASE WHEN EXISTS (SELECT 1 FROM json_each(roles) WHERE value = 'org_admin') THEN '["org_admin"]'
     ELSE (SELECT json_group_array(v) FROM (SELECT v FROM (SELECT DISTINCT CASE value WHEN 'template_publisher' THEN 'template_reviewer' ELSE value END AS v FROM json_each(roles))
@@ -68,12 +90,14 @@ BEGIN
   ) THEN RAISE(ABORT, 'api key retirement is set once, before expiry') END;
 END;
 
--- Role names are checked once at insert: the new set.
+-- Role names are checked once at insert: the new set, one level at most, no add-on beside org_admin. Group rules are filters: names and duplicates only.
 DROP TRIGGER IF EXISTS org_memberships_roles_valid;
 CREATE TRIGGER org_memberships_roles_valid BEFORE INSERT ON org_memberships
 WHEN json_type(NEW.roles) IS NOT 'array'
   OR EXISTS (SELECT 1 FROM json_each(NEW.roles) r WHERE r.type != 'text' OR r.value NOT IN ('org_admin','manager','pass_operator','read_only','integration_admin','template_author','template_reviewer','billing'))
   OR (SELECT count(*) FROM json_each(NEW.roles)) != (SELECT count(DISTINCT value) FROM json_each(NEW.roles))
+  OR (SELECT count(*) FROM json_each(NEW.roles) WHERE value IN ('org_admin','manager','pass_operator','read_only')) > 1
+  OR (EXISTS (SELECT 1 FROM json_each(NEW.roles) WHERE value = 'org_admin') AND json_array_length(NEW.roles) > 1)
 BEGIN SELECT RAISE(ABORT, 'invalid role names'); END;
 
 DROP TRIGGER IF EXISTS org_invitations_roles_valid;
@@ -81,6 +105,8 @@ CREATE TRIGGER org_invitations_roles_valid BEFORE INSERT ON org_invitations
 WHEN json_type(NEW.roles) IS NOT 'array'
   OR EXISTS (SELECT 1 FROM json_each(NEW.roles) r WHERE r.type != 'text' OR r.value NOT IN ('org_admin','manager','pass_operator','read_only','integration_admin','template_author','template_reviewer','billing'))
   OR (SELECT count(*) FROM json_each(NEW.roles)) != (SELECT count(DISTINCT value) FROM json_each(NEW.roles))
+  OR (SELECT count(*) FROM json_each(NEW.roles) WHERE value IN ('org_admin','manager','pass_operator','read_only')) > 1
+  OR (EXISTS (SELECT 1 FROM json_each(NEW.roles) WHERE value = 'org_admin') AND json_array_length(NEW.roles) > 1)
 BEGIN SELECT RAISE(ABORT, 'invalid role names'); END;
 
 DROP TRIGGER IF EXISTS idp_group_rules_valid;
