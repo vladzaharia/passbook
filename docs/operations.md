@@ -158,6 +158,7 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
 | `IDENTITY_ROTATION_FAILED` | wallet | A managed identity rotation failed. |
 | `WALLET_SAMSUNG_SERVED_UNCONFIRMED` | wallet | A Samsung revoke closed a card that was served but never confirmed; the card may still be on a device. |
+| `WALLET_CREDENTIAL_REVOKED_WITH_PINS` | wallet | A wallet credential was revoked while unretired cards still pin one of its versions; their retirement may fail. |
 | `ALERT_TEST` | wallet | `POST /api/v1/platform/alerts/test` (platform admin, recent sign-in) sends a test alert. |
 | `binding.unsafe_config` | polaris-binding | The binding refused an unsafe config. |
 | `binding.drift` | polaris-binding | Polaris ID state drifted from the ledger. |
