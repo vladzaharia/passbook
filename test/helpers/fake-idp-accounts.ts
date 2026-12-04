@@ -28,9 +28,22 @@ export function accountMethods(
 > {
   const { accounts, refuse, account, protect, lease } = env;
   return {
-    async setProtectedMember() {
+    async setProtectedMember(subject, role, member, ctx) {
+      // `failNext(code, 'setProtectedMember')` refuses (IDP_BREAKER, IDP_FROZEN...); `frozen` refuses on its own.
       env.enter('setProtectedMember', true);
-      return { result: 'already', dryRun: false };
+      const a = account(subject);
+      if (a.roles.has(role) === member) return { result: 'already', dryRun: false };
+      const isDry = env.dry(
+        ctx.dryRun,
+        role === 'platform_admin' ? (member ? 'admin_change' : 'admin_remove') : 'users_change',
+      );
+      if (!isDry) {
+        if (!member) env.removal();
+        env.write();
+        if (member) a.roles.add(role);
+        else a.roles.delete(role);
+      }
+      return { result: member ? 'added' : 'removed', dryRun: isDry };
     },
     async findByVerifiedEmail(email) {
       env.enter('findByVerifiedEmail');
