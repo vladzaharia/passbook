@@ -206,7 +206,7 @@ export function ChangePage({ search }: { search: ChangeSearch }) {
       />
     );
   else
-    body = (
+    return (
       <Wiz
         key={JSON.stringify(selection)}
         orgId={orgId}

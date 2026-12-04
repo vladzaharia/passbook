@@ -96,6 +96,22 @@ describe('Change run page', () => {
     expect(screen.getByText('Undo from the change’s page.')).toBeInTheDocument();
   });
 
+  it('ends a void as N passes voided', async () => {
+    setup(
+      change({
+        patch: { $void: true },
+        counts: { targeted: 2, updated: 2, unchanged: 0, overBudget: 0, failed: 0 },
+      }),
+    );
+    expect(await screen.findByRole('heading', { name: '2 passes voided' })).toBeInTheDocument();
+  });
+
+  it('leaves the devices line out when nothing was updated', async () => {
+    setup(change({ counts: { targeted: 2, updated: 0, unchanged: 2, overBudget: 0, failed: 0 } }));
+    await screen.findByRole('heading', { name: '0 passes changed' });
+    expect(screen.queryByText('Devices refresh.')).not.toBeInTheDocument();
+  });
+
   it('leaves the undo line out when the run cannot be undone', async () => {
     setup(
       change({
@@ -136,7 +152,7 @@ describe('Change run page', () => {
 
   it('reads a run booked for now as starting, not scheduled', async () => {
     setup(change({ state: 'scheduled', at: Date.now() + 5_000, finishedAt: null }));
-    expect((await screen.findAllByText('Starting')).length).toBeGreaterThanOrEqual(2);
+    expect(await screen.findAllByText('Starting')).toHaveLength(3);
     expect(screen.queryByText(/^Starts /)).not.toBeInTheDocument();
   });
 

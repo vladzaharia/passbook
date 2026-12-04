@@ -26,7 +26,7 @@ export function runWizard(b: BroadcastDto, ended: boolean, soon: boolean): Wizar
       id: 'holders',
       title: C.steps.holders,
       heading: C.headings.holders,
-      summary: b.notify ? 'Notify' : 'Silent',
+      summary: b.notify ? C.holders.tell : C.holders.quiet,
       ...(void_ ? { skip: true } : {}),
     },
     {
@@ -43,7 +43,9 @@ export function runWizard(b: BroadcastDto, ended: boolean, soon: boolean): Wizar
       ...d,
       state:
         i === index ? (ended ? 'done' : 'current') : 'skip' in d && d.skip ? 'skipped' : 'done',
+      ...(i === index ? {} : { locked: true }),
     })),
+    lockedReason: C.run.locked,
     mode: 'create',
     index,
     id: 'run',
