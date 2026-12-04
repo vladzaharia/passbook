@@ -1,6 +1,7 @@
 import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
+import type { NativeReadersDeps } from '../input/native-readers.ts';
 import {
   departure,
   liveIds,
@@ -37,6 +38,8 @@ interface Deps {
   diagnostics(body: ScanAppDiagnostics): Promise<unknown>;
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
   fail(key: string): void;
+  /** External readers: attach point and settings from the reader runtime. */
+  readers?: Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'>;
 }
 
 /** The app bridge: reads in, verdicts and customer display status out. Null outside a native shell. */
@@ -91,6 +94,7 @@ export function createNativeRuntime(d: Deps) {
       mine = on ? haptic : null;
       setHapticSender(mine);
     },
+    readers: d.readers,
     shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
