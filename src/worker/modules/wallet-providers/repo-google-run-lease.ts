@@ -74,3 +74,19 @@ export function leasedStepper(
     lease.attempt = next;
   };
 }
+
+/** Extends the lease of the claim `attempt` returned, for work inside a step that outlasts one lease. */
+export async function renewRunLease(
+  db: D1Database,
+  id: string,
+  attempt: number,
+  leaseUntil: number,
+): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE identity_runs SET lease_until = ?
+     WHERE id = ? AND provider = 'google' AND attempt = ? AND state IN ('queued', 'running')`,
+    [leaseUntil, id, attempt],
+  );
+  return changes === 1;
+}
