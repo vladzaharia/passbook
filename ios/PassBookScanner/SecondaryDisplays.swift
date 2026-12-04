@@ -1,0 +1,165 @@
+import UIKit
+import WebKit
+
+/// One secondary screen's content slot. The app's scene delegates provide the real ones; tests provide fakes.
+@MainActor
+protocol DisplaySurface: AnyObject {
+    /// CSS px after bar insets.
+    var size: CGSize { get }
+    func show(url: URL)
+    /// `json` is the serialized message, relayed to the page as `PassBookCustomerDisplay.onmessage({data})`.
+    func post(_ json: String)
+    /// Back to what the slot shows without a role.
+    func clear()
+}
+
+/// Where `SceneRoles` learns what screens exist.
+@MainActor
+protocol DisplaySource: AnyObject {
+    var deviceKind: String { get }
+    var coverSize: CGSize? { get }
+    var coverOffered: Bool { get }
+    var surfaces: [SecondaryRegion: DisplaySurface] { get }
+    var onChange: (() -> Void)? { get set }
+}
+
+/// The surfaces the app's secondary scenes registered. One per region; a second external display is not used.
+@MainActor
+final class SecondaryDisplayHosts: DisplaySource {
+    static let shared = SecondaryDisplayHosts()
+
+    private(set) var surfaces: [SecondaryRegion: DisplaySurface] = [:]
+    var onChange: (() -> Void)?
+    var coverOffered: Bool {
+        if #available(iOS 27.1, *) { return true }
+        return false
+    }
+    var coverSize: CGSize? { DeviceProfile.coverSize(machine: DeviceProfile.machine) }
+    var deviceKind: String {
+        if UIDevice.current.userInterfaceIdiom == .pad { return "tablet" }
+        return coverSize == nil ? "phone" : "foldable"
+    }
+
+    func add(_ surface: DisplaySurface, as region: SecondaryRegion) {
+        guard surfaces[region] == nil else { return }
+        surfaces[region] = surface
+        onChange?()
+    }
+
+    func remove(_ surface: DisplaySurface, from region: SecondaryRegion) {
+        guard surfaces[region] === surface else { return }
+        surfaces[region] = nil
+        onChange?()
+    }
+}
+
+/// A scene's window as a slot: `base` shows until a role is assigned and again when it goes Off.
+@MainActor
+final class SceneSurface: DisplaySurface {
+    private let window: UIWindow
+    private let base: UIViewController
+    private var generic: SecondaryDisplayViewController?
+
+    init(window: UIWindow, base: UIViewController) {
+        self.window = window
+        self.base = base
+    }
+
+    var size: CGSize {
+        let insets = window.safeAreaInsets
+        return CGSize(width: window.bounds.width - insets.left - insets.right,
+                      height: window.bounds.height - insets.top - insets.bottom)
+    }
+
+    func show(url: URL) {
+        let controller = SecondaryDisplayViewController(url: url)
+        generic = controller
+        window.rootViewController = controller
+    }
+
+    func post(_ json: String) { generic?.post(json) }
+
+    func clear() {
+        generic = nil
+        window.rootViewController = base
+    }
+}
+
+/// A role's page on a secondary screen. It gets `PassBookCustomerDisplay` and no `PassBookNative`: no bridge op reaches the app from here.
+@MainActor
+final class SecondaryDisplayViewController: UIViewController, WKNavigationDelegate {
+    private let url: URL
+    private var webView: WKWebView!
+
+    init(url: URL) {
+        self.url = url
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func loadView() {
+        let userContent = WKUserContentController()
+        userContent.addUserScript(WKUserScript(source: CustomerDisplayModel.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        configuration.userContentController = userContent
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = self
+        webView.isOpaque = false
+        webView.backgroundColor = .systemBackground
+        webView.scrollView.isScrollEnabled = false
+        webView.accessibilityIdentifier = "passbook-secondary-display"
+        view = webView
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        load()
+    }
+
+    private func load() { webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)) }
+
+    func post(_ json: String) {
+        guard NavigationPolicy.isBridgeURL(webView.url),
+              let data = try? JSONSerialization.data(withJSONObject: [json]),
+              let argument = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        guard navigationAction.targetFrame?.isMainFrame == true, NavigationPolicy.isBridgeURL(navigationAction.request.url) else {
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
+}
+
+/// The external display's scene (`UIWindowSceneSessionRoleExternalDisplayNonInteractive`): black until a role arrives.
+@MainActor
+final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
+    var window: UIWindow?
+    private var surface: SceneSurface?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let base = UIViewController()
+        base.view.backgroundColor = .black
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = base
+        window.makeKeyAndVisible()
+        self.window = window
+        let surface = SceneSurface(window: window, base: base)
+        self.surface = surface
+        SecondaryDisplayHosts.shared.add(surface, as: .external)
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        if let surface { SecondaryDisplayHosts.shared.remove(surface, from: .external) }
+        surface = nil
+        window = nil
+    }
+}
