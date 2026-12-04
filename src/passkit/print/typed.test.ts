@@ -103,12 +103,13 @@ describe('typed print code', () => {
     for (const t of texts) expect(t.size).toBeCloseTo(8 * PT, 6);
   });
 
-  it('is set in exact ink and centred in the slot', () => {
+  it('is set in exact ink and starts at the left edge of the slot', () => {
     const { texts } = typed('card-landscape', 'cr80', 40, 2);
     for (const t of texts) expect(t.color).toBe(INK);
     const row = texts.slice(0, 4);
     const [first, last] = [row[0], row[3]];
-    expect((first?.x ?? 0) - 2).toBeCloseTo(2 + 40 - ((last?.x ?? 0) + (last?.width ?? 0)), 6);
+    expect(first?.x).toBeCloseTo(2, 6);
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(2 + 40);
   });
 
   it('prints the whole code, whatever its length', () => {

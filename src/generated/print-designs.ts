@@ -278,9 +278,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 4,
                   "t": 57,
-                  "w": 36,
+                  "w": 46,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -1483,9 +1483,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 4,
                   "t": 54,
-                  "w": 36,
+                  "w": 46,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -2954,9 +2954,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 4,
                   "t": 55,
-                  "w": 36,
+                  "w": 46,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -2978,7 +2978,7 @@ const REGISTRY: {
                 "base": 7,
                 "max": 7,
                 "align": [
-                  "center"
+                  "left"
                 ],
                 "gap": 2
               },
@@ -2997,7 +2997,7 @@ const REGISTRY: {
                 "base": 8,
                 "max": 10,
                 "align": [
-                  "center"
+                  "left"
                 ],
                 "gap": 2,
                 "overflow": "drop"
@@ -3023,7 +3023,7 @@ const REGISTRY: {
                 "base": 8,
                 "max": 10,
                 "align": [
-                  "center"
+                  "left"
                 ],
                 "gap": 2,
                 "overflow": "info"
@@ -9348,9 +9348,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 4.6,
                   "t": 56.5,
-                  "w": 36,
+                  "w": 44.8,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -10621,9 +10621,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 6,
                   "t": 69.5,
-                  "w": 36,
+                  "w": 42,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -11216,9 +11216,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 45,
+                  "l": 44,
                   "t": 38.8,
-                  "w": 36,
+                  "w": 37,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -14898,9 +14898,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
+                  "l": 4,
                   "t": 57,
-                  "w": 36,
+                  "w": 46,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -16110,9 +16110,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
-                  "t": 60.54,
-                  "w": 36,
+                  "l": 4,
+                  "t": 61.2,
+                  "w": 46,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -17324,7 +17324,7 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 10.6,
+                  "l": 4,
                   "t": 56.2,
                   "w": 36,
                   "h": 9.5
@@ -17339,9 +17339,9 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 10.6,
+                    "l": 4,
                     "t": 77.6,
-                    "w": 40.4,
+                    "w": 46,
                     "h": 5
                   }
                 ],
@@ -17358,9 +17358,9 @@ const REGISTRY: {
                 "region": "info",
                 "boxes": [
                   {
-                    "l": 10.6,
+                    "l": 4,
                     "t": 71.2,
-                    "w": 40.4,
+                    "w": 46,
                     "h": 5
                   }
                 ],
@@ -17378,13 +17378,13 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 10.6,
+                    "l": 4,
                     "t": 66,
                     "w": 20.2,
                     "h": 5
                   },
                   {
-                    "l": 31.2,
+                    "l": 24.8,
                     "t": 66,
                     "w": 19.8,
                     "h": 5
@@ -17865,9 +17865,9 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 42,
-                  "t": 17.4,
+                  "t": 17.2,
                   "w": 36,
-                  "h": 9.5
+                  "h": 10.2
                 },
                 "type": "typed",
                 "lines": 2,
@@ -17880,13 +17880,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 45.2,
+                    "t": 44.2,
                     "w": 19.4,
                     "h": 5
                   },
                   {
                     "l": 62.2,
-                    "t": 45.2,
+                    "t": 44.2,
                     "w": 19.4,
                     "h": 5
                   }
@@ -17906,7 +17906,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 28.9,
+                    "t": 27.9,
                     "w": 39.6,
                     "h": 6
                   }
@@ -17926,7 +17926,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 36.9,
+                    "t": 35.9,
                     "w": 39.6,
                     "h": 8.1
                   }

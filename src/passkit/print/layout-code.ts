@@ -199,9 +199,14 @@ export const drawTyped: Draw = (ctx, p) => {
       rows: fit.rows.length,
     });
   const mm = fit.pt * PT;
-  const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
+  const rowsH = (fit.rows.length - 1) * PITCH * mm + mm;
+  // Spare height in the box widens the label gap (up to double) so the label never crowds the code.
+  const lift = label ? Math.min(LABEL_GAP[ctx.stock], Math.max(0, p.rect.h - labelH - rowsH)) : 0;
+  const gap = LABEL_GAP[ctx.stock] + lift;
+  const blockH = (label ? label.h + gap : 0) + rowsH;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);
-  const left = p.rect.x + (p.rect.w - Math.max(...fit.rows.map((r) => rowWidth(r, mm)))) / 2;
+  // Left-set on the box edge, the edge the text blocks below share.
+  const left = p.rect.x;
   const items: SceneItem[] = [];
   if (label)
     for (const t of label.items)
@@ -214,7 +219,7 @@ export const drawTyped: Draw = (ctx, p) => {
       const text: SceneText = {
         type: 'text',
         x,
-        baseline: top + labelH + i * PITCH * mm + ASCENT * mm,
+        baseline: top + (label ? label.h + gap : 0) + i * PITCH * mm + ASCENT * mm,
         width,
         size: mm,
         color: INK,
