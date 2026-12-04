@@ -276,7 +276,7 @@
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "f794a8c86ec3",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",
-    "src/worker/modules/passes/repo-ops-retention.ts": "4e929c3f332e",
+    "src/worker/modules/passes/repo-ops-retention.ts": "0c8e9e8dad87",
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
