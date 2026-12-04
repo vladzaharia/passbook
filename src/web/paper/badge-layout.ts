@@ -40,10 +40,10 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
       name: { x: 4, y: 52.5, w: w - 8, h: 10, lines: 2, size: 4.4 },
       role: { x: 4, y: 63.5, w: w - 8, h: roleH, lines: roleLines },
       details: { x: 4, y: top, w: w - 8, h: h - 3.5 - top, lines: linesFrom(top, h) },
-      // The code box holds the 39.6 mm symbol; the note gets the rest. Its stack (typed code, the
-      // rule line, two help lines) plus the 9 mm footer is 36 mm, so it starts no lower than 45.5.
-      code: { x: 4, y: 4, w: w - 8, h: 40 },
-      note: { x: 4, y: 45.5, w: w - 8, h: h - 49.5 },
+      // Symbol and text form one group centred on the card: the symbol's quiet zone is 4.8 mm, so
+      // its edge is 12.5 mm from the top, and the text stack (about 26 mm) sits 6 mm below it.
+      code: { x: 4, y: 7.7, w: w - 8, h: 39.6 },
+      note: { x: 4, y: 47.5, w: w - 8, h: 28 },
       helpLines: 2,
     };
   }
@@ -64,7 +64,8 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
 }
 
 /** Whether "Powered by", the mark and the name fit beside the print line in a `w` mm note; else the mark alone. */
-export const creditFits = (w: number, meta: string): boolean => meta.length * 1.1 + 26 <= w;
+export const creditFits = (w: number, meta: string, markOnly = false): boolean =>
+  meta.length * 1.1 + (markOnly ? 6 : 26) <= w;
 
 /** What the front says: the name, the role line under it and the detail lines. */
 export function badgeFront(c: PaperContent): { name: string; role?: string; details: string[] } {
@@ -81,3 +82,17 @@ export function badgeFront(c: PaperContent): { name: string; role?: string; deta
     details: lines,
   };
 }
+
+/** The print line from longest to shortest: drop the time, then the year, then keep "Print N" alone. */
+export function metaOptions(full: string): string[] {
+  const noTime = full.split(',')[0] ?? full;
+  const noYear = noTime.replace(/ \d{4}$/, '');
+  const bare = full.split(' · ')[0] ?? full;
+  return [...new Set([full, noTime, noYear, bare])];
+}
+
+/** The contact items on one line when they fit `w` mm at `mmPerChar`, else one per line. */
+export const helpItems = (help: string[], w: number, mmPerChar: number): string[] => {
+  const items = help.slice(0, 2);
+  return items.join(' · ').length * mmPerChar <= w ? [items.join(' · ')] : items;
+};

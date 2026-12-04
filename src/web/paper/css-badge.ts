@@ -23,4 +23,4 @@ export const BADGE_CSS = `.pp-bd-front{background:var(--org);color:var(--org-fg)
 .pp-bd-back .pp-bd-note{justify-content:center}
 .pp-bd-land .pp-typed,.pp-bd-land .pp-typed .pp-mono{text-align:left}
 .pp-bd-back .pp-bd-meta{margin-top:calc(var(--mm) * 0.6)}
-.pp-bd-back .pp-bd-meta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}`;
+.pp-bd-back .pp-bd-help+.pp-bd-help{margin-top:calc(var(--mm) * -0.9)}`;
