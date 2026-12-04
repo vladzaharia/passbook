@@ -188,6 +188,29 @@ final class DisplayModel {
         return text.getBytes(StandardCharsets.UTF_8).length > POST_MAX_BYTES ? null : text;
     }
 
+    /**
+     * The validated {@code customerBranding} relay, or null when the op must be dropped. The shape is the contract's:
+     * exactly {@code name} (trimmed, 1 to 120 characters), {@code accent} ({@code #rrggbb} or null) and
+     * {@code logoSha} (64 lowercase hex or null); {@code sound}, when present, is a boolean.
+     */
+    static JSONObject branding(JSONObject message) {
+        JSONObject in = message.optJSONObject("branding");
+        if (in == null || in.length() != 3) return null;
+        if (!(in.opt("name") instanceof String raw)) return null;
+        String name = raw.trim();
+        if (name.isEmpty() || name.length() > 120) return null;
+        Object accent = in.opt("accent"), logo = in.opt("logoSha");
+        if (!(accent == JSONObject.NULL || accent instanceof String a && a.matches("#[0-9a-fA-F]{6}"))) return null;
+        if (!(logo == JSONObject.NULL || logo instanceof String l && l.matches("[0-9a-f]{64}"))) return null;
+        if (message.has("sound") && !(message.opt("sound") instanceof Boolean)) return null;
+        JSONObject clean = new JSONObject();
+        ReaderContext.put(clean, "name", name); ReaderContext.put(clean, "accent", accent); ReaderContext.put(clean, "logoSha", logo);
+        JSONObject relay = new JSONObject();
+        ReaderContext.put(relay, "op", "customerBranding"); ReaderContext.put(relay, "branding", clean);
+        if (message.has("sound")) ReaderContext.put(relay, "sound", message.optBoolean("sound"));
+        return relay.toString().getBytes(StandardCharsets.UTF_8).length > POST_MAX_BYTES ? null : relay;
+    }
+
     /** {@code <origin>/scan?display-role=customer&region=<id>}: the role page, always on the trusted origin. */
     static String url(String origin, String region) {
         return origin + "/scan?display-role=" + CUSTOMER + "&region=" + region;

@@ -227,4 +227,31 @@ public final class DisplayModelTest {
         // Once the session has ended the id is forgotten and the panel is a candidate again.
         assertEquals(REAR, DisplayModel.pickExternal(List.of(REAR), -1));
     }
+
+    private static JSONObject brandingOp(String branding, String extra) throws Exception {
+        return json("{\"op\":\"customerBranding\",\"branding\":" + branding + extra + "}");
+    }
+
+    private static final String SHA = "a".repeat(64);
+
+    @Test public void brandingAcceptsTheContractShapeAndTrimsTheName() throws Exception {
+        JSONObject relay = DisplayModel.branding(brandingOp("{\"name\":\"  Henry's \",\"accent\":\"#aBc123\",\"logoSha\":\"" + SHA + "\"}", ",\"sound\":true"));
+        assertEquals("Henry's", relay.getJSONObject("branding").getString("name"));
+        assertTrue(relay.getBoolean("sound"));
+        JSONObject nulls = DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":null}", ""));
+        assertEquals(JSONObject.NULL, nulls.getJSONObject("branding").get("accent"));
+        assertFalse(nulls.has("sound"));
+    }
+
+    @Test public void brandingDropsAnythingOffTheContract() throws Exception {
+        assertNull(DisplayModel.branding(json("{\"op\":\"customerBranding\"}")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":null,\"extra\":1}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"   \",\"accent\":null,\"logoSha\":null}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"" + "x".repeat(121) + "\",\"accent\":null,\"logoSha\":null}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":\"red\",\"logoSha\":null}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":\"ABC\"}", "")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":null}", ",\"sound\":\"yes\"")));
+        assertNull(DisplayModel.branding(brandingOp("{\"name\":5,\"accent\":null,\"logoSha\":null}", "")));
+    }
 }

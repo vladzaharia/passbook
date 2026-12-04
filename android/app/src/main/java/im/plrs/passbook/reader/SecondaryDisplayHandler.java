@@ -111,12 +111,9 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 setStatus(next);
             }
             case "customerBranding" -> {
-                JSONObject payload = message.optJSONObject("branding");
-                if (!ctx.isReady() || payload == null) return;
-                JSONObject relay = new JSONObject();
-                ReaderContext.put(relay, "op", "customerBranding"); ReaderContext.put(relay, "branding", payload);
-                if (message.has("sound")) ReaderContext.put(relay, "sound", message.optBoolean("sound"));
-                branding = payload.toString();
+                JSONObject relay = DisplayModel.branding(message);
+                if (!ctx.isReady() || relay == null) return;
+                branding = relay.optJSONObject("branding").toString();
                 for (String region : model.loadedRegions()) {
                     run(slots.get(region), "d.branding=" + branding + ";" + deliver(relay.toString()));
                 }
