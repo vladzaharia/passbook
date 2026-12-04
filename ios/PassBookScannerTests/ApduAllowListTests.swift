@@ -50,6 +50,7 @@ final class ApduAllowListTests: XCTestCase {
         for seq in try list("type4") {
             var gate = Type4Gate()
             for (index, step) in (seq["steps"] as! [[String: Any]]).enumerated() {
+                if let probe = step["probe"] as? String { gate = Type4.probe(gate, resp: probe); continue }
                 var options = ApduAllowList.Options()
                 options.type4 = gate
                 let apdu = step["apdu"] as! String
@@ -58,6 +59,15 @@ final class ApduAllowListTests: XCTestCase {
                 if got { gate = Type4.observe(gate, apdu: apdu, resp: step["resp"] as! String) }
             }
         }
+    }
+
+    func testTagProbeSecureRuleMatchesTheVectors() {
+        let version = Data([0x04, 0x04, 0x02, 0x30, 0x00, 0x11, 0x05])
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: version, sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x04, 0x01, 0x01, 0x33]), sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: true, response: Data(), sw1: 0, sw2: 0))
+        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data(), sw1: 0x6D, sw2: 0x00))
+        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00]), sw1: 0x91, sw2: 0xAF))
     }
 
     func testIdVectorsKeepTheCanonicalOrder() throws {

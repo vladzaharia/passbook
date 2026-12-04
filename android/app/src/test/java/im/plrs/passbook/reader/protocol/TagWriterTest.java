@@ -241,6 +241,9 @@ public class TagWriterTest {
         assertTrue(!TagWriter.isSecureVersion(null));
         assertTrue(TagWriter.isSecureTier(f -> bytes("0404023000110591AF")));
         assertTrue(!TagWriter.isSecureTier(f -> bytes("6D00")));
-        assertTrue(!TagWriter.isSecureTier(f -> { throw new IOException("gone"); }));
+        assertTrue(TagWriter.isSecureTier(f -> { throw new IOException("gone"); }));
+        assertTrue(TagWriter.isSecureTier(f -> { throw new IllegalStateException("timeout"); }));
+        assertTrue(TagWriter.isSecureTier(f -> bytes("0401013300350591AF")));
+        assertTrue(!TagWriter.isSecureTier(f -> bytes("0201010000000591AF")));
     }
 }
