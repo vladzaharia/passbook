@@ -35,8 +35,9 @@ export interface InvitationRow {
 const membershipSelect = `SELECT m.*, o.name AS org_name, o.slug AS org_slug, o.personal_user_id, o.kind AS org_kind, u.name AS user_name, ${knownEmailSql('u.primary_email')} AS user_email FROM org_memberships m
  JOIN orgs o ON o.id = m.org_id JOIN users u ON u.id = m.user_id`;
 /**
- * SQL for "this principal may bypass membership as a platform admin". The service passes
- * platformAdminSessionSql (passes/repo-authority.ts); it cannot be imported here without a cycle.
+ * "This principal may bypass membership as a platform admin": the `rawCheck` the service builds from
+ * platformAdminSessionSql (passes/repo-authority.ts), which cannot be imported here without a cycle. It is
+ * compiled to bare SQL here, outside the grant engine, so it must not name the actor row `a`.
  * A bare boolean is accepted for callers with no session to re-verify and grants nothing extra.
  */
 export type AdminFence = Check | null;
@@ -49,7 +50,9 @@ const adminFence = (admin: AdminFence | boolean): AdminSql => {
   if (typeof admin === 'boolean') return admin ? { sql: '1', params: [] } : noAdmin;
   if (admin === null) return noAdmin;
   const binds = new Binds();
-  return { sql: admin.ok(binds, 'platform'), params: binds.params };
+  const sql = admin.ok(binds, 'platform');
+  if (/\ba\./.test(sql)) throw new Error('The admin fence cannot reference the actor row.');
+  return { sql, params: binds.params };
 };
 // Repeat the manager authorization predicate at the read or mutation itself.
 const managerSql = (admin: AdminSql) => `EXISTS (SELECT 1 FROM users u JOIN orgs o ON o.id = ?

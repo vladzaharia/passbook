@@ -6,12 +6,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScanActor, withRole } from './actor.ts';
-import {
-  captureScanEpochs,
-  scanActorChecks,
-  scanCapabilityChecks,
-  scanPrincipal,
-} from './authority-checks.ts';
+import { captureScanEpochs, scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import {
   addLinkedDeviceRole,
@@ -66,7 +61,6 @@ export async function commitReportedDevice(
     purpose: 'org_mode.scan.device.report',
     principal: scanPrincipal(actor),
     checks: [
-      ...scanCapabilityChecks(actor),
       ...scanActorChecks(actor, { now }),
       exactlyOne(
         'scanning_devices',

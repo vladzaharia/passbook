@@ -1,11 +1,16 @@
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
+import { scopeExercises } from '../../platform/api-scopes.ts';
 import { type AuthContext, isOwnOnly } from '../../platform/auth.ts';
-import { verifiedPlatformScopeOf } from '../../platform/auth-capability.ts';
+import {
+  capabilityState,
+  verifiedPlatformScopeOf,
+  verifiedScopes,
+} from '../../platform/auth-capability.ts';
 import { workbenchPinOf } from '../../platform/auth-workbench.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
-import { keyScope, membershipCapability, tenantPrincipal } from '../passes/repo-authority.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { kindOf } from './kinds.ts';
 import type { OperationRow } from './repo.ts';
 import {
@@ -15,6 +20,21 @@ import {
   platformKeyFence,
   starterFence,
 } from './repo-fence.ts';
+
+/**
+ * A key's gate verified one scope, the first it holds for the route's own capability. A kind needs another
+ * capability, so tag a copy of the key with the scope it holds for that one (none: null). Sessions pass as is.
+ */
+function proverFor(auth: AuthContext, capability: OrgCapability): AuthContext | null {
+  if (auth.kind !== 'api_key') return auth;
+  const scope = auth.scopes.find((s) => scopeExercises(s, capability));
+  if (!scope) return null;
+  const copy = { ...auth };
+  verifiedScopes.set(copy, scope);
+  const state = capabilityState.get(auth);
+  if (state) capabilityState.set(copy, state);
+  return copy;
+}
 
 /**
  * The fence that lets `auth` read org rows of `capability` in `orgId`, or null. Null is also "no such org":
@@ -31,18 +51,16 @@ export async function orgFenceFor(
   if (pin && (pin.orgId !== orgId || (auth.kind !== 'scanner' && auth.mode !== 'test')))
     return null;
   // The same proof every tenant write makes; its refusals are "no such org" here.
+  const prover = proverFor(auth, capability);
+  if (!prover) return null;
   let authority: TenantPassWrite;
   try {
-    authority = await tenantAuthorityOf(ctx, auth, orgId, capability);
+    authority = await tenantAuthorityOf(ctx, prover, orgId, capability);
   } catch (error) {
     if (error instanceof AppError) return null;
     throw error;
   }
-  const proof =
-    authority.kind === 'session'
-      ? membershipCapability(authority.membershipId, authority.capability)
-      : keyScope(authority.keyId, authority.scope);
-  return orgFence(tenantPrincipal(authority), [proof], ctx.clock.now());
+  return orgFence(tenantPrincipal(authority), capabilityChecks(authority), ctx.clock.now());
 }
 
 /** Platform rows: a live admin session. Keys never read them in v1. */

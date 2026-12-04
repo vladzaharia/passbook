@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
@@ -21,6 +22,8 @@ export const DeliveryActorSchema = z.discriminatedUnion('kind', [
     orgRevision: z.number().int().positive(),
     /** The user's `access_revision` at queue time: a disable-then-enable cycle ends the mail. */
     userRevision: z.number().int().positive().optional(),
+    /** The capability the roles must still grant at commit; mail queued without one needs `passes:operate`. */
+    capability: z.string().optional(),
     mode: z.enum(['live', 'test']),
   }),
   z.object({
@@ -48,6 +51,7 @@ export function actorOfAuthority(
         membershipId: authority.membershipId,
         orgRevision: authority.orgAccessRevision,
         ...(userRevision ? { userRevision } : {}),
+        capability: authority.capability,
         mode: authority.mode,
       }
     : {
@@ -120,7 +124,13 @@ export function deliveryGrant(
   const common = {
     checks:
       actor.kind === 'membership'
-        ? [...input.checks, membershipCapability(actor.membershipId, 'passes:operate')]
+        ? [
+            ...input.checks,
+            membershipCapability(
+              actor.membershipId,
+              (actor.capability ?? 'passes:operate') as OrgCapability,
+            ),
+          ]
         : input.checks,
     codes: input.codes ?? DELIVERY_CODES,
     ...(input.tables ? { tables: input.tables } : {}),
