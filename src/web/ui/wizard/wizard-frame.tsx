@@ -32,7 +32,7 @@ interface WizardPageBase<Id extends string> {
   title: string;
   /** Where the wizard sits: Passes › New. The console scope leads, as on PageHeader. */
   breadcrumbs?: readonly Crumb[];
-  /** Beside the h1: the object's state (a run's status pill). */
+  /** Under the h1, as PageHeader's `meta`: the object's state (a run's status pill). */
   badge?: ReactNode;
   finishTone?: 'danger';
   busy?: boolean;
@@ -154,9 +154,14 @@ export function WizardFrame<Id extends string>({
     >
       <div className="flex min-w-0 flex-col gap-3">
         {trail}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold text-fg-strong">{title}</h1>
-          {badge}
+          {/* Under the title, as PageHeader's meta. */}
+          {badge ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+              {badge}
+            </div>
+          ) : null}
         </div>
       </div>
       <div className="@container">

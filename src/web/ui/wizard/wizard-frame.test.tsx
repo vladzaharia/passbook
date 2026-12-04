@@ -97,7 +97,7 @@ describe('WizardFrame', () => {
     expect(onCancel).toHaveBeenCalled();
   });
 
-  it('leads with breadcrumbs and keeps a state badge beside the h1', () => {
+  it('leads with breadcrumbs and puts a state badge under the h1, as on PageHeader', () => {
     render(
       <Harness
         extra={{
@@ -110,7 +110,10 @@ describe('WizardFrame', () => {
     expect(within(trail).getByText('Passes')).toBeInTheDocument();
     expect(within(trail).getByText('New')).toHaveAttribute('aria-current', 'page');
     const h1 = screen.getByRole('heading', { level: 1, name: 'New thing' });
-    expect(h1.parentElement).toContainElement(screen.getByTestId('badge'));
+    const badge = screen.getByTestId('badge');
+    expect(h1.parentElement).toContainElement(badge);
+    expect(h1.contains(badge)).toBe(false);
+    expect(h1.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(trail.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
