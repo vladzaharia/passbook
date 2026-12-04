@@ -8,6 +8,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { raises } from './catalog-hold.ts';
 import { startDueHolds } from './catalog-hold-due.ts';
 import { patchDraftRows } from './repo-catalog-draft.ts';
 
@@ -31,6 +32,7 @@ const BASE = '/api/v1/platform/catalog/versions';
 let rk: RetentionKit;
 let app: ReturnType<typeof createApp>;
 let root: Record<string, string>;
+let userId = '';
 
 beforeAll(async () => {
   rk = await retentionKit();
@@ -39,6 +41,7 @@ beforeAll(async () => {
   fake.bindApiKeys(rk.kit.env, rk.kit.clock);
   app = createApp({ stores: fake.stores, clock: rk.kit.clock });
   const user = await rk.platform();
+  userId = user.userId;
   root = fake.session({
     userId: user.userId,
     roles: ['admin', 'user'],
@@ -147,7 +150,7 @@ describe('catalog publish hold races and kinds', () => {
     );
     const principal = {
       kind: 'platform',
-      userId: (await rk.platform()).userId,
+      userId,
       sessionIdHash: await sha256Hex((root.cookie ?? '').split('=')[1] ?? ''),
     } as const;
     const lost = patchDraftRows(
@@ -178,5 +181,29 @@ describe('catalog publish hold races and kinds', () => {
       [v],
     );
     expect(runs).toHaveLength(0);
+  });
+
+  it('cancels a due hold whose raises grew while it waited, and mails the admins', async () => {
+    const v = version + 1;
+    const sent = rk.mail.length;
+    await run(rk.kit.env.DB, "UPDATE catalog_publish_holds SET raises = '[]' WHERE version = ?", [
+      v,
+    ]);
+    await startDueHolds(jobCtxOf(rk.kit));
+    const hold = await first<{ cancelled_at: number | null }>(
+      rk.kit.env.DB,
+      'SELECT cancelled_at FROM catalog_publish_holds WHERE version = ?',
+      [v],
+    );
+    expect(hold?.cancelled_at).not.toBeNull();
+    expect(await count('catalog_publish_runs', v)).toBe(0);
+    expect(rk.mail.length).toBeGreaterThan(sent);
+  });
+
+  it('counts a changed gate as a raise', () => {
+    expect(raises({ kind: 'changed' })).toBe(true);
+    expect(raises({ kind: 'up' })).toBe(true);
+    expect(raises({ kind: 'off' })).toBe(false);
+    expect(raises({ kind: 'down' })).toBe(false);
   });
 });

@@ -4,8 +4,11 @@ import { DEFAULT_TIME_ZONE } from '../time-zone.ts';
 /** Dec 4, 2026, 9:30 AM PST in the default zone: the hold has no org, so the platform's zone names the time. */
 export const holdWhen = (ms: number): string =>
   new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
     timeZone: DEFAULT_TIME_ZONE,
     timeZoneName: 'short',
   }).format(ms);
