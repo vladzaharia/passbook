@@ -2360,14 +2360,6 @@ class IdentitiesResource:
         """Upload an Apple identity `POST /api/v1/identities`"""
         return self._core.request("POST", "/api/v1/identities", body=body, result=m.IdentitiesCreateResult, **opts)
 
-    def renew(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.IdentitiesRenewResult:
-        """Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`"""
-        return self._core.request("POST", f"/api/v1/identities/{_p(id)}/renew", result=m.IdentitiesRenewResult, **opts)
-
     def retire(
         self,
         id: str,
