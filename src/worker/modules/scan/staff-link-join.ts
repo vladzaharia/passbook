@@ -1,0 +1,224 @@
+import type { z } from 'zod';
+import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import type { JoinStaffScanningSessionSchema } from '../../../shared/contracts/scan-staff-access.ts';
+import { grant } from '../../platform/authority.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
+import { maxNow } from '../../platform/authority-expr.ts';
+import { STAFF_LINK_PURPOSE, STAFF_LINK_TABLES } from '../../platform/authority-staff-link.ts';
+import { bump } from '../../platform/counters.ts';
+import {
+  AppError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  RateLimitedError,
+} from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { getUser } from '../users/repo.ts';
+import { type NewCredential, withCredential } from './pairing-token.ts';
+import { audited } from './repo-admin-grant.ts';
+import { scannerSlot } from './repo-scanners.ts';
+import { sessionRoomCheck } from './repo-scanning-devices.ts';
+import { scanningSessionRow } from './repo-scanning-sessions.ts';
+import { liveLinkDevice, liveLinkStaff } from './repo-staff-join.ts';
+import { effectiveSessionSettings, resolveSessionScope } from './scanning-session-dto.ts';
+
+const HOUR = 3_600_000;
+export const STAFF_JOIN_PER_USER = 30;
+export const STAFF_JOIN_PER_IP = 120;
+
+/** One refusal for everything the caller may not know: no link, an unknown or other org's session. */
+const none = () => new NotFoundError('No staff access found.', 'SCAN_STAFF_LINK_NONE');
+
+export interface StaffJoiner {
+  userId: string;
+  /** The session's stored id hash: the actor SQL checks it is a live Polaris ID sign-in. */
+  sessionId: string;
+  amr: string;
+  ip: string | null;
+}
+
+/** Counts every attempt, refused or not, against the person and the address. */
+async function limitJoins(ctx: ServiceContext, who: StaffJoiner): Promise<void> {
+  const now = ctx.clock.now();
+  const window = now - (now % HOUR);
+  const retry = Math.ceil((window + HOUR - now) / 1000);
+  if ((await bump(ctx.env.DB, `scan:staffjoin:u:${who.userId}`, window)) > STAFF_JOIN_PER_USER)
+    throw new RateLimitedError(retry);
+  if (who.ip && (await bump(ctx.env.DB, `scan:staffjoin:ip:${who.ip}`, window)) > STAFF_JOIN_PER_IP)
+    throw new RateLimitedError(retry);
+}
+
+const bindingOf = (now: number, staffId: string, epoch: number) => ({
+  staff_id: staffId,
+  staff_via: 'link',
+  staff_auth_epoch: epoch,
+  staff_since: now,
+  staff_seen_at: now,
+  staff_confirmed_at: now,
+  staff_until: null,
+  staff_ended_by: null,
+  staff_ended_at: null,
+});
+
+const credentialOf = (c: NewCredential) => ({
+  token_prefix: c.tokenPrefix,
+  token_hash: c.tokenHash,
+  csrf_secret: c.csrfSecret,
+  paired_at: c.now,
+  paired_label: c.label,
+  expires_at: c.expiresAt,
+  last_seen_at: c.now,
+  contact_at: c.now,
+});
+
+/**
+ * A linked staff person joins an active scanning session of their org as a scanning device bound to
+ * their staff row (via 'link'). The session and its mode come from the loaded row, never the request.
+ * A person has one live device per session, a rejoin gets it a new credential. Returns the credential.
+ */
+export async function joinStaffScanningSession(
+  ctx: ServiceContext,
+  who: StaffJoiner,
+  input: z.infer<typeof JoinStaffScanningSessionSchema>,
+): Promise<{ scannerId: string; token: string; csrfSecret: string }> {
+  if (who.amr !== 'oidc')
+    throw new ForbiddenError('Sign in with Polaris ID to scan as staff.', 'STAFF_SIGN_IN_OIDC');
+  await limitJoins(ctx, who);
+  const db = ctx.env.DB;
+  const session = await scanningSessionRow(db, null, input.sessionId);
+  if (!session || session.deleted_at !== null || session.archived_at !== null) throw none();
+  const staff = await liveLinkStaff(db, who.userId, session.org_id);
+  if (!staff) throw none();
+  if (session.status !== 'active')
+    throw new ConflictError(
+      'This scanning session is paused. Ask a manager to resume it.',
+      'SCANNING_SESSION_PAUSED',
+    );
+  const scope = await resolveSessionScope(ctx, session);
+  const parentSettings = effectiveSessionSettings(session);
+  if (!scope.valid || !parentSettings)
+    throw new ConflictError(
+      'This scanning session needs a correction. Ask a manager.',
+      'SCANNING_SESSION_SCOPE_INVALID',
+    );
+  // A staff link cannot attach templates to the device, so a restricted session fails closed.
+  const settings = JSON.stringify(
+    ScannerSettingsSchema.parse({
+      ...parentSettings,
+      ...(scope.restricted ? { acceptAllTemplates: false } : {}),
+    }),
+  );
+  const existing = await liveLinkDevice(db, who.userId, session.id);
+  const user = existing ? null : await getUser(db, who.userId);
+  const target = existing?.scanner_id ?? ctx.ids.id();
+  try {
+    return await withCredential(ctx, 'device', null, async (c) => {
+      const g = grant(ctx, {
+        purpose: STAFF_LINK_PURPOSE,
+        principal: {
+          kind: 'staff_link',
+          userId: who.userId,
+          sessionIdHash: who.sessionId,
+          orgId: session.org_id,
+          staffId: staff.id,
+          scanningSessionId: session.id,
+          mode: session.mode,
+        },
+        target,
+        tables: STAFF_LINK_TABLES,
+        checks: [
+          rowIs('scanning_sessions', session.id, {
+            status: 'active',
+            config_epoch: session.config_epoch,
+          }),
+          rowIs('scan_staff', staff.id, {
+            auth_epoch: staff.auth_epoch,
+            user_id: who.userId,
+            disabled_at: null,
+          }),
+          scannerSlot(existing ? 0 : 1),
+          ...(existing ? [] : [sessionRoomCheck(session.id, 1)]),
+        ],
+        codes: { actor: 'SCAN_STAFF_LINK_NONE', staff: 'SCAN_STAFF_LINK_NONE' },
+      });
+      const binding = bindingOf(c.now, staff.id, staff.auth_epoch);
+      if (existing)
+        g.update('scanners', {
+          set: {
+            ...credentialOf(c),
+            ...binding,
+            settings,
+            time_zone: session.time_zone,
+            contact_prev_at: null,
+            online_since: null,
+            staff_badge_id: null,
+            staff_badge_credential_generation: null,
+            staff_badge_lifecycle_generation: null,
+            staff_level: null,
+            staff_step_level: null,
+            staff_step_seen_at: null,
+            updated_at: maxNow(c.now),
+          },
+          where: { id: target },
+          require: 'one',
+        });
+      else {
+        const cols = { ...credentialOf(c), ...binding };
+        g.insertSelect(
+          'scanners',
+          [
+            'id',
+            'kind',
+            'device_role',
+            'name',
+            'settings',
+            'time_zone',
+            'created_at',
+            'updated_at',
+            ...Object.keys(cols),
+          ],
+          [
+            target,
+            'device',
+            'scan',
+            `${(user?.name ?? 'Staff').slice(0, 31)} · ${target.slice(-6)}`,
+            settings,
+            session.time_zone,
+            c.now,
+            c.now,
+            ...Object.values(cols),
+          ],
+        );
+        g.insertSelect(
+          'scanning_devices',
+          [
+            'scanner_id',
+            'session_id',
+            'staff_user_id',
+            'device_key',
+            'surface',
+            'effective_surface',
+          ],
+          [target, session.id, who.userId, input.deviceKey, 'phone', 'phone'],
+        );
+      }
+      g.add(
+        audited(g, ctx, {
+          orgId: session.org_id,
+          actorType: 'user',
+          actorId: who.userId,
+          action: 'scanner.staff_link_join',
+          targetType: 'scanner',
+          targetId: target,
+          detail: { staffId: staff.id, sessionId: session.id, rejoin: !!existing },
+        }),
+      );
+      await g.commit();
+      return { scannerId: target, token: c.token, csrfSecret: c.csrfSecret ?? '' };
+    });
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'SCAN_STAFF_LINK_NONE') throw none();
+    throw error;
+  }
+}

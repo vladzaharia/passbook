@@ -14,6 +14,7 @@ import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { registerDeviceTypeBulk } from './routes-device-type.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
+import { registerStaffJoin } from './routes-staff-join.ts';
 import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
@@ -28,6 +29,7 @@ import { sessionAuthority } from './target-authority.ts';
 export const scanningSessionsRoutes = createRouter();
 /** The one-call setup declares its own `auth` (a console session or a `scanning:write` key): it is registered before the session guard, which applies to what follows. */
 registerScanSetup(scanningSessionsRoutes);
+registerStaffJoin(scanningSessionsRoutes);
 registerSessionReads(scanningSessionsRoutes);
 registerSessionWrites(scanningSessionsRoutes);
 registerSessionArchive(scanningSessionsRoutes);
