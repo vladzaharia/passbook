@@ -133,26 +133,59 @@ describe('bulk run: unvoid', () => {
     expect((await getPass(v.kit.env.DB, id))?.version).toBe(before?.version);
   });
 
-  it('counts an active pass as done and skips removed and other-mode passes', async () => {
+  it('counts an active pass as done and skips a removed one', async () => {
     const c = await v.connection();
-    const [active, removed, other, plain] = [
-      await voided(c),
-      await voided(c),
-      await voided(c),
-      await voided(c),
-    ] as [string, string, string, string];
-    const runId = await startRun(c, 4, false);
+    const [active, removed, plain] = [await voided(c), await voided(c), await voided(c)] as [
+      string,
+      string,
+      string,
+    ];
+    const runId = await startRun(c, 3, false);
     await unvoidPass(jobCtxOf(v.kit), person, active, v.kit.org.id);
     await run(v.kit.env.DB, 'UPDATE passes SET removed_at = 1 WHERE id = ?', [removed]);
-    await run(v.kit.env.DB, "UPDATE passes SET mode = 'test' WHERE id = ?", [other]);
     const before = (await getPass(v.kit.env.DB, active))?.version;
     expect(await finishRun(runId)).toMatchObject({
       done: 2,
-      skipped: 2,
-      skippedBy: { PASS_REMOVED: 1, MODE_MISMATCH: 1 },
+      skipped: 1,
+      skippedBy: { PASS_REMOVED: 1 },
     });
     expect((await getPass(v.kit.env.DB, active))?.version).toBe(before);
     expect(await statusOf(plain)).toBe('active');
+  });
+
+  it('skips a pass whose mode is not the run mode, where the chunk decides it', async () => {
+    const c = await v.connection();
+    const id = await voided(c);
+    const runId = await startRun(c, 1);
+    // The run and its lock move to test mode together; the pass stays live.
+    await run(v.kit.env.DB, "UPDATE pass_bulk_runs SET mode = 'test' WHERE id = ?", [runId]);
+    await run(v.kit.env.DB, "UPDATE pass_bulk_locks SET mode = 'test' WHERE run_id = ?", [runId]);
+    const before = await getPass(v.kit.env.DB, id);
+    expect(await finishRun(runId)).toMatchObject({
+      done: 0,
+      skippedBy: { PASS_NOT_FOUND: 1 },
+    });
+    expect(await statusOf(id)).toBe('voided');
+    expect((await getPass(v.kit.env.DB, id))?.version).toBe(before?.version);
+  });
+
+  it('leaves a void written before voidedSince alone', async () => {
+    const c = await v.connection();
+    const early = await voided(c);
+    v.kit.clock.advance(60_000);
+    const late = await voided(c);
+    const since = v.kit.clock.now() - 1_000;
+    const res = await call(auth.admin(), {
+      ...startBody(c, 1),
+      selection: {
+        filter: { connectionId: c, status: 'voided', voidedBy: 'connection', voidedSince: since },
+        expectCount: 1,
+      },
+    });
+    expect(res.status).toBe(202);
+    const runId = ((await res.json()) as { id: string }).id;
+    expect(await finishRun(runId)).toMatchObject({ done: 1, skipped: 0 });
+    expect([await statusOf(early), await statusOf(late)]).toEqual(['voided', 'active']);
   });
 
   it('allows one active run per org and mode', async () => {
@@ -177,7 +210,9 @@ describe('POST /passes/bulk-runs unvoid: authority', () => {
   it('a passes:write key may start one; passes:read is refused', async () => {
     const c = await v.connection();
     const id = await voided(c);
-    expect((await keyCall(['passes:read'], startBody(c, 1))).status).toBe(403);
+    const refused = await keyCall(['passes:read'], startBody(c, 1));
+    expect(refused.status).toBe(403);
+    expect(((await refused.json()) as { code: string }).code).toBe('MISSING_SCOPE');
     expect(await count('SELECT COUNT(*) n FROM pass_bulk_locks')).toBe(0);
     const res = await keyCall(['passes:write'], startBody(c, 1));
     expect(res.status).toBe(202);
@@ -196,8 +231,10 @@ describe('POST /passes/bulk-runs unvoid: authority', () => {
     });
     const res = await keyCall(['passes:write'], body(personal.id), null);
     const unknown = await keyCall(['passes:write'], body('no-such-org'), null);
-    expect(res.status).toBe(unknown.status);
     expect(res.status).toBeGreaterThanOrEqual(400);
+    const [a, b] = [await res.json(), await unknown.json()];
+    const bare = ({ requestId: _id, ...rest }: Record<string, unknown>) => rest;
+    expect(bare(a as Record<string, unknown>)).toEqual(bare(b as Record<string, unknown>));
   });
 
   it('a person session above 25 passes signs in again; 25 or fewer start without it', async () => {
