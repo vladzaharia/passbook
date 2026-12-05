@@ -16,6 +16,7 @@ import { orgStaffBadgeStates } from './badge-onboarding.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
+import { staffLinks } from './repo-staff-link.ts';
 import {
   decodeStaffCursor,
   encodeStaffCursor,
@@ -133,15 +134,21 @@ export async function listStaff(
   // Read before the roster: the roster read is pinned to be followed by only a few statements.
   const off = await pinOnlyOff(ctx.env.DB, orgId);
   // Badge states ride the zones' trip: nothing is added after the roster.
-  const result = await staffViews(ctx, session, authority, page, () =>
-    orgStaffBadgeStates(ctx.env.DB, orgId, mode, ctx.clock.now()),
-  );
+  const result = await staffViews(ctx, session, authority, page, async () => ({
+    states: await orgStaffBadgeStates(ctx.env.DB, orgId, mode, ctx.clock.now()),
+    links: await staffLinks(ctx.env.DB, orgId),
+  }));
   // `hasMore` and `nextCursor` are present only when there is more.
   const last = result.items.at(-1);
-  const states = result.beside;
+  const states = result.beside?.states;
+  const links = result.beside?.links;
   return result.authorized
     ? {
-        items: result.items.map((i) => ({ ...i, badgeState: states?.get(i.id) ?? 'none' })),
+        items: result.items.map((i) => ({
+          ...i,
+          badgeState: states?.get(i.id) ?? 'none',
+          link: links?.get(i.id) ?? null,
+        })),
         ...(off ? { pinOnlyOff: true } : {}),
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
       }
