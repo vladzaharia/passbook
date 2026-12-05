@@ -1,0 +1,53 @@
+/* LiveCode section: the mark loops here and nowhere else on the site (brand system: only LiveCode loops). */
+@property --lp-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes lc-lap {
+  to {
+    --lp-t: 1;
+  }
+}
+@keyframes lc-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+.lc-stage {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  animation: lc-lap 4s linear infinite;
+}
+.lc-stage .lc {
+  width: clamp(120px, 22vw, 168px);
+  height: auto;
+}
+.lc-stage .lc-m,
+.lc-stage .lc-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lc-stage .lc-seg {
+  stroke-dashoffset: calc((var(--o) - var(--lp-t)) * 100px);
+}
+.lc-stage .lc-head,
+.lc-stage .lc-halo {
+  stroke-dashoffset: calc((-0.042 - var(--lp-t)) * 100px);
+}
+.lc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-stage {
+    animation: none;
+  }
+  .lc-stage .lc-head {
+    animation: lc-breathe 2.4s ease-in-out infinite;
+  }
+}

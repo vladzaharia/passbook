@@ -73,7 +73,8 @@ async function boot(): Promise<void> {
       set(id, '<p class="p-fail">Prices did not load. Reload, or request access.</p>');
     return;
   }
-  const c = toCatalog(pub);
+  const { withLiveCodeRows } = await import('./pricing-livecode.ts');
+  const c = withLiveCodeRows(toCatalog(pub));
   const ic = await icons();
   set('plans-body', plansHtml(c, ic));
   const au = $('autoup');
