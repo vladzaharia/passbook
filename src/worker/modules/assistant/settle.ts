@@ -18,6 +18,14 @@ export interface SettleInput {
  * trigger writes the org's usage; no counter is bumped here. Settling a closed run returns it unchanged.
  */
 export async function settleRun(ctx: ServiceContext, input: SettleInput): Promise<RunRow> {
+  return (await settleRunClosing(ctx, input)).row;
+}
+
+/** `settleRun`, and whether this call closed the row (false: it was already closed). */
+export async function settleRunClosing(
+  ctx: ServiceContext,
+  input: SettleInput,
+): Promise<{ row: RunRow; closed: boolean }> {
   const db = ctx.env.DB;
   const closed = await closeRun(db, input.orgId, input.runId, {
     outcome: input.outcome,
@@ -45,5 +53,5 @@ export async function settleRun(ctx: ServiceContext, input: SettleInput): Promis
       costMicros: row.costMicros,
       turns: row.turns,
     });
-  return row;
+  return { row, closed: closed !== null };
 }

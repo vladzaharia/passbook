@@ -19,12 +19,12 @@ import {
   renameGroup,
 } from './repo-groups.ts';
 import { requireLiveGroup, ruleStatements, writeBatch } from './service-group-rules.ts';
-import { WRITABLE_ROLES, type WritableRole, type WriteCtx } from './types.ts';
+import { type ManagedRole, WRITABLE_ROLES, type WriteCtx } from './types.ts';
 
 /** Custom plus adopted groups. The binding holds its own configured limit; this one answers before a call. */
 export const CUSTOM_GROUP_LIMIT = 50;
 
-const isRole = (key: string): key is WritableRole =>
+const isRole = (key: string): key is ManagedRole =>
   (WRITABLE_ROLES as readonly string[]).includes(key);
 
 const writeCtx = (ctx: ServiceContext, actor: PlatformActor, reason: string): WriteCtx => ({
@@ -127,7 +127,7 @@ export async function createGroup(
 export async function ensureRoleGroup(
   ctx: ServiceContext,
   actor: PlatformActor,
-  role: WritableRole,
+  role: ManagedRole,
 ): Promise<GroupResult> {
   const sent = await idpClient(ctx.env, ctx.log)
     .ensureRoleGroup(role, writeCtx(ctx, actor, 'group_ensure'))

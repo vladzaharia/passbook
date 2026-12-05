@@ -22,6 +22,7 @@ import {
   presentationHeaders,
   renderPresentationPage,
 } from '../../ssr/presentation-page.tsx';
+import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
@@ -253,6 +254,7 @@ async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Respon
   if (response.status !== 200) await giveBack();
   if (response.status === 200) {
     await recordCopy(ctx, pass, 'apple');
+    await openPersonalizationWindow(ctx, pass);
     writeEvent(c.env, {
       event: 'pass.downloaded',
       orgId: pass.orgId,

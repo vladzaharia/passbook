@@ -34,6 +34,7 @@ import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
 import { bundleBrandId } from './brand.ts';
 import { registerBundleCode } from './public-code.ts';
+import { recordAppleDelivery } from './public-copy.ts';
 import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
 import {
@@ -169,7 +170,7 @@ register(
     try {
       await recordBundleEvents(ctx, bundle, 'bundle.downloaded', archive.passIds);
       await assertBundleMembers(ctx, bundle, archive.passes);
-      for (const pass of archive.passes) await recordCopy(ctx, pass, 'apple');
+      await recordAppleDelivery(ctx, archive.passes);
     } catch (error) {
       await archive.body.cancel();
       throw error;
@@ -205,7 +206,7 @@ register(
       await assertBundleMember(ctx, bundle, pass);
       if (response.status === 200) {
         await recordBundleEvents(ctx, bundle, 'bundle.downloaded', [pass.id]);
-        await recordCopy(ctx, pass, 'apple');
+        await recordAppleDelivery(ctx, [pass]);
       }
       await assertBundleMember(ctx, bundle, pass);
     } catch (error) {

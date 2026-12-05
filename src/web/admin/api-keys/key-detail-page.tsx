@@ -199,7 +199,6 @@ function KeyDetail({
         open={rotating}
         onOpenChange={setRotating}
         principal={principal}
-        orgName={orgName}
         keyData={key}
         childCount={key.childCount}
       />

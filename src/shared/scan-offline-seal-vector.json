@@ -1,0 +1,30 @@
+{
+  "note": "Test-only vector for the offline seal. Server key and ephemeral key are throwaway; never used outside tests.",
+  "kid": "kid-test-vector-1",
+  "scannerId": "01900000-0000-7000-8000-00000000d1a1",
+  "idempotencyKey": "01900000-0000-7000-8000-00000000d1a2",
+  "aad": "01900000-0000-7000-8000-00000000d1a1|01900000-0000-7000-8000-00000000d1a2",
+  "code": "SEAL-TEST-CODE-0123456789",
+  "serverPrivateJwk": {
+    "key_ops": ["deriveBits"],
+    "ext": true,
+    "kty": "EC",
+    "x": "t7kXts4LVEPbP0xLoRL5VetOMaVPuj1CI1LZDZByYZA",
+    "y": "N4ZErTwPGJfUkUukR1Yw-0TBPhGHyWQEiOwGGRa6NFI",
+    "crv": "P-256",
+    "d": "0j7u_D_dvkVyBMcWvcOtDkKLdvpPRWIjQBrVV5bufsc"
+  },
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEt7kXts4LVEPbP0xLoRL5VetOMaVPuj1CI1LZDZByYZA3hkStPA8Yl9SRS6RHVjD7RME+EYfJZASI7AYZFro0Ug==",
+  "ephemeralPrivateJwk": {
+    "key_ops": ["deriveBits"],
+    "ext": true,
+    "kty": "EC",
+    "x": "MDtp-t75hGphxc2JgoOfTrdcS1RDQUnOGJC5s1kcWDc",
+    "y": "IZnHOSm_ojsQ0OI13dgcvsEPgmxaNLpIz8rLWCc-_0s",
+    "crv": "P-256",
+    "d": "BMDrsITatJF5tMow-zweymdz9_e5dgNKf8CJYF2OOHg"
+  },
+  "epk": "BDA7afre+YRqYcXNiYKDn063XEtUQ0FJzhiQubNZHFg3IZnHOSm/ojsQ0OI13dgcvsEPgmxaNLpIz8rLWCc+/0s=",
+  "iv": "AQIDBAUGBwgJCgsM",
+  "ct": "eZWefit0CVc+/SaOGgakA3IZXstlKcvlwCv5Z1PtRtGt8RexP1TxSjw="
+}

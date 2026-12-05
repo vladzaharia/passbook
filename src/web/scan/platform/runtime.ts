@@ -7,7 +7,6 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
-import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -23,6 +22,7 @@ import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { chipText } from './chip-text.ts';
+import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
@@ -34,6 +34,7 @@ import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
 import { sessionKey } from './session-key.ts';
+import { systemClock } from './system-clock.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -41,12 +42,9 @@ export async function createRuntime(
   api: ScanApi,
   video: () => HTMLVideoElement | null,
   announce: (message: Announcement) => void,
+  slot?: ClaimsSlot,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
+  const clock = systemClock;
   const {
     db,
     unsure,
@@ -152,7 +150,7 @@ export async function createRuntime(
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
-  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
+  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
@@ -309,7 +307,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
-      claims.dispose();
+      endClaims();
       unsubscribe();
       offline?.dispose();
       stopWedge();

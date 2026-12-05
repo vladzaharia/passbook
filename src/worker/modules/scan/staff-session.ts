@@ -1,4 +1,3 @@
-import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
@@ -152,7 +151,6 @@ export async function searchStaff(ctx: ServiceContext, actor: ScanActor, q: stri
   const rows = await staffSearchStmt(ctx.env.DB, actor.orgId, q).all<{
     id: string;
     name: string;
-    role: ScanRole;
   }>();
   return { items: rows.results, nextCursor: null };
 }
@@ -166,11 +164,15 @@ export async function verifyNamedPin(
   pin: string,
 ): Promise<void> {
   // Only a person who exists is counted, so unknown names cannot grow the counters.
-  if (staff) await guardNamedDay(ctx, scanner.id, staffId);
+  if (staff) await guardNamedDay(ctx, scanner.id, staffId, scanner.mode);
   await checkPin(ctx, { scannerId: scanner.id, orgId: scanner.orgId, staffId, staff, pin }).catch(
     async (error: unknown) => {
       if (staff)
-        await countNamedMiss(ctx, { orgId: scanner.orgId, scannerId: scanner.id, staffId }, error);
+        await countNamedMiss(
+          ctx,
+          { orgId: scanner.orgId, scannerId: scanner.id, staffId, mode: scanner.mode },
+          error,
+        );
       throw error;
     },
   );

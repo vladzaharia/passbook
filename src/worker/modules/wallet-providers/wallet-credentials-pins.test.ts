@@ -229,7 +229,11 @@ describe('revoking a source with instances pinned to it', () => {
     await warnUnretiredCredentialPins(ctx, own.id);
     expect(warn).toHaveBeenCalledWith(
       'wallet.credential_revoked_with_pins',
-      expect.objectContaining({ code: 'WALLET_CREDENTIAL_REVOKED_WITH_PINS', count: 1 }),
+      expect.objectContaining({
+        code: 'WALLET_CREDENTIAL_REVOKED_WITH_PINS',
+        orgId: a.orgId,
+        count: 1,
+      }),
     );
     warn.mockClear();
     for (const lifecycle of ['revoking', 'revoked'])

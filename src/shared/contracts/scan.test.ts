@@ -236,6 +236,7 @@ describe('scan records', () => {
     method: 'manual',
     amount: null,
     before: null,
+    claimedStaffName: null,
     after: null,
     passVersion: 2,
     override: false,

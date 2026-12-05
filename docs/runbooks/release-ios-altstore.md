@@ -37,3 +37,9 @@ gh run list --workflow ios-altstore.yml --limit 3
 ```sh name=verify-release confirm=no
 : "${IOS_VERSION:?run the params block first}" && gh release view "ios-v$IOS_VERSION" --json assets --jq '.assets[].name'
 ```
+
+```sh name=verify-attestation confirm=no
+: "${IOS_VERSION:?run the params block first}" && d="$(mktemp -d)" && gh release download "ios-v$IOS_VERSION" --pattern '*.ipa' --dir "$d" && gh attestation verify "$d"/*.ipa --repo vladzaharia/passbook
+```
+
+If the release step fails part way, the release is left as a draft: delete it (`gh release delete ios-v$IOS_VERSION --yes`) and rerun the workflow, or bump the version.

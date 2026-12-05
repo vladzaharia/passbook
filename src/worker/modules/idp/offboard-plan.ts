@@ -13,6 +13,7 @@ import {
   orgInfo,
   platformKeysMadeBy,
 } from './repo-user-access.ts';
+import { usersMemberOfUser } from './repo-users-member.ts';
 import { WRITABLE_ROLES } from './types.ts';
 
 /** Orgs whose memberships offboarding ends: a suspended org's too, or re-enabling the user or the org would restore them. */
@@ -65,6 +66,7 @@ export async function offboardPlan(ctx: ServiceContext, userId: string): Promise
     sessions: await liveSessionCount(db, userId, ctx.clock.now()),
     sandboxOrgId: sandbox && sandbox.closed_at === null ? sandbox.org_id : null,
     removes,
+    usersGroup: (await usersMemberOfUser(db, userId)) !== null,
     external,
     blockers: revoked
       .filter((m) => m.last_admin === 1)

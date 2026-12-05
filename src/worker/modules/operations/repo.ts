@@ -1,4 +1,4 @@
-import { first, run, stmt } from '../../platform/db.ts';
+import { all, first, run, stmt } from '../../platform/db.ts';
 
 export interface OperationRow {
   id: string;
@@ -145,5 +145,21 @@ export function activeByInstance(db: D1Database, instanceId: string): Promise<Op
     `SELECT ${COLUMNS} FROM operations
      WHERE workflow_instance_id = ? AND status IN ('queued', 'running', 'waiting') ORDER BY created_at DESC LIMIT 1`,
     [instanceId],
+  );
+}
+
+/** A page (by id) of an org's active operations that run as a Workflow instance, except the org's own lifecycle (`org.*`). */
+export function activeWorkflowsOfOrg(
+  db: D1Database,
+  orgId: string,
+  afterId: string,
+  limit: number,
+): Promise<OperationRow[]> {
+  return all<OperationRow>(
+    db,
+    `SELECT ${COLUMNS} FROM operations
+     WHERE org_id = ? AND workflow_instance_id IS NOT NULL AND status IN ('queued', 'running', 'waiting')
+       AND kind NOT LIKE 'org.%' AND id > ? ORDER BY id LIMIT ?`,
+    [orgId, afterId, limit],
   );
 }

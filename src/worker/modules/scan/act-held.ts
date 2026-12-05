@@ -17,7 +17,7 @@ import { blankOutcome, canOverride, eventLine, safeOutcomeDetails } from './outc
 import * as gates from './repo-gates.ts';
 import { doneScanPredicate } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import { activeFlags, type Found } from './resolve.ts';
 import { afterReads, capturingDb } from './scan-capture.ts';
 import { prepareScanRetentionProof } from './scan-retention-proof.ts';
@@ -224,7 +224,7 @@ export async function finishHeldGate(input: HeldGateInput): Promise<ScanOutcome>
     ...(event ? { eventId: event.id } : {}),
   });
   ledgerEvent(g, row, scanId, 'heads_up', reason);
-  g.include(retentionProofPart(retention));
+  g.include(...retentionProofParts(retention));
   g.assert('stale', [scanIs(scanId, { state: 'done' })]);
   // The verified PIN's attempt comes back with the scan, in the same commit.
   if (reservation) g.include(...reservation.refundParts());

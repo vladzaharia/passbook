@@ -57,6 +57,8 @@ public final class TagSession {
     private Integer ccSize;
     private Gate gate = Gate.fresh();
     private boolean gateProbed;
+    /** E(RndB) of the AES authentication the card just answered; kept until the session ends or another 90 71 answers; Ev2ZeroKey.UNJUDGED for a non-16-byte part one. */
+    private byte[] challenge;
 
     public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
 
@@ -82,7 +84,7 @@ public final class TagSession {
             return false;
         }
         state = State.WAITING; session = id; opId = id; intent = wanted; generation++;
-        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh(); gateProbed = false;
+        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh(); gateProbed = false; challenge = null;
         long wait = windowed ? Math.min(timeout, expires - wallNow) : timeout;
         deadline = clock.now() + wait;
         windowEnd = windowed ? clock.now() + (expires - wallNow) : 0;
@@ -129,8 +131,17 @@ public final class TagSession {
             synchronized (this) {
                 if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 if (expired()) { String ended = session; finish(false); out.apdu(id, forSession, responses, true); out.lost(ended); return; }
-                options = new Options(false, chip, ccSize, false, gate);
-                if (!ApduAllowList.isApduAllowed(apdu, intent, options)) { out.apdu(id, forSession, responses, true); return; }
+                options = new Options(false, chip, ccSize, TagLock.NONE, gate);
+                int[] values = ApduAllowList.toBytes(apdu);
+                // FF xx frames are reader pseudo-APDUs: the list allows them, a card never gets them.
+                if (!ApduAllowList.isApduAllowed(apdu, intent, options) || values[0] == 0xFF) { out.apdu(id, forSession, responses, true); return; }
+                if (Ev2ZeroKey.isZeroKeyReply(challenge, values)) {
+                    String ended = session;
+                    finish(false);
+                    out.apdu(id, forSession, responses, true);
+                    out.lost(ended);
+                    return;
+                }
                 frame = bytes(apdu); use = link;
             }
             String response;
@@ -140,7 +151,7 @@ public final class TagSession {
                     if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                     String ended = session;
                     finish(false);
-                    out.apdu(id, forSession, responses, false);
+                    out.apdu(id, forSession, responses, true);
                     out.lost(ended);
                     return;
                 }
@@ -148,6 +159,8 @@ public final class TagSession {
             synchronized (this) {
                 if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 responses.add(response);
+                byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
+                if (c != null) challenge = c;
                 gate = ApduAllowList.observe(gate, apdu, response);
             }
             if (!response.endsWith("9000") && !response.endsWith("9100")) break;
@@ -183,6 +196,9 @@ public final class TagSession {
     /** The activity paused, the page went away, or the app is closing. Tells the page nothing: it is gone. */
     public synchronized void cancel() { if (state != State.IDLE) finish(false); }
 
+    /** The activity paused: ends the session and tells the page, as iOS does when the app backgrounds. */
+    public synchronized void cancelAndNotify() { if (state != State.IDLE) finish(true); }
+
     /** The timer fired. Ends the session when the deadline passed (and tells the page), else sets the timer again. */
     public synchronized void expire() {
         if (state == State.IDLE) return;
@@ -216,7 +232,7 @@ public final class TagSession {
 
     private void finish(boolean notify) {
         String ended = session;
-        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); gateProbed = false; generation++;
+        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); gateProbed = false; challenge = null; generation++;
         out.deadline(-1);
         out.reader(false);
         if (notify) out.lost(ended);

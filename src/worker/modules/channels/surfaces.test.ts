@@ -53,6 +53,7 @@ const EXEMPT: Record<string, string> = {
   'modules/passes/import-check-run.ts': 'admin import (passes:operate)',
   'modules/passes/import-read.ts': 'admin import (passes:operate)',
   'modules/orgs/email-preview.ts': 'sample email for admins',
+  'modules/delivery/email-attachment.ts': 'the attachment of delivery/email.ts, which gates',
   'modules/templates/import-pipeline.ts': 'template import, not a holder surface',
   'modules/wallet-providers/routes-offers.ts': 'routes call issueWalletOffer, gated in offers.ts',
   'modules/bundles/wallet-links.ts':

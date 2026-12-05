@@ -156,6 +156,7 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 3 },
     tables: ['nfc_tag_programs', 'nfc_tag_admin_keys'],
   },
+  'modules/nfc/tag-write-seal.ts': { calls: { encryptSecret: 1 }, tables: ['nfc_tag_writes'] },
   'modules/passes/rolling-keys.ts': { calls: { encryptSecret: 1 }, tables: ['pass_rolling'] },
   'modules/passes/identity-move-state.ts': {
     calls: { encryptSecret: 1 },
@@ -184,6 +185,10 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     tables: ['scan_agreement_acceptances'],
   },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
+  'modules/scan/offline-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_offline_seal_keys'],
+  },
   'modules/scan/live-attachment.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/status/checks-health.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/webhooks/secrets.ts': {

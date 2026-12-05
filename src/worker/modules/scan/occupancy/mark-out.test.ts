@@ -184,8 +184,8 @@ describe('staff routes on a monitor', () => {
     const pool = await trackedZone();
     const on = await station([tpl], [pool.id], { staffSignIn: true });
     const off = await station([tpl], [pool.id], { deviceRole: 'monitor', staffSignIn: true });
-    expect((await kit.get(on.headers, '/staff?q=a')).status).toBe(200);
-    const refused = await kit.get(off.headers, '/staff?q=a');
+    expect((await kit.get(on.headers, '/staff?q=ab')).status).toBe(200);
+    const refused = await kit.get(off.headers, '/staff?q=ab');
     expect(refused.status).toBe(403);
     expect(await refused.text()).toContain('SCREEN_ONLY');
   });

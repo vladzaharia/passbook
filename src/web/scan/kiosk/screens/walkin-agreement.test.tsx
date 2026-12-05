@@ -17,6 +17,7 @@ describe('WalkinAgreement', () => {
     const agree = screen.getByRole('checkbox', { name: KIOSK_COPY.walkIn.agree });
     expect(agree).toBe(screen.getByTestId('kiosk-walkin-agree'));
     expect(agree).not.toBeChecked();
+    expect(agree.className).toMatch(/(^| )size-11( |$)/);
     fireEvent.click(agree);
     expect(dispatch).toHaveBeenCalledWith({
       type: 'walkInSign',

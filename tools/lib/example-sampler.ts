@@ -489,6 +489,15 @@ const FIELD: Record<string, Maker> = {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h7v7H0z"/></svg>',
   ),
   setupCode: t('7KCM-4XHF'),
+  kid: t('k7Qm2xVd9LpA'),
+  spki: t(
+    'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w==',
+  ),
+  epk: t(
+    'BKm3Yt8vQe1HxZc5UoPr7NdWj2LsAf9GbT4iVy6RhXk0CqMnE3zDwS8uJlO1aF5pBg7YtKc2HvNr9XeQmZ4sLd6TjW0iUoAyP3bGfCx8Vn1k=',
+  ),
+  iv: t('c2VhbGl2MTIzNDU2'),
+  ct: t('c2VhbGVkLWNvZGUtZXhhbXBsZS1jaXBoZXJ0ZXh0'),
   period: t('2026-11'),
   publicKey: t(
     'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',

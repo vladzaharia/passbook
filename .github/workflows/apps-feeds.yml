@@ -28,6 +28,7 @@ jobs:
     env:
       FDROID_KEY_ALIAS: ${{ vars.FDROID_KEY_ALIAS }}
       FDROID_REPO_FINGERPRINT: ${{ vars.FDROID_REPO_FINGERPRINT }}
+      ANDROID_READER_CERT_SHA256: ${{ vars.ANDROID_READER_CERT_SHA256 }}
       TESTFLIGHT_PUBLIC_URL: ${{ vars.TESTFLIGHT_PUBLIC_URL }}
       PLAY_INTERNAL_URL: ${{ vars.PLAY_INTERNAL_URL }}
     steps:
@@ -60,6 +61,7 @@ jobs:
           echo "FDROID_KEYSTORE=$RUNNER_TEMP/fdroid-repo.p12" >> "$GITHUB_ENV"
           [[ -n "$FDROID_KEY_ALIAS" ]] || { echo "::error::Set the FDROID_KEY_ALIAS repository variable."; exit 1; }
           [[ -n "$FDROID_REPO_FINGERPRINT" ]] || { echo "::error::Set the FDROID_REPO_FINGERPRINT repository variable."; exit 1; }
+          [[ -n "$ANDROID_READER_CERT_SHA256" ]] || echo "::warning::ANDROID_READER_CERT_SHA256 is not set: the certificate comparison is skipped."
       - name: Download the releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -108,6 +110,13 @@ jobs:
               expected="$(grep -F "  $name" "$dir/SHA256SUMS" | cut -d' ' -f1)"
               actual="$(sha256sum "$apk" | cut -d' ' -f1)"
               [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "::error::$name does not match SHA256SUMS."; exit 1; }
+              apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt" || { echo "::error::$name does not verify."; exit 1; }
+              # The certificate comparison runs when the variable is set.
+              if [[ -n "$ANDROID_READER_CERT_SHA256" ]]; then
+                cert="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)"
+                want="$(printf '%s' "$ANDROID_READER_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
+                [[ -n "$cert" && "$cert" == "$want" ]] || { echo "::error::$name is not signed by the ANDROID_READER_CERT_SHA256 certificate."; exit 1; }
+              fi
               cp "$apk" "$fd/repo/$name"
               code="$(aapt dump badging "$apk" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -n1)"
               [[ -n "$code" && -f "$dir/RELEASE-NOTES.md" ]] \

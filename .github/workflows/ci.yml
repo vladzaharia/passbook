@@ -180,13 +180,12 @@ jobs:
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
     if: ${{ needs.lane.outputs.reuse != 'true' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci'))) }}
     runs-on: ubuntu-latest
-    # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
-    # 45 until the four balanced shards land: shard 3 ran 29.1 of 30 minutes on 2026-12-03 and was killed with no failed test.
-    timeout-minutes: 45
+    # Four shards, balanced by spec duration (e2e/shards.json; `node tools/e2e-shards.ts --rebuild <json reports>`).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -202,7 +201,13 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: timeout 180 npm ci || timeout 420 npm ci
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      # An empty list would run every spec, so a failed or empty shard lookup fails the step.
+      - shell: bash
+        run: |
+          specs=$(node tools/e2e-shards.ts --shard ${{ matrix.shard }})
+          [ -n "$specs" ]
+          read -ra list <<< "$specs"
+          npx playwright test "${list[@]}"
         env:
           WALLET_E2E_PREVIEW: '1'
           # Actions resets HOME to /github/home (owned by pwuser) in container steps; Firefox refuses to start as root there.
