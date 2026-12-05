@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import migration from '../migrations/0545_orgs_personal_no_overrides.sql?raw';
 import { ManualClock } from '../src/worker/platform/clock.ts';
-import { first, run } from '../src/worker/platform/db.ts';
+import { all, first, run } from '../src/worker/platform/db.ts';
 import type { AppEnv } from '../src/worker/platform/env.ts';
 import { fixtures, makeEnv, makeOrg, makeUser, setLimit } from './helpers/index.ts';
 
@@ -57,5 +58,33 @@ describe('a personal org takes no entitlement overrides', () => {
     );
     expect(row?.value).toBe('9');
     await run(env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ?', [regularId]);
+  });
+});
+
+describe('the migration clears overrides already stored for personal orgs', () => {
+  it('removes those rows and keeps other orgs', async () => {
+    const guards = ['insert', 'update'].map((t) => `org_entitlement_overrides_personal_${t}`);
+    const saved = await all<{ sql: string }>(
+      env.DB,
+      `SELECT sql FROM sqlite_master WHERE name IN ('${guards.join("','")}')`,
+    );
+    for (const g of guards) await run(env.DB, `DROP TRIGGER ${g}`);
+    await insert(personalId, 'members');
+    await insert(regularId, 'members');
+    const clear = migration
+      .split('\n')
+      .filter((l) => !l.startsWith('--'))
+      .join('\n')
+      .split(/;\s*\n/)
+      .map((x) => x.trim())
+      .find((x) => x.startsWith('DELETE FROM org_entitlement_overrides'));
+    await run(env.DB, clear ?? '');
+    for (const g of saved) await run(env.DB, g.sql);
+    expect(
+      await all(env.DB, 'SELECT key FROM org_entitlement_overrides WHERE org_id = ?', [personalId]),
+    ).toEqual([]);
+    expect(
+      await all(env.DB, 'SELECT key FROM org_entitlement_overrides WHERE org_id = ?', [regularId]),
+    ).toHaveLength(1);
   });
 });
