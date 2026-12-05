@@ -212,12 +212,7 @@ export async function updateScanningDevice(
     DEVICE_CODES,
     id,
   );
-  if (
-    input.surface !== undefined ||
-    input.overrides !== undefined ||
-    input.input !== undefined ||
-    input.nfcReader !== undefined
-  )
+  if ([input.surface, input.overrides, input.input, input.nfcReader].some((v) => v !== undefined))
     addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input, input.nfcReader);
   addScannerPatch(
     g,
