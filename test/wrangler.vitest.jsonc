@@ -187,7 +187,8 @@
     { "name": "RL_CLI_POLL", "namespace_id": "2035", "simple": { "limit": 30, "period": 60 } },
     { "name": "RL_AI_RUN", "namespace_id": "2036", "simple": { "limit": 10, "period": 60 } },
     { "name": "RL_PRINT_CLAIM", "namespace_id": "2047", "simple": { "limit": 120, "period": 60 } },
-    { "name": "RL_IDP_OPS", "namespace_id": "2048", "simple": { "limit": 20, "period": 60 } }
+    { "name": "RL_IDP_OPS", "namespace_id": "2048", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_HOLDER_CODE", "namespace_id": "2049", "simple": { "limit": 12, "period": 60 } }
   ],
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_vitest_events" }],
   "version_metadata": { "binding": "CF_VERSION" }

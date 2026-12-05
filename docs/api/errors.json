@@ -2155,6 +2155,7 @@
         403
       ],
       "modules": [
+        "passes",
         "platform",
         "scan"
       ]
@@ -3107,6 +3108,24 @@
       ],
       "modules": [
         "holders"
+      ]
+    },
+    {
+      "code": "HOLDER_CODE_MINT_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "HOLDER_CODE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {

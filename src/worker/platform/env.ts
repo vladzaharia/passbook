@@ -67,6 +67,7 @@ export const RATE_LIMITS = [
   'RL_MAGIC_LINK',
   'RL_PUBLIC',
   'RL_PUBLIC_ASSET',
+  'RL_HOLDER_CODE',
   'RL_APPLE',
   'RL_APPLE_IP',
   'RL_API_KEY',
