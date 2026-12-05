@@ -7899,6 +7899,15 @@
       ]
     },
     {
+      "code": "SCAN_CODE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "SCAN_CONFIG_CHANGED",
       "statuses": [
         409
