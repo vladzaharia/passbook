@@ -12,6 +12,7 @@ import { createKioskOffline, rosterQualifies } from './offline.ts';
 import type { KioskOfflineStores } from './offline-store.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
+import { heartbeatHalt } from './heartbeat-halt.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
 
@@ -186,13 +187,7 @@ export function createKioskController(deps: KioskDeps) {
       if (seq === haltSeq)
         dispatch({
           type: 'halt',
-          halt: res.view?.suspended
-            ? 'suspended'
-            : res.paused
-              ? 'paused'
-              : state.halt === 'closed'
-                ? 'closed'
-                : null,
+          halt: heartbeatHalt(res, state.halt),
         });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
