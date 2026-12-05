@@ -15,4 +15,7 @@ export const SCAN_RETENTION_AUDIT_COPY = {
   anchorSubject: 'Scan retention checkpoints rolled back',
   anchorBody: (reason: string) =>
     `The scan retention audit's newest checkpoint does not match the head kept outside the database (${reason}). Checkpoints were deleted or the database was restored. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_ANCHOR.`,
+  baseLostSubject: 'Scan retention audit lost its checkpoint',
+  baseLostBody:
+    'A scan retention audit run found no signed checkpoint when it finished, though it started from one. Checkpoints were deleted or flooded. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_BASE_LOST.',
 } as const;

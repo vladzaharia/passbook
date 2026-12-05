@@ -126,7 +126,8 @@ export interface AuditRun {
  * at or below the old mark equals the checkpoint's; every seal at or below the old mark is still here or left
  * under a new signed purge; every sequence up to `upTo` above it is a live seal or one a new purge took. Then
  * counts checkpoint rows nobody signed, new proofs with no seal, and the walk's findings. A run whose base is no
- * longer the newest checkpoint (another run finished first) stops without a verdict.
+ * longer the newest checkpoint (another run finished first) stops without a verdict; one that finds no checkpoint
+ * at all alerts and stops.
  */
 export async function finishAudit(
   ctx: ServiceContext,
@@ -136,6 +137,19 @@ export async function finishAudit(
   const t = { ...tally };
   const prev = await verifiedCheckpoint(ctx);
   const was = prev?.row;
+  // A later run's checkpoint is newer than the base; no checkpoint at all means the base went.
+  if (!was && run.base) {
+    ctx.log.error('scan.retention_audit_base_lost', {
+      code: 'SCAN_RETENTION_BASE_LOST',
+      runId: run.runId,
+    });
+    await emailPlatformAdmins(
+      ctx,
+      SCAN_RETENTION_AUDIT_COPY.baseLostSubject,
+      SCAN_RETENTION_AUDIT_COPY.baseLostBody,
+    );
+    return { ok: false, tally: t };
+  }
   if ((was?.id ?? null) !== (run.base?.id ?? null)) {
     ctx.log.info('scan.retention_audit_superseded', { runId: run.runId });
     return { ok: true, tally: t };

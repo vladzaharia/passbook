@@ -1,0 +1,70 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { all, first } from '../../platform/db.ts';
+import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
+import { auditChunk, startRun } from './retention-audit.ts';
+import { type AuditRun, EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
+import {
+  auditFrom,
+  ctx,
+  errors,
+  fresh,
+  send,
+  setupAudit,
+  withoutTrigger,
+} from './retention-audit-test-fixtures.ts';
+
+const infos = vi.fn();
+
+beforeAll(setupAudit);
+beforeEach(() => {
+  errors.mockClear();
+  infos.mockClear();
+  send.mockClear();
+  kit.clock.set(kit.clock.now() + 86_400_000);
+});
+
+const spied = () => {
+  const c = ctx();
+  return Object.assign(c, { log: { ...c.log, info: infos } });
+};
+
+const checkpoints = async () =>
+  (await first<{ n: number }>(kit.env.DB, 'SELECT count(*) AS n FROM scan_retention_checkpoints'))
+    ?.n ?? 0;
+
+/** Every chunk of a run from its marks, then its finish. */
+const walk = async (run: Omit<AuditRun, 'runId'>, runId: string) => {
+  const c = spied();
+  let tally = EMPTY_TALLY;
+  for (let from: number | null = 0; from !== null; ) {
+    const r = await auditChunk(c, from, run, tally);
+    tally = r.tally;
+    from = r.next;
+  }
+  return finishAudit(c, tally, { ...run, runId });
+};
+
+describe('a run whose base is gone at its finish', () => {
+  it('alerts and writes no checkpoint', async () => {
+    const { after } = await fresh(1);
+    await auditFrom(after);
+    const run = await startRun(ctx());
+    expect(run.base).not.toBeNull();
+    const ids = await all<{ id: string }>(kit.env.DB, 'SELECT id FROM scan_retention_checkpoints');
+    for (const { id } of ids)
+      await withoutTrigger(
+        'scan_retention_checkpoints_no_delete',
+        'DELETE FROM scan_retention_checkpoints WHERE id = ?',
+        [id],
+      );
+    errors.mockClear();
+    const { ok } = await walk(run, 'base-lost');
+    expect(ok).toBe(false);
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_audit_base_lost',
+      expect.objectContaining({ code: 'SCAN_RETENTION_BASE_LOST' }),
+    );
+    expect(send).toHaveBeenCalled();
+    expect(await checkpoints()).toBe(0);
+  });
+});
