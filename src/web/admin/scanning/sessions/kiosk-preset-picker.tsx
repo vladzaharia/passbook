@@ -75,9 +75,9 @@ function Tile({
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-semibold text-fg-strong">{tile.label}</span>
           <span className="text-xs">{tile.line}</span>
-          <span title={tile.finds} className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
-            <Search aria-hidden className="size-3 shrink-0" />
-            <span className="truncate">{tile.finds}</span>
+          <span title={tile.finds} className="mt-0.5 flex items-start gap-1 text-xs text-fg-muted">
+            <Search aria-hidden className="mt-0.5 size-3 shrink-0" />
+            <span className="min-w-0">{tile.finds}</span>
           </span>
         </span>
       </span>

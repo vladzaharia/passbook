@@ -47,7 +47,7 @@ export function KioskReview({
   onEdit: (id: KioskStepId) => void;
 }) {
   const own = (on: boolean, hours: KioskDraft['hours'], fallback: string) =>
-    on && hours ? `${hoursSentence({ ...hours, dates: {} })} (${zoneLabel(timeZone)})` : fallback;
+    on && hours ? `${hoursSentence({ ...hours, dates: {} })} · ${zoneLabel(timeZone)}` : fallback;
   const asks = WALKIN_KEYS.filter((k) => draft.fields[k] !== 'off').map((k) => FIELD_LABEL[k]);
   return (
     <WizardReview<KioskStepId>
@@ -71,7 +71,7 @@ export function KioskReview({
             {
               icon: DoorOpen,
               title: draft.name.trim(),
-              line: `${DIRECTION_LABEL[draft.direction]} · ${own(draft.ownHours, draft.hours, `${sessionHours} (${zoneLabel(timeZone)})`)}`,
+              line: `${DIRECTION_LABEL[draft.direction]} · ${own(draft.ownHours, draft.hours, `${sessionHours} · ${zoneLabel(timeZone)}`)}`,
             },
           ],
         },
