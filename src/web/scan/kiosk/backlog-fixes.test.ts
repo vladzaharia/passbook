@@ -75,7 +75,7 @@ describe('stop', () => {
 });
 
 describe('device gone', () => {
-  it('tells the owner again after a call succeeded in between', async () => {
+  it('ends once: a success then another gone answer does nothing more', async () => {
     const s = setup();
     const gone = new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'x' });
     const ok = { staff: { name: 'Dana', role: 'desk' }, expiresAt: T0 + 120_000 };
@@ -84,7 +84,7 @@ describe('device gone', () => {
     s.controller.dispatch({ type: 'open', to: 'staff' });
     s.controller.dispatch({ type: 'staffPin', pin: '123456' });
     await s.clock.advance(10);
-    expect(s.onExit).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(s.onExit).toHaveBeenCalledTimes(1));
     s.server.staff.staffSignIn.mockResolvedValueOnce(ok);
     s.controller.dispatch({ type: 'staffPin', pin: '123456' });
     await s.clock.advance(10);
@@ -93,7 +93,7 @@ describe('device gone', () => {
     s.controller.dispatch({ type: 'open', to: 'staff' });
     s.controller.dispatch({ type: 'staffPin', pin: '123456' });
     await s.clock.advance(10);
-    expect(s.onExit).toHaveBeenCalledTimes(2);
+    expect(s.onExit).toHaveBeenCalledTimes(1);
   });
 });
 
