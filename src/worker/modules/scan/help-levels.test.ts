@@ -133,7 +133,7 @@ describe('come here', () => {
 });
 
 describe('a spent override closes the networked request', () => {
-  it('marks it handled on the device', async () => {
+  it('a spent override closes the request as handled, resolved_by requester', async () => {
     await approveLevel('medium');
     const { s, request } = await setup();
     const row = await first<{ request_hash: string }>(
