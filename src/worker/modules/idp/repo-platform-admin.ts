@@ -112,6 +112,14 @@ export const adminEmails = async (db: D1Database): Promise<string[]> =>
     )
   ).map((r) => r.email);
 
+/** A user's primary email, or null. */
+export const emailOfUser = async (db: D1Database, userId: string): Promise<string | null> =>
+  (
+    await first<{ email: string }>(db, 'SELECT primary_email AS email FROM users WHERE id = ?', [
+      userId,
+    ])
+  )?.email ?? null;
+
 /** The Polaris ID subject a user last signed in with, only when they have exactly one and have used it. */
 export async function signedInSubjects(
   db: D1Database,

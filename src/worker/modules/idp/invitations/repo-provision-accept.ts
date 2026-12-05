@@ -37,6 +37,8 @@ export interface PlatformAccept {
   developer: boolean;
   support: boolean;
   personal: boolean;
+  /** Also the Platform Admin grant, which selects every role (the Polaris ID group is added after the batch). */
+  platformAdmin: boolean;
   org: AcceptOrg | null;
   /** Who the platform grants are by: the inviter, or the acceptor when no user invited. */
   grantedBy: string;
@@ -44,6 +46,7 @@ export interface PlatformAccept {
   grantId: string;
   supportGrantId: string;
   personalGrantId: string;
+  adminGrantId: string;
   membershipId: string;
   now: number;
 }
@@ -188,7 +191,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       targetType,
       targetId,
     });
-  const provision = a.support || o !== null;
+  const provision = a.support || o !== null || a.platformAdmin;
   const statements = [
     ...newOrgInsert(ctx, a, open),
     stmt(
@@ -212,6 +215,19 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
     ...(a.userId && a.developer ? [grant('developer', a.grantId)] : []),
     ...(a.userId && a.support ? [grant('support', a.supportGrantId)] : []),
     ...(a.userId && a.personal ? [grant('personal', a.personalGrantId)] : []),
+    ...(a.userId && a.platformAdmin ? [grant('platform_admin', a.adminGrantId)] : []),
+    ...(a.userId && a.platformAdmin
+      ? [
+          audit({
+            actorType: 'user',
+            actorId: a.userId,
+            action: 'idp.platform_admin_grant',
+            targetType: 'user',
+            targetId: a.userId,
+            detail: { via: 'invitation' },
+          }),
+        ]
+      : []),
     ...(o?.mode === 'existing'
       ? [
           stmt(
@@ -271,6 +287,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         developer: a.developer,
         ...(a.support && { support: true }),
         ...(a.personal && { personal: true }),
+        ...(a.platformAdmin && { platformAdmin: true }),
         ...(o && { org: o.mode, orgId: o.orgId }),
         ...(o?.mode === 'new' && { suffix: o.suffix }),
       },

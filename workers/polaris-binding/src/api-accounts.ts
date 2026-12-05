@@ -113,7 +113,13 @@ export function accountsApi(s: Shared): AccountsApi {
         // Grants are read under the lease: another call may have changed them since the check above.
         const ours = await liveGrants(db, sub);
         const account = await readAccount(req, r, sub);
-        assertEditable(account, sub, registry, keySubject, change.add.length > 0);
+        // A platform admin selects every role, so their role groups are editable; org groups never are.
+        assertEditable(account, sub, registry, keySubject, change.add.length > 0, 'admin');
+        if (
+          account.groups.some((g) => registry.adminIds.includes(g)) &&
+          change.add.some((t) => t.startsWith('g:'))
+        )
+          refuse('Platform admins hold roles only.');
         const idOf = (t: Target) => registry.targetId(t) as string;
         const added: Target[] = [];
         const removed: Target[] = [];

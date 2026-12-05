@@ -13799,6 +13799,7 @@ export type PlatformInvitationsCreateParams = {
   developer?: boolean;
   support?: boolean;
   personal?: boolean;
+  platformAdmin?: boolean;
   org?: {
     mode: "existing";
     orgId: string;
@@ -13819,6 +13820,7 @@ export type PlatformInvitationsCreateResponse = {
   developer: boolean;
   support: boolean;
   personal: boolean;
+  platformAdmin: boolean;
   org: {
     mode: "existing" | "new";
     id: string | null;
@@ -13847,6 +13849,7 @@ export type PlatformInvitationsListResponse = {
     developer: boolean;
     support: boolean;
     personal: boolean;
+    platformAdmin: boolean;
     org: {
       mode: "existing" | "new";
       id: string | null;
@@ -13875,6 +13878,7 @@ export type PlatformInvitationsResendResponse = {
   developer: boolean;
   support: boolean;
   personal: boolean;
+  platformAdmin: boolean;
   org: {
     mode: "existing" | "new";
     id: string | null;

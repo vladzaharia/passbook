@@ -1,11 +1,16 @@
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
+import { platformAdminGrantedEmail } from '../../../email/platform-admin-granted.ts';
+import { baseUrl } from '../../../platform/env.ts';
 import { AppError, ConflictError } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { mailAdmins } from '../admin-mail.ts';
 import { idpClient } from '../client.ts';
+import { idpCodeOf } from '../errors.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation, insertClaim } from '../repo-invite-claims.ts';
+import { emailOfUser, liveAdminGrant, markGroup } from '../repo-platform-admin.ts';
 import type { Target } from '../types.ts';
 import { ledgerOfPlatform, platformSignInRoles, platformTargets } from './platform-groups.ts';
 import type { PlatformInvite } from './platform-resolve.ts';
@@ -92,12 +97,14 @@ export async function acceptPlatformSubject(
         developer: invite.developer,
         support: row.support === 1,
         personal: invite.personal,
+        platformAdmin: invite.platformAdmin,
         org,
         grantedBy: grantedBy ?? '',
         memberIds: invite.groups.map(() => ctx.ids.id()),
         grantId: ctx.ids.id(),
         supportGrantId: ctx.ids.id(),
         personalGrantId: ctx.ids.id(),
+        adminGrantId: ctx.ids.id(),
         membershipId: ctx.ids.id(),
         now: ctx.clock.now(),
       });
@@ -109,11 +116,50 @@ export async function acceptPlatformSubject(
     }
   }
   if (!landed) throw platformChanged();
+  if (invite.platformAdmin && userId) await joinAdminGroup(ctx, invite, subject, userId);
   await withdrawSetups(ctx, 'platform', row.id, INVITE_REASON.accepted);
   const claimed = (await claimsOfInvitation(ctx.env.DB, { platform: row.id })).map(
     (c) => c.subject,
   );
   for (const who of new Set([subject, ...proven, ...claimed])) await markDirty(ctx.env.DB, who);
+}
+
+/**
+ * The Polaris ID admin group for a person just made a platform admin, and the notice to every admin. The accepting
+ * person is the actor (the binding takes a person only); a failed add leaves the grant unmarked, so an admin
+ * completes it with the repeatable grant, and the roles follow from the grant through the drain.
+ */
+async function joinAdminGroup(
+  ctx: ServiceContext,
+  invite: PlatformInvite,
+  subject: string,
+  userId: string,
+): Promise<void> {
+  const db = ctx.env.DB;
+  const grant = await liveAdminGrant(db, userId);
+  if (!grant) return;
+  try {
+    const result = await idpClient(ctx.env, ctx.log).setProtectedMember(
+      subject,
+      'platform_admin',
+      true,
+      {
+        ref: `platform_admin_invite-${invite.row.id}`,
+        reason: 'platform_admin_invite',
+        actor: { kind: 'user', id: userId },
+      },
+    );
+    if (!result.dryRun && result.result === 'added') await markGroup(db, grant.id, 'added');
+  } catch (error) {
+    ctx.log.warn('platform_invitation.admin_group', {
+      code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
+    });
+  }
+  const by = invite.row.created_by_user ? await emailOfUser(db, invite.row.created_by_user) : null;
+  await mailAdmins(
+    ctx,
+    platformAdminGrantedEmail(baseUrl(ctx.env), invite.row.email, by ?? invite.row.email),
+  );
 }
 
 /** Puts the invitation's groups on an account whose address matched the invited one; repeating it changes nothing. */

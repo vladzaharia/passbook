@@ -16509,6 +16509,7 @@
      "developer": false,
      "support": false,
      "personal": false,
+     "platformAdmin": false,
      "org": {
       "mode": "existing",
       "id": "x",

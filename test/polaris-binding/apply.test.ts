@@ -49,19 +49,33 @@ describe.each(['v2', 'admin'] as const)('apply (%s layout)', (layout) => {
     expect(await rows('idp_grants')).toHaveLength(0);
   });
 
-  it('refuses admins, protected-group members, the key user and disabled accounts (adds), with no write', async () => {
+  it('refuses admins, the key user and disabled accounts (adds), with no write', async () => {
     const { api, pocket } = setup(layout);
     pocket.addUser('adm', { isAdmin: true });
-    pocket.addUser('pa', { groups: ['g-admins'] });
     pocket.addUser('off', { disabled: true });
-    for (const who of ['adm', 'pa', 'key-user']) {
+    for (const who of ['adm', 'key-user']) {
       await expect(api.apply(who, { add: ['developer'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
       await seedGrant(who, 'console');
       await expect(api.apply(who, { remove: ['console'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
     }
     await expect(api.apply('off', { add: ['developer'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
     expect(pocket.writes()).toHaveLength(0);
-    expect((await ledger()).filter((r) => r.phase === 'refused')).toHaveLength(7);
+    expect((await ledger()).filter((r) => r.phase === 'refused')).toHaveLength(5);
+  });
+
+  it('edits the roles of a platform admin and refuses an org group for one', async () => {
+    const { api, pocket } = setup(layout);
+    pocket.addUser('pa', { groups: ['g-admins'] });
+    await api.createGroup('agency_a', 'Agency A', ctx());
+    await expect(api.apply('pa', { add: ['g:agency_a'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
+    await expect(api.apply('pa', { add: ['developer'] }, ctx())).resolves.toMatchObject({
+      added: ['developer'],
+    });
+    expect(pocket.s.users.get('pa')?.groups).toEqual(['g-admins', 'g-dev']);
+    await expect(api.apply('pa', { remove: ['developer'] }, ctx())).resolves.toMatchObject({
+      removed: ['developer'],
+    });
+    expect(pocket.s.users.get('pa')?.groups).toEqual(['g-admins']);
   });
 
   it('still removes a role from a disabled account', async () => {
