@@ -73,7 +73,15 @@ export async function sealPurgeStmts(
       ...purgeStmts(ctx.env.DB, {
         ...body,
         hashes: await Promise.all(
-          rows.map((r) => sealHash(ctx.env, r.seq, r.scan_id, r.proof_mac)),
+          rows.map((r) =>
+            sealHash(ctx.env, {
+              seq: r.seq,
+              scanId: r.scan_id,
+              proofMac: r.proof_mac,
+              orgId: r.org_id,
+              mode: r.mode,
+            }),
+          ),
         ),
         scanIds: rows.map((r) => r.scan_id),
         mac: await signPurge(ctx.env, body),

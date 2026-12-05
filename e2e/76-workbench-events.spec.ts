@@ -104,28 +104,23 @@ test('L17: Add endpoint runs the admin wizard in Test and returns to the Workben
   await shots(page, 'events-wizard-review');
   await page.getByRole('button', { name: 'Add endpoint', exact: true }).click();
 
-  // The signing secret shows once; Next waits for "I saved the secret".
-  await expect(page.getByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  // The signing secret shows once, behind Reveal, with the server steps below it.
+  await expect(
+    page.getByRole('heading', { name: 'Copy your signing secret', level: 1 }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal Signing secret' }).click();
   await settle(page);
   await shots(page, 'events-wizard-secret');
-  await page.getByRole('checkbox', { name: 'I saved the secret' }).check();
-  await next();
-  await expect(page.getByRole('heading', { name: 'Check the signature', level: 2 })).toBeVisible();
-  await next();
 
   // Done waits for one 2xx; the pinned receiver cannot answer, so stub the test's answer.
-  await expect(page.getByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeDisabled();
   await page.route('**/api/v1/webhook-endpoints/*/test', (route) =>
     route.fulfill({
       json: { ok: true, status: 200, durationMs: 140, errorCode: null, captureId: null },
     }),
   );
   await page.getByRole('button', { name: 'Send test', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Webhook ready', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Done', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'hooks.example.com is set up' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open endpoint' }).click();
 
   // The finish returns to the Workbench by hash, with the new endpoint selected.
   await page.waitForURL(/\/workbench\/o\/[^/]+\/events\?tab=endpoints#/);
