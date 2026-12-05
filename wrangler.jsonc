@@ -145,6 +145,15 @@
         "retry_delay": 30,
         "dead_letter_queue": "wallet-jobs-dlq"
       },
+      // Email Sending bounce and complaint events (dashboard event subscription); see modules/delivery/email-events.ts.
+      {
+        "queue": "wallet-email-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "retry_delay": 30,
+        "dead_letter_queue": "wallet-jobs-dlq"
+      },
       { "queue": "wallet-jobs-dlq", "max_batch_size": 10, "max_retries": 2 }
     ]
   },

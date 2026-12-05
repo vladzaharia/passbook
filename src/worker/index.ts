@@ -1,6 +1,7 @@
 import { createApp } from './app.ts';
 import { handleScheduled } from './jobs/cron.ts';
 import { handleQueue } from './jobs/queue.ts';
+import { EMAIL_EVENTS_QUEUE, handleEmailEvents } from './modules/delivery/email-events.ts';
 import { e2eReleaseControl, openE2eRelease } from './modules/wallet-providers/e2e-release.ts';
 import type { AppEnv } from './platform/env.ts';
 import { reportUnsupportedPatterns } from './platform/pattern-report.ts';
@@ -33,8 +34,11 @@ export default {
     return app.fetch(request, env, ctx);
   },
   // Serves wallet-jobs, its DLQ and wallet-webhooks (separate queue so tenant receivers never delay push or email).
+  // wallet-email-events (Email Sending bounce and complaint events) has its own handler.
   queue: (batch: MessageBatch<unknown>, env: AppEnv, ctx: ExecutionContext) =>
-    handleQueue(batch, env, ctx),
+    batch.queue === EMAIL_EVENTS_QUEUE
+      ? handleEmailEvents(batch, env, ctx)
+      : handleQueue(batch, env, ctx),
   scheduled: (controller: ScheduledController, env: AppEnv, ctx: ExecutionContext) =>
     handleScheduled(controller, env, ctx),
 } satisfies ExportedHandler<AppEnv>;
