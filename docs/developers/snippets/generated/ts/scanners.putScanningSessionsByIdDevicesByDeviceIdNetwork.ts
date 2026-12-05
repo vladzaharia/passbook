@@ -6,5 +6,6 @@ const result = await pb.scanningSessions.devices.setNetwork('0193a1b2-7c00-7000-
   cidrs: [
     '203.0.113.0/24',
   ],
+  previous: null,
 });
 console.log(result);

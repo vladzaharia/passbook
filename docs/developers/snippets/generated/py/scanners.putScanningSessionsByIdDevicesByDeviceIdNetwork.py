@@ -11,6 +11,7 @@ result = pb.scanning_sessions.devices.set_network(
         "cidrs": [
             "203.0.113.0/24",
         ],
+        "previous": None,
     },
 )
 print(result)

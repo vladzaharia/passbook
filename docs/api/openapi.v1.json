@@ -122154,6 +122154,7 @@
                   "DEVICE_TYPE_UNSUPPORTED",
                   "KIOSK_SETTINGS_REQUIRED",
                   "KIOSK_SETTINGS_INVALID",
+                  "SCREEN_SETTINGS_INVALID",
                   "FEATURE_NOT_INCLUDED",
                   "SCANNING_DEVICE_CHANGED"
                 ]
@@ -122224,7 +122225,10 @@
             "minimum": 0
           },
           "previous": {
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "type": "string",
               "maxLength": 50,
@@ -228843,6 +228847,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -229290,6 +229295,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -229739,6 +229745,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -230109,6 +230116,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -230820,6 +230828,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231197,6 +231206,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -242415,6 +242425,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -242744,6 +242755,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -251410,6 +251422,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "SCREEN_SETTINGS_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -251466,7 +251479,8 @@
               "example": {
                 "cidrs": [
                   "203.0.113.0/24"
-                ]
+                ],
+                "previous": null
               }
             }
           }
@@ -252060,6 +252074,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -252371,6 +252386,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -252682,6 +252698,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -257283,6 +257300,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -257575,6 +257593,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -260706,6 +260725,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -260998,6 +261018,7 @@
           "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",

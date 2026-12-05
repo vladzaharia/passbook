@@ -19836,7 +19836,7 @@ export type ScanningSessionsDevicesResumeResponse = {
 export type ScanningSessionsDevicesSetNetworkParams = {
   cidrs: Array<string>;
   revision?: number;
-  previous?: Array<string>;
+  previous?: Array<string> | null;
 };
 
 export type ScanningSessionsDevicesSetNetworkResponse = {
@@ -20019,7 +20019,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     detail?: string;
   }>;
   refusal: {
-    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
   } | null;
