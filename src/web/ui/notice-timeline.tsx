@@ -30,6 +30,8 @@ export interface TimelineUpdate {
   body: string;
   postedAt: number;
   editedAt: number | null;
+  /** Who posted it, where the host knows (the console's own page). */
+  postedByLabel?: string | null;
 }
 
 /** 2:47 PM today, the date and time on any other day, on the clock of `timeZone`. */
@@ -99,8 +101,9 @@ export function NoticeTimeline({
               </time>
             </div>
             <p className="nt-body col-start-2 mt-0.5 text-sm break-words text-fg">{u.body}</p>
-            {u.editedAt !== null || control ? (
+            {u.editedAt !== null || control || u.postedByLabel ? (
               <div className="nt-meta col-start-2 mt-1 flex items-center gap-2 text-xs text-fg-muted">
+                {u.postedByLabel ? <span>{u.postedByLabel}</span> : null}
                 {u.editedAt !== null ? <span>{NOTICE_COPY.edited}</span> : null}
                 {control}
               </div>

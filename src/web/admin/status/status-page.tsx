@@ -8,7 +8,7 @@ import { useOrgList } from '../orgs/queries.ts';
 import { ComponentRow } from './component-row.tsx';
 import { dataItems } from './data-items.ts';
 import { groupComponents, problems, splitColumns } from './groups.ts';
-import { Incidents } from './incidents.tsx';
+import { OpenIncidentsLine } from './open-incidents-line.tsx';
 import { sortBySeverity, useRecheck, useSendTestAlert, useStatus } from './queries.ts';
 import { Summary } from './summary.tsx';
 import { WorkflowRuns } from './workflow-runs.tsx';
@@ -57,6 +57,7 @@ export function StatusPage() {
             onTestAlert={isAdmin ? onTestAlert : undefined}
             testingAlert={testAlert.isPending}
           />
+          <OpenIncidentsLine />
           <section aria-labelledby="dependencies-title" className="flex flex-col gap-3">
             <h2 id="dependencies-title" className="text-lg font-semibold text-fg-strong">
               Dependencies
@@ -106,7 +107,6 @@ export function StatusPage() {
               </div>
             )}
           </section>
-          <Incidents />
           <WorkflowRuns orgName={orgName} />
         </div>
       )}
