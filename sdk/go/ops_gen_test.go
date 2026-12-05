@@ -3127,13 +3127,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.orgs.personalLabels.list", "GET", "/api/v1/platform/personal-org-labels", false,
-		"", `{"items":[{"orgId":"x","label":"x"}],"nextCursor":null}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Orgs.PersonalLabels.List(ctx, nil).All(ctx)
-		},
-	},
-	{
 		"platform.retentionReceipts.list", "GET", "/api/v1/platform/retention/receipts", false,
 		"", `{"items":[{"id":"x","cls":"x","kind":"sweep","ranAt":0,"cutoffAt":0,"policyDays":0,"deleted":0,"anonymised":0,"verified":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3509,6 +3502,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.get", "GET", "/api/v1/scan-staff/id1", false,
+		"", `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Get(ctx, "id1")
+		},
+	},
+	{
 		"scanStaff.update", "PATCH", "/api/v1/scan-staff/id1", false,
 		`{}`, `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3669,9 +3669,13 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.pairing.create", "POST", "/api/v1/scanners/id1/pairing", false,
-		"", `{"code":"x","url":"x","expiresAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Pairing.Create(ctx, "id1", nil)
+		`{}`, `{"code":"x","url":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScannersPairingCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scanners.Pairing.Create(ctx, "id1", &b, nil)
 		},
 	},
 	{
@@ -3787,6 +3791,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.Devices.SetNetwork(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"scanningSessions.devices.forgetNfcReader", "POST", "/api/v1/scanning-sessions/id1/devices/id2/nfc-reader/forget", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.ScanningSessions.Devices.ForgetNFCReader(ctx, "id1", "id2")
 		},
 	},
 	{

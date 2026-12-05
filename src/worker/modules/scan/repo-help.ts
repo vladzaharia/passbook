@@ -290,7 +290,7 @@ export async function helpLoad(
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND topic='kiosk_admit' AND raised_at>?5) AS recent_admit,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state IN ('open','claimed')) AS open,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND session_id=?3 AND state IN ('open','claimed')) AS session_open,
-       (SELECT MAX(decided_at) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
+       (SELECT MAX(MAX(COALESCE(decided_at,0), COALESCE(withdrawn_at,0))) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
     [at.orgId, at.mode, at.sessionId, at.scannerId, at.now - 10 * 60_000],
   );
   return {
@@ -300,4 +300,17 @@ export async function helpLoad(
     sessionOpen: row?.session_open ?? 0,
     lastCancelAt: row?.last_cancel ?? null,
   };
+}
+
+/** The name of the device that raised the request, within its org and mode. */
+export async function requesterDeviceName(
+  db: D1Database,
+  row: Pick<HelpRow, 'requester_scanner_id' | 'org_id' | 'mode'>,
+): Promise<string | null> {
+  const found = await first<{ name: string }>(
+    db,
+    'SELECT name FROM scanners WHERE id = ? AND org_id = ? AND mode = ?',
+    [row.requester_scanner_id, row.org_id, row.mode],
+  );
+  return found?.name ?? null;
 }

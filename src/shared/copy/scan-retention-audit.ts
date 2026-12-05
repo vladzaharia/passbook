@@ -9,4 +9,13 @@ export const SCAN_RETENTION_AUDIT_COPY = {
   keySubject: 'Scan retention audit cannot run',
   keyBody:
     'The scan retention audit has no MAC key, so door counts are unchecked. Configure the KEK secrets and check the worker logs for SCAN_RETENTION_KEY_MISSING.',
+  triggersSubject: 'Scan retention schema changed',
+  triggersBody: (d: { missing: string[]; extra: string[]; altered: string[] }) =>
+    `The scan retention tables have ${d.missing.length} missing, ${d.extra.length} extra and ${d.altered.length} altered tables, indexes or triggers. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_TRIGGERS.`,
+  anchorSubject: 'Scan retention checkpoints rolled back',
+  anchorBody: (reason: string) =>
+    `The scan retention audit's newest checkpoint does not match the head kept outside the database (${reason}). Checkpoints were deleted or the database was restored. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_ANCHOR.`,
+  baseLostSubject: 'Scan retention audit lost its checkpoint',
+  baseLostBody:
+    'A scan retention audit run found no signed checkpoint when it finished, though it started from one. Checkpoints were deleted or flooded. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_BASE_LOST.',
 } as const;

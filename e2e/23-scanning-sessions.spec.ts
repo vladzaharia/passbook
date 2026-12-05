@@ -49,12 +49,12 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const add = page.getByRole('dialog', { name: 'Add device', exact: true });
     await expect(add).toBeVisible();
     const deviceName = uid('Operator browser');
-    // The wizard opens on Kind (Staff device is the default); Device holds the name and layout.
+    // The wizard opens on Kind: the Console tile, then Device holds the name.
+    await add.getByRole('radio', { name: /^Console/ }).click();
     await add.getByRole('button', { name: 'Next', exact: true }).click();
     await add.getByRole('textbox', { name: 'Device name', exact: true }).fill(deviceName);
-    await add.getByRole('button', { name: /^Console/ }).click();
     const create = add.getByRole('button', { name: 'Create pairing code', exact: true });
-    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and create']) {
+    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and pair']) {
       await add.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(add.getByRole('heading', { name: heading })).toBeVisible();
     }
@@ -68,7 +68,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await expect(page.getByRole('dialog', { name: `Pair ${deviceName}` })).toBeVisible();
     await page
       .getByRole('dialog', { name: `Pair ${deviceName}` })
-      .getByRole('button', { name: 'Close', exact: true })
+      .getByRole('button', { name: 'Done', exact: true })
       .first()
       .click();
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();

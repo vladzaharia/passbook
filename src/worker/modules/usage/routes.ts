@@ -8,6 +8,7 @@ import {
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { readUsage, readUsageDaily } from './read.ts';
@@ -102,15 +103,12 @@ register(
     auth: PLATFORM,
     codes: [...ERRORS],
   },
-  async (c) =>
-    c.json(
-      await readUsage(
-        serviceContext(c),
-        c.req.valid('param').id,
-        c.req.valid('query').period,
-        'live',
-      ),
-    ),
+  async (c) => {
+    const ctx = serviceContext(c);
+    const { id } = c.req.valid('param');
+    await assertKeyMayReadOrg(ctx, c.var.auth, id, keyOrgNotFound);
+    return c.json(await readUsage(ctx, id, c.req.valid('query').period, 'live'));
+  },
 );
 
 register(
@@ -127,9 +125,10 @@ register(
     codes: [...ERRORS],
   },
   async (c) => {
+    const ctx = serviceContext(c);
+    const { id } = c.req.valid('param');
+    await assertKeyMayReadOrg(ctx, c.var.auth, id, keyOrgNotFound);
     const { meter, period } = c.req.valid('query');
-    return c.json(
-      await readUsageDaily(serviceContext(c), c.req.valid('param').id, meter, period, 'live'),
-    );
+    return c.json(await readUsageDaily(ctx, id, meter, period, 'live'));
   },
 );

@@ -8,6 +8,7 @@ import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
+import { readerEpochOf } from '../scan/repo-scanning-devices.ts';
 import { scanningSessionForDevice } from '../scan/repo-scanning-sessions.ts';
 import { agreementById, currentVersions } from '../scan-agreements/repo.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
@@ -89,7 +90,7 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
     hostPicker: walkIn?.fields.some((f) => f.key === 'visiting') ?? false,
     helpConnected: mode === 'test' || approvals,
     nfcReader: settings.nfcReader,
-    readerEpoch: 0,
+    readerEpoch: await readerEpochOf(ctx.env.DB, actor.orgId, scanner.id),
     type: 'kiosk',
     view: typeView('kiosk', entitlements, mode),
   });

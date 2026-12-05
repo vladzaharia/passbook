@@ -12,6 +12,9 @@ import { authorizedStaff, membershipFor, OrgQuery, staffAuthority } from './rout
 import { registerStaffAdmin } from './routes-staff-admin.ts';
 import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
 import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
+import { registerStaffLink } from './routes-staff-link.ts';
+import { registerStaffOne } from './routes-staff-one.ts';
+import { registerTrainingAdmin } from './routes-training-admin.ts';
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
@@ -24,6 +27,8 @@ scanStaffRoutes.use('*', async (c, next) => {
 scanStaffRoutes.use('*', limitBody(16 * 1024));
 /** List, create, edit and reset take a session or a `scanning:admin` key: they register before the session guard. */
 registerStaffAdmin(scanStaffRoutes);
+/** One person: the list's callers, a session or a `scanning:admin` key. */
+registerStaffOne(scanStaffRoutes);
 /** Badge link, unlink and personal-PIN reset: human only, so a key gets 401 before the service runs. */
 registerStaffBadgeWrites(scanStaffRoutes);
 /** The invite takes a session or a live `scanning:admin` key; dismissing a review is a person's. */
@@ -39,6 +44,8 @@ scanStaffRoutes.use('*', async (c, next) => {
   await next();
 });
 registerStaffBadgeReads(scanStaffRoutes);
+registerStaffLink(scanStaffRoutes);
+registerTrainingAdmin(scanStaffRoutes);
 
 register(
   scanStaffRoutes,
