@@ -346,7 +346,9 @@ describe('orgs list', () => {
     // Plans load as cards: Season Pass is the default, the developer sandbox is not offered.
     expect(await within(dialog).findByRole('radio', { name: 'Season Pass' })).toBeChecked();
     expect(within(dialog).queryByRole('radio', { name: 'Developer sandbox' })).toBeNull();
-    await ui.click(within(dialog).getByRole('radio', { name: 'All Access' }));
+    await ui.click(within(dialog).getByRole('button', { name: /Compare/ }));
+    await ui.click(await screen.findByRole('button', { name: 'Pick All Access' }));
+    expect(await within(dialog).findByRole('radio', { name: 'All Access' })).toBeChecked();
     await ui.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(within(dialog).getByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('button', { name: 'Create organization' }));

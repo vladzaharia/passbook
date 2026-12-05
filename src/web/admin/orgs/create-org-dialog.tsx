@@ -250,6 +250,7 @@ export function CreateOrgDialog({
           current=""
           picked={preset}
           updatedAt={null}
+          onPick={(id) => setPreset(id as PlanId)}
           onClose={() => setCompare(false)}
         />
       ) : null}
