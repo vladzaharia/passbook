@@ -368,7 +368,7 @@ final class UsbReaders {
                 if (stopped) return;
                 if (n > 0) {
                     Ccid.SlotChange change = Ccid.parseSlotChange(Arrays.copyOf(buffer, n), SLOT);
-                    if (change != null && change.changed()) { submit(() -> watched.poll(change.present())); idle = 0; continue; }
+                    if (change != null && change.changed()) { submit(() -> watched.slotChange(change.present())); idle = 0; continue; }
                 }
                 if (SystemClock.elapsedRealtime() - began < MONITOR_MS / 2) {
                     try { Thread.sleep(MONITOR_MS / 2); } catch (InterruptedException interrupted) { return; }

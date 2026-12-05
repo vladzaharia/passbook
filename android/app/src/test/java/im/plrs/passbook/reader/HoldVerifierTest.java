@@ -30,6 +30,8 @@ public class HoldVerifierTest {
     private volatile int status = 200;
     private volatile String body = "";
     private volatile String location;
+    private volatile String type = "application/json";
+    private final java.util.concurrent.atomic.AtomicReference<String> seenPath = new java.util.concurrent.atomic.AtomicReference<>();
 
     @Before public void start() throws Exception {
         server = new ServerSocket(0, 5, InetAddress.getLoopbackAddress());
@@ -40,14 +42,16 @@ public class HoldVerifierTest {
                     String line;
                     seenUid.set(null);
                     seenCookie.set(null);
+                    seenPath.set(null);
                     while ((line = in.readLine()) != null && !line.isEmpty()) {
+                        if (line.startsWith("GET ")) seenPath.set(line.split(" ")[1]);
                         String l = line.toLowerCase(java.util.Locale.ROOT);
                         if (l.startsWith("x-tag-uid:")) seenUid.set(line.substring(10).trim());
                         if (l.startsWith("cookie:")) seenCookie.set(line.substring(7).trim());
                     }
                     byte[] out = body.getBytes(StandardCharsets.UTF_8);
                     String head = "HTTP/1.1 " + status + " X\r\n" + (location != null ? "Location: " + location + "\r\n" : "")
-                        + "Content-Length: " + out.length + "\r\nConnection: close\r\n\r\n";
+                        + "Content-Type: " + type + "\r\nContent-Length: " + out.length + "\r\nConnection: close\r\n\r\n";
                     OutputStream o = s.getOutputStream();
                     o.write(head.getBytes(StandardCharsets.ISO_8859_1));
                     o.write(out);
@@ -135,5 +139,22 @@ public class HoldVerifierTest {
     @Test public void sourceFailureFailsClosed() {
         assertEquals(TagHold.UNVERIFIED, HoldVerifier.verify((id, u) -> { throw new IllegalStateException(); }, ID, "write", UID, () -> NOW).code());
         assertEquals(TagHold.UNVERIFIED, HoldVerifier.verify((id, u) -> null, ID, "write", UID, () -> NOW).code());
+    }
+
+    @Test public void requestGoesToTheApiPath() {
+        body = hold(UID, "write", "permanent", NOW + 60_000);
+        verify("write", UID);
+        assertEquals("/api/v1/scan/tags/writes/" + ID + "/hold", seenPath.get());
+        assertEquals(base + "/api/v1/scan/tags/writes/" + ID + "/hold", HoldVerifier.url(base, ID));
+    }
+
+    @Test public void nonJsonContentTypeFailsClosed() {
+        type = "text/html"; body = hold(UID, "write", "permanent", NOW + 60_000);
+        assertNull(HoldVerifier.fetch(base, "c=1", ID, UID));
+    }
+
+    @Test public void oddLengthUidsNeverReachTheNetwork() {
+        HoldVerifier.Source never = (id, uid) -> { throw new AssertionError("fetched"); };
+        assertEquals(TagHold.UNVERIFIED, HoldVerifier.verify(never, ID, "write", "04A1B2C3D", () -> NOW).code());
     }
 }

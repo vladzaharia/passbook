@@ -74,6 +74,7 @@ public final class TagSession {
     private String holdOpId;
     private boolean verified;
     private boolean opened;
+    private boolean startedWrite;
     private Intent verifiedIntent;
     private TagLock lock = TagLock.NONE;
     private TagHold.Verdict last;
@@ -105,7 +106,7 @@ public final class TagSession {
             return false;
         }
         state = State.WAITING; session = id; opId = id; intent = wanted; generation++;
-        pageLock = wantLock; holdId = windowed ? hold : null; holdOpId = id; verified = false; opened = windowed; verifiedIntent = null; lock = TagLock.NONE; last = null; verifySeq++; keys.reset();
+        pageLock = wantLock; holdId = windowed ? hold : null; holdOpId = id; verified = false; opened = windowed; startedWrite = windowed && wanted == Intent.WRITE; verifiedIntent = null; lock = TagLock.NONE; last = null; verifySeq++; keys.reset();
         timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh(); gateProbed = false; challenge = null;
         long wait = windowed ? Math.min(timeout, expires - wallNow) : timeout;
         deadline = clock.now() + wait;
@@ -144,11 +145,11 @@ public final class TagSession {
     /**
      * {@code tagSessionHold}: upgrades the held {@code read} session to {@code intent}, or fetches the same hold again on an upgraded
      * {@code program} session. The first hold id fixes the session; another id, or a change of intent, ends it {@code HOLD_UNVERIFIED}.
-     * A session opened {@code write}, an unknown one and an ended one answer {@code SESSION_NOT_READ}.
+     * A session started {@code write}, an unknown one and an ended one answer {@code SESSION_NOT_READ}.
      */
     public synchronized void holdOp(String op, String forSession, String hold, Long expires, String intentName, long wallNow) {
         Intent wanted = Intent.of(intentName);
-        if (state != State.HELD || forSession == null || !forSession.equals(session) || (opened && intent == Intent.WRITE) || wanted == null || wanted == Intent.READ) {
+        if (state != State.HELD || forSession == null || !forSession.equals(session) || startedWrite || wanted == null || wanted == Intent.READ) {
             out.holdFailed(op, forSession, "SESSION_NOT_READ");
             return;
         }
@@ -156,8 +157,7 @@ public final class TagSession {
         if (!opened) {
             if (expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)) { refuse(op, expires == null ? TagHold.UNVERIFIED : TagHold.EXPIRED); return; }
             intent = wanted; opened = true; holdId = hold;
-            windowEnd = clock.now() + (expires - wallNow); deadline = windowEnd;
-            out.deadline(deadline);
+            windowEnd = clock.now() + (expires - wallNow);
         }
         holdOpId = op;
         verifySeq++;

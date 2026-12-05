@@ -13,7 +13,7 @@ import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 /**
- * The shell's own check of a write or program hold (A11, G-1/G-2): it fetches {@code GET /scan/tags/writes/{id}/hold} from the
+ * The shell's own check of a write or program hold (A11, G-1/G-2): it fetches {@code GET /api/v1/scan/tags/writes/{id}/hold} from the
  * pinned app origin with the scanner session cookie, the held tag's UID in {@code x-tag-uid}, no redirect and no cache, then runs
  * {@link TagHold#parse} and {@link TagHold#verify}. Everything else is {@code HOLD_UNVERIFIED}: no cookie, offline, a status other
  * than 200, a redirect, a body that does not parse. Blocking: run it off the main thread. Never logs the hold, the UID or the cookie.
@@ -23,7 +23,7 @@ final class HoldVerifier {
     interface Source { String body(String holdId, String uid); }
 
     private static final Pattern HOLD_ID = Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
-    private static final Pattern UID = Pattern.compile("^[0-9a-fA-F]{8,20}$");
+    private static final Pattern UID = Pattern.compile("^[0-9a-fA-F]{8}$|^[0-9a-fA-F]{14}$|^[0-9a-fA-F]{16}$|^[0-9a-fA-F]{20}$");
     private static final int MAX_BODY = 4 * 1024;
     private static final int TIMEOUT_MS = 10_000;
 
@@ -53,11 +53,18 @@ final class HoldVerifier {
         };
     }
 
+    /** The hold URL under the API root; the id is validated, then encoded. */
+    static String url(String origin, String holdId) {
+        if (!validHoldId(holdId)) throw new IllegalArgumentException("hold id");
+        try { return origin + "/api/v1/scan/tags/writes/" + java.net.URLEncoder.encode(holdId, "UTF-8") + "/hold"; }
+        catch (java.io.UnsupportedEncodingException never) { throw new IllegalStateException(never); }
+    }
+
     /** One fetch: the body on a 200, else null. {@code base} is not checked here ({@link #live} does). */
     static String fetch(String base, String cookie, String holdId, String uid) {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(base + "/scan/tags/writes/" + holdId + "/hold").openConnection();
+            connection = (HttpURLConnection) new URL(url(base, holdId)).openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
             connection.setConnectTimeout(TIMEOUT_MS);
@@ -67,6 +74,8 @@ final class HoldVerifier {
             connection.setRequestProperty("Cache-Control", "no-cache");
             connection.setRequestProperty("Accept", "application/json");
             if (connection.getResponseCode() != 200) return null;
+            String type = connection.getContentType();
+            if (type == null || !type.toLowerCase(Locale.ROOT).startsWith("application/json")) return null;
             try (InputStream in = connection.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buffer = new byte[1024];

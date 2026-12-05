@@ -103,6 +103,12 @@ public final class ReaderCard {
     /** After a reconnect: the same ATR seen again before {@code untilMs} is the card already read, not a new one. */
     public synchronized void skipRecent(String atr, long untilMs) { skipAtr = atr; skipUntil = untilMs; }
 
+    /** A slot-change notice: with a card present and a session open it is a swap, so the session ends and the new card is read. */
+    public void slotChange(boolean present) {
+        if (present && open()) poll(false);
+        poll(present);
+    }
+
     /** A slot-status or slot-change observation. */
     public void poll(boolean present) {
         synchronized (this) {
@@ -164,6 +170,8 @@ public final class ReaderCard {
         }
         String uid = readUid();
         TagHold.Verdict verdict = checker == null || uid == null ? null : checker.verify(pending.hold(), pending.intent().name().toLowerCase(java.util.Locale.ROOT), uid);
+        // The fetch can take seconds: the same card must still answer with the same UID, else the verdict was for another one.
+        if (verdict != null && verdict.ok() && !uid.equals(readUid())) verdict = null;
         synchronized (this) {
             if (stale(mine)) return;
             if (verdict == null || !verdict.ok() || !arms.verified(reader, pending.hold(), verdict, checker.wall(), clock.now())) {

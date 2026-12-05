@@ -111,4 +111,31 @@ public final class ReaderCardHoldTest {
         assertTrue(rig.out.lastRefused);
         assertFalse(rig.slot.sent.contains(WRITE));
     }
+
+    @Test public void aCardSwappedDuringTheFetchIsNotVerified() {
+        Rig rig = new Rig(true);
+        rig.slot.answers.put("FF00000001" + "60", "0004040201000F039000");
+        rig.slot.answers.put("FFB0000304", "E110120F9000");
+        rig.card.holds(new ReaderCard.Holds() {
+            @Override public TagHold.Verdict verify(String holdId, String intent, String uid) {
+                rig.slot.answers.put("FFCA000000", "DEADBEEF9000");
+                return rig.verdict;
+            }
+            @Override public long wall() { return rig.wall; }
+        });
+        assertTrue(rig.arms.arm(ReaderCardTest.READER, Intent.WRITE, "hold-1", rig.wall + 60_000, rig.wall, rig.mono, true).ok());
+        rig.card.poll(true);
+        assertEquals(List.of(TagHold.UNVERIFIED), rig.out.holdFailures);
+        assertEquals(Intent.READ, rig.arms.intent(ReaderCardTest.READER, rig.mono));
+        assertEquals(TagLock.NONE, rig.arms.lock(ReaderCardTest.READER, rig.mono));
+    }
+
+    @Test public void aSlotChangeWithACardPresentEndsTheOpenSession() {
+        Rig rig = rig(Intent.WRITE, false, ok(TagLock.NONE, null));
+        assertEquals(1, rig.out.count("card:"));
+        rig.card.slotChange(true);
+        assertEquals(1, rig.out.count("gone:"));
+        assertEquals(2, rig.out.count("card:"));
+        assertEquals("the new card is fetched for itself", 2, rig.fetched.size());
+    }
 }

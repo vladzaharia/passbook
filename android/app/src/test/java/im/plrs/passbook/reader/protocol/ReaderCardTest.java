@@ -135,9 +135,10 @@ public final class ReaderCardTest {
         rig.card.poll(true);
         rig.send("a1", "FFD600040401020304");
         assertEquals("FFCA000000", rig.slot.sent.get(0));
-        assertEquals("FF0000000160", rig.slot.sent.get(1));
-        assertEquals("FFB0000304", rig.slot.sent.get(2));
-        assertEquals("FFD600040401020304", rig.slot.sent.get(3));
+        assertEquals("FFCA000000", rig.slot.sent.get(1));
+        assertEquals("FF0000000160", rig.slot.sent.get(2));
+        assertEquals("FFB0000304", rig.slot.sent.get(3));
+        assertEquals("FFD600040401020304", rig.slot.sent.get(4));
         // NTAG213: page 0x2A is its CFG1 (userLast 0x27 + 3); an ACCESS byte with PROT set and no lock flag is refused.
         rig.send("a2", "FFD6002A04800000FF");
         assertTrue(rig.out.lastRefused);
@@ -189,7 +190,7 @@ public final class ReaderCardTest {
         rig.card.checkHold("s1");
         rig.send("a2", "9071000000");
         assertFalse(rig.out.lastRefused);
-        assertEquals(List.of("FFCA000000", "9071000000"), rig.slot.sent);
+        assertEquals(List.of("FFCA000000", "FFCA000000", "9071000000"), rig.slot.sent);
         rig.card.done("s1");
         assertEquals(Intent.READ, rig.arms.intent(READER, rig.mono));
     }
