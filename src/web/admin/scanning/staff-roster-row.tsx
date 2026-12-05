@@ -121,10 +121,7 @@ export function StaffRosterRow({
             ) : null}
           </>
         ) : (
-          <>
-            <b data-zero="">0</b>
-            <span data-none="">{C.noScans}</span>
-          </>
+          <span data-none="">{C.noScans}</span>
         )}
       </div>
       <div role="cell" className="wl-act" onClick={(e) => e.stopPropagation()}>

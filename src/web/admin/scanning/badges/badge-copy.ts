@@ -15,7 +15,7 @@ export const BADGE_ADMIN_COPY = {
   inviteFailed: 'Could not send the invite',
   personMissing: 'This staff member is not in this organization.',
   person: 'staff member',
-  badge: 'badge',
+  badge: 'Badge',
   close: 'Close',
   cardTest: 'Test badge',
   notMe: 'Not me',

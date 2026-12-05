@@ -1,10 +1,10 @@
-import { QrCode } from 'lucide-react';
+import { IdCard } from 'lucide-react';
 import { CredentialChip } from '@/web/ui/credential-chip.tsx';
 import type { StaffBadge } from './badge-api.ts';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 import './badge-panel.css';
 
-/** The pass factor (Rolling or Static), then "+ PIN" once a badge PIN is set. */
+/** The pass factor (LiveCode or Static), then "+ PIN" once a badge PIN is set. */
 function cardKinds(badge: StaffBadge, pinSet: boolean) {
   return [...(badge.factor ? [badge.factor] : []), ...(pinSet ? (['pin'] as const) : [])];
 }
@@ -22,7 +22,7 @@ export function BadgeCard({
   return (
     <div className="wl-bcard">
       <span className="wl-bcard-qr" aria-hidden>
-        <QrCode />
+        <IdCard />
       </span>
       <div className="wl-bcard-tx">
         <h3>{badge.templateName ?? C.badgeTitle}</h3>
