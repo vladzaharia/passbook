@@ -7,15 +7,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.notices: field added",
-      "note": ""
-    },
-    {
-      "key": "GET /api/v1/me/badges 200.items[].timeZone: field removed",
-      "class": "breaking",
-      "operationId": "me.getMeBadges",
-      "op": "GET /api/v1/me/badges",
-      "change": "200.items[].timeZone: field removed",
-      "note": ""
+      "note": "Responses carry the open scanner notices for the device."
     },
     {
       "key": "GET /api/v1/orgs/{id}/notices new operation",
@@ -24,14 +16,6 @@
       "op": "GET /api/v1/orgs/{id}/notices",
       "change": "new operation",
       "note": "Lists an org's notices, including ones resolved in the last 14 days."
-    },
-    {
-      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.offered: field removed",
-      "class": "breaking",
-      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
-      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
-      "change": "200.offered: field removed",
-      "note": ""
     },
     {
       "key": "GET /api/v1/scan/session 200.notices: field added",
@@ -178,22 +162,6 @@
       "note": "Edits the text of an incident update."
     },
     {
-      "key": "POST /api/v1/orgs/{id}/credentials/revoke operation removed",
-      "class": "breaking",
-      "operationId": "orgs.postOrgsByIdCredentialsRevoke",
-      "op": "POST /api/v1/orgs/{id}/credentials/revoke",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
-      "key": "POST /api/v1/passes/{id}/rolling operation removed",
-      "class": "breaking",
-      "operationId": "passes.postPassesByIdRolling",
-      "op": "POST /api/v1/passes/{id}/rolling",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
       "key": "POST /api/v1/scan/pair 200.notices: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -207,7 +175,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.notices: field added",
-      "note": ""
+      "note": "Responses carry the open scanner notices for the device."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.notices: field added",
@@ -215,7 +183,7 @@
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.notices: field added",
-      "note": ""
+      "note": "Responses carry the open scanner notices for the device."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.notices: field added",
@@ -223,7 +191,7 @@
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.notices: field added",
-      "note": ""
+      "note": "Responses carry the open scanner notices for the device."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.notices: field added",
@@ -247,7 +215,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.notices: field added",
-      "note": ""
+      "note": "Responses carry the open scanner notices for the device."
     },
     {
       "key": "POST /api/v1/status/incidents 201.audience: field added",
