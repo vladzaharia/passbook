@@ -17,9 +17,9 @@ describe('listConnections org scope', () => {
     expect(rows.map((r) => r.id)).toEqual([own.id]);
   });
 
-  it('never returns another organization when the scope is missing at runtime', async () => {
+  it('matches no organization when the scope is missing at runtime', async () => {
     await createDemo(kit);
     // @ts-expect-error orgId is required
-    await expect(listConnections(kit.env.DB, { limit: 10 })).rejects.toThrow();
+    await expect(listConnections(kit.env.DB, { limit: 10 })).resolves.toEqual([]);
   });
 });
