@@ -15,6 +15,7 @@ export function sealQueue(
   rows: KeyValue<QueueRow>,
   keys: KeyValue<CryptoKey>,
   subtle: SubtleCrypto | undefined = globalThis.crypto?.subtle,
+  report?: (code: string, error: unknown) => void,
 ): KeyValue<QueueRow> {
   if (!subtle) return rows;
   let creating: Promise<CryptoKey> | null = null;
@@ -50,6 +51,7 @@ export function sealQueue(
     if (!row.code.startsWith(PREFIX)) return row;
     const [iv, ct] = row.code.slice(PREFIX.length).split('.');
     if (!iv || !ct) {
+      report?.('kiosk.queue_row_malformed', null);
       await rows.remove(row.key);
       return null;
     }
