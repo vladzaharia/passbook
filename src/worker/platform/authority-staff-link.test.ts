@@ -510,4 +510,31 @@ describe('staff_link grant rules', () => {
       (await first<{ name: string }>(db, 'SELECT name FROM scanners WHERE id = ?', [stray]))?.name,
     ).not.toBe('hijack');
   });
+  it('writes a credential within the device limit and nothing about revocation', async () => {
+    const s = await seed('sl-credential');
+    const { g, id } = s.join();
+    await g.commit();
+    const mk = () =>
+      grant(s.x.route, {
+        purpose: STAFF_LINK_PURPOSE,
+        principal: s.principal(),
+        target: id,
+        tables: STAFF_LINK_TABLES,
+      });
+    const now = s.x.route.clock.now();
+    const ok = mk();
+    ok.update('scanners', {
+      set: { token_prefix: 'abcd1234', token_hash: 'h', csrf_secret: 'c', expires_at: now + 1000 },
+      where: { id },
+    });
+    await ok.commit();
+    for (const expires of [now - 1, now + 400 * 86_400_000, 'soon'])
+      expect(
+        codeOf(() => mk().update('scanners', { set: { expires_at: expires }, where: { id } })),
+      ).toBe('GRANT_SCOPE_OVERRIDE');
+    for (const col of ['revoked_at', 'revoked_reason', 'sign_in_ceiling', 'personal_staff_id'])
+      expect(codeOf(() => mk().update('scanners', { set: { [col]: null }, where: { id } }))).toBe(
+        'GRANT_SCOPE_OVERRIDE',
+      );
+  });
 });
