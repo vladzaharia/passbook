@@ -1,14 +1,14 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { rosterHash } from '../../../shared/rolling-code.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeOf, printCodeRef } from '../prints/codes.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { type ResolveKit, resolveKit } from './badge-resolve-test-fixtures.ts';
-import { LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
+import { batch, batchOf, item, LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
 import { codeOf } from './test-kit.ts';
 
@@ -60,6 +60,20 @@ describe('the door with rolling codes on', () => {
     await seedRolling(kit, pass);
     const o = await out(await act(headers, codeOf(pass)));
     expect(o).toMatchObject({ kind: 'refused', reason: 'rolling_static' });
+    expect(
+      await first(kit.env.DB, 'SELECT pass_id, outcome, reason FROM scans WHERE id = ?', [
+        o.scanId,
+      ]),
+    ).toEqual({ pass_id: pass.id, outcome: 'refused', reason: 'rolling_static' });
+  });
+
+  it('shows a void ahead of the old code', async () => {
+    const { tpl, headers } = await door();
+    const pass = await kit.scanPass(tpl);
+    await seedRolling(kit, pass);
+    await run(kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [pass.id]);
+    const o = await out(await act(headers, codeOf(pass)));
+    expect(o).toMatchObject({ kind: 'refused', reason: 'voided' });
   });
 
   it('passes the print code and the rolling code', async () => {
@@ -85,12 +99,46 @@ describe('the door with rolling codes on', () => {
     const { tpl, headers } = await door();
     const pass = await kit.scanPass(tpl);
     const rolling = await seedRolling(kit, pass);
-    await addPrint(kit, pass);
+    const printed = await addPrint(kit, pass);
     const plain = await kit.scanPass(tpl);
     const hashes = (await rosterOf(headers)).entries.map((e) => e.h);
     expect(hashes).toContain(await rosterHash(rolling.handle));
     expect(hashes).toContain((await sha256Hex(plain.scanCode ?? '')).slice(0, 32));
     expect(hashes).not.toContain((await sha256Hex(pass.scanCode ?? '')).slice(0, 32));
+    const printHash = await first<{ roster_hash: string }>(
+      kit.env.DB,
+      'SELECT roster_hash FROM pass_prints WHERE pass_id = ?',
+      [pass.id],
+    );
+    expect(printed).not.toBe('');
+    expect(hashes).toContain(printHash?.roster_hash);
+  });
+
+  it('a delta tells the device to drop the static hash of a pass that turned rolling', async () => {
+    const { tpl, headers } = await door();
+    const pass = await kit.scanPass(tpl);
+    const before = await rosterOf(headers);
+    const staticHash = (await sha256Hex(pass.scanCode ?? '')).slice(0, 32);
+    expect(before.entries.map((e) => e.h)).toContain(staticHash);
+    await seedRolling(kit, pass);
+    // The seed row is stamped at 1, so a delta from 0 sees the pass turn rolling.
+    const since = 0;
+    const delta = (await (await kit.get(headers, `/roster?since=${since}`)).json()) as {
+      entries: { h: string; status: string }[];
+    };
+    expect(delta.entries.find((e) => e.h === staticHash)).toMatchObject({ status: 'voided' });
+  });
+
+  it('refuses a queued static read of a pass that turned rolling after the roster', async () => {
+    const { tpl, headers } = await door();
+    const pass = await kit.scanPass(tpl);
+    const roster = await rosterOf(headers);
+    await seedRolling(kit, pass);
+    const [only] = (
+      await batchOf(await batch(headers, [item(pass.scanCode ?? '', { door: 'listed' })], roster))
+    ).items;
+    expect(only?.outcome).toMatchObject({ kind: 'refused', reason: 'rolling_static' });
+    expect(only?.conflict).toBe(true);
   });
 });
 

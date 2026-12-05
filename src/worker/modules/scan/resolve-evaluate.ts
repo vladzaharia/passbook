@@ -174,6 +174,9 @@ async function evaluateObserved(
     'code' in input &&
     classifyRollingRead(input.code).kind !== 'rolling' &&
     codeKeyOf(cleanCode(input.code)) === one.pass.scanCode &&
+    // A void or removal is the stronger refusal: it shows its own reason.
+    one.pass.status === 'active' &&
+    one.pass.removedAt === null &&
     (await passRollingOn(ctx.env.DB, one.pass.orgId, one.pass.mode, one.pass.id))
   ) {
     ctx.log.info('scan.rolling_static_refused', {

@@ -79,6 +79,9 @@ async function entriesOf(
   if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);
+  // On a delta the device may still hold the static hash from before the pass turned rolling: tell it to drop it.
+  const staticGone =
+    opts.delta && opts.rolling && row.scan_code ? [short(await sha256Hex(row.scan_code))] : [];
   const state: Entry['state'] = opts.inside ? 'in' : null;
   const day = opts.day ? { day: true } : {};
   // An ordinal shared by one pass's entries in this response lets the device mark the phone and paper codes together.
@@ -86,7 +89,11 @@ async function entriesOf(
   return {
     live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
-    gone: [...ended, ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : [])]
+    gone: [
+      ...ended,
+      ...staticGone,
+      ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : []),
+    ]
       .filter((h, i, all) => !hashes.has(h) && all.indexOf(h) === i)
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };

@@ -6973,7 +6973,7 @@
     {
       "code": "ROLLING_STATIC_REFUSED",
       "statuses": [
-        403
+        409
       ],
       "modules": [
         "scan"
