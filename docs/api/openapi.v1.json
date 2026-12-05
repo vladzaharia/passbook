@@ -13628,6 +13628,7 @@
               "UNREACHABLE",
               "BAD_STATUS",
               "BAD_RESPONSE",
+              "URL_CHANGED",
               null
             ]
           }
@@ -16976,6 +16977,15 @@
                   "null"
                 ],
                 "additionalProperties": {}
+              },
+              "screenNetwork": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
               },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -27860,6 +27870,15 @@
             ],
             "additionalProperties": {}
           },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
           },
@@ -28614,6 +28633,15 @@
               "null"
             ],
             "additionalProperties": {}
+          },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -122783,6 +122811,15 @@
             ],
             "additionalProperties": {}
           },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
           },
@@ -122921,6 +122958,7 @@
                   "DEVICE_TYPE_UNSUPPORTED",
                   "KIOSK_SETTINGS_REQUIRED",
                   "KIOSK_SETTINGS_INVALID",
+                  "SCREEN_SETTINGS_INVALID",
                   "FEATURE_NOT_INCLUDED",
                   "SCANNING_DEVICE_CHANGED"
                 ]
@@ -122975,6 +123013,58 @@
           "warnings",
           "refusal"
         ]
+      },
+      "ScanningSessionsDevicesSetNetworkParams": {
+        "type": "object",
+        "properties": {
+          "cidrs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50,
+              "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+            },
+            "maxItems": 20
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previous": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "maxLength": 50,
+              "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "cidrs"
+        ],
+        "additionalProperties": false
+      },
+      "ScanningSessionsDevicesSetNetworkResponse": {
+        "type": "object",
+        "properties": {
+          "cidrs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50,
+              "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "cidrs"
+        ],
+        "additionalProperties": false
       },
       "ScanningSessionsDevicesBulkSetTypeParams": {
         "type": "object",
@@ -124103,6 +124193,15 @@
                   ],
                   "additionalProperties": {}
                 },
+                "screenNetwork": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "capabilities": {
                   "$ref": "#/components/schemas/ScanDeviceCapabilities"
                 },
@@ -124241,6 +124340,7 @@
                         "DEVICE_TYPE_UNSUPPORTED",
                         "KIOSK_SETTINGS_REQUIRED",
                         "KIOSK_SETTINGS_INVALID",
+                        "SCREEN_SETTINGS_INVALID",
                         "FEATURE_NOT_INCLUDED",
                         "SCANNING_DEVICE_CHANGED"
                       ]
@@ -137130,6 +137230,14 @@
             ],
             "additionalProperties": false
           },
+          "prove": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 520,
+              "pattern": "^(?:[0-9a-fA-F]{2})+$"
+            }
+          },
           "bind": {
             "type": "object",
             "properties": {
@@ -137165,205 +137273,296 @@
         "additionalProperties": false
       },
       "NfcTagProgramsCompleteResponse": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "started",
-              "scripted",
-              "programmed",
-              "interrupted",
-              "failed",
-              "reset",
-              "abandoned"
-            ]
-          },
-          "tag": {
-            "type": [
-              "object",
-              "null"
-            ],
+        "anyOf": [
+          {
+            "type": "object",
             "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "hint": {
-                "type": "string",
-                "pattern": "^[0-9A-F]{4}$"
-              }
-            },
-            "required": [
-              "id",
-              "hint"
-            ]
-          },
-          "binding": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "tagId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "scope": {
+              "state": {
                 "type": "string",
                 "enum": [
-                  "pass",
-                  "user"
+                  "started",
+                  "scripted",
+                  "programmed",
+                  "interrupted",
+                  "failed",
+                  "reset",
+                  "abandoned"
                 ]
               },
-              "passId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "passTitle": {
+              "tag": {
                 "type": [
-                  "string",
+                  "object",
                   "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "hint": {
+                    "type": "string",
+                    "pattern": "^[0-9A-F]{4}$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "hint"
                 ]
               },
-              "userId": {
+              "binding": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "tagId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "user"
+                    ]
+                  },
+                  "passId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "passTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "userId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "holderName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "scanner",
+                      "remote",
+                      "admin"
+                    ]
+                  },
+                  "lent": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "boundAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "boundByName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scannerName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "expiresAt": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "endedAt": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "endCause": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "admin",
+                      "staff",
+                      "undo",
+                      "lost",
+                      "replaced",
+                      "moved",
+                      "holder_changed",
+                      "pass_deleted",
+                      "no_passes",
+                      "offboard",
+                      "visitor_out",
+                      "pass_ended",
+                      "tag_retired",
+                      "channel_off",
+                      "expired",
+                      "type_changed",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "tagId",
+                  "scope",
+                  "passId",
+                  "passTitle",
+                  "userId",
+                  "holderName",
+                  "source",
+                  "boundAt",
+                  "boundByName",
+                  "scannerName",
+                  "endedAt",
+                  "endCause"
+                ]
+              },
+              "refusal": {
                 "type": [
                   "string",
                   "null"
                 ],
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "holderName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "source": {
-                "type": "string",
                 "enum": [
-                  "scanner",
-                  "remote",
-                  "admin"
-                ]
-              },
-              "lent": {
-                "type": "boolean",
-                "default": false
-              },
-              "boundAt": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "boundByName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "scannerName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "expiresAt": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "endedAt": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 0
-              },
-              "endCause": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "enum": [
-                  "admin",
-                  "staff",
-                  "undo",
-                  "lost",
-                  "replaced",
-                  "moved",
-                  "holder_changed",
-                  "pass_deleted",
-                  "no_passes",
-                  "offboard",
-                  "visitor_out",
-                  "pass_ended",
-                  "tag_retired",
-                  "channel_off",
-                  "expired",
-                  "type_changed",
+                  "PASS_NOT_FOUND",
+                  "TAG_ASSIGN_FORBIDDEN",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_HOLDER_CHANGED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_TYPE_NOT_FOUND",
+                  "TAG_TYPE_ARCHIVED",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_USE_MISMATCH",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_BIND_REFUSED",
                   null
                 ]
               }
             },
             "required": [
-              "id",
-              "tagId",
-              "scope",
-              "passId",
-              "passTitle",
-              "userId",
-              "holderName",
-              "source",
-              "boundAt",
-              "boundByName",
-              "scannerName",
-              "endedAt",
-              "endCause"
+              "state",
+              "tag",
+              "binding",
+              "refusal"
             ]
           },
-          "refusal": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "PASS_NOT_FOUND",
-              "TAG_ASSIGN_FORBIDDEN",
-              "TAG_NO_ACCOUNT",
-              "TAG_HOLDER_CHANGED",
-              "TAG_PASS_REMOVED",
-              "TAG_PASS_VOIDED",
-              "TAG_PASS_EXPIRED",
-              "TAG_ASSURANCE_LOW",
-              "TAG_TYPE_NOT_FOUND",
-              "TAG_TYPE_ARCHIVED",
-              "TAG_TYPE_SYSTEM",
-              "TAG_TYPE_CHOOSE",
-              "TAG_TYPE_MISMATCH",
-              "TAG_USE_MISMATCH",
-              "TAG_TYPE_SCOPE",
-              "TAG_TYPE_LIMIT",
-              "TAG_BIND_REFUSED",
-              null
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "probe"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "reauth"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                }
+              }
+            },
+            "required": [
+              "next",
+              "apdus"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "string",
+                "enum": [
+                  "script"
+                ]
+              },
+              "apdus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 520,
+                  "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "stopOn": {
+                "type": "string",
+                "enum": [
+                  "9100"
+                ]
+              }
+            },
+            "required": [
+              "next",
+              "apdus",
+              "stopOn"
             ]
           }
-        },
-        "required": [
-          "state",
-          "tag",
-          "binding",
-          "refusal"
         ]
       },
       "NfcTagProgramsCancelParams": {
@@ -160579,6 +160778,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "ORG_STATUS_ALONE",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SETTINGS_CHANGED",
@@ -160691,6 +160891,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
@@ -211563,7 +211764,7 @@
           "resource": "webhookEndpoints",
           "method": "verify"
         },
-        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of the challenge under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
+        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of `challenge.<challenge>` under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
         "security": [
           {
             "apiKey": [
@@ -211597,6 +211798,7 @@
           "SCANNER_REPAIR",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SECRET_UNAVAILABLE",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
@@ -217312,6 +217514,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STEP_UP_REQUIRED",
@@ -217688,6 +217891,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STUB_ONE_PER_ADMIN",
@@ -232361,8 +232565,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -232812,8 +233018,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -233265,8 +233473,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -233639,8 +233849,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -233864,6 +234076,14 @@
                     ],
                     "additionalProperties": false
                   },
+                  "prove": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 520,
+                      "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                    }
+                  },
                   "bind": {
                     "type": "object",
                     "properties": {
@@ -233908,6 +234128,9 @@
                   "tech": "a",
                   "source": "native"
                 },
+                "prove": [
+                  "prove"
+                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -233923,205 +234146,296 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "started",
-                        "scripted",
-                        "programmed",
-                        "interrupted",
-                        "failed",
-                        "reset",
-                        "abandoned"
-                      ]
-                    },
-                    "tag": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                  "anyOf": [
+                    {
+                      "type": "object",
                       "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "hint": {
-                          "type": "string",
-                          "pattern": "^[0-9A-F]{4}$"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "hint"
-                      ]
-                    },
-                    "binding": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "tagId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "scope": {
+                        "state": {
                           "type": "string",
                           "enum": [
-                            "pass",
-                            "user"
+                            "started",
+                            "scripted",
+                            "programmed",
+                            "interrupted",
+                            "failed",
+                            "reset",
+                            "abandoned"
                           ]
                         },
-                        "passId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTitle": {
+                        "tag": {
                           "type": [
-                            "string",
+                            "object",
                             "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "hint": {
+                              "type": "string",
+                              "pattern": "^[0-9A-F]{4}$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "hint"
                           ]
                         },
-                        "userId": {
+                        "binding": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "tagId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "scope": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "user"
+                              ]
+                            },
+                            "passId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "passTitle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "userId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "holderName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "scanner",
+                                "remote",
+                                "admin"
+                              ]
+                            },
+                            "lent": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "boundAt": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "boundByName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "scannerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "expiresAt": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0
+                            },
+                            "endedAt": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0
+                            },
+                            "endCause": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "admin",
+                                "staff",
+                                "undo",
+                                "lost",
+                                "replaced",
+                                "moved",
+                                "holder_changed",
+                                "pass_deleted",
+                                "no_passes",
+                                "offboard",
+                                "visitor_out",
+                                "pass_ended",
+                                "tag_retired",
+                                "channel_off",
+                                "expired",
+                                "type_changed",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "tagId",
+                            "scope",
+                            "passId",
+                            "passTitle",
+                            "userId",
+                            "holderName",
+                            "source",
+                            "boundAt",
+                            "boundByName",
+                            "scannerName",
+                            "endedAt",
+                            "endCause"
+                          ]
+                        },
+                        "refusal": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "holderName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "source": {
-                          "type": "string",
                           "enum": [
-                            "scanner",
-                            "remote",
-                            "admin"
-                          ]
-                        },
-                        "lent": {
-                          "type": "boolean",
-                          "default": false
-                        },
-                        "boundAt": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "boundByName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "scannerName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "expiresAt": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0
-                        },
-                        "endedAt": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0
-                        },
-                        "endCause": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "enum": [
-                            "admin",
-                            "staff",
-                            "undo",
-                            "lost",
-                            "replaced",
-                            "moved",
-                            "holder_changed",
-                            "pass_deleted",
-                            "no_passes",
-                            "offboard",
-                            "visitor_out",
-                            "pass_ended",
-                            "tag_retired",
-                            "channel_off",
-                            "expired",
-                            "type_changed",
+                            "PASS_NOT_FOUND",
+                            "TAG_ASSIGN_FORBIDDEN",
+                            "TAG_NO_ACCOUNT",
+                            "TAG_HOLDER_CHANGED",
+                            "TAG_PASS_REMOVED",
+                            "TAG_PASS_VOIDED",
+                            "TAG_PASS_EXPIRED",
+                            "TAG_ASSURANCE_LOW",
+                            "TAG_TYPE_NOT_FOUND",
+                            "TAG_TYPE_ARCHIVED",
+                            "TAG_TYPE_SYSTEM",
+                            "TAG_TYPE_CHOOSE",
+                            "TAG_TYPE_MISMATCH",
+                            "TAG_USE_MISMATCH",
+                            "TAG_TYPE_SCOPE",
+                            "TAG_TYPE_LIMIT",
+                            "TAG_BIND_REFUSED",
                             null
                           ]
                         }
                       },
                       "required": [
-                        "id",
-                        "tagId",
-                        "scope",
-                        "passId",
-                        "passTitle",
-                        "userId",
-                        "holderName",
-                        "source",
-                        "boundAt",
-                        "boundByName",
-                        "scannerName",
-                        "endedAt",
-                        "endCause"
+                        "state",
+                        "tag",
+                        "binding",
+                        "refusal"
                       ]
                     },
-                    "refusal": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "enum": [
-                        "PASS_NOT_FOUND",
-                        "TAG_ASSIGN_FORBIDDEN",
-                        "TAG_NO_ACCOUNT",
-                        "TAG_HOLDER_CHANGED",
-                        "TAG_PASS_REMOVED",
-                        "TAG_PASS_VOIDED",
-                        "TAG_PASS_EXPIRED",
-                        "TAG_ASSURANCE_LOW",
-                        "TAG_TYPE_NOT_FOUND",
-                        "TAG_TYPE_ARCHIVED",
-                        "TAG_TYPE_SYSTEM",
-                        "TAG_TYPE_CHOOSE",
-                        "TAG_TYPE_MISMATCH",
-                        "TAG_USE_MISMATCH",
-                        "TAG_TYPE_SCOPE",
-                        "TAG_TYPE_LIMIT",
-                        "TAG_BIND_REFUSED",
-                        null
+                    {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "type": "string",
+                          "enum": [
+                            "probe"
+                          ]
+                        },
+                        "apdus": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 520,
+                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "stopOn": {
+                          "type": "string",
+                          "enum": [
+                            "9100"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next",
+                        "apdus",
+                        "stopOn"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "type": "string",
+                          "enum": [
+                            "reauth"
+                          ]
+                        },
+                        "apdus": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 520,
+                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "next",
+                        "apdus"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "type": "string",
+                          "enum": [
+                            "script"
+                          ]
+                        },
+                        "apdus": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 520,
+                            "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 32
+                        },
+                        "stopOn": {
+                          "type": "string",
+                          "enum": [
+                            "9100"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next",
+                        "apdus",
+                        "stopOn"
                       ]
                     }
-                  },
-                  "required": [
-                    "state",
-                    "tag",
-                    "binding",
-                    "refusal"
                   ]
                 },
                 "example": {
@@ -234354,8 +234668,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -234735,8 +235051,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -243610,238 +243928,33 @@
           }
         },
         "operationId": "scan.getScanKioskRoster",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "roster",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
           }
         ],
         "x-codes": [
-          "ACTOR_CHANGED",
-          "ADMITS_TOO_MANY",
-          "API_KEY_NO_APPROVAL",
-          "API_KEY_ORG_REQUIRED",
-          "API_KEY_ROUTE",
-          "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
-          "APPROVE_AS_NOT_ALLOWED",
-          "ASSET_NOT_FOUND",
-          "BADGE_CHALLENGE_INVALID",
-          "BADGE_HOLDER_MISMATCH",
-          "BADGE_LIMIT",
-          "BADGE_LINK_LOST",
-          "BADGE_NOT_ACCEPTED",
-          "BADGE_NOT_FOUND",
-          "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
-          "BADGE_PASS_LINKED",
-          "BADGE_PASS_NO_HOLDER",
-          "BADGE_PIN_ALREADY_SET",
-          "BADGE_TAGS_CHANGED",
-          "BLUEPRINT_NOT_SCANNABLE",
-          "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
-          "CSRF_ORIGIN",
-          "DEVICE_KIND_FIXED",
-          "DEVICE_REQUIRED",
-          "DEVICE_TYPE_UNSUPPORTED",
-          "ENROLLMENT_ENDED",
-          "ENROLLMENT_NOT_FOUND",
-          "EVENT_ARCHIVED",
-          "EVENT_IN_USE",
-          "EVENT_MATCH_INPUT",
-          "EVENT_NEEDS_CAPACITY",
-          "EVENT_NOT_FOUND",
-          "EVENT_TEMPLATE_NO_CHECK_IN",
-          "EVENT_TEMPLATE_RELEASE_REQUIRED",
+          "CONFLICT",
           "FORBIDDEN",
-          "GROUP_ENTRY_ONLY",
-          "HELP_NOT_FOUND",
-          "IDEMPOTENCY_KEY_REUSED",
-          "IMAGE_NOT_FOUND",
-          "INVALID_API_KEY",
-          "INVALID_CURSOR",
-          "KIOSK_NETWORK",
-          "KIOSK_NOT_ALLOWED",
-          "KIOSK_PAUSED",
-          "KIOSK_PIN_LOCKED",
-          "KIOSK_PIN_RESET",
-          "KIOSK_SETTINGS_INVALID",
-          "KIOSK_SETTINGS_REQUIRED",
-          "KIOSK_STAFF_SIGN_IN_OFF",
-          "LEVEL_TOO_LOW",
-          "MISSING_SCOPE",
-          "NOTE_CAP",
-          "NOTE_DEVICE_CAP",
-          "NOTE_HELD",
-          "NOTE_NOT_FOUND",
-          "NOTE_ROLE",
-          "NOT_INSIDE",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "KIOSK_ONLY",
           "OFFLINE_OFF",
           "OFFLINE_TOO_BIG",
-          "ORG_INACTIVE",
-          "ORG_NOT_FOUND",
-          "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
-          "PAIRING_INVALID",
-          "PASS_CONFLICT",
-          "PASS_NOT_FOUND",
-          "PHOTO_PASS_INACTIVE",
-          "PHOTO_ROLE",
-          "PIN_ALONE_NOT_SELF",
-          "PIN_GENERATION_FAILED",
-          "PIN_INVALID",
-          "PIN_LOCKED",
-          "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
-          "REACH_CONFIRM_REQUIRED",
-          "REACH_FORBIDDEN",
-          "ROLL_CALL_ENDED",
-          "ROLL_CALL_NOT_FOUND",
-          "ROLL_CALL_NO_PLACES",
-          "ROLL_CALL_NO_SESSION",
-          "ROLL_CALL_TOO_LARGE",
-          "SAMPLE_TEST_ONLY",
-          "SCANNER_ADMIN_ROLE",
-          "SCANNER_ADMIN_SETUP_EXISTS",
-          "SCANNER_ADMIN_USER",
-          "SCANNER_CANNOT_SCAN",
-          "SCANNER_CHANGED",
-          "SCANNER_EXPIRED",
-          "SCANNER_NAME_TAKEN",
-          "SCANNER_NOT_FOUND",
-          "SCANNER_NOT_PAIRABLE",
-          "SCANNER_NOT_TERMINAL",
-          "SCANNER_REPAIR",
-          "SCANNER_REVOKED",
-          "SCANNER_ROLE_INVALID",
-          "SCANNER_SETUP_EXISTS",
-          "SCANNER_UNASSIGNED",
           "SCANNER_UNAUTHENTICATED",
-          "SCANNER_WATCH_INVALID",
-          "SCANNER_WATCH_MODE",
-          "SCANNER_WATCH_NOT_FOUND",
-          "SCANNING_DEVICE_CHANGED",
-          "SCANNING_DEVICE_NOT_FOUND",
-          "SCANNING_FOLLOWS_INVALID",
-          "SCANNING_HOLD_RANGE",
-          "SCANNING_HOURS_NONE",
-          "SCANNING_SESSION_CHANGED",
-          "SCANNING_SESSION_CLOSED",
-          "SCANNING_SESSION_CONFIG_REQUIRED",
-          "SCANNING_SESSION_COUNTS_UNAVAILABLE",
-          "SCANNING_SESSION_MODE",
-          "SCANNING_SESSION_NOT_FOUND",
-          "SCANNING_SESSION_OPEN",
-          "SCANNING_SESSION_PAUSED",
-          "SCANNING_SESSION_REMOVE_DEVICES",
-          "SCANNING_SESSION_SCOPE_INVALID",
-          "SCANNING_SESSION_SETTINGS_INVALID",
-          "SCAN_ACCESS_CHANGED",
-          "SCAN_ADMIN_SETUP_REQUIRED",
-          "SCAN_BODY_INVALID",
-          "SCAN_CONFIG_CHANGED",
-          "SCAN_COUNTS_UNAVAILABLE",
-          "SCAN_CREDENTIAL_CHANGED",
-          "SCAN_DISPLAY_PREVIEW_NOT_FOUND",
-          "SCAN_DRAFT_INVALID",
-          "SCAN_DRAFT_STALE",
-          "SCAN_EVENT_CHANGED",
-          "SCAN_EXPORT_RANGE",
-          "SCAN_EXPORT_TOO_LARGE",
-          "SCAN_HISTORY_UNAVAILABLE",
-          "SCAN_IN_PROGRESS",
-          "SCAN_KEY_REUSED",
-          "SCAN_LIVE_ORIGIN",
-          "SCAN_LOOKUP_DISABLED",
-          "SCAN_MARK_OUT_INVALID",
-          "SCAN_MODE_LIVE_ONLY",
-          "SCAN_MODE_MISMATCH",
-          "SCAN_NOT_FOUND",
-          "SCAN_NO_SESSION",
-          "SCAN_OVERRIDE_FORBIDDEN",
-          "SCAN_OVERRIDE_INVALID",
-          "SCAN_OVERRIDE_NOTE_CLOSED",
-          "SCAN_OVERRIDE_TAKEN",
-          "SCAN_PASS_CHANGED",
-          "SCAN_SCOPE_NOT_ALLOWED",
-          "SCAN_SCOPE_REQUIRED",
-          "SCAN_SEARCH_FORBIDDEN",
-          "SCAN_SETTINGS_INVALID",
-          "SCAN_SETUP_ADMIN_SCOPE",
-          "SCAN_SETUP_CHANGED",
-          "SCAN_SETUP_CHECKS_FAILED",
-          "SCAN_SETUP_CONFLICT",
-          "SCAN_SETUP_INVALID",
-          "SCAN_SETUP_KEY_REQUIRED",
-          "SCAN_SETUP_KEY_REUSED",
-          "SCAN_SETUP_LIVE_ONLY",
-          "SCAN_SETUP_NAME_TAKEN",
-          "SCAN_STAFF_CHANGED",
-          "SCAN_STAFF_CURSOR",
-          "SCAN_STAFF_NOT_FOUND",
-          "SCAN_SUMMARY_SESSION_FORBIDDEN",
-          "SCAN_SURFACE_UNSUPPORTED",
-          "SCAN_TOO_MANY_MISSES",
-          "SCAN_TOO_MANY_OVERRIDES",
-          "SCAN_UNCONFIRMED",
-          "SCAN_UNDO_EXPIRED",
-          "SCAN_UNDO_FORBIDDEN",
-          "SCAN_UNDO_SPENT",
-          "SCREEN_ONLY",
-          "SCREEN_REQUIRED",
-          "SESSION_OPEN_FORBIDDEN",
-          "STAFF_DEVICE_FIELDS_UNAVAILABLE",
-          "STAFF_EXTEND_LIMIT",
-          "STAFF_EXTEND_NOT_YET",
-          "STAFF_NAME_REQUIRED",
-          "STAFF_NAME_TAKEN",
-          "STAFF_NOT_BOUND",
-          "STAFF_PIN_ADMIN_RESET",
-          "STAFF_PIN_RESET_NOT_REQUIRED",
-          "STAFF_PIN_RESET_REQUIRED",
-          "STAFF_PIN_TAKEN",
-          "STAFF_REQUIRED",
-          "STAFF_SIGN_IN_DISABLED",
-          "STAFF_SIGN_IN_REQUIRED",
-          "STAFF_SIGN_IN_UNAVAILABLE",
-          "TAG_APPROVAL_REQUIRED",
-          "TAG_ASSIGN_FORBIDDEN",
-          "TAG_CARD_AMBIGUOUS",
-          "TAG_CHECK_FAILED",
-          "TAG_HOLDER_CHANGED",
-          "TAG_LIMIT",
-          "TAG_NOT_FOUND",
-          "TAG_NOT_LENT",
-          "TAG_NO_ACCOUNT",
-          "TAG_PASS_NOT_ACCEPTED",
-          "TAG_POOL_UNSUPPORTED",
-          "TAG_REQUEST_EXPIRED",
-          "TAG_SCANNER_ONLY",
-          "TAG_SUN_RATE_LIMITED",
-          "TAG_SUN_REPLAY",
-          "TAG_UID_RANDOM",
-          "TAG_UNDO_EXPIRED",
-          "TAG_UNDO_FORBIDDEN",
-          "TAG_UNREADABLE",
-          "TEMPLATE_ARCHIVED",
           "TEMPLATE_NOT_FOUND",
-          "TEMPLATE_NOT_RELEASED",
-          "TEMPLATE_RELEASE_CONFLICT",
-          "TERMINAL_NOT_FOUND",
-          "TERMINAL_ONLY",
           "UNAUTHENTICATED",
-          "UNDO_SUPERSEDED",
-          "UNDO_UNCONFIRMED",
-          "USER_NOT_FOUND",
-          "VALIDATION",
-          "ZONE_ARCHIVED",
-          "ZONE_CYCLE",
-          "ZONE_DEPTH",
-          "ZONE_EVENT_SESSION",
-          "ZONE_KEY_TAKEN",
-          "ZONE_NAME_TAKEN",
-          "ZONE_NOT_FOUND"
+          "VALIDATION"
         ]
       }
     },
@@ -244000,6 +244113,12 @@
           }
         },
         "operationId": "scan.postScanKioskBatch",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "syncBatch",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -244007,231 +244126,67 @@
         ],
         "x-codes": [
           "ACTOR_CHANGED",
-          "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
-          "API_KEY_ORG_REQUIRED",
-          "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
-          "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
-          "BADGE_CHALLENGE_INVALID",
-          "BADGE_HOLDER_MISMATCH",
-          "BADGE_LIMIT",
-          "BADGE_LINK_LOST",
-          "BADGE_NOT_ACCEPTED",
-          "BADGE_NOT_FOUND",
-          "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
-          "BADGE_PASS_LINKED",
-          "BADGE_PASS_NO_HOLDER",
-          "BADGE_PIN_ALREADY_SET",
-          "BADGE_TAGS_CHANGED",
-          "BLUEPRINT_NOT_SCANNABLE",
-          "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
-          "CSRF_ORIGIN",
-          "DEVICE_KIND_FIXED",
-          "DEVICE_REQUIRED",
-          "DEVICE_TYPE_UNSUPPORTED",
-          "ENROLLMENT_ENDED",
-          "ENROLLMENT_NOT_FOUND",
-          "EVENT_ARCHIVED",
-          "EVENT_IN_USE",
-          "EVENT_MATCH_INPUT",
-          "EVENT_NEEDS_CAPACITY",
-          "EVENT_NOT_FOUND",
-          "EVENT_TEMPLATE_NO_CHECK_IN",
-          "EVENT_TEMPLATE_RELEASE_REQUIRED",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONFLICT",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
-          "GROUP_ENTRY_ONLY",
-          "HELP_NOT_FOUND",
           "IDEMPOTENCY_KEY_REUSED",
-          "IMAGE_NOT_FOUND",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "INVALID_API_KEY",
-          "INVALID_CURSOR",
-          "KIOSK_NETWORK",
-          "KIOSK_NOT_ALLOWED",
-          "KIOSK_PAUSED",
-          "KIOSK_PIN_LOCKED",
-          "KIOSK_PIN_RESET",
-          "KIOSK_SETTINGS_INVALID",
-          "KIOSK_SETTINGS_REQUIRED",
-          "KIOSK_STAFF_SIGN_IN_OFF",
-          "LEVEL_TOO_LOW",
-          "MISSING_SCOPE",
-          "NOTE_CAP",
-          "NOTE_DEVICE_CAP",
-          "NOTE_HELD",
-          "NOTE_NOT_FOUND",
-          "NOTE_ROLE",
-          "NOT_INSIDE",
+          "INVALID_INPUT",
+          "KIOSK_ONLY",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
           "OFFLINE_OFF",
-          "OFFLINE_TOO_BIG",
-          "ORG_INACTIVE",
+          "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
-          "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
-          "PAIRING_INVALID",
           "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_FOUND",
-          "PHOTO_PASS_INACTIVE",
-          "PHOTO_ROLE",
           "PIN_ALONE_NOT_SELF",
-          "PIN_GENERATION_FAILED",
           "PIN_INVALID",
-          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
-          "REACH_CONFIRM_REQUIRED",
-          "REACH_FORBIDDEN",
-          "ROLL_CALL_ENDED",
-          "ROLL_CALL_NOT_FOUND",
-          "ROLL_CALL_NO_PLACES",
-          "ROLL_CALL_NO_SESSION",
-          "ROLL_CALL_TOO_LARGE",
-          "SAMPLE_TEST_ONLY",
-          "SCANNER_ADMIN_ROLE",
-          "SCANNER_ADMIN_SETUP_EXISTS",
-          "SCANNER_ADMIN_USER",
-          "SCANNER_CANNOT_SCAN",
-          "SCANNER_CHANGED",
-          "SCANNER_EXPIRED",
-          "SCANNER_NAME_TAKEN",
-          "SCANNER_NOT_FOUND",
-          "SCANNER_NOT_PAIRABLE",
-          "SCANNER_NOT_TERMINAL",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
           "SCANNER_REPAIR",
-          "SCANNER_REVOKED",
-          "SCANNER_ROLE_INVALID",
-          "SCANNER_SETUP_EXISTS",
-          "SCANNER_UNASSIGNED",
           "SCANNER_UNAUTHENTICATED",
-          "SCANNER_WATCH_INVALID",
-          "SCANNER_WATCH_MODE",
-          "SCANNER_WATCH_NOT_FOUND",
-          "SCANNING_DEVICE_CHANGED",
-          "SCANNING_DEVICE_NOT_FOUND",
-          "SCANNING_FOLLOWS_INVALID",
-          "SCANNING_HOLD_RANGE",
-          "SCANNING_HOURS_NONE",
-          "SCANNING_SESSION_CHANGED",
-          "SCANNING_SESSION_CLOSED",
-          "SCANNING_SESSION_CONFIG_REQUIRED",
-          "SCANNING_SESSION_COUNTS_UNAVAILABLE",
-          "SCANNING_SESSION_MODE",
-          "SCANNING_SESSION_NOT_FOUND",
-          "SCANNING_SESSION_OPEN",
-          "SCANNING_SESSION_PAUSED",
-          "SCANNING_SESSION_REMOVE_DEVICES",
-          "SCANNING_SESSION_SCOPE_INVALID",
-          "SCANNING_SESSION_SETTINGS_INVALID",
-          "SCAN_ACCESS_CHANGED",
-          "SCAN_ADMIN_SETUP_REQUIRED",
-          "SCAN_BODY_INVALID",
           "SCAN_CONFIG_CHANGED",
-          "SCAN_COUNTS_UNAVAILABLE",
-          "SCAN_CREDENTIAL_CHANGED",
-          "SCAN_DISPLAY_PREVIEW_NOT_FOUND",
-          "SCAN_DRAFT_INVALID",
-          "SCAN_DRAFT_STALE",
-          "SCAN_EVENT_CHANGED",
-          "SCAN_EXPORT_RANGE",
-          "SCAN_EXPORT_TOO_LARGE",
-          "SCAN_HISTORY_UNAVAILABLE",
           "SCAN_IN_PROGRESS",
-          "SCAN_KEY_REUSED",
-          "SCAN_LIVE_ORIGIN",
-          "SCAN_LOOKUP_DISABLED",
-          "SCAN_MARK_OUT_INVALID",
-          "SCAN_MODE_LIVE_ONLY",
-          "SCAN_MODE_MISMATCH",
-          "SCAN_NOT_FOUND",
-          "SCAN_NO_SESSION",
-          "SCAN_OVERRIDE_FORBIDDEN",
-          "SCAN_OVERRIDE_INVALID",
-          "SCAN_OVERRIDE_NOTE_CLOSED",
           "SCAN_OVERRIDE_TAKEN",
           "SCAN_PASS_CHANGED",
-          "SCAN_SCOPE_NOT_ALLOWED",
-          "SCAN_SCOPE_REQUIRED",
-          "SCAN_SEARCH_FORBIDDEN",
-          "SCAN_SETTINGS_INVALID",
-          "SCAN_SETUP_ADMIN_SCOPE",
-          "SCAN_SETUP_CHANGED",
-          "SCAN_SETUP_CHECKS_FAILED",
-          "SCAN_SETUP_CONFLICT",
-          "SCAN_SETUP_INVALID",
-          "SCAN_SETUP_KEY_REQUIRED",
-          "SCAN_SETUP_KEY_REUSED",
-          "SCAN_SETUP_LIVE_ONLY",
-          "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
-          "SCAN_STAFF_CURSOR",
-          "SCAN_STAFF_NOT_FOUND",
-          "SCAN_SUMMARY_SESSION_FORBIDDEN",
-          "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
-          "SCAN_TOO_MANY_OVERRIDES",
-          "SCAN_UNCONFIRMED",
-          "SCAN_UNDO_EXPIRED",
-          "SCAN_UNDO_FORBIDDEN",
-          "SCAN_UNDO_SPENT",
-          "SCREEN_ONLY",
-          "SCREEN_REQUIRED",
-          "SESSION_OPEN_FORBIDDEN",
-          "STAFF_DEVICE_FIELDS_UNAVAILABLE",
-          "STAFF_EXTEND_LIMIT",
-          "STAFF_EXTEND_NOT_YET",
-          "STAFF_NAME_REQUIRED",
-          "STAFF_NAME_TAKEN",
-          "STAFF_NOT_BOUND",
-          "STAFF_PIN_ADMIN_RESET",
-          "STAFF_PIN_RESET_NOT_REQUIRED",
-          "STAFF_PIN_RESET_REQUIRED",
-          "STAFF_PIN_TAKEN",
-          "STAFF_REQUIRED",
-          "STAFF_SIGN_IN_DISABLED",
-          "STAFF_SIGN_IN_REQUIRED",
-          "STAFF_SIGN_IN_UNAVAILABLE",
-          "TAG_APPROVAL_REQUIRED",
-          "TAG_ASSIGN_FORBIDDEN",
-          "TAG_CARD_AMBIGUOUS",
-          "TAG_CHECK_FAILED",
-          "TAG_HOLDER_CHANGED",
-          "TAG_LIMIT",
-          "TAG_NOT_FOUND",
-          "TAG_NOT_LENT",
-          "TAG_NO_ACCOUNT",
-          "TAG_PASS_NOT_ACCEPTED",
-          "TAG_POOL_UNSUPPORTED",
-          "TAG_REQUEST_EXPIRED",
-          "TAG_SCANNER_ONLY",
-          "TAG_SUN_RATE_LIMITED",
+          "STALE",
           "TAG_SUN_REPLAY",
-          "TAG_UID_RANDOM",
-          "TAG_UNDO_EXPIRED",
-          "TAG_UNDO_FORBIDDEN",
-          "TAG_UNREADABLE",
-          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
-          "TEMPLATE_NOT_RELEASED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
           "TEMPLATE_RELEASE_CONFLICT",
-          "TERMINAL_NOT_FOUND",
-          "TERMINAL_ONLY",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
-          "UNDO_SUPERSEDED",
-          "UNDO_UNCONFIRMED",
-          "USER_NOT_FOUND",
           "VALIDATION",
-          "ZONE_ARCHIVED",
-          "ZONE_CYCLE",
-          "ZONE_DEPTH",
-          "ZONE_EVENT_SESSION",
-          "ZONE_KEY_TAKEN",
-          "ZONE_NAME_TAKEN",
-          "ZONE_NOT_FOUND"
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED"
         ]
       }
     },
@@ -246777,8 +246732,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -247110,8 +247067,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -255882,7 +255841,121 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "SCREEN_SETTINGS_INVALID",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/devices/{deviceId}/network": {
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
+        "summary": "Set the networks a customer or monitor screen may attach from",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanningSessionsDevicesSetNetworkParams"
+              },
+              "example": {
+                "cidrs": [
+                  "203.0.113.0/24"
+                ],
+                "previous": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionsDevicesSetNetworkResponse"
+                },
+                "example": {
+                  "cidrs": [
+                    "203.0.113.0/24"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "setNetwork"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_DEVICE_CHANGED",
+          "SCANNING_DEVICE_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -256613,6 +256686,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "SCREEN_SETTINGS_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -257161,8 +257235,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -257476,8 +257552,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -257791,8 +257869,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -261060,6 +261140,48 @@
         ]
       }
     },
+    "/api/v1/scan/live/beat": {
+      "post": {
+        "summary": "A customer or monitor screen reports it is there",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanLiveBeat",
+        "x-sdk": {
+          "resource": "terminal.live",
+          "method": "sendBeat",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCREEN_ONLY",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/scan/live/inside": {
       "get": {
         "summary": "Who's in",
@@ -262357,8 +262479,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -262653,8 +262777,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -264930,6 +265056,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -266010,8 +266137,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -266306,8 +266435,10 @@
           "SCAN_UNDO_EXPIRED",
           "SCAN_UNDO_FORBIDDEN",
           "SCAN_UNDO_SPENT",
+          "SCREEN_NETWORK",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SCREEN_SETTINGS_INVALID",
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
@@ -274277,6 +274408,9 @@
                   "tech": "a",
                   "source": "native"
                 },
+                "prove": [
+                  "prove"
+                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
