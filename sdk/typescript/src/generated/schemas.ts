@@ -22792,7 +22792,7 @@ export type WebhookTestResult = {
 
 export type WebhookVerifyResult = {
   verified: boolean;
-  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | null;
+  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | "URL_CHANGED" | null;
 };
 
 export type ZapierHooksCreateParams = {

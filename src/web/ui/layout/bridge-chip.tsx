@@ -25,6 +25,7 @@ export function BridgeChip() {
     <a
       href={origin.return}
       title={BRIDGE_COPY.back}
+      data-bar-extra
       aria-label={`${label}, ${BRIDGE_COPY.back}`}
       className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface-raised px-2.5 text-sm font-medium text-fg-strong hover:bg-state-hover-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus max-sm:border-transparent max-sm:bg-transparent max-sm:px-1 pointer-coarse:h-11"
     >

@@ -12,6 +12,9 @@ export const PERSONALIZE_WINDOW_MS = 48 * 60 * 60 * 1000;
 /** An emailed attachment may be opened days later; a re-download or the admin reset reopens the window. */
 const EMAIL_PERSONALIZE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The grant's refusal code, as in repo-personalize.ts. Here it is caught and logged, never sent. */
+const STALE = 'CREDENTIAL_STALE';
+
 /** A delivery of the file to the holder (download, email, claim) opens the window for this credential generation. */
 export async function openPersonalizationWindow(
   ctx: ServiceContext,
@@ -30,7 +33,7 @@ export async function openPersonalizationWindow(
         [pass.id],
       ),
     ],
-    codes: { actor: 'CREDENTIAL_STALE', org: 'CREDENTIAL_STALE', lineage: 'CREDENTIAL_STALE' },
+    codes: { actor: STALE, org: STALE, lineage: STALE },
     tables: ['pass_personalization_windows'],
   });
   g.include(

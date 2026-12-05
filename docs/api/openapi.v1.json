@@ -13628,6 +13628,7 @@
               "UNREACHABLE",
               "BAD_STATUS",
               "BAD_RESPONSE",
+              "URL_CHANGED",
               null
             ]
           }
@@ -152087,6 +152088,7 @@
           "resource": "orgs.roles",
           "method": "list"
         },
+        "description": "Levels come highest first; add-ons have rank 0, and Admin takes none. `available` says whether the plan lets the org assign the role now; a role with `requiresAdvanced` needs the `roles.advanced` feature, and `includedFrom` names the first plan that has it.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -160565,6 +160567,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "ORG_STATUS_ALONE",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SETTINGS_CHANGED",
@@ -160677,6 +160680,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
@@ -186366,6 +186370,7 @@
                   "blockedUsers": [],
                   "downloadUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ/pass.pkpass",
                   "publicUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                  "personalized": false,
                   "email": {
                     "outcome": "queued",
                     "cap": "org"
@@ -211548,7 +211553,7 @@
           "resource": "webhookEndpoints",
           "method": "verify"
         },
-        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of the challenge under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
+        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of `challenge.<challenge>` under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
         "security": [
           {
             "apiKey": [
@@ -211582,6 +211587,7 @@
           "SCANNER_REPAIR",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SECRET_UNAVAILABLE",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
@@ -217293,6 +217299,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STEP_UP_REQUIRED",
@@ -217669,6 +217676,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STUB_ONE_PER_ADMIN",
@@ -264911,6 +264919,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",

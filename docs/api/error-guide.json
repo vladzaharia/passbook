@@ -1907,6 +1907,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SUSPENDED": {
+    "title": "Organization suspended",
+    "when": "The organization was suspended while the operation ran, so it stopped.",
+    "fix": "Retry when the organization is active again.",
+    "retryable": false
+  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",

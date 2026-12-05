@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { makeApiKey } from '../../../../test/helpers/index.ts';
 import { setLimit } from '../../../../test/helpers/limits.ts';
 import { createApp } from '../../app.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { type Kit, setupKit } from './pass-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from './tenant-test-fixtures.ts';
 
@@ -66,6 +67,38 @@ describe('enable rolling', () => {
         pass.id,
       ),
     ).toBe(1);
+  });
+
+  it('refuses a limited key, whether or not its limit admits the pass, and writes nothing', async () => {
+    const pass = await kit.pass();
+    const other = `tpl-other-${kit.fx.ids.token(4)}`;
+    await run(
+      kit.env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, active_version, shared, created_at, updated_at)
+       VALUES (?, ?, ?, 'Other', 'uploaded', '1', 0, 1, 1)`,
+      [other, pass.orgId, other],
+    );
+    const styles = ['boardingPass', 'coupon', 'eventTicket', 'generic', 'storeCard'];
+    for (const limit of [{ templateIds: [other] }, { passStyles: styles }]) {
+      const key = await makeApiKey(kit.fx, {
+        orgId: pass.orgId,
+        scopes: ['passes:read', 'passes:write'],
+        ...limit,
+      });
+      const res = await app.request(
+        `https://wallet.test/api/v1/passes/${pass.id}/rolling`,
+        { method: 'POST', headers: key.headers },
+        kit.env,
+      );
+      expect(res.status).toBe(403);
+      expect(((await res.json()) as { code: string }).code).toBe('API_KEY_RESTRICTED_ROUTE');
+    }
+    expect(await count('SELECT COUNT(*) AS n FROM pass_rolling WHERE pass_id = ?', pass.id)).toBe(
+      0,
+    );
+    expect(
+      await count('SELECT COUNT(*) AS n FROM pass_rolling_state WHERE pass_id = ?', pass.id),
+    ).toBe(0);
   });
 
   it('refuses an org without the plan flag', async () => {

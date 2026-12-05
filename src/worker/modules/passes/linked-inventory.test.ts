@@ -42,6 +42,8 @@ const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: strin
   'delivery/email.ts': {
     'resend audience': [1, 'only when the mail intent is the stepped-up admin resend'],
     'wallet offer list': [1, 'offers are dropped when the token is withheld'],
+  },
+  'delivery/email-attachment.ts': {
     'current pass bytes': [1, 'guard: withhold before the attachment'],
   },
   'passes/package-objects.ts': {
