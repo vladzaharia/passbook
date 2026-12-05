@@ -189,6 +189,24 @@ export const checkpointCandidates = (
     [now, ...(from ? [from.prior, from.max_seq, from.at, from.id] : []), limit],
   );
 
+/** The tables, indexes and triggers named for a retention table or on one, as SQLite holds them. */
+export const retentionSchema = (
+  db: D1Database,
+): Promise<{ type: string; name: string; sql: string | null }[]> =>
+  all<{ type: string; name: string; sql: string | null }>(
+    db,
+    `SELECT type, name, sql FROM sqlite_master WHERE type IN ('table', 'index', 'trigger')
+       AND (name LIKE 'scan_retention%' OR tbl_name LIKE 'scan_retention%') ORDER BY name`,
+  );
+
+/** One checkpoint row by id, signed or not. */
+export const checkpointById = (db: D1Database, id: string): Promise<CheckpointRow | null> =>
+  first<CheckpointRow>(db, 'SELECT * FROM scan_retention_checkpoints WHERE id = ?', [id]);
+
+/** Checkpoint rows of any kind: none means none was ever written (the table refuses deletes). */
+export const checkpointCount = async (db: D1Database): Promise<number> =>
+  (await first<{ n: number }>(db, 'SELECT count(*) AS n FROM scan_retention_checkpoints'))?.n ?? 0;
+
 /** The scan id of the oldest live seal. */
 export const oldestSealScanId = async (db: D1Database): Promise<string | null> =>
   (

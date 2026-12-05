@@ -27,6 +27,7 @@ import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
 import { spendLinkUse } from '../passes/linked-delivery.ts';
@@ -37,6 +38,7 @@ import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { holderZone } from './holder-zone.ts';
 import { canPresent, presentationForPass } from './presentation.ts';
+import { registerPublicCode } from './routes-code.ts';
 import { holderMailProps, resendRoutes } from './routes-resend.ts';
 import { signInRoutes } from './routes-signin.ts';
 import { swRoutes } from './routes-sw.ts';
@@ -68,6 +70,7 @@ publicRoutes.use('/:token/barcode', rateLimit('RL_PUBLIC'));
 publicRoutes.route('/', resendRoutes);
 publicRoutes.route('/', signInRoutes);
 publicRoutes.route('/', holderPrintRoutes);
+registerPublicCode(publicRoutes);
 
 export const EMAILED = /^(icon|logo)(@[23]x)?\.png$/;
 
@@ -137,6 +140,7 @@ register(
         issuance: walletIssuanceByProvider(pass.mode),
         // The add QR opens this page on the phone, where the badge adds the pass.
         publicUrl: `${baseUrl(c.env)}${page}`,
+        ...(model.rolling ? { rolling: true } : {}),
         portalHref: `/passes/${pass.id}`,
         voided: pass.status === 'voided',
         removal: model.removal,
@@ -186,7 +190,13 @@ register(
       const { token } = c.req.valid('param');
       const pass = await passForToken(ctx, token);
       const snapshot = await capturePassSnapshot(ctx, pass);
-      const model = await presentationForPass(ctx, pass);
+      // The live view only where the code route would answer; otherwise the plain, non-live view.
+      const { view: model, rolling } = await gateLiveView(
+        ctx,
+        pass,
+        await presentationForPass(ctx, pass),
+        { withholdLinked: true },
+      );
       const html = renderPresentationPage({
         ...model,
         backHref: `/p/${token}`,
@@ -196,7 +206,7 @@ register(
       });
       await assertPassSnapshot(ctx, snapshot);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {

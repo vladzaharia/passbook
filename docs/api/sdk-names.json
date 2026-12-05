@@ -1117,6 +1117,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMePassesByIdCode": {
+    "resource": "me.passes",
+    "method": "retrieveCode",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMePassesPkpasses": {
     "resource": "me.passes",
     "method": "downloadAll",
@@ -2061,6 +2067,12 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "public.getBByTokenByPassIdCode": {
+    "resource": "public.bundles",
+    "method": "retrievePassCode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
   "public.getBByTokenByPassIdPassPkpass": {
     "resource": "public.bundles",
     "method": "downloadPass",
@@ -2118,6 +2130,12 @@
   "public.getPByTokenBarcode": {
     "resource": "public.passes",
     "method": "retrieveBarcode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.getPByTokenCode": {
+    "resource": "public.passes",
+    "method": "retrieveCode",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
@@ -2360,6 +2378,14 @@
   "scan-staff.postScanStaff": {
     "resource": "scanStaff",
     "method": "create"
+  },
+  "scan-staff.putScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "link"
+  },
+  "scan-staff.deleteScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "unlink"
   },
   "scan-staff.getScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
@@ -2640,6 +2666,18 @@
   "scan.postScanDevicesByIdSignOut": {
     "resource": "terminal.devices",
     "method": "signOut",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanApprovalsReceipts": {
+    "resource": "terminal.overrides",
+    "method": "listReceipts",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "resource": "terminal.overrides",
+    "method": "undoApproval",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -4102,5 +4140,41 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "resource": "scanningSessions.devices",
+    "method": "forgetNfcReader"
+  },
+  "scan.getScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "listProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "recordProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan-staff.getScanStaffTraining": {
+    "resource": "scanStaff.training",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdTraining": {
+    "resource": "scanStaff.training",
+    "method": "retrieve"
+  },
+  "scan-staff.postScanStaffByIdTrainingSignOff": {
+    "resource": "scanStaff.training",
+    "method": "signOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingUndoSignOff": {
+    "resource": "scanStaff.training",
+    "method": "undoSignOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingResetPractice": {
+    "resource": "scanStaff.training",
+    "method": "resetPractice"
   }
 }

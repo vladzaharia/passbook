@@ -26,6 +26,7 @@ import {
 } from '../../ssr/presentation-page.tsx';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
 import { holderZone } from '../public/holder-zone.ts';
@@ -33,6 +34,7 @@ import { presentationForPass } from '../public/presentation.ts';
 import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
 import { bundleBrandId } from './brand.ts';
+import { registerBundleCode } from './public-code.ts';
 import { recordAppleDelivery } from './public-copy.ts';
 import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
@@ -260,7 +262,12 @@ register(
       const p = c.req.valid('param');
       const bundle = await bundleForToken(ctx, p.token);
       const pass = await addablePass(ctx, bundle, p.passId);
-      const model = await presentationForPass(ctx, pass);
+      const { view: model, rolling } = await gateLiveView(
+        ctx,
+        pass,
+        await presentationForPass(ctx, pass),
+        { withholdLinked: false },
+      );
       const html = renderPresentationPage({
         ...model,
         backHref: `/b/${p.token}/${pass.id}`,
@@ -271,7 +278,7 @@ register(
       });
       await assertBundleMember(ctx, bundle, pass);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(
@@ -324,5 +331,6 @@ register(
   },
 );
 
+registerBundleCode(bundlePublicRoutes);
 registerMemberPage(bundlePublicRoutes);
 registerBundleGoogleRoute(bundlePublicRoutes);

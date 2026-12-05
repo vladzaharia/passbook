@@ -327,8 +327,8 @@ describe('metrics of a personal org', () => {
     const personal = await makeOrg(f(), { personalUserId: await user() });
     await expectProblem(
       await send('GET', `/api/v1/metrics/platform/overview?orgId=${personal.id}`, key.headers),
-      403,
-      'ORG_PERSONAL',
+      404,
+      'ORG_NOT_FOUND',
     );
     const regular = await makeOrg(f());
     expect(
