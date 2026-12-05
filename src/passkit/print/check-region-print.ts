@@ -83,7 +83,12 @@ export function checkSizes(
         detail: `regions differ from ${base.face.ref.size}: ${kinds.join(',')} against ${base.kinds.join(',')}`,
       });
     // A region a size omits keeps its list for fit to report; a size that aliases it holds none, so those are not compared.
-    else if (lists.some((l, i) => l !== base.lists[i] && !kinds[i]?.endsWith('=omit') && !base.kinds[i]?.endsWith('=omit')))
+    else if (
+      lists.some(
+        (l, i) =>
+          l !== base.lists[i] && !kinds[i]?.endsWith('=omit') && !base.kinds[i]?.endsWith('=omit'),
+      )
+    )
       issues.push({
         code: 'PRINT_REGION_SIZES',
         at: at(face),
