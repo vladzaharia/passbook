@@ -1,0 +1,110 @@
+import type { PassJson } from '../../../passkit/types.ts';
+import { ValidationError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
+import { cleanCode, codeKeyOf } from '../scan/codes.ts';
+
+/**
+ * Scan codes are stored as a digest with a sealed copy. This file is the pure part of that seam: the
+ * column digest, the stored form of a pass JSON (the code replaced by a sentinel) and its inverse.
+ * Nothing here reads or writes a database or a key.
+ */
+
+/** Column half: `passes.scan_code` holds the digest. Off, it holds the code itself. */
+export const SCAN_CODE_AT_REST = false;
+/** JSON half: the stored pass JSON holds the sentinel. Off, it holds the code itself. */
+export const SCAN_CODE_AT_REST_REDACT = false;
+
+/** The switches in force. Tests that exercise the switched-on behaviour set them and restore them. */
+export const atRest = { column: SCAN_CODE_AT_REST, redact: SCAN_CODE_AT_REST_REDACT };
+
+/** A secret that is stored apart from the pass JSON, and the sentinel that stands for it there. */
+export interface SecretKind {
+  readonly sentinel: string;
+  /** The error code when the JSON to store already contains the sentinel. */
+  readonly reservedCode: string;
+}
+
+export const SCAN_CODE_KIND: SecretKind = {
+  sentinel: '[[pb-scan-code]]',
+  reservedCode: 'SCAN_CODE_RESERVED',
+};
+export const SCAN_CODE_SENTINEL = SCAN_CODE_KIND.sentinel;
+
+declare const storedBrand: unique symbol;
+declare const openedBrand: unique symbol;
+/** A pass JSON that may be written to the database: the secret is replaced by its sentinel. */
+export type StoredPassJson = PassJson & { readonly [storedBrand]: true };
+/** A pass JSON with the secret in place, for signing and in-request checks only. */
+export type OpenedPassJson = PassJson & { readonly [openedBrand]: true };
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function mapStrings(value: unknown, fn: (s: string) => string): unknown {
+  if (typeof value === 'string') return fn(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn));
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, mapStrings(v, fn)]),
+    );
+  return value;
+}
+
+function containsString(value: unknown, needle: string): boolean {
+  let found = false;
+  mapStrings(value, (s) => {
+    if (s.includes(needle)) found = true;
+    return s;
+  });
+  return found;
+}
+
+/** Replaces every case-insensitive occurrence of `secret` in every string with the kind's sentinel. */
+export function redactSecret(kind: SecretKind, json: PassJson, secret: string): StoredPassJson {
+  if (containsString(json, kind.sentinel))
+    throw new ValidationError('That value is reserved.', [], kind.reservedCode);
+  const pattern = new RegExp(escapeRegExp(secret), 'gi');
+  return mapStrings(json, (s) => s.replace(pattern, () => kind.sentinel)) as StoredPassJson;
+}
+
+/** The inverse of `redactSecret`: puts the secret back in place of the sentinel. */
+export function openSecret(kind: SecretKind, stored: PassJson, secret: string): OpenedPassJson {
+  return mapStrings(stored, (s) => s.split(kind.sentinel).join(secret)) as OpenedPassJson;
+}
+
+/** The sentinel mapped to "": what a reader without the secret compares. */
+export function stripSecret(kind: SecretKind, stored: PassJson): PassJson {
+  return mapStrings(stored, (s) => s.split(kind.sentinel).join('')) as PassJson;
+}
+
+/** The canonical scan code for a typed or read string; throws `SCAN_CODE_INVALID` when it is not one. */
+export function canonicalScanCode(raw: string): string {
+  const key = codeKeyOf(cleanCode(raw));
+  if (key === null) throw new ValidationError('Invalid scan code.', [], 'SCAN_CODE_INVALID');
+  return key;
+}
+
+/** The value of `passes.scan_code` for a code: its SHA-256 hex digest (the code itself while the column switch is off). */
+export async function scanCodeDigest(raw: string): Promise<string> {
+  const key = canonicalScanCode(raw);
+  return atRest.column ? sha256Hex(key) : key;
+}
+
+/** The pass JSON as stored. While the JSON switch is off it is the JSON unchanged. */
+export function toStoredPassJson(json: PassJson, code: string): StoredPassJson {
+  return (atRest.redact ? redactSecret(SCAN_CODE_KIND, json, code) : json) as StoredPassJson;
+}
+
+/** The inverse of `toStoredPassJson`. */
+export function openPassJson(stored: PassJson, code: string): OpenedPassJson {
+  return (atRest.redact ? openSecret(SCAN_CODE_KIND, stored, code) : stored) as OpenedPassJson;
+}
+
+/** A stored pass JSON with the code position emptied, for comparing content without the code. */
+export function stripScanCode(stored: PassJson): PassJson {
+  return stripSecret(SCAN_CODE_KIND, stored);
+}
+
+/** The 32-character roster hash of a `passes.scan_code` column value. */
+export async function rosterHashOfColumn(column: string): Promise<string> {
+  return atRest.column ? column.slice(0, 32) : (await sha256Hex(column)).slice(0, 32);
+}

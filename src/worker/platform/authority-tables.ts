@@ -53,6 +53,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // The mark a new scan code needs (0099); written with the pass update, in the publish grant.
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  // The sealed copy of a pass's scan code; written with the pass row (create) or the rotation's update.
+  pass_scan_code_seals: { org: 'org_id', mode: 'mode', pass: 'pass_id', conflict: ['pass_id'] },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },

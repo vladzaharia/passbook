@@ -596,6 +596,8 @@ describe('the corpus: every table with a template column is covered', () => {
     retention_holds: 'a hold is org-level',
     pass_rolling:
       'POST /passes/{id}/rolling is not templateScoped, so a limited key is refused at the route and again in the grant',
+    pass_scan_code_seals:
+      'the seal rides with a pass create or a new scan code, never a limited key by itself; the pass write checks the template',
     pass_rolling_marks: 'checked through its seed row (an org-less child)',
     pass_rolling_state:
       'checked through its seed row (an org-less child); the refresh and reseed jobs write it on the platform side',

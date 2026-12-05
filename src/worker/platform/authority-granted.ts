@@ -251,6 +251,7 @@ export const JOIN_TABLES: readonly string[] = [
   'pass_issuance_deliveries',
   'pass_token_seals',
   'pass_auth_seals',
+  'pass_scan_code_seals',
   'join_issues',
   'join_marks',
 ];
