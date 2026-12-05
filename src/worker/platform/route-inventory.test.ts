@@ -197,6 +197,8 @@ const SCANNER = [
   'POST /api/v1/scan/overrides',
   'POST /api/v1/scan/overrides/:scanId/note',
   'POST /api/v1/scan/pair',
+  'POST /api/v1/scan/practice-kit/reset',
+  'POST /api/v1/scan/practice-kit/sync',
   'PATCH /api/v1/scan/passes/:passId/notes/:noteId',
   'POST /api/v1/scan/passes/:passId/notes',
   'POST /api/v1/scan/passes/:passId/photo',

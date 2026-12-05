@@ -13,6 +13,14 @@ const BADGE_CODE_OPS = [
   'scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode',
 ];
 
+const PRACTICE_KIT_OPS = [
+  'scan.postScanPracticeKitReset',
+  'scan.postScanPracticeKitSync',
+  'scanners.getScanPracticeKitsBySessionId',
+  'scanners.postScanPracticeKits',
+  'scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset',
+];
+
 export const ISSUED: readonly Allowed[] = [
   // One-time secrets: allowed only on the operation that issues them.
   once('setupCode', [BADGE_RESET], `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
@@ -178,4 +186,11 @@ export const ISSUED: readonly Allowed[] = [
       types: ['object'],
     },
   ),
+  once(
+    'scanCode',
+    PRACTICE_KIT_OPS,
+    'scan code of a Test practice pass, printed for staff training; never a Live pass',
+    { at: ['passes'] },
+  ),
+  once('notFoundCode', PRACTICE_KIT_OPS, 'a practice scan code no pass holds', { at: [''] }),
 ];

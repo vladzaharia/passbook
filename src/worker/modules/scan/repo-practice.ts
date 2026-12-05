@@ -164,12 +164,18 @@ export const archiveStaffStmt = (
   liveSessionId: string | null,
   now: number,
 ) =>
-  stmt(
-    db,
-    `UPDATE scan_practice_passes SET archived_at=?
-     WHERE org_id=? AND staff_id=? AND archived_at IS NULL AND (? IS NULL OR live_session_id=?)`,
-    [now, orgId, staffId, liveSessionId, liveSessionId],
-  );
+  liveSessionId === null
+    ? stmt(
+        db,
+        `UPDATE scan_practice_passes SET archived_at=? WHERE org_id=? AND staff_id=? AND archived_at IS NULL`,
+        [now, orgId, staffId],
+      )
+    : stmt(
+        db,
+        `UPDATE scan_practice_passes SET archived_at=?
+         WHERE org_id=? AND staff_id=? AND archived_at IS NULL AND live_session_id=?`,
+        [now, orgId, staffId, liveSessionId],
+      );
 
 /** Retires every pass of a kit on another template than its current one, spares included. */
 export const archiveOtherTemplates = (
@@ -179,12 +185,19 @@ export const archiveOtherTemplates = (
   templateId: string | null,
   now: number,
 ) =>
-  run(
-    db,
-    `UPDATE scan_practice_passes SET archived_at=?
-     WHERE org_id=? AND live_session_id=? AND archived_at IS NULL AND (? IS NULL OR template_id<>?)`,
-    [now, orgId, liveSessionId, templateId, templateId],
-  );
+  templateId === null
+    ? run(
+        db,
+        `UPDATE scan_practice_passes SET archived_at=?
+         WHERE org_id=? AND live_session_id=? AND archived_at IS NULL`,
+        [now, orgId, liveSessionId],
+      )
+    : run(
+        db,
+        `UPDATE scan_practice_passes SET archived_at=?
+         WHERE org_id=? AND live_session_id=? AND archived_at IS NULL AND template_id<>?`,
+        [now, orgId, liveSessionId, templateId],
+      );
 
 /** Retired passes still to void, oldest first, a bounded batch. */
 export const retiredUnvoided = async (
