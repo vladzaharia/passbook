@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import { bakedTemplates } from '../../../generated/baked-templates.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { CreateOrgSchema, OrgDto, UpdateOrgSchema } from '../../../shared/contracts/orgs.ts';
 import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
@@ -24,6 +23,7 @@ import {
 } from '../billing/linkage-guard.ts';
 import { terminateOrgWorkflows } from '../operations/org-suspend.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
+import { BAKED_ORG_SLUGS } from './baked-slugs.ts';
 import { keepImages } from './branding-keep.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
@@ -74,11 +74,6 @@ async function checkIdentity(ctx: ServiceContext, orgId: string | null, identity
     [{ path: 'defaultIdentityId', message: 'Unknown identity.' }],
   );
 }
-
-/** Slugs of the organizations the baked templates belong to. */
-const BAKED_ORG_SLUGS: ReadonlySet<string> = new Set(
-  bakedTemplates.flatMap((t) => (t.org ? [t.org.slug] : [])),
-);
 
 export async function checkSlug(ctx: ServiceContext, slug: string, exceptId?: string) {
   if (BAKED_ORG_SLUGS.has(slug))
