@@ -4030,5 +4030,17 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "scan.getScanMeAccess": {
+    "resource": "terminal.staff",
+    "method": "retrieveAccess",
+    "sdk": false,
+    "reason": "Signed-in staff person; browser session, not an API key."
+  },
+  "scanners.postScanningSessionsJoinStaff": {
+    "resource": "scanningSessions",
+    "method": "joinStaff",
+    "sdk": false,
+    "reason": "Binds the signed-in staff person as a scanner device."
   }
 }

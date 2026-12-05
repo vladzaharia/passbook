@@ -8112,9 +8112,34 @@
       ]
     },
     {
+      "code": "SCAN_STAFF_LINK_NONE",
+      "statuses": [
+        403,
+        404,
+        409
+      ],
+      "primary": [
+        403,
+        404,
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_STAFF_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_STAFF_SIGN_IN_OFF",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -8526,6 +8551,15 @@
     },
     {
       "code": "STAFF_SIGN_IN_DISABLED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_SIGN_IN_OIDC",
       "statuses": [
         403
       ],

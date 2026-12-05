@@ -22032,6 +22032,10 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
+type ScanStaffLinkParams struct {
+	Email string `json:"email"`
+}
+
 type ScanStaffListQuery struct {
 	Q      *string `json:"q,omitempty"`
 	Limit  *int64  `json:"limit,omitempty"`

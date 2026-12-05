@@ -2972,6 +2972,7 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
+    "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
     "ScanStaffResetPinResponse",
@@ -21727,6 +21728,9 @@ class ScanStaffCreateParams(_Model):
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
     pin: str | None
+
+class ScanStaffLinkParams(_Model):
+    email: str
 
 class ScanStaffListResponse(_Model):
     items: _List[ScanStaff]

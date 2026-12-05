@@ -250299,6 +250299,359 @@
         ]
       }
     },
+    "/api/v1/scan/me/access": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "The organizations and open scanning sessions you are linked to as staff",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "orgName": {
+                            "type": "string"
+                          },
+                          "staffId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "sessions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "mode": {
+                                  "type": "string",
+                                  "enum": [
+                                    "live",
+                                    "test"
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "mode",
+                                "timeZone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "orgId",
+                          "orgName",
+                          "staffId",
+                          "sessions"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "orgs"
+                  ]
+                },
+                "example": {
+                  "orgs": [
+                    {
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "sessions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000091",
+                          "name": "Evening shift",
+                          "mode": "live",
+                          "timeZone": "America/Los_Angeles"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanMeAccess",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
+          "API_KEY_NO_APPROVAL",
+          "API_KEY_ORG_REQUIRED",
+          "API_KEY_ROUTE",
+          "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
+          "APPROVE_AS_NOT_ALLOWED",
+          "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
+          "BADGE_HOLDER_MISMATCH",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
+          "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
+          "BADGE_TAGS_CHANGED",
+          "BLUEPRINT_NOT_SCANNABLE",
+          "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
+          "CSRF_ORIGIN",
+          "DEVICE_KIND_FIXED",
+          "DEVICE_REQUIRED",
+          "DEVICE_TYPE_CHANGED",
+          "DEVICE_TYPE_UNSUPPORTED",
+          "ENROLLMENT_ENDED",
+          "ENROLLMENT_NOT_FOUND",
+          "EVENT_ARCHIVED",
+          "EVENT_IN_USE",
+          "EVENT_MATCH_INPUT",
+          "EVENT_NEEDS_CAPACITY",
+          "EVENT_NOT_FOUND",
+          "EVENT_TEMPLATE_NO_CHECK_IN",
+          "EVENT_TEMPLATE_RELEASE_REQUIRED",
+          "FORBIDDEN",
+          "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "IMAGE_NOT_FOUND",
+          "INVALID_API_KEY",
+          "INVALID_CURSOR",
+          "KIOSK_NETWORK",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_PAUSED",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_PIN_RESET",
+          "KIOSK_SETTINGS_INVALID",
+          "KIOSK_SETTINGS_REQUIRED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
+          "MISSING_SCOPE",
+          "NOTE_CAP",
+          "NOTE_DEVICE_CAP",
+          "NOTE_HELD",
+          "NOTE_NOT_FOUND",
+          "NOTE_ROLE",
+          "NOT_INSIDE",
+          "OFFLINE_OFF",
+          "OFFLINE_TOO_BIG",
+          "ORG_INACTIVE",
+          "ORG_NOT_FOUND",
+          "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
+          "PAIRING_INVALID",
+          "PASS_CONFLICT",
+          "PASS_NOT_FOUND",
+          "PHOTO_PASS_INACTIVE",
+          "PHOTO_ROLE",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_GENERATION_FAILED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_MANAGER_REQUIRED",
+          "RATE_LIMITED",
+          "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
+          "ROLL_CALL_ENDED",
+          "ROLL_CALL_NOT_FOUND",
+          "ROLL_CALL_NO_PLACES",
+          "ROLL_CALL_NO_SESSION",
+          "ROLL_CALL_TOO_LARGE",
+          "SAMPLE_TEST_ONLY",
+          "SCANNER_ADMIN_ROLE",
+          "SCANNER_ADMIN_SETUP_EXISTS",
+          "SCANNER_ADMIN_USER",
+          "SCANNER_CANNOT_SCAN",
+          "SCANNER_CHANGED",
+          "SCANNER_EXPIRED",
+          "SCANNER_NAME_TAKEN",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_NOT_PAIRABLE",
+          "SCANNER_NOT_TERMINAL",
+          "SCANNER_REPAIR",
+          "SCANNER_REVOKED",
+          "SCANNER_ROLE_INVALID",
+          "SCANNER_SETUP_EXISTS",
+          "SCANNER_UNASSIGNED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNER_WATCH_INVALID",
+          "SCANNER_WATCH_MODE",
+          "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_DEVICE_CHANGED",
+          "SCANNING_DEVICE_NOT_FOUND",
+          "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_HOLD_RANGE",
+          "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_CHANGED",
+          "SCANNING_SESSION_CLOSED",
+          "SCANNING_SESSION_CONFIG_REQUIRED",
+          "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_OPEN",
+          "SCANNING_SESSION_PAUSED",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SCOPE_INVALID",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_ADMIN_SETUP_REQUIRED",
+          "SCAN_BODY_INVALID",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_COUNTS_UNAVAILABLE",
+          "SCAN_CREDENTIAL_CHANGED",
+          "SCAN_DISPLAY_PREVIEW_NOT_FOUND",
+          "SCAN_DRAFT_INVALID",
+          "SCAN_DRAFT_STALE",
+          "SCAN_EVENT_CHANGED",
+          "SCAN_EXPORT_RANGE",
+          "SCAN_EXPORT_TOO_LARGE",
+          "SCAN_HISTORY_UNAVAILABLE",
+          "SCAN_IN_PROGRESS",
+          "SCAN_KEY_REUSED",
+          "SCAN_LIVE_ORIGIN",
+          "SCAN_LOOKUP_DISABLED",
+          "SCAN_MARK_OUT_INVALID",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_MODE_MISMATCH",
+          "SCAN_NOT_FOUND",
+          "SCAN_NO_SESSION",
+          "SCAN_OVERRIDE_FORBIDDEN",
+          "SCAN_OVERRIDE_INVALID",
+          "SCAN_OVERRIDE_NOTE_CLOSED",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_SCOPE_NOT_ALLOWED",
+          "SCAN_SCOPE_REQUIRED",
+          "SCAN_SEARCH_FORBIDDEN",
+          "SCAN_SETTINGS_INVALID",
+          "SCAN_SETUP_ADMIN_SCOPE",
+          "SCAN_SETUP_CHANGED",
+          "SCAN_SETUP_CHECKS_FAILED",
+          "SCAN_SETUP_CONFLICT",
+          "SCAN_SETUP_INVALID",
+          "SCAN_SETUP_KEY_REQUIRED",
+          "SCAN_SETUP_KEY_REUSED",
+          "SCAN_SETUP_LIVE_ONLY",
+          "SCAN_SETUP_NAME_TAKEN",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_NOT_FOUND",
+          "SCAN_SUMMARY_SESSION_FORBIDDEN",
+          "SCAN_SURFACE_UNSUPPORTED",
+          "SCAN_TOO_MANY_MISSES",
+          "SCAN_TOO_MANY_OVERRIDES",
+          "SCAN_UNCONFIRMED",
+          "SCAN_UNDO_EXPIRED",
+          "SCAN_UNDO_FORBIDDEN",
+          "SCAN_UNDO_SPENT",
+          "SCREEN_ONLY",
+          "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
+          "SESSION_OPEN_FORBIDDEN",
+          "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_EXTEND_LIMIT",
+          "STAFF_EXTEND_NOT_YET",
+          "STAFF_NAME_REQUIRED",
+          "STAFF_NAME_TAKEN",
+          "STAFF_NOT_BOUND",
+          "STAFF_PIN_ADMIN_RESET",
+          "STAFF_PIN_RESET_NOT_REQUIRED",
+          "STAFF_PIN_RESET_REQUIRED",
+          "STAFF_PIN_TAKEN",
+          "STAFF_REQUIRED",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_REQUIRED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "TAG_APPROVAL_REQUIRED",
+          "TAG_ASSIGN_FORBIDDEN",
+          "TAG_CARD_AMBIGUOUS",
+          "TAG_CHECK_FAILED",
+          "TAG_HOLDER_CHANGED",
+          "TAG_LIMIT",
+          "TAG_NOT_FOUND",
+          "TAG_NOT_LENT",
+          "TAG_NO_ACCOUNT",
+          "TAG_PASS_NOT_ACCEPTED",
+          "TAG_POOL_UNSUPPORTED",
+          "TAG_REQUEST_EXPIRED",
+          "TAG_SCANNER_ONLY",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_SUN_REPLAY",
+          "TAG_UID_RANDOM",
+          "TAG_UNDO_EXPIRED",
+          "TAG_UNDO_FORBIDDEN",
+          "TAG_UNREADABLE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_NOT_RELEASED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TERMINAL_NOT_FOUND",
+          "TERMINAL_ONLY",
+          "UNAUTHENTICATED",
+          "UNDO_SUPERSEDED",
+          "UNDO_UNCONFIRMED",
+          "USER_NOT_FOUND",
+          "ZONE_ARCHIVED",
+          "ZONE_CYCLE",
+          "ZONE_DEPTH",
+          "ZONE_EVENT_SESSION",
+          "ZONE_KEY_TAKEN",
+          "ZONE_NAME_TAKEN",
+          "ZONE_NOT_FOUND"
+        ]
+      }
+    },
     "/api/v1/scan/kiosk/hosts": {
       "get": {
         "summary": "Find a host by name",
@@ -253471,6 +253824,705 @@
           "ZONE_CYCLE",
           "ZONE_DEPTH",
           "ZONE_EVENT_SESSION",
+          "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/join-staff": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Join a scanning session as linked staff",
+        "tags": [
+          "scanners"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "deviceKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "sessionId",
+                  "deviceKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                "deviceKey": "0193a1b2-7c00-7000-8000-000000000021"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSession"
+                },
+                "example": {
+                  "workspace": {
+                    "session": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000091",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "mode": "live",
+                      "name": "Evening shift",
+                      "status": "active",
+                      "accepts": {
+                        "templateIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000b1"
+                        ],
+                        "eventIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000e1"
+                        ]
+                      },
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "customer": {
+                          "welcome": "Welcome to Northwind",
+                          "refusedLine": "Please see the front desk",
+                          "greet": false,
+                          "showReady": false,
+                          "showDraft": false
+                        }
+                      },
+                      "zoneIds": [
+                        "0193a1b2-7c00-7000-8000-000000000081"
+                      ],
+                      "timeZone": "America/Los_Angeles",
+                      "hold": null,
+                      "remoteApprovals": false,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "deviceCount": 1,
+                      "onlineCount": 1,
+                      "today": 142,
+                      "archivedAt": null
+                    },
+                    "device": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
+                  "principal": "scanner",
+                  "state": "ready",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "8d495149c0b5b976696a7b1a85004daf05f763e38018d8d1592f69d25fa6bb45",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
+                  "pausedBy": "door",
+                  "scanner": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000031",
+                    "name": "Front desk",
+                    "kind": "device",
+                    "deviceRole": "scan",
+                    "mode": "live",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "timeZone": "America/Los_Angeles",
+                    "settings": {
+                      "checkIn": {
+                        "mode": "daily"
+                      },
+                      "direction": "in",
+                      "showPhoto": false,
+                      "acceptAllTemplates": false,
+                      "flow": "auto",
+                      "defaultActionId": "admit",
+                      "roleWithoutSignIn": "door",
+                      "staffSignIn": false,
+                      "letInAgain": "anyone",
+                      "reader": "barcode",
+                      "lookup": false,
+                      "offline": false,
+                      "whenOffline": "stop",
+                      "dailyAmount": 30,
+                      "hardLimit": false,
+                      "approvals": "managers",
+                      "tags": {
+                        "assign": "desk",
+                        "assignAll": "desk",
+                        "level": "off",
+                        "types": [
+                          "scan"
+                        ],
+                        "confirmBasic": "staff",
+                        "chooseSeconds": 0,
+                        "offlineRecordMaxAge": 30
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public",
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    }
+                  },
+                  "admin": {
+                    "name": "Sam Rivera",
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Sam Rivera"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "name": "Open climbing",
+                    "opensAt": 1795570500000,
+                    "closesAt": 1798162500000,
+                    "timeZone": "America/Los_Angeles",
+                    "reentry": false,
+                    "note": "Doors open 30 minutes early for members."
+                  },
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "formats": [
+                        "qr"
+                      ],
+                      "actions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000073",
+                          "label": "Admit",
+                          "kind": "check_in"
+                        }
+                      ]
+                    }
+                  ],
+                  "formats": [
+                    "qr"
+                  ],
+                  "staff": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000022",
+                    "name": "Sam Rivera",
+                    "role": "door",
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
+                  },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
+                  "staffList": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-06a2c6647892",
+                      "name": "Sam Rivera",
+                      "role": "door"
+                    }
+                  ],
+                  "staffTruncated": false,
+                  "approvals": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "undoWindowMinutes": 2,
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsJoinStaff",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
+          "API_KEY_NO_APPROVAL",
+          "API_KEY_ORG_REQUIRED",
+          "API_KEY_ROUTE",
+          "APPROVAL_GRANT_INVALID",
+          "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
+          "APPROVE_AS_NOT_ALLOWED",
+          "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
+          "BADGE_HOLDER_MISMATCH",
+          "BADGE_LIMIT",
+          "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
+          "BADGE_NOT_FOUND",
+          "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
+          "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
+          "BADGE_TAGS_CHANGED",
+          "BLUEPRINT_NOT_SCANNABLE",
+          "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
+          "CSRF_ORIGIN",
+          "DEVICE_KIND_FIXED",
+          "DEVICE_REQUIRED",
+          "DEVICE_TYPE_CHANGED",
+          "DEVICE_TYPE_UNSUPPORTED",
+          "ENROLLMENT_ENDED",
+          "ENROLLMENT_NOT_FOUND",
+          "EVENT_ARCHIVED",
+          "EVENT_IN_USE",
+          "EVENT_MATCH_INPUT",
+          "EVENT_NEEDS_CAPACITY",
+          "EVENT_NOT_FOUND",
+          "EVENT_TEMPLATE_NO_CHECK_IN",
+          "EVENT_TEMPLATE_RELEASE_REQUIRED",
+          "FORBIDDEN",
+          "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "IMAGE_NOT_FOUND",
+          "INVALID_API_KEY",
+          "INVALID_CURSOR",
+          "KIOSK_NETWORK",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_PAUSED",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_PIN_RESET",
+          "KIOSK_SETTINGS_INVALID",
+          "KIOSK_SETTINGS_REQUIRED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
+          "MISSING_SCOPE",
+          "NOTE_CAP",
+          "NOTE_DEVICE_CAP",
+          "NOTE_HELD",
+          "NOTE_NOT_FOUND",
+          "NOTE_ROLE",
+          "NOT_INSIDE",
+          "OFFLINE_OFF",
+          "OFFLINE_TOO_BIG",
+          "ORG_INACTIVE",
+          "ORG_NOT_FOUND",
+          "ORG_REQUIRED",
+          "OVERRIDE_FACTOR",
+          "OVERRIDE_LIMIT",
+          "PAIRING_INVALID",
+          "PASS_CONFLICT",
+          "PASS_NOT_FOUND",
+          "PHOTO_PASS_INACTIVE",
+          "PHOTO_ROLE",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_GENERATION_FAILED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_MANAGER_REQUIRED",
+          "RATE_LIMITED",
+          "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
+          "ROLL_CALL_ENDED",
+          "ROLL_CALL_NOT_FOUND",
+          "ROLL_CALL_NO_PLACES",
+          "ROLL_CALL_NO_SESSION",
+          "ROLL_CALL_TOO_LARGE",
+          "SAMPLE_TEST_ONLY",
+          "SCANNER_ADMIN_ROLE",
+          "SCANNER_ADMIN_SETUP_EXISTS",
+          "SCANNER_ADMIN_USER",
+          "SCANNER_CANNOT_SCAN",
+          "SCANNER_CHANGED",
+          "SCANNER_EXPIRED",
+          "SCANNER_NAME_TAKEN",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_NOT_PAIRABLE",
+          "SCANNER_NOT_TERMINAL",
+          "SCANNER_REPAIR",
+          "SCANNER_REVOKED",
+          "SCANNER_ROLE_INVALID",
+          "SCANNER_SETUP_EXISTS",
+          "SCANNER_UNASSIGNED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNER_WATCH_INVALID",
+          "SCANNER_WATCH_MODE",
+          "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_DEVICE_CHANGED",
+          "SCANNING_DEVICE_NOT_FOUND",
+          "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_HOLD_RANGE",
+          "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_CHANGED",
+          "SCANNING_SESSION_CLOSED",
+          "SCANNING_SESSION_CONFIG_REQUIRED",
+          "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_OPEN",
+          "SCANNING_SESSION_PAUSED",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SCOPE_INVALID",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_ADMIN_SETUP_REQUIRED",
+          "SCAN_BODY_INVALID",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_COUNTS_UNAVAILABLE",
+          "SCAN_CREDENTIAL_CHANGED",
+          "SCAN_DISPLAY_PREVIEW_NOT_FOUND",
+          "SCAN_DRAFT_INVALID",
+          "SCAN_DRAFT_STALE",
+          "SCAN_EVENT_CHANGED",
+          "SCAN_EXPORT_RANGE",
+          "SCAN_EXPORT_TOO_LARGE",
+          "SCAN_HISTORY_UNAVAILABLE",
+          "SCAN_IN_PROGRESS",
+          "SCAN_KEY_REUSED",
+          "SCAN_LIVE_ORIGIN",
+          "SCAN_LOOKUP_DISABLED",
+          "SCAN_MARK_OUT_INVALID",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_MODE_MISMATCH",
+          "SCAN_NOT_FOUND",
+          "SCAN_NO_SESSION",
+          "SCAN_OVERRIDE_FORBIDDEN",
+          "SCAN_OVERRIDE_INVALID",
+          "SCAN_OVERRIDE_NOTE_CLOSED",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_SCOPE_NOT_ALLOWED",
+          "SCAN_SCOPE_REQUIRED",
+          "SCAN_SEARCH_FORBIDDEN",
+          "SCAN_SETTINGS_INVALID",
+          "SCAN_SETUP_ADMIN_SCOPE",
+          "SCAN_SETUP_CHANGED",
+          "SCAN_SETUP_CHECKS_FAILED",
+          "SCAN_SETUP_CONFLICT",
+          "SCAN_SETUP_INVALID",
+          "SCAN_SETUP_KEY_REQUIRED",
+          "SCAN_SETUP_KEY_REUSED",
+          "SCAN_SETUP_LIVE_ONLY",
+          "SCAN_SETUP_NAME_TAKEN",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_NOT_FOUND",
+          "SCAN_SUMMARY_SESSION_FORBIDDEN",
+          "SCAN_SURFACE_UNSUPPORTED",
+          "SCAN_TOO_MANY_MISSES",
+          "SCAN_TOO_MANY_OVERRIDES",
+          "SCAN_UNCONFIRMED",
+          "SCAN_UNDO_EXPIRED",
+          "SCAN_UNDO_FORBIDDEN",
+          "SCAN_UNDO_SPENT",
+          "SCREEN_ONLY",
+          "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
+          "SESSION_OPEN_FORBIDDEN",
+          "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_EXTEND_LIMIT",
+          "STAFF_EXTEND_NOT_YET",
+          "STAFF_NAME_REQUIRED",
+          "STAFF_NAME_TAKEN",
+          "STAFF_NOT_BOUND",
+          "STAFF_PIN_ADMIN_RESET",
+          "STAFF_PIN_RESET_NOT_REQUIRED",
+          "STAFF_PIN_RESET_REQUIRED",
+          "STAFF_PIN_TAKEN",
+          "STAFF_REQUIRED",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_REQUIRED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "TAG_APPROVAL_REQUIRED",
+          "TAG_ASSIGN_FORBIDDEN",
+          "TAG_CARD_AMBIGUOUS",
+          "TAG_CHECK_FAILED",
+          "TAG_HOLDER_CHANGED",
+          "TAG_LIMIT",
+          "TAG_NOT_FOUND",
+          "TAG_NOT_LENT",
+          "TAG_NO_ACCOUNT",
+          "TAG_PASS_NOT_ACCEPTED",
+          "TAG_POOL_UNSUPPORTED",
+          "TAG_REQUEST_EXPIRED",
+          "TAG_SCANNER_ONLY",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_SUN_REPLAY",
+          "TAG_UID_RANDOM",
+          "TAG_UNDO_EXPIRED",
+          "TAG_UNDO_FORBIDDEN",
+          "TAG_UNREADABLE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_NOT_RELEASED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TERMINAL_NOT_FOUND",
+          "TERMINAL_ONLY",
+          "UNAUTHENTICATED",
+          "UNDO_SUPERSEDED",
+          "UNDO_UNCONFIRMED",
+          "USER_NOT_FOUND",
+          "VALIDATION",
+          "ZONE_ARCHIVED",
+          "ZONE_CYCLE",
+          "ZONE_DEPTH",
+          "ZONE_EVENT_SESSION",
+          "ZONE_KEY_TAKEN",
+          "ZONE_NAME_TAKEN",
           "ZONE_NOT_FOUND"
         ]
       }

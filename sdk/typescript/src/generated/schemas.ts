@@ -18750,6 +18750,10 @@ export type ScanStaffCreateResponse = {
   pin: string | null;
 };
 
+export type ScanStaffLinkParams = {
+  email: string;
+};
+
 export type ScanStaffListResponse = {
   items: Array<ScanStaff>;
   pinOnlyOff?: true;

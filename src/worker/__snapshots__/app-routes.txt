@@ -2558,6 +2558,9 @@ POST /api/v1/scan/scans/:scanId/undo
 POST /api/v1/scan/scans/:scanId/undo
 POST /api/v1/scan/scans/:scanId/undo
 ALL /api/v1/scan/*
+GET /api/v1/scan/me/access
+GET /api/v1/scan/me/access
+ALL /api/v1/scan/*
 ALL /api/v1/scan/kiosk/hosts
 GET /api/v1/scan/kiosk/hosts
 GET /api/v1/scan/kiosk/hosts
@@ -2647,6 +2650,10 @@ POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
