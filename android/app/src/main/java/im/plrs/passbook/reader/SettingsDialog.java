@@ -51,7 +51,7 @@ public final class SettingsDialog {
                     action.getText().toString().trim(), extra.getText().toString().trim(), engines.isChecked());
                 if (!next.origin().equals(config.origin())
                     && !VerifierOriginPolicy.allows(BuildConfig.DEBUG, next.verifierUrl(), ManagedConfig.allowedOrigins(activity))) {
-                    error.setText("Use a PassBook verifier URL."); return;
+                    throw new IllegalArgumentException("Use a PassBook verifier URL.");
                 }
                 if (next.origin().equals(config.origin())) { commit(activity, next, saved, dialog); return; }
                 // A new origin gets this device's pairing and sign-in only if the person confirms it by name.
