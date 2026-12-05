@@ -3,7 +3,6 @@ import { ScanActionApprovalSchema, ScanUndoApprovalSchema } from './scan-base.ts
 import {
   SCAN_HELP_ERROR_CODES,
   SCAN_HELP_ERROR_STATUS,
-  SCAN_REACH_FRESH_ACTIONS,
   ScanApproversQuerySchema,
   ScanHelpAdminResolveSchema,
   ScanHelpRaiseSchema,
@@ -11,7 +10,11 @@ import {
   ScanHelpTopicSchema,
   ScanReachPinSchema,
 } from './scan-help.ts';
-import { SCAN_HELP_WEBHOOK_DATA, SCAN_HELP_WEBHOOK_EVENTS } from './scan-help-events.ts';
+import {
+  SCAN_HELP_WEBHOOK_DATA,
+  SCAN_HELP_WEBHOOK_EVENTS,
+  SCAN_REACH_FRESH_ACTIONS,
+} from './scan-help-events.ts';
 
 const ID = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
 const HASH = 'a'.repeat(64);

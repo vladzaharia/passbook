@@ -154,6 +154,7 @@ const SCANNER = [
   'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
+  'GET /api/v1/scan/practice/progress',
   'GET /api/v1/scan/push',
   'GET /api/v1/scan/help/:id',
   'GET /api/v1/scan/live',
@@ -210,7 +211,10 @@ const SCANNER = [
   'POST /api/v1/scan/help/:id/resolve',
   'POST /api/v1/scan/approvals/override',
   'POST /api/v1/scan/approvals/override/:id',
+  'GET /api/v1/scan/approvals/receipts',
+  'POST /api/v1/scan/approvals/:id/not-me',
   'POST /api/v1/scan/pair/preview',
+  'POST /api/v1/scan/practice/progress',
   'POST /api/v1/scan/resolve',
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
@@ -495,7 +499,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download',
-  'GET /api/v1/platform/personal-org-labels',
   'GET /api/v1/platform/retention/receipts',
   'GET /api/v1/platform/retention/receipts/:receiptId/download',
   'GET /api/v1/platform/settings',
@@ -586,6 +589,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
  * Person-only by design (§2.3): no `key`, each with its criterion. A follow-up that adds keys never touches this list.
  */
 const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
+  // Names of personal organizations, which a key may not see.
+  'GET /api/v1/platform/personal-org-labels',
   // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
   'DELETE /api/v1/platform/idp/groups/:key/members/:id',
   'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
