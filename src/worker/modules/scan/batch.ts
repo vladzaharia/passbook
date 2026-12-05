@@ -216,6 +216,7 @@ export async function syncBatch(
       rolled.kind === 'rolling' &&
       !expired &&
       taken &&
+      landed === null &&
       !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
     )
       // The value does not hold at the time it was read: recorded, never acted on.
@@ -250,7 +251,7 @@ export async function syncBatch(
           door,
         );
     }
-    if (late)
+    if (late && !resent)
       ctx.log.info('scan.batch.read_before_contact', {
         orgId: actor.orgId,
         code: 'READ_BEFORE_CONTACT',
