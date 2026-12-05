@@ -170,7 +170,8 @@ async function pushJobs(passId: string): Promise<number> {
     [passId],
   );
   const ids = new Set(rows.map((r) => r.id));
-  return v.kit.queue.sent.filter((m) => 'outboxId' in m && ids.has(String(m.outboxId))).length;
+  return v.kit.queue.sent.filter((m) => ids.has(String((m as { outboxId?: string }).outboxId)))
+    .length;
 }
 const hookRows = (endpoint: string) =>
   count('SELECT COUNT(*) n FROM webhook_deliveries WHERE endpoint_id = ?', endpoint);
@@ -267,7 +268,7 @@ describe('bulk unvoid with a tenant authority', () => {
       (e: unknown) => e,
     );
     expect(voidError).toMatchObject({ status: 403, code: 'ORG_ACCESS_CHANGED' });
-    expect(unvoidError).toMatchObject({ status: voidError.status, code: voidError.code });
+    expect(unvoidError).toMatchObject({ status: 403, code: 'ORG_ACCESS_CHANGED' });
     expect((await getPass(v.kit.env.DB, gone))?.status).toBe('voided');
   });
 

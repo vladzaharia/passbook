@@ -20,7 +20,9 @@ beforeAll(async () => {
 let refs = 0;
 const bulk = async (
   body: object,
-  scopes: NonNullable<Parameters<TenantTestAuth['apiKey']>[0]['scopes']> = ['passes:write'],
+  scopes: NonNullable<NonNullable<Parameters<TenantTestAuth['apiKey']>[0]>['scopes']> = [
+    'passes:write',
+  ],
   orgId: string | null = v.kit.org.id,
   extra: Record<string, string> = {},
 ) => {
