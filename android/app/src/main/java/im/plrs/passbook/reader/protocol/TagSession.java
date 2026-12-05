@@ -175,7 +175,7 @@ public final class TagSession {
     /** The result of an {@link Out#verify}, ignored when the session moved on or a newer fetch was asked for; {@code wallNow} is the epoch time the verdict was made at. */
     public synchronized void holdResult(String forSession, long seq, TagHold.Verdict verdict, long wallNow) {
         if (state != State.HELD || seq != verifySeq || forSession == null || !forSession.equals(session)) return;
-        if (!verdict.ok()) { refuse(holdOpId, verdict.code()); return; }
+        if (!verdict.ok()) { refuse(holdOpId, verdict.code(), !verified && opened); return; }
         // A re-fetch keeps the purpose and the bind it held: a changed purpose or a changed or dropped bind is a different hold. Adding a bind is fine.
         if (verified && last != null && !(java.util.Objects.equals(last.purpose(), verdict.purpose()) && KeyGate.bindKept(last.bind(), verdict.bind()))) {
             refuse(holdOpId, TagHold.UNVERIFIED);
@@ -194,11 +194,14 @@ public final class TagSession {
     private static String lock(TagHold.Verdict v) { return v.lock().name().toLowerCase(java.util.Locale.ROOT); }
 
     /** A refused hold: nothing it would have unlocked stays; a {@code read} or {@code program} session ends, a {@code write} one keeps refusing steps. */
-    private void refuse(String op, String code) {
+    private void refuse(String op, String code) { refuse(op, code, false); }
+
+    /** {@code keep}: the first verdict of a start hold failed; the session stays {@code read}-like with its id fixed, and program frames are refused and end it. */
+    private void refuse(String op, String code, boolean keep) {
         verified = false; verifiedIntent = null; lock = TagLock.NONE; last = null; keys.drop(); verifySeq++;
         String ended = session;
         out.holdFailed(op, ended, code);
-        if (intent != Intent.WRITE || !opened) finish(true);
+        if (!keep && (intent != Intent.WRITE || !opened)) finish(true);
     }
 
     /** Sends the APDUs in order; stops at the first one refused, failed, expired, or answered outside 9000 and 9100. */
