@@ -12,7 +12,7 @@ import { optionLines, readOption, recipeText } from '@/shared/entitlement-option
 import { planFacts } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatCount, formatDateTimeIn } from '@/web/lib/format.ts';
-import { Badge, Sheet, SheetContent } from '@/web/ui/index.ts';
+import { Badge, Button, Sheet, SheetContent } from '@/web/ui/index.ts';
 import { planIcon } from './plan-icons.ts';
 
 /** A cell: the text a reader sees and what a screen reader says when that is not the same. */
@@ -102,12 +102,15 @@ export function PlanCompareSheet({
   picked,
   updatedAt,
   onClose,
+  onPick,
 }: {
   plans: readonly PresetOptionDto[];
   current: string;
   picked: string;
   updatedAt: number | null;
   onClose: () => void;
+  /** Adds a Pick button under each plan other than the picked one. */
+  onPick?: (planId: string) => void;
 }) {
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
@@ -155,6 +158,19 @@ export function PlanCompareSheet({
                         {p.label}
                         {p.preset === current ? (
                           <Badge tone="accent">{PLAN_COPY.current}</Badge>
+                        ) : null}
+                        {onPick && p.preset !== picked ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Pick ${p.label}`}
+                            onClick={() => {
+                              onPick(p.preset);
+                              onClose();
+                            }}
+                          >
+                            Pick
+                          </Button>
                         ) : null}
                       </span>
                     </th>
