@@ -2,6 +2,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run } from '../../platform/db.ts';
 
 let counter = 0;
+/** A verification far ahead: the receiver challenge (#1064) never comes due in a test. */
+export const VERIFIED_AHEAD = 4_102_444_800_000;
 
 export interface EndpointSeed {
   orgId: string;
@@ -32,11 +34,18 @@ export async function seedEndpoint(db: D1Database, seed: EndpointSeed): Promise<
       seed.templateIds ? JSON.stringify(seed.templateIds) : null,
       status,
       status === 'disabled' ? 1 : null,
-      seed.verifiedAt === undefined ? 4_102_444_800_000 : seed.verifiedAt,
+      seed.verifiedAt === undefined ? VERIFIED_AHEAD : seed.verifiedAt,
     ],
   );
   return id;
 }
+
+/** Marks an endpoint made through the API as verified, so its deliveries are not held for a challenge. */
+export const markVerified = (db: D1Database, endpointId: string) =>
+  run(db, 'UPDATE webhook_endpoints SET verified_at = ? WHERE id = ?', [
+    VERIFIED_AHEAD,
+    endpointId,
+  ]);
 
 export const ALL_TYPES = [
   'pass.issued',

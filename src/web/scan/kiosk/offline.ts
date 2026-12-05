@@ -62,15 +62,18 @@ export function createKioskOffline(d: {
     api: {
       roster: (cursor, since) => d.api.roster(cursor, since),
       async batch(body) {
-        const wire = (i: (typeof body.items)[number]) => ({
+        type Plain = (typeof body.items)[number] & { code: string };
+        const wire = (i: Plain) => ({
           idempotencyKey: i.idempotencyKey,
           code: i.code,
           method: METHOD[i.method],
           clientTs: i.clientTs,
         });
         // Only a read that matched the list carries the list's stamp; the server takes check-ins and nothing else.
-        const keep = body.items.filter((i) => i.door === 'listed');
-        const rest = body.items.filter((i) => i.door !== 'listed');
+        // A kiosk never seals a read, and its endpoint takes plain codes only.
+        const plain = body.items.filter((i): i is Plain => i.code !== undefined);
+        const keep = plain.filter((i) => i.door === 'listed');
+        const rest = plain.filter((i) => i.door !== 'listed');
         const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
         // A read staff answered by hand still goes up, with no stamp: the server records it refused.
         // The scanner's own endpoint is not open to a kiosk, so this is the only way it is kept.

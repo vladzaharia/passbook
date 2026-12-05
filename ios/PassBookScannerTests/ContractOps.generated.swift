@@ -43,6 +43,7 @@ enum ContractOps {
         "tagCommand",
         "tagSession",
         "tagSessionEnd",
+        "tagSessionHold",
         "tagWrite",
     ]
 }

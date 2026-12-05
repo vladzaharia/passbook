@@ -181,6 +181,7 @@ const iso = (over: Record<string, unknown> = {}) => ({
   secretCreatedAt: NOW - 3_600_000,
   previousSecretExpiresAt: null,
   ownerConnectionId: null,
+  verifiedAt: NOW - 3_600_000,
   createdAt: NOW - 3_600_000,
   ...over,
 });

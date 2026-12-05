@@ -49,7 +49,6 @@ const SITES: Record<string, Site> = {
     file: VERSION,
     callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
   },
-  'passes.rolling': { file: 'modules/passes/rolling-enable.ts' },
   'passes.issuePaused': { file: 'modules/passes/repo-create-checks.ts' },
   'passes.locations': {
     file: VERSION,
@@ -57,7 +56,11 @@ const SITES: Record<string, Site> = {
   },
   'passes.rolling': {
     file: 'modules/templates/rolling-gate.ts',
-    callers: [...(PROMOTE ?? []), ['modules/templates/versions.ts', 'assertRollingEntitled(']],
+    callers: [
+      ...(PROMOTE ?? []),
+      ['modules/templates/versions.ts', 'assertRollingEntitled('],
+      ['modules/passes/rolling-enable.ts', "entitled('passes.rolling')"],
+    ],
   },
   print: { file: 'modules/prints/routes.ts' },
   'reports.full': { file: 'modules/metrics/routes.ts' },

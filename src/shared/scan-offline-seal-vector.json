@@ -6,9 +6,7 @@
   "aad": "01900000-0000-7000-8000-00000000d1a1|01900000-0000-7000-8000-00000000d1a2",
   "code": "SEAL-TEST-CODE-0123456789",
   "serverPrivateJwk": {
-    "key_ops": [
-      "deriveBits"
-    ],
+    "key_ops": ["deriveBits"],
     "ext": true,
     "kty": "EC",
     "x": "t7kXts4LVEPbP0xLoRL5VetOMaVPuj1CI1LZDZByYZA",
@@ -18,9 +16,7 @@
   },
   "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEt7kXts4LVEPbP0xLoRL5VetOMaVPuj1CI1LZDZByYZA3hkStPA8Yl9SRS6RHVjD7RME+EYfJZASI7AYZFro0Ug==",
   "ephemeralPrivateJwk": {
-    "key_ops": [
-      "deriveBits"
-    ],
+    "key_ops": ["deriveBits"],
     "ext": true,
     "kty": "EC",
     "x": "MDtp-t75hGphxc2JgoOfTrdcS1RDQUnOGJC5s1kcWDc",
