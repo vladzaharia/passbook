@@ -96,7 +96,7 @@ export const rows = (n: number) =>
   }));
 
 export async function queueOf(n: number) {
-  const queue = createMemoryQueueStore(createMemoryKeyValue());
+  const queue = createMemoryQueueStore();
   for (const row of rows(n)) await queue.add(row);
   return queue;
 }
