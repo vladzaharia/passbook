@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { type BarcodeDrawing, parseBarcodeSvg } from '../../web/pass-card/barcode.tsx';
@@ -27,10 +28,12 @@ export function PresentationCode({
   barcode,
   orgName,
   rolling = false,
+  label,
 }: {
   barcode: PresentationBarcode | null;
   orgName: string;
   rolling?: boolean;
+  label?: string;
 }) {
   const text = barcode ? encodePresentationText(barcode.message, barcode.encoding) : null;
   let drawing: BarcodeDrawing | undefined;
@@ -51,12 +54,30 @@ export function PresentationCode({
     }
   }
   if (!barcode && rolling) {
+    // `/p/live.js` fills the slot with the live drawing and keeps the cue; without it the placeholder stays.
     return (
-      <div className="presentation-unavailable" role="status">
-        <p>
-          <b>{HOLDER_COPY.needsConnection}</b>
+      <figure
+        className="live-figure"
+        data-live=""
+        data-state="waiting"
+        data-text-waiting=""
+        data-text-live={HOLDER_COPY.liveCue}
+        data-text-stale={HOLDER_COPY.liveStaleCue}
+        data-note-waiting={HOLDER_COPY.needsConnection}
+        data-note-live=""
+        data-note-stale={HOLDER_COPY.liveStale}
+      >
+        <div className="presentation-code presentation-live" data-square="true">
+          <img data-live-img="" alt={HOLDER_COPY.passCode} hidden />
+          <p className="presentation-unavailable" data-live-note="" role="status">
+            {HOLDER_COPY.needsConnection}
+          </p>
+        </div>
+        <p className="live-cue" data-live-cue="">
+          <span className="live-dot" aria-hidden />
+          <span data-live-label="" />
         </p>
-      </div>
+      </figure>
     );
   }
   if (!barcode || !drawing) {
@@ -75,7 +96,7 @@ export function PresentationCode({
         <svg
           viewBox={drawing.viewBox}
           role="img"
-          aria-label={`${name} presentation barcode`}
+          aria-label={label ?? `${name} presentation barcode`}
           preserveAspectRatio="xMidYMid meet"
           shapeRendering="crispEdges"
         >
@@ -95,4 +116,12 @@ export function PresentationCode({
       </div>
     </figure>
   );
+}
+
+/** The drawing of `PresentationCode` alone, for a live code fetched by the page: no text, no title. Null when the symbology cannot hold the message. */
+export function presentationCodeSvg(barcode: PresentationBarcode): string | null {
+  const html = renderToStaticMarkup(
+    <PresentationCode barcode={barcode} orgName="" label={HOLDER_COPY.passCode} />,
+  );
+  return /<svg[\s\S]*<\/svg>/.exec(html)?.[0] ?? null;
 }

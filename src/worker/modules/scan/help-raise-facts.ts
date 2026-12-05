@@ -142,8 +142,9 @@ async function scanFacts(
   if (!scan) throw notFound();
   const base = {
     ...NONE,
-    passId: scan.pass_id,
-    templateId: scan.template_id,
+    // A refused static code of a rolling pass names no pass (BL12b).
+    passId: scan.reason === 'rolling_static' ? null : scan.pass_id,
+    templateId: scan.reason === 'rolling_static' ? null : scan.template_id,
     scanId: scan.id,
     reasonCode: scan.reason,
     requestHash: await sha256Hex(JSON.stringify([scan.id, req.topic])),

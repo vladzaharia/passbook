@@ -13,8 +13,8 @@ const sent = (calls: Calls[], method: string, path: string) =>
 afterEach(() => resetModeForTests());
 
 const OUTBOUND = '/admin/connections/webhooks/new';
-const next = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole('button', { name: 'Next' }));
+const next = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(await screen.findByRole('button', { name: 'Next' }));
 
 /** Types the URL on the Endpoint step and moves to Events. */
 async function typeUrl(user: ReturnType<typeof userEvent.setup>, url: string) {
@@ -43,7 +43,9 @@ describe('add endpoint (the outbound path of the wizard)', () => {
     expect(await screen.findByRole('heading', { name: 'Choose events', level: 2 })).toBeVisible();
     await next(user);
     await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
-    expect(await screen.findByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Copy your signing secret', level: 1 }),
+    ).toBeVisible();
     const post = calls.find((c) => c.method === 'POST' && c.search === '');
     // The session names the organization in the body; without it the API answers 400.
     expect(post?.body).toMatchObject({
@@ -52,29 +54,30 @@ describe('add endpoint (the outbound path of the wizard)', () => {
       eventTypes: ['pass.issued', 'pass.installed', 'pass.uninstalled', 'pass.scanned'],
       templateIds: null,
     });
-    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'Copy signing secret' })).toBeVisible();
-    await user.click(screen.getByRole('checkbox', { name: 'I saved the secret' }));
-    await next(user);
-    expect(
-      await screen.findByRole('heading', { name: 'Check the signature', level: 2 }),
-    ).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Node verify snippet' })).toBeVisible();
-    await next(user);
-    expect(await screen.findByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
-    const done = screen.getByRole('button', { name: 'Done' });
-    expect(done).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText("Check each request's signature")).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Node verify snippet' })).toBeInTheDocument();
+    // The served guide is the one source: each step appears once, ids and all.
+    const steps = within(screen.getByRole('list', { name: 'Steps on your server' }));
+    for (const title of [
+      'Store the signing secret',
+      "Check each request's signature",
+      'Answer fast',
+      'Test delivery',
+    ])
+      expect(steps.getAllByText(title)).toHaveLength(1);
+    expect(steps.queryByText('Store the secret')).toBeNull();
+    expect(steps.queryByText('Verify each request')).toBeNull();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Finish later' })).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Send test' }));
     expect((await screen.findAllByText(/Delivered/)).length).toBeGreaterThan(0);
     expect(sent(calls, 'POST', '/api/v1/webhook-endpoints/we-new/test')).toHaveLength(1);
-    await waitFor(() => expect(done).not.toHaveAttribute('aria-disabled'));
-    await user.click(done);
-    expect(
-      await screen.findByRole('heading', { name: 'hooks.example.com is set up' }),
-    ).toBeVisible();
-    expect(screen.getByText(/Delivered · 200 in 140 ms/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Open endpoint' }));
+    expect(await screen.findByRole('heading', { name: 'Webhook ready', level: 1 })).toBeVisible();
+    expect(screen.getByText(/hooks\.example\.com · \d+ events?/)).toBeVisible();
+    expect(screen.getByText('For 24 hours; see Deliveries')).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
     expect(
       await screen.findByRole('heading', { name: 'hooks.example.com', level: 1 }),
     ).toBeVisible();
@@ -86,22 +89,18 @@ describe('add endpoint (the outbound path of the wizard)', () => {
     await open(OUTBOUND, calls);
     await typeUrl(user, 'https://hooks.example.com/x');
     await next(user);
-    const picks = await screen.findByRole('group', { name: 'Quick picks' });
-    expect(within(picks).getAllByRole('button')).toHaveLength(9);
-    await user.click(within(picks).getByRole('button', { name: 'Scans' }));
-    expect(within(picks).getByRole('button', { name: 'Scans' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const picks = await screen.findByRole('radiogroup', { name: 'Events' });
+    expect(within(picks).getAllByRole('radio')).toHaveLength(10);
+    await user.click(within(picks).getByRole('radio', { name: /Scans/ }));
+    expect(within(picks).getByRole('radio', { name: /Scans/ })).toBeChecked();
+    await user.click(within(picks).getByRole('radio', { name: /Custom/ }));
     expect(screen.getByRole('checkbox', { name: 'Scanned' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Refused' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Issued' })).not.toBeChecked();
     await user.click(screen.getByRole('checkbox', { name: 'Refused' }));
-    expect(within(picks).getByRole('button', { name: 'Scans' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    await user.click(within(picks).getByRole('button', { name: 'All' }));
+    expect(within(picks).getByRole('radio', { name: /Scans/ })).not.toBeChecked();
+    await user.click(within(picks).getByRole('radio', { name: /^All/ }));
+    await user.click(within(picks).getByRole('radio', { name: /Custom/ }));
     expect(screen.getByRole('checkbox', { name: 'Issued' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Print voided' })).toBeChecked();
   });
@@ -323,7 +322,10 @@ describe('secrets, focus, sending and lookups', () => {
     await next(user);
     await next(user);
     await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
-    const heading = await screen.findByRole('heading', { name: 'Copy the secret', level: 2 });
+    const heading = await screen.findByRole('heading', {
+      name: 'Copy your signing secret',
+      level: 1,
+    });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(secretsInCache(queryClient)).toEqual([]);
   });

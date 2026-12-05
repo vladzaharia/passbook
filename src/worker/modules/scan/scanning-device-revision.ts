@@ -9,6 +9,7 @@ export const deviceConfigRevision = (row: ScanningDeviceRow): number =>
       row.surface,
       row.overrides,
       row.input_mode,
+      row.nfc_reader,
       ...(row.device_role === 'kiosk' ? [kioskOf(row)] : []),
     ]),
   );

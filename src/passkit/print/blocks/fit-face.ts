@@ -113,8 +113,10 @@ export function fitFace(ctx: FaceCtx): FaceFit {
     });
     for (const put of r.puts) fit.puts.push({ slot: plan.slot.id, put });
   }
-  // A region the frame omits at this size draws nothing; each of its blocks is reported once, apart from a drop.
+  // A region the frame omits at this size draws nothing; each of its blocks is reported once, apart from a drop, unless `omitTo` moved it to a drawn region.
   for (const region of omittedRegions({ regions: ctx.regions })) {
+    const to = ctx.omitTo?.[region];
+    if (to && byRegion.has(to)) continue;
     const saved = ctx.input.blocks?.[region];
     const base = saved ? undefined : ctx.baseline?.[region];
     const list =

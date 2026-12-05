@@ -1,8 +1,8 @@
 // Grant plumbing shared by authority.ts: the opaque statement type and the grant-insert SQL.
 import type { Check } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
-import { CREATOR_ORG_PURPOSE, PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
 import { HOLDER_BADGE_PIN_PURPOSE } from './authority-pin.ts';
+import { INACTIVE_OK_PLATFORM, PLATFORM_ADMIN_PURPOSES } from './authority-platform-purposes.ts';
 import {
   actorSql,
   Binds,
@@ -14,6 +14,7 @@ import {
   principalLabel,
 } from './authority-principal.ts';
 import { assertRequesterGrant } from './authority-requester.ts';
+import { assertStaffLinkGrant } from './authority-staff-link.ts';
 import { assertBudget, type BuiltStatement, PARAM_BUDGET } from './authority-statements.ts';
 import type { DenialOptions, DenyReason } from './errors.ts';
 import { DENY_REASONS } from './errors.ts';
@@ -155,22 +156,6 @@ export function grantInsert(
 
 const PURPOSE = /^(org_mode|org|platform)\.[a-z0-9_]+(\.[a-z0-9_]+)+$/;
 
-/** Purposes only a platform admin session holds: no org principal, key or job. */
-const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
-  PERSONAL_ORG_PURPOSE,
-  CREATOR_ORG_PURPOSE,
-  'org_mode.wallet.enrolment_hold',
-  'org_mode.wallet.enrolment_release',
-  'org_mode.wallet.migration_resolve',
-];
-
-/** The purposes a platform admin may run on a suspended org: offboarding ends what the user holds there. */
-const INACTIVE_OK_PLATFORM: readonly string[] = [
-  'org.member.revoke',
-  'org.developer.remove',
-  'org.org.credentials_revoke',
-];
-
 /** The scope a purpose names, checked against the principal that may hold it. */
 export function scopeOf(input: GrantInput): GrantScope {
   const match = PURPOSE.exec(input.purpose);
@@ -195,6 +180,7 @@ export function scopeOf(input: GrantInput): GrantScope {
   if (p.kind === 'holder') assertHolderGrant(scope, p, input);
   assertJoinGrant(scope, p, input);
   assertRequesterGrant(scope, p, input);
+  assertStaffLinkGrant(scope, p, input);
   if (scope === 'platform' && p.kind === 'api_key' && p.orgId !== undefined)
     throw new AuthorityError('GRANT_BAD_PRINCIPAL', 'A platform grant names no org.');
   if (

@@ -5,9 +5,7 @@ import {
   PublicBundleParamSchema,
   PublicBundlePassParamSchema,
 } from '../../../shared/contracts/bundles.ts';
-import { passDevice } from '../../../shared/device.ts';
 import { BUNDLE_DOOR_SCRIPT } from '../../../shared/pass-offline.ts';
-import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import {
@@ -16,7 +14,6 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
-import { renderBundlePage } from '../../ssr/bundle-page.tsx';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import {
@@ -25,35 +22,29 @@ import {
   renderPresentationPage,
 } from '../../ssr/presentation-page.tsx';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
-import { orgBrandOf } from '../orgs/brand.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
-import { holderZone } from '../public/holder-zone.ts';
 import { presentationForPass } from '../public/presentation.ts';
-import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
-import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
-import { bundleBrandId } from './brand.ts';
+import { EMAILED } from '../public/routes.ts';
+import { isTokenShape, openPublicAsset } from '../public/service.ts';
+import { registerBundleCode } from './public-code.ts';
 import { recordAppleDelivery } from './public-copy.ts';
-import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
+import { registerBundlePage } from './public-page.ts';
 import {
   addablePass,
   assertBundleMember,
   assertBundleMembers,
   bundleArchive,
   bundleForToken,
-  bundleMembers,
   bundlePass,
   fenceBundleStream,
   recordBundleEvents,
 } from './public-service.ts';
 import { registerBundleGoogleRoute } from './public-wallet.ts';
 import { bundleSwRoutes } from './routes-sw.ts';
-import {
-  bundleWalletLocation,
-  bundleWalletProvidersMany,
-  googleBundleParts,
-} from './wallet-links.ts';
+import { bundleWalletLocation } from './wallet-links.ts';
 
 /** /b: bearer-link bundle page, its .pkpasses and per-pass files. No sign-in. */
 export const bundlePublicRoutes = createRouter();
@@ -77,81 +68,7 @@ bundlePublicRoutes.use('/:token/:passId/pass.pkpass', rateLimit('RL_PUBLIC'));
 bundlePublicRoutes.use('/:token/:passId/barcode', rateLimit('RL_PUBLIC'));
 bundlePublicRoutes.use('/:token/:passId/wallet/:provider', rateLimit('RL_PUBLIC'));
 
-register(
-  bundlePublicRoutes,
-  'public',
-  {
-    method: 'get',
-    path: '/{token}',
-    summary: 'Bundle page (server-rendered HTML)',
-    params: PublicBundleParamSchema,
-  },
-  async (c) => {
-    const ctx = svc(c);
-    const nonce = c.var.nonce;
-    const theme = requestTheme(c);
-    try {
-      const { token } = c.req.valid('param');
-      const bundle = await bundleForToken(ctx, token);
-      const members = await bundleMembers(ctx, bundle);
-      const lang = langOf(c.req.header('accept-language'));
-      const zone = await holderZone(ctx, bundle.org_id);
-      const now = new Date(ctx.clock.now());
-      const wallets = await bundleWalletProvidersMany(
-        ctx,
-        members.map(({ pass }) => pass),
-      );
-      const items = bundleItems(token, members, wallets, { lang, now, zone });
-      const brandId = bundleBrandId(members.map((m) => m.pass));
-      const org = members[0]?.model.orgName ?? '';
-      const html = renderBundlePage({
-        nonce,
-        theme,
-        orgName: items[0]?.view.organizationName || org,
-        orgLabel: org,
-        brand: await orgBrandOf(ctx, bundle.org_id, brandId),
-        name: bundle.name,
-        mode: bundle.mode,
-        items,
-        addAllHref: `/b/${token}/passes.pkpasses`,
-        googleAllHrefs: Array.from(
-          {
-            length: googleBundleParts(
-              items.filter(
-                (i) => i.state === 'active' && i.walletOffers?.some((w) => w.provider === 'google'),
-              ).length,
-            ),
-          },
-          (_, part) => `/b/${token}/wallet/google?part=${part}`,
-        ),
-        publicUrl: `${baseUrl(c.env)}/b/${token}`,
-        device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(ctx, bundle.org_id, brandId),
-      });
-      await assertBundleMembers(
-        ctx,
-        bundle,
-        members.map((member) => member.pass),
-      );
-      ctx.waitUntil(
-        recordBundleEvents(
-          ctx,
-          bundle,
-          'bundle.opened',
-          members.map((m) => m.pass.id),
-        ),
-      );
-      return new Response(html, { headers: PAGE_HEADERS });
-    } catch (error) {
-      if (error instanceof AppError && error.status === 404)
-        return new Response(renderNotFoundPage(nonce, theme, { what: 'bundle' }), {
-          status: 404,
-          headers: PAGE_HEADERS,
-        });
-      throw error;
-    }
-  },
-);
+registerBundlePage(bundlePublicRoutes);
 
 register(
   bundlePublicRoutes,
@@ -260,7 +177,12 @@ register(
       const p = c.req.valid('param');
       const bundle = await bundleForToken(ctx, p.token);
       const pass = await addablePass(ctx, bundle, p.passId);
-      const model = await presentationForPass(ctx, pass);
+      const { view: model, rolling } = await gateLiveView(
+        ctx,
+        pass,
+        await presentationForPass(ctx, pass),
+        { withholdLinked: false },
+      );
       const html = renderPresentationPage({
         ...model,
         backHref: `/b/${p.token}/${pass.id}`,
@@ -271,7 +193,7 @@ register(
       });
       await assertBundleMember(ctx, bundle, pass);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(
@@ -324,5 +246,6 @@ register(
   },
 );
 
+registerBundleCode(bundlePublicRoutes);
 registerMemberPage(bundlePublicRoutes);
 registerBundleGoogleRoute(bundlePublicRoutes);

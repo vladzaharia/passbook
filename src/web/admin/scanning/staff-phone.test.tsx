@@ -31,9 +31,10 @@ describe('Scanning staff at phone width', () => {
       },
     });
     const user = userEvent.setup();
-    const list = await screen.findByRole('list');
+    const trigger = await screen.findByRole('button', { name: 'Actions for Sam K.' });
+    const list = screen.getByRole('table', { name: 'Staff' });
     expect(within(list).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
-    await user.click(within(list).getByRole('button', { name: 'Actions for Sam K.' }));
+    await user.click(trigger);
     for (const action of ['Edit', 'Reset PIN', 'Unlock PIN', 'Disable'])
       expect(await screen.findByRole('menuitem', { name: action })).toBeInTheDocument();
   });

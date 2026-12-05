@@ -8,7 +8,7 @@ function setup() {
     postMessage: (s: string) => sent.push(JSON.parse(s)),
     onmessage: null as ((e: { data: string }) => void) | null,
   };
-  const read = vi.fn((): ReadResult => ({ track: 'input-1' }));
+  const read = vi.fn((): ReadResult | Promise<ReadResult> => ({ track: 'input-1' }));
   const cancelled = vi.fn();
   const unsupported = vi.fn();
   const capabilities = vi.fn();
@@ -22,6 +22,15 @@ function setup() {
 }
 
 describe('native scanner adapter', () => {
+  it('answers a read with an error when its pending result rejects', async () => {
+    const s = setup();
+    s.read.mockReturnValueOnce(Promise.reject(new Error('hash')) as never);
+    s.event({ event: 'scan', id: 'native-1', source: 'barcode', value: 'A' });
+    await vi.waitFor(() =>
+      expect(s.sent.at(-1)).toEqual({ version: 1, op: 'result', id: 'native-1', outcome: 'error' }),
+    );
+  });
+
   it('keeps leading zeroes and acknowledges only the matching server decision', () => {
     const s = setup();
     s.event({ event: 'scan', id: 'native-1', source: 'barcode', value: '000123' });
