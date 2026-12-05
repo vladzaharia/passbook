@@ -191,6 +191,16 @@ describe('woocommerce-orders verification', () => {
     expect(out.createRefs).toEqual(['order:727']);
   });
 
+  it('refuses a signed delivery without the topic header', async () => {
+    const signed = await wooReq(body, secret);
+    const headers = new Headers(signed.headers);
+    headers.delete('x-wc-webhook-topic');
+    const req = new Request('https://x.test/h', { method: 'POST', body, headers });
+    await expect(verifyRecipe(woo, ctx(secret), req, CFG)).rejects.toMatchObject({
+      code: 'INVALID_PAYLOAD',
+    });
+  });
+
   it('a redelivery of the same body is the same event id; another body is not', async () => {
     const a = await verifyRecipe(woo, ctx(secret), await wooReq(body, secret), CFG);
     const b = await verifyRecipe(
