@@ -1,97 +1,138 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { HolderCodeSchema } from '@/shared/contracts/holder-code.ts';
-import {
-  createHolderLive,
-  documentVisibility,
-  type HolderCodeResult,
-  type HolderLiveClock,
-  type HolderLiveState,
-  type HolderLiveVisibility,
-  realClock,
-} from '@/shared/holder-live.ts';
-import { api } from '../lib/api.ts';
-import { isApiError } from '../lib/errors.ts';
+import { createHolderLive, type LiveReply } from '@/shared/holder-live.ts';
 
-/** `GET /me/passes/{id}/code` as the timing module reads it: a 404 is gone, a 429 carries Retry-After. */
-export async function fetchMyCode(passId: string, signal?: AbortSignal): Promise<HolderCodeResult> {
-  try {
-    const code = await api.get(
-      `/api/v1/me/passes/${encodeURIComponent(passId)}/code`,
-      HolderCodeSchema,
-      signal ? { signal } : {},
-    );
-    return { kind: 'code', ...code };
-  } catch (e) {
-    if (isApiError(e) && e.status === 404) return { kind: 'gone' };
-    if (isApiError(e) && e.status === 429)
-      return { kind: 'limited', retryAfterMs: e.retryAfter ? e.retryAfter * 1000 : undefined };
-    return { kind: 'error' };
-  }
+export interface TileClock {
+  now(): number;
+  setTimer(fn: () => void, ms: number): unknown;
+  clearTimer(handle: unknown): void;
 }
 
-/** The page is in front and the node is on screen; without IntersectionObserver the node counts as seen. */
-function tileVisibility(node: () => Element | null): HolderLiveVisibility & { dispose(): void } {
-  let inView = typeof IntersectionObserver === 'undefined';
-  const listeners = new Set<() => void>();
-  let io: IntersectionObserver | undefined;
-  const el = node();
-  if (el && typeof IntersectionObserver !== 'undefined') {
-    io = new IntersectionObserver((entries) => {
-      const next = entries.some((e) => e.isIntersecting);
-      if (next === inView) return;
-      inView = next;
-      for (const fn of listeners) fn();
-    });
-    io.observe(el);
+export const realClock: TileClock = {
+  now: () => performance.now(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+};
+
+export type TileState =
+  | { kind: 'loading' }
+  | { kind: 'live'; svg: string; startedAt: number; validUntil: number; reconnecting: boolean }
+  | { kind: 'stale' };
+
+/** `GET /me/passes/{id}/code`, same-origin cookies; the timing module reads status and Retry-After. */
+async function request(passId: string, signal: AbortSignal): Promise<LiveReply> {
+  const res = await fetch(`/api/v1/me/passes/${encodeURIComponent(passId)}/code`, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+    redirect: 'error',
+    signal,
+  });
+  let body: unknown = null;
+  if (res.status === 200) {
+    const parsed = HolderCodeSchema.safeParse(await res.json());
+    body = parsed.success ? parsed.data : null;
   }
-  return {
-    visible: () => inView && documentVisibility.visible(),
-    subscribe(fn) {
-      listeners.add(fn);
-      const off = documentVisibility.subscribe(fn);
-      return () => {
-        listeners.delete(fn);
-        off();
-      };
-    },
-    dispose: () => io?.disconnect(),
-  };
+  return { status: res.status, retryAfter: res.headers.get('retry-after'), body };
 }
+
+const goneKey = (passId: string) => `live-gone:${passId}`;
+const store = {
+  get: (k: string) => {
+    try {
+      return sessionStorage.getItem(k) === '1';
+    } catch {
+      return false;
+    }
+  },
+  set: (k: string) => {
+    try {
+      sessionStorage.setItem(k, '1');
+    } catch {}
+  },
+  clear: (k: string) => {
+    try {
+      sessionStorage.removeItem(k);
+    } catch {}
+  },
+};
 
 export interface UseHolderLive {
-  state: HolderLiveState;
+  state: TileState;
   retry: () => void;
   /** Attach to the tile's root: only a visible tile polls. */
   ref: (node: Element | null) => void;
 }
 
-/** One live code. Polls only while the tile is on screen and the tab is in front (/me shares one bucket). */
+/** One live code through the shared timing module. Polls only while the tile is on screen and the tab is in front. */
 export function useHolderLive(
   passId: string,
-  opts: { clock?: HolderLiveClock; enabled?: boolean } = {},
+  opts: { clock?: TileClock; enabled?: boolean } = {},
 ): UseHolderLive {
   const { clock = realClock, enabled = true } = opts;
-  const [state, setState] = useState<HolderLiveState>({ kind: 'loading' });
+  const [state, setState] = useState<TileState>({ kind: 'loading' });
   const [node, setNode] = useState<Element | null>(null);
   const live = useRef<ReturnType<typeof createHolderLive> | null>(null);
   useEffect(() => {
     if (!enabled || !node) return;
-    const vis = tileVisibility(() => node);
     const abort = new AbortController();
+    let inView = typeof IntersectionObserver === 'undefined';
+    const key = goneKey(passId);
+    let gone = false;
     const l = createHolderLive({
-      fetchCode: () => fetchMyCode(passId, abort.signal),
-      clock,
-      onState: setState,
-      visibility: vis,
+      request: () => request(passId, abort.signal),
+      now: () => clock.now(),
+      wallNow: () => (clock === realClock ? Date.now() : clock.now()),
+      random: () => Math.random(),
+      setTimer: (fn, ms) => clock.setTimer(fn, ms),
+      clearTimer: (h) => clock.clearTimer(h),
+      isVisible: () => inView && document.visibilityState === 'visible',
+      onCode: (svg, validForMs) => {
+        const at = clock.now();
+        setState({ kind: 'live', svg, startedAt: at, validUntil: at + validForMs, reconnecting: false });
+      },
+      onReconnecting: () =>
+        setState((s) => (s.kind === 'live' ? { ...s, reconnecting: true } : s)),
+      onStale: () => setState({ kind: 'stale' }),
+      onGone: () => location.reload(),
+      wasGone: () => gone || store.get(key),
+      markGone: () => {
+        gone = true;
+        store.set(key);
+      },
+      clearGone: () => {
+        gone = false;
+        store.clear(key);
+      },
     });
     live.current = l;
+    const changed = () => l.visibilityChanged();
+    const io =
+      typeof IntersectionObserver === 'undefined'
+        ? undefined
+        : new IntersectionObserver((entries) => {
+            const next = entries.some((e) => e.isIntersecting);
+            if (next === inView) return;
+            inView = next;
+            changed();
+          });
+    io?.observe(node);
+    document.addEventListener('visibilitychange', changed);
+    addEventListener('pageshow', changed);
+    addEventListener('online', changed);
     l.start();
     return () => {
       abort.abort();
       l.stop();
-      vis.dispose();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', changed);
+      removeEventListener('pageshow', changed);
+      removeEventListener('online', changed);
       live.current = null;
     };
   }, [passId, clock, enabled, node]);
-  return { state, retry: () => live.current?.retry(), ref: setNode };
+  const retry = useCallback(() => {
+    setState({ kind: 'loading' });
+    live.current?.start();
+  }, []);
+  return { state, retry, ref: setNode };
 }

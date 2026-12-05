@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Ban, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
@@ -77,6 +78,7 @@ function KeyDetail({
   const [rotating, setRotating] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const now = useNow();
+  const zone = useOrgTimeZone(orgId ?? undefined);
   const listCrumb = { label: 'API keys', to: listPath };
 
   if (detail.isPending) return <SkeletonDetail label="Loading API key" />;
@@ -171,11 +173,12 @@ function KeyDetail({
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <AccessCard detail={key} now={now} orgName={orgName} />
+        <AccessCard detail={key} now={now} zone={zone} orgName={orgName} />
         {canAudit || own ? (
           <ActivityCard
             data={activity.data}
             now={now}
+            zone={zone}
             loading={activity.isPending}
             error={activity.error}
             onRetry={() => activity.refetch()}
@@ -199,7 +202,6 @@ function KeyDetail({
         open={rotating}
         onOpenChange={setRotating}
         principal={principal}
-        orgName={orgName}
         keyData={key}
         childCount={key.childCount}
       />

@@ -154,6 +154,7 @@ const SCANNER = [
   'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
+  'GET /api/v1/scan/practice/progress',
   'GET /api/v1/scan/push',
   'GET /api/v1/scan/help/:id',
   'GET /api/v1/scan/live',
@@ -172,6 +173,7 @@ const SCANNER = [
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
   'GET /api/v1/scan/kiosk/live',
+  'GET /api/v1/scan/kiosk/roster',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
@@ -179,7 +181,9 @@ const SCANNER = [
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
+  'POST /api/v1/scan/kiosk/batch',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/live/beat',
   'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
   'POST /api/v1/scan/kiosk/walk-in',
@@ -207,7 +211,10 @@ const SCANNER = [
   'POST /api/v1/scan/help/:id/resolve',
   'POST /api/v1/scan/approvals/override',
   'POST /api/v1/scan/approvals/override/:id',
+  'GET /api/v1/scan/approvals/receipts',
+  'POST /api/v1/scan/approvals/:id/not-me',
   'POST /api/v1/scan/pair/preview',
+  'POST /api/v1/scan/practice/progress',
   'POST /api/v1/scan/resolve',
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
@@ -226,6 +233,9 @@ const SCANNER = [
   'POST /api/v1/scan/tags/bind',
   'POST /api/v1/scan/tags/bindings/:bindingId/undo',
   'POST /api/v1/scan/tags/inspect',
+  'POST /api/v1/scan/tags/writes',
+  'POST /api/v1/scan/tags/writes/:id/abort',
+  'POST /api/v1/scan/tags/writes/:id/complete',
   'POST /api/v1/scan/unpair',
   'PUT /api/v1/scan/draft',
   'POST /api/v1/scan/devices/:id/sign-out',
@@ -463,6 +473,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/billing/linkage',
   'GET /api/v1/platform/billing/quotes',
   'GET /api/v1/platform/billing/quotes/:id',
+  'GET /api/v1/platform/billing/statements',
+  'GET /api/v1/platform/billing/statements/:sid',
   'GET /api/v1/platform/catalog/versions',
   'GET /api/v1/platform/catalog/versions/:id',
   'GET /api/v1/platform/catalog/versions/:id/diff',
@@ -487,7 +499,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download',
-  'GET /api/v1/platform/personal-org-labels',
   'GET /api/v1/platform/retention/receipts',
   'GET /api/v1/platform/retention/receipts/:receiptId/download',
   'GET /api/v1/platform/settings',
@@ -521,9 +532,17 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/billing/quotes/:id/expire',
   'POST /api/v1/platform/billing/quotes/:id/send',
   'POST /api/v1/platform/billing/quotes/estimate',
+  'POST /api/v1/platform/billing/statements/:sid/approve',
+  'POST /api/v1/platform/billing/statements/:sid/issue',
+  'POST /api/v1/platform/billing/statements/:sid/mark-failed',
+  'POST /api/v1/platform/billing/statements/:sid/mark-invoiced',
+  'POST /api/v1/platform/billing/statements/:sid/mark-paid',
+  'POST /api/v1/platform/billing/statements/:sid/refund',
+  'POST /api/v1/platform/billing/statements/:sid/reissue',
+  'POST /api/v1/platform/billing/statements/:sid/rerate',
+  'POST /api/v1/platform/billing/statements/:sid/void',
+  'POST /api/v1/platform/billing/statements/:sid/write-off',
   'POST /api/v1/platform/catalog/versions',
-  'POST /api/v1/platform/catalog/versions/:id/publish',
-  'POST /api/v1/platform/catalog/versions/:id/retire',
   'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
@@ -531,6 +550,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
   'POST /api/v1/platform/orgs/:id/billing/credits',
+  'POST /api/v1/platform/orgs/:id/billing/credits/:creditId/revoke',
   'POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start',
   'POST /api/v1/platform/orgs/:id/billing/overlay',
   'POST /api/v1/platform/orgs/:id/billing/plan',
@@ -569,6 +589,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
  * Person-only by design (§2.3): no `key`, each with its criterion. A follow-up that adds keys never touches this list.
  */
 const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
+  // Names of personal organizations, which a key may not see.
+  'GET /api/v1/platform/personal-org-labels',
   // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
   'DELETE /api/v1/platform/idp/groups/:key/members/:id',
   'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
@@ -604,6 +626,12 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
   'GET /api/v1/platform/assistant/budget',
+  // D17-10: a publish that raises a gate waits 24 h; publish, retire, cancel and the hold views are a person's.
+  'GET /api/v1/platform/catalog/versions/:id/impact',
+  'GET /api/v1/platform/catalog/versions/:id/publish-hold',
+  'POST /api/v1/platform/catalog/versions/:id/publish',
+  'POST /api/v1/platform/catalog/versions/:id/publish/cancel',
+  'POST /api/v1/platform/catalog/versions/:id/retire',
   // P1: the emergency stop, lifted only in Polaris ID.
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.

@@ -440,4 +440,32 @@ describe('pass detail', () => {
     await screen.findByRole('heading', { name: 'My passes' });
     expect(router.state.location.pathname).toBe('/');
   });
+
+  it('shows the live tile and never offers Save to this phone for a rolling pass', async () => {
+    onMac();
+    const rolling = { intervalS: 60, wallets: [] } as const;
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        calls.push(url);
+        return new Response('{}', { status: 404 });
+      }),
+    );
+    await renderApp('/passes/p1', {
+      handlers: { '/api/v1/me/passes/p1': () => json(passFixture({ rolling })) },
+    });
+    await screen.findByRole('heading', { name: 'Membership', level: 1 });
+    expect(await screen.findByRole('region', { name: 'Live code' })).toBeVisible();
+    expect(screen.queryByText(HOLDER_COPY.saveToPhone)).toBeNull();
+  });
+
+  it('shows no live tile for a pass that does not roll', async () => {
+    onMac();
+    await renderApp('/passes/p1', {
+      handlers: { '/api/v1/me/passes/p1': () => json(passFixture()) },
+    });
+    await screen.findByRole('heading', { name: 'Membership', level: 1 });
+    expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull();
+  });
 });

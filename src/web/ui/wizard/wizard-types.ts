@@ -84,6 +84,8 @@ export interface WizardModel<Id extends string = string> {
   jump(to: number | Id): void;
   /** Same as pressing Next: a blocked step shows its errors instead. */
   next(): void;
+  /** Next after the caller's change in the same event has rendered: a tile's `onCommit`. */
+  commit(): void;
   back(): void;
   blocked: boolean;
   /** Why the step is blocked, while it is. */

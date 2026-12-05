@@ -210,7 +210,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
       ref = { ...ref, issuerId: made.issuerId, how: 'inserted' };
     } catch (error) {
       if (!(error instanceof GoogleWalletError) || error.code !== 'forbidden') throw error;
-      await parkRun(db, runId, 'google_manual_issuer', now(), lease.attempt);
+      if (!(await parkRun(db, runId, 'google_manual_issuer', now(), lease.attempt))) return;
       ctx.log.warn('wallet.google_issuer_parked', {
         runId,
         orgId,
@@ -245,7 +245,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     if (brandId) await createBrandEnrolment(ctx, { orgId, brandId, credential: created });
   }
   await step('finish');
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     orgId,
@@ -264,6 +264,6 @@ async function fail(
   code: string,
   error?: unknown,
 ) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
+  if (!(await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt))) return;
   ctx.log.error('wallet.google_issuer_failed', { runId, code, ...(error ? { error } : {}) });
 }

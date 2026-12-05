@@ -17,7 +17,14 @@ import { getVersion, lastVoidEvent, listPassDevices, listVersions, type Pass } f
 import { passDetailReadState } from './repo-detail-read.ts';
 import { listAssets } from './repo-history-assets.ts';
 import { memberPhotoAsset } from './repo-member-photo.ts';
-import { currentPassJson, getOwnerLabel, getPass, listBlockedUsers } from './repo-read-pass.ts';
+import {
+  currentPassJson,
+  getOwnerLabel,
+  getPass,
+  isPersonalized,
+  listBlockedUsers,
+} from './repo-read-pass.ts';
+import { rollingWalletState } from './rolling-wallets.ts';
 import type { ScopeArg } from './scope.ts';
 import { stampsOf } from './stamps-view.ts';
 import { termOf } from './term-view.ts';
@@ -185,6 +192,7 @@ export async function detailOf(
     ownerName: owner?.name ?? null,
     ownerEmail: withEmail ? (owner?.email ?? null) : owner ? pass.holderEmail : null,
     personalization: pass.personalization,
+    personalized: await isPersonalized(db, pass.id),
     fieldSources: pass.fieldSources,
     passJson,
     publicUrl: links?.publicUrl ?? null,
@@ -194,6 +202,7 @@ export async function detailOf(
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),
     stamps: await stampsOf(ctx, pass),
+    rolling: await rollingWalletState(ctx, pass),
     term: await termOf(ctx, pass, passJson),
     blockedUsers,
     registrations: devices.length,

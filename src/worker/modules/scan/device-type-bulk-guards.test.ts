@@ -142,6 +142,20 @@ describe('the dry run’s warnings, per code', () => {
     expect(await dry(id, { type: 'kiosk', kiosk: inside })).not.toContain('network-outside');
   });
 
+  it('network-outside: a screen lock carried to the kiosk counts', async () => {
+    const id = await deviceAs('monitor', 'w-net-carried');
+    await caps(id, WEB);
+    await run(db(), 'UPDATE scanners SET last_ip_prefix = ?, settings = ? WHERE id = ?', [
+      '10.9.8',
+      JSON.stringify({
+        network: { cidrs: ['192.0.2.0/24'] },
+        kiosk: { ...kioskBody, network: { cidrs: [] } },
+      }),
+      id,
+    ]);
+    expect(await dry(id, { type: 'kiosk' })).toContain('network-outside');
+  });
+
   it('lock-unavailable: a kiosk on a web device that cannot lock itself', async () => {
     const id = await deviceAs('scanner', 'w-lock');
     await caps(id, WEB);

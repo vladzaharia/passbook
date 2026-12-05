@@ -48,7 +48,7 @@ export interface PreparedPublishAttempt extends PublishAttempt {
   /** Identical only through the current timed render: the artifact's `contentHash` stays. */
   asRendered: boolean;
   /** A new scan code: the keyed hash of the code it replaces. */
-  rotation: { oldCodeHash: string } | undefined;
+  rotation: { oldCodeHash: string; oldRosterHash: string } | undefined;
 }
 
 export async function preparePublishAttempt(
@@ -120,6 +120,8 @@ export async function preparePublishAttempt(
             current.mode,
             await sha256Hex(current.scanCode),
           ),
+          // What an offline door's list holds for the code: its delta takes this off.
+          oldRosterHash: (await sha256Hex(current.scanCode)).slice(0, 32),
           // A rolling pass gets a new seed with its new scan code, in the same batch.
           rolling: await rollingRotationPlan(ctx, current.orgId, current.id),
         }

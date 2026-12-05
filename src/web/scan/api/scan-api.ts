@@ -4,6 +4,7 @@
  * It does not use the shared `api` client: a paired scanner sends no mode header (bound on the server),
  * its CSRF secret stays in memory, and a 429 must surface `Retry-After`.
  */
+
 import type { z } from 'zod';
 import {
   type SignOutRequestSchema,
@@ -63,6 +64,7 @@ import {
 } from '../inside/inside-types.ts';
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { resendSealed } from './resend.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -80,6 +82,7 @@ import {
   scopeQuery,
   typedFetch,
 } from './scan-api-support.ts';
+import { noteServerDate } from './server-clock.ts';
 
 export { ScanApiError } from './errors.ts';
 
@@ -121,6 +124,7 @@ export function createScanApi(deps: ScanApiDeps) {
       if (call.signal?.aborted) throw cause;
       throw new ScanApiError({ status: 0, code: 'network', detail: 'No connection.' });
     }
+    noteServerDate(res);
     const text = await res.text();
     let data: unknown;
     try {
@@ -248,6 +252,7 @@ export function createScanApi(deps: ScanApiDeps) {
     summary: (since: number, call?: Call, scope: 'device' | 'session' = 'device') =>
       request('GET', `/summary?since=${since}&scope=${scope}`, ScanSummarySchema, undefined, call),
     signOut: () => request('POST', '/unpair', null),
+    screenBeat: () => request('POST', '/live/beat', null),
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
       request('POST', '/staff', ScanSessionSchema, body),
     staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
@@ -257,6 +262,8 @@ export function createScanApi(deps: ScanApiDeps) {
       request('GET', `/roster${rosterQuery(cursor, since)}`, ScanRosterSchema, undefined, call),
     batch: (body: z.infer<typeof ScanBatchRequestSchema>, call?: Call) =>
       request('POST', '/batch', ScanBatchResultSchema, body, call),
+    resend: (item: Parameters<typeof resendSealed>[0], call?: Call) =>
+      resendSealed(item, (body) => request('POST', '/batch', ScanBatchResultSchema, body, call)),
     inside: (query: InsideQuery, call?: Call) => {
       const entries = Object.entries(query).filter(([, v]) => v !== undefined);
       const qs = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();

@@ -1,8 +1,10 @@
 import type { Grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
@@ -183,6 +185,8 @@ export async function replaceTerminalToken(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  settle?: Settle<{ token: string; expiresAt: number }>,
+  committed: () => void = () => undefined,
 ): Promise<{ token: string; expiresAt: number }> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
   if (scanner.kind !== 'terminal')
@@ -217,7 +221,9 @@ export async function replaceTerminalToken(
       }),
     );
     if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
-    await g.commit().catch(nameTaken);
-    return { token: c.token, expiresAt: c.expiresAt };
+    const made = { token: c.token, expiresAt: c.expiresAt };
+    await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
+    committed();
+    return made;
   });
 }

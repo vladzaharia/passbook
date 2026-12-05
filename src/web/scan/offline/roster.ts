@@ -77,6 +77,7 @@ export function createRosterStore(
         before !== undefined && before.scopeKey === scopeKey && now - before.fullAt < FULL_EVERY_MS;
       const since = delta ? Math.max(0, before.asOf - OVERLAP_MS) : undefined;
       const fetched: (readonly [string, RosterEntry])[] = [];
+      const dropped: string[] = [];
       let first: Page | null = null;
       let cursor: string | undefined;
       do {
@@ -84,7 +85,11 @@ export function createRosterStore(
         first ??= page;
         const group = new Map<string, string[]>();
         for (const e of page.entries) if (e.g) group.set(e.g, [...(group.get(e.g) ?? []), e.h]);
-        for (const e of page.entries)
+        for (const e of page.entries) {
+          if (e.gone) {
+            dropped.push(e.h);
+            continue;
+          }
           fetched.push([
             e.h,
             {
@@ -95,11 +100,13 @@ export function createRosterStore(
               ...(e.g ? { sib: (group.get(e.g) ?? []).filter((h) => h !== e.h) } : {}),
             },
           ]);
+        }
         cursor = page.cursor ?? undefined;
       } while (cursor);
       if (!first?.sig) return;
       if (!delta) await rows.clear();
       await rows.setMany(fetched);
+      for (const h of dropped) await rows.remove(h);
       await meta.set(META, {
         asOf: first.asOf,
         validUntil: first.validUntil,

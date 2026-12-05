@@ -4,4 +4,6 @@
     <string name="shortcut_settings">Reader settings</string>
     <string name="restriction_start_url">Start URL</string>
     <string name="restriction_pair_url">Pairing link</string>
+    <string name="restriction_allowed_origins">Allowed verifier origins</string>
+    <string name="restriction_dedicated">Dedicated device</string>
 </resources>

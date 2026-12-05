@@ -71,6 +71,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   scan: {
     // contracts/native-shell.ts: a crash's code, never prose.
     'report.detail': ['EXC_BAD_ACCESS SIGSEGV'],
+    // A responder's help detail: why the scan was held (the override summary's `reason`).
+    'summary.reason': ['Already scanned today.'],
     'event.note': [
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',

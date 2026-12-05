@@ -77,6 +77,7 @@ export function Detail({
       downloadHref={pass.downloadUrl}
       channels={pass.channels}
       printHref={printUrl}
+      noSave={Boolean(pass.rolling)}
       walletOffers={pass.presentationEligible === true ? pass.walletOffers : []}
       issuance={pass.walletIssuance}
       barcodeHref={
@@ -96,7 +97,7 @@ export function Detail({
       details={
         // Fragments: with no tags and an empty back the details area stays empty, so no gap.
         <>
-          {state === 'active' && pass.channels?.mobile.on !== false ? (
+          {state === 'active' && pass.rolling && pass.channels?.mobile.on !== false ? (
             <LiveCode passId={pass.id} />
           ) : null}
           {state === 'active' && pass.channels?.nfc.on !== false ? (

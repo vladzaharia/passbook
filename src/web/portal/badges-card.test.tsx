@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { json, problem, renderApp } from '../lib/test-utils.tsx';
+import { json, renderApp } from '../lib/test-utils.tsx';
+import { passFixture } from './fixtures.ts';
 
 const STAFF = '0192f3a0-7c1a-7000-8000-000000000002';
 const PASS = '0192f3a0-7c1a-7000-8000-000000000003';
@@ -20,6 +21,7 @@ const badges = {
     },
   ],
 };
+const rolling = { intervalS: 60, wallets: [] } as const;
 const code = {
   svg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
   refreshInMs: 60_000,
@@ -36,6 +38,7 @@ describe('Account badges card', () => {
       handlers: {
         '/api/v1/me/badges': () => json(badges),
         '/api/v1/me/approvals': () => json({ items: [] }),
+        [`/api/v1/me/passes/${PASS}`]: () => json(passFixture({ id: PASS, rolling })),
         [`/api/v1/me/passes/${PASS}/code`]: () => json(code),
         [`/api/v1/me/badges/${STAFF}/pin`]: (_url, init) => {
           put(JSON.parse(String(init?.body)));
@@ -56,10 +59,10 @@ describe('Account badges card', () => {
       handlers: {
         '/api/v1/me/badges': () => json(badges),
         '/api/v1/me/approvals': () => json({ items: [] }),
-        [`/api/v1/me/passes/${PASS}/code`]: () => problem(404, 'HOLDER_CODE_NOT_FOUND', 'No'),
+        [`/api/v1/me/passes/${PASS}`]: () => json(passFixture({ id: PASS })),
       },
     });
     await screen.findByText('Rain City');
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull());
+    expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull();
   });
 });

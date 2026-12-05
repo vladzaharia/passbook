@@ -1,23 +1,26 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HolderLiveClock } from '@/shared/holder-live.ts';
 import '../lib/test-utils.tsx';
 import { LiveCode } from './live-code.tsx';
+import type { TileClock } from './use-holder-live.ts';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  sessionStorage.clear();
+});
 
 function fakeClock() {
   let t = 0;
   let id = 1;
   const timers = new Map<number, { at: number; fn: () => void }>();
-  const clock: HolderLiveClock = {
+  const clock: TileClock = {
     now: () => t,
-    setTimeout: (fn, ms) => {
+    setTimer: (fn, ms) => {
       timers.set(id, { at: t + ms, fn });
       return id++;
     },
-    clearTimeout: (h) => void timers.delete(h as number),
+    clearTimer: (h) => void timers.delete(h as number),
   };
   async function advance(ms: number) {
     const end = t + ms;
@@ -94,10 +97,31 @@ describe('LiveCode', () => {
     expect(t.calls).toHaveLength(3);
   });
 
-  it('renders nothing for a pass that does not roll', async () => {
+  it('reloads once on a 404, then goes stale with Retry', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
     const t = setup([() => status(404)]);
-    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull());
-    await t.advance(300_000);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(t.calls).toHaveLength(1);
+    t.view.unmount();
+    const t2 = setup([() => status(404)]);
+    await screen.findByText('Offline');
+    expect(t2.calls).toHaveLength(1);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('says Reconnecting while a refresh fails and keeps the code', async () => {
+    const t = setup([() => ok(150_000), () => status(500)]);
+    await screen.findByRole('img', { name: 'Live code' });
+    await t.advance(60_000);
+    expect(await screen.findByText('Reconnecting')).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Live code' })).toBeVisible();
+  });
+
+  it('sends same-origin credentials', async () => {
+    setup([() => ok()]);
+    await screen.findByRole('img', { name: 'Live code' });
+    const init = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[1];
+    expect(init).toMatchObject({ credentials: 'same-origin' });
   });
 });

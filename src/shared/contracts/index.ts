@@ -42,6 +42,7 @@ export * from './nfc.ts';
 export * from './org-lifecycle.ts';
 export * from './org-membership.ts';
 export * from './org-plan.ts';
+export * from './org-roles.ts';
 export * from './orgs.ts';
 export * from './passes.ts';
 export * from './platform-invitations.ts';

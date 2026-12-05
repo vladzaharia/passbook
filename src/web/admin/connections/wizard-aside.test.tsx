@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CONNECTOR } from '../passes/test-fixtures.ts';
-import { WizardAside } from './wizard-review.tsx';
+import { WizardAside } from './create-aside.tsx';
 
 const webhook = { ...CONNECTOR, type: 'webhook-push', displayName: 'Webhook push' } as never;
 const glyph = (c: HTMLElement) => c.querySelector('svg')?.getAttribute('class') ?? '';

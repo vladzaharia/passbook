@@ -4,6 +4,7 @@ export const HOLDER_LIVE_COPY = {
   alt: 'Live code',
   loading: 'Loading code',
   offline: 'Offline',
+  reconnecting: 'Reconnecting',
   retry: 'Retry',
   changePin: 'Change PIN',
   currentPin: 'Current PIN',

@@ -1,10 +1,9 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
-import { type HolderLiveClock, realClock } from '@/shared/holder-live.ts';
 import { cn } from '../lib/cn.ts';
 import { Badge, Button, Skeleton } from '../ui/index.ts';
-import { useHolderLive } from './use-holder-live.ts';
+import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
 
 /** The warning colour takes over this long before the code ends. */
 const WARN_MS = 5000;
@@ -17,17 +16,17 @@ const clockText = (ms: number) => {
 };
 
 /** Re-renders each second while `on`, on the injected clock. */
-function useNow(clock: HolderLiveClock, on: boolean): number {
+function useNow(clock: TileClock, on: boolean): number {
   const [now, setNow] = useState(() => clock.now());
   useEffect(() => {
     if (!on) return;
     let handle: unknown;
     const tick = () => {
       setNow(clock.now());
-      handle = clock.setTimeout(tick, 1000);
+      handle = clock.setTimer(tick, 1000);
     };
     tick();
-    return () => clock.clearTimeout(handle);
+    return () => clock.clearTimer(handle);
   }, [clock, on]);
   return now;
 }
@@ -53,8 +52,7 @@ function useAwake(on: boolean) {
 }
 
 /**
- * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Renders nothing when
- * the pass does not roll (the 404). Stale blurs the code with an Offline chip and Retry; the box keeps its
+ * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale blurs the code with an Offline chip and Retry; the box keeps its
  * height in every state.
  */
 export function LiveCode({
@@ -63,7 +61,7 @@ export function LiveCode({
   className,
 }: {
   passId: string;
-  clock?: HolderLiveClock;
+  clock?: TileClock;
   className?: string;
 }) {
   const { state, retry, ref } = useHolderLive(passId, { clock });
@@ -72,7 +70,6 @@ export function LiveCode({
   useAwake(live);
   const last = useRef('');
   if (state.kind === 'live') last.current = state.svg;
-  if (state.kind === 'gone') return null;
   const left = state.kind === 'live' ? state.validUntil - now : 0;
   const warn = live && left <= WARN_MS;
   const span = state.kind === 'live' ? state.validUntil - state.startedAt : 1;
@@ -120,11 +117,11 @@ export function LiveCode({
         </div>
         <span
           className={cn(
-            'w-10 text-right text-xs tabular-nums',
+            'min-w-10 text-right text-xs tabular-nums',
             warn ? 'text-warning' : 'text-fg-muted',
           )}
         >
-          {live ? clockText(left) : ''}
+          {live && state.reconnecting ? COPY.reconnecting : live ? clockText(left) : ''}
         </span>
       </div>
     </section>

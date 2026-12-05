@@ -6,6 +6,7 @@ import { BADGE_WIZARD_COPY as COPY } from '@/shared/copy/badge-wizard.ts';
 import { HOLDER_LIVE_COPY as LIVE } from '@/shared/copy/holder-live.ts';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { Badge, Button, buttonVariants, Card, CardBody } from '../../ui/index.ts';
+import { myPassQuery } from '../api.ts';
 import { ChangePinDialog } from '../badge-pin-dialog.tsx';
 import { LiveCode } from '../live-code.tsx';
 import { myBadgesQuery } from './api.ts';
@@ -54,6 +55,7 @@ export function BadgesSection() {
 
 function BadgeRow({ badge: b }: { badge: MyBadge }) {
   const [pinOpen, setPinOpen] = useState(false);
+  const rolling = Boolean(useQuery(myPassQuery(b.passId)).data?.rolling);
   return (
     <div className="flex flex-col gap-3 border-b border-border px-4 py-2 last:border-b-0">
       <div className="flex min-h-11 items-center gap-2">
@@ -67,7 +69,7 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
           </Link>
         )}
       </div>
-      <LiveCode passId={b.passId} className="mb-1" />
+      {rolling ? <LiveCode passId={b.passId} className="mb-1" /> : null}
       {b.pinSet ? (
         <div>
           <Button size="sm" variant="outline" onClick={() => setPinOpen(true)}>

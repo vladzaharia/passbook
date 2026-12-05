@@ -3,7 +3,9 @@ import { CustomerBuddy, type CustomerBuddyStatus } from '../live/customer-buddy.
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
 import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from './screen-look.ts';
+import { VerdictGlyph } from './verdict-glyph.tsx';
 import '../customer-display.css';
+import '../customer-display-draft.css';
 import '../customer-display-portrait.css';
 
 const BUDDY: Record<ScreenTone, CustomerBuddyStatus> = {
@@ -86,8 +88,12 @@ export function VerdictScreen({
         <p>{brandName}</p>
       </header>
       <section aria-live="polite" className="cstage-copy" key={`${tone}-${replay}`}>
-        <span className="cstage-badge" aria-hidden>
-          <Icon strokeWidth={2.5} />
+        <span className="cstage-badge" data-verdict={look.verdict ? '' : undefined} aria-hidden>
+          {look.verdict ? (
+            <VerdictGlyph kind={look.verdict} size="disc" />
+          ) : Icon ? (
+            <Icon strokeWidth={2.5} />
+          ) : null}
         </span>
         {eyebrowText ? <p className="cstage-eyebrow">{eyebrowText}</p> : null}
         {draft && !anonymous ? (
