@@ -32,11 +32,17 @@ export async function resolveHeldVoids(
   if (action !== 'discard') return;
   const cursor = connectors.get(conn.connectorType)?.skipRemovals?.(conn.cursor);
   if (cursor) {
-    await patchConnection(
+    const moved = await patchConnection(
       ctx,
       conn.id,
       { cursor },
       { actor: { orgId: conn.orgId }, generation: conn.generation },
     );
+    if (moved === 0)
+      ctx.log.warn('connection.void_hold_cursor_not_moved', {
+        connectionId: conn.id,
+        orgId: conn.orgId,
+        code: 'STALE_GENERATION',
+      });
   }
 }
