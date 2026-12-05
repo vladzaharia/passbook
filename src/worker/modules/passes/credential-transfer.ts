@@ -17,12 +17,11 @@ import {
   conflict,
   newCredentialRefs,
   releaseSnapshot,
-  settleRotation,
   transferContent,
   transferPayloadAad,
-  unchangedCredential,
 } from './credential-transfer-build.ts';
 import { joinAttachContent } from './credential-transfer-join.ts';
+import { settleRotation, unchangedCredential } from './credential-transfer-settle.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { validConnectionPassContext } from './repo.ts';
 import { startTransferBatch } from './repo-credential-transfer.ts';
