@@ -7,6 +7,13 @@ import { TagChooseSecondsSchema, TagRecordMaxAgeSchema } from './tag-records.ts'
 /** Tags are third-party NFC tags bound to one pass or one user. `nfc.ts` is the Wallet VAS contract. */
 
 export {
+  CreatedTagKeysetSchema,
+  CreateTagKeysetSchema,
+  KeyHexSchema,
+  TagKeysetSchema,
+} from './nfc-tag-keysets.ts';
+
+export {
   TagAssuranceSchema,
   type TagRead,
   TagReadSchema,
@@ -131,6 +138,17 @@ export type TagBinding = z.infer<typeof TagBindingSchema>;
 /** The type a tag has, as a list shows it. Absent: Standard. */
 export const TagTypeRefSchema = z.object({ id: IdSchema, name: z.string(), use: TagUseSchema });
 
+/** How a Secure tag's keys were made, and who saw them: the current record of `nfc_tag_keying`. `scannerId` and the rest are set for `device`. */
+export const TagKeyedBySchema = z.object({
+  via: z.enum(['device', 'station', 'supplier']),
+  scannerId: IdSchema.optional(),
+  scannerName: z.string().optional(),
+  transport: z.string().max(32).optional(),
+  jobId: IdSchema.optional(),
+  creatorId: IdSchema.optional(),
+  at: TimestampSchema,
+});
+
 export const TagSchema = z.object({
   id: IdSchema,
   mode: ModeSchema,
@@ -151,6 +169,8 @@ export const TagSchema = z.object({
   lastSeenAt: TimestampSchema.nullable(),
   keysetId: IdSchema.nullable(),
   binding: TagBindingSchema.nullable(),
+  /** Absent on an older server; null for a tag with no keying record. */
+  keyedBy: TagKeyedBySchema.nullable().optional(),
 });
 export type Tag = z.infer<typeof TagSchema>;
 export const TagListQuerySchema = z.object({
@@ -160,10 +180,22 @@ export const TagListQuerySchema = z.object({
   passId: IdSchema.optional(),
   binding: TagScopeSchema.optional(),
   q: z.string().trim().max(80).optional(),
+  /** Tags whose current keying record is this device (`scanner` id); `scanning:manage` or `nfc:keys`. */
+  keyedBy: IdSchema.optional(),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 export const TagListSchema = pageOf(TagSchema);
+
+/** `POST /nfc/tags/retire`: every tag a device keyed, or named tags. Chunked; repeat until `remaining` is 0. */
+export const RetireTagsSchema = z.union([
+  z.strictObject({ keyedBy: IdSchema }),
+  z.strictObject({ tagIds: z.array(IdSchema).min(1).max(500) }),
+]);
+export const RetiredTagsSchema = z.object({
+  retired: z.number().int().nonnegative(),
+  remaining: z.number().int().nonnegative(),
+});
 
 export const UpdateTagSchema = z.strictObject({
   label: PlainLineSchema(40).nullable().optional(),
@@ -252,29 +284,6 @@ export const ScanTagBindResultSchema = z.object({
   undoUntil: TimestampSchema.nullable(),
 });
 
-export const TagKeysetSchema = z.object({
-  id: IdSchema,
-  name: z.string(),
-  /** The 8-character path of the tag URL, `/t/{slug}`. */
-  slug: z.string().regex(/^[a-z0-9]{8}$/),
-  diversify: z.boolean(),
-  /** The tags carry their own file keys, imported from the supplier. */
-  perTag: z.boolean(),
-  createdAt: TimestampSchema,
-  disabledAt: TimestampSchema.nullable(),
-});
-export const KeyHexSchema = z.string().regex(/^[0-9a-fA-F]{32}$/, 'A key is 32 hex digits.');
-const keysetName = { name: PlainLineSchema(40), diversify: z.boolean().default(true) };
-/** Entered keys, `generate: true` (recommended), or `perTag`: the shared meta key only, each tag's own file key comes by import. */
-export const CreateTagKeysetSchema = z.union([
-  z.strictObject({ ...keysetName, generate: z.literal(true) }),
-  z.strictObject({ ...keysetName, metaKey: KeyHexSchema, fileKey: KeyHexSchema }),
-  z.strictObject({ name: PlainLineSchema(40), perTag: z.literal(true), metaKey: KeyHexSchema }),
-]);
-/** The generated keys are shown once, in this response. */
-export const CreatedTagKeysetSchema = TagKeysetSchema.extend({
-  keys: z.object({ metaKey: KeyHexSchema, fileKey: KeyHexSchema }).nullable(),
-});
 /** The org policy, `settings` key `nfc.tags`. */
 export const TagPolicySchema = z.object({
   enabled: z.boolean().default(false),

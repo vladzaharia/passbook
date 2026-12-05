@@ -6,7 +6,7 @@ import {
   TagJobKindSchema,
   TagJobStateSchema,
 } from './nfc-tag-jobs-core.ts';
-import { TagProgramStartSchema } from './nfc-tag-programs.ts';
+import { TagProgramResultSchema, TagProgramStartSchema } from './nfc-tag-programs.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
 import { TagLockSchema, TagWriteStartedSchema } from './nfc-tag-writes.ts';
 import { TagScopeSchema } from './nfc-tags.ts';
@@ -33,6 +33,8 @@ export const TagWriteSourceSchema = z.object({
   program: z.boolean(),
   /** The shell verifies holds. When false the server caps the source at lock `none` and refuses `rekey`. */
   holdVerified: z.boolean(),
+  /** The shell lifts the zero-key refusal for one server-named frame (`tagBlankLift`). Set by the page only when the shell lists that feature; absent means no. */
+  keying: z.boolean().optional(),
 });
 export type TagWriteSource = z.infer<typeof TagWriteSourceSchema>;
 export const TagWriteCapabilitySchema = z.object({
@@ -82,7 +84,7 @@ export const ScanTagJobSchema = z.object({
   kind: TagJobKindSchema,
   state: TagJobStateSchema,
   passTitle: z.string().nullable(),
-  /** A `rekey` job's tag. */
+  /** A `rekey` job's tag. A `key` job shows `kind: 'key'`, `n of m` from the counts, and the pass title and initials when bound. */
   tagHint: TagHintSchema.nullable(),
   holderInitials: z.string().max(4).nullable(),
   binding: TagScopeSchema.nullable(),
@@ -116,8 +118,34 @@ export const TagJobProgramStartSchema = TagProgramStartSchema.omit({
   scope: true,
   purpose: true,
   keysetId: true,
-}).extend({ jobId: IdSchema });
+}).extend({
+  jobId: IdSchema,
+  /** A `key` job's keying row from `/keyings`; the server requires it for `key`. */
+  keyingId: IdSchema.optional(),
+});
 export type TagJobProgramStart = z.infer<typeof TagJobProgramStartSchema>;
+
+/** What a job's program ends with: the read-back after the script. The job gives the bind and scope (D4). */
+export const TagJobProgramResultSchema = TagProgramResultSchema.omit({
+  scope: true,
+  bind: true,
+}).extend({ jobId: IdSchema });
+export type TagJobProgramResult = z.infer<typeof TagJobProgramResultSchema>;
+
+/**
+ * `POST /scan/tag-jobs/{jobId}/keyings` (a `key` job, step 2): the tag's own answers, the transport required.
+ * The answer's `holdId` is the keying row id; the shell fetches that hold before part 1.
+ */
+export const TagJobKeyingStartSchema = z.strictObject({
+  idem: z.string().min(8).max(100),
+  uid: TagProgramStartSchema.shape.uid,
+  version: TagProgramStartSchema.shape.version,
+  sig: TagProgramStartSchema.shape.sig,
+  transport: z.string().min(1).max(32),
+});
+export type TagJobKeyingStart = z.infer<typeof TagJobKeyingStartSchema>;
+export const TagJobKeyingSchema = z.object({ holdId: IdSchema, expiresAt: TimestampSchema });
+export type TagJobKeying = z.infer<typeof TagJobKeyingSchema>;
 
 const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${bytes * 2}}$`));
 /** An earlier password this tag may carry, tried by the device in order (§4.1). Never logged. */
