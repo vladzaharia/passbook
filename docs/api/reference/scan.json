@@ -1192,7 +1192,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1570,7 +1571,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1969,7 +1971,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2347,7 +2350,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2727,7 +2731,8 @@
               "factor": "static",
               "pin": "personal"
             },
-            "stepLevel": "low"
+            "stepLevel": "low",
+            "stepUntil": 1798790399999
           }
         },
         "levels": {
@@ -4809,7 +4814,9 @@
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
         "version": 3
       },
-      "responders": 20
+      "responders": 20,
+      "needsLevel": "low",
+      "reachable": false
     }
   },
   "scan.getScanHelp": {
@@ -4901,6 +4908,17 @@
         "holder": "Ada Example",
         "passLabel": "Day pass",
         "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      },
+      "requesterName": "Sam Rivera",
+      "deviceName": "Front desk tablet",
+      "needsLevel": "low",
+      "summary": {
+        "action": "Let in again",
+        "amount": null,
+        "max": null,
+        "reason": "Already scanned today.",
+        "holder": "Ada Example",
+        "device": "iPhone 15"
       }
     }
   },
@@ -5410,7 +5428,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6349,7 +6368,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6731,7 +6751,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -7112,7 +7133,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -7224,7 +7246,8 @@
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "type": "scanner",
       "configEpoch": 3,
-      "suspended": false
+      "suspended": false,
+      "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
     }
   },
   "scan.getScanKioskRoster": {
@@ -7370,6 +7393,85 @@
         "endCause": null
       },
       "refusal": "PASS_NOT_FOUND"
+    }
+  },
+  "scan.getScanTagsWritesByIdHold": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "intent": "write",
+      "uid": "04A3B2C1D5E680",
+      "chip": "northwind",
+      "lock": "password",
+      "expiresAt": 1798790399999,
+      "state": "started",
+      "purpose": "rekey"
+    }
+  },
+  "scan.getScanApprovalsReceipts": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+          "at": 1795570500000,
+          "passLabel": "Day pass",
+          "deviceName": "Side door phone",
+          "summary": {
+            "action": "issue",
+            "amount": 14,
+            "max": 2,
+            "reason": "Already scanned today.",
+            "holder": "Ada Example",
+            "device": "iPhone 15"
+          },
+          "outcome": "granted",
+          "level": "low"
+        }
+      ]
+    }
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "request": {
+      "pin": "699644"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "scan.getScanPracticeProgress": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "scan.postScanPracticeProgress": {
+    "request": {
+      "kind": "step_done",
+      "round": "scanner",
+      "step": "scanner.start"
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "round": "scanner",
+      "state": "not_started",
+      "run": "round",
+      "currentStep": "scanner.start",
+      "chapter": "ins_outs",
+      "stepsDone": ["scanner.start"],
+      "kitEdition": "2026-12",
+      "practisedAt": 1795570500000,
+      "updatedAt": 1795399200000
     }
   }
 }
