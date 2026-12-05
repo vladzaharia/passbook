@@ -4,6 +4,7 @@ import { run } from '../../platform/db.ts';
 import type { ScanActor } from './actor.ts';
 
 import { archivePracticePasses, resetDeviceKit, syncDeviceKit } from './practice-device.ts';
+import { practicePrintCodes } from './practice-kit.ts';
 import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
 import { byScanCodeStmt } from './repo-lookup.ts';
 import {
@@ -40,7 +41,7 @@ it('claims the signed-in person’s own passes from the spares', async () => {
   const kitView = await syncDeviceKit(kit.ctx, scanner(testSessionId, staffId));
   const own = kitView.passes.filter((p) => p.staffId === staffId);
   expect(own.map((p) => p.personaId).sort()).toEqual(['p1', 'p9']);
-  expect(own.every((p) => p.generation === 1 && p.scanCode)).toBe(true);
+  expect(own.every((p) => p.generation === 1 && p.codeDigest)).toBe(true);
   expect(kitView.refill).toBe(false);
   const again = await syncDeviceKit(kit.ctx, scanner(testSessionId, staffId));
   expect(
@@ -114,10 +115,12 @@ it('a retired pass no longer looks up, its successor does', async () => {
   const { testSessionId } = await prepared();
   const staffId = await staffMember('Lee');
   const me = scanner(testSessionId, staffId);
-  const code = (v: Awaited<ReturnType<typeof syncDeviceKit>>) =>
-    v.passes.find((p) => p.staffId === staffId && p.personaId === 'p1')?.scanCode ?? '';
-  const old = code(await syncDeviceKit(kit.ctx, me));
-  const fresh = code(await resetDeviceKit(kit.ctx, me, 'ins_outs'));
+  const code = async (v: Awaited<ReturnType<typeof syncDeviceKit>>) =>
+    (await practicePrintCodes(kit.ctx, kit.org.id, v.liveSessionId, staffId)).find(
+      (p) => p.staffId === staffId && p.personaId === 'p1',
+    )?.scanCode ?? '';
+  const old = await code(await syncDeviceKit(kit.ctx, me));
+  const fresh = await code(await resetDeviceKit(kit.ctx, me, 'ins_outs'));
   const find = (c: string) => byScanCodeStmt(kit.env.DB, kit.org.id, c, 'test').first();
   expect(await find(old)).toBeNull();
   expect(await find(fresh)).not.toBeNull();

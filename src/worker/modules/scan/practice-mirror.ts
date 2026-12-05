@@ -171,6 +171,7 @@ export async function ensureMirror(
     test_session_id: testSessionId,
     template_id: null,
     not_found_code: newScanCode(ctx),
+    code_salt: ctx.ids.token(),
     edition,
     synced_at: now,
   };

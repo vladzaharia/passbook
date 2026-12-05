@@ -1,4 +1,7 @@
-import type { PracticeKit } from '../../../shared/contracts/scan-practice-kit.ts';
+import {
+  type PracticeKit,
+  practiceCodeDigest,
+} from '../../../shared/contracts/scan-practice-kit.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { batch } from '../../platform/db.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
@@ -61,18 +64,22 @@ export async function kitView(
     testSessionId: kit.test_session_id,
     edition: kit.edition,
     syncedAt: kit.synced_at,
-    passes: rows.map((r) => ({
-      passId: r.pass_id,
-      personaId: r.persona_id,
-      templateId: r.template_id,
-      staffId: r.staff_id,
-      generation: r.generation,
-      scanCode: r.scan_code,
-      mark: 'Practice' as const,
-    })),
+    passes: await Promise.all(
+      rows.map(async (r) => ({
+        passId: r.pass_id,
+        personaId: r.persona_id,
+        templateId: r.template_id,
+        staffId: r.staff_id,
+        generation: r.generation,
+        codeDigest:
+          r.scan_code === null ? null : await practiceCodeDigest(kit.code_salt, r.scan_code),
+        mark: 'Practice' as const,
+      })),
+    ),
     unmirroredTemplateIds: extra.unmirrored,
     droppedEvents: extra.dropped,
     notFoundCode: kit.not_found_code,
+    codeSalt: kit.code_salt,
     // Without a template a sync cannot help: the session accepts no pass type with a Test release.
     refill:
       kit.template_id !== null &&
@@ -174,6 +181,34 @@ export async function getPracticeKit(
   staffId: string | null,
 ): Promise<PracticeKit> {
   return kitView(ctx, await liveKit(ctx, live), await kitExtras(ctx, live), staffId);
+}
+
+/**
+ * Server-only: the scan code of each current kit pass, for the printed practice pack (prints module).
+ * Codes never leave through the API; the kit view carries salted digests instead.
+ */
+export async function practicePrintCodes(
+  ctx: ServiceContext,
+  orgId: string,
+  liveSessionId: string,
+  staffId: string | null,
+) {
+  const kit = await kitRow(ctx.env.DB, orgId, liveSessionId);
+  if (!kit) throw noKit();
+  if (!kit.template_id) return [];
+  const rows = await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId);
+  return rows.flatMap((r) =>
+    r.scan_code === null
+      ? []
+      : [
+          {
+            passId: r.pass_id,
+            personaId: r.persona_id,
+            staffId: r.staff_id,
+            scanCode: r.scan_code,
+          },
+        ],
+  );
 }
 
 export async function practiceHistory(

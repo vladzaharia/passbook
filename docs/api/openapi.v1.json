@@ -261458,7 +261458,7 @@
                             "type": "integer",
                             "minimum": 1
                           },
-                          "scanCode": {
+                          "codeDigest": {
                             "type": [
                               "string",
                               "null"
@@ -261477,7 +261477,7 @@
                           "templateId",
                           "staffId",
                           "generation",
-                          "scanCode",
+                          "codeDigest",
                           "mark"
                         ]
                       }
@@ -261496,6 +261496,9 @@
                     "notFoundCode": {
                       "type": "string"
                     },
+                    "codeSalt": {
+                      "type": "string"
+                    },
                     "refill": {
                       "type": "boolean"
                     }
@@ -261509,6 +261512,7 @@
                     "unmirroredTemplateIds",
                     "droppedEvents",
                     "notFoundCode",
+                    "codeSalt",
                     "refill"
                   ]
                 },
@@ -261524,7 +261528,7 @@
                       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "generation": 3,
-                      "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
                       "mark": "Practice"
                     }
                   ],
@@ -261533,6 +261537,7 @@
                   ],
                   "droppedEvents": false,
                   "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
                   "refill": false
                 }
               }
@@ -261679,7 +261684,7 @@
                             "type": "integer",
                             "minimum": 1
                           },
-                          "scanCode": {
+                          "codeDigest": {
                             "type": [
                               "string",
                               "null"
@@ -261698,7 +261703,7 @@
                           "templateId",
                           "staffId",
                           "generation",
-                          "scanCode",
+                          "codeDigest",
                           "mark"
                         ]
                       }
@@ -261717,6 +261722,9 @@
                     "notFoundCode": {
                       "type": "string"
                     },
+                    "codeSalt": {
+                      "type": "string"
+                    },
                     "refill": {
                       "type": "boolean"
                     }
@@ -261730,6 +261738,7 @@
                     "unmirroredTemplateIds",
                     "droppedEvents",
                     "notFoundCode",
+                    "codeSalt",
                     "refill"
                   ]
                 },
@@ -261745,7 +261754,7 @@
                       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "generation": 3,
-                      "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
                       "mark": "Practice"
                     }
                   ],
@@ -261754,6 +261763,7 @@
                   ],
                   "droppedEvents": false,
                   "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
                   "refill": false
                 }
               }
@@ -275909,7 +275919,7 @@
                             "type": "integer",
                             "minimum": 1
                           },
-                          "scanCode": {
+                          "codeDigest": {
                             "type": [
                               "string",
                               "null"
@@ -275928,7 +275938,7 @@
                           "templateId",
                           "staffId",
                           "generation",
-                          "scanCode",
+                          "codeDigest",
                           "mark"
                         ]
                       }
@@ -275947,6 +275957,9 @@
                     "notFoundCode": {
                       "type": "string"
                     },
+                    "codeSalt": {
+                      "type": "string"
+                    },
                     "refill": {
                       "type": "boolean"
                     }
@@ -275960,6 +275973,7 @@
                     "unmirroredTemplateIds",
                     "droppedEvents",
                     "notFoundCode",
+                    "codeSalt",
                     "refill"
                   ]
                 },
@@ -275975,7 +275989,7 @@
                       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "generation": 3,
-                      "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
                       "mark": "Practice"
                     }
                   ],
@@ -275984,6 +275998,7 @@
                   ],
                   "droppedEvents": false,
                   "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
                   "refill": false
                 }
               }
@@ -276184,7 +276199,7 @@
                             "type": "integer",
                             "minimum": 1
                           },
-                          "scanCode": {
+                          "codeDigest": {
                             "type": [
                               "string",
                               "null"
@@ -276203,7 +276218,7 @@
                           "templateId",
                           "staffId",
                           "generation",
-                          "scanCode",
+                          "codeDigest",
                           "mark"
                         ]
                       }
@@ -276222,6 +276237,9 @@
                     "notFoundCode": {
                       "type": "string"
                     },
+                    "codeSalt": {
+                      "type": "string"
+                    },
                     "refill": {
                       "type": "boolean"
                     }
@@ -276235,6 +276253,7 @@
                     "unmirroredTemplateIds",
                     "droppedEvents",
                     "notFoundCode",
+                    "codeSalt",
                     "refill"
                   ]
                 },
@@ -276250,7 +276269,7 @@
                       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "generation": 3,
-                      "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
                       "mark": "Practice"
                     }
                   ],
@@ -276259,6 +276278,7 @@
                   ],
                   "droppedEvents": false,
                   "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
                   "refill": false
                 }
               }
@@ -276433,7 +276453,7 @@
                             "type": "integer",
                             "minimum": 1
                           },
-                          "scanCode": {
+                          "codeDigest": {
                             "type": [
                               "string",
                               "null"
@@ -276452,7 +276472,7 @@
                           "templateId",
                           "staffId",
                           "generation",
-                          "scanCode",
+                          "codeDigest",
                           "mark"
                         ]
                       }
@@ -276471,6 +276491,9 @@
                     "notFoundCode": {
                       "type": "string"
                     },
+                    "codeSalt": {
+                      "type": "string"
+                    },
                     "refill": {
                       "type": "boolean"
                     }
@@ -276484,6 +276507,7 @@
                     "unmirroredTemplateIds",
                     "droppedEvents",
                     "notFoundCode",
+                    "codeSalt",
                     "refill"
                   ]
                 },
@@ -276499,7 +276523,7 @@
                       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "generation": 3,
-                      "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
                       "mark": "Practice"
                     }
                   ],
@@ -276508,6 +276532,7 @@
                   ],
                   "droppedEvents": false,
                   "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
                   "refill": false
                 }
               }

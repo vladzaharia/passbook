@@ -186,12 +186,15 @@ export const ISSUED: readonly Allowed[] = [
       types: ['object'],
     },
   ),
-  // Not one-time: practice kit codes are Test-only print material, returned on every read and sync.
+  once('notFoundCode', PRACTICE_KIT_OPS, 'a practice scan code no pass holds', { at: [''] }),
+  // Not secrets: a scan code never leaves; the scanner hashes what it reads and compares.
+  once('codeSalt', PRACTICE_KIT_OPS, 'per-kit random salt of the practice code digests', {
+    at: [''],
+  }),
   once(
-    'scanCode',
+    'codeDigest',
     PRACTICE_KIT_OPS,
-    'scan code of a Test practice pass, printed for staff training; never a Live pass',
+    'HMAC-SHA-256 of a Test practice pass scan code under the kit salt; not the code',
     { at: ['passes'] },
   ),
-  once('notFoundCode', PRACTICE_KIT_OPS, 'a practice scan code no pass holds', { at: [''] }),
 ];
