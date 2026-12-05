@@ -44,7 +44,7 @@ const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
   all: async () =>
     (await kv.all())
       .sort((a, b) => a.clientTs - b.clientTs)
-      .map((r) => ({ ...r, tail: tailOf(r.code) })),
+      .map((r) => ({ ...r, tail: tailOf(r.code ?? '') })),
 });
 
 export type KioskOfflineController = OfflineController & {
