@@ -23,7 +23,7 @@ const keys = (scannerId: string) => ({
 });
 
 function scannerIdOf(actor: ScanActor): string {
-  if (!actor.scanner) throw new Error('A kiosk limit needs a device.');
+  if (!actor.scanner) throw new Error('A Lobby limit needs a device.');
   return actor.scanner.id;
 }
 

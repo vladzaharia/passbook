@@ -62,10 +62,14 @@ export const HOLDER_COPY = {
   /** The barcode page: the offline copy (this device only). */
   presentUnavailable: 'Barcode unavailable',
   presentUnavailableLine: (org: string) => `Ask ${org || 'the organization'} for help.`,
-  /** A rolling pass's door view while no live code is shown. */
   /** The drawing of a live code. */
   passCode: 'Pass code',
+  /** A rolling pass's door view while no live code is shown. */
   needsConnection: 'Needs a connection',
+  /** The live cue under a rolling pass's code, and the line that replaces a code that ran out. */
+  liveCue: 'Live',
+  liveStale: 'Code expired',
+  liveStaleCue: 'Reconnecting',
   backToPass: 'Back to pass',
   /** Save to this phone: the lead, its states, the home-screen sheet and the door view. */
   saveToPhone: 'Save to this phone',

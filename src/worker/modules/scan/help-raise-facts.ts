@@ -1,9 +1,6 @@
 import type { z } from 'zod';
-import type {
-  ScanActRequestSchema,
-  ScanCodeInput,
-  ScanReason,
-} from '../../../shared/contracts/scan.ts';
+import type { ScanReason } from '../../../shared/contracts/scan.ts';
+import type { ScanActRequestSchema, ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ScanHelpRaise } from '../../../shared/contracts/scan-help.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { ValidationError } from '../../platform/errors.ts';

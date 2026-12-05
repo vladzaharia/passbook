@@ -186,6 +186,7 @@ describe('manifest rule coverage', () => {
     channels: 'rule',
     brand: 'rule',
     art: 'atomic',
+    liveCode: 'atomic',
   } satisfies Record<keyof TemplateManifest, string>;
   it('every manifest key has a rule or sits on the explicit atomic, ours or dropped lists', () => {
     for (const [key, how] of Object.entries(KEYS))

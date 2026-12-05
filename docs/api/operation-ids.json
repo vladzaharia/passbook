@@ -758,6 +758,7 @@
   "scanners.postScanningSessionsByIdDevicesType",
   "scanners.postScanningSessionsByIdHold",
   "scanners.postScanningSessionsByIdRestore",
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide",
   "scanners.postScanningSessionsJoin",
   "scanners.postScanningSessionsSetup",
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",

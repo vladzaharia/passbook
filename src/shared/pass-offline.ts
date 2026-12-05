@@ -29,11 +29,19 @@ export const SAVED_MAX_DAYS = 7;
 
 /** The header the door view sends with the pass's own expiry (ms), when it has one. */
 export const EXPIRES_HEADER = 'x-pass-expires-at';
+/** A door view that carries this header (`no`) is never kept: a rolling pass's code is not a thing to save. */
+export const NO_SAVE_HEADER = 'x-pass-save';
+/** The live code script of a rolling pass's door view. */
+export const HOLDER_LIVE_PATH = '/p/live.js';
 
 /** Shared by the worker and the page scripts: the cache's one key, its name, and how a copy is written. */
 const HELPERS = `const KEY = location.origin + '/p/saved';
 const hashOf = async (token) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))), (b) => b.toString(16).padStart(2, '0')).join('');
 async function keep(name, res) {
+  if (res.headers.get('${NO_SAVE_HEADER}') === 'no') {
+    await caches.delete(name);
+    return false;
+  }
   const text = await res.text();
   const headers = new Headers(res.headers);
   headers.delete('content-length');
@@ -41,6 +49,7 @@ async function keep(name, res) {
   headers.set('x-saved-at', String(Date.now()));
   headers.set('x-expires-at', res.headers.get('${EXPIRES_HEADER}') || '0');
   await (await caches.open(name)).put(KEY, new Response(text, { status: 200, headers }));
+  return true;
 }
 `;
 
@@ -71,6 +80,10 @@ async function drop(name) {
 async function saved(name) {
   const hit = await (await caches.open(name)).match(KEY);
   if (!hit) return null;
+  if (hit.headers.get('${NO_SAVE_HEADER}') === 'no') {
+    await drop(name);
+    return null;
+  }
   const at = Number(hit.headers.get('x-saved-at'));
   const expires = Number(hit.headers.get('x-expires-at')) || Infinity;
   if (Date.now() < Math.min(at + MAX, expires)) return hit;
@@ -87,7 +100,7 @@ async function serve(req, key) {
     return (await saved(name)) || Response.error();
   }
   if (res.ok) {
-    await keep(name, res.clone());
+    if (!(await keep(name, res.clone()))) await drop(name);
     return res;
   }
   if (res.status >= 500 || res.status === 408 || res.status === 429) return (await saved(name)) || res;
@@ -160,7 +173,7 @@ ${HELPERS}  const TOKEN = ${pattern};
         });
       }
       const res = await fetch(path, { cache: 'no-store' });
-      if (!res.ok || res.redirected) throw new Error('save');
+      if (!res.ok || res.redirected || res.headers.get('${NO_SAVE_HEADER}') === 'no') throw new Error('save');
       await keep(await nameOf(path), res);
     } catch (e) {
       await clear(path);

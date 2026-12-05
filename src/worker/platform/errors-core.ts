@@ -1,3 +1,5 @@
+import type { AssuranceLevel } from '../../shared/contracts/assurance.ts';
+
 export interface FieldIssue {
   path: string;
   message: string;
@@ -23,6 +25,10 @@ export interface AppErrorOptions {
   headVersion?: string;
   /** A SCANNER_REVOKED refusal: why the device was removed (`unpaired` or `removed`). */
   reason?: string;
+  /** An APPROVAL_LEVEL refusal: the level needed, the level held, and whether a step-up can reach it. */
+  required?: AssuranceLevel;
+  have?: AssuranceLevel;
+  stepUp?: boolean;
   /** A SCANNER_REVOKED refusal: the removed device and its organization. */
   deviceId?: string;
   orgId?: string;
@@ -43,6 +49,9 @@ export class AppError extends Error {
   readonly operationId?: string;
   readonly headVersion?: string;
   readonly removedReason?: string;
+  readonly required?: AssuranceLevel;
+  readonly have?: AssuranceLevel;
+  readonly stepUp?: boolean;
   readonly removedDeviceId?: string;
   readonly removedOrgId?: string;
 
@@ -61,6 +70,9 @@ export class AppError extends Error {
     if (options.operationId) this.operationId = options.operationId;
     if (options.headVersion) this.headVersion = options.headVersion;
     if (options.reason) this.removedReason = options.reason;
+    if (options.required) this.required = options.required;
+    if (options.have) this.have = options.have;
+    if (options.stepUp !== undefined) this.stepUp = options.stepUp;
     if (options.deviceId) this.removedDeviceId = options.deviceId;
     if (options.orgId) this.removedOrgId = options.orgId;
   }

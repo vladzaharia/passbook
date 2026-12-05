@@ -5448,7 +5448,8 @@
       ],
       "modules": [
         "connections",
-        "platform"
+        "platform",
+        "scan"
       ]
     },
     {
@@ -10098,6 +10099,15 @@
       "code": "VIEWS_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "VOIDED_BY_NEEDS_CONNECTION",
+      "statuses": [
+        422
       ],
       "modules": [
         "passes"
