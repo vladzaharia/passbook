@@ -10,6 +10,7 @@ import { Buddy, detailError, Skeleton } from '../ui/index.ts';
 import { myPassesKey, myPassQuery } from './api.ts';
 import { browserDevice } from './device.ts';
 import { HolderPassView } from './holder-pass-view.tsx';
+import { LiveCode } from './live-code.tsx';
 import { PassDetails } from './pass-details.tsx';
 import { PassHeader } from './pass-header.tsx';
 import { type HolderState, holderPassName, holderState, type MyPass, toView } from './pass-view.ts';
@@ -76,6 +77,7 @@ export function Detail({
       downloadHref={pass.downloadUrl}
       channels={pass.channels}
       printHref={printUrl}
+      noSave={Boolean(pass.rolling)}
       walletOffers={pass.presentationEligible === true ? pass.walletOffers : []}
       issuance={pass.walletIssuance}
       barcodeHref={
@@ -95,6 +97,9 @@ export function Detail({
       details={
         // Fragments: with no tags and an empty back the details area stays empty, so no gap.
         <>
+          {state === 'active' && pass.rolling && pass.channels?.mobile.on !== false ? (
+            <LiveCode passId={pass.id} intervalS={pass.rolling.intervalS} />
+          ) : null}
           {state === 'active' && pass.channels?.nfc.on !== false ? (
             <TagsCard tags={pass.tags} orgName={pass.orgName} />
           ) : null}

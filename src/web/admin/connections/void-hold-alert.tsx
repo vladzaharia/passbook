@@ -1,10 +1,11 @@
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import { voidConfirm } from '../../lib/confirms.ts';
 import { Button, Callout, ConfirmDialog, toast } from '../../ui/index.ts';
 import { useConnectionActions } from './api.ts';
-import { heldText } from './labels.ts';
+import { heldText, voidedByLink } from './labels.ts';
 
 type Held = NonNullable<z.infer<typeof ConnectionDetailSchema>['voidHold']>;
 
@@ -19,6 +20,7 @@ export function VoidHoldAlert({
   const hold = connection.voidHold;
   const { voidHold } = useConnectionActions(connection.id);
   const [confirming, setConfirming] = useState(false);
+  const navigate = useNavigate();
   if (!hold) return null;
   const discard = async () => {
     try {
@@ -34,27 +36,34 @@ export function VoidHoldAlert({
         tone="warning"
         actionsAside
         actions={
-          canManage ? (
-            <>
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={voidHold.isPending}
-                onClick={() => setConfirming(true)}
-              >
-                Void them
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                loading={voidHold.isPending && voidHold.variables === 'discard'}
-                disabled={voidHold.isPending}
-                onClick={() => void discard()}
-              >
-                Discard
-              </Button>
-            </>
-          ) : undefined
+          <>
+            {canManage ? (
+              <>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  disabled={voidHold.isPending}
+                  onClick={() => setConfirming(true)}
+                >
+                  Void them
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={voidHold.isPending && voidHold.variables === 'discard'}
+                  disabled={voidHold.isPending}
+                  onClick={() => void discard()}
+                >
+                  Discard
+                </Button>
+              </>
+            ) : null}
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/passes" search={voidedByLink(connection.id)}>
+                Voided by sync
+              </Link>
+            </Button>
+          </>
         }
       >
         {heldText(hold)}
@@ -67,7 +76,11 @@ export function VoidHoldAlert({
           destructive
           onConfirm={async () => {
             await voidHold.mutateAsync('confirm');
-            toast.success('Voiding passes');
+            toast.action('Voiding passes', {
+              label: 'View passes',
+              onClick: () =>
+                void navigate({ to: '/admin/passes', search: voidedByLink(connection.id) }),
+            });
           }}
         />
       ) : null}

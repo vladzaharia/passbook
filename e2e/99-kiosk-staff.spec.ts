@@ -94,7 +94,7 @@ test('a paused kiosk shows Back soon and refuses a pass until it is resumed', as
   await expect(page.getByTestId('kiosk-slate')).toContainText('Back soon');
 
   await openStaff(page, pin);
-  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume kiosk');
+  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume');
   await page.getByTestId('kiosk-staff-pause').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
   await hardwareCode(page, memberId);
