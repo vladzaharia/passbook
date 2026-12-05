@@ -6,6 +6,7 @@ import {
   makeOrg,
   makeScanner,
   makeScanStaff,
+  makeUser,
   TEST_NOW,
 } from '../../../../test/helpers/index.ts';
 import { expectSecretAbsent } from '../../../../test/helpers/secret-absent.ts';
@@ -273,5 +274,21 @@ describe('staff binding grants', () => {
       staffSeenAt: second.staffSeenAt,
       updatedAt: second.updatedAt,
     });
+  });
+
+  it('ends a link binding when its staff row is no longer linked to a person', async () => {
+    const device = await makeScanner(f, { orgId, settings: { staffSignIn: true } });
+    const person = await makeScanStaff(f, { orgId });
+    const user = await makeUser(f);
+    await run(f.env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user.id, person.id]);
+    const { scanner, staff } = await snapshot(device.id, person.id);
+    expect(await tryBind(scanner, staff)).toBe('ok');
+    await run(f.env.DB, "UPDATE scanners SET staff_via = 'link' WHERE id = ?", [device.id]);
+    const linked = await snapshot(device.id, person.id);
+    expect(await boundStaff(ctx, linked.scanner, linked.staff)).not.toBeNull();
+    await run(f.env.DB, 'UPDATE scan_staff SET user_id = NULL WHERE id = ?', [person.id]);
+    const gone = await snapshot(device.id, person.id);
+    expect(await boundStaff(ctx, gone.scanner, gone.staff)).toBeNull();
+    expect(await getScanner(f.env.DB, device.id)).toMatchObject({ staffId: null });
   });
 });
