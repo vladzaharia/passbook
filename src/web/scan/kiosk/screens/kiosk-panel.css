@@ -217,6 +217,21 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.2em;
 }
+.kpanel-keys {
+  position: relative;
+  min-width: 0;
+}
+/* The keys stay in the layout while the note shows, so the panel keeps its height. */
+.kpanel-keys[data-held] .kpanel-keys-pad {
+  visibility: hidden;
+}
+.kpanel-keys[data-held] .kpanel-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
 .kpanel-note {
   color: var(--pk-danger-text, var(--pk-text-strong));
   font-size: 1.1em;

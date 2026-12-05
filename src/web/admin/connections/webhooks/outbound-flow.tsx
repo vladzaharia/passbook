@@ -1,26 +1,23 @@
 import { useNavigate } from '@tanstack/react-router';
-import { SkipForward } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Lock, Send } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import type {
   WebhookEndpointCreatedSchema,
   WebhookEndpointDto,
 } from '@/shared/contracts/webhooks.ts';
-import { isApiError } from '../../../lib/errors.ts';
+import { ApiError, isApiError } from '../../../lib/errors.ts';
+import { pluralize } from '../../../lib/format.ts';
 import {
   ConfirmDialog,
   PageHeader,
-  toast,
   UnsavedChangesDialog,
   useUnsavedChangesGuard,
-  Wizard,
+  useWizard,
+  WizardFrame,
 } from '../../../ui/index.ts';
-import {
-  HeldSecret,
-  LiveCheck,
-  type SendResult,
-  useRotateSecret,
-} from '../../../ui/webhook-setup/index.ts';
+import { type SendResult, useRotateSecret } from '../../../ui/webhook-setup/index.ts';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useAdminTemplateChoices } from './admin-templates.ts';
 import {
   useEndpointActions,
@@ -29,32 +26,27 @@ import {
   useSecretCalls,
   useValidateEndpoint,
 } from './api.ts';
-import {
-  checkForm,
-  draftOf,
-  emptyForm,
-  type FormErrors,
-  type FormState,
-  formOf,
-} from './form-state.ts';
+import { checkForm, draftOf, emptyForm, type FormState, formOf } from './form-state.ts';
 import { endpointHost } from './health.ts';
-import {
-  OUTBOUND_STEPS,
-  type OutboundStepId,
-  outboundRail,
-  SERVER_PHASE,
-} from './outbound-rail.ts';
+import { OutboundEvents } from './outbound-events.tsx';
+import { type OutboundStepId, outboundRail } from './outbound-rail.ts';
 import { comeBack, returnTarget } from './outbound-return.ts';
-import { OutboundFinish, OutboundVerifyStep } from './outbound-server.tsx';
-import { OutboundReview, OutboundStepEvents, OutboundStepWhere } from './outbound-steps.tsx';
+import { OutboundServer } from './outbound-reveal.tsx';
+import { OutboundStepWhere, outboundSections } from './outbound-steps.tsx';
 
 type Created = z.infer<typeof WebhookEndpointCreatedSchema>;
 
 /** A refused URL says why: save-time checks name the reason (host not allowed, not found). */
 const urlProblem = (error: unknown) =>
-  isApiError(error) && error.status === 422 ? error.message : undefined;
+  isApiError(error) && error.status === 422 && error.code === 'UNSAFE_URL'
+    ? error.message
+    : undefined;
 
-const at = (id: OutboundStepId) => OUTBOUND_STEPS.findIndex((s) => s.id === id);
+const only = (fields: Record<string, string | undefined>) =>
+  Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Record<
+    string,
+    string
+  >;
 
 /** The one place an outbound endpoint is set up: the Connections wizard's "Send to your server" path. */
 export function OutboundFlow({
@@ -75,7 +67,7 @@ export function OutboundFlow({
   onBackToPicker?: (() => void) | undefined;
   /** Finish: start a new setup. */
   onAnother: () => void;
-  /** An endpoint that exists: open at Verify (its secret was shown once, at Create). */
+  /** An endpoint that exists: your server's side only (its secret was shown once, at Create). */
   resume?: WebhookEndpointDto | undefined;
 }) {
   const navigate = useNavigate();
@@ -83,40 +75,75 @@ export function OutboundFlow({
   const validate = useValidateEndpoint();
   const guide = useOutboundSetup(orgId);
   const quota = useEndpointQuota(orgId, sandbox);
+  const zone = useOrgTimeZone(orgId);
   const full = !resume && quota !== null && quota.limit !== null && quota.used >= quota.limit;
-  const [step, setStep] = useState(resume ? SERVER_PHASE + 1 : 0);
   const [form, setForm] = useState<FormState>(() => (resume ? formOf(resume) : emptyForm()));
-  const [showErrors, setShowErrors] = useState(false);
   const [serverUrl, setServerUrl] = useState<string>();
   const [checking, setChecking] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<Created | undefined>(
     resume ? { endpoint: resume, secret: '' } : undefined,
   );
-  const [saved, setSaved] = useState(Boolean(resume));
-  const [delivered, setDelivered] = useState<SendResult>();
-  const [finished, setFinished] = useState(false);
+  const [tested, setTested] = useState<SendResult>();
   const [leaving, setLeaving] = useState(false);
   const templates = useAdminTemplateChoices(orgId, form.templateMode === 'selected');
   const found = checkForm(form);
-  const id = OUTBOUND_STEPS[step]?.id ?? 'test';
   const host = endpointHost({ url: form.url.trim(), urlMasked: form.url.trim() });
-  const endpointId = created?.endpoint.id;
-  const { test } = useEndpointActions(endpointId ?? '');
+  const { test } = useEndpointActions(created?.endpoint.id ?? '');
   const guard = useUnsavedChangesGuard(!created && form.url !== '');
   const rotate = useRotateSecret((hours) => rotateCall(created?.endpoint.id ?? '', hours));
+  const resetRotation = useRef(rotate.reset);
+  resetRotation.current = rotate.reset;
 
-  /** What blocks a step: the form's problems, and the server's refusal of the URL. */
-  const problems = (key: 'where' | 'events'): FormErrors => ({
-    ...(key === 'where'
-      ? { url: serverUrl ?? found.url }
-      : { eventTypes: found.eventTypes, templateIds: found.templateIds }),
+  // The secret lives in this state only: it goes when the wizard unmounts or the org changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: orgId is the trigger
+  useEffect(
+    () => () => {
+      setCreated((c) => (resume || !c ? c && { ...c, secret: '' } : undefined));
+      setTested(undefined);
+      resetRotation.current();
+    },
+    [orgId],
+  );
+
+  const wizard = useWizard<OutboundStepId>({
+    steps: outboundRail({
+      where: form.url.trim() ? host : undefined,
+      events: pluralize(form.eventTypes.length, 'event'),
+    }),
+    errors: {
+      where: only({
+        url: serverUrl ?? found.url,
+        limit: full ? 'Endpoint limit reached.' : undefined,
+        access: canManage ? undefined : 'Needs integrations access.',
+      }),
+      events: only({ eventTypes: found.eventTypes, templateIds: found.templateIds }),
+      review: only({ access: canManage ? undefined : 'Needs integrations access.' }),
+    },
+    hints: {
+      where: !canManage
+        ? 'Needs integrations access.'
+        : full
+          ? 'Endpoint limit reached.'
+          : undefined,
+      review: 'Needs integrations access.',
+    },
+    fieldStep: { url: 'where', eventTypes: 'events', templateIds: 'events' },
+    onFinish: async () => {
+      try {
+        setCreated(await create({ ...draftOf(form), orgId }));
+      } catch (error) {
+        const why = urlProblem(error);
+        if (why && isApiError(error))
+          throw new ApiError({
+            status: 422,
+            code: error.code,
+            detail: why,
+            fields: { url: why },
+          });
+        throw error;
+      }
+    },
   });
-  const blocking = (key: 'where' | 'events') =>
-    Object.entries(problems(key)).filter(([, v]) => v !== undefined);
-  /** Client problems wait for a press on Next; the server's refusal of the URL shows at once. */
-  const shown = (key: 'where' | 'events'): FormErrors =>
-    showErrors || (key === 'where' && serverUrl) ? problems(key) : {};
 
   const patch = (p: Partial<FormState>) => {
     setForm((f) => ({ ...f, ...p }));
@@ -137,25 +164,8 @@ export function OutboundFlow({
     }
   }
 
-  async function createEndpoint() {
-    setSaving(true);
-    try {
-      setCreated(await create({ ...draftOf(form), orgId }));
-      setStep(SERVER_PHASE);
-    } catch (error) {
-      const why = urlProblem(error);
-      if (why) {
-        setServerUrl(why);
-        setShowErrors(true);
-        setStep(at('where'));
-      } else toast.error(error, 'Could not add the endpoint');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function open(endpoint?: WebhookEndpointDto) {
-    const next = endpoint ?? created?.endpoint;
+  function open() {
+    const next = created?.endpoint;
     const back = returnTarget(returnTo);
     if (back && next) {
       window.location.assign(comeBack(back, next.id));
@@ -172,145 +182,100 @@ export function OutboundFlow({
     );
   }
 
-  /** False keeps the step: the Wizard focuses the first error and announces the count. */
-  function next(): boolean | undefined {
-    if (id === 'where' || id === 'events') {
-      if (blocking(id).length > 0) {
-        setShowErrors(true);
-        return false;
-      }
-      setShowErrors(false);
-    }
-    if (id === 'review') void createEndpoint();
-    else if (id === 'test') setFinished(true);
-    else setStep((n) => n + 1);
-    return undefined;
-  }
+  const sendTest = async () => test.mutateAsync();
+  const server = created ? (
+    <OutboundServer
+      endpointId={created.endpoint.id}
+      url={created.endpoint.url ?? form.url.trim()}
+      host={host}
+      secret={created.secret || undefined}
+      guide={guide.data}
+      canManage={canManage}
+      zone={zone}
+      rotate={rotate}
+      sendTest={sendTest}
+      onTested={setTested}
+    />
+  ) : null;
 
-  const sendTest = async () => {
-    const result = await test.mutateAsync();
-    if (result.ok) setDelivered(result);
-    return result;
-  };
-  const secret = created?.secret ?? '';
-  const floor = resume ? SERVER_PHASE + 1 : SERVER_PHASE;
-  const title = resume ? 'Set up your server' : 'New connection';
-  const crumbs = [
-    { label: 'Connections', to: '/admin/connections', search: { tab: 'webhooks' } },
-    { label: resume ? endpointHost(resume) : 'New' },
-  ];
-  const server = id === 'secret' || id === 'verify' || id === 'test';
-
-  if (finished && created && delivered)
+  if (resume)
     return (
       <>
-        <PageHeader title={title} breadcrumbs={crumbs} />
-        <OutboundFinish
-          host={host}
-          result={delivered}
-          events={created.endpoint.eventTypes.length}
-          onOpen={() => open()}
-          onAnother={onAnother}
+        <PageHeader
+          title="Set up your server"
+          breadcrumbs={[
+            { label: 'Connections', to: '/admin/connections', search: { tab: 'webhooks' } },
+            { label: endpointHost(resume) },
+          ]}
         />
+        {server}
       </>
     );
 
-  const skip = { label: 'Skip for now', icon: SkipForward, onSelect: () => open() };
+  const errors = { ...wizard.errors, ...(serverUrl ? { url: serverUrl } : {}) };
   return (
     <>
-      <PageHeader title={title} breadcrumbs={crumbs} />
-      <Wizard
-        steps={outboundRail({
-          locked: Boolean(created),
-          resumed: Boolean(resume),
-          summaries: { where: form.url.trim() ? host : undefined },
-        })}
-        current={step}
-        onStep={(i) => (!created || i >= floor) && setStep(i)}
-        lockedReason="Change this on the endpoint."
+      <WizardFrame
+        title="Send to your server"
+        wizard={wizard}
+        finishLabel="Add endpoint"
+        busy={wizard.finishing}
         onCancel={() => (created ? setLeaving(true) : open())}
-        onBack={
-          step > (created ? floor : 0)
-            ? () => setStep(step - 1)
-            : !created && onBackToPicker
-              ? onBackToPicker
-              : undefined
+        barMenu={
+          onBackToPicker
+            ? [{ label: 'Change type', icon: ArrowLeft, onSelect: onBackToPicker }]
+            : undefined
         }
-        onNext={next}
-        nextLabel={id === 'review' ? 'Add endpoint' : id === 'test' ? 'Done' : 'Next'}
-        nextDisabled={
-          !canManage ||
-          (full && id === 'where') ||
-          (id === 'secret' && !saved) ||
-          (id === 'test' && !delivered)
+        review={{
+          step: 'review',
+          sections: outboundSections(form),
+          onEdit: wizard.go,
+          consequences: [
+            { icon: Send, text: `Events start sending to ${host}.` },
+            { icon: Lock, text: 'The signing secret is shown once.' },
+          ],
+        }}
+        result={
+          created
+            ? {
+                kind: 'reveal',
+                title: tested ? 'Webhook ready' : 'Copy your signing secret',
+                line: tested
+                  ? `${host} · ${pluralize(created.endpoint.eventTypes.length, 'event')}`
+                  : undefined,
+                next: tested
+                  ? [
+                      { title: 'Events send', line: 'Once your server answers the challenge' },
+                      { title: 'Failures retry', line: 'For 24 hours; see Deliveries' },
+                    ]
+                  : undefined,
+                body: server,
+                doneLabel: tested ? 'Done' : 'Finish later',
+                onDone: open,
+                secondary: tested ? { label: 'Add another', onSelect: onAnother } : undefined,
+              }
+            : undefined
         }
-        nextHint={
-          !canManage
-            ? 'Needs integrations access.'
-            : full && id === 'where'
-              ? 'Endpoint limit reached.'
-              : id === 'secret'
-                ? 'Confirm you saved it.'
-                : 'Send a test first.'
-        }
-        barMenu={id === 'test' ? (delivered ? [] : [skip]) : undefined}
-        busy={saving}
       >
-        {id === 'where' ? (
+        {wizard.id === 'where' ? (
           <OutboundStepWhere
             quota={quota}
             form={form}
             onChange={patch}
-            errors={shown('where')}
+            errors={errors}
             checking={checking}
             onUrlBlur={() => void dryRun()}
           />
         ) : null}
-        {id === 'events' ? (
-          <OutboundStepEvents
+        {wizard.id === 'events' ? (
+          <OutboundEvents
             form={form}
             onChange={patch}
-            errors={shown('events')}
+            errors={wizard.errors}
             templates={templates}
           />
         ) : null}
-        {id === 'review' ? <OutboundReview form={form} onEdit={(to) => setStep(at(to))} /> : null}
-        {server && created ? (
-          <>
-            {id === 'secret' ? (
-              <HeldSecret
-                held={secret}
-                saved={saved}
-                onSaved={setSaved}
-                rotate={rotate}
-                onRotated={() => rotate.reset()}
-              />
-            ) : null}
-            {id === 'verify' ? (
-              <OutboundVerifyStep
-                guide={guide.data}
-                endpointId={created.endpoint.id}
-                url={created.endpoint.url ?? form.url.trim()}
-                events={created.endpoint.eventTypes.length}
-                copied={resume ? undefined : saved}
-                rotate={resume ? rotate : undefined}
-                onRotated={() => rotate.reset()}
-              />
-            ) : null}
-            {id === 'test' ? (
-              <div className="flex max-w-xl min-w-0 flex-col gap-4">
-                <LiveCheck
-                  mode="send"
-                  host={host}
-                  canSend={canManage}
-                  title={false}
-                  send={sendTest}
-                />
-              </div>
-            ) : null}
-          </>
-        ) : null}
-      </Wizard>
+      </WizardFrame>
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
@@ -318,7 +283,7 @@ export function OutboundFlow({
         description="The endpoint stays. Test it from its page."
         confirmLabel="Leave"
         cancelLabel="Keep setting up"
-        onConfirm={() => open()}
+        onConfirm={open}
       />
       <UnsavedChangesDialog blocker={guard} />
     </>

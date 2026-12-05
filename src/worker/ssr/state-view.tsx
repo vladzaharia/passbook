@@ -104,7 +104,7 @@ const PAGE_CSS = `.sv-bar{display:flex;align-items:center;min-height:3.5rem}
 /** A full page for one state: the brand's bar, then the StateView. */
 export function renderStatePage(input: StatePageInput): string {
   const { brand } = input;
-  const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : '';
+  const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : ORG_SHELL_CSS;
   const suffix = brand ? brand.name : 'PassBook';
   const bar = brand ? orgLogoHtml(brand) : wordmarkHtml();
   return `${documentStart(input.theme, brand)}${appPageHead(input.title, brand ? { brand } : {})}${input.head ?? ''}<title>${escapeHtml(input.title)} · ${escapeHtml(suffix)}</title><style nonce="${input.nonce}">${THEME_CSS}\n${WORDMARK_CSS}\n${STATE_VIEW_CSS}\n${PAGE_CSS}${sheet}</style></head><body><header class="sv-bar">${bar}</header><main class="sv-main">${stateViewHtml(input)}</main>${orgMarkHtml(brand)}${input.replay === false ? '' : REPLAY_SCRIPT}${input.after ?? ''}</body></html>`;

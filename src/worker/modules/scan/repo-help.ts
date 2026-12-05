@@ -228,6 +228,20 @@ export function helpScan(
   );
 }
 
+/** Whether this kiosk made a later scan than `scan`: a `kiosk_admit` names only the latest act. */
+export async function newerOwnScan(
+  db: D1Database,
+  actor: { orgId: string; mode: Mode; actorKey: string },
+  scan: { at: number },
+): Promise<boolean> {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT 1 AS n FROM scans WHERE actor_key=? AND org_id=? AND mode=? AND at>? LIMIT 1',
+    [actor.actorKey, actor.orgId, actor.mode, scan.at],
+  );
+  return row !== null;
+}
+
 /** Whether the session lets devices ask another device's staff to approve. */
 export async function remoteApprovalsOn(
   db: D1Database,
@@ -256,9 +270,16 @@ export function helpStaff(db: D1Database, orgId: string, staffId: string) {
 export async function helpLoad(
   db: D1Database,
   at: { orgId: string; mode: Mode; sessionId: string; scannerId: string; now: number },
-): Promise<{ recent: number; open: number; sessionOpen: number; lastCancelAt: number | null }> {
+): Promise<{
+  recent: number;
+  recentAdmit: number;
+  open: number;
+  sessionOpen: number;
+  lastCancelAt: number | null;
+}> {
   const row = await first<{
     recent: number;
+    recent_admit: number;
     open: number;
     session_open: number;
     last_cancel: number | null;
@@ -266,13 +287,15 @@ export async function helpLoad(
     db,
     `SELECT
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND raised_at>?5) AS recent,
+       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND topic='kiosk_admit' AND raised_at>?5) AS recent_admit,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state IN ('open','claimed')) AS open,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND session_id=?3 AND state IN ('open','claimed')) AS session_open,
-       (SELECT MAX(decided_at) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
+       (SELECT MAX(MAX(COALESCE(decided_at,0), COALESCE(withdrawn_at,0))) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
     [at.orgId, at.mode, at.sessionId, at.scannerId, at.now - 10 * 60_000],
   );
   return {
     recent: row?.recent ?? 0,
+    recentAdmit: row?.recent_admit ?? 0,
     open: row?.open ?? 0,
     sessionOpen: row?.session_open ?? 0,
     lastCancelAt: row?.last_cancel ?? null,

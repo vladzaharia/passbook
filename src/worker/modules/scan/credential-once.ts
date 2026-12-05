@@ -7,6 +7,11 @@ import {
   sortedQuery,
   withIdempotency,
 } from '../../platform/idempotency.ts';
+import {
+  type IdempotencyId,
+  type Settle,
+  settleStatement,
+} from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 /**
@@ -29,7 +34,11 @@ export interface CredentialOnce<T> {
   /** What the request means, hashed to tell a retry from another request (the body and any query flag). */
   body: unknown;
   status: 200 | 201;
-  execute: () => Promise<T>;
+  /**
+   * `settle(answer)` is a statement for the caller's commit batch: the redacted answer commits with the work.
+   * `committed()` marks the commit: a refusal after it (a failed read-back) still keeps the claim.
+   */
+  execute: (settle?: Settle<T>, committed?: () => void) => Promise<T>;
   /** The stored form of the answer: the same, minus every secret. */
   redact: (full: T) => unknown;
 }
@@ -50,21 +59,30 @@ export async function credentialOnce<T>(
   const auth = c.var.auth;
   if (!auth) throw new Error('A principal is required.');
   let full: T | undefined;
+  let kept = false;
+  const scope = {
+    orgId,
+    mode: modeOf(auth),
+    principal: principalOf(auth),
+    operation: `${c.req.method} ${c.req.routePath}`,
+  };
+  const id: IdempotencyId = [scope.orgId, scope.mode, scope.principal, scope.operation, key];
+  const settle: Settle<T> = (answer) =>
+    settleStatement(ctx.env.DB, id, status, JSON.stringify(redact(answer) ?? null));
   const result = await withIdempotency(
     ctx,
     {
-      orgId,
-      mode: modeOf(auth),
-      principal: principalOf(auth),
-      operation: `${c.req.method} ${c.req.routePath}`,
+      ...scope,
       key,
       request: { method: c.req.method, path: c.req.path, query: sortedQuery(c.req.url), body },
     },
     async () => {
-      full = await execute();
+      full = await execute(settle, () => {
+        kept = true;
+      });
       return { status, body: redact(full) };
     },
-    { reclaim: false },
+    { reclaim: false, keep: () => kept },
   );
   if (!result.replayed) return c.json(full as never, status);
   c.header('Idempotent-Replayed', 'true');

@@ -46,6 +46,10 @@ function makeVideo(): HTMLVideoElement {
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
  * feeding `controller.read`, and a few pixels of drift every five minutes.
  */
+/** The unstaffed text is a note only when it says more than the title does. */
+const sameLine = (a: string | undefined, b: string): boolean =>
+  !a || a.replace(/[.!\s]+$/, '').toLowerCase() === b.replace(/[.!\s]+$/, '').toLowerCase();
+
 export function KioskStage({
   state,
   controller,
@@ -90,8 +94,6 @@ export function KioskStage({
   useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
-  const [lockedTitle = '', ...lockedRest] = KIOSK_COPY.findMe.locked.split('. ');
-  const lockedNote = lockedRest.join('. ');
   const body = (() => {
     if (state.halt === 'closed')
       return (
@@ -134,7 +136,7 @@ export function KioskStage({
           : v.screen === 'paused'
             ? KIOSK_COPY.state.paused
             : v.screen === 'locked'
-              ? lockedTitle
+              ? KIOSK_COPY.findMe.lockedTitle
               : v.screen === 'see_desk' ||
                   ((v.screen === 'choose' || v.screen === 'partial') && !panelOpen(state))
                 ? KIOSK_COPY.failure.seeDesk
@@ -150,7 +152,13 @@ export function KioskStage({
                   : 'refused'
             }
             title={title}
-            note={v.screen === 'closed' ? opens : v.screen === 'locked' ? lockedNote : null}
+            note={
+              v.screen === 'closed'
+                ? opens
+                : v.screen === 'locked'
+                  ? KIOSK_COPY.findMe.lockedNote
+                  : null
+            }
             brand={brand}
             dispatch={dispatch}
             panels={panels}
@@ -170,7 +178,11 @@ export function KioskStage({
         <SlateCard
           kind="offline"
           title={KIOSK_COPY.failure.seeDesk}
-          note={cfg?.help.unstaffedText}
+          note={
+            sameLine(cfg?.help.unstaffedText, KIOSK_COPY.failure.seeDesk)
+              ? null
+              : cfg?.help.unstaffedText
+          }
           brand={brand}
           dispatch={dispatch}
           panels={panels}

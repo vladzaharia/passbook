@@ -1,4 +1,5 @@
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
@@ -39,6 +40,7 @@ export async function insertConnectionKey(
   audit: AuditEntry,
   connectionId: string,
   previous: readonly string[],
+  before: readonly D1PreparedStatement[] = [],
 ): Promise<void> {
   const byKey = authority.kind === 'api_key';
   if (
@@ -88,7 +90,7 @@ export async function insertConnectionKey(
     where: { owner_connection_id: connectionId, status: 'disabled' },
   });
   g.add(grantedAudit(g, ctx, audit));
-  await g.commit();
+  await grantedBatchWith(ctx.env.DB, [g], [], before);
 }
 
 /** The connection's open key of one mode, whatever it is named; a key past its `retire_at` is not open. */

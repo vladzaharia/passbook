@@ -47,6 +47,28 @@ describe('a queue left by a switch to a non-staff type', () => {
     },
   );
 
+  it('unsynced staff reads go up under the scanner path before the kiosk takes over', async () => {
+    believe('scanner');
+    const queue = await queueOf(2);
+    const sent: number[] = [];
+    const h = harness(
+      read('kiosk', async () => {
+        const rows = await queue.all();
+        sent.push(rows.length);
+        for (const r of rows) await queue.remove(r.key);
+        return ok({ items: rows.map((r) => ({ idempotencyKey: r.key })) });
+      }),
+      { queue },
+    );
+    h.unbind();
+    await h.sw.check();
+    expect(sent).toEqual([2]);
+    expect(errors).not.toHaveBeenCalledWith('scan.switch.reads_dropped', expect.anything());
+    expect(await queue.all()).toEqual([]);
+    expect(h.wipe).toHaveBeenCalledWith('kiosk');
+    expect(h.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('a network error holds the slate, then the answer lets the switch finish', async () => {
     believe('scanner');
     const queue = await queueOf(1);

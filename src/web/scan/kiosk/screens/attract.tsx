@@ -4,7 +4,7 @@ import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import type { CameraStatus } from '../../machine/types.ts';
-import { entriesOf } from '../reduce.ts';
+import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
@@ -43,7 +43,7 @@ function Action({
 
 const offlineWalkIn = (state: KioskState, panels: KioskPanels): boolean =>
   panels.walkin &&
-  !state.net.online &&
+  offlineDesk(state) &&
   Boolean(state.config?.entries.walkIn && state.config.walkIn);
 
 /** Home: the finder and the buddy, then one button per entry the settings turn on. */

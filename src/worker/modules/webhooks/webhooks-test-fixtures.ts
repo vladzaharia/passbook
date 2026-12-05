@@ -2,6 +2,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run } from '../../platform/db.ts';
 
 let counter = 0;
+/** A verification far ahead: the receiver challenge (#1064) never comes due in a test. */
+export const VERIFIED_AHEAD = 4_102_444_800_000;
 
 export interface EndpointSeed {
   orgId: string;
@@ -10,6 +12,8 @@ export interface EndpointSeed {
   templateIds?: string[] | null;
   status?: 'active' | 'paused' | 'disabled';
   url?: string;
+  /** Default: verified far ahead, so delivery tests are not held for a challenge. `null` is unverified. */
+  verifiedAt?: number | null;
 }
 
 /** A raw endpoint row, as the migration allows it. Tests only: the app writes through a grant. */
@@ -19,8 +23,8 @@ export async function seedEndpoint(db: D1Database, seed: EndpointSeed): Promise<
   await run(
     db,
     `INSERT INTO webhook_endpoints (id, org_id, mode, url, event_types, template_ids, api_version,
-       status, disabled_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, '2026-11-20', ?, ?, 1, 1)`,
+       status, disabled_at, verified_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, '2026-11-20', ?, ?, ?, 1, 1)`,
     [
       id,
       seed.orgId,
@@ -30,10 +34,18 @@ export async function seedEndpoint(db: D1Database, seed: EndpointSeed): Promise<
       seed.templateIds ? JSON.stringify(seed.templateIds) : null,
       status,
       status === 'disabled' ? 1 : null,
+      seed.verifiedAt === undefined ? VERIFIED_AHEAD : seed.verifiedAt,
     ],
   );
   return id;
 }
+
+/** Marks an endpoint made through the API as verified, so its deliveries are not held for a challenge. */
+export const markVerified = (db: D1Database, endpointId: string) =>
+  run(db, 'UPDATE webhook_endpoints SET verified_at = ? WHERE id = ?', [
+    VERIFIED_AHEAD,
+    endpointId,
+  ]);
 
 export const ALL_TYPES = [
   'pass.issued',

@@ -49,7 +49,7 @@ export async function accessView(ctx: ServiceContext, userId: string): Promise<A
   ]);
   const org = (id: string) => ({ org: { id, name: names.get(id)?.name ?? '' } });
   const roles = WRITABLE_ROLES.filter(
-    (r) => r === 'console' || (GRANTABLE_ROLES as readonly string[]).includes(r),
+    (r) => r === 'console' || r === 'beta' || (GRANTABLE_ROLES as readonly string[]).includes(r),
   ).map((role) => {
     const mine = states.filter((s) => s.target === role);
     const grant = grants.find((g) => g.role === role);

@@ -113,6 +113,7 @@ import {
   WebhookEndpointListSchema,
   WebhookEndpointSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '../../shared/contracts/webhooks.ts';
 
 /**
@@ -193,6 +194,7 @@ const names = {
   WebhookDeliveryPage: WebhookDeliveryListSchema,
   WebhookDeliveryDetail: WebhookDeliveryDetailSchema,
   WebhookTestResult: WebhookTestResultSchema,
+  WebhookVerifyResult: WebhookVerifyResultSchema,
   WebhookTestAttemptPage: WebhookTestAttemptListSchema,
   WebhookCapture: WebhookCaptureSchema,
   WebhookCapturePage: WebhookCaptureListSchema,

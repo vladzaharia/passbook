@@ -129,7 +129,9 @@ describe('KioskWizard submit', () => {
   it('adds the walk-in pass at the session revision, then creates with the walk-in settings', async () => {
     await open(restricted);
     const u = await toReview();
-    expect(within(u.dialog).getByText('Adds this pass to the session')).toBeInTheDocument();
+    expect(
+      within(u.dialog).getByText('The walk-in pass is added to the session.'),
+    ).toBeInTheDocument();
     await create(u);
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[0]).toMatchObject({
@@ -170,7 +172,7 @@ describe('KioskWizard submit', () => {
   it('does not patch when the session already lists the pass', async () => {
     await open({ ...managedSession, accepts: { templateIds: ['tpl-1'] } } as never);
     const u = await toReview();
-    expect(within(u.dialog).queryByText('Adds this pass to the session')).toBeNull();
+    expect(within(u.dialog).queryByText('The walk-in pass is added to the session.')).toBeNull();
     await create(u);
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]?.method).toBe('POST');

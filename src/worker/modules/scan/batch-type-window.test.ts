@@ -118,6 +118,26 @@ describe('queued reads across a type switch', () => {
     );
   });
 
+  it('a later cross-class change refuses a read an earlier same-class change would accept', async () => {
+    const tplId = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tplId], settings: LIST });
+    const who = { id: scanner.id, orgId: kit.org.id };
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'scanner',
+      to: 'operator',
+      at: TEST_NOW - 50 * MIN,
+    });
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'operator',
+      to: 'customer',
+      at: TEST_NOW - 30 * MIN,
+    });
+    const pass = await kit.scanPass(tplId);
+    expect(
+      (await sync(scanner.headers, pass.scanCode ?? '', TEST_NOW - 2 * 60 * MIN)).recorded,
+    ).toBe('DEVICE_TYPE_CHANGED');
+  });
+
   it.each(['paused', 'ended'])(
     'a crossed read in a %s session still answers its outcomes',
     async (status) => {

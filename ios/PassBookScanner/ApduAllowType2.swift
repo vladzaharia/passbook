@@ -53,41 +53,51 @@ struct Type2Context {
     var ccSize: Int?
 }
 
+/// The level a verified hold allows: `none` user pages only, `password` also PWD, PACK and CFG, `permanent` also lock bits and CFGLCK.
+enum TagLock: String {
+    case none, password, permanent
+
+    /// The level a shell applies: the hold's verdict when the page asked for a lock, else `none` (a flag only narrows).
+    static func effective(pageLock: Bool, verdict: TagLock) -> TagLock { pageLock ? verdict : .none }
+}
+
 enum Type2Rules {
-    static func pageOk(_ ctx: Type2Context, page: Int, data: [UInt8], lock: Bool) -> Bool {
+    static func pageOk(_ ctx: Type2Context, page: Int, data: [UInt8], lock: TagLock) -> Bool {
+        let pw = lock != .none
+        let perm = lock == .permanent
         let row = ctx.chip.row
         let userLast = row?.userLast ?? (ctx.ccSize.map { min(0x27, 3 + $0 * 2) } ?? 3)
         if page >= 4 && page <= userLast { return true }
         guard let row, data.count == 4 else { return false }
         if page == row.lock {
-            guard lock, let m = row.dynLock, data[3] == 0 else { return false }
+            guard perm, let m = row.dynLock, data[3] == 0 else { return false }
             return Int(data[0]) & ~m.0 == 0 && Int(data[1]) & ~m.1 == 0 && Int(data[2]) & ~m.2 == 0
         }
-        if page == 2 { return lock && data == [0, 0, 0xFF, 0xFF] }
+        if page == 2 { return perm && data == [0, 0, 0xFF, 0xFF] }
         if page == 3 {
-            if lock && data == [0, 0, 0, 15] { return true }
+            if perm && data == [0, 0, 0, 15] { return true }
             if let f = row.format { return data == [0xE1, 0x10, UInt8(f), 0] }
             return false
         }
         guard let c = row.cfg else { return false }
-        if page == c.cfg0 { return lock && data[3] >= 4 }
+        if page == c.cfg0 { return pw && data[3] >= 4 }
         if page == c.cfg1 {
             let access = data[0]
-            return lock && access & 0x80 == 0 && access & 0x07 == 0
+            return pw && access & 0x80 == 0 && access & 0x07 == 0 && (perm || access & 0x40 == 0)
         }
-        return lock && (page == c.pwd || page == c.pack)
+        return pw && (page == c.pwd || page == c.pack)
     }
 
     /// One Type 2 write command (command byte first): `A2 page d0..d3` or `1B pwd0..pwd3`.
-    static func writeOk(_ cmd: [UInt8], _ ctx: Type2Context, lock: Bool) -> Bool {
+    static func writeOk(_ cmd: [UInt8], _ ctx: Type2Context, lock: TagLock) -> Bool {
         guard let first = cmd.first else { return false }
-        if first == 0x1B { return lock && cmd.count == 5 && ctx.chip != .unknown && ctx.chip != .mf0ulc }
+        if first == 0x1B { return lock != .none && cmd.count == 5 && ctx.chip != .unknown && ctx.chip != .mf0ulc }
         guard first == 0xA2, cmd.count == 6 else { return false }
         return pageOk(ctx, page: Int(cmd[1]), data: Array(cmd[2...]), lock: lock)
     }
 
     /// `FF D6 00 page 04 d0..d3`: PC/SC update binary of one 4-byte page.
-    static func pageUpdateOk(_ b: [UInt8], _ ctx: Type2Context, lock: Bool) -> Bool {
+    static func pageUpdateOk(_ b: [UInt8], _ ctx: Type2Context, lock: TagLock) -> Bool {
         b.count == 9 && b[2] == 0 && b[4] == 4 && pageOk(ctx, page: Int(b[3]), data: Array(b[5...]), lock: lock)
     }
 

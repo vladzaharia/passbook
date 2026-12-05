@@ -3,8 +3,11 @@ import { makeOrg, makeScanner, makeScanStaff } from '../../../../test/helpers/in
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { staffPinsOnRoot } from '../status/repo.ts';
+import { beforeBatch } from './batch-interceptor-test-support.ts';
+import { RACE_PIN_UNLOCK } from './race-tags.ts';
 import { getStaff } from './repo-staff.ts';
 import { createStaff, resetStaffPin } from './staff-admin.ts';
+import { unlockStaffPin } from './staff-admin-pins.ts';
 import { IssuedPinSchema, setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { hashPin } from './staff-pin.ts';
 import { pinTag } from './staff-pin-hash.ts';
@@ -336,7 +339,7 @@ describe('staff PIN tag', () => {
 });
 
 describe('staff daily PIN lock and untagged PINs', () => {
-  const lockKey = (id: string) => `scan:pinday:${id}`;
+  const lockKey = (id: string) => `scan:pinday:live:${id}`;
   const lock = (id: string) =>
     run(env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, 50)', [
       lockKey(id),
@@ -367,6 +370,41 @@ describe('staff daily PIN lock and untagged PINs', () => {
     ).toHaveLength(1);
     expect((await send('POST', resetPath(b.id), undefined, admin('test'))).status).toBe(200);
     expect((await listed(b.id))?.pinLockedToday).toBe(false);
+  });
+
+  it('refuses an unlock when the admin loses access between the read and the commit', async () => {
+    const person = await makeScanStaff(f, { orgId, pin: '482919' });
+    await lock(person.id);
+    const ctx = createServiceContext(env, { clock });
+    const { authority } = await serviceAuthority(ctx);
+    const observed = await getStaff(env.DB, orgId, person.id);
+    if (!observed) throw new Error('Staff fixture missing');
+    const { fired } = await beforeBatch(
+      env,
+      RACE_PIN_UNLOCK,
+      (db) =>
+        run(db, 'UPDATE org_memberships SET revoked_at = ? WHERE org_id = ? AND user_id = ?', [
+          clock.now(),
+          orgId,
+          userId,
+        ]),
+      async () => {
+        await expect(unlockStaffPin(ctx, authority, observed)).rejects.toMatchObject({
+          status: 403,
+        });
+      },
+    );
+    expect(fired).toBe(true);
+    expect(
+      await all(env.DB, 'SELECT 1 FROM counters WHERE key = ?', [lockKey(person.id)]),
+    ).toHaveLength(1);
+    expect(
+      await all(
+        env.DB,
+        "SELECT 1 FROM audit_log WHERE action = 'scan_staff.pin_unlock' AND target_id = ?",
+        [person.id],
+      ),
+    ).toHaveLength(0);
   });
 
   it('flags only active people with no PIN tag, and audits', async () => {

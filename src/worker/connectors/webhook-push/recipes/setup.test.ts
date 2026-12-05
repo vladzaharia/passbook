@@ -22,7 +22,7 @@ const PINS: Record<string, { version: string; hash: string }> = {
   'calcom-bookings': { version: '2026-11-26', hash: '6a8ba432d4c963fd' },
   'woocommerce-orders': { version: '2026-11-26', hash: '8d488a9a7090af45' },
   'tickettailor-tickets': { version: '2026-11-26', hash: '3d21cf7fc9450d1f' },
-  outbound: { version: '2026-11-27', hash: 'd36a3d3bcfad314f' },
+  outbound: { version: '2026-12-04', hash: '59388f3ea5593b4e' },
 };
 
 async function contentHash(guide: SetupGuide): Promise<string> {

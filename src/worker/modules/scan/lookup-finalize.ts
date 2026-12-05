@@ -11,6 +11,18 @@ import {
 import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { capturedReleaseId, passChanged } from './repo-resolve-outcome-current.ts';
 
+/** What kind of thing was searched and how long it was: never the text itself. */
+export function lookupAuditDetail(q: string, email: string | null, hits: number) {
+  const kind = email
+    ? 'email'
+    : /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q)
+      ? 'id'
+      : /^\S{8,}$/.test(q) && /\d/.test(q)
+        ? 'code'
+        : 'name';
+  return { count: hits, kind, len: Array.from(q).length };
+}
+
 /**
  * The entries still visible to the actor, in one batch: its authority, the passes' current standing
  * (`lookupPassesStmt`) and each last scan's pass lineage. Null when the actor no longer holds or
@@ -24,7 +36,7 @@ export async function finalizeLookup(
   actor: ScanActor,
   entries: readonly LookupEntry[],
   refs: readonly string[],
-  audit?: { orgId: string; count: number; written?: boolean },
+  audit?: { orgId: string; detail: Record<string, unknown>; written?: boolean },
 ): Promise<LookupEntry[] | null> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
@@ -49,7 +61,7 @@ export async function finalizeLookup(
               actorType: actor.actor.type,
               actorId: actor.actor.id,
               action: 'scan.lookup',
-              detail: { count: audit.count },
+              detail: audit.detail,
             },
             fence.sql,
             fence.params,

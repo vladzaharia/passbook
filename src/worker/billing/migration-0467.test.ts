@@ -31,6 +31,22 @@ describe('0467 billing provider triggers', () => {
     ).rejects.toThrow(/BILLING_CREDIT_FIXED/);
   });
 
+  it('refuses a revoke that changes the remaining amount in the same update (S1 R3)', async () => {
+    const orgId = await org();
+    await credit(orgId, 'cr3');
+    await expect(
+      run(
+        env.DB,
+        "UPDATE billing_credits SET revoked_at = 30, revoked_by = 'u', remaining_minor = 0 WHERE id = ?",
+        ['cr3'],
+      ),
+    ).rejects.toThrow(/BILLING_CREDIT_FIXED/);
+    await run(env.DB, 'UPDATE billing_credits SET remaining_minor = 0 WHERE id = ?', ['cr3']);
+    await run(env.DB, "UPDATE billing_credits SET revoked_at = 30, revoked_by = 'u' WHERE id = ?", [
+      'cr3',
+    ]);
+  });
+
   it('never moves a provider ref backward', async () => {
     const orgId = await org();
     await run(

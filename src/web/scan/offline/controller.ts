@@ -45,6 +45,8 @@ export interface OfflineDeps {
   /** The venue's zone: a daily `in` lasts one day there. */
   timeZone(): string;
   counts(): Counts | null;
+  /** The staff signed in now, kept on each queued read. */
+  staffId?(): string | null;
   emit: OfflineEmit;
 }
 
@@ -167,6 +169,7 @@ export function createOfflineController(d: OfflineDeps) {
         now,
       });
       if (verdict.door) {
+        const staffId = d.staffId?.();
         await d.queue.add({
           key,
           scannerId: d.scannerId,
@@ -174,6 +177,7 @@ export function createOfflineController(d: OfflineDeps) {
           method: input.method,
           clientTs: now,
           door: verdict.door,
+          ...(staffId ? { staffId } : {}),
         });
         if (verdict.markIn) for (const h of hashes) await d.roster.markIn(h, dayOf(now));
       }

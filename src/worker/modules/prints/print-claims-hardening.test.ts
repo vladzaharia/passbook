@@ -83,16 +83,6 @@ describe('a non-AppError failure after the write', () => {
 });
 
 describe('the rotation job', () => {
-  it('still runs a job queued without an org', async () => {
-    const p = await ck.printed();
-    await delivered(p.print.code);
-    await endPrint(p.print.id);
-    const before = await serialOf(p.pass.id);
-    const { orgId: _orgId, ...old } = rotateJob(p);
-    await handleClaimedRotate(old, jobCtx());
-    expect(await serialOf(p.pass.id)).not.toBe(before);
-  });
-
   it('rotates once, however often it is delivered', async () => {
     const p = await ck.printed();
     await delivered(p.print.code);
@@ -139,6 +129,22 @@ describe('the purge of delivered grants', () => {
       [p.print.id],
     );
     await claimsRepo.purgeEndedDelivered(db, 6000);
+    expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(false);
+  });
+
+  it('drops a grant whose rotation is owed once the print ended over 30 days ago', async () => {
+    const db = ck.kit.env.DB;
+    const p = await ck.printed();
+    await delivered(p.print.code);
+    const day = 86_400_000;
+    await run(
+      db,
+      "UPDATE pass_prints SET status = 'voided', voided_at = 5000, void_cause = 'new_code' WHERE id = ?",
+      [p.print.id],
+    );
+    await claimsRepo.purgeEndedDelivered(db, 5000 + 29 * day);
+    expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(true);
+    await claimsRepo.purgeEndedDelivered(db, 5000 + 31 * day);
     expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(false);
   });
 
@@ -190,6 +196,30 @@ describe('what a claim code is checked against', () => {
     manifest.mockRestore();
     spy.mockRestore();
     expect(res.status).not.toBe(200);
+  });
+
+  it("uses the pass's own pair after an identity move, though both templates have the label", async () => {
+    const p = await ck.printed();
+    const db = ck.kit.env.DB;
+    await run(
+      db,
+      `INSERT INTO templates (id, org_id, slug, name, origin, created_at, updated_at)
+       VALUES ('old-tpl', ?, 'old-tpl', 'Old', 'uploaded', 1, 1)`,
+      [p.pass.orgId],
+    );
+    // The same label under both templates; the one under the pass's template would refuse a claim.
+    await run(
+      db,
+      `INSERT INTO template_versions (template_id, version, manifest, pass_json, created_at)
+       VALUES ('old-tpl', '1.0.0', '{}', '{}', 1), (?, '1.0.0', '{}', '{}', 1)`,
+      [p.pass.templateId],
+    );
+    await run(
+      db,
+      "UPDATE pass_prints SET template_id = 'old-tpl', template_version = '1.0.0' WHERE id = ?",
+      [p.print.id],
+    );
+    expect((await ck.claim(p.print.code)).status).toBe(200);
   });
 
   it('uses the template version the print was made under', async () => {

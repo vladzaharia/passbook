@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogContent } from '../dialog.tsx';
 import { useOnClose } from '../dialog-close.ts';
+import type { FieldConvention } from '../field.tsx';
 import { Form } from '../form.tsx';
 import { useFinishBeat } from './use-finish-beat.ts';
 import { WizardActions } from './wizard-actions.tsx';
@@ -32,6 +33,12 @@ export interface WizardDialogProps<Id extends string> {
    * and ignores Esc and outside clicks until the body's own Done.
    */
   result?: ResultSpec | undefined;
+  /**
+   * How fields mark themselves. `required` (default) stars the required ones; `optional` drops
+   * the star and each optional field says "Optional". Set it once the wizard marks its optional
+   * fields.
+   */
+  convention?: FieldConvention;
   /** The current step's body. */
   children: ReactNode;
 }
@@ -52,6 +59,7 @@ export function WizardDialog<Id extends string>({
   notice,
   onClose,
   result,
+  convention,
   children,
 }: WizardDialogProps<Id>) {
   const beat = useFinishBeat(result);
@@ -73,6 +81,9 @@ export function WizardDialog<Id extends string>({
     >
       <DialogContent
         size="xl"
+        // One height per breakpoint (header, a 32rem body, footer): the footer stays put between
+        // steps and the body scrolls inside. Phones are full screen already.
+        className="sm:h-[min(40rem,calc(92dvh-1rem))]"
         title={title}
         onCloseAutoFocus={afterClose}
         footer={
@@ -85,14 +96,17 @@ export function WizardDialog<Id extends string>({
           />
         }
       >
-        <div className="@container">
-          <div className="flex flex-col gap-5 @[43.5rem]:flex-row @[43.5rem]:gap-8">
-            <div className="@[43.5rem]:sticky @[43.5rem]:top-0 @[43.5rem]:self-start">
-              <WizardStepper wizard={wizard} finished={beat.holding} />
+        <div className="@container min-h-full">
+          <div className="flex min-h-full flex-col gap-5 @[43.5rem]:flex-row @[43.5rem]:gap-0">
+            {/* The rail column runs the body's full height, so a short step leaves no dead strip. */}
+            <div className="@[43.5rem]:border-r @[43.5rem]:border-border @[43.5rem]:pr-8">
+              <div className="@[43.5rem]:sticky @[43.5rem]:top-0">
+                <WizardStepper wizard={wizard} finished={beat.holding} />
+              </div>
             </div>
             {/* Enter in a field presses the footer's Next: it is the form's default button. */}
-            <Form {...wizard.form} className="@container min-w-0 flex-1 @[43.5rem]:min-h-[24rem]">
-              <WizardStep wizard={wizard} notice={notice}>
+            <Form {...wizard.form} className="@container min-w-0 flex-1 @[43.5rem]:pl-8">
+              <WizardStep wizard={wizard} convention={convention} notice={notice}>
                 {children}
               </WizardStep>
             </Form>

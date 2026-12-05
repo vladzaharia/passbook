@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/passes/bulk-print body.oldKey: optional input field added",
+      "class": "additive",
+      "operationId": "passes.postPassesBulkPrint",
+      "op": "POST /api/v1/passes/bulk-print",
+      "change": "body.oldKey: optional input field added",
+      "note": "Bulk print can re-mint only the prints made under an older key version, for MAC key rotation."
+    }
+  ]
+}

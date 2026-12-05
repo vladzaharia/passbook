@@ -19,4 +19,9 @@ export type { ErrorCode } from './generated/error-codes.ts';
 export type * from './generated/operation-types.ts';
 export type * from './generated/schemas.ts';
 export type { PageLike } from './pagination.ts';
-export { type VerifyOptions, verifyWebhook } from './webhooks.ts';
+export {
+  CHALLENGE_HEADER,
+  type VerifyOptions,
+  verifyChallenge,
+  verifyWebhook,
+} from './webhooks.ts';

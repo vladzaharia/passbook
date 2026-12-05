@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.offlineSeal: field added",
+      "note": "A badge sign-in session carries the device public key that offline codes are sealed to."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.offlineSeal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.offlineSeal: field added",
+      "note": "A badge sign-in session carries the device public key that offline codes are sealed to."
+    }
+  ]
+}

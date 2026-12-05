@@ -187,7 +187,7 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
       const ids: string[] = [];
       for (const step of steps) {
         const error = broken.get(step.pk);
-        if (step.write === null) {
+        if (step.write === null && !step.moved) {
           run.failed++;
           ids.push(step.pk);
         } else if (error !== undefined) {

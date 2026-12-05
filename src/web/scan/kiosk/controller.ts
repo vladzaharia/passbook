@@ -9,7 +9,8 @@ import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
-import { initialState, nextDeadline } from './reduce.ts';
+import type { KioskOfflineStores } from './offline-store.ts';
+import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
@@ -18,6 +19,8 @@ export interface KioskDeps {
   api: KioskApi;
   clock: ClockPort;
   scannerId: string;
+  /** Where the offline queue and list are kept; memory when absent. */
+  offlineStores?: KioskOfflineStores;
   newId?: () => string;
   camera?: () => KioskCameraState;
   battery?: () => Promise<KioskHeartbeat['battery']>;
@@ -38,11 +41,15 @@ const unreachable = (error: unknown): boolean =>
  */
 export function createKioskController(deps: KioskDeps) {
   const { clock } = deps;
-  let exited = false;
+  // Set synchronously by the first end of the kiosk (a gone answer or a staff exit); never re-armed.
+  let ended = false;
+  // The guard re-arms after a success; a gone answer is terminal here, so the controller ignores it after `ended`.
   const api = guardKioskApi(deps.api, () => {
-    if (exited) return;
-    exited = true;
-    deps.onExit?.();
+    if (ended) return;
+    ended = true;
+    // Unpaired or revoked: the credentials are gone, so nothing can go up; the device keeps nothing.
+    stopAll();
+    void offline.wipe().finally(() => deps.onExit?.());
   });
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
@@ -91,6 +98,7 @@ export function createKioskController(deps: KioskDeps) {
     api,
     clock,
     scannerId: deps.scannerId,
+    ...(deps.offlineStores ? { stores: deps.offlineStores } : {}),
     online: () => state.net.online,
     config: () => state.config,
     onView(key, view) {
@@ -231,8 +239,14 @@ export function createKioskController(deps: KioskDeps) {
         await new Promise<void>((resolve) => clock.setTimeout(resolve, T.POLL));
       }
       if (stopped) return;
+      await offline.reconcile();
       void offline.start();
-      watch.flush = () => offline.syncNow();
+      watch.flush = async () => {
+        offline.kick();
+        await offline.syncNow();
+        // A cycle already running when this started may have read the queue before the last row landed.
+        if ((await offline.queueRows()).length > 0) await offline.syncNow();
+      };
       watch.pending = async () => (await offline.queueRows()).length;
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
@@ -269,23 +283,34 @@ export function createKioskController(deps: KioskDeps) {
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async exit(pin: string) {
+        // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
+        await offline.syncNow();
         await staffCall(() => api.staffExit({ pin }));
+        if (ended) return;
+        ended = true;
+        await offline.wipe();
         deps.onExit?.();
       },
     },
-    /** The page was hidden: a staff session does not wait for its idle limit. */
+    /** The page was hidden: typed text and a staff session do not wait for the idle limit. */
     hide() {
-      if (state.screen.s === 'staff') dispatch({ type: 'done' });
+      const sc = state.screen;
+      const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
+      if (sc.s === 'staff' || typed) dispatch({ type: 'done' });
     },
-    stop() {
-      stopped = true;
-      abort.abort();
-      for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
-      watch.flush = undefined;
-      watch.pending = undefined;
-      offline.dispose();
-    },
+    stop: stopAll,
   };
+
+  function stopAll() {
+    stopped = true;
+    // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
+    for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
+    abort.abort();
+    for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
+    watch.flush = undefined;
+    watch.pending = undefined;
+    offline.dispose();
+  }
 }
 
 export type KioskController = ReturnType<typeof createKioskController>;

@@ -24,6 +24,8 @@ test.describe('developer group', () => {
       'Account',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     expect(await developerAccess(page)).toEqual({ status: 200, body: { access: 'yes' } });

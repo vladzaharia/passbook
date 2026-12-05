@@ -60,6 +60,15 @@ final class LinkRouter implements BridgeHandler {
         return Route.BROWSER;
     }
 
+    /** Review-a10 N1, N2: nothing loads while a wipe is owed, and nothing leaves the app while the device is locked. */
+    static Route gate(Route route, boolean wipeOwed, boolean scanOnly) {
+        if (route == Route.LOAD && wipeOwed) return Route.IGNORE;
+        if (route == Route.BROWSER && scanOnly) return Route.IGNORE;
+        return route;
+    }
+
+    private Route gated(String link) { return gate(route(link, ctx.config.origin()), ctx.wipeOwed.getAsBoolean(), ctx.scanOnly()); }
+
     /**
      * What a cold start opens: a link that routes to the scanner, else a managed pairing link not yet used, else null
      * (the saved start URL). A sign-in return never opens anything.
@@ -73,7 +82,7 @@ final class LinkRouter implements BridgeHandler {
     /** The URL to open first, or null for the saved start URL. A link meant for the browser is sent there. */
     String coldStart(Intent intent, ManagedConfig managed, boolean fresh) {
         String link = fresh ? linkOf(intent) : null;
-        if (route(link, ctx.config.origin()) == Route.BROWSER) sink.browser(link);
+        if (gated(link) == Route.BROWSER) sink.browser(link);
         SharedPreferences prefs = ctx.activity.getSharedPreferences("reader", android.content.Context.MODE_PRIVATE);
         String url = choose(link, ctx.config.origin(), managed.pairUrl(), prefs.getString(PAIR_SEEN, ""));
         if (url != null && url.equals(managed.pairUrl())) prefs.edit().putString(PAIR_SEEN, hash(url)).apply();
@@ -89,7 +98,7 @@ final class LinkRouter implements BridgeHandler {
     @Override public void onNewIntent(Intent intent) { open(linkOf(intent)); }
 
     void open(String link) {
-        switch (route(link, ctx.config.origin())) {
+        switch (gated(link)) {
             case SIGN_IN_RETURN -> signIn.onReturn(link);
             case LOAD -> sink.load(link);
             case BROWSER -> sink.browser(link);
@@ -103,6 +112,7 @@ final class LinkRouter implements BridgeHandler {
 
     /** The browser the system would not send back here: a Custom Tabs package, named explicitly. */
     void openInBrowser(String url) {
+        if (ctx.scanOnly()) { Log.w("PassBook", "link.refused_locked"); return; }
         String browser = CustomTabsClient.getPackageName(ctx.activity, null);
         if (browser == null) { Log.w("PassBook", "link.no_browser"); return; }
         try {

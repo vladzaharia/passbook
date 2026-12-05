@@ -21,6 +21,7 @@ const STATUS = {
   DEVICE_TYPE_UNSUPPORTED: 422,
   KIOSK_SETTINGS_REQUIRED: 422,
   KIOSK_SETTINGS_INVALID: 422,
+  SCREEN_SETTINGS_INVALID: 422,
   FEATURE_NOT_INCLUDED: 403,
   SCANNING_DEVICE_CHANGED: 409,
 } as const;
@@ -154,10 +155,7 @@ function planOf(
       record: from !== to,
       kind: device.kind,
       unbind: classOf(from) !== classOf(to),
-      settings:
-        !p.kioskGiven || to !== 'kiosk'
-          ? undefined
-          : JSON.stringify({ ...p.storedSettings, kiosk: p.kioskNext }),
+      settings: p.settingsOut,
       overrides,
       effectiveSurface: columnsOf(to).surface,
       epochBefore: scanner.configEpoch,

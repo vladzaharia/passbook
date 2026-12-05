@@ -1,0 +1,12 @@
+/** The alert to platform admins when the daily scan retention audit finds a problem. Counts only. */
+export const SCAN_RETENTION_AUDIT_COPY = {
+  subject: 'Scan retention audit failed',
+  body: (c: { gaps: number; mismatched: number; forged: number; hidden: number }) =>
+    `The scan retention audit found ${c.gaps} missing seals, ${c.mismatched} seal or proof mismatches, ${c.forged} proofs that fail their signature and ${c.hidden} unexplained hidden proofs. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_TAMPER.`,
+  staleSubject: 'Scan retention audit has not finished',
+  staleBody:
+    'No scan retention audit has finished in two days. Door counts are unchecked. Check the worker logs for SCAN_RETENTION_STALE and the scan.retention_audit job.',
+  keySubject: 'Scan retention audit cannot run',
+  keyBody:
+    'The scan retention audit has no MAC key, so door counts are unchecked. Configure the KEK secrets and check the worker logs for SCAN_RETENTION_KEY_MISSING.',
+} as const;

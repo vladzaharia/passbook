@@ -246,6 +246,7 @@ export async function update(
       ...(input.eventTypes === undefined ? {} : { eventTypes: input.eventTypes }),
       ...(input.templateIds === undefined ? {} : { templateIds }),
       ...(input.apiVersion === undefined ? {} : { apiVersion: input.apiVersion }),
+      ...(url !== undefined && url !== current.url ? { unverify: true } : {}),
       ...(input.status === undefined ? {} : { status: input.status }),
     },
     ctx.clock.now(),
