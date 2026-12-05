@@ -1,7 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { json } from '../lib/test-utils.tsx';
 import { LiveCode } from './live-code.tsx';
 import type { TileClock } from './use-holder-live.ts';
 
@@ -130,18 +129,17 @@ describe('LiveCode', () => {
     expect(screen.getByRole('img', { name: 'Live code' })).toBeVisible();
   });
 
-  it('adds the SVG namespace to a drawing that lacks it', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        json({ svg: '<svg viewBox="0 0 1 1"></svg>', refreshInMs: 60_000, validForMs: 100_000 }),
-      ),
-    );
-    render(<LiveCode passId="p1" clock={fakeClock().clock} />);
-    const img = await screen.findByRole('img', { name: 'Live code' });
-    expect(decodeURIComponent(img.getAttribute('src') ?? '')).toContain(
-      'xmlns="http://www.w3.org/2000/svg"',
-    );
+  it('sizes the bar against the whole interval, so a tile opened mid-step starts part-full', async () => {
+    const reply = () =>
+      new Response(JSON.stringify({ svg: SVG, refreshInMs: 15_000, validForMs: 165_000 }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    const { advance } = setup([reply], 60);
+    await screen.findByRole('img', { name: 'Live code' });
+    await advance(5000);
+    const bar = document.querySelector<HTMLElement>('.origin-left');
+    expect(bar?.style.transform).toBe('scaleX(0.166667)');
   });
 
   it('sends same-origin credentials', async () => {

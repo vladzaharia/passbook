@@ -8,13 +8,7 @@ import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
 /** The warning colour takes over this long before the code ends. */
 const WARN_MS = 5000;
 
-/** The server's drawing is inline markup without a namespace; an image needs it. */
-const dataUri = (svg: string) => {
-  const doc = /^<svg[^>]*\sxmlns=/.test(svg)
-    ? svg
-    : svg.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(doc)}`;
-};
+const dataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 const clockText = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -81,7 +75,12 @@ export function LiveCode({
   if (state.kind === 'live') last.current = state.svg;
   const left = state.kind === 'live' ? state.validUntil - now : 0;
   const warn = live && left <= WARN_MS;
-  const span = state.kind === 'live' ? state.validUntil - state.startedAt : 1;
+  // The bar is a share of the whole rotation interval, so a tile opened mid-step starts part-full.
+  const span = intervalS
+    ? intervalS * 1000
+    : state.kind === 'live'
+      ? state.validUntil - state.startedAt
+      : 1;
   return (
     <section
       ref={ref}
