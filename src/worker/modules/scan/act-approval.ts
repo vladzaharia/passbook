@@ -166,7 +166,6 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     needsApproval && !approval && req.redeem
       ? await loadRedeem(ctx, actor, req.redeem, requestHash, found.pass.id, deskOk)
       : null;
-  // An in-person override (BL6): one grant, this action; the batch spends it.
   const overridden =
     needsApproval && !approval && !redeemed && req.override
       ? await loadActOverride(ctx, actor, req, requestHash, found.pass.id, action.id, deskOk)
@@ -180,7 +179,6 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   if (!found.liveCandidate) throw new StaleScanAuthority();
   const ownedClaim = claimOf(ctx, authorityActor, req, scanId, requestHash);
   const original = pristineClaimFence(ownedClaim);
-  // The actor, the pass the answer read and the unretired credential, all as of now.
   const inner = passAnswerFence(authorityActor, found.liveCandidate, {
     photo: false,
     refs: credentials.credentialTombstoneRefs,
@@ -224,8 +222,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
       failureStatements: [failActionClaimStmt(ctx.env.DB, ownedClaim, claimAt)],
       onFailureCommitted: recordFailure,
     };
-    // No one approves their own request, unless no one else can: then the requester confirms with `alone`
-    // and their own PIN (two staff who can approve still mean two people).
+    // No one approves their own request unless no one else can: then the requester confirms with `alone` and their PIN.
     const self = authorityActor.staff?.id ?? null;
     const others = approver.filter((a) => a.id !== self);
     const mine = approver.find((a) => a.id === self) ?? null;

@@ -18,14 +18,8 @@ import { helpError, ringHelp } from './help-raise-errors.ts';
 import { deriveHelpFacts } from './help-raise-facts.ts';
 import { reachableResponders } from './help-reach.ts';
 import { pushHelp } from './push.ts';
-import {
-  helpById,
-  helpByKey,
-  helpLoad,
-  helpOf,
-  insertHelp,
-  remoteApprovalsOn,
-} from './repo-help.ts';
+import { helpById, helpByKey, helpOf, insertHelp, remoteApprovalsOn } from './repo-help.ts';
+import { helpLoad } from './repo-help-load.ts';
 
 const HELP_TOPICS = new Set(['kiosk_help', 'scanner_help']);
 const KIOSK_TOPICS = new Set(['kiosk_help', 'kiosk_admit']);
