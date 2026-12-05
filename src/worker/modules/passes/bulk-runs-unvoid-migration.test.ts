@@ -47,6 +47,7 @@ describe(MIGRATION_NAME, () => {
     const names = [
       { type: 'index', name: 'pass_bulk_runs_org' },
       { type: 'index', name: 'pass_bulk_runs_state' },
+      { type: 'table', name: 'pass_bulk_runs' },
       { type: 'trigger', name: 'pass_bulk_runs_developer_no_live' },
     ];
     // Back to the shape before the migration, with rows in it.

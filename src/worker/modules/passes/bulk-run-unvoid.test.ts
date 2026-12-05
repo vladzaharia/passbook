@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { grantKitMembership } from './apple-release-test-fixtures.ts';
 import { runBulkChunk } from './bulk-run-chunk.ts';
 import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { readRun } from './repo-bulk-runs.ts';
@@ -194,15 +195,14 @@ describe('POST /passes/bulk-runs unvoid: authority', () => {
     const c = await v.connection();
     await voided(c);
     const stale = v.kit.clock.now() - (STEP_UP_SECONDS + 60) * 1000;
-    await run(v.kit.env.DB, 'UPDATE sessions SET auth_time = ?', [stale]);
-    try {
-      const over = await call(auth.admin(), startBody(c, 26));
-      expect(over.status).toBe(403);
-      expect(((await over.json()) as { code: string }).code).toBe('STEP_UP_REQUIRED');
-      expect(await count('SELECT COUNT(*) n FROM pass_bulk_locks')).toBe(0);
-      expect((await call(auth.admin(), startBody(c, 1))).status).toBe(202);
-    } finally {
-      await run(v.kit.env.DB, 'UPDATE sessions SET auth_time = ?', [v.kit.clock.now()]);
-    }
+    const user = await makeUser(v.kit.fx);
+    await grantKitMembership(v.kit, v.kit.org.id, user.id, ['org_admin']);
+    const session = await makeSession(v.kit.fx, { userId: user.id, authTime: stale });
+    const headers = { ...session.headers, origin: ORIGIN };
+    const over = await call(headers, startBody(c, 26));
+    expect(over.status).toBe(403);
+    expect(((await over.json()) as { code: string }).code).toBe('STEP_UP_REQUIRED');
+    expect(await count('SELECT COUNT(*) n FROM pass_bulk_locks')).toBe(0);
+    expect((await call(headers, startBody(c, 1))).status).toBe(202);
   });
 });
