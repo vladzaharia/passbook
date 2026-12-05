@@ -180,7 +180,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
   const outcome = await retireOld(ctx, cred, ref);
   if (outcome === 'held') {
     await patch({ deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
-    await parkRun(db, runId, 'old_key_held', now(), lease.attempt);
+    if (!(await parkRun(db, runId, 'old_key_held', now(), lease.attempt))) return;
     await keyAlert(
       ctx,
       'WALLET_KEY_HELD',
@@ -190,7 +190,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     return;
   }
   if (outcome === 'refused') return void (await fail(ctx, runId, lease, 'WALLET_KEY_NOT_RETIRING'));
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     action: 'wallet.google_key_rotated',
@@ -208,7 +208,7 @@ async function fail(
   code: string,
   error?: unknown,
 ) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
+  if (!(await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt))) return;
   ctx.log.error('wallet.google_key_rotate_failed', { runId, code, ...(error ? { error } : {}) });
   await keyAlert(
     ctx,

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/webhook-endpoints 200.items[].verifiedAt: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "200.items[].verifiedAt: field added",
+      "note": "verifiedAt: when the receiver last proved it holds the secret; null until then."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id} 200.verifiedAt: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsById",
+      "op": "GET /api/v1/webhook-endpoints/{id}",
+      "change": "200.verifiedAt: field added",
+      "note": "verifiedAt: when the receiver last proved it holds the secret; null until then."
+    },
+    {
+      "key": "PATCH /api/v1/webhook-endpoints/{id} 200.verifiedAt: field added",
+      "class": "additive",
+      "operationId": "webhooks.patchWebhookEndpointsById",
+      "op": "PATCH /api/v1/webhook-endpoints/{id}",
+      "change": "200.verifiedAt: field added",
+      "note": "verifiedAt: when the receiver last proved it holds the secret; null until then."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints 201.endpoint.verifiedAt: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpoints",
+      "op": "POST /api/v1/webhook-endpoints",
+      "change": "201.endpoint.verifiedAt: field added",
+      "note": "verifiedAt: when the receiver last proved it holds the secret; null until then."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/{id}/verify new operation",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsByIdVerify",
+      "op": "POST /api/v1/webhook-endpoints/{id}/verify",
+      "change": "new operation",
+      "note": "New operation: asks the receiver to answer a signed webhook.verify challenge."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.verifiedAt: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsCapture",
+      "op": "POST /api/v1/webhook-endpoints/capture",
+      "change": "201.endpoint.verifiedAt: field added",
+      "note": "verifiedAt: when the receiver last proved it holds the secret; null until then."
+    }
+  ]
+}

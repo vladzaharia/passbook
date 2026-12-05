@@ -105,6 +105,17 @@ describe('token MACs across a rotation', () => {
   });
 });
 
+describe('macKeyProblems print floor', () => {
+  it('accepts a floor up to the pin that names a root, and refuses the rest', () => {
+    expect(macKeyProblems({ pin: '2', printFloor: '2' }, [1, 2])).toEqual([]);
+    expect(macKeyProblems({ printFloor: '' }, [1])).toEqual([]);
+    expect(macKeyProblems({ printFloor: 'two' }, [1])).toHaveLength(1);
+    expect(macKeyProblems({ pin: '2', printFloor: '3' }, [1, 2, 3])).toHaveLength(1);
+    expect(macKeyProblems({ pin: '3', printFloor: '2' }, [1, 3])).toHaveLength(1);
+    expect(macKeyProblems({ pin: '2', printFloor: '2' }, null)).toEqual([]);
+  });
+});
+
 describe('macKeyProblems', () => {
   it('accepts unset values and a distinct pair of configured KEKs', () => {
     expect(macKeyProblems({}, [1])).toEqual([]);

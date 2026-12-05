@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { type ComponentProps, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { FormField } from '../field.tsx';
+import { Input } from '../input.tsx';
 import { useWizard } from './use-wizard.ts';
 import { WizardFrame } from './wizard-frame.tsx';
 
@@ -17,10 +19,19 @@ function Harness({
   reveal = false,
   onCancel = () => undefined,
   extra = {},
+  fields = false,
+  convention,
 }: {
   reveal?: boolean;
+  fields?: boolean;
+  convention?: 'required' | 'optional';
   onCancel?: () => void;
-  extra?: Partial<Pick<ComponentProps<typeof WizardFrame<Id>>, 'aside' | 'asideLabel' | 'barMenu'>>;
+  extra?: Partial<
+    Pick<
+      ComponentProps<typeof WizardFrame<Id>>,
+      'aside' | 'asideLabel' | 'barMenu' | 'breadcrumbs' | 'badge'
+    >
+  >;
 }) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({
@@ -36,6 +47,7 @@ function Harness({
       wizard={w}
       finishLabel="Create thing"
       onCancel={onCancel}
+      {...(convention ? { convention } : {})}
       {...extra}
       review={{
         step: 'review',
@@ -51,6 +63,16 @@ function Harness({
       }
     >
       <p>{w.id}</p>
+      {fields ? (
+        <>
+          <FormField label="Name" required>
+            {(p) => <Input {...p} />}
+          </FormField>
+          <FormField label="Note" optional>
+            {(p) => <Input {...p} />}
+          </FormField>
+        </>
+      ) : null}
     </WizardFrame>
   );
 }
@@ -58,6 +80,19 @@ function Harness({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('WizardFrame', () => {
+  it('stars required fields by default, as elsewhere', () => {
+    render(<Harness fields />);
+    expect(screen.queryByText('Optional')).toBeNull();
+    expect(document.querySelector('[data-required-mark]')).not.toBeNull();
+  });
+
+  it('under convention="optional" marks Optional fields and stars nothing', () => {
+    render(<Harness fields convention="optional" />);
+    expect(screen.getByText('Optional')).toBeInTheDocument();
+    expect(document.querySelector('[data-required-mark]')).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-required', 'true');
+  });
+
   it('puts the title in the h1, shows the rail from 43.5rem by container query and Cancel in the page', async () => {
     const onCancel = vi.fn();
     render(<Harness onCancel={onCancel} />);
@@ -69,6 +104,31 @@ describe('WizardFrame', () => {
     expect(nav.firstElementChild?.className).toContain('@[43.5rem]:hidden');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('leads with breadcrumbs and puts a state badge under the h1, as on PageHeader', () => {
+    render(
+      <Harness
+        extra={{
+          breadcrumbs: [{ label: 'Passes' }, { label: 'New' }],
+          badge: <span data-testid="badge">Running</span>,
+        }}
+      />,
+    );
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(trail).getByText('Passes')).toBeInTheDocument();
+    expect(within(trail).getByText('New')).toHaveAttribute('aria-current', 'page');
+    const h1 = screen.getByRole('heading', { level: 1, name: 'New thing' });
+    const badge = screen.getByTestId('badge');
+    expect(h1.parentElement).toContainElement(badge);
+    expect(h1.contains(badge)).toBe(false);
+    expect(h1.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(trail.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows no breadcrumb trail when none is given', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
   });
 
   it('shows WizardReview on the review step, with Edit going back', async () => {

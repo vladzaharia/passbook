@@ -69,6 +69,8 @@ export function useRotateKey(principal: string) {
   const root = useKeysRoot();
   const hosted = useToolScope() !== null;
   return useMutation({
+    // The result holds the one-time secret: drop it from the cache once the reveal is left.
+    gcTime: 0,
     mutationFn: ({
       key,
       overlapHours,

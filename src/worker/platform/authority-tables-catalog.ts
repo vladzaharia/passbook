@@ -85,4 +85,9 @@ export const CATALOG_TABLES: Readonly<
       ],
     },
   },
+  // Publish holds (0501): a raising publish waits here; cancel and start are the only edits.
+  catalog_publish_holds: {
+    org: null,
+    platform: { rows: true, columns: ['cancelled_at', 'cancelled_by', 'started_at'] },
+  },
 };

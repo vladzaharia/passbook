@@ -39,6 +39,16 @@ export async function verifyWebhook(
   secret: string | ReadonlyArray<string>,
   options: VerifyOptions = {},
 ): Promise<WebhookEvent> {
+  const body = await verifiedBody(payload, headers, secret, options);
+  return JSON.parse(new TextDecoder().decode(body)) as WebhookEvent;
+}
+
+async function verifiedBody(
+  payload: string | ArrayBuffer | Uint8Array,
+  headers: HeaderBag,
+  secret: string | ReadonlyArray<string>,
+  options: VerifyOptions,
+): Promise<Uint8Array> {
   const secrets = (Array.isArray(secret) ? secret : [secret]).filter(
     (s): s is string => typeof s === 'string' && s !== '',
   );
@@ -85,5 +95,41 @@ export async function verifyWebhook(
     }
   }
   if (!matched) throw new WebhookSignatureError('mismatch', 'The signature does not match.');
-  return JSON.parse(new TextDecoder().decode(body)) as WebhookEvent;
+  return body;
+}
+
+/** The header a receiver answers a `webhook.verify` challenge in. */
+export const CHALLENGE_HEADER = 'x-passbook-challenge-response';
+
+/**
+ * Answers the `webhook.verify` challenge PassBook sends to a new or changed endpoint, and again every 90
+ * days. Until the receiver answers, PassBook delivers no events to it. Checks the delivery's signature
+ * first, then returns the value for the `x-passbook-challenge-response` header: `v1=` and the HMAC-SHA256
+ * of `challenge.<challenge>` under the secret. Answer `200` with that header.
+ * Throws `WebhookSignatureError` on a bad signature or a body that is not a challenge.
+ */
+export async function verifyChallenge(
+  payload: string | ArrayBuffer | Uint8Array,
+  headers: HeaderBag,
+  secret: string,
+  options: VerifyOptions = {},
+): Promise<string> {
+  const body = await verifiedBody(payload, headers, secret, options);
+  const parsed = JSON.parse(new TextDecoder().decode(body)) as {
+    type?: unknown;
+    challenge?: unknown;
+  };
+  if (parsed.type !== 'webhook.verify' || typeof parsed.challenge !== 'string' || !parsed.challenge)
+    throw new WebhookSignatureError('malformed', 'The body is not a webhook.verify challenge.');
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = new Uint8Array(
+    await crypto.subtle.sign('HMAC', key, encoder.encode(`challenge.${parsed.challenge}`)),
+  );
+  return `v1=${Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }

@@ -7,8 +7,10 @@ export interface OptionTileProps {
   name: string;
   value: string;
   label: ReactNode;
-  /** One line. */
+  /** One line; clamped. */
   description?: ReactNode;
+  /** Under the text, outside the clamp: chips, a tag. */
+  extra?: ReactNode;
   icon?: LucideIcon;
   /** A visual in place of the icon (template still, avatar). */
   media?: ReactNode;
@@ -21,6 +23,8 @@ export interface OptionTileProps {
   className?: string;
   /** False when the tile acts as a button: no radio dot. */
   mark?: boolean;
+  /** `stack` (default): icon above the name. `row`: icon beside it. */
+  layout?: 'row' | 'stack';
 }
 
 /**
@@ -32,6 +36,7 @@ export function OptionTile({
   value,
   label,
   description,
+  extra,
   icon: Icon,
   media,
   checked,
@@ -40,6 +45,7 @@ export function OptionTile({
   disabled,
   className,
   mark,
+  layout,
 }: OptionTileProps) {
   const id = useId();
   return (
@@ -47,7 +53,7 @@ export function OptionTile({
       htmlFor={id}
       onDoubleClick={() => !disabled && onCommit?.(value)}
       className={cn(
-        'group relative block rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+        'group relative flex rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       )}
     >
@@ -72,12 +78,14 @@ export function OptionTile({
       <TileFace
         label={label}
         description={description}
+        extra={extra}
         icon={Icon}
         media={media}
         checked={checked}
         gated={disabled}
         {...(mark === undefined ? {} : { mark })}
-        className={className}
+        {...(layout === undefined ? {} : { layout })}
+        className={cn('w-full', className)}
       />
     </label>
   );

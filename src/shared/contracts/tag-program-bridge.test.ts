@@ -19,9 +19,13 @@ describe('tagSession op', () => {
   it('needs a hold and an expiry for write and program', () => {
     for (const intent of ['write', 'program'] as const) {
       expect(op({ ...base, intent }).success).toBe(false);
-      expect(op({ ...base, intent, hold: 'h' }).success).toBe(false);
+      expect(op({ ...base, intent, hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b' }).success).toBe(
+        false,
+      );
       expect(op({ ...base, intent, expiresAt: 5 }).success).toBe(false);
-      expect(op({ ...base, intent, hold: 'h', expiresAt: 5 }).success).toBe(true);
+      expect(
+        op({ ...base, intent, hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b', expiresAt: 5 }).success,
+      ).toBe(true);
     }
     expect(op({ ...base, intent: 'other' }).success).toBe(false);
   });

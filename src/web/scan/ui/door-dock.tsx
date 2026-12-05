@@ -12,6 +12,7 @@ import { ApprovalDock, type DockApproval } from './approval-dock.tsx';
 import { DirectionButton } from './direction-button.tsx';
 import { DockButton, DoorThumbRow } from './dock.tsx';
 import { GroupDock } from './group-dock.tsx';
+import { verbIcon } from './verb-icon.tsx';
 
 export function DoorDock({
   outcome,
@@ -109,6 +110,7 @@ export function DoorDock({
               : dispatch({ type: 'override', actionId: outcome.action?.id ?? '' })
           }
         >
+          {verbIcon(verb)}
           {verb.label}
         </DockButton>
       ))}

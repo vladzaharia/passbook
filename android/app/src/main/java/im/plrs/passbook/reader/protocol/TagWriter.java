@@ -70,7 +70,7 @@ public final class TagWriter {
             Outcome stopped = stop(window.get());
             if (stopped != null) return new CommandResult(responses, stopped);
             int[] bytes = ApduAllowList.toBytes(frame);
-            if (!ApduAllowList.isType2FrameAllowed(frame, chip, ccSize, false) || !formatFrameOk(bytes, page3)) {
+            if (!ApduAllowList.isType2FrameAllowed(frame, chip, ccSize, TagLock.NONE) || !formatFrameOk(bytes, page3)) {
                 return new CommandResult(responses, Outcome.REFUSED);
             }
             byte[] answer;

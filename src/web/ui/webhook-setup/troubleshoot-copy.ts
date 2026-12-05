@@ -220,6 +220,29 @@ const NETWORK: Record<string, string> = {
   connect: 'Nothing is listening on that host and port.',
 };
 
+const VERIFY_FIX: Record<string, string> = {
+  UNREACHABLE: "The challenge didn't reach your server. Check the URL and that it answers.",
+  BAD_STATUS: 'Your server answered the webhook.verify challenge with an error. Answer 2xx.',
+  BAD_RESPONSE:
+    'Answer webhook.verify with the x-passbook-challenge-response header: v1= and the HMAC-SHA256 of challenge.<challenge> under your secret.',
+  URL_CHANGED: 'The URL changed during the check. Verify again.',
+};
+
+/** The receiver check's answer, in words: verified, or why not. */
+export function verifyTrouble(reason: string | null): Trouble {
+  if (reason === null)
+    return {
+      tone: 'success',
+      title: 'Verified',
+      fix: 'Your server holds the secret. Events are delivered.',
+    };
+  return {
+    tone: 'danger',
+    title: 'Not verified',
+    fix: VERIFY_FIX[reason] ?? VERIFY_FIX.BAD_RESPONSE ?? '',
+  };
+}
+
 /** A test send's answer, in words: delivered, or why not. */
 export function outboundTrouble(result: SendResult): Trouble {
   if (result.ok)

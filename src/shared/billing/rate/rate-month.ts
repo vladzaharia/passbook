@@ -19,7 +19,7 @@ const checkInput = (input: RateInput): void => {
 };
 
 /** Every line of the period before credits, with its evidence. */
-const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence } => {
+export const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence } => {
   checkInput(input);
   const plan = pathOf(input).at(-1) ?? input.plan;
   const pct = discountPctOf(input);
@@ -31,7 +31,7 @@ const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence
     return { lines: [], evidence };
   }
   const { chosen, candidates } = billPath(input, pct);
-  const capMinor = capFor(input, chosen.plan);
+  const capMinor = capFor(input, chosen.extrasPlan);
   const lines = [
     ...chosen.lines,
     ...overCapLines(chosen.extrasMinor, capMinor),
@@ -50,7 +50,11 @@ const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence
 };
 
 /** Credits (D10); a statement never goes below zero: the excess carries forward as a credit. */
-const withCredits = (input: RateInput, lines: RateLine[], evidence: RateEvidence): RateResult => {
+export const withCredits = <L extends { amountMinor: number }>(
+  input: RateInput,
+  lines: L[],
+  evidence: RateEvidence,
+): { lines: (L | RateLine)[]; total: number; evidence: RateEvidence } => {
   const sum = sumMinor(lines);
   const carry: RateLine[] =
     sum < 0 ? [{ kind: 'credit_carry', amountMinor: -sum, timing: 'arrears' }] : [];

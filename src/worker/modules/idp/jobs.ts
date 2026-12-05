@@ -59,7 +59,7 @@ export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): P
       ok: true,
       dry: health.mode !== 'live',
       blocked: new Set(health.blocked),
-      members: health.features.protectedMembers === true,
+      members: health.features?.protectedMembers === true,
     };
   } catch (error) {
     ctx.log.warn(`${job}.unavailable`, { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
@@ -223,6 +223,7 @@ export async function reconcileIdp(ctx: ServiceContext, cap = RECONCILE_QUERY_CA
         runId: ctx.ids.id(),
         dry: gate.dry,
         blocked: gate.blocked,
+        members: gate.members,
         renew,
       };
       await reconcile(env, counter.count, limit);

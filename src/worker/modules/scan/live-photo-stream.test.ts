@@ -179,6 +179,22 @@ describe('live photo streams', () => {
     expect(response.headers.get('etag')).toBeNull();
   });
 
+  it('answers 404 for a monitor with no network lock, and 200 once it has one', async () => {
+    const fixture = await photoFixture();
+    const stored = await kit.env.DB.prepare('SELECT settings FROM scanners WHERE id = ?')
+      .bind(fixture.monitor.id)
+      .first<{ settings: string }>();
+    const lock = (cidrs: string[]) =>
+      run(kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+        JSON.stringify({ ...JSON.parse(stored?.settings ?? '{}'), network: { cidrs } }),
+        fixture.monitor.id,
+      ]);
+    await lock([]);
+    expect((await kit.get(fixture.monitor.headers, fixture.path)).status).toBe(404);
+    await lock(['203.0.113.0/24']);
+    expect((await kit.get(fixture.monitor.headers, fixture.path)).status).toBe(200);
+  });
+
   // The candidate's templateRevision is the org's config_revision: not door authority (R8).
   it.each(['org rename', 'org suspend-resume', 'source revoked'] as const)(
     'keeps an opened photo stream through %s during the object read',

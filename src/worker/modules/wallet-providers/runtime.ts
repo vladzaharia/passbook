@@ -12,9 +12,9 @@ export {
   patchGoogleRuntimeClass,
   patchGoogleRuntimeObject,
   upsertGoogleRuntimeClass,
-  upsertGoogleRuntimeObject,
 } from './runtime-google.ts';
 export { addGoogleRuntimeMessage, findGoogleRuntimeMessage } from './runtime-google-message.ts';
+export { upsertGoogleRuntimeObject } from './runtime-google-object.ts';
 export { googleRuntimeHasUsers } from './runtime-google-users.ts';
 export type { WalletRuntimeProviderResponse } from './runtime-response.ts';
 export {

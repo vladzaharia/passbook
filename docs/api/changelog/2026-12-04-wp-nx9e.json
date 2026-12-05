@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeys",
+      "op": "GET /api/v1/api-keys",
+      "change": "200.items[].scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysById",
+      "op": "GET /api/v1/api-keys/{id}",
+      "change": "200.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.getApiKeysMe",
+      "op": "GET /api/v1/api-keys/me",
+      "change": "200.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "developer.getHome",
+      "op": "GET /api/v1/developer/home",
+      "change": "200.keys[].scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "developer.getRail",
+      "op": "GET /api/v1/developer/rail",
+      "change": "200.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "201.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.keysetId: optional input field added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.keysetId: optional input field added",
+      "note": "An nfc:program key names the one keyset it programs on (required unless it also holds nfc:keys)."
+    },
+    {
+      "key": "POST /api/v1/api-keys body.scopes[]: enum value \"nfc:program\" added",
+      "class": "additive",
+      "operationId": "api-keys.postApiKeys",
+      "op": "POST /api/v1/api-keys",
+      "change": "body.scopes[]: enum value \"nfc:program\" added",
+      "note": "New nfc:program scope: runs Secure tag program calls at a station; live, one org, 90 days at most."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|0.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.key|1.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysByIdRotate",
+      "op": "POST /api/v1/api-keys/{id}/rotate",
+      "change": "201.previous.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|0.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.key|1.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "api-keys.postApiKeysMeRotate",
+      "op": "POST /api/v1/api-keys/me/rotate",
+      "change": "201.previous.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"nfc:program\" added",
+      "class": "notable",
+      "operationId": "connections.postConnectionsByIdZapierKey",
+      "op": "POST /api/v1/connections/{id}/zapier-key",
+      "change": "201.scopes[]: enum value \"nfc:program\" added",
+      "note": "Keys may hold the new nfc:program scope."
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { all } from '../../platform/db.ts';
 import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 import { EXPORT_ENTITIES, exportPage } from './repo-export.ts';
 import { EXPORT_EXCLUDED } from './repo-export-excluded.ts';
-import { PURGE_NOT_TENANT } from './repo-plan.ts';
+import { PURGE_NOT_TENANT } from './repo-plan-keep.ts';
 
 /** The invited address is only projected for members, so the invitations table stays excluded. */
 const tablesOf = (select: string) =>

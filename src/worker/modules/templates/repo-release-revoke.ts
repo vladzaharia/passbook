@@ -3,6 +3,7 @@ import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TemplateAuthority } from './access.ts';
+import { missingRelease } from './releases-domain.ts';
 import { keyChecks } from './repo-grant-checks.ts';
 import { templateGrant } from './repo-grants.ts';
 import { releaseChanged } from './repo-release-write.ts';
@@ -25,6 +26,7 @@ export async function writeRevocation(
   reason: string,
   now: number,
 ): Promise<void> {
+  if (!release.orgId) throw missingRelease();
   const g = templateGrant(ctx, authority, 'revoke', {
     target: release.id,
     codes: { lineage: 'TEMPLATE_RELEASE_CONFLICT' },
@@ -42,7 +44,7 @@ export async function writeRevocation(
       g,
       ctx,
       {
-        orgId: release.orgId ?? '',
+        orgId: release.orgId,
         actorType: authority.kind === 'api_key' ? 'api_key' : 'user',
         actorId,
         action: 'template.release_revoke',
