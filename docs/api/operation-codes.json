@@ -6432,6 +6432,7 @@
   ],
   "passes get /{id}/print/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
@@ -6451,6 +6452,7 @@
   ],
   "passes get /{id}/print/pdf": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
@@ -8491,6 +8493,7 @@
   ],
   "public get /{token}/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -8596,6 +8599,7 @@
   ],
   "public get /{token}/{passId}/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
