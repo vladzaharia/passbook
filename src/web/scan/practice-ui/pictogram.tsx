@@ -1,4 +1,5 @@
 import {
+  Activity,
   CalendarClock,
   CalendarX,
   CircleHelp,
@@ -14,11 +15,13 @@ import {
   Search,
   ShieldUser,
   Signpost,
+  Siren,
   Smartphone,
   TicketX,
   Undo2,
   UserRoundSearch,
   UsersRound,
+  WalletCards,
 } from 'lucide-react';
 import type { ComponentType, SVGProps } from 'react';
 
@@ -45,6 +48,9 @@ const LUCIDE: Record<string, Glyph> = {
   voided: TicketX,
   'id-card-lanyard': IdCard,
   card: RectangleHorizontal,
+  activity: Activity,
+  siren: Siren,
+  'wallet-cards': WalletCards,
 };
 
 /** The four verdict shapes (screen set): colour is never the only channel. */

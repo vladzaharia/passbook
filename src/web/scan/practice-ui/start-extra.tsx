@@ -8,12 +8,16 @@ import './practice-sheets.css';
 export function StartExtra({
   snap,
   ready,
+  label = COACH_COPY.round,
+  className = 'scan-practice-row',
   onOffer,
   onContinue,
 }: {
   snap: PracticeSnapshot;
   /** The kit is served; until then there is nothing to practise on, so no offer. */
   ready: boolean;
+  label?: string;
+  className?: string;
   onOffer: () => void;
   onContinue: () => void;
 }) {
@@ -28,7 +32,7 @@ export function StartExtra({
   return (
     <button
       type="button"
-      className="scan-practice-row"
+      className={className}
       data-testid={at ? 'practice-continue' : 'practice-offer'}
       onClick={at ? onContinue : onOffer}
     >
@@ -36,7 +40,7 @@ export function StartExtra({
       <span>
         {at
           ? `${COACH_COPY.continuePractice} · ${fill(COACH_COPY.stepOf, { n: String(at.stepNumber), total: String(at.stepCount) })}`
-          : COACH_COPY.round}
+          : label}
       </span>
     </button>
   );
