@@ -88,6 +88,15 @@ final class BridgeBehaviorTests: XCTestCase {
 
     // MARK: scan gate
 
+    func testAWedgeScanWithALineSeparatorIsRefused() {
+        arm()
+        hardware.onRead?("ab\u{2028}c", "wedge")
+        hardware.onRead?("ab\u{2029}c", "wedge")
+        XCTAssertFalse(kit.scan.isBusy)
+        hardware.onRead?("abc", "wedge")
+        XCTAssertTrue(kit.scan.isBusy)
+    }
+
     func testAScanIsSentOnceAndTheNextWaitsForTheAck() throws {
         arm()
         hardware.onRead?("one", "wedge")

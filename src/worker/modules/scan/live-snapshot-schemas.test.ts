@@ -30,7 +30,7 @@ describe('scannerSnapshot', () => {
       `UPDATE scanners SET event_id = ?, revoked_at = ?, expires_at = ?, last_seen_at = ?, contact_at = ?, contact_prev_at = ?,
          online_since = ?, staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = ?,
          staff_until = ?, ownership = 'personal', personal_staff_id = ?, sign_in_ceiling = 'desk',
-         staff_via = 'rolling+personal', staff_level = 'medium', staff_step_level = 'high', staff_step_seen_at = ?,
+         staff_via = 'rolling+personal', staff_factor = 'rolling', staff_pin_kind = 'personal', staff_level = 'medium', staff_step_level = 'high', staff_step_seen_at = ?,
          staff_badge_credential_generation = 1, staff_badge_lifecycle_generation = 1
        WHERE id = ?`,
     )
