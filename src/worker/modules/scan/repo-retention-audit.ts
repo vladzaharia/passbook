@@ -189,6 +189,14 @@ export const checkpointCandidates = (
     [now, ...(from ? [from.prior, from.max_seq, from.at, from.id] : []), limit],
   );
 
+/** The triggers named for a retention table or on one, as SQLite holds them. */
+export const retentionTriggers = (db: D1Database): Promise<{ name: string; sql: string }[]> =>
+  all<{ name: string; sql: string }>(
+    db,
+    `SELECT name, sql FROM sqlite_master WHERE type = 'trigger'
+       AND (name LIKE 'scan_retention%' OR tbl_name LIKE 'scan_retention%') ORDER BY name`,
+  );
+
 /** The scan id of the oldest live seal. */
 export const oldestSealScanId = async (db: D1Database): Promise<string | null> =>
   (

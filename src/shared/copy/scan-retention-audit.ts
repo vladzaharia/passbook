@@ -9,4 +9,7 @@ export const SCAN_RETENTION_AUDIT_COPY = {
   keySubject: 'Scan retention audit cannot run',
   keyBody:
     'The scan retention audit has no MAC key, so door counts are unchecked. Configure the KEK secrets and check the worker logs for SCAN_RETENTION_KEY_MISSING.',
+  triggersSubject: 'Scan retention triggers changed',
+  triggersBody: (d: { missing: string[]; extra: string[]; altered: string[] }) =>
+    `The scan retention tables have ${d.missing.length} missing, ${d.extra.length} extra and ${d.altered.length} altered triggers. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_TRIGGERS.`,
 } as const;

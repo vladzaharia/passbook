@@ -17,6 +17,7 @@ import {
   verifiedCheckpoint,
 } from './retention-audit-finish.ts';
 import { type AuditTally, FOUND_CAP } from './retention-audit-job.ts';
+import { checkRetentionTriggers } from './retention-audit-triggers.ts';
 import { addDigest, sealHash, ZERO_DIGEST } from './retention-seal.ts';
 import { verifyScanRetentionProof } from './scan-retention-proof.ts';
 
@@ -153,6 +154,7 @@ export async function auditChunk(
 
 /** The base checkpoint and the marks a run starts from; the walk covers every sequence up to the base's too. */
 export async function startRun(ctx: ServiceContext): Promise<Omit<AuditRun, 'runId'>> {
+  await checkRetentionTriggers(ctx);
   const prev = await verifiedCheckpoint(ctx);
   const marks = await runMarks(ctx.env.DB);
   const base = prev

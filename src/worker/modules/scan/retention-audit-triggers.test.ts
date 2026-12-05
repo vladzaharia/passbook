@@ -1,0 +1,96 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { first, run } from '../../platform/db.ts';
+import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
+import { startRun } from './retention-audit.ts';
+import { ctx, errors, send, setupAudit } from './retention-audit-test-fixtures.ts';
+import {
+  liveTriggerHashes,
+  normaliseTriggerSql,
+  RETENTION_TRIGGERS,
+} from './retention-audit-triggers.ts';
+
+beforeAll(setupAudit);
+beforeEach(() => {
+  errors.mockClear();
+  send.mockClear();
+});
+
+const GUARD = 'scan_retention_seals_purge_only';
+const NO_DELETE = 'scan_retention_checkpoints_no_delete';
+
+const sqlOf = async (name: string) => {
+  const row = await first<{ sql: string }>(
+    kit.env.DB,
+    "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+    [name],
+  );
+  if (!row) throw new Error(`no trigger ${name}`);
+  return row.sql;
+};
+
+const drift = () =>
+  errors.mock.calls.find(([event]) => event === 'scan.retention_audit_triggers')?.[1] as
+    | { code: string; missing: string[]; extra: string[]; altered: string[] }
+    | undefined;
+
+describe('the retention trigger check', () => {
+  it('matches what the migrations create; a migration that changes a trigger updates the map', async () => {
+    expect(await liveTriggerHashes(kit.env.DB)).toEqual(RETENTION_TRIGGERS);
+    expect(Object.keys(RETENTION_TRIGGERS)).toContain(GUARD);
+  });
+
+  it('ignores comments and spacing', () => {
+    expect(normaliseTriggerSql('CREATE  TRIGGER t -- note\n BEFORE /* x */ DELETE')).toBe(
+      'CREATE TRIGGER t BEFORE DELETE',
+    );
+  });
+
+  it('passes a run whose triggers are the migrations’', async () => {
+    await startRun(ctx());
+    expect(drift()).toBeUndefined();
+  });
+
+  it('alerts a dropped trigger', async () => {
+    const sql = await sqlOf(GUARD);
+    await run(kit.env.DB, `DROP TRIGGER ${GUARD}`);
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, sql);
+    }
+    expect(drift()).toMatchObject({
+      code: 'SCAN_RETENTION_TRIGGERS',
+      missing: [GUARD],
+      extra: [],
+      altered: [],
+    });
+    expect(send).toHaveBeenCalled();
+  });
+
+  it('alerts an altered trigger', async () => {
+    const sql = await sqlOf(NO_DELETE);
+    await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+    await run(kit.env.DB, sql.replace(/BEGIN/i, 'WHEN 0 BEGIN'));
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+      await run(kit.env.DB, sql);
+    }
+    expect(drift()).toMatchObject({ missing: [], extra: [], altered: [NO_DELETE] });
+    expect(send).toHaveBeenCalled();
+  });
+
+  it('alerts an extra trigger on a retention table', async () => {
+    await run(
+      kit.env.DB,
+      'CREATE TRIGGER audit_extra AFTER INSERT ON scan_retention_seals BEGIN SELECT 1; END',
+    );
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, 'DROP TRIGGER audit_extra');
+    }
+    expect(drift()).toMatchObject({ missing: [], extra: ['audit_extra'], altered: [] });
+  });
+});
