@@ -6,7 +6,7 @@ import './staff-hotspot.css';
 export function StaffHotspot({
   onOpen,
   holdMs = STAFF_HOLD_MS,
-  testId = 'kiosk-staff-hotspot',
+  testId = 'ssheet-hotspot',
 }: {
   onOpen: () => void;
   holdMs?: number;
@@ -20,7 +20,7 @@ export function StaffHotspot({
   useEffect(() => stop, [stop]);
   return (
     <div
-      className="kstaff-hotspot"
+      className="ssheet-hotspot"
       aria-hidden
       data-testid={testId}
       onPointerDown={() => {

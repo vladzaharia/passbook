@@ -50,7 +50,7 @@ describe('staff menu', () => {
     show();
     expect(screen.getByText('Dana · Desk')).toBeTruthy();
     expect(screen.queryByTestId('kiosk-staff-admit')).toBeNull();
-    expect(screen.getByText(S.pause)).toBeTruthy();
+    expect(screen.getByText(KIOSK_COPY.sheet.pause)).toBeTruthy();
     expect(screen.getByText(S.exit)).toBeTruthy();
   });
 
@@ -85,7 +85,7 @@ describe('staff menu', () => {
     expect(a.staff.pause).toHaveBeenCalled();
     cleanup();
     const b = show({ halt: 'paused' });
-    expect(screen.getByText(S.resume)).toBeTruthy();
+    expect(screen.getByText(KIOSK_COPY.sheet.resume)).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-pause')));
     expect(b.staff.resume).toHaveBeenCalled();
   });
@@ -113,8 +113,8 @@ describe('staff menu', () => {
     const rows = screen.getAllByRole('button').filter((b) => b.className === 'ssheet-row');
     expect(rows[0]?.getAttribute('data-testid')).toBe('kiosk-staff-pause');
     expect(rows.at(-1)?.getAttribute('data-testid')).toBe('kiosk-staff-exit');
-    expect(S.pause).toBe('Pause');
-    expect(S.resume).toBe('Resume');
+    expect(KIOSK_COPY.sheet.pause).toBe('Pause');
+    expect(KIOSK_COPY.sheet.resume).toBe('Resume');
   });
 
   it('toggles Sound through the scan sound setting', () => {

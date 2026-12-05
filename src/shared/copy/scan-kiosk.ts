@@ -118,6 +118,11 @@ export const KIOSK_COPY = {
     ask: 'Ask for approval',
     cancel: 'Cancel',
   },
+  /** Words the shared staff sheet shows on every device that hosts it. */
+  sheet: {
+    pause: 'Pause',
+    resume: 'Resume',
+  },
   staff: {
     staff: 'Staff',
     pinTitle: 'Staff PIN',
@@ -128,12 +133,9 @@ export const KIOSK_COPY = {
     signInOff: 'Staff sign-in is off on this Lobby. Use a staff device.',
     admitAnyway: 'Admit anyway',
     lastRefusal: 'Last: {sub} · {time}',
-    checkSomeone: 'Check someone in',
-    pause: 'Pause',
     exit: 'Unpair',
     signedInAs: '{name} · {role}',
     lastAt: 'Last: {time}',
-    resume: 'Resume',
     done: 'Done',
     sound: 'Sound',
     on: 'On',

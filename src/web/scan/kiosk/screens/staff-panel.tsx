@@ -5,7 +5,7 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { sound } from '../../sound/player.ts';
-import { SheetButton, SheetFrame } from '../../staff-sheet/sheet-frame.tsx';
+import { SheetButton, SheetFrame, type SheetIds } from '../../staff-sheet/sheet-frame.tsx';
 import { StaffPin } from '../../staff-sheet/staff-pin.tsx';
 import { StaffSheet, type StaffSheetItem } from '../../staff-sheet/staff-sheet.tsx';
 import type { KioskController } from '../controller.ts';
@@ -16,6 +16,13 @@ import type { Dispatch } from './kiosk-chrome.tsx';
 const S = KIOSK_COPY.staff;
 type Staff = Extract<KioskScreen, { s: 'staff' }>;
 const BACK = KIOSK_COPY.walkIn.back;
+/** Lobby's own test ids on the shared sheet's controls. */
+const IDS: SheetIds = {
+  back: 'kiosk-panel-back',
+  cancel: 'kiosk-staff-cancel',
+  device: 'kiosk-staff-device',
+  done: 'kiosk-staff-done',
+};
 const LOCKED_CODES = ['KIOSK_PIN_LOCKED', 'KIOSK_STAFF_SIGN_IN_OFF', 'KIOSK_PIN_RESET'];
 
 /** The staff menu after a PIN: admit the last refusal, check someone in, pause or resume, unpair. */
@@ -59,6 +66,7 @@ function Menu({
     return (
       <SheetFrame
         testId="kiosk-staff-unsent"
+        backTestId={IDS.back}
         title={(unsent === 1 ? S.unsentTitleOne : S.unsentTitle).replace('{count}', String(unsent))}
         onBack={() => setStep('menu')}
         backLabel={BACK}
@@ -75,6 +83,7 @@ function Menu({
     return (
       <StaffPin
         testId="kiosk-staff-unpair"
+        ids={IDS}
         title={S.unpairTitle}
         cancelLabel={S.cancel}
         backLabel={BACK}
@@ -148,6 +157,7 @@ function Menu({
   return (
     <StaffSheet
       testId="kiosk-staff-menu"
+      ids={IDS}
       title={who}
       backLabel={BACK}
       doneLabel={S.done}
@@ -180,6 +190,8 @@ export function StaffPanel({
   const locked = screen.error !== null && LOCKED_CODES.includes(screen.error);
   return (
     <StaffPin
+      testId="kiosk-staff-pin"
+      ids={IDS}
       title={screen.challenge ? S.badgePinTitle : S.pinTitle}
       busy={screen.busy}
       locked={locked}

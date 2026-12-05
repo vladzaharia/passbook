@@ -52,7 +52,7 @@
 }
 .ssheet-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.8em;
 }
@@ -101,17 +101,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
   min-height: var(--ssheet-h);
+  min-width: 56px;
   padding: 0 1.6em;
   border: 2px solid var(--ssheet-accent);
   border-radius: 1em;
   background: var(--ssheet-accent);
-  color: var(--pk-accent-on);
+  color: var(--ssheet-on, var(--pk-accent-on));
   font: inherit;
   font-size: 1.15em;
   font-weight: 700;
   cursor: pointer;
+}
+.ssheet-btn[data-full] {
+  width: 100%;
 }
 .ssheet-btn[data-tone="quiet"] {
   border-color: color-mix(in oklab, var(--ssheet-accent) 45%, var(--pk-border-strong));
@@ -164,7 +167,21 @@
   width: min(100%, 22em);
   gap: 0.5em;
 }
-.ssheet-keys .scan-key {
+.ssheet-keys .scan-key,
+.ssheet-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 80ms ease,
+    background-color 80ms ease;
+  font: inherit;
+  line-height: 1;
   background: var(--pk-surface-page);
   box-shadow: 0 1px 0 var(--pk-border-strong);
   color: var(--pk-text-strong);
@@ -172,15 +189,25 @@
   font-weight: 650;
   cursor: pointer;
 }
-.ssheet-keys .scan-key[data-kind="delete"] {
+.ssheet-keys .scan-key[data-kind="delete"],
+.ssheet-keys .scan-key[data-kind="mode"],
+.ssheet-key[data-kind="layer"],
+.ssheet-key[data-kind="back"] {
   background: color-mix(in oklab, var(--pk-text-strong) 10%, var(--pk-surface-raised));
   font-size: 1em;
 }
-.ssheet-keys .scan-key:focus-visible {
+.ssheet-keys .scan-key:active,
+.ssheet-key:active {
+  scale: 0.95;
+  background: color-mix(in oklab, var(--pk-text-strong) 12%, var(--pk-surface-page));
+}
+.ssheet-keys .scan-key:focus-visible,
+.ssheet-key:focus-visible {
   outline: 3px solid var(--pk-focus);
   outline-offset: 2px;
 }
-.ssheet-keys .scan-key svg {
+.ssheet-keys .scan-key svg,
+.ssheet-key svg {
   width: 1.3em;
   height: 1.3em;
 }

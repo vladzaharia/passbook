@@ -1,7 +1,8 @@
 import { ChevronRight, Pause, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { STAFF_SHEET_LABELS } from './idle.ts';
-import { SheetButton, SheetFrame, SheetNote } from './sheet-frame.tsx';
+import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { SHEET_IDS, SheetButton, SheetFrame, type SheetIds, SheetNote } from './sheet-frame.tsx';
+import { useIdleClose } from './use-idle-close.ts';
 
 export interface StaffSheetItem {
   id: string;
@@ -18,7 +19,7 @@ export interface StaffSheetItem {
 /**
  * The staff half sheet: Pause or Resume in a fixed first slot with fixed labels, then the device's own
  * items in the order given, a device line, one error line and Done. The PIN pad and the idle limit are
- * in this folder, so every device that hosts the sheet behaves the same.
+ * and the idle close are in this folder, so every device that hosts the sheet behaves the same.
  */
 export function StaffSheet({
   testId,
@@ -33,6 +34,7 @@ export function StaffSheet({
   busy,
   onPauseToggle,
   onDone,
+  ids = SHEET_IDS,
 }: {
   testId: string;
   title: string;
@@ -47,14 +49,22 @@ export function StaffSheet({
   busy: boolean;
   onPauseToggle: () => void;
   onDone: () => void;
+  ids?: SheetIds;
 }) {
+  useIdleClose(onDone);
   return (
-    <SheetFrame testId={testId} title={title} onBack={onDone} backLabel={backLabel}>
+    <SheetFrame
+      testId={testId}
+      backTestId={ids.back}
+      title={title}
+      onBack={onDone}
+      backLabel={backLabel}
+    >
       <div className="ssheet-rows">
         <SheetRow
           testId={pauseTestId}
           icon={paused ? <Play /> : <Pause />}
-          label={paused ? STAFF_SHEET_LABELS.resume : STAFF_SHEET_LABELS.pause}
+          label={paused ? KIOSK_COPY.sheet.resume : KIOSK_COPY.sheet.pause}
           disabled={busy}
           onClick={onPauseToggle}
         />
@@ -63,12 +73,12 @@ export function StaffSheet({
         ))}
       </div>
       {device ? (
-        <p className="ssheet-device" data-testid="kiosk-staff-device">
+        <p className="ssheet-device" data-testid={ids.device}>
           {device}
         </p>
       ) : null}
       <div className="ssheet-notes">{error ? <SheetNote>{error}</SheetNote> : null}</div>
-      <SheetButton onClick={onDone} testId="kiosk-staff-done">
+      <SheetButton onClick={onDone} testId={ids.done}>
         {doneLabel}
       </SheetButton>
     </SheetFrame>

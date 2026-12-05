@@ -4,5 +4,11 @@ import type { Dispatch } from './kiosk-chrome.tsx';
 
 /** Lobby's staff entry: the shared hotspot, opening the staff screen. */
 export function StaffHotspot({ dispatch }: { dispatch: Dispatch }) {
-  return <Hotspot holdMs={T.STAFF_HOLD} onOpen={() => dispatch({ type: 'open', to: 'staff' })} />;
+  return (
+    <Hotspot
+      testId="kiosk-staff-hotspot"
+      holdMs={T.STAFF_HOLD}
+      onOpen={() => dispatch({ type: 'open', to: 'staff' })}
+    />
+  );
 }

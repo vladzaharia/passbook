@@ -2,7 +2,7 @@ import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
 import { Keypad } from '../ui/keypad.tsx';
 import { STAFF_SHEET_IDLE_MS } from './idle.ts';
-import { SheetButton, SheetFrame, SheetNote } from './sheet-frame.tsx';
+import { SHEET_IDS, SheetButton, SheetFrame, type SheetIds, SheetNote } from './sheet-frame.tsx';
 import '../result/approval-tray.css';
 
 const LENGTH = 6;
@@ -19,7 +19,8 @@ export function StaffPin({
   cancelLabel,
   backLabel,
   hint = null,
-  testId = 'kiosk-staff-pin',
+  testId = 'ssheet-pin',
+  ids = SHEET_IDS,
 }: {
   title: string;
   busy: boolean;
@@ -35,6 +36,7 @@ export function StaffPin({
   /** One line under the dots, when there is something else to try. */
   hint?: string | null;
   testId?: string;
+  ids?: SheetIds;
 }) {
   const pin = usePinDraft({
     length: LENGTH,
@@ -43,7 +45,13 @@ export function StaffPin({
     onFull: onPin,
   });
   return (
-    <SheetFrame testId={testId} title={title} onBack={onCancel} backLabel={backLabel}>
+    <SheetFrame
+      testId={testId}
+      backTestId={ids.back}
+      title={title}
+      onBack={onCancel}
+      backLabel={backLabel}
+    >
       <div className="ssheet-pad">
         <PinDots
           count={busy ? LENGTH : pin.count}
@@ -58,7 +66,7 @@ export function StaffPin({
         <fieldset className="ssheet-keys" aria-label={title}>
           <Keypad disabled={busy || locked} onDigit={pin.push} onDelete={pin.pop} />
         </fieldset>
-        <SheetButton tone="quiet" onClick={onCancel} testId="kiosk-staff-cancel">
+        <SheetButton tone="quiet" onClick={onCancel} testId={ids.cancel}>
           {cancelLabel}
         </SheetButton>
       </div>

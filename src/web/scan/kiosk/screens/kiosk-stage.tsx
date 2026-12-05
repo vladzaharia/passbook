@@ -19,6 +19,7 @@ import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
 import './kiosk-home.css';
+import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
 import './kiosk-idle.css';
 
@@ -67,6 +68,7 @@ export function KioskStage({
   const park = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
+  useKioskCue(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
