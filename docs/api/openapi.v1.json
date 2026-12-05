@@ -10792,6 +10792,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "voidedBy": {
+            "type": "string",
+            "enum": [
+              "connection"
+            ],
+            "description": "connection: voided passes whose current void was written by the connection in connectionId."
+          },
+          "voidedSince": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "With voidedBy: voids at or after this time (ms)."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -85655,9 +85667,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -199257,6 +199271,33 @@
             "schema": {
               "type": "string",
               "enum": [
+                "connection"
+              ],
+              "description": "connection: voided passes whose current void was written by the connection in connectionId."
+            },
+            "required": false,
+            "description": "connection: voided passes whose current void was written by the connection in connectionId.",
+            "name": "voidedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "With voidedBy: voids at or after this time (ms)."
+            },
+            "required": false,
+            "description": "With voidedBy: voids at or after this time (ms).",
+            "name": "voidedSince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "active",
                 "voided",
                 "removed"
@@ -199458,7 +199499,8 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION"
         ]
       },
       "post": {
@@ -200046,6 +200088,7 @@
           "TELL_ALREADY_SENT",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -204337,7 +204380,7 @@
     },
     "/api/v1/passes/bulk": {
       "post": {
-        "summary": "Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
+        "summary": "Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
         "tags": [
           "passes"
         ],
@@ -204486,6 +204529,7 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "VERSION_CONFLICT",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]

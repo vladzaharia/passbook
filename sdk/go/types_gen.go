@@ -8694,6 +8694,8 @@ type PassFilter struct {
 	TemplateID   *string `json:"templateId,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 	ImportID     *string `json:"importId,omitempty"`
+	VoidedBy     *string `json:"voidedBy,omitempty"`
+	VoidedSince  *int64  `json:"voidedSince,omitempty"`
 	Status       *string `json:"status,omitempty"`
 	HolderEmail  *string `json:"holderEmail,omitempty"`
 	HolderState  *string `json:"holderState,omitempty"`
@@ -11417,6 +11419,8 @@ type PassesListQuery struct {
 	TemplateID   *string `json:"templateId,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 	ImportID     *string `json:"importId,omitempty"`
+	VoidedBy     *string `json:"voidedBy,omitempty"`
+	VoidedSince  *int64  `json:"voidedSince,omitempty"`
 	Status       *string `json:"status,omitempty"`
 	HolderEmail  *string `json:"holderEmail,omitempty"`
 	HolderState  *string `json:"holderState,omitempty"`
