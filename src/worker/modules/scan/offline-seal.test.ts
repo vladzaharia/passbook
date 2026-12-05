@@ -266,6 +266,35 @@ describe('offline seal', () => {
     ).toBeNull();
   });
 
+  it('confirms an online read on a Stop door with its first answer, and marks nothing offline', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
+    const rows = await all<{ n: number; offline: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n, MAX(offline) AS offline FROM scans WHERE pass_id = ?',
+      [pass.id],
+    );
+    expect(rows[0]).toEqual({ n: 1, offline: 0 });
+  });
+
   it.each(['pending', 'failed'])(
     'does not reopen a %s claim through a confirm: no answer, no offline read',
     async (state) => {

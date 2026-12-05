@@ -190,6 +190,8 @@ export async function syncBatch(
       item.sealed && item.door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
+    // A confirm whose seal does not open is not an answer for a read that landed.
+    if (resent && code === null) continue;
     const { door, expired } = await doorOf(ctx, actor, item, code, request.roster);
     const unreadable = door !== 'refused' && code === null;
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
