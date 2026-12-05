@@ -1,4 +1,5 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
+import { API_KEY_BINDING_TABLES } from './authority-tables-api-keys.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
@@ -87,23 +88,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     org: null,
     edges: [edge('retention_id', 'connection_webhook_retention')],
   },
-  // Written once with its key (`createKey`); the migration's triggers refuse any later change.
-  api_key_terminals: {
-    org: null,
-    edges: [edge('key_id', 'api_keys'), edge('scanner_id', 'scanners')],
-  },
-  // The connection a Zapier key is bound to, written once with the key (migration 0450 refuses any later change).
-  api_key_connections: {
-    org: null,
-    edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
-  },
-  // The one keyset a station key programs on, written once with the key (migration 0534 refuses any later change).
-  api_key_keysets: {
-    org: null,
-    edges: [edge('key_id', 'api_keys'), edge('keyset_id', 'nfc_tag_keysets')],
-  },
-  // Template and pass-style restrictions, written once with the key (migration 0142 refuses any later change).
-  api_key_resources: { org: null, edges: [edge('key_id', 'api_keys')] },
+  ...API_KEY_BINDING_TABLES,
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   scan_gates: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'action_id', 'scope'] },
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
