@@ -41,7 +41,7 @@ import {
   withKioskRefusal,
 } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
-import { registerGuardRedo } from './guard-retry.ts';
+import { guardWithStaleFence, registerGuardRedo } from './guard-retry.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
@@ -84,7 +84,7 @@ const unauthenticated = () =>
 export const requireScanActor = (o: GuardOptions = {}) => withKioskRefusal(scanGuard(o));
 function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
-    await establishActor(c, options);
+    await guardWithStaleFence(c, () => establishActor(c, options));
     // Establishing is read-only (a redo re-runs it); the step-up idle stamp is written here, on hits and misses alike.
     await nextStamping(
       c,
