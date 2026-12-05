@@ -99,6 +99,8 @@ register(
 // An override or a move to another preset sets what an org gets outside its plan: a key needs the money scope and
 // a session a fresh sign-in.
 const setsEntitlements = async (c: Context<AppBindings>) => {
+  // Before the money step, so a key without the money scope cannot tell a personal org from an unknown one.
+  await assertKeyMayReadOrg(serviceContext(c), c.var.auth, c.req.param('id') ?? '', keyOrgNotFound);
   const { overrides, preset } = await peekBody(c);
   if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
     return true;
