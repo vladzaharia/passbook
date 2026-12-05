@@ -213,8 +213,9 @@ export async function syncBatch(
   for (const { item, index } of order) {
     // A sealed read with no `door` is an online read confirmed after a reload: answered only if it landed.
     const resent = item.sealed !== undefined && item.door === undefined;
-    if (resent && (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) === null)
-      continue;
+    const landed = resent ? await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey) : null;
+    // Only a finished claim is confirmed: a pending or failed one would be reopened by `act`.
+    if (resent && landed?.state !== 'done') continue;
     // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
     // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
     // answered is returned, and only a request that answers nothing is a 429.
@@ -246,6 +247,7 @@ export async function syncBatch(
     const taken =
       door === 'refused' ||
       sessionAcceptsAt(actor, clientTs, changes) ||
+      landed !== null ||
       (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null ||
       (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
     if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);

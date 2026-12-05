@@ -266,6 +266,40 @@ describe('offline seal', () => {
     ).toBeNull();
   });
 
+  it.each(['pending', 'failed'])(
+    'does not reopen a %s claim through a confirm: no answer, no offline read',
+    async (state) => {
+      const tpl = await ticketTemplate();
+      const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+      const pass = await kit.scanPass(tpl);
+      const s = await sessionSeal(scanner.headers);
+      if (!s) throw new Error('no seal');
+      const k = key();
+      await act(
+        scanner.headers,
+        { code: pass.scanCode ?? '', method: 'camera' },
+        { idempotencyKey: k },
+      );
+      await run(kit.env.DB, 'UPDATE scans SET state = ? WHERE idempotency_key = ?', [state, k]);
+      kit.clock.set(TEST_NOW + 60_000);
+      const res = await batchOf(
+        await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+      );
+      expect(res.items).toEqual([]);
+      const row = await first<{ state: string }>(
+        kit.env.DB,
+        'SELECT state FROM scans WHERE idempotency_key = ?',
+        [k],
+      );
+      expect(row?.state).toBe(state);
+      expect(
+        await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+          k,
+        ]),
+      ).toBeNull();
+    },
+  );
+
   it('fails the batch, and keeps the queue on the device, when the stored key cannot be unwrapped', async () => {
     const tpl = await ticketTemplate();
     const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
