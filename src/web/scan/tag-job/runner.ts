@@ -1,4 +1,4 @@
-import { type ScanTagJob, TAG_JOB_IDLE_MS } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import type { ScanTagJob } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import type { AbortReason, ItemSession } from './api.ts';
 import {
   abortExtras,
@@ -9,17 +9,15 @@ import {
   LIVE,
   log,
 } from './runner-support.ts';
+import { createRunnerTimers } from './runner-timers.ts';
 import {
   COUNT_MISMATCH,
-  EXPIRY_GRACE_MS,
   INITIAL,
   notAvailable,
   type PerformResult,
-  POLL_MS,
   type RunnerDeps,
   type RunnerState,
   type TagJobNudge,
-  WAIT_IDLE_MS,
 } from './runner-types.ts';
 
 export * from './runner-types.ts';
@@ -34,11 +32,6 @@ export function createTagJobRunner(deps: RunnerDeps) {
   let seq = 0;
   let read: AbortController | null = null;
   let run: AbortController | null = null;
-  let waitTimer: unknown = null;
-  let pollTimer: unknown = null;
-  let idleTimer: unknown = null;
-  let expiryTimer: unknown = null;
-  let armedFor = -1;
   /** What to become once the tag in hand is finished: a cancel or an end that arrived mid-write. */
   let pendingEnd: Partial<RunnerState> | null = null;
   let disposed = false;
@@ -49,22 +42,25 @@ export function createTagJobRunner(deps: RunnerDeps) {
     state = { ...state, ...patch };
     for (const fn of subs) fn(state);
   };
-  const stop = (h: unknown) => {
-    if (h !== null) deps.clearTimer(h);
-    return null;
-  };
   const stopRun = () => {
     run?.abort();
     run = null;
   };
-  const stopTimers = () => {
-    waitTimer = stop(waitTimer);
-    idleTimer = stop(idleTimer);
-    expiryTimer = stop(expiryTimer);
-    armedFor = -1;
-  };
+  const timers = createRunnerTimers(deps, {
+    idle() {
+      const job = state.job;
+      if (state.phase !== 'waitingTag' || !job) return;
+      end({ phase: 'cancelled', endedBy: 'timeout' });
+      void cancelOnServer(job.id);
+    },
+    expiry: () => void refresh(),
+    waited() {
+      if (state.phase === 'ringing') set({ waitedLong: true });
+    },
+    poll: () => void refresh().finally(syncPoll),
+  });
   const end = (patch: Partial<RunnerState>) => {
-    stopTimers();
+    timers.stopJob();
     stopRun();
     pendingEnd = null;
     takeOver = false;
@@ -82,29 +78,6 @@ export function createTagJobRunner(deps: RunnerDeps) {
       .catch(() => log('scan.tag_job.abort_failed'));
   const cancelOnServer = (id: string) =>
     deps.api.cancelTagJob(id).catch(() => log('scan.tag_job.cancel_failed'));
-
-  function armIdle() {
-    idleTimer = stop(idleTimer);
-    idleTimer = deps.setTimer(() => {
-      idleTimer = null;
-      const job = state.job;
-      if (state.phase !== 'waitingTag' || !job) return;
-      end({ phase: 'cancelled', endedBy: 'timeout' });
-      void cancelOnServer(job.id);
-    }, TAG_JOB_IDLE_MS);
-  }
-  function armExpiry(job: ScanTagJob) {
-    if (armedFor === job.expiresAt) return;
-    expiryTimer = stop(expiryTimer);
-    armedFor = job.expiresAt;
-    expiryTimer = deps.setTimer(
-      () => {
-        expiryTimer = null;
-        void refresh();
-      },
-      Math.max(0, job.expiresAt - deps.now()) + EXPIRY_GRACE_MS,
-    );
-  }
 
   /** The server counts the tag just written before the device goes on: re-read once if it does not yet. */
   async function afterWritten(started: number) {
@@ -144,7 +117,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
     run = own;
     const started = job.doneCount;
     set({ phase: 'waitingTag', job, code: null, reason: null, canRetry: false, canNext: false });
-    armIdle();
+    timers.armIdle();
     let result: PerformResult;
     let threw = false;
     try {
@@ -154,7 +127,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
         id: deps.id,
         onHolding: () => {
           if (run !== own || state.phase !== 'waitingTag') return;
-          idleTimer = stop(idleTimer);
+          timers.clearIdle();
           set({ phase: 'holding' });
         },
       });
@@ -187,17 +160,13 @@ export function createTagJobRunner(deps: RunnerDeps) {
 
   function advance(job: ScanTagJob) {
     if (!busy || takeOver || job.takeOver) {
-      waitTimer = stop(waitTimer);
+      timers.clearWait();
       deps.api.shownTagJob(job.id).catch(() => void refresh());
       void attempt(job);
       return;
     }
     set({ phase: 'ringing', job });
-    if (waitTimer === null)
-      waitTimer = deps.setTimer(() => {
-        waitTimer = null;
-        if (state.phase === 'ringing') set({ waitedLong: true });
-      }, WAIT_IDLE_MS);
+    timers.armWait();
   }
 
   function apply(job: ScanTagJob) {
@@ -219,7 +188,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
         code: null,
       });
     if (!isLive(job)) return finish({ phase: 'cancelled', job, endedBy: 'system' });
-    armExpiry(job);
+    timers.armExpiry(job.expiresAt);
     if (state.phase === 'waitingTag' || state.phase === 'holding') return void set({ job });
     advance(job);
   }
@@ -253,12 +222,9 @@ export function createTagJobRunner(deps: RunnerDeps) {
     if (state.phase === 'failed' && state[allowed] && state.job) void attempt(state.job);
   };
   const syncPoll = () => {
-    pollTimer = stop(pollTimer);
+    timers.clearPoll();
     if (socketUp || disposed) return;
-    pollTimer = deps.setTimer(() => {
-      pollTimer = null;
-      void refresh().finally(syncPoll);
-    }, POLL_MS);
+    timers.armPoll();
   };
 
   return {
@@ -310,8 +276,8 @@ export function createTagJobRunner(deps: RunnerDeps) {
       disposed = true;
       read?.abort();
       stopRun();
-      stopTimers();
-      pollTimer = stop(pollTimer);
+      timers.stopJob();
+      timers.clearPoll();
       subs.clear();
     },
   };
