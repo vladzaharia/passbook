@@ -6,13 +6,19 @@ import { join, relative, resolve } from 'node:path';
 import { stripComments } from './authority-scope-statements.ts';
 
 const root = resolve(import.meta.dirname, '..');
-const TEST_FILE = /\.test\.tsx?$|(?:^|\/)[a-z0-9-]*fixtures?\.tsx?$|-test-fixtures\.ts$/;
+/** Tests, for the seam rule: `*.test.ts`, `test/**` and `e2e/**` only. */
+const TEST_FILE = /\.test\.tsx?$|^(?:test|e2e)\//;
+/** For the pass_json classification, test helpers count as tests too. */
+const PASS_JSON_TEST_FILE = /\.test\.tsx?$|^(?:test|e2e)\/|(?:^|\/)[a-z0-9-]*fixtures?\.tsx?$/;
 
 /** The seam: the only files that may name the sentinel, mint a code, or open one. */
 const SEAM = new Set([
   'tools/check-scan-code.ts',
   'src/worker/modules/passes/scan-code-at-rest.ts',
   'src/worker/modules/passes/scan-code-seal.ts',
+  'src/worker/modules/passes/repo-scan-code-seal.ts',
+  // Re-exports the seam's mint under its older name.
+  'src/worker/modules/passes/scan-code.ts',
 ]);
 
 /** Files outside the seam that call the seam's mint, reveal or open, each for the stated reason. */
@@ -20,14 +26,20 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/create-row.ts',
   'src/worker/modules/passes/publish-flow-prepare.ts',
   'src/worker/modules/passes/credential-transfer-build.ts',
+  // The backfill takes the mint as a parameter from the publish flow.
   'src/worker/modules/passes/repo-write-backfill.ts',
 ]);
 
-const SEAM_CALL = /\b(?:revealScanCode|openPassJson|mintScanCode)\b/;
+const SEAM_CALL =
+  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
 const CODE_BYTES = /toBase32\(\s*fromBase64Url\(/;
 const SCANNER = 'src/worker/modules/scan/';
-const SCANNER_KIT = 'src/worker/modules/scan/test-kit.ts';
+/** The only scanner files that name the seam: the test kit, and the legacy mint in `jobs.ts` (removed in W5). */
+const SCANNER_ALLOWED = new Set([
+  'src/worker/modules/scan/test-kit.ts',
+  'src/worker/modules/scan/jobs.ts',
+]);
 
 /** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
 const PASS_JSON_READERS = new Set([
@@ -83,7 +95,7 @@ export function scanCodeViolations(rel: string, text: string): string[] {
   if (CODE_BYTES.test(code)) out.push(`${rel}: mints scan-code bytes outside the seam`);
   if (SEAM_CALL.test(code)) {
     if (rel.startsWith(SCANNER)) {
-      if (rel !== SCANNER_KIT)
+      if (!SCANNER_ALLOWED.has(rel))
         out.push(`${rel}: the scanner side never reveals, opens or mints a scan code`);
     } else if (!SEAM_CALLERS.has(rel))
       out.push(`${rel}: reveals, opens or mints a scan code outside the reviewed callers`);
@@ -93,7 +105,7 @@ export function scanCodeViolations(rel: string, text: string): string[] {
 
 /** A non-test worker or tools file that names `pass_json` and has no class. */
 export function unclassifiedPassJson(rel: string, text: string): string[] {
-  if (TEST_FILE.test(rel) || !/^(?:src\/worker|tools)\//.test(rel)) return [];
+  if (PASS_JSON_TEST_FILE.test(rel) || !/^(?:src\/worker|tools)\//.test(rel)) return [];
   if (PASS_JSON_READERS.has(rel) || rel === 'tools/check-scan-code.ts') return [];
   return /pass_json/.test(stripComments(text).text)
     ? [

@@ -15,10 +15,36 @@ describe('check-scan-code', () => {
     expect(scanCodeViolations(OUTSIDE, 'toBase32(fromBase64Url(x));')).toHaveLength(1);
   });
 
-  it('refuses the scanner side, except its test kit', () => {
+  it('refuses every seam function outside the reviewed callers', () => {
+    for (const name of ['freshScanCode', 'newScanCode', 'sealScanCode', 'readScanCodeSeal'])
+      expect(scanCodeViolations(OUTSIDE, `${name}(ctx);`), name).toHaveLength(1);
+  });
+
+  it('refuses the scanner side, except its test kit and the legacy mint in jobs', () => {
     const call = 'await revealScanCode(env, pass, seal);';
     expect(scanCodeViolations('src/worker/modules/scan/act.ts', call)).toHaveLength(1);
     expect(scanCodeViolations('src/worker/modules/scan/test-kit.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/scan/jobs.ts', 'newScanCode(ctx);')).toHaveLength(
+      0,
+    );
+  });
+
+  it('names the backfill, not a parameter, as the caller', () => {
+    expect(
+      scanCodeViolations('src/worker/modules/passes/repo-write-backfill.ts', 'mintScanCode(c, o);'),
+    ).toHaveLength(0);
+    expect(
+      scanCodeViolations('src/worker/modules/passes/repo-other.ts', 'mintScanCode(c, o);'),
+    ).toHaveLength(1);
+  });
+
+  it('exempts only tests from the seam rule, not a production fixtures file', () => {
+    const call = 'await mintScanCode(ctx, owner);';
+    expect(scanCodeViolations('src/worker/modules/me/service.test.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('test/helpers/factories.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('e2e/support/pass.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/me/pass-fixtures.ts', call)).toHaveLength(1);
+    expect(scanCodeViolations('src/worker/modules/me/pass-test-fixtures.ts', call)).toHaveLength(1);
   });
 
   it('allows the seam, its reviewed callers, tests and comments', () => {
