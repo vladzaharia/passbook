@@ -3970,5 +3970,37 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "scan.getScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "listProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "recordProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan-staff.getScanStaffTraining": {
+    "resource": "scanStaff.training",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdTraining": {
+    "resource": "scanStaff.training",
+    "method": "retrieve"
+  },
+  "scan-staff.postScanStaffByIdTrainingSignOff": {
+    "resource": "scanStaff.training",
+    "method": "signOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingUndoSignOff": {
+    "resource": "scanStaff.training",
+    "method": "undoSignOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingResetPractice": {
+    "resource": "scanStaff.training",
+    "method": "resetPractice"
   }
 }

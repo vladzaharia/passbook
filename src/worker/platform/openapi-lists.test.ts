@@ -58,6 +58,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/help',
   // People on shift in the requester's session: capped at 100 and deduped live, not a page.
   '/api/v1/scan/approvers',
+  // One entry per round of the practice kit: capped by the round list, not a page.
+  '/api/v1/scan/practice/progress',
   // The kiosk's host picker: a name search capped to a few matches, not a page.
   '/api/v1/scan/kiosk/hosts',
   // The kiosk wizard's nine fixed starting points.

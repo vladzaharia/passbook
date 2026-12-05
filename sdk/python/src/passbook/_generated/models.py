@@ -2962,6 +2962,28 @@ __all__ = [
     "ScanStaffResetPinResponse",
     "ScanStaffResetPinResult",
     "ScanStaffResetUntaggedResponse",
+    "ScanStaffTrainingListResponse",
+    "ScanStaffTrainingListResponseItemsItem",
+    "ScanStaffTrainingListResponseItemsItemRoundsItem",
+    "ScanStaffTrainingResetPracticeParams",
+    "ScanStaffTrainingResetPracticeResponse",
+    "ScanStaffTrainingResetPracticeResponseProgressItem",
+    "ScanStaffTrainingResetPracticeResponseRoundsItem",
+    "ScanStaffTrainingResetPracticeResponseSignOffsItem",
+    "ScanStaffTrainingRetrieveResponse",
+    "ScanStaffTrainingRetrieveResponseProgressItem",
+    "ScanStaffTrainingRetrieveResponseRoundsItem",
+    "ScanStaffTrainingRetrieveResponseSignOffsItem",
+    "ScanStaffTrainingSignOffParams",
+    "ScanStaffTrainingSignOffResponse",
+    "ScanStaffTrainingSignOffResponseProgressItem",
+    "ScanStaffTrainingSignOffResponseRoundsItem",
+    "ScanStaffTrainingSignOffResponseSignOffsItem",
+    "ScanStaffTrainingUndoSignOffParams",
+    "ScanStaffTrainingUndoSignOffResponse",
+    "ScanStaffTrainingUndoSignOffResponseProgressItem",
+    "ScanStaffTrainingUndoSignOffResponseRoundsItem",
+    "ScanStaffTrainingUndoSignOffResponseSignOffsItem",
     "ScanStaffUpdateBody",
     "ScanStaffUpdateParams",
     "ScanStaffUpdateResult",
@@ -21599,6 +21621,170 @@ class ScanStaffResetPinResponse(_Model):
 
 class ScanStaffResetUntaggedResponse(_Model):
     flagged: int
+
+class ScanStaffTrainingListResponse(_Model):
+    items: _List[ScanStaffTrainingListResponseItemsItem]
+    hasMore: bool | None = None
+    nextCursor: str | None = None
+
+class ScanStaffTrainingListResponseItemsItem(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingListResponseItemsItemRoundsItem]
+
+class ScanStaffTrainingListResponseItemsItemRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingResetPracticeParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingResetPracticeResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingResetPracticeResponseRoundsItem]
+    progress: _List[ScanStaffTrainingResetPracticeResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingResetPracticeResponseSignOffsItem]
+
+class ScanStaffTrainingResetPracticeResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingResetPracticeResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingResetPracticeResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingRetrieveResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingRetrieveResponseRoundsItem]
+    progress: _List[ScanStaffTrainingRetrieveResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingRetrieveResponseSignOffsItem]
+
+class ScanStaffTrainingRetrieveResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingRetrieveResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingRetrieveResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingSignOffParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingSignOffResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingSignOffResponseRoundsItem]
+    progress: _List[ScanStaffTrainingSignOffResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingSignOffResponseSignOffsItem]
+
+class ScanStaffTrainingSignOffResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingSignOffResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingSignOffResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingUndoSignOffParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingUndoSignOffResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingUndoSignOffResponseRoundsItem]
+    progress: _List[ScanStaffTrainingUndoSignOffResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingUndoSignOffResponseSignOffsItem]
+
+class ScanStaffTrainingUndoSignOffResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingUndoSignOffResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingUndoSignOffResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
 
 class ScanStaffUpdateParams(_Model):
     name: str | None = None

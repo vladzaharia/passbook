@@ -21919,6 +21919,192 @@ type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
 }
 
+type ScanStaffTrainingListResponse struct {
+	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`
+	HasMore    *bool                                    `json:"hasMore,omitempty"`
+	NextCursor *string                                  `json:"nextCursor,omitempty"`
+}
+
+type ScanStaffTrainingListResponseItemsItem struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingListResponseItemsItemRoundsItem `json:"rounds"`
+}
+
+type ScanStaffTrainingListResponseItemsItemRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingResetPracticeResponse struct {
+	StaffID    string                                               `json:"staffId"`
+	Name       string                                               `json:"name"`
+	Role       string                                               `json:"role"`
+	DisabledAt *int64                                               `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingResetPracticeResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingResetPracticeResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingResetPracticeResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingResetPracticeResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingResetPracticeResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingRetrieveResponse struct {
+	StaffID    string                                          `json:"staffId"`
+	Name       string                                          `json:"name"`
+	Role       string                                          `json:"role"`
+	DisabledAt *int64                                          `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingRetrieveResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingRetrieveResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingRetrieveResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingRetrieveResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingRetrieveResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingRetrieveResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingSignOffResponse struct {
+	StaffID    string                                         `json:"staffId"`
+	Name       string                                         `json:"name"`
+	Role       string                                         `json:"role"`
+	DisabledAt *int64                                         `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingUndoSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingUndoSignOffResponse struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingUndoSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingUndoSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingUndoSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
 type ScanStaffUpdateBody = ScanStaffUpdateParams
 
 type ScanStaffUpdateParams struct {

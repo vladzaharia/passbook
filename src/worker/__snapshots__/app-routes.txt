@@ -2488,7 +2488,8 @@ POST /api/v1/scan/devices/:id/resume
 ALL /api/v1/scan/approvers
 GET /api/v1/scan/approvers
 GET /api/v1/scan/approvers
-ALL /api/v1/scan/training/*
+ALL /api/v1/scan/practice/*
+GET /api/v1/scan/practice/progress
 GET /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress
 POST /api/v1/scan/practice/progress

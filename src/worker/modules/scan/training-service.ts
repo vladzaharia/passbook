@@ -47,10 +47,11 @@ export async function recordProgress(
   return next;
 }
 
-export async function ownProgress(ctx: ServiceContext, actor: ScanActor) {
+export async function ownProgress(ctx: ServiceContext, actor: ScanActor, round?: PracticeRound) {
   if (!actor.staff || actor.principal !== 'scanner' || actor.apiKeyId || actor.terminal)
     throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in to practise.');
-  return { items: await listProgress(ctx.env.DB, actor.staff.id) };
+  const items = await listProgress(ctx.env.DB, actor.staff.id);
+  return { items: round ? items.filter((p) => p.round === round) : items };
 }
 
 function rowFor(
