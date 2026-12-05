@@ -14,7 +14,6 @@ import org.junit.Test;
 public class TagSessionTest {
     private static final long WALL = 1_000_000L;
     private static final String SELECT_NDEF_AID = "00A4040007D276000085010100";
-    private static final String PAGE_4 = "FFD600040401020304";
     private static final String LOCK_PAGE_28 = "FFD600280400000000";
 
     private long now = 5_000;
@@ -96,8 +95,8 @@ public class TagSessionTest {
 
     @Test public void relaysAllowedApdus() {
         hold("write", 60_000);
-        session.apdus("a1", "minted-1", List.of(PAGE_4));
-        assertEquals(List.of(PAGE_4), sent);
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID));
+        assertEquals(List.of(SELECT_NDEF_AID), sent);
         assertEquals(List.of("9000"), responses.get(0));
         assertFalse(refusals.get(0));
     }
@@ -113,7 +112,7 @@ public class TagSessionTest {
         // The page asks for lock; the shell honours it only after a server hold, which does not exist yet.
         assertTrue(session.start("s1", "write", "hold", WALL + 60_000, true, 20_000, WALL));
         assertTrue(session.found(tag, link, "ntag213", 18));
-        session.apdus("a1", "minted-1", List.of(LOCK_PAGE_28));
+        session.apdus("a1", "minted-1", List.of("00D60028040000000" + "0"));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
     }
@@ -129,20 +128,62 @@ public class TagSessionTest {
     @Test public void ioFailureSendsTheResponsesSoFarThenLost() {
         hold("write", 60_000);
         during = () -> { if (!sent.isEmpty()) fail = true; };
-        session.apdus("a1", "minted-1", List.of(PAGE_4, PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID, SELECT_NDEF_AID));
         assertEquals(TagSession.State.IDLE, session.state());
         assertEquals(List.of("9000"), responses.get(0));
-        assertFalse(refusals.get(0));
+        assertTrue("tag loss answers refused, as iOS does", refusals.get(0));
         assertEquals("lost:minted-1", events.get(events.size() - 1));
         assertEquals("apdu:a1", events.get(events.size() - 2));
         assertFalse(readerOn);
+    }
+
+    @Test public void clsFFFramesNeverReachTheCard() {
+        hold("read", 60_000);
+        for (String frame : List.of("FFCA000000", "FFB0000410", "FFD600040401020304")) {
+            session.apdus("a1", "minted-1", List.of(frame));
+            assertTrue(sent.isEmpty());
+            assertTrue(refusals.get(refusals.size() - 1));
+            assertEquals(TagSession.State.HELD, session.state());
+        }
+    }
+
+    @Test public void cancelAndNotifyEndsAnOpenSessionAndTellsThePage() {
+        arm("read", 0);
+        session.cancelAndNotify();
+        assertEquals(TagSession.State.IDLE, session.state());
+        assertEquals(List.of("lost:s1"), events);
+        session.cancelAndNotify();
+        assertEquals(1, events.size());
+    }
+
+    @Test public void zeroKeyFirstKeyingEndsTheSessionBeforePartTwoReachesTheCard() throws Exception {
+        hold("program", 60_000);
+        java.util.Map<String, String> cases = java.util.Map.of(
+            "7ACA0FD9BCD6EC7C9F97466616E6A282", "21D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2");
+        String challenge = cases.keySet().iterator().next();
+        reply = bytes(challenge + "91AF");
+        session.apdus("a1", "minted-1", List.of("9071000002000000"));
+        assertEquals(1, sent.size());
+        assertFalse(refusals.get(0));
+        session.apdus("a2", "minted-1", List.of("90AF000020" + cases.get(challenge) + "00"));
+        assertEquals(1, sent.size());
+        assertTrue(refusals.get(1));
+        assertEquals(TagSession.State.IDLE, session.state());
+        assertEquals("lost:minted-1", events.get(events.size() - 1));
+    }
+
+    private static byte[] bytes(String hex) {
+        int[] v = ApduAllowList.toBytes(hex);
+        byte[] out = new byte[v.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) v[i];
+        return out;
     }
 
     @Test public void holdExpiryEndsTheSessionAndRefusesRelay() {
         hold("write", 60_000);
         assertEquals(5_000 + 60_000, deadline);
         now += 60_000;
-        session.apdus("a1", "minted-1", List.of(PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
         assertEquals(TagSession.State.IDLE, session.state());
@@ -152,7 +193,7 @@ public class TagSessionTest {
     @Test public void expiryIsCheckedBeforeEachApdu() {
         hold("write", 60_000);
         during = () -> now += 40_000; // each exchange takes 40 s
-        session.apdus("a1", "minted-1", List.of(PAGE_4, PAGE_4, PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID, SELECT_NDEF_AID, SELECT_NDEF_AID));
         assertEquals(2, sent.size());
         assertEquals(List.of("9000", "9000"), responses.get(0));
         assertTrue(refusals.get(0));
@@ -162,7 +203,7 @@ public class TagSessionTest {
     @Test public void cancelDuringAnExchangeStopsTheRelayWithOneReply() {
         hold("write", 60_000);
         during = session::cancel;
-        session.apdus("a1", "minted-1", List.of(PAGE_4, PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID, SELECT_NDEF_AID));
         assertEquals(1, sent.size());
         assertEquals(1, responses.size());
         assertTrue(refusals.get(0));
@@ -172,7 +213,7 @@ public class TagSessionTest {
     @Test public void aRelayThatOutlivesItsSessionSendsNoResponses() {
         hold("write", 60_000);
         during = () -> { if (!sent.isEmpty()) session.cancel(); };
-        session.apdus("a1", "minted-1", List.of(PAGE_4, PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID, SELECT_NDEF_AID));
         assertEquals(2, sent.size());
         assertEquals(List.of(List.of()), responses);
         assertTrue(refusals.get(0));
@@ -239,7 +280,7 @@ public class TagSessionTest {
         assertFalse(session.start("minted-1", "read", null, null, false, 20_000, WALL));
         assertTrue(events.isEmpty());
         assertEquals(TagSession.State.HELD, session.state());
-        session.apdus("a1", "minted-1", List.of(PAGE_4));
+        session.apdus("a1", "minted-1", List.of(SELECT_NDEF_AID));
         assertEquals(1, sent.size());
     }
 
@@ -262,7 +303,7 @@ public class TagSessionTest {
 
     @Test public void relayForAnotherSessionIsRefused() {
         hold("write", 60_000);
-        session.apdus("a1", "other", List.of(PAGE_4));
+        session.apdus("a1", "other", List.of(SELECT_NDEF_AID));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
         assertNotEquals("other", minted);
@@ -271,7 +312,7 @@ public class TagSessionTest {
     @Test public void readSessionCannotWrite() {
         assertTrue(session.start("s1", "read", null, null, false, 20_000, WALL));
         assertTrue(session.found(tag, link, "ntag213", 18));
-        session.apdus("a1", "minted-1", List.of(PAGE_4));
+        session.apdus("a1", "minted-1", List.of("00D6000004" + "01020304"));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
     }
