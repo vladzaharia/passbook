@@ -29,6 +29,12 @@ BEGIN
       AND s.keyset_id = NEW.keyset_id AND s.kek_version IS NOT NULL AND a.keyset_id = NEW.keyset_id);
 END;
 
+-- Recreated so it is again the newest insert trigger and fires before the checks above (0156, 0210).
+DROP TRIGGER nfc_tag_programs_developer_no_live;
+CREATE TRIGGER nfc_tag_programs_developer_no_live BEFORE INSERT ON nfc_tag_programs
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+
 -- Side row: the tag's own file key (K2) is replaced only by a rekey row of that tag in its result step, as
 -- 0351 and 0196 otherwise, and moves to the row's key version. The swap is stamped (ctr_at) inside the row's
 -- life, so an expired row admits nothing; the admin keys' swap follows the side row's stamp. The keyset's
