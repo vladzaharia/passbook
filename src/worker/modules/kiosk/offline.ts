@@ -8,7 +8,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { syncBatch } from '../scan/batch.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { touchRosterAt } from '../scan/repo-roster.ts';
+import { offlineReadRecorded, touchRosterAt } from '../scan/repo-roster.ts';
 import { rosterFor } from '../scan/roster.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { openCursor, sealCursor } from './offline-cursor.ts';
@@ -66,20 +66,37 @@ export async function kioskBatch(
 ): Promise<z.infer<typeof KioskBatchResultSchema>> {
   requireOfflineKiosk(actor);
   await countKioskOffline(ctx, actor, 'batch');
-  const res = await syncBatch(
-    ctx,
-    actor,
-    {
-      items: body.items.map((i) => ({
-        idempotencyKey: i.idempotencyKey,
-        code: i.code,
-        method: i.method === 'hid' ? 'wedge' : i.method,
-        clientTs: i.clientTs,
-        door: body.roster ? ('listed' as const) : ('unverified' as const),
-      })),
-      ...(body.roster ? { roster: body.roster } : {}),
-    },
-    'kiosk_scan',
-  );
-  return { items: res.items.map((i) => ({ idempotencyKey: i.idempotencyKey, synced: true })) };
+  // A re-send of a read the first run recorded keeps that answer, whatever roster it carries now: only the
+  // reads not seen before go through the roster rule.
+  const fresh: Batch['items'] = [];
+  const again = new Set<string>();
+  for (const i of body.items) {
+    if (await offlineReadRecorded(ctx.env.DB, actor.actorKey, i.idempotencyKey))
+      again.add(i.idempotencyKey);
+    else fresh.push(i);
+  }
+  const res =
+    fresh.length === 0
+      ? { items: [] }
+      : await syncBatch(
+          ctx,
+          actor,
+          {
+            items: fresh.map((i) => ({
+              idempotencyKey: i.idempotencyKey,
+              code: i.code,
+              method: i.method === 'hid' ? 'wedge' : i.method,
+              clientTs: i.clientTs,
+              door: body.roster ? ('listed' as const) : ('unverified' as const),
+            })),
+            ...(body.roster ? { roster: body.roster } : {}),
+          },
+          'kiosk_scan',
+        );
+  const done = new Set([...again, ...res.items.map((i) => i.idempotencyKey)]);
+  return {
+    items: body.items
+      .filter((i) => done.has(i.idempotencyKey))
+      .map((i) => ({ idempotencyKey: i.idempotencyKey, synced: true })),
+  };
 }
