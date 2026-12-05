@@ -10,12 +10,17 @@ export type LiveSealer = Sealer & { refresh(session: ScanSession): Promise<void>
 export async function createLiveSealer(first: ScanSession): Promise<LiveSealer> {
   let kid: string | undefined;
   let current: Sealer | null = null;
+  let generation = 0;
   const live: LiveSealer = {
     async refresh(session) {
       const next = session.offlineSeal?.kid;
       if (next === kid && (current !== null || next === undefined)) return;
       kid = next;
-      current = await openSealer(session);
+      // Cleared before the await: a read while the new key opens is refused, never sealed to the old one.
+      current = null;
+      const mine = ++generation;
+      const opened = await openSealer(session);
+      if (mine === generation) current = opened;
     },
     async seal(text, aad) {
       if (!current) throw new Error('No seal key');
