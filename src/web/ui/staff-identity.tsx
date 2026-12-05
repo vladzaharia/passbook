@@ -1,23 +1,15 @@
 import { Crown, DoorOpen, Lock, Monitor } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { SCAN_COPY } from '../../shared/copy/scan.ts';
+import { STAFF_PRESENCE_LABEL } from '../../shared/copy/staff-presence.ts';
 import { cn } from '../lib/cn.ts';
 import { hueOf, initialsOf } from './avatar.tsx';
-import './staff-parts.css';
+import './staff-identity.css';
 
 export type StaffRole = 'door' | 'desk' | 'manager';
 export type StaffPresence = 'live' | 'locked' | 'disabled';
 
-const ROLE = {
-  manager: { label: 'Manager', Icon: Crown },
-  desk: { label: 'Desk', Icon: Monitor },
-  door: { label: 'Door', Icon: DoorOpen },
-} as const;
-
-const PRESENCE_TEXT = {
-  live: 'Scanning now',
-  locked: 'Locked today',
-  disabled: 'Disabled',
-} as const;
+const ROLE_ICON = { manager: Crown, desk: Monitor, door: DoorOpen } as const;
 
 /**
  * A staff member: initials on a hue, a presence dot (pulsing green scanning now, amber lock when
@@ -43,7 +35,8 @@ export function StaffIdentity({
   big?: boolean;
   className?: string;
 }) {
-  const { label, Icon } = ROLE[role];
+  const Icon = ROLE_ICON[role];
+  const label = SCAN_COPY.mode[role];
   return (
     <div className={cn('wl-si', className)} data-big={big || undefined}>
       <span
@@ -67,7 +60,7 @@ export function StaffIdentity({
             <Icon aria-hidden />
             {label}
           </span>
-          {presence ? <span className="sr-only">, {PRESENCE_TEXT[presence]}</span> : null}
+          {presence ? <span className="sr-only">, {STAFF_PRESENCE_LABEL[presence]}</span> : null}
         </div>
         {meta ? (
           <span className="wl-si-mt" data-tone={metaTone}>

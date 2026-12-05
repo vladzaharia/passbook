@@ -9,7 +9,7 @@ import type { StaffBadge } from './badge-api.ts';
 import { BadgeCard } from './badge-card.tsx';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 import { BadgeLadder } from './badge-ladder.tsx';
-import { staffLevel } from './badge-level-column.tsx';
+import { staffLevel } from './badge-policy.ts';
 import { badgeSteps } from './badge-steps.ts';
 import { BadgeTrack } from './badge-track.tsx';
 

@@ -12,7 +12,7 @@ import { BadgeActionRow } from './badge-action-row.tsx';
 import { useBadgeActions } from './badge-actions.tsx';
 import { type StaffBadge, useStaffBadges } from './badge-api.ts';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
-import { useBadgePolicy } from './badge-level-column.tsx';
+import { useBadgePolicy } from './badge-policy.ts';
 import { BadgeSummary } from './badge-summary.tsx';
 
 /** One person's staff badge: the card, onboarding track, sign-in, overrides and the actions. */
@@ -58,6 +58,13 @@ export function BadgePanel({
         <SheetContent
           title={staff.name}
           size="md"
+          onCloseAutoFocus={(e) => {
+            const row = document.querySelector<HTMLElement>(`[data-staff-id="${staff.id}"]`);
+            if (row) {
+              e.preventDefault();
+              row.focus();
+            }
+          }}
           header={
             <StaffIdentity
               big

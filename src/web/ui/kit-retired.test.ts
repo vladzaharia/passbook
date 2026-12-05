@@ -19,6 +19,12 @@ interface Retired {
 
 const RETIRED: readonly Retired[] = [
   {
+    path: 'ui/level-meter',
+    symbols: ['LevelMeter'],
+    replacement: 'LevelGlyph (ui/level-glyph.tsx)',
+    pending: [],
+  },
+  {
     path: 'ui/failed-view',
     symbols: ['FailedView'],
     replacement: 'QueryFailed (ui/query-failed.tsx)',

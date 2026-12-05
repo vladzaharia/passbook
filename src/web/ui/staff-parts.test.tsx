@@ -12,7 +12,8 @@ describe('LevelGlyph', () => {
       'data-level',
       'medium',
     );
-    expect(container.querySelectorAll('rect[data-on]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('rect')).toHaveLength(4);
+    expect(container.querySelectorAll('rect[data-on]')).toHaveLength(2);
   });
 });
 
@@ -44,5 +45,24 @@ describe('StaffIdentity', () => {
     render(<StaffIdentity name="Sam K." role="manager" presence="live" meta="Linked" />);
     expect(screen.getByText('Sam K.')).toBeInTheDocument();
     expect(screen.getByText('Linked')).toBeInTheDocument();
+    expect(screen.getByText('Manager')).toBeInTheDocument();
+    expect(screen.getByText(/Scanning now/)).toHaveClass('sr-only');
+  });
+  it('names each presence state', () => {
+    const props = (role: 'door' | 'desk', presence?: 'locked' | 'disabled') => ({
+      name: 'Sam K.',
+      role,
+      presence,
+    });
+    const { container, rerender } = render(<StaffIdentity {...props('door', 'locked')} />);
+    expect(screen.getByText('Door')).toBeInTheDocument();
+    expect(screen.getByText(/Locked today/)).toBeInTheDocument();
+    expect(container.querySelector('[data-presence="locked"]')).not.toBeNull();
+    rerender(<StaffIdentity {...props('desk', 'disabled')} />);
+    expect(screen.getByText('Desk')).toBeInTheDocument();
+    expect(screen.getByText(/Disabled/)).toBeInTheDocument();
+    expect(container.querySelector('[data-presence]')).toBeNull();
+    rerender(<StaffIdentity {...props('desk')} />);
+    expect(screen.queryByText(/Disabled|Locked|Scanning/)).toBeNull();
   });
 });

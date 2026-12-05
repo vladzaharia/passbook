@@ -65,6 +65,17 @@ describe('Staff badge panel', () => {
     expect(within(sheet).queryByRole('button', { name: 'Dismiss review' })).toBeNull();
   });
 
+  it('returns focus to the opening row when the panel closes', async () => {
+    await open([staffBadge()]);
+    const user = userEvent.setup();
+    const sheet = await screen.findByRole('dialog', { name: 'Sam K.' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(sheet).not.toBeInTheDocument());
+    const row = document.querySelector<HTMLElement>('[data-staff-id="staff-1"]');
+    expect(row).not.toBeNull();
+    await waitFor(() => expect(row).toHaveFocus());
+  });
+
   it('shows a new code once and keeps it out of every cache', async () => {
     const { queryClient } = await open([staffBadge()], {
       [`${BADGE}/setup-code`]: () => json({ setupCode: CODE, setupExpiresAt: 1_800_600_000_000 }),

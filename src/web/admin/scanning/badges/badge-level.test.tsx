@@ -4,7 +4,7 @@ import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
 import { person } from '../staff-test-fixtures.ts';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 import { onboarding, staffBadge } from './badge-fixtures.ts';
-import { staffLevel } from './badge-level-column.tsx';
+import { staffLevel } from './badge-policy.ts';
 import { BadgeSummary } from './badge-summary.tsx';
 
 const policy = (enabled: boolean): BadgePolicy => ({

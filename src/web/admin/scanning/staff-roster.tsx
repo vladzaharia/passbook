@@ -80,7 +80,13 @@ export function StaffRoster({
     );
   return (
     <div className="grid gap-3">
-      {chips ? <StaffFilterChips value={active} counts={counts} onChange={setFilter} /> : null}
+      {chips ? (
+        <StaffFilterChips
+          value={active}
+          counts={hasMore ? undefined : counts}
+          onChange={setFilter}
+        />
+      ) : null}
       <div className="wl-roster" data-dense={rows.length > DENSE_ABOVE ? '' : undefined}>
         <div role="table" aria-label={C.rosterLabel} aria-busy={fetching || undefined}>
           <div className="wl-rgrid wl-rhead" role="row">

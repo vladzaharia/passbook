@@ -15,7 +15,7 @@ import { useServerFields } from '@/web/ui/form.tsx';
 import type { SaveResult } from '@/web/ui/save-bar.tsx';
 import { useSavedToast } from '@/web/ui/save-bar-group.tsx';
 import { toast } from '@/web/ui/toaster.tsx';
-import { badgePolicyKey } from '../badges/badge-level-column.tsx';
+import { badgePolicyKey } from '../badges/badge-policy.ts';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
 
 export interface BadgeDraft {

@@ -7,7 +7,7 @@ import { LevelGlyph } from '@/web/ui/level-glyph.tsx';
 import { RelTime } from '@/web/ui/rel-time.tsx';
 import { StaffIdentity } from '@/web/ui/staff-identity.tsx';
 import { BADGE_ADMIN_COPY as C } from './badges/badge-copy.ts';
-import { staffLevel } from './badges/badge-level-column.tsx';
+import { staffLevel } from './badges/badge-policy.ts';
 import { isLocked, presenceOf } from './staff-derive.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
 import { linkIcon, linkPart } from './staff-link.tsx';
@@ -80,6 +80,8 @@ export function StaffRosterRow({
     <div
       role="row"
       tabIndex={open ? 0 : undefined}
+      aria-label={open ? C.openBadge(person.name) : undefined}
+      data-staff-id={person.id}
       className="wl-rgrid wl-rrow"
       data-open={open ? '' : undefined}
       data-off={person.disabledAt !== null ? '' : undefined}

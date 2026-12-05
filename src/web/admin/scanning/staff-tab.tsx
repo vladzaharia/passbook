@@ -10,7 +10,7 @@ import { ErrorState, FilterBar } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
-import { useBadgePolicy } from './badges/badge-level-column.tsx';
+import { useBadgePolicy } from './badges/badge-policy.ts';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import {

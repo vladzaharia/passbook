@@ -11,14 +11,15 @@ const CHIPS: readonly { id: StaffFilter; label: string; dot?: 'ok' | 'warn' | 'n
   { id: 'none', label: C.filterNone, dot: 'none' },
 ];
 
-/** Filter chips with counts; shown from six staff. */
+/** Filter chips, with counts when the whole list is loaded; shown from six staff. */
 export function StaffFilterChips({
   value,
   counts,
   onChange,
 }: {
   value: StaffFilter;
-  counts: Record<StaffFilter, number>;
+  /** Absent while more pages remain: a partial count would undercount. */
+  counts: Record<StaffFilter, number> | undefined;
   onChange: (filter: StaffFilter) => void;
 }) {
   return (
@@ -33,7 +34,7 @@ export function StaffFilterChips({
         >
           {chip.dot ? <i className={cn('wl-fchip-dot')} data-dot={chip.dot} aria-hidden /> : null}
           {chip.label}
-          <b>{counts[chip.id]}</b>
+          {counts ? <b>{counts[chip.id]}</b> : null}
         </button>
       ))}
     </div>
