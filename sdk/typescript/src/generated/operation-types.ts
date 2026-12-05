@@ -1794,6 +1794,11 @@ export type PlatformGroupsEnsureBody = PlatformGroupsEnsureParams;
 /** Response of `platform.groups.ensure`. */
 export type PlatformGroupsEnsureResult = PlatformGroupsEnsureResponse;
 
+/** Query of `platform.admins.list`. */
+export type PlatformAdminsListQuery = {
+  cursor?: string;
+};
+
 /** Response of `platform.admins.list`. */
 export type PlatformAdminsListResult = PlatformAdminsListResponse;
 

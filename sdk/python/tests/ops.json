@@ -14616,7 +14616,7 @@
   "binary": false,
   "idempotent": false,
   "raw": false,
-  "cursor": null,
+  "cursor": "cursor",
   "result": {
    "items": [
     {
@@ -14627,7 +14627,7 @@
      "pending": false
     }
    ],
-   "nextCursor": "x"
+   "nextCursor": null
   }
  },
  {

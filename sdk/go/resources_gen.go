@@ -1122,12 +1122,8 @@ func newPlatformAdminsResource(c *core) *PlatformAdminsResource {
 }
 
 // List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`
-func (r *PlatformAdminsResource) List(ctx context.Context, opts ...RequestOption) (*PlatformAdminsListResult, error) {
-	var out PlatformAdminsListResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (r *PlatformAdminsResource) List(ctx context.Context, query *PlatformAdminsListQuery, opts ...RequestOption) *Pager[PlatformAdminsListItem] {
+	return newPager[PlatformAdminsListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members", query: queryValues(query)}, "cursor", opts)
 }
 
 type PlatformInvitationsResource struct {

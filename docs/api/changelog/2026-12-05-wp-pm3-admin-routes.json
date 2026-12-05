@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "changes": [
     {
       "key": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id} new operation",

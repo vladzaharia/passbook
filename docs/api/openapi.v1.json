@@ -170063,6 +170063,17 @@
         "tags": [
           "polaris-access"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -170118,7 +170129,8 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "RATE_LIMITED",
-          "UNAUTHENTICATED"
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       },
       "post": {

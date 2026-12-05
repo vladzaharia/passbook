@@ -1020,10 +1020,12 @@ class PlatformAdminsResource:
 
     def list(
         self,
+        *,
+        cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformAdminsListResult:
+    ) -> Page[m.PlatformAdminsListItem]:
         """Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`"""
-        return self._core.request("GET", "/api/v1/platform/idp/groups/platform_admin/members", result=m.PlatformAdminsListResult, **opts)
+        return self._core.paginate("GET", "/api/v1/platform/idp/groups/platform_admin/members", query={"cursor": cursor}, result=m.PlatformAdminsListResult, cursor_param="cursor", **opts)
 
 
 class PlatformInvitationsResource:

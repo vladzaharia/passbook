@@ -848,6 +848,7 @@ ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp/groups/platform_admin/members
 GET /api/v1/platform/idp/groups/platform_admin/members
+GET /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members

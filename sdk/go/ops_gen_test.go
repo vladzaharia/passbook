@@ -2760,9 +2760,9 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
-		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":"x"}`,
+		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Admins.List(ctx)
+			return c.Platform.Admins.List(ctx, nil).All(ctx)
 		},
 	},
 	{
