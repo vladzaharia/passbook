@@ -7162,6 +7162,15 @@
       ]
     },
     {
+      "code": "ROLLING_STATIC_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ROLLING_WALLET_UNAVAILABLE",
       "statuses": [
         409
