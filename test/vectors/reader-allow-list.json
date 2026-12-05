@@ -2944,6 +2944,32 @@
       "allowed": false,
       "chip": "unknown",
       "lock": "permanent"
+    },
+    { "intent": "read", "apdu": "9060000000", "allowed": true },
+    { "intent": "read", "apdu": "903C0000010000", "allowed": true },
+    { "intent": "read", "apdu": "903c0000010000", "allowed": true },
+    { "intent": "read", "apdu": "90AF000000", "allowed": true, "versionPending": true },
+    { "intent": "read", "apdu": "90AF000000", "allowed": false },
+    { "intent": "read", "apdu": "90AF000000", "allowed": false, "versionPending": false },
+    { "intent": "read", "apdu": "90AF00002001", "allowed": false, "versionPending": true },
+    { "intent": "read", "apdu": "9071000002000000", "allowed": false },
+    { "intent": "read", "apdu": "9071000002010200", "allowed": false },
+    { "intent": "read", "apdu": "9071000000", "allowed": false, "versionPending": true },
+    { "intent": "read", "apdu": "903C000000", "allowed": false },
+    { "intent": "read", "apdu": "903C0000010100", "allowed": false },
+    { "intent": "read", "apdu": "90600000020000", "allowed": false },
+    { "intent": "read", "apdu": "90BD000000", "allowed": false, "versionPending": true },
+    {
+      "intent": "read",
+      "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
+      "allowed": false,
+      "versionPending": true
+    },
+    {
+      "intent": "read",
+      "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+      "allowed": false,
+      "versionPending": true
     }
   ],
   "frames": [
@@ -3720,6 +3746,34 @@
         { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
         { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
         { "apdu": "00D600000401020304", "resp": "9000", "allowed": true }
+      ]
+    }
+  ],
+  "versionSeq": [
+    {
+      "name": "versionPending follows the GetVersion answers",
+      "note": "Under read, versionPending is true after 9060000000 or 90AF000000 is answered ending 91AF, and false after any other answer (9100 included) or a refused frame. Each step's allowed is the matcher's answer given the state before it.",
+      "steps": [
+        { "apdu": "90AF000000", "resp": "9100", "allowed": false },
+        { "apdu": "9060000000", "resp": "0400010100160591AF", "allowed": true },
+        { "apdu": "90AF000000", "resp": "0400010100160591AF", "allowed": true },
+        {
+          "apdu": "90AF000000",
+          "resp": "04A1B2C3D4E5800000000000000000000000000000000000009100",
+          "allowed": true
+        },
+        { "apdu": "90AF000000", "resp": "9100", "allowed": false }
+      ]
+    },
+    {
+      "name": "a refused or unrelated frame clears versionPending",
+      "steps": [
+        { "apdu": "9060000000", "resp": "0400010100160591AF", "allowed": true },
+        { "apdu": "9071000002000000", "resp": "6700", "allowed": false },
+        { "apdu": "90AF000000", "resp": "9100", "allowed": false },
+        { "apdu": "9060000000", "resp": "0400010100160591AF", "allowed": true },
+        { "apdu": "903C0000010000", "resp": "00", "allowed": true },
+        { "apdu": "90AF000000", "resp": "9100", "allowed": false }
       ]
     }
   ]

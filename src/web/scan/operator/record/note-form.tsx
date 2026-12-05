@@ -4,6 +4,7 @@ import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Button } from '../../../ui/button.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
+import { useDeskBusy } from '../../practice-ui/desk-signal.tsx';
 import type { AddResult } from './use-notes.ts';
 
 const N = OPERATOR_COPY.notes;
@@ -33,6 +34,7 @@ export function NoteForm({
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  useDeskBusy('note', text.trim() !== '');
   const field = useRef<HTMLInputElement | null>(null);
   const form = useRef<HTMLFormElement | null>(null);
   // In the tap itself, so the keyboard comes up: bring the form to the top, then focus unscrolled.

@@ -23,6 +23,11 @@ export class ScanningSessionsDevicesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices`, body }, options);
   }
 
+  /** Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget` */
+  forgetNfcReader(id: string, deviceId: string, options?: RequestOptions): Promise<void> {
+    return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/nfc-reader/forget` }, options);
+  }
+
   /** A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status` */
   kioskStatus(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesKioskStatusResult> {
     return this.core.request({ method: 'GET', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/kiosk-status` }, options);

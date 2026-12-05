@@ -1,4 +1,5 @@
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
+import { outboundSetup } from '../../../../worker/modules/webhooks/setup-guide.ts';
 import { type FetchHandler, json, membershipFixture } from '../../../lib/test-utils.tsx';
 import { ORG } from '../../passes/test-fixtures.ts';
 
@@ -128,6 +129,7 @@ export function hooks(
       );
       return json({ items, nextCursor: null });
     },
+    '/api/v1/webhook-endpoints/setup': () => json(outboundSetup),
     '/api/v1/webhook-endpoints/we1': (url, init) => {
       log(url, init);
       const method = (init?.method ?? 'GET').toUpperCase();

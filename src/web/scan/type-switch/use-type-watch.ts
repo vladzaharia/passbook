@@ -11,10 +11,11 @@ export function useTypeWatch(
   session: ScanSession | null,
   failed: boolean,
   refetch: () => Promise<void>,
+  kiosk: { id: string } | null = null,
 ): ReactElement | null {
   const [slate, setSlate] = useState<ReactElement | null>(null);
   useEffect(() => {
-    void api.typeSwitch({ revoked: refetch, onUnknown: setSlate }, session, failed);
-  }, [api, session, failed, refetch]);
+    void api.typeSwitch({ revoked: refetch, onUnknown: setSlate }, session, failed, kiosk);
+  }, [api, session, failed, refetch, kiosk]);
   return slate;
 }

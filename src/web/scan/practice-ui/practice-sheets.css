@@ -1,0 +1,163 @@
+/* Staff practice (SK9): the offer, finish and note cards, the Start row. */
+/* The offer, the finish and the list of codes sit in the card slot. */
+.scan-practice-card {
+  display: grid;
+  gap: 12px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.scan-practice-card h2 {
+  margin: 0;
+  font: 700 20px / 26px var(--pk-font-sans, inherit);
+}
+.scan-practice-sub {
+  margin: 0;
+  color: var(--coach-muted);
+  font-size: 14px;
+}
+.scan-practice-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+.scan-practice-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  counter-increment: s;
+  font-size: 15px;
+}
+.scan-practice-steps li::before {
+  content: counter(s);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--coach-line);
+  font-size: 12px;
+  font-weight: 700;
+}
+.scan-practice-steps li[data-done="true"]::before {
+  content: "\2713";
+  background: var(--coach-teal);
+  color: var(--scan-coach-on);
+}
+.scan-practice-rule {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-practice-rule li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.scan-practice-rule li svg {
+  flex: none;
+}
+.scan-practice-rule li[data-tone="green"] svg {
+  color: #16a34a;
+}
+.scan-practice-rule li[data-tone="yellow"] svg {
+  color: #d97706;
+}
+.scan-practice-rule li[data-tone="red"] svg {
+  color: #dc2626;
+}
+.scan-practice-rule li[data-tone="grey"] svg {
+  color: #6b7280;
+}
+.scan-practice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.scan-practice-row > span {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  min-width: 0;
+  text-align: start;
+}
+.scan-practice-code {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+}
+.scan-practice-code .wl-sign-qr,
+.scan-coach-tile .wl-sign-qr {
+  width: 100%;
+  height: 100%;
+}
+.scan-practice-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--coach-line);
+  font-size: 14px;
+}
+.scan-practice-note button {
+  margin-inline-start: auto;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--coach-teal);
+  font-weight: 600;
+  cursor: pointer;
+}
+.scan-practice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--coach-teal);
+  color: var(--scan-coach-on);
+  font: 700 12px / 16px var(--pk-font-sans, inherit);
+  cursor: pointer;
+}
+
+/* Approval practice: the PIN tray and Desk dialog (z 50) cover the dock, so the held coach is one line just above the tray, one layer over it. It only reads. */
+.scan-coach-held {
+  position: fixed;
+  z-index: 51;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+.scan-coach-held-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 358px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: var(--coach-bg);
+  color: var(--coach-ink);
+  box-shadow:
+    0 0 0 1px var(--coach-line),
+    0 8px 24px rgb(0 0 0 / 0.28);
+  font: 600 14px / 20px var(--pk-font-sans, inherit);
+}

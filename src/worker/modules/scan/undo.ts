@@ -18,6 +18,7 @@ import type { ConsoleUndo } from './feed.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { closeHelpOnDevice } from './override-close-help.ts';
 import { bindingHashOf } from './override-start.ts';
 import {
   inActorSession,
@@ -265,6 +266,7 @@ async function run(
     throw error;
   }
   const finished = answer.finish(after, id);
+  if (overridden) await closeHelpOnDevice(ctx, actor, overridden.spend);
   deferTermClear({ ctx, actor, target, event: plan.event, approver });
   return finished;
 }
