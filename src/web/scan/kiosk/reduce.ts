@@ -179,7 +179,7 @@ export const offlineDesk = (state: KioskState): boolean =>
 
 /** The screen the heartbeat reports: the server's view, a halt, or `home` for every other state. */
 export function heartbeatScreen(state: KioskState): KioskView['screen'] | 'home' {
-  if (state.halt) return state.halt;
+  if (state.halt) return state.halt === 'suspended' ? 'closed' : state.halt;
   return state.screen.s === 'view' ? state.screen.view.screen : 'home';
 }
 

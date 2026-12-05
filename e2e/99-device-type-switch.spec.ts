@@ -182,6 +182,10 @@ test('a plan lapse suspends Kiosk, Customer screen and Operator, and a restored 
         .poll(async () => (await deviceRow(api, sessionId, row.id)).view?.suspended?.includedFrom)
         .toBeTruthy();
     }
+    await expect(
+      screen.getByText('Please see the desk'),
+      'the lapsed kiosk shows the desk slate',
+    ).toBeVisible({ timeout: 60_000 });
     expect((await deviceRow(api, sessionId, kiosk.id)).view?.type, 'the type is kept').toBe(
       'kiosk',
     );
