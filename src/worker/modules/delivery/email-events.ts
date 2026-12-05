@@ -53,6 +53,14 @@ export async function handleEmailEvent(ctx: ServiceContext, body: unknown): Prom
       ctx.log.info('email.soft_bounce', { code: 'EMAIL_SOFT_BOUNCE', eventId: payload.eventId });
       return;
     }
+    // A tagged address bounces on its own; the suppression key is the whole mailbox, so it is left alone.
+    if (payload.recipient.slice(0, payload.recipient.lastIndexOf('@')).includes('+')) {
+      ctx.log.info('email.bounce_tagged_address', {
+        code: 'EMAIL_BOUNCE_TAGGED_ADDRESS',
+        eventId: payload.eventId,
+      });
+      return;
+    }
     reason = 'bounce';
   }
   await insertSuppression(ctx.env.DB, {

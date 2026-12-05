@@ -64,6 +64,32 @@ describe('email events', () => {
     expect(kit.mailer.sent.length).toBe(sent);
     expect(JSON.stringify(logs)).not.toContain(to);
   });
+  it('a hard bounce for a tagged address suppresses nothing; a plain one does', async () => {
+    fresh();
+    const before = (await rows()).length;
+    await handleEmailEvent(
+      ctx,
+      event('bounced', 'tag+b@example.com', { bounce: { type: 'hard' } }),
+    );
+    expect((await rows()).length).toBe(before);
+    expect(logs.at(-1)?.data).toMatchObject({ code: 'EMAIL_BOUNCE_TAGGED_ADDRESS' });
+    expect(JSON.stringify(logs)).not.toContain('tag+b');
+    await handleEmailEvent(ctx, event('bounced', 'tag@example.com', { bounce: { type: 'hard' } }));
+    expect((await rows()).length).toBe(before + 1);
+  });
+  it('a complaint for a tagged address suppresses the mailbox key', async () => {
+    fresh();
+    await handleEmailEvent(ctx, event('complained', 'cx+b@example.com'));
+    const sent = kit.mailer.sent.length;
+    const out = await withSuppression(kit.env, kit.mailer).send({
+      to: 'cx@example.com',
+      subject: 's',
+      html: 'x',
+      text: 'x',
+    });
+    expect(out).toMatchObject({ suppressed: true });
+    expect(kit.mailer.sent.length).toBe(sent);
+  });
   it('a soft bounce is logged only', async () => {
     fresh();
     const before = (await rows()).length;
