@@ -1,3 +1,4 @@
+import type { ScanCredential } from '@/shared/contracts/assurance.ts';
 import type { PassEventDto } from '@/shared/contracts/events.ts';
 import { humanizeStatus } from '../../../lib/status.ts';
 import { budgetFacts, messagedFacts, SINGLE_TITLE, walletDetail } from './sync-labels.ts';
@@ -304,4 +305,15 @@ export function groupEvents(events: readonly PassEventDto[]): SyncRow[] {
     rows.push({ at: newest.at, id: newest.id, build: () => cycle(version, list) });
   }
   return fold(rows.sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1)).map((r) => r.build()));
+}
+
+/** What a scan event says about the credential read, for the chips; null for any other event. */
+export function eventCredential(
+  e: PassEventDto,
+): { credential: Pick<ScanCredential, 'factor' | 'pin'>; unverified: boolean } | null {
+  if (!e.kind.startsWith('scan.') || !e.factor) return null;
+  return {
+    credential: { factor: e.factor, pin: e.pinKind ?? null },
+    unverified: e.unverified === true,
+  };
 }
