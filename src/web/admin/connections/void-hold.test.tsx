@@ -49,6 +49,15 @@ describe('connection void hold', () => {
     expect(screen.getByRole('button', { name: 'Discard' })).toBeVisible();
   });
 
+  it('links to the passes this connection voided', async () => {
+    await open([]);
+    const link = await screen.findByRole('link', { name: 'Voided passes' });
+    const href = link.getAttribute('href') ?? '';
+    expect(href).toContain('connectionId=c1');
+    expect(href).toContain('voidedBy=connection');
+    expect(href).toContain('status=voided');
+  });
+
   it('offers no actions to a read-only member', async () => {
     await open([], [reader]);
     await screen.findByText('Sync held: 312 of 1,040 passes would be voided');
