@@ -4125,6 +4125,14 @@
     "resource": "scanningSessions",
     "method": "downloadDoorGuide"
   },
+  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+    "resource": "scanningSessions",
+    "method": "downloadPocketCards"
+  },
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
+    "resource": "scanningSessions",
+    "method": "downloadLobbyCard"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
