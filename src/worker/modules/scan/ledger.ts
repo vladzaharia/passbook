@@ -19,6 +19,8 @@ export interface LedgerFacts {
   method: string;
   override: boolean;
   approvedBy: string | null;
+  /** The stop flags the tapper confirmed on this scan. */
+  confirmedFlags?: string[];
   direction?: 'in' | 'out';
   /** The presence scope (`zone:<id>` or `event:<id>`) the scan was at. */
   place?: string | null;
@@ -52,6 +54,7 @@ export function ledgerRow(ctx: ServiceContext, actor: ScanActor, f: LedgerFacts)
     staffId: actor.staff?.id ?? null,
     approvedBy: f.approvedBy,
     override: f.override,
+    ...(f.confirmedFlags?.length ? { confirmedFlags: f.confirmedFlags } : {}),
     offline: false,
     notified: false,
     ...(f.direction ? { direction: f.direction } : {}),

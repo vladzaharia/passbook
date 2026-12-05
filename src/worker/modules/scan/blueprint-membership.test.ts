@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bakedTemplates } from '../../../generated/baked-templates.ts';
 import type { ScanManifest } from '../../../passkit/types.ts';
+import { first } from '../../platform/db.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { codeOf } from './test-kit.ts';
 
@@ -41,6 +42,12 @@ describe('Membership at the scanner', () => {
       reason: 'check_required',
     });
     expect(await checkIn(s.headers, pass, { confirmed: true })).toMatchObject({ kind: 'ok' });
+    const event = await first<{ data: string }>(
+      kit.env.DB,
+      "SELECT data FROM pass_events WHERE pass_id = ? AND kind = 'scan.checked_in'",
+      [pass.id],
+    );
+    expect(JSON.parse(event?.data ?? '{}').confirmedFlags?.length).toBeGreaterThan(0);
   });
 
   // Membership and Booking bind /voided to Cancelled (the passkit tests build it), so the built pass.json

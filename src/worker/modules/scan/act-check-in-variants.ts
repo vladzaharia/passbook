@@ -49,7 +49,7 @@ export function checkInVariants(i: VariantInput) {
         ...facts,
         outcome,
         reason,
-        ...(held ? { override: false, approvedBy: null } : {}),
+        ...(held ? { override: false, approvedBy: null, confirmedFlags: [] } : {}),
       }),
       found.pass,
       stopAuthority,
