@@ -39,7 +39,7 @@ export const sealHash = (
   env: object,
   s: { seq: number; scanId: string; proofMac: string; orgId: string; mode: string },
 ): Promise<string> =>
-  sign(retentionKeyEnv(env), 'scan-retention-seal.v1', [
+  sign(retentionKeyEnv(env), 'scan-retention-seal.v2', [
     s.seq,
     s.scanId,
     s.proofMac,
