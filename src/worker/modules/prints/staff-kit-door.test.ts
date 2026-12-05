@@ -134,7 +134,7 @@ describe('edition and session helpers', () => {
     expect(editionOf({ a: 1 })).not.toBe(editionOf({ a: 2 }));
   });
 
-  it('door edition changes with the logo, greyscale and the day printed', () => {
+  it('door edition changes with the logo, greyscale and hours, never with the day', () => {
     const base = {
       body: { templates: [] },
       name: 'Front door',
@@ -146,14 +146,15 @@ describe('edition and session helpers', () => {
       cover: 'panel',
       motif: 'none',
       paper: 'letter',
-      today: 'Friday, December 4',
-      hoursToday: null,
+      hours: null,
     };
     const code = doorEdition(base);
     expect(doorEdition({ ...base })).toBe(code);
     expect(doorEdition({ ...base, mark: { kind: 'logo', url: 'x' } })).not.toBe(code);
     expect(doorEdition({ ...base, greyscale: true })).not.toBe(code);
-    expect(doorEdition({ ...base, hoursToday: '6 am to 10 pm' })).not.toBe(code);
+    expect(doorEdition({ ...base, hours: JSON.stringify({ fri: ['06:00-22:00'] }) })).not.toBe(
+      code,
+    );
     expect(doorEdition(base)).not.toBe(editionOf(base));
   });
 

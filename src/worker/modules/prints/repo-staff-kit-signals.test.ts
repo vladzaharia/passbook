@@ -31,14 +31,6 @@ describe('dataSignals', () => {
     expect(await signals(session.id, [])).toEqual([]);
   });
 
-  it('reads a pickup print design', async () => {
-    const session = await fixture.parent('Signals pickup');
-    const tpl = await fixture.kit.scanTemplate('Pickup', CHECK_IN as never, {
-      paper: { schema: 1, size: 'letter', barcode: 'qr', kind: 'pickup', ink: 'mono' },
-    });
-    expect(await signals(session.id, [tpl])).toEqual(['pickup_template', 'print_design_template']);
-  });
-
   it('reads store, guest and template-linked signals from the accepted templates only', async () => {
     const { kit } = fixture;
     const session = await fixture.parent('Signals templates');

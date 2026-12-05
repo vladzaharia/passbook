@@ -52,7 +52,10 @@ export const COPY_VERSION = editionOf({
   ROLE_NAME,
 });
 
-/** The edition of a Door guide: every printed input, the logo, greyscale and the copy version. */
+/**
+ * The edition of a Door guide: templates, door settings and hours, the logo, greyscale and the copy
+ * version. Never the print date: the same door reprinted another day keeps its code.
+ */
 export function doorEdition(inputs: {
   body: unknown;
   name: string;
@@ -64,8 +67,8 @@ export function doorEdition(inputs: {
   cover: string;
   motif: string;
   paper: string;
-  today: string;
-  hoursToday: string | null;
+  /** The session's stored opening hours, not today's slice of them. */
+  hours: string | null;
 }): string {
   return editionOf({ ...inputs, copy: COPY_VERSION });
 }

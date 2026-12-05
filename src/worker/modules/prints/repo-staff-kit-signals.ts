@@ -1,6 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { SetupSignal } from '../../../shared/staff-training/module-types.ts';
-import { first, placeholders } from '../../platform/db.ts';
+import { all, first, placeholders } from '../../platform/db.ts';
 
 /** The §7.2 signals read from the org's data rather than the session's settings. */
 export type DataSignal = Extract<
@@ -8,15 +8,50 @@ export type DataSignal = Extract<
   | 'several_doors'
   | 'counted_place'
   | 'bundle_template'
-  | 'print_design_template'
   | 'guest_template'
   | 'badge_signin'
   | 'badge_template'
   | 'stamp_store_coupon_template'
-  | 'pickup_template'
 >;
 
 type Row = Record<DataSignal, 0 | 1>;
+
+/** The accepted templates: `null` is every active non-blueprint template of the org. */
+function acceptedWhere(orgId: string, ids: readonly string[] | null): [string, string[]] {
+  if (ids === null) return ['t.org_id = ? AND t.blueprint = 0', [orgId]];
+  if (ids.length === 0) return ['0', []];
+  return [
+    `(t.org_id = ? OR t.org_id IS NULL) AND t.id IN (${placeholders(ids.length)})`,
+    [orgId, ...ids],
+  ];
+}
+
+export interface FormTemplateRow {
+  id: string;
+  active_version: string | null;
+  has_paper: 0 | 1;
+  paper_size: string | null;
+  paper_kind: string | null;
+}
+
+/** The accepted templates with their print design's size and kind (null without a design). */
+export function formTemplates(
+  db: D1Database,
+  orgId: string,
+  templateIds: readonly string[] | null,
+): Promise<FormTemplateRow[]> {
+  const [where, args] = acceptedWhere(orgId, templateIds);
+  return all<FormTemplateRow>(
+    db,
+    `SELECT t.id, t.active_version, json_type(v.manifest, '$.paper') IS NOT NULL AS has_paper,
+            json_extract(v.manifest, '$.paper.size') AS paper_size,
+            json_extract(v.manifest, '$.paper.kind') AS paper_kind
+       FROM templates t
+       JOIN template_versions v ON v.template_id = t.id AND v.version = t.active_version
+      WHERE t.status = 'active' AND ${where}`,
+    args,
+  );
+}
 
 /**
  * Template signals look at the templates the session accepts (`null`: every active template of the org).
@@ -29,14 +64,7 @@ export async function dataSignals(
   sessionId: string,
   templateIds: readonly string[] | null,
 ): Promise<Set<DataSignal>> {
-  const tplWhere =
-    templateIds === null
-      ? 't.org_id = ? AND t.blueprint = 0'
-      : templateIds.length === 0
-        ? '0'
-        : `(t.org_id = ? OR t.org_id IS NULL) AND t.id IN (${placeholders(templateIds.length)})`;
-  const tplArgs =
-    templateIds === null ? [orgId] : templateIds.length ? [orgId, ...templateIds] : [];
+  const [tplWhere, tplArgs] = acceptedWhere(orgId, templateIds);
   const row = await first<Row>(
     db,
     `WITH tpl AS (
@@ -61,9 +89,6 @@ export async function dataSignals(
        EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.stamps') IS NOT NULL
                OR json_type(p, '$.storeCard') IS NOT NULL OR json_type(p, '$.coupon') IS NOT NULL)
          AS stamp_store_coupon_template,
-       EXISTS (SELECT 1 FROM tpl WHERE json_extract(m, '$.paper.kind') = 'pickup') AS pickup_template,
-       EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.paper') IS NOT NULL
-               AND coalesce(json_extract(m, '$.channels.paper'), 'on') <> 'off') AS print_design_template,
        EXISTS (SELECT 1 FROM tpl, json_each(tpl.m, '$.scan.access.plans') j
                 WHERE json_extract(j.value, '$.kind') = 'guest') AS guest_template,
        EXISTS (SELECT 1 FROM tpl JOIN passes p ON p.template_id = tpl.id AND p.org_id = ? AND p.mode = ?

@@ -10,6 +10,7 @@ import { COLORS, type TextStyle } from './pdf-kit.ts';
 import type { KitApproverRow } from './repo-staff-kit.ts';
 import { CODE_BOX_MM, codeBox } from './staff-kit-code.ts';
 import { type DoorRow, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import type { KitForm } from './staff-kit-forms.ts';
 import {
   contentBottom,
   cover,
@@ -27,6 +28,8 @@ export interface DoorInput {
   meta: KitMeta;
   templates: KitTemplateChip[];
   anyPass: boolean;
+  /** The forms the accepted templates come in under the channel policy. */
+  forms: readonly KitForm[];
   doorRows: DoorRow[];
   approvers: KitApproverRow[];
   modules: TrainingModuleId[];
@@ -166,7 +169,7 @@ function accept(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
   y += page.pen.lineHeight(body) + pt(4);
   let x = g.x;
   const ph = pt(22);
-  for (const f of KIT_PRINT_COPY.forms) {
+  for (const f of KIT_PRINT_COPY.forms.filter((f) => d.forms.includes(f.id))) {
     x += pill(page, x, y, f.label, f.icon, false, size) + pt(6);
   }
   pill(page, x, y, KIT_PRINT_COPY.emailForm.label, KIT_PRINT_COPY.emailForm.icon, true, size);

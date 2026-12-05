@@ -14,10 +14,10 @@ export const KIT_PRINT_COPY = {
   showsCode: 'These show a code. Scan the code.',
   anyPassFrom: 'Any pass from {org}',
   forms: [
-    { label: 'Wallet', icon: 'wallet' },
-    { label: 'Pass page', icon: 'smartphone' },
-    { label: 'Card', icon: 'id-card' },
-    { label: 'Paper', icon: 'file-text' },
+    { id: 'wallet', label: 'Wallet', icon: 'wallet' },
+    { id: 'page', label: 'Pass page', icon: 'smartphone' },
+    { id: 'card', label: 'Card', icon: 'id-card' },
+    { id: 'paper', label: 'Paper', icon: 'file-text' },
   ],
   emailForm: { label: 'Email', icon: 'mail' },
   doorRows: {

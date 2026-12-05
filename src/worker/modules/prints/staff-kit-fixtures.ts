@@ -54,6 +54,7 @@ export function doorInput(
       .slice(0, max ? 8 : 3)
       .map((t, i) => (max ? { ...t, name: worst(`${t.name} ${i}`, 40) } : t)),
     anyPass: false,
+    forms: ['wallet', 'page', 'card', 'paper'],
     doorRows: doorRows(SETTINGS, 15),
     approvers: Array.from({ length: max ? 6 : 2 }, (_, i) => ({
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
