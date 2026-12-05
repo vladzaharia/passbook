@@ -101,6 +101,7 @@ export function createKioskController(deps: KioskDeps) {
     ...(deps.offlineStores ? { stores: deps.offlineStores } : {}),
     online: () => state.net.online,
     config: () => state.config,
+    report: (code, error) => deps.report?.(code, error),
     onView(key, view) {
       const epoch = pending.get(key);
       pending.delete(key);
@@ -288,7 +289,9 @@ export function createKioskController(deps: KioskDeps) {
         await staffCall(() => api.staffExit({ pin }));
         if (ended) return;
         ended = true;
-        await offline.wipe();
+        // What the sync could not send stays sealed on the device for the next session; another scanner's
+        // pairing wipes it in `reconcile` before it can upload anything.
+        if ((await offline.queueRows()).length === 0) await offline.wipe();
         deps.onExit?.();
       },
     },

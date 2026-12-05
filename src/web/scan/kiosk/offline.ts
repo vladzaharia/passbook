@@ -51,6 +51,8 @@ export function createKioskOffline(d: {
   online(): boolean;
   config(): KioskConfig | null;
   onView(key: string, view: KioskView): void;
+  /** A queued read dropped with no screen to tell. Classified by `code`; carries no guest data. */
+  report?(code: string, error: unknown): void;
   /** Whether a fresh list is on the device. */
   onList(fresh: boolean): void;
 }): KioskOfflineController {
@@ -72,9 +74,17 @@ export function createKioskOffline(d: {
         // Only a read that matched the list carries the list's stamp; the server takes check-ins and nothing else.
         // A kiosk never seals a read, and its endpoint takes plain codes only.
         const plain = body.items.filter((i): i is Plain => i.code !== undefined);
+        const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
+        // A read with no code cannot be sent or checked: answering it drops it from the queue.
+        for (const i of body.items.filter((r) => r.code === undefined)) {
+          d.report?.('kiosk.queue_codeless_dropped', null);
+          items.push({
+            idempotencyKey: i.idempotencyKey,
+            outcome: localOutcome('refused', 'not_listed', null),
+          });
+        }
         const keep = plain.filter((i) => i.door === 'listed');
         const rest = plain.filter((i) => i.door !== 'listed');
-        const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
         // A read staff answered by hand still goes up, with no stamp: the server records it refused.
         // The scanner's own endpoint is not open to a kiosk, so this is the only way it is kept.
         if (rest.length > 0) {
