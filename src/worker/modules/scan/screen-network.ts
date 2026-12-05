@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { ScreenNetworkUpdateSchema } from '../../../shared/contracts/scan-screen-network.ts';
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import { isScreenRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
@@ -51,6 +52,9 @@ export async function setScreenNetwork(
   if (device.mode !== session.mode) throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
+  const before = screenNetworkOf(device.settings)?.cidrs ?? [];
+  if (input.previous !== undefined && input.previous.join(',') !== before.join(','))
+    throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   validateNetworkList(input.cidrs, 'screen');
   const stored = JSON.parse(device.settings) as Record<string, unknown>;
   const g = adminGrant(
@@ -83,7 +87,7 @@ export async function setScreenNetwork(
       action: 'scan.screen.network_update',
       targetType: 'scanner',
       targetId: id,
-      detail: { cidrs: input.cidrs.length },
+      detail: { before, after: input.cidrs },
     }),
   );
   await g.commit();

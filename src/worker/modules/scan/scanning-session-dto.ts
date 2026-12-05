@@ -229,7 +229,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     settings: settings ?? parseSettings(row.settings),
     ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
     ...(isScreenRole(row.device_role)
-      ? { screenNetwork: screenNetworkOf(row.settings)?.cidrs ?? [] }
+      ? { screenNetwork: screenNetworkOf(row.settings)?.cidrs ?? null }
       : {}),
     capabilities: readStoredCapabilities(row.capabilities),
     reportedAt: row.reported_at,

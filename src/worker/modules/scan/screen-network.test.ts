@@ -32,6 +32,12 @@ describe('PUT …/devices/{deviceId}/network', () => {
       [id],
     );
     expect(audit).toHaveLength(1);
+    const detail = await first<{ detail: string }>(
+      fx.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'scan.screen.network_update' AND target_id = ?",
+      [id],
+    );
+    expect(JSON.parse(detail?.detail ?? '{}')).toEqual({ before: [], after: LAN });
     expect((await put(id, { cidrs: [] })).status).toBe(200);
     expect((await settingsOf(id)).network).toEqual({ cidrs: [] });
   });
@@ -47,7 +53,29 @@ describe('PUT …/devices/{deviceId}/network', () => {
   });
 });
 
+describe('a concurrent edit', () => {
+  it('is refused when the list the caller loaded is not the stored one', async () => {
+    const id = await deviceAs('monitor', 'lock-previous');
+    expect((await put(id, { cidrs: LAN })).status).toBe(200);
+    const stale = await put(id, { cidrs: ['198.51.100.0/24'], previous: [] });
+    expect(stale.status).toBe(409);
+    expect(((await stale.json()) as { code?: string }).code).toBe('SCANNING_DEVICE_CHANGED');
+    expect((await put(id, { cidrs: ['198.51.100.0/24'], previous: LAN })).status).toBe(200);
+  });
+});
+
 describe('the lock across a device type switch', () => {
+  it('refuses a switch to a kiosk while the screen list is unreadable', async () => {
+    const id = await deviceAs('monitor', 'carry-unreadable');
+    await run(fx.kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ network: { cidrs: 'nope' } }),
+      id,
+    ]);
+    const res = await switchTo(id, 'kiosk', { kiosk: kioskBody });
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { code?: string }).code).toBe('SCREEN_SETTINGS_INVALID');
+  });
+
   it('a kiosk list moves to a monitor and back, and never over a list the target has', async () => {
     const id = await deviceAs('kiosk', 'carry');
     const locked = { ...kioskBody, network: { cidrs: LAN } };

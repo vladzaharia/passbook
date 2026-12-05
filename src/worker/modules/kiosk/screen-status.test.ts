@@ -7,6 +7,7 @@ import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { reserveOrgCodeMiss } from './code-caps.ts';
 import { resetRefusalMemory } from './network-refusal.ts';
 import { sweepKioskOffline } from './offline-sweep.ts';
+import { upsertKioskStatus } from './repo-status-write.ts';
 
 let kit: ScanKit;
 let baseline = 0;
@@ -29,7 +30,7 @@ const IN = '203.0.113.9';
 const OUT = '198.51.100.7';
 
 /** A paired screen in a session, as the console makes one. */
-async function screen(deviceRole: 'monitor' | 'customer', cidrs: string[] = []) {
+async function screen(deviceRole: 'monitor' | 'customer' | 'kiosk', cidrs: string[] = []) {
   const s = await kit.scanner({
     deviceRole,
     settings: cidrs.length > 0 ? { network: { cidrs } } : {},
@@ -143,23 +144,39 @@ describe('screen network lock', () => {
   });
 
   it('refuses an admin session on the beat', async () => {
-    const res = await kit.post(kit.admin(), '/live/beat', undefined);
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(res.status).toBeLessThan(500);
+    const res = await kit.post(kit.admin(), '/live/beat', {
+      scope: { orgId: kit.org.id, timeZone: 'UTC' },
+    });
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code?: string }).code).toBe('SCREEN_ONLY');
   });
 
-  it('stays silent on screens when the org code cap closes', async () => {
+  it('locks the kiosk and stays silent on screens when the org code cap closes', async () => {
     const m = await screen('monitor');
     const c = await screen('customer');
+    const k = await screen('kiosk');
     await beat(m.headers);
     await beat(c.headers);
+    await upsertKioskStatus(
+      kit.env.DB,
+      { id: k.id, orgId: kit.org.id, mode: 'live' },
+      {
+        screen: 'home',
+        batteryPct: null,
+        charging: null,
+        camera: 'available',
+        nfcReader: null,
+        ipPrefix: null,
+        at: kit.clock.now(),
+      },
+    );
     const now = kit.clock.now();
     await run(kit.env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, 199)', [
       `kiosk:code:h:${kit.org.id}:live`,
       now - (now % 3_600_000),
     ]);
     await reserveOrgCodeMiss(jobCtxOf(kit), { orgId: kit.org.id, mode: 'live' } as ScanActor);
-    expect(await events('lookup_locked')).toEqual([]);
+    expect((await events('lookup_locked')).map((e) => e.scanner_id)).toEqual([k.id]);
   });
 
   it('lets any network in with an empty list, for a customer screen too', async () => {
