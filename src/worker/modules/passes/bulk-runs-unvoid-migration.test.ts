@@ -2,12 +2,12 @@
 
 import { describe, expect, it } from 'vitest';
 import first184 from '../../../../migrations/0184_pass_bulk_runs.sql?raw';
-import rebuild from '../../../../migrations/0553_pass_bulk_runs_unvoid.sql?raw';
+import rebuild from '../../../../migrations/0550_pass_bulk_runs_unvoid.sql?raw';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { setupKit } from './pass-test-fixtures.ts';
 
-const MIGRATION_NAME = '0553_pass_bulk_runs_unvoid.sql';
+const MIGRATION_NAME = '0550_pass_bulk_runs_unvoid.sql';
 
 const statements = (sql: string) =>
   sql
