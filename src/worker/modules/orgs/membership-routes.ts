@@ -32,6 +32,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { acceptInvitation } from '../idp/invitations/accept.ts';
+import { orgRolesWithRule } from '../idp/org-rule-roles.ts';
 import { authOf } from '../passes/http.ts';
 import { listMyOrgMemberships, parseRoles } from './access.ts';
 import { invitationPage } from './invitation-page.ts';
@@ -195,6 +196,7 @@ register(
     c.json({
       items: await listOrgMembers(serviceContext(c), authOf(c), c.req.valid('param').id),
       nextCursor: null,
+      idpRoles: await orgRolesWithRule(serviceContext(c), c.req.valid('param').id),
     }),
 );
 register(

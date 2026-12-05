@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { OrgMember, OrgRole } from '@/shared/contracts/org-membership.ts';
+import { idpRoleNotice } from '@/shared/copy/org-roles.ts';
 import { Button, Dialog, DialogContent, Form, useFormErrors } from '@/web/ui/index.ts';
 import { RolePicker } from './role-picker.tsx';
 
@@ -7,11 +8,14 @@ import { RolePicker } from './role-picker.tsx';
 export function ChangeRolesDialog({
   member,
   name,
+  idpRoles,
   onClose,
   onSave,
 }: {
   member: OrgMember | null;
   name: string;
+  /** Roles an org rule also maps to a Polaris ID group. */
+  idpRoles?: readonly OrgRole[] | undefined;
   onClose: () => void;
   /** True when it saved; the caller toasts a failure and the dialog keeps the draft. */
   onSave: (member: OrgMember, roles: OrgRole[]) => Promise<boolean>;
@@ -21,6 +25,7 @@ export function ChangeRolesDialog({
   // The picker starts from the member's roles each time the dialog opens on someone.
   const roles = member ? (picked?.id === member.id ? picked.roles : member.roles) : [];
   const check = useFormErrors({ roles: roles.length ? undefined : 'Choose at least one role.' });
+  const notice = idpRoleNotice(roles, idpRoles);
   const dirty = member ? roles.join() !== member.roles.join() : false;
 
   function close() {
@@ -59,6 +64,11 @@ export function ChangeRolesDialog({
             error={check.errors.roles}
             idPrefix="member-role"
           />
+          {notice ? (
+            <p role="status" className="mt-2 text-xs text-fg-muted">
+              {notice}
+            </p>
+          ) : null}
         </Form>
       </DialogContent>
     </Dialog>

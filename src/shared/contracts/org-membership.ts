@@ -118,7 +118,10 @@ export const OrgMemberSchema = OrgMembershipSchema.extend({
   accessPaused: z.boolean().optional(),
 });
 export type OrgMember = z.infer<typeof OrgMemberSchema>;
-export const OrgMemberListSchema = pageOf(OrgMemberSchema);
+export const OrgMemberListSchema = pageOf(OrgMemberSchema).extend({
+  /** Org roles that also add the person to a Polaris ID group by an org rule. Never names the group. */
+  idpRoles: z.array(OrgRoleSchema).optional(),
+});
 
 export const OrgInvitationSchema = z.object({
   id: IdSchema,
