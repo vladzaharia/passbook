@@ -17,13 +17,13 @@ export interface Cursor {
 /** Bases tracked across unfinished runs before the sync falls back to every retained revision. */
 export const MAX_BASES = 3;
 
-const b64 = (text: string): string =>
+export const b64 = (text: string): string =>
   btoa(String.fromCharCode(...new TextEncoder().encode(text)))
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replaceAll('=', '');
 
-const unb64 = (text: string): string | null => {
+export const unb64 = (text: string): string | null => {
   try {
     const raw = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
     return new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0)));
