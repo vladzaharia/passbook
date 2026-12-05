@@ -138,6 +138,7 @@ register(
         issuance: walletIssuanceByProvider(pass.mode),
         // The add QR opens this page on the phone, where the badge adds the pass.
         publicUrl: `${baseUrl(c.env)}${page}`,
+        ...(model.rolling ? { rolling: true } : {}),
         portalHref: `/passes/${pass.id}`,
         voided: pass.status === 'voided',
         removal: model.removal,
@@ -197,7 +198,7 @@ register(
       });
       await assertPassSnapshot(ctx, snapshot);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, model.rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {

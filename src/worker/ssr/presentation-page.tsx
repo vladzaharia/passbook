@@ -4,7 +4,12 @@ import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import type { Mode } from '../../shared/contracts/common.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { escapeHtml } from '../../shared/html.ts';
-import { DOOR_SCRIPT, EXPIRES_HEADER } from '../../shared/pass-offline.ts';
+import {
+  DOOR_SCRIPT,
+  EXPIRES_HEADER,
+  HOLDER_LIVE_PATH,
+  NO_SAVE_HEADER,
+} from '../../shared/pass-offline.ts';
 import type { PresentationBarcode } from '../modules/public/presentation.ts';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml } from './hosted.ts';
@@ -38,7 +43,7 @@ body{margin:0;min-height:100dvh}
 .brand{display:flex;justify-content:center;margin-bottom:.5rem}
 .org-logo{display:block;max-width:100%;height:auto}
 .org-name{display:none}
-.presentation-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.75rem;width:100%}
+.presentation-figure,.live-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.75rem;width:100%}
 .presentation-code{display:flex;justify-content:center;align-items:center;width:100%;padding:0;box-sizing:border-box;background:#fff;color:#000}
 .presentation-code[data-square=true]{width:min(100%,24rem)}
 .presentation-code svg{display:block;width:100%;height:auto}
@@ -46,12 +51,23 @@ body{margin:0;min-height:100dvh}
 .door-foot{display:flex;flex-direction:column;align-items:center;gap:.75rem}
 .door-foot p{margin:0;font-size:.875rem;line-height:1.25rem;color:#4b5563}
 .door-foot [hidden]{display:none}
+.presentation-live img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.presentation-live img[hidden],[data-live][data-state=live] [data-live-note]{display:none}
+[data-live][data-state=stale] .presentation-live{padding:3rem 0}
+.live-cue{display:flex;align-items:center;gap:.5rem;margin:0;font-size:.875rem;line-height:1.25rem;color:#4b5563}
+[data-live][data-state=waiting] .live-cue{display:none}
+.live-dot{width:.5rem;height:.5rem;border-radius:50%;background:#16a34a}
+[data-live][data-state=live] .live-dot{animation:live-pulse 2s ease-in-out infinite}
+[data-live][data-state=stale] .live-dot{background:#b45309}
+@keyframes live-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){[data-live][data-state=live] .live-dot{animation:none}}
 `;
 
 /** The door view's headers; the pass's own expiry rides in one so a saved copy can honour it. */
-export const presentationHeaders = (expiresAt: number | null | undefined) => ({
+export const presentationHeaders = (expiresAt: number | null | undefined, rolling = false) => ({
   ...PRESENTATION_HEADERS,
   ...(expiresAt ? { [EXPIRES_HEADER]: String(expiresAt) } : {}),
+  ...(rolling ? { [NO_SAVE_HEADER]: 'no' } : {}),
 });
 
 export interface PresentationPageProps {
@@ -85,7 +101,7 @@ export function renderPresentationPage(props: PresentationPageProps): string {
       rolling={props.rolling ?? false}
     />,
   );
-  const saveable = Boolean(props.offline && props.barcode);
+  const saveable = Boolean(props.offline && props.barcode && !props.rolling);
   // A saved page keeps no token in its HTML: the way back is relative (/p/<token>/barcode -> /p/<token>/).
   const back = actionHtml({
     label: HOLDER_COPY.backToPass,
@@ -97,5 +113,5 @@ export function renderPresentationPage(props: PresentationPageProps): string {
   }${back}</div>`;
   const logo = props.brand?.logo ? `<div class="brand">${orgLogoHtml(props.brand)}</div>` : '';
   const head = `<div class="door-head">${logo}<h1>${escapeHtml(props.passTitle)}</h1><p>${escapeHtml(props.orgName)}</p></div>`;
-  return `${documentStart('light', props.brand)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="${escapeHtml(HOLDER_COPY.barcodeTitle)}"><meta name="apple-mobile-web-app-title" content="${escapeHtml(props.orgName || 'Pass')}"><title>${escapeHtml(HOLDER_COPY.barcodeTitle)} · ${escapeHtml(props.brand?.name || props.orgName || 'PassBook')}</title><style nonce="${props.nonce}">${THEME_CSS}${props.brand ? `${ORG_SHELL_CSS}\n${brandCss(props.brand)}` : ''}${CSS}</style></head><body><main class="door">${ribbon}${head}${code}${foot}${orgMarkHtml(props.brand)}</main>${saveable ? `<script nonce="${props.nonce}">${props.doorScript ?? DOOR_SCRIPT}</script>` : ''}</body></html>`;
+  return `${documentStart('light', props.brand)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="${escapeHtml(HOLDER_COPY.barcodeTitle)}"><meta name="apple-mobile-web-app-title" content="${escapeHtml(props.orgName || 'Pass')}"><title>${escapeHtml(HOLDER_COPY.barcodeTitle)} · ${escapeHtml(props.brand?.name || props.orgName || 'PassBook')}</title><style nonce="${props.nonce}">${THEME_CSS}${props.brand ? `${ORG_SHELL_CSS}\n${brandCss(props.brand)}` : ''}${CSS}</style></head><body><main class="door">${ribbon}${head}${code}${foot}${orgMarkHtml(props.brand)}</main>${saveable ? `<script nonce="${props.nonce}">${props.doorScript ?? DOOR_SCRIPT}</script>` : ''}${props.rolling && !props.barcode ? `<script src="${HOLDER_LIVE_PATH}" defer></script>` : ''}</body></html>`;
 }

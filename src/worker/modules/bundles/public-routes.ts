@@ -271,7 +271,7 @@ register(
       });
       await assertBundleMember(ctx, bundle, pass);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, model.rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(

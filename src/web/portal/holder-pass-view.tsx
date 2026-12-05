@@ -48,6 +48,8 @@ export interface HolderPassViewProps {
   issuance?: Partial<Record<WalletProvider, WalletProviderIssuance>>;
   /** The absolute /p URL the add QR encodes; null hides the QR. */
   publicUrl: string | null;
+  /** A rolling pass: nothing to save to this phone. */
+  noSave?: boolean;
   /** Server-rendered presentation, separate from the page-opening QR. */
   barcodeHref?: string | undefined;
   support?: HolderSupport | null;
@@ -108,13 +110,17 @@ export function HolderPassView(props: HolderPassViewProps) {
           line: addLine(device),
           ...(props.macUnsure ? { macUnsure: true } : {}),
         };
-  const choices = walletChoices({
+  const ordered = walletChoices({
     device,
     apple: area !== null,
     browserHref: state === 'active' ? props.barcodeHref : undefined,
     offers: state === 'active' ? props.walletOffers : [],
     ...(props.issuance ? { issuance: props.issuance } : {}),
   });
+  // A rolling pass is never saved: the phone choice becomes the plain door view.
+  const choices = props.noSave
+    ? ordered.map((c) => (c.id === 'phone' ? { ...c, id: 'browser' as const } : c))
+    : ordered;
   const printable = state === 'active' ? props.printHref : undefined;
   const nothing = state === 'active' && choices.length === 0 && !printable;
   const help =
@@ -132,7 +138,8 @@ export function HolderPassView(props: HolderPassViewProps) {
   const leadChoice = props.panel && first?.id === 'apple' ? undefined : first;
   // Saving to the phone needs the door view's own path; an ended pass drops any copy it holds.
   const doorPath = doorPathOf(publicUrl);
-  const door = state === 'active' && choices.some((c) => c.id === 'phone') ? doorPath : null;
+  const door =
+    state === 'active' && !props.noSave && choices.some((c) => c.id === 'phone') ? doorPath : null;
   const ended = state !== 'active' && doorPath ? doorPath : null;
   return (
     <div
