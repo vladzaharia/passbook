@@ -5,10 +5,10 @@ import { listLinkedRefsAfter } from './repo-passes.ts';
 /** The refs of one connection's passes that a snapshot source may have dropped; scoped to its org. */
 export function linkedPort(
   ctx: ServiceContext,
-  binding: { orgId: string; connectionId: string },
+  binding: { orgId: string; connectionId: string; includeFlagged: boolean },
 ): ConnectionLinkedPort {
   return {
     refs: (after, limit) =>
-      listLinkedRefsAfter(ctx.env.DB, binding.orgId, binding.connectionId, after, limit),
+      listLinkedRefsAfter(ctx.env.DB, binding.orgId, binding.connectionId, after, limit, binding.includeFlagged),
   };
 }

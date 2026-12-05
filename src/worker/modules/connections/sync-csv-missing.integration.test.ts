@@ -169,4 +169,35 @@ describe('csv-url removals through the sync engine', () => {
     );
     expect(rows).toHaveLength(5);
   });
+
+  it('voids a pass with another sync error, and a pass flagged under flag once the policy is void (M1)', async () => {
+    const { id, passes } = await connect('void', ids(5));
+    body = () => csv(ids(5));
+    await sync(id);
+    reset();
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_ERROR' WHERE id = ?", [
+      passes.get('r-3') ?? '',
+    ]);
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_MISSING' WHERE id = ?", [
+      passes.get('r-4') ?? '',
+    ]);
+    body = () => csv(ids(3));
+    await sync(id);
+    expect(kit.seams.missing.map((m) => m.passId).sort()).toEqual(
+      [passes.get('r-3'), passes.get('r-4')].sort(),
+    );
+  });
+
+  it('does not resend a pass already flagged while the policy is flag (M1)', async () => {
+    const { id, passes } = await connect('flag', ids(3));
+    body = () => csv(ids(3));
+    await sync(id);
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_MISSING' WHERE id = ?", [
+      passes.get('r-2') ?? '',
+    ]);
+    reset();
+    body = () => csv(ids(2), ' b');
+    await sync(id);
+    expect(kit.seams.missing).toEqual([]);
+  });
 });

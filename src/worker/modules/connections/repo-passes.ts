@@ -204,22 +204,27 @@ export async function listDuePassRefs(
   return rows.map((r) => r.external_ref);
 }
 
-/** Linked refs of live, active passes with no sync fault, sorted after `after`: what a snapshot source can have lost. */
+/**
+ * Linked refs of live, active passes, sorted after `after`: what a snapshot source can have lost. Passes
+ * already marked RECORD_MISSING are left out unless `includeFlagged` (the policy is now void).
+ */
 export async function listLinkedRefsAfter(
   db: D1Database,
   orgId: string,
   connectionId: string,
   after: string,
   limit: number,
+  includeFlagged: boolean,
 ): Promise<string[]> {
   const rows = await all<{ external_ref: string }>(
     db,
     `SELECT external_ref FROM passes
      WHERE org_id = ? AND mode = 'live' AND connection_id = ? AND external_ref IS NOT NULL
-       AND external_ref > ? AND status = 'active' AND sync_error_code IS NULL
+       AND external_ref > ? AND status = 'active'
+       AND (? = 1 OR sync_error_code IS NOT 'RECORD_MISSING')
        AND deleted_at IS NULL AND removed_at IS NULL AND test_data_quarantined = 0
      ORDER BY external_ref LIMIT ?`,
-    [orgId, connectionId, after, limit],
+    [orgId, connectionId, after, includeFlagged ? 1 : 0, limit],
   );
   return rows.map((r) => r.external_ref);
 }

@@ -107,8 +107,14 @@ export async function prepare(
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
       : {}),
-    ...(def.capabilities.read?.missingFromSnapshot
-      ? { linked: linkedPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
+    ...(def.capabilities.read?.missingFromSnapshot && conn.onMissing !== 'keep'
+      ? {
+          linked: linkedPort(sctx, {
+            orgId: conn.orgId,
+            connectionId: conn.id,
+            includeFlagged: conn.onMissing === 'void',
+          }),
+        }
       : {}),
     signal: options.signal ?? AbortSignal.timeout(10 * 60_000),
     log: (event, data) => sctx.log.info(`connector.${event}`, { connectionId: conn.id, ...data }),
