@@ -4,6 +4,7 @@ import type {
   PublicIncidentSchema,
 } from '../../../shared/contracts/status.ts';
 import { NotFoundError } from '../../platform/errors.ts';
+import { labelKey, loadLabels } from '../audit/repo.ts';
 import {
   adminIncident,
   type IncidentRow,
@@ -52,10 +53,32 @@ export function toPublic(notes: PublicRow[], updates: PublicUpdateRow[]): Public
   });
 }
 
+/** Author labels the way an audit row shows its actor: a user or an API key by name, null once removed. */
+export async function posterLabels(
+  db: D1Database,
+  updates: readonly UpdateRow[],
+): Promise<Map<string, string | null>> {
+  const ids = [...new Set(updates.flatMap((u) => (u.posted_by ? [u.posted_by] : [])))];
+  const labels = await loadLabels(
+    db,
+    ids.flatMap((id) => [
+      { type: 'user', id },
+      { type: 'api_key', id },
+    ]),
+  );
+  return new Map(
+    ids.map((id) => [
+      id,
+      labels.get(labelKey('user', id)) ?? labels.get(labelKey('api_key', id)) ?? null,
+    ]),
+  );
+}
+
 export function toAdmin(
   notes: IncidentRow[],
   updates: UpdateRow[],
   targets: TargetRow[],
+  posters: Map<string, string | null>,
 ): AdminIncident[] {
   const ups = byNote(updates);
   const orgs = byNote(targets);
@@ -66,7 +89,11 @@ export function toAdmin(
       audience: n.audience,
       orgs: (orgs.get(n.id) ?? []).map((t) => ({ id: t.org_id, name: t.name })),
       withdrawnAt: n.withdrawn_at,
-      updates: mine.map((u) => ({ ...updateOf(u), postedBy: u.posted_by })),
+      updates: mine.map((u) => ({
+        ...updateOf(u),
+        postedBy: u.posted_by,
+        postedByLabel: (u.posted_by && posters.get(u.posted_by)) || null,
+      })),
     };
   });
 }
@@ -74,7 +101,7 @@ export function toAdmin(
 /** The note as an admin sees it, or null when it does not exist (or is of a reserved audience). */
 export async function loadAdmin(db: D1Database, id: string): Promise<AdminIncident | null> {
   const { notes, updates, targets } = await adminIncident(db, id);
-  return toAdmin(notes, updates, targets)[0] ?? null;
+  return toAdmin(notes, updates, targets, await posterLabels(db, updates))[0] ?? null;
 }
 
 export async function requireAdmin(db: D1Database, id: string): Promise<AdminIncident> {

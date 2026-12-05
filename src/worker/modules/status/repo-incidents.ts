@@ -47,12 +47,14 @@ const PUBLIC_COLS =
   'id, title, component, status, impact, updated_at, resolved_at, started_at, title_edited_at';
 const ADMIN_COLS = `${PUBLIC_COLS}, audience, withdrawn_at`;
 /** 'plans' is reserved: no reader accepts it. */
-const KNOWN = `audience IN ('all', 'orgs')`;
+export const KNOWN = `audience IN ('all', 'orgs')`;
 
 /** Platform-wide notes only, filtered here: a targeted note never leaves the database on the public path. */
 const PUBLIC_WHERE = `audience = 'all' AND withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)`;
 
 const OPEN_FIRST = `(resolved_at IS NULL AND withdrawn_at IS NULL) DESC, started_at DESC`;
+/** The admin list order: total, so a keyset cursor never skips or repeats a row. */
+export const ADMIN_ORDER = `${OPEN_FIRST}, id DESC`;
 
 export async function publicIncidents(
   db: D1Database,
@@ -78,17 +80,17 @@ export async function publicIncidents(
   };
 }
 
-async function adminRead(
+export async function adminRead(
   db: D1Database,
   where: string,
   params: (string | number)[],
   limit: number,
 ): Promise<{ notes: IncidentRow[]; updates: UpdateRow[]; targets: TargetRow[] }> {
-  const ids = `SELECT id FROM status_incidents WHERE ${where} ORDER BY ${OPEN_FIRST} LIMIT ${limit}`;
+  const ids = `SELECT id FROM status_incidents WHERE ${where} ORDER BY ${ADMIN_ORDER} LIMIT ${limit}`;
   const [notes, updates, targets] = await db.batch([
     stmt(
       db,
-      `SELECT ${ADMIN_COLS} FROM status_incidents WHERE id IN (${ids}) ORDER BY ${OPEN_FIRST}`,
+      `SELECT ${ADMIN_COLS} FROM status_incidents WHERE id IN (${ids}) ORDER BY ${ADMIN_ORDER}`,
       params,
     ),
     stmt(
@@ -110,15 +112,6 @@ async function adminRead(
     targets: (targets?.results ?? []) as TargetRow[],
   };
 }
-
-/** Every open note first (an old one must stay actionable), then those closed in the window. */
-export const adminIncidents = (db: D1Database, since: number) =>
-  adminRead(
-    db,
-    `${KNOWN} AND ((withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)) OR withdrawn_at >= ?)`,
-    [since, since],
-    100,
-  );
 
 export const adminIncident = (db: D1Database, id: string) =>
   adminRead(db, `${KNOWN} AND id = ?`, [id], 1);

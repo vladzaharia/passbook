@@ -1,10 +1,10 @@
 import type { Context } from 'hono';
 import {
   AdminIncidentSchema,
-  CursorQuerySchema,
   EditIncidentSchema,
   EditIncidentUpdateSchema,
   IdParamSchema,
+  IncidentListQuerySchema,
   IncidentListSchema,
   IncidentUpdateParamSchema,
   OpenIncidentSchema,
@@ -15,7 +15,13 @@ import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
-import { listIncidents, openIncident, resolveIncident, withdrawIncident } from './incidents.ts';
+import {
+  getIncident,
+  listIncidents,
+  openIncident,
+  resolveIncident,
+  withdrawIncident,
+} from './incidents.ts';
 import { editIncident, editUpdate } from './incidents-edit.ts';
 import { postUpdate } from './incidents-update.ts';
 import { purgePublicStatus } from './public-cache.ts';
@@ -45,11 +51,24 @@ register(
     method: 'get',
     auth,
     path: '/incidents',
-    summary: 'Incident notes, with their updates and target orgs',
-    query: CursorQuerySchema,
+    summary: 'Every incident note, filtered and paged, with updates and target orgs',
+    query: IncidentListQuerySchema,
     response: IncidentListSchema,
   },
-  async (c) => c.json(await listIncidents(serviceContext(c))),
+  async (c) => c.json(await listIncidents(serviceContext(c), c.req.valid('query'))),
+);
+register(
+  statusIncidentRoutes,
+  TAG,
+  {
+    method: 'get',
+    auth,
+    path: '/incidents/{id}',
+    summary: 'One incident note, with its updates and target orgs',
+    params: IdParamSchema,
+    response: AdminIncidentSchema,
+  },
+  async (c) => c.json(await getIncident(serviceContext(c), c.req.valid('param').id)),
 );
 register(
   statusIncidentRoutes,

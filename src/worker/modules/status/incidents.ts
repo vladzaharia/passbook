@@ -1,5 +1,8 @@
 import type { z } from 'zod';
-import type { OpenIncidentSchema } from '../../../shared/contracts/status.ts';
+import type {
+  IncidentListQuerySchema,
+  OpenIncidentSchema,
+} from '../../../shared/contracts/status.ts';
 import type { Actor } from '../../platform/context.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -7,28 +10,49 @@ import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { postUpdate } from './incidents-update.ts';
-import { type AdminIncident, requireAdmin, toAdmin } from './incidents-view.ts';
+import { type AdminIncident, posterLabels, requireAdmin, toAdmin } from './incidents-view.ts';
 import { clearPublicStatusMemo } from './public.ts';
 import {
-  adminIncidents,
-  getIncident,
+  getIncident as getIncidentRow,
   insertIncidentStmt,
   WITHDRAWN_CONDITION,
   withdrawStmt,
 } from './repo-incidents.ts';
+import { type IncidentCursor, listIncidentRows } from './repo-incidents-list.ts';
 import { existingOrgIds, insertTargetStmt } from './repo-targets.ts';
 import { insertFirstUpdateStmt } from './repo-updates.ts';
 
-const DAY = 86_400_000;
+const decodeCursor = (cursor: string | undefined): IncidentCursor | null => {
+  if (!cursor) return null;
+  const m = /^([01])\.(\d{1,15})\.([^.\s]{1,64})$/.exec(cursor);
+  if (!m) throw new ValidationError('Invalid cursor.', [], 'INVALID_CURSOR');
+  return { open: m[1] === '1' ? 1 : 0, startedAt: Number(m[2]), id: m[3] as string };
+};
 
-/** Every open note and those closed in the last 14 days, with orgs and authors. */
+/** Every incident, open first then newest, one keyset page. The cursor is `open.startedAt.id` of the last row. */
 export async function listIncidents(
   ctx: ServiceContext,
-): Promise<{ items: AdminIncident[]; nextCursor: null }> {
-  const { notes, updates, targets } = await adminIncidents(ctx.env.DB, ctx.clock.now() - 14 * DAY);
-  // A capped set (100), so there is never a next page.
-  return { items: toAdmin(notes, updates, targets), nextCursor: null };
+  query: z.infer<typeof IncidentListQuerySchema>,
+): Promise<{ items: AdminIncident[]; nextCursor: string | null }> {
+  const { cursor, limit, ...filter } = query;
+  const { notes, updates, targets } = await listIncidentRows(
+    ctx.env.DB,
+    filter,
+    decodeCursor(cursor),
+    limit + 1,
+  );
+  const page = notes.slice(0, limit);
+  const last = page.at(-1);
+  const open = last && last.resolved_at === null && last.withdrawn_at === null ? 1 : 0;
+  return {
+    items: toAdmin(page, updates, targets, await posterLabels(ctx.env.DB, updates)),
+    nextCursor: notes.length > limit && last ? `${open}.${last.started_at}.${last.id}` : null,
+  };
 }
+
+/** One incident as an admin sees it; 404 `INCIDENT_NOT_FOUND`. */
+export const getIncident = (ctx: ServiceContext, id: string): Promise<AdminIncident> =>
+  requireAdmin(ctx.env.DB, id);
 
 export async function openIncident(
   ctx: ServiceContext,
@@ -123,7 +147,7 @@ export async function withdrawIncident(
   id: string,
 ): Promise<AdminIncident> {
   const db = ctx.env.DB;
-  if (!(await getIncident(db, id)))
+  if (!(await getIncidentRow(db, id)))
     throw new NotFoundError('Incident not found.', 'INCIDENT_NOT_FOUND');
   const at = ctx.clock.now();
   await db.batch([
