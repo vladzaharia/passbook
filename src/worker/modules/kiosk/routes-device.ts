@@ -37,7 +37,7 @@ export function registerKioskDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     {
       method: 'get',
       path: '/kiosk/config',
-      summary: 'Lobby’s own settings, under its plan',
+      summary: 'A Lobby’s own settings, under its plan',
       response: KioskConfigSchema,
     },
     async (c) => {
@@ -53,7 +53,7 @@ export function registerKioskDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     {
       method: 'post',
       path: '/kiosk/heartbeat',
-      summary: 'Lobby reports its screen and learns its epoch and pause',
+      summary: 'A Lobby reports its screen and learns its epoch and pause',
       body: KioskHeartbeatSchema,
       response: KioskHeartbeatResultSchema,
     },

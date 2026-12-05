@@ -27,7 +27,7 @@ export function registerKioskHandoffRoutes(scanRoutes: OpenAPIHono<AppBindings>)
     {
       method: 'post',
       path: '/kiosk/handoff/{id}/revoke',
-      summary: 'Revoke Lobby’s own handoff link',
+      summary: 'Revoke a Lobby’s own handoff link',
       params: KioskHandoffRevokeParamsSchema,
       status: 204,
     },

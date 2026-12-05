@@ -253122,7 +253122,7 @@
     },
     "/api/v1/scan/kiosk/config": {
       "get": {
-        "summary": "Lobby’s own settings, under its plan",
+        "summary": "A Lobby’s own settings, under its plan",
         "tags": [
           "scan"
         ],
@@ -253755,7 +253755,7 @@
     },
     "/api/v1/scan/kiosk/heartbeat": {
       "post": {
-        "summary": "Lobby reports its screen and learns its epoch and pause",
+        "summary": "A Lobby reports its screen and learns its epoch and pause",
         "tags": [
           "scan"
         ],
@@ -254174,7 +254174,7 @@
     },
     "/api/v1/scan/kiosk/handoff/{id}/revoke": {
       "post": {
-        "summary": "Revoke Lobby’s own handoff link",
+        "summary": "Revoke a Lobby’s own handoff link",
         "tags": [
           "scan"
         ],
