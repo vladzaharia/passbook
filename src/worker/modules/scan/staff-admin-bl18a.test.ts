@@ -48,6 +48,7 @@ async function grantOverride(
   scannerId: string,
   requesterId: string,
   at: number,
+  rowOrgId = orgId,
 ) {
   const id = b.kit.fx.ids.id();
   await run(
@@ -55,7 +56,7 @@ async function grantOverride(
     `INSERT INTO scan_overrides (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind,
        request_hash, summary_hash, binding_hash, receipt, needs, state, created_at, expires_at)
      VALUES (?, ?, 'live', ?, ?, 0, 'act', 'r', 's', 'b', ?, 'manager', 'open', ?, ?)`,
-    [id, orgId, scannerId, requesterId, id, at, at + HOUR],
+    [id, rowOrgId, scannerId, requesterId, id, at, at + HOUR],
   );
   await run(
     b.db,
@@ -85,12 +86,14 @@ describe('overridesThisHour', () => {
     await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 10_000);
     await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 20_000);
     await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - HOUR - 1);
+    // The hour is inclusive: a grant at exactly now - 1 h still counts, like the hourly budget.
+    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - HOUR);
     await grantOverride(orgId, m2.id, badge2.id, scanner.id, requester.id, now - 5_000);
 
     // Another org's manager, with a grant this hour, never shows here.
     const other = await makeOrg(b.kit.fx);
     const foreign = await b.foreignStaff();
-    expect(other.id).toBeTruthy();
+    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 1_000, other.id);
     const counts = Object.fromEntries(
       (
         (await (await get('scan-staff')).json()) as {
@@ -98,10 +101,48 @@ describe('overridesThisHour', () => {
         }
       ).items.map((i) => [i.id, i.overridesThisHour]),
     );
-    expect(counts[m1.id]).toBe(2);
+    expect(counts[m1.id]).toBe(3);
     expect(counts[m2.id]).toBe(1);
     expect(counts[requester.id]).toBe(0);
     expect(counts[foreign.id]).toBeUndefined();
+  });
+});
+
+describe('overridesThisHour on staff changes', () => {
+  const send = (method: string, path: string, body?: unknown) =>
+    app.request(
+      `${ORIGIN}/api/v1/${path}${path.includes('?') ? '&' : '?'}orgId=${b.kit.org.id}`,
+      {
+        method,
+        headers: { ...headers(), 'content-type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      },
+      b.kit.env,
+    );
+
+  it('is on the PATCH, unlock-pin and create answers', async () => {
+    const orgId = b.kit.org.id;
+    const m = await makeScanStaff(b.kit.fx, { orgId, role: 'manager' });
+    const requester = await makeScanStaff(b.kit.fx, { orgId, role: 'door' });
+    const badge = (await (
+      await link(m.id, (await b.pass({ holderEmail: 'h@org.test' })).id)
+    ).json()) as {
+      id: string;
+    };
+    const scanner = await b.kit.scanner();
+    await grantOverride(orgId, m.id, badge.id, scanner.id, requester.id, b.kit.clock.now() - 5_000);
+
+    const patched = await send('PATCH', `scan-staff/${m.id}`, { name: 'Renamed' });
+    expect(patched.status).toBe(200);
+    expect(((await patched.json()) as { overridesThisHour: number }).overridesThisHour).toBe(1);
+    const unlocked = await send('POST', `scan-staff/${m.id}/unlock-pin`);
+    expect(unlocked.status).toBe(200);
+    expect(((await unlocked.json()) as { overridesThisHour: number }).overridesThisHour).toBe(1);
+    const created = await send('POST', 'scan-staff', { orgId, name: 'New one', role: 'door' });
+    expect(created.status).toBe(201);
+    expect(
+      ((await created.json()) as { staff: { overridesThisHour: number } }).staff.overridesThisHour,
+    ).toBe(0);
   });
 });
 

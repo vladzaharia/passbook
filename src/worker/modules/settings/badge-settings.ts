@@ -8,7 +8,7 @@ import {
 } from '../../../shared/contracts/assurance.ts';
 import type { BadgePolicy } from '../../../shared/contracts/scan-badges.ts';
 import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
-import { AppError, NotFoundError } from '../../platform/errors.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIdOfScope, registryFor } from './registry.ts';
 import { orgConfigRevisionStmt, orgSettingsStmt, type SettingRow } from './repo.ts';
@@ -76,12 +76,13 @@ const LEVEL_KEYS: readonly string[] = ['scan.levels.signIn', 'scan.levels.approv
 
 /** `top` is the Polaris ID passkey level, for an admin principal only: staff cannot reach it, so it is not a minimum. */
 function refuseTop(values: Record<string, unknown>): void {
-  if (LEVEL_KEYS.some((key) => values[key] === 'top'))
-    throw new AppError(
-      'SCAN_LEVEL_TOP_REFUSED',
-      422,
-      'Top is for admins only. Choose Low, Medium or High.',
-    );
+  const message = 'Top is for admins only. Choose Low, Medium or High.';
+  const issues = LEVEL_KEYS.filter((key) => values[key] === 'top').map((path) => ({
+    path,
+    code: 'SCAN_LEVEL_TOP_REFUSED',
+    message,
+  }));
+  if (issues.length) throw new ValidationError(message, issues, 'SCAN_LEVEL_TOP_REFUSED');
 }
 
 /** What a save of `values` would do to the badge policy: step-up and warnings. Nothing is written. */

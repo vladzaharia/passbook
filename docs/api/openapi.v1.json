@@ -218370,6 +218370,7 @@
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCAN_LEVEL_TOP_REFUSED",
           "SETTINGS_CHANGED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",

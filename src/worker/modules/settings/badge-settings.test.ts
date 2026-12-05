@@ -180,7 +180,12 @@ describe('scan.levels', () => {
     for (const key of ['scan.levels.signIn', 'scan.levels.approve']) {
       const res = await put(a.headers, a.org.id, { [key]: 'top' });
       expect(res.status).toBe(422);
-      expect(((await res.json()) as { code?: string }).code).toBe('SCAN_LEVEL_TOP_REFUSED');
+      const body = (await res.json()) as {
+        code?: string;
+        issues?: { path: string; code?: string }[];
+      };
+      expect(body.code).toBe('SCAN_LEVEL_TOP_REFUSED');
+      expect(body.issues?.map((i) => i.path)).toEqual([key]);
     }
     const rows = await all<{ key: string }>(
       env.DB,
