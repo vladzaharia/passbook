@@ -273,7 +273,7 @@ describe('TemplateImport workflow', () => {
     const f = fixtures(env, clock);
     const user = await makeUser(f);
     const invitationId = f.ids.id();
-    const roles = JSON.stringify(['template_publisher']);
+    const roles = JSON.stringify(['template_reviewer']);
     const now = clock.now();
     await run(
       env.DB,

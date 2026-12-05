@@ -3346,6 +3346,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanners.practice.retrieveKit", "GET", "/api/v1/scan-practice/kits/id1", false,
+		"", `{"liveSessionId":"x","testSessionId":"x","edition":"x","syncedAt":0,"passes":[{"passId":"x","personaId":"x","templateId":"x","staffId":"x","generation":0,"mark":"Practice"}],"unmirroredTemplateIds":["x"],"droppedEvents":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scanners.Practice.RetrieveKit(ctx, "id1", nil)
+		},
+	},
+	{
+		"scanners.practice.listHistory", "GET", "/api/v1/scan-practice/kits/id1/staff/id2/history", false,
+		"", `{"items":[{"scanId":"x","at":0,"personaId":"x","outcome":"ok","reason":"x","mark":"Practice"}],"resets":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scanners.Practice.ListHistory(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanSetups.list", "GET", "/api/v1/scan-setups", false,
 		"", `{"items":[{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3594,6 +3608,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.archive", "POST", "/api/v1/scanning-sessions/id1/archive", false,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Archive(ctx, "id1")
+		},
+	},
+	{
 		"scanningSessions.devices.create", "POST", "/api/v1/scanning-sessions/id1/devices", false,
 		`{}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","pairing":{"code":"x","url":"x","expiresAt":0}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3681,6 +3702,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.OverrideHours(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanningSessions.restore", "POST", "/api/v1/scanning-sessions/id1/restore", false,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Restore(ctx, "id1")
 		},
 	},
 	{

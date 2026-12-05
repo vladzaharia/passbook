@@ -76,7 +76,7 @@ async function view(
       templateId: r.template_id,
       staffId: r.staff_id,
       generation: r.generation,
-      label: 'Practice' as const,
+      mark: 'Practice' as const,
     })),
     unmirroredTemplateIds: extra.unmirrored,
     droppedEvents: extra.dropped,
@@ -254,7 +254,7 @@ export async function practiceHistory(
       personaId: r.persona_id,
       outcome: r.outcome,
       reason: r.reason,
-      label: 'Practice' as const,
+      mark: 'Practice' as const,
     })),
     resets,
   };

@@ -13219,12 +13219,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -14422,12 +14423,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -14607,12 +14609,13 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "default": []
@@ -14866,12 +14869,13 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "default": []
@@ -15123,12 +15127,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 },
                 "default": []
@@ -15384,12 +15389,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "default": []
@@ -17543,6 +17549,13 @@
               "until": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "console",
+                  "door"
+                ]
               }
             },
             "required": [
@@ -17606,6 +17619,17 @@
           },
           "today": {
             "type": "integer"
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastActivityAt": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -24413,6 +24437,9 @@
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
           },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
           },
@@ -24628,6 +24655,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
@@ -26820,6 +26850,13 @@
               "until": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "console",
+                  "door"
+                ]
               }
             },
             "required": [
@@ -26883,6 +26920,17 @@
           },
           "today": {
             "type": "integer"
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastActivityAt": {
+            "type": "integer",
+            "minimum": 0
           },
           "devices": {
             "type": "array",
@@ -42762,16 +42810,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -42801,12 +42850,13 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             }
           },
@@ -42872,12 +42922,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   }
                 },
@@ -42981,12 +43032,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   }
                 }
@@ -44391,16 +44443,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "capabilities": {
                   "type": "array",
@@ -44511,16 +44564,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "createdAt": {
                   "type": "integer",
@@ -44581,16 +44635,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -44621,16 +44676,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -44703,16 +44759,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -44757,16 +44814,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "capabilities": {
             "type": "array",
@@ -44859,16 +44917,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -62377,16 +62436,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 }
               },
               "required": [
@@ -62522,16 +62582,17 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "minItems": 1,
-                  "maxItems": 7
+                  "maxItems": 8
                 },
                 "createdAt": {
                   "type": "integer",
@@ -62572,16 +62633,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           }
         },
         "required": [
@@ -62611,16 +62673,17 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "createdAt": {
             "type": "integer",
@@ -62844,16 +62907,17 @@
                       "type": "string",
                       "enum": [
                         "org_admin",
+                        "manager",
+                        "pass_operator",
+                        "read_only",
                         "integration_admin",
                         "template_author",
                         "template_reviewer",
-                        "template_publisher",
-                        "pass_operator",
-                        "read_only"
+                        "billing"
                       ]
                     },
                     "minItems": 1,
-                    "maxItems": 7
+                    "maxItems": 8
                   }
                 },
                 "required": [
@@ -62971,12 +63035,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 }
               }
@@ -63135,12 +63200,13 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       }
                     }
@@ -63318,12 +63384,13 @@
                   "type": "string",
                   "enum": [
                     "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
                     "integration_admin",
                     "template_author",
                     "template_reviewer",
-                    "template_publisher",
-                    "pass_operator",
-                    "read_only"
+                    "billing"
                   ]
                 }
               }
@@ -109624,7 +109691,8 @@
                       "user",
                       "developer",
                       "console",
-                      "personal"
+                      "personal",
+                      "beta"
                     ]
                   }
                 },
@@ -109716,7 +109784,8 @@
                 "user",
                 "developer",
                 "console",
-                "personal"
+                "personal",
+                "beta"
               ]
             }
           },
@@ -109841,7 +109910,8 @@
                       "user",
                       "developer",
                       "console",
-                      "personal"
+                      "personal",
+                      "beta"
                     ]
                   }
                 },
@@ -110034,7 +110104,8 @@
                 "user",
                 "developer",
                 "console",
-                "personal"
+                "personal",
+                "beta"
               ]
             }
           },
@@ -110206,7 +110277,8 @@
                 "user",
                 "developer",
                 "console",
-                "personal"
+                "personal",
+                "beta"
               ]
             }
           },
@@ -110331,7 +110403,8 @@
                       "user",
                       "developer",
                       "console",
-                      "personal"
+                      "personal",
+                      "beta"
                     ]
                   }
                 },
@@ -110509,7 +110582,8 @@
                 "user",
                 "developer",
                 "console",
-                "personal"
+                "personal",
+                "beta"
               ]
             }
           },
@@ -110634,7 +110708,8 @@
                       "user",
                       "developer",
                       "console",
-                      "personal"
+                      "personal",
+                      "beta"
                     ]
                   }
                 },
@@ -110812,7 +110887,8 @@
                 "user",
                 "developer",
                 "console",
-                "personal"
+                "personal",
+                "beta"
               ]
             }
           },
@@ -110937,7 +111013,8 @@
                       "user",
                       "developer",
                       "console",
-                      "personal"
+                      "personal",
+                      "beta"
                     ]
                   }
                 },
@@ -111309,12 +111386,13 @@
                     "type": "string",
                     "enum": [
                       "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
                       "integration_admin",
                       "template_author",
                       "template_reviewer",
-                      "template_publisher",
-                      "pass_operator",
-                      "read_only"
+                      "billing"
                     ]
                   },
                   "default": []
@@ -111521,15 +111599,16 @@
               "type": "string",
               "enum": [
                 "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
                 "integration_admin",
                 "template_author",
                 "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
+                "billing"
               ]
             },
-            "maxItems": 7,
+            "maxItems": 8,
             "default": []
           },
           "ipAllow": {
@@ -116589,6 +116668,9 @@
                 "settings": {
                   "$ref": "#/components/schemas/ScannerSettings"
                 },
+                "settingsInvalid": {
+                  "type": "boolean"
+                },
                 "timeZone": {
                   "type": "string"
                 },
@@ -117325,6 +117407,9 @@
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
           },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
           },
@@ -117644,6 +117729,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
@@ -118337,6 +118425,9 @@
           },
           "settings": {
             "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
           },
           "timeZone": {
             "type": "string"
@@ -125050,6 +125141,375 @@
           "grantExpiresAt",
           "usedScanId",
           "version"
+        ]
+      },
+      "ScannersPracticeSyncKitParams": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "staffId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "sessionId"
+        ]
+      },
+      "ScannersPracticeSyncKitResponse": {
+        "type": "object",
+        "properties": {
+          "liveSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "testSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "syncedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "personaId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "staffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mark": {
+                  "type": "string",
+                  "enum": [
+                    "Practice"
+                  ]
+                }
+              },
+              "required": [
+                "passId",
+                "personaId",
+                "templateId",
+                "staffId",
+                "generation",
+                "mark"
+              ]
+            }
+          },
+          "unmirroredTemplateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "droppedEvents": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "liveSessionId",
+          "testSessionId",
+          "edition",
+          "syncedAt",
+          "passes",
+          "unmirroredTemplateIds",
+          "droppedEvents"
+        ]
+      },
+      "ScannersPracticeRetrieveKitResponse": {
+        "type": "object",
+        "properties": {
+          "liveSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "testSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "syncedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "personaId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "staffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mark": {
+                  "type": "string",
+                  "enum": [
+                    "Practice"
+                  ]
+                }
+              },
+              "required": [
+                "passId",
+                "personaId",
+                "templateId",
+                "staffId",
+                "generation",
+                "mark"
+              ]
+            }
+          },
+          "unmirroredTemplateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "droppedEvents": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "liveSessionId",
+          "testSessionId",
+          "edition",
+          "syncedAt",
+          "passes",
+          "unmirroredTemplateIds",
+          "droppedEvents"
+        ]
+      },
+      "ScannersPracticeResetParams": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "ScannersPracticeResetResponse": {
+        "type": "object",
+        "properties": {
+          "liveSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "testSessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "syncedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "personaId": {
+                  "type": "string"
+                },
+                "templateId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "staffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mark": {
+                  "type": "string",
+                  "enum": [
+                    "Practice"
+                  ]
+                }
+              },
+              "required": [
+                "passId",
+                "personaId",
+                "templateId",
+                "staffId",
+                "generation",
+                "mark"
+              ]
+            }
+          },
+          "unmirroredTemplateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "droppedEvents": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "liveSessionId",
+          "testSessionId",
+          "edition",
+          "syncedAt",
+          "passes",
+          "unmirroredTemplateIds",
+          "droppedEvents"
+        ]
+      },
+      "ScannersPracticeListHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scanId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "personaId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outcome": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "ok",
+                    "heads_up",
+                    "refused",
+                    null
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mark": {
+                  "type": "string",
+                  "enum": [
+                    "Practice"
+                  ]
+                }
+              },
+              "required": [
+                "scanId",
+                "at",
+                "personaId",
+                "outcome",
+                "reason",
+                "mark"
+              ]
+            }
+          },
+          "resets": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "resets"
         ]
       },
       "ScanEventsListResponse": {
@@ -134882,6 +135342,12 @@
                 "type": "boolean",
                 "default": true
               },
+              "confirmShared": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -134906,6 +135372,12 @@
               "diversify": {
                 "type": "boolean",
                 "default": true
+              },
+              "confirmShared": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
               },
               "metaKey": {
                 "type": "string",
@@ -137852,7 +138324,8 @@
                               "user",
                               "developer",
                               "console",
-                              "personal"
+                              "personal",
+                              "beta"
                             ]
                           }
                         },
@@ -148196,16 +148669,17 @@
                               "type": "string",
                               "enum": [
                                 "org_admin",
+                                "manager",
+                                "pass_operator",
+                                "read_only",
                                 "integration_admin",
                                 "template_author",
                                 "template_reviewer",
-                                "template_publisher",
-                                "pass_operator",
-                                "read_only"
+                                "billing"
                               ]
                             },
                             "minItems": 1,
-                            "maxItems": 7
+                            "maxItems": 8
                           },
                           "canMintLive": {
                             "type": "boolean",
@@ -154468,11 +154942,13 @@
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_ROLE_EXCEEDS_SCOPES",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -154939,12 +155415,13 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       }
                     },
@@ -155336,16 +155813,17 @@
                             "type": "string",
                             "enum": [
                               "org_admin",
+                              "manager",
+                              "pass_operator",
+                              "read_only",
                               "integration_admin",
                               "template_author",
                               "template_reviewer",
-                              "template_publisher",
-                              "pass_operator",
-                              "read_only"
+                              "billing"
                             ]
                           },
                           "minItems": 1,
-                          "maxItems": 7
+                          "maxItems": 8
                         },
                         "capabilities": {
                           "type": "array",
@@ -155470,6 +155948,7 @@
           "PROVISION_ORG_INVITATION_ENDED",
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -157994,16 +158473,17 @@
                         "type": "string",
                         "enum": [
                           "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
                           "integration_admin",
                           "template_author",
                           "template_reviewer",
-                          "template_publisher",
-                          "pass_operator",
-                          "read_only"
+                          "billing"
                         ]
                       },
                       "minItems": 1,
-                      "maxItems": 7
+                      "maxItems": 8
                     },
                     "capabilities": {
                       "type": "array",
@@ -158118,6 +158598,7 @@
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -158267,16 +158748,17 @@
                               "type": "string",
                               "enum": [
                                 "org_admin",
+                                "manager",
+                                "pass_operator",
+                                "read_only",
                                 "integration_admin",
                                 "template_author",
                                 "template_reviewer",
-                                "template_publisher",
-                                "pass_operator",
-                                "read_only"
+                                "billing"
                               ]
                             },
                             "minItems": 1,
-                            "maxItems": 7
+                            "maxItems": 8
                           },
                           "capabilities": {
                             "type": "array",
@@ -158720,11 +159202,13 @@
           "INVALID_API_KEY",
           "INVITATION_PENDING",
           "KEY_CANNOT_ADMINISTER",
+          "KEY_ROLE_EXCEEDS_SCOPES",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -159028,6 +159512,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "KEY_CANNOT_ADMINISTER",
+          "KEY_ROLE_EXCEEDS_SCOPES",
           "LAST_ORG_ADMIN",
           "MEMBERSHIP_CONFLICT",
           "MEMBERSHIP_NOT_FOUND",
@@ -159036,6 +159521,7 @@
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
@@ -159135,12 +159621,14 @@
           "INVALID_API_KEY",
           "INVITATION_PENDING",
           "KEY_CANNOT_ADMINISTER",
+          "KEY_ROLE_EXCEEDS_SCOPES",
           "MEMBERSHIP_CONFLICT",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_PERSONAL_SINGLE_MEMBER",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -162172,6 +162660,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "OPERATION_NOT_FOUND",
+          "OPERATION_STARTER_REVOKED",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -162320,6 +162809,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "OPERATION_NOT_FOUND",
+          "OPERATION_STARTER_REVOKED",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -162473,6 +162963,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "OPERATION_NOT_FOUND",
+          "OPERATION_STARTER_REVOKED",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -163659,7 +164150,7 @@
         ],
         "x-human-only": "apply",
         "x-platform-scope": "platform:settings",
-        "summary": "Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel",
+        "summary": "Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security",
         "tags": [
           "settings"
         ],
@@ -170820,6 +171311,7 @@
           "PROVISION_SLUG_TAKEN",
           "PROVISION_SUPPORT_ALONE",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -171150,6 +171642,7 @@
           "PROVISION_RATE",
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
+          "ROLE_SET_INVALID",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -221563,7 +222056,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -222083,7 +222577,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -222692,7 +223187,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -223062,6 +223558,8 @@
           "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_ACCESS_CHANGED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCREEN_ONLY",
           "STAFF_SIGN_IN_DISABLED",
@@ -223188,7 +223686,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -223848,7 +224347,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -224221,6 +224721,8 @@
           "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_ACCESS_CHANGED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
@@ -224471,7 +224973,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -224932,7 +225435,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -225402,7 +225906,8 @@
                         "updatedAt": 1795399200000,
                         "deviceCount": 1,
                         "onlineCount": 1,
-                        "today": 142
+                        "today": 142,
+                        "archivedAt": null
                       },
                       "device": {
                         "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -225885,7 +226390,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     },
                     "device": {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -229726,6 +230232,9 @@
           "FORBIDDEN",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "TAGS_OFF",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CHECK_FAILED",
@@ -230662,10 +231171,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -230726,6 +231237,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231114,10 +231626,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -231178,6 +231692,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231568,10 +232083,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -231632,6 +232149,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -231943,10 +232461,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -232007,6 +232527,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -232659,10 +233180,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -232723,6 +233246,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -233041,10 +233565,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -233105,6 +233631,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -233317,6 +233844,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
@@ -240269,6 +240797,9 @@
           "PIN_LOCKED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TAG_UID_RANDOM",
@@ -244280,10 +244811,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -244344,6 +244877,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -244614,10 +245148,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -244678,6 +245214,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -246189,7 +246726,8 @@
                     "updatedAt": 1795399200000,
                     "deviceCount": 1,
                     "onlineCount": 1,
-                    "today": 142
+                    "today": 142,
+                    "archivedAt": null
                   },
                   "device": {
                     "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -248772,6 +249310,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_NOT_FOUND",
@@ -249389,6 +249928,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
@@ -249695,6 +250235,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
           "SCANNER_REVOKED",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
           "STEP_UP_REQUIRED",
@@ -249880,6 +250421,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_TERMINAL",
           "SCANNER_REVOKED",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
           "STEP_UP_REQUIRED",
@@ -250034,6 +250576,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNER_NOT_PAIRABLE",
           "SCANNER_REVOKED",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
           "STEP_UP_REQUIRED",
@@ -250638,6 +251181,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
@@ -250785,6 +251329,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "TEMPLATE_ARCHIVED",
@@ -251120,6 +251665,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_NOT_FOUND",
@@ -251326,6 +251872,7 @@
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_PAUSED",
           "SCANNING_SESSION_SCOPE_INVALID",
@@ -251401,6 +251948,32 @@
             "name": "orgId",
             "in": "query",
             "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "archived",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "inactiveSince",
+            "in": "query"
           }
         ],
         "responses": {
@@ -251479,7 +252052,8 @@
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
                       "onlineCount": 1,
-                      "today": 142
+                      "today": 142,
+                      "archivedAt": null
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -251641,6 +252215,7 @@
                   "deviceCount": 1,
                   "onlineCount": 1,
                   "today": 142,
+                  "archivedAt": null,
                   "devices": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -251849,6 +252424,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
@@ -251969,6 +252545,7 @@
                   "deviceCount": 1,
                   "onlineCount": 1,
                   "today": 142,
+                  "archivedAt": null,
                   "devices": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -252286,6 +252863,7 @@
                   "deviceCount": 1,
                   "onlineCount": 1,
                   "today": 142,
+                  "archivedAt": null,
                   "devices": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -252487,6 +253065,7 @@
           "SCANNER_SETUP_EXISTS",
           "SCANNER_WATCH_INVALID",
           "SCANNER_WATCH_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_NOT_FOUND",
@@ -252628,6 +253207,7 @@
                   "deviceCount": 1,
                   "onlineCount": 1,
                   "today": 142,
+                  "archivedAt": null,
                   "devices": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -252822,6 +253402,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_NOT_FOUND",
@@ -252830,6 +253411,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
+          "SESSION_HELD_BY_CONSOLE",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -253093,6 +253675,7 @@
           "SCANNING_DEVICE_CHANGED",
           "SCANNING_DEVICE_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_CONFIG_CHANGED",
@@ -253397,11 +253980,628 @@
           "SCANNING_DEVICE_CHANGED",
           "SCANNING_DEVICE_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/archive": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Archive a scanning session: ends it, signs its devices out and makes it read-only",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionDetail"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000091",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "mode": "live",
+                  "name": "Evening shift",
+                  "status": "ended",
+                  "accepts": {
+                    "templateIds": [
+                      "0193a1b2-7c00-7000-8000-0000000000b1"
+                    ],
+                    "eventIds": [
+                      "0193a1b2-7c00-7000-8000-0000000000e1"
+                    ]
+                  },
+                  "settings": {
+                    "checkIn": {
+                      "mode": "daily"
+                    },
+                    "direction": "in",
+                    "showPhoto": false,
+                    "acceptAllTemplates": false,
+                    "flow": "auto",
+                    "defaultActionId": "admit",
+                    "roleWithoutSignIn": "door",
+                    "staffSignIn": false,
+                    "letInAgain": "anyone",
+                    "reader": "barcode",
+                    "lookup": false,
+                    "offline": false,
+                    "whenOffline": "stop",
+                    "dailyAmount": 30,
+                    "hardLimit": false,
+                    "approvals": "managers",
+                    "tags": {
+                      "assign": "desk",
+                      "assignAll": "desk",
+                      "level": "off",
+                      "types": [
+                        "generic"
+                      ],
+                      "confirmBasic": "staff",
+                      "chooseSeconds": 0,
+                      "offlineRecordMaxAge": 30
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public",
+                    "sound": false,
+                    "customer": {
+                      "welcome": "Welcome to Northwind",
+                      "refusedLine": "Please see the front desk",
+                      "greet": false,
+                      "showReady": false,
+                      "showDraft": false
+                    }
+                  },
+                  "zoneIds": [
+                    "0193a1b2-7c00-7000-8000-000000000081"
+                  ],
+                  "timeZone": "America/Los_Angeles",
+                  "hold": null,
+                  "remoteApprovals": false,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "deviceCount": 1,
+                  "onlineCount": 1,
+                  "today": 142,
+                  "archivedAt": 1795572000000,
+                  "devices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdArchive",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "archive"
+        },
+        "description": "Ends the session if it is still running, signs its devices out, cancels its open help and makes it read-only. An active session in use within the last day is refused. A repeat changes nothing.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_IN_USE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/restore": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Restore an archived scanning session (it stays ended)",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionDetail"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000091",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "mode": "live",
+                  "name": "Evening shift",
+                  "status": "ended",
+                  "accepts": {
+                    "templateIds": [
+                      "0193a1b2-7c00-7000-8000-0000000000b1"
+                    ],
+                    "eventIds": [
+                      "0193a1b2-7c00-7000-8000-0000000000e1"
+                    ]
+                  },
+                  "settings": {
+                    "checkIn": {
+                      "mode": "daily"
+                    },
+                    "direction": "in",
+                    "showPhoto": false,
+                    "acceptAllTemplates": false,
+                    "flow": "auto",
+                    "defaultActionId": "admit",
+                    "roleWithoutSignIn": "door",
+                    "staffSignIn": false,
+                    "letInAgain": "anyone",
+                    "reader": "barcode",
+                    "lookup": false,
+                    "offline": false,
+                    "whenOffline": "stop",
+                    "dailyAmount": 30,
+                    "hardLimit": false,
+                    "approvals": "managers",
+                    "tags": {
+                      "assign": "desk",
+                      "assignAll": "desk",
+                      "level": "off",
+                      "types": [
+                        "generic"
+                      ],
+                      "confirmBasic": "staff",
+                      "chooseSeconds": 0,
+                      "offlineRecordMaxAge": 30
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public",
+                    "sound": false,
+                    "customer": {
+                      "welcome": "Welcome to Northwind",
+                      "refusedLine": "Please see the front desk",
+                      "greet": false,
+                      "showReady": false,
+                      "showDraft": false
+                    }
+                  },
+                  "zoneIds": [
+                    "0193a1b2-7c00-7000-8000-000000000081"
+                  ],
+                  "timeZone": "America/Los_Angeles",
+                  "hold": null,
+                  "remoteApprovals": false,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "deviceCount": 1,
+                  "onlineCount": 1,
+                  "today": 142,
+                  "archivedAt": null,
+                  "devices": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdRestore",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "restore"
+        },
+        "description": "Makes an archived session editable again. It stays ended and its devices stay signed out. A repeat changes nothing.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_IN_USE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -253511,6 +254711,7 @@
           "SCANNING_DEVICE_CHANGED",
           "SCANNING_DEVICE_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
@@ -253793,6 +254994,7 @@
           "SCANNER_WATCH_NOT_FOUND",
           "SCANNING_DEVICE_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_PAUSED",
@@ -254001,10 +255203,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -254065,6 +255269,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -254317,10 +255522,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -254381,6 +255588,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -254633,10 +255841,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -254697,6 +255907,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -254838,6 +256049,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
           "UNAUTHENTICATED",
@@ -254973,6 +256185,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -255110,6 +256323,7 @@
           "SCANNER_WATCH_NOT_FOUND",
           "SCANNING_DEVICE_NOT_FOUND",
           "SCANNING_FOLLOWS_INVALID",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_PAUSED",
@@ -256106,22 +257320,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "sessionId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "staffId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "sessionId"
-                ]
+                "$ref": "#/components/schemas/ScannersPracticeSyncKitParams"
+              },
+              "example": {
+                "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                "staffId": "0193a1b2-7c00-7000-8000-000000000022"
               }
             }
           }
@@ -256132,95 +257335,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "liveSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "testSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "edition": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 32
-                    },
-                    "syncedAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "passId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "personaId": {
-                            "type": "string"
-                          },
-                          "templateId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "staffId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "generation": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "label": {
-                            "type": "string",
-                            "enum": [
-                              "Practice"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "passId",
-                          "personaId",
-                          "templateId",
-                          "staffId",
-                          "generation",
-                          "label"
-                        ]
-                      }
-                    },
-                    "unmirroredTemplateIds": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "droppedEvents": {
-                      "type": "boolean"
+                  "$ref": "#/components/schemas/ScannersPracticeSyncKitResponse"
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "mark": "Practice"
                     }
-                  },
-                  "required": [
-                    "liveSessionId",
-                    "testSessionId",
-                    "edition",
-                    "syncedAt",
-                    "passes",
-                    "unmirroredTemplateIds",
-                    "droppedEvents"
-                  ]
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false
                 }
               }
             }
@@ -256237,6 +257372,10 @@
           }
         },
         "operationId": "scanners.postScanPracticeKits",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "syncKit"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -256353,95 +257492,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "liveSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "testSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "edition": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 32
-                    },
-                    "syncedAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "passId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "personaId": {
-                            "type": "string"
-                          },
-                          "templateId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "staffId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "generation": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "label": {
-                            "type": "string",
-                            "enum": [
-                              "Practice"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "passId",
-                          "personaId",
-                          "templateId",
-                          "staffId",
-                          "generation",
-                          "label"
-                        ]
-                      }
-                    },
-                    "unmirroredTemplateIds": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "droppedEvents": {
-                      "type": "boolean"
+                  "$ref": "#/components/schemas/ScannersPracticeRetrieveKitResponse"
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "mark": "Practice"
                     }
-                  },
-                  "required": [
-                    "liveSessionId",
-                    "testSessionId",
-                    "edition",
-                    "syncedAt",
-                    "passes",
-                    "unmirroredTemplateIds",
-                    "droppedEvents"
-                  ]
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false
                 }
               }
             }
@@ -256458,6 +257529,10 @@
           }
         },
         "operationId": "scanners.getScanPracticeKitsBySessionId",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "retrieveKit"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -256523,14 +257598,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "chapter": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                }
+                "$ref": "#/components/schemas/ScannersPracticeResetParams"
+              },
+              "example": {
+                "chapter": "door-basics"
               }
             }
           }
@@ -256541,95 +257612,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "liveSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "testSessionId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "edition": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 32
-                    },
-                    "syncedAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "passId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "personaId": {
-                            "type": "string"
-                          },
-                          "templateId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "staffId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "generation": {
-                            "type": "integer",
-                            "minimum": 1
-                          },
-                          "label": {
-                            "type": "string",
-                            "enum": [
-                              "Practice"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "passId",
-                          "personaId",
-                          "templateId",
-                          "staffId",
-                          "generation",
-                          "label"
-                        ]
-                      }
-                    },
-                    "unmirroredTemplateIds": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "droppedEvents": {
-                      "type": "boolean"
+                  "$ref": "#/components/schemas/ScannersPracticeResetResponse"
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "mark": "Practice"
                     }
-                  },
-                  "required": [
-                    "liveSessionId",
-                    "testSessionId",
-                    "edition",
-                    "syncedAt",
-                    "passes",
-                    "unmirroredTemplateIds",
-                    "droppedEvents"
-                  ]
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false
                 }
               }
             }
@@ -256646,6 +257649,10 @@
           }
         },
         "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "reset"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -256764,72 +257771,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "scanId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "at": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "personaId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "outcome": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "enum": [
-                              "ok",
-                              "heads_up",
-                              "refused",
-                              null
-                            ]
-                          },
-                          "reason": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "label": {
-                            "type": "string",
-                            "enum": [
-                              "Practice"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "scanId",
-                          "at",
-                          "personaId",
-                          "outcome",
-                          "reason",
-                          "label"
-                        ]
-                      }
-                    },
-                    "resets": {
-                      "type": "integer",
-                      "minimum": 0
+                  "$ref": "#/components/schemas/ScannersPracticeListHistoryResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+                      "at": 1795570500000,
+                      "personaId": "0193a1b2-7c00-7000-8000-aee7f81f7a0e",
+                      "outcome": "ok",
+                      "reason": "Pass was voided at the desk.",
+                      "mark": "Practice"
                     }
-                  },
-                  "required": [
-                    "items",
-                    "resets"
-                  ]
+                  ],
+                  "resets": 16
                 }
               }
             }
@@ -256846,6 +257801,10 @@
           }
         },
         "operationId": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "listHistory"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -259976,10 +260935,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -260040,6 +261001,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -260273,10 +261235,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -260337,6 +261301,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -263631,10 +264596,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -263695,6 +264662,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",
@@ -263928,10 +264896,12 @@
           "SCANNING_FOLLOWS_INVALID",
           "SCANNING_HOLD_RANGE",
           "SCANNING_HOURS_NONE",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_CLOSED",
           "SCANNING_SESSION_CONFIG_REQUIRED",
           "SCANNING_SESSION_COUNTS_UNAVAILABLE",
+          "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_MODE",
           "SCANNING_SESSION_NOT_FOUND",
           "SCANNING_SESSION_OPEN",
@@ -263992,6 +264962,7 @@
           "SCAN_UNDO_SPENT",
           "SCREEN_ONLY",
           "SCREEN_REQUIRED",
+          "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "STAFF_EXTEND_LIMIT",

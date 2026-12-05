@@ -33,14 +33,13 @@ export async function scheduleInstance(
   if (instance.identityProjectionReleaseId === null) return 'blocked';
   const original = await getProjectionRetirementMetadata(
     ctx.env.DB,
+    scope,
     instance.identityProjectionReleaseId,
   );
   if (
     !original ||
     original.id !== instance.identityProjectionReleaseId ||
     original.accountId !== instance.accountId ||
-    original.orgId !== instance.orgId ||
-    original.mode !== instance.mode ||
     original.provider !== instance.provider ||
     original.templateId !== pass.templateId
   )

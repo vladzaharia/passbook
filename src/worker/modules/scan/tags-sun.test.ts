@@ -49,8 +49,8 @@ const retire = (...sets: SunKeyset[]) =>
       run(f.kit.env.DB, 'UPDATE nfc_tag_keysets SET disabled_at = 1 WHERE id = ?', [k.id]),
     ),
   );
-const uid7 = () =>
-  `04${(Math.random() * 2 ** 48).toString(16).replace('.', '').padEnd(12, '0').slice(0, 12)}`;
+let uidSeq = 0;
+const uid7 = () => `04d2${(++uidSeq).toString(16).padStart(10, '0')}`;
 
 /** A pass with a Secure tag enrolled at counter `ctr`, and a door. */
 async function setup(keyset: SunKeyset = ks, ctr = 5) {
@@ -83,6 +83,7 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
         slug: an.slug,
         keyVersion: 1,
         ctr: 61,
+        uidFixed: true,
         active: true,
       },
     });
@@ -103,7 +104,8 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
       uid: '08aaaaaa',
       uidRandom: true,
     });
-    expect(random).toEqual(res);
+    if (!res.ok) throw new Error('The vector read did not verify.');
+    expect(random).toEqual({ ...res, proof: { ...res.proof, uidFixed: false } });
     await retire(an);
   });
 

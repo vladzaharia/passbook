@@ -4293,6 +4293,7 @@ type CreatedScanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -6931,16 +6932,18 @@ type NfcKeysetsCreateBody = NfcKeysetsCreateParams
 type NfcKeysetsCreateParams = any
 
 type NfcKeysetsCreateParams1 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	Generate  bool   `json:"generate"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	Generate      bool   `json:"generate"`
 }
 
 type NfcKeysetsCreateParams2 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	MetaKey   string `json:"metaKey"`
-	FileKey   string `json:"fileKey"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	MetaKey       string `json:"metaKey"`
+	FileKey       string `json:"fileKey"`
 }
 
 type NfcKeysetsCreateParams3 struct {
@@ -21478,6 +21481,7 @@ type ScanSetupsCreateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21519,6 +21523,7 @@ type ScanSetupsListItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21572,6 +21577,7 @@ type ScanSetupsListResponseItemsItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21612,6 +21618,7 @@ type ScanSetupsRetrieveResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21718,6 +21725,7 @@ type ScanSetupsUpdateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22322,6 +22330,7 @@ type Scanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22573,6 +22582,94 @@ type ScannersPairingRetrieveResponse struct {
 
 type ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
+type ScannersPracticeListHistoryResponse struct {
+	Items  []ScannersPracticeListHistoryResponseItemsItem `json:"items"`
+	Resets int64                                          `json:"resets"`
+}
+
+type ScannersPracticeListHistoryResponseItemsItem struct {
+	ScanID    string  `json:"scanId"`
+	At        int64   `json:"at"`
+	PersonaID *string `json:"personaId"`
+	Outcome   *string `json:"outcome"`
+	Reason    *string `json:"reason"`
+	Mark      string  `json:"mark"`
+}
+
+type ScannersPracticeListHistoryResult = ScannersPracticeListHistoryResponse
+
+type ScannersPracticeResetParams struct {
+	Chapter *string `json:"chapter,omitempty"`
+}
+
+type ScannersPracticeResetResponse struct {
+	LiveSessionID         string                                    `json:"liveSessionId"`
+	TestSessionID         string                                    `json:"testSessionId"`
+	Edition               string                                    `json:"edition"`
+	SyncedAt              int64                                     `json:"syncedAt"`
+	Passes                []ScannersPracticeResetResponsePassesItem `json:"passes"`
+	UnmirroredTemplateIds []string                                  `json:"unmirroredTemplateIds"`
+	DroppedEvents         bool                                      `json:"droppedEvents"`
+}
+
+type ScannersPracticeResetResponsePassesItem struct {
+	PassID     string  `json:"passId"`
+	PersonaID  string  `json:"personaId"`
+	TemplateID string  `json:"templateId"`
+	StaffID    *string `json:"staffId"`
+	Generation int64   `json:"generation"`
+	Mark       string  `json:"mark"`
+}
+
+type ScannersPracticeRetrieveKitQuery struct {
+	StaffID *string `json:"staffId,omitempty"`
+}
+
+type ScannersPracticeRetrieveKitResponse struct {
+	LiveSessionID         string                                          `json:"liveSessionId"`
+	TestSessionID         string                                          `json:"testSessionId"`
+	Edition               string                                          `json:"edition"`
+	SyncedAt              int64                                           `json:"syncedAt"`
+	Passes                []ScannersPracticeRetrieveKitResponsePassesItem `json:"passes"`
+	UnmirroredTemplateIds []string                                        `json:"unmirroredTemplateIds"`
+	DroppedEvents         bool                                            `json:"droppedEvents"`
+}
+
+type ScannersPracticeRetrieveKitResponsePassesItem struct {
+	PassID     string  `json:"passId"`
+	PersonaID  string  `json:"personaId"`
+	TemplateID string  `json:"templateId"`
+	StaffID    *string `json:"staffId"`
+	Generation int64   `json:"generation"`
+	Mark       string  `json:"mark"`
+}
+
+type ScannersPracticeRetrieveKitResult = ScannersPracticeRetrieveKitResponse
+
+type ScannersPracticeSyncKitParams struct {
+	SessionID string  `json:"sessionId"`
+	StaffID   *string `json:"staffId,omitempty"`
+}
+
+type ScannersPracticeSyncKitResponse struct {
+	LiveSessionID         string                                      `json:"liveSessionId"`
+	TestSessionID         string                                      `json:"testSessionId"`
+	Edition               string                                      `json:"edition"`
+	SyncedAt              int64                                       `json:"syncedAt"`
+	Passes                []ScannersPracticeSyncKitResponsePassesItem `json:"passes"`
+	UnmirroredTemplateIds []string                                    `json:"unmirroredTemplateIds"`
+	DroppedEvents         bool                                        `json:"droppedEvents"`
+}
+
+type ScannersPracticeSyncKitResponsePassesItem struct {
+	PassID     string  `json:"passId"`
+	PersonaID  string  `json:"personaId"`
+	TemplateID string  `json:"templateId"`
+	StaffID    *string `json:"staffId"`
+	Generation int64   `json:"generation"`
+	Mark       string  `json:"mark"`
+}
+
 type ScannersRevokeResult = Scanner
 
 type ScannersRotateTokenQuery struct {
@@ -22806,6 +22903,8 @@ type ScanningSession struct {
 	DeviceCount     int64                   `json:"deviceCount"`
 	OnlineCount     int64                   `json:"onlineCount"`
 	Today           int64                   `json:"today"`
+	ArchivedAt      *int64                  `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                  `json:"lastActivityAt,omitempty"`
 }
 
 type ScanningSessionAccepts1 struct {
@@ -22842,6 +22941,8 @@ type ScanningSessionDetail struct {
 	DeviceCount     int64                               `json:"deviceCount"`
 	OnlineCount     int64                               `json:"onlineCount"`
 	Today           int64                               `json:"today"`
+	ArchivedAt      *int64                              `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                              `json:"lastActivityAt,omitempty"`
 	Devices         []ScanningDevice                    `json:"devices"`
 	Activity        []ScanningSessionDetailActivityItem `json:"activity,omitempty"`
 }
@@ -22993,6 +23094,8 @@ type ScanningSessionWindow struct {
 	OpensAt  *int64 `json:"opensAt"`
 	ClosesAt *int64 `json:"closesAt"`
 }
+
+type ScanningSessionsArchiveResult = ScanningSessionDetail
 
 type ScanningSessionsCreateParams struct {
 	OrgID    string                                `json:"orgId"`
@@ -23690,8 +23793,10 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
 type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 type ScanningSessionsListQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
-	Limit  *int64  `json:"limit,omitempty"`
+	Cursor        *string `json:"cursor,omitempty"`
+	Limit         *int64  `json:"limit,omitempty"`
+	Archived      *string `json:"archived,omitempty"`
+	InactiveSince *int64  `json:"inactiveSince,omitempty"`
 }
 
 type ScanningSessionsListResponse struct {
@@ -23720,6 +23825,8 @@ type ScanningSessionsOverrideHoursParams3 struct {
 }
 
 type ScanningSessionsOverrideHoursResult = ScanningSessionDetail
+
+type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
 

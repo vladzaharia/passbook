@@ -17545,6 +17545,82 @@
   }
  },
  {
+  "id": "scanners.getScanPracticeKitsBySessionId",
+  "call": "scanners.practice.retrieve_kit",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-practice/kits/{sessionId}",
+  "pathParams": [
+   {
+    "name": "sessionId",
+    "py": "session_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "liveSessionId": "x",
+   "testSessionId": "x",
+   "edition": "x",
+   "syncedAt": 0,
+   "passes": [
+    {
+     "passId": "x",
+     "personaId": "x",
+     "templateId": "x",
+     "staffId": "x",
+     "generation": 0,
+     "mark": "Practice"
+    }
+   ],
+   "unmirroredTemplateIds": [
+    "x"
+   ],
+   "droppedEvents": false
+  }
+ },
+ {
+  "id": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
+  "call": "scanners.practice.list_history",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history",
+  "pathParams": [
+   {
+    "name": "sessionId",
+    "py": "session_id",
+    "integer": false
+   },
+   {
+    "name": "staffId",
+    "py": "staff_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "scanId": "x",
+     "at": 0,
+     "personaId": "x",
+     "outcome": "ok",
+     "reason": "x",
+     "mark": "Practice"
+    }
+   ],
+   "resets": 0
+  }
+ },
+ {
   "id": "scanners.getScanSetups",
   "call": "scan_setups.list",
   "published": true,
@@ -19506,6 +19582,106 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdArchive",
+  "call": "scanning_sessions.archive",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/archive",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
   "id": "scanners.postScanningSessionsByIdDevices",
   "call": "scanning_sessions.devices.create",
   "published": true,
@@ -20031,6 +20207,106 @@
   "body": {
    "action": "close"
   },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdRestore",
+  "call": "scanning_sessions.restore",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/restore",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
   "binary": false,
   "idempotent": false,
   "raw": false,

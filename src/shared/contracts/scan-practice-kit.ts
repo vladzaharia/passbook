@@ -14,7 +14,7 @@ export const PracticeKitPassSchema = z.object({
   /** `null`: a shared printed pass. */
   staffId: IdSchema.nullable(),
   generation: z.number().int().min(1),
-  label: z.literal('Practice'),
+  mark: z.literal('Practice'),
 });
 
 export const PracticeKitSchema = z.object({
@@ -44,7 +44,7 @@ export const PracticeHistoryItemSchema = z.object({
   personaId: z.string().nullable(),
   outcome: z.enum(['ok', 'heads_up', 'refused']).nullable(),
   reason: z.string().nullable(),
-  label: z.literal('Practice'),
+  mark: z.literal('Practice'),
 });
 export const PracticeHistorySchema = z.object({
   items: z.array(PracticeHistoryItemSchema),

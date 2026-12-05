@@ -13,11 +13,11 @@ describe('ChangeRolesDialog', () => {
       <ChangeRolesDialog member={member()} name="Ada Lovelace" onClose={onClose} onSave={onSave} />,
     );
     const dialog = await screen.findByRole('dialog', { name: 'Change roles for Ada Lovelace' });
-    expect(within(dialog).getByRole('checkbox', { name: 'Template author' })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Designer' })).toBeChecked();
     expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
     expect((await axe(dialog)).violations).toEqual([]);
     const user = userEvent.setup();
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Pass operator' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ id: 'member-1' }), [
@@ -39,10 +39,10 @@ describe('ChangeRolesDialog', () => {
     );
     const dialog = await screen.findByRole('dialog');
     const user = userEvent.setup();
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Organization admin' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Admin' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled());
     expect(onClose).not.toHaveBeenCalled();
-    expect(within(dialog).getByRole('checkbox', { name: 'Organization admin' })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Admin' })).toBeChecked();
   });
 });

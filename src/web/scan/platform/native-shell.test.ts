@@ -26,7 +26,7 @@ describe('native shell', () => {
   it('lists the shell features in hello', () => {
     const { sent } = setup();
     expect(sent[0]?.features).toEqual(
-      expect.arrayContaining(['nativeSignIn', 'shell', 'crashReports', 'lockTask']),
+      expect.arrayContaining(['nativeSignIn', 'shell', 'crashReports', 'lockTask', 'deviceMode']),
     );
     expect(sent[0]?.features).not.toContain('insets');
   });
@@ -286,5 +286,23 @@ describe('native shell', () => {
     await p;
     emit({ event: 'signInEnded', id, outcome: 'cancelled' });
     expect(log).toHaveBeenCalledWith('scan.native_shell_late_result');
+  });
+});
+
+describe('device mode hint', () => {
+  it('sends the hint with an id once the app advertised deviceMode', () => {
+    const { client, ready, ops } = setup();
+    ready(['deviceMode']);
+    expect(client.shell.deviceModeHint()).toBe(true);
+    expect(ops('deviceMode')).toHaveLength(1);
+    expect(ops('deviceMode')[0]).toMatchObject({ op: 'deviceMode', id: expect.any(String) });
+  });
+
+  it('sends nothing when the app did not advertise deviceMode', () => {
+    const { client, ready, sent } = setup();
+    ready(['scanAck']);
+    const before = sent.length;
+    expect(client.shell.deviceModeHint()).toBe(false);
+    expect(sent.length).toBe(before);
   });
 });

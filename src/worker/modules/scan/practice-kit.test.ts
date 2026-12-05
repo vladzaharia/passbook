@@ -47,11 +47,11 @@ it('creates a labelled Test mirror and leaves Live untouched', async () => {
   const body = (await res.json()) as {
     testSessionId: string;
     edition: string;
-    passes: { personaId: string; staffId: string | null; label: string; passId: string }[];
+    passes: { personaId: string; staffId: string | null; mark: string; passId: string }[];
   };
   expect(body.edition).toMatch(/^[0-9A-F]{4}$/);
   expect(body.passes.map((p) => p.personaId).sort()).toEqual(['p1', 'p2']);
-  expect(body.passes.every((p) => p.label === 'Practice')).toBe(true);
+  expect(body.passes.every((p) => p.mark === 'Practice')).toBe(true);
   const mirror = await first<{ mode: string; accepts: string }>(
     kit.env.DB,
     'SELECT mode,accepts FROM scanning_sessions WHERE id=?',

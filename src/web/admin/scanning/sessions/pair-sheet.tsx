@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ADD_SCANNER_LABEL } from '@/shared/copy/scan-setup.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
+import { runFresh } from '@/web/lib/step-up.ts';
 import { Button, Callout, Dialog, DialogContent, Select, toast } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
 import { PAIRING_POLL_MS } from '../scanner-api.ts';
@@ -71,7 +73,7 @@ export function PairSheet({
   const live = useRef<string | null>(null);
   const row = useRef<Row | null>(null);
 
-  const next = useCallback(async () => {
+  const mint = useCallback(async () => {
     setError('');
     try {
       const made = await add.mutateAsync({ surface: 'phone' });
@@ -86,12 +88,30 @@ export function PairSheet({
       setError(errorMessage(cause));
     }
   }, [add, revoke]);
+  // A mint needs a recent sign-in: ask first, with the mint as the retry.
+  const next = useCallback(
+    () => runFresh(mint, { label: ADD_SCANNER_LABEL }).then(() => undefined),
+    [mint],
+  );
 
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  const revokeRef = useRef(revoke);
+  revokeRef.current = revoke;
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void next();
-  }, [next]);
+    closed.current = false;
+    if (!started.current) {
+      started.current = true;
+      void nextRef.current();
+    }
+    // Unmount without Close (route change, sign-out) still drops the live code.
+    return () => {
+      closed.current = true;
+      const id = live.current;
+      live.current = null;
+      if (id) void revokeRef.current.mutateAsync(id).catch(() => undefined);
+    };
+  }, []);
 
   const onPaired = useCallback(
     (id: string) => {
@@ -121,7 +141,7 @@ export function PairSheet({
         size="lg"
         footer={<Button onClick={close}>{paired.length ? 'Done' : 'Close'}</Button>}
       >
-        <div className="grid gap-4">
+        <div className="wl-pair-sheet grid gap-4">
           {error ? (
             <Callout tone="danger">
               {error}{' '}

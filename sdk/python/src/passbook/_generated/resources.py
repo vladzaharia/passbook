@@ -1098,7 +1098,7 @@ class PlatformSettingsResource:
         body: m.PlatformSettingsUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformSettingsUpdateResult:
-        """Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`"""
+        """Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`"""
         return self._core.request("PUT", "/api/v1/platform/settings", body=body, result=m.PlatformSettingsUpdateResult, **opts)
 
 
@@ -2562,6 +2562,14 @@ class ScanningSessionsResource:
         self._core = core
         self.devices = ScanningSessionsDevicesResource(core)
 
+    def archive(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsArchiveResult:
+        """Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/archive", result=m.ScanningSessionsArchiveResult, **opts)
+
     def kiosk_presets(
         self,
         **opts: _Unpack[RequestOptions],
@@ -2574,10 +2582,12 @@ class ScanningSessionsResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
+        archived: _Literal["0", "1", "true", "false"] | None = None,
+        inactive_since: int | None | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ScanningSession]:
         """Scanning sessions `GET /api/v1/scanning-sessions`"""
-        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit, "archived": archived, "inactiveSince": inactive_since}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
 
     def override_hours(
         self,
@@ -2587,6 +2597,14 @@ class ScanningSessionsResource:
     ) -> m.ScanningSessionsOverrideHoursResult:
         """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
+
+    def restore(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsRestoreResult:
+        """Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/restore", result=m.ScanningSessionsRestoreResult, **opts)
 
     def retrieve(
         self,
@@ -4655,6 +4673,104 @@ class ScanHostsResource:
         return self._core.request("PATCH", f"/api/v1/scan-hosts/{_p(id)}", body=body, result=m.ScanHostsUpdateResult, **opts)
 
 
+class ScannersPracticeResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list_history(
+        self,
+        session_id: str,
+        staff_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersPracticeListHistoryResult:
+        """Practice history `GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history`"""
+        return self._core.request("GET", f"/api/v1/scan-practice/kits/{_p(session_id)}/staff/{_p(staff_id)}/history", result=m.ScannersPracticeListHistoryResult, **opts)
+
+    def retrieve_kit(
+        self,
+        session_id: str,
+        *,
+        staff_id: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersPracticeRetrieveKitResult:
+        """Practice kit `GET /api/v1/scan-practice/kits/{sessionId}`"""
+        return self._core.request("GET", f"/api/v1/scan-practice/kits/{_p(session_id)}", query={"staffId": staff_id}, result=m.ScannersPracticeRetrieveKitResult, **opts)
+
+
+class ScannersPairingResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        *,
+        restore: _Literal["true"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersPairingCreateResult:
+        """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersPairingRetrieveResult:
+        """Poll a pairing `GET /api/v1/scanners/{id}/pairing`"""
+        return self._core.request("GET", f"/api/v1/scanners/{_p(id)}/pairing", result=m.ScannersPairingRetrieveResult, **opts)
+
+
+class ScannersResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.practice = ScannersPracticeResource(core)
+        self.pairing = ScannersPairingResource(core)
+
+    def create(
+        self,
+        body: m.ScannersCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersCreateResult:
+        """Create a scanner (a device comes with a pairing code) `POST /api/v1/scanners`"""
+        return self._core.request("POST", "/api/v1/scanners", body=body, result=m.ScannersCreateResult, **opts)
+
+    def revoke(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersRevokeResult:
+        """Remove a scanner from use `POST /api/v1/scanners/{id}/revoke`"""
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/revoke", result=m.ScannersRevokeResult, **opts)
+
+    def rotate_token(
+        self,
+        id: str,
+        *,
+        restore: _Literal["true"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersRotateTokenResult:
+        """A till token, shown once (replaces the old one) `POST /api/v1/scanners/{id}/token`"""
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/token", query={"restore": restore}, result=m.ScannersRotateTokenResult, **opts)
+
+    def set_mode(
+        self,
+        id: str,
+        body: m.ScannersSetModeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersSetModeResult:
+        """Go live or move to test mode `POST /api/v1/scanners/{id}/mode`"""
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/mode", body=body, result=m.ScannersSetModeResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScannersUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScannersUpdateResult:
+        """Edit a scanner `PATCH /api/v1/scanners/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
+
+
 class ScanSetupsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4836,79 +4952,6 @@ class TerminalResource:
     ) -> m.TerminalSignOutEverywhereResult:
         """Sign someone out: out of every place, and collect a lent tag `POST /api/v1/scan/sign-out`"""
         return self._core.request("POST", "/api/v1/scan/sign-out", body=body, result=m.TerminalSignOutEverywhereResult, **opts)
-
-
-class ScannersPairingResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def create(
-        self,
-        id: str,
-        *,
-        restore: _Literal["true"] | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersPairingCreateResult:
-        """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
-
-    def retrieve(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersPairingRetrieveResult:
-        """Poll a pairing `GET /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("GET", f"/api/v1/scanners/{_p(id)}/pairing", result=m.ScannersPairingRetrieveResult, **opts)
-
-
-class ScannersResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-        self.pairing = ScannersPairingResource(core)
-
-    def create(
-        self,
-        body: m.ScannersCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersCreateResult:
-        """Create a scanner (a device comes with a pairing code) `POST /api/v1/scanners`"""
-        return self._core.request("POST", "/api/v1/scanners", body=body, result=m.ScannersCreateResult, **opts)
-
-    def revoke(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersRevokeResult:
-        """Remove a scanner from use `POST /api/v1/scanners/{id}/revoke`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/revoke", result=m.ScannersRevokeResult, **opts)
-
-    def rotate_token(
-        self,
-        id: str,
-        *,
-        restore: _Literal["true"] | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersRotateTokenResult:
-        """A till token, shown once (replaces the old one) `POST /api/v1/scanners/{id}/token`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/token", query={"restore": restore}, result=m.ScannersRotateTokenResult, **opts)
-
-    def set_mode(
-        self,
-        id: str,
-        body: m.ScannersSetModeBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersSetModeResult:
-        """Go live or move to test mode `POST /api/v1/scanners/{id}/mode`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/mode", body=body, result=m.ScannersSetModeResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        body: m.ScannersUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScannersUpdateResult:
-        """Edit a scanner `PATCH /api/v1/scanners/{id}`"""
-        return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
 class ScansResource:
@@ -5622,11 +5665,11 @@ class Resources:
         self.scan_events = ScanEventsResource(core)
         self.scan_help = ScanHelpResource(core)
         self.scan_hosts = ScanHostsResource(core)
+        self.scanners = ScannersResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)
         self.scan_zones = ScanZonesResource(core)
         self.terminal = TerminalResource(core)
-        self.scanners = ScannersResource(core)
         self.scans = ScansResource(core)
         self.templates = TemplatesResource(core)
         self.template_imports = TemplateImportsResource(core)

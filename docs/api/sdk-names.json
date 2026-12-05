@@ -2815,6 +2815,14 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "resource": "scanners.practice",
+    "method": "retrieveKit"
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "resource": "scanners.practice",
+    "method": "listHistory"
+  },
   "scanners.getScanSetups": {
     "resource": "scanSetups",
     "method": "list"
@@ -2877,6 +2885,14 @@
     "resource": "scanningSessions.devices",
     "method": "update"
   },
+  "scanners.postScanPracticeKits": {
+    "resource": "scanners.practice",
+    "method": "syncKit"
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "resource": "scanners.practice",
+    "method": "reset"
+  },
   "scanners.postScanSetups": {
     "resource": "scanSetups",
     "method": "create"
@@ -2929,9 +2945,17 @@
     "resource": "scanningSessions.devices",
     "method": "create"
   },
+  "scanners.postScanningSessionsByIdArchive": {
+    "resource": "scanningSessions",
+    "method": "archive"
+  },
   "scanners.postScanningSessionsByIdHold": {
     "resource": "scanningSessions",
     "method": "overrideHours"
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "resource": "scanningSessions",
+    "method": "restore"
   },
   "scanners.postScanningSessionsJoin": {
     "resource": "scanningSessions",
