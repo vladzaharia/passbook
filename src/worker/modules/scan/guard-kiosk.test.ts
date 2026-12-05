@@ -66,7 +66,9 @@ describe('the kiosk gate: default deny', () => {
         k.headers,
       );
       const code = await codeOf(res);
-      if (allowed.has(key)) expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
+      // The one route outside the list: a device switched from Scanner drains its queue here (batch-kiosk-drain.test.ts).
+      if (key === 'POST /scan/batch') expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
+      else if (allowed.has(key)) expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
       else expect([key, res.status, code]).toEqual([key, 403, 'KIOSK_NOT_ALLOWED']);
     }
     expect(seen).toContain('GET /scan/help');

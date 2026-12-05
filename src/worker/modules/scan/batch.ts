@@ -10,7 +10,7 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { isScreenRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isScreenRole } from '../../../shared/scan-roles.ts';
 import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import { checkRateLimit } from '../../platform/rate-limit.ts';
@@ -139,7 +139,10 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
-  const screen = !!actor.scanner && isScreenRole(actor.scanner.deviceRole);
+  // A kiosk reaching `/batch` (not its own `/kiosk/batch`) is a door's queue drained after a switch: it is judged like a screen's.
+  const screen =
+    !!actor.scanner &&
+    (isScreenRole(actor.scanner.deviceRole) || (!via && isKioskRole(actor.scanner.deviceRole)));
   // A screen has no signed-in person: the role the door runs under without one, if its settings name one.
   const screenRole = screen ? (actor.role ?? actor.settings.roleWithoutSignIn ?? null) : null;
   if (screen && actor.scanner) {

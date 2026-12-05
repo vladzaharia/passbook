@@ -20,6 +20,8 @@ import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
 
 const ALLOWED = new Set(KIOSK_ALLOWED_ENDPOINTS.map((e) => `${e.method} ${e.path}`));
+/** A device switched to Kiosk drains the queue it made as a Scanner here; `syncBatch` bars every read the switch window does not cover. */
+const DRAIN = 'POST /scan/batch';
 /** What a paused kiosk refuses, from the allow-list's own `paused` field. */
 const WHEN_RUNNING = new Set(
   KIOSK_ALLOWED_ENDPOINTS.filter((e) => e.paused === 'refuse').map((e) => `${e.method} ${e.path}`),
@@ -49,7 +51,8 @@ export const patternsOf = (c: Context<AppBindings>): string[] =>
 
 /** Whether the router would run only allowed handlers: it runs the first match, so each one counts. */
 export const routeAllowed = (method: string, patterns: readonly string[]): boolean =>
-  patterns.length > 0 && patterns.every((p) => ALLOWED.has(`${method} ${p}`));
+  patterns.length > 0 &&
+  patterns.every((p) => ALLOWED.has(`${method} ${p}`) || `${method} ${p}` === DRAIN);
 
 /** Sets the role of a kiosk request: only a signed-in person has one, and only on a staff route. */
 export function kioskRole(actor: ScanActor, gate: KioskGate): void {
