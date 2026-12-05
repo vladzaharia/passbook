@@ -71,7 +71,7 @@ test('a help request raised at the kiosk ends when staff mark it handled', async
 
 test('a kiosk token is refused on an endpoint outside the kiosk allow-list', async () => {
   const refused = await page.evaluate(async () => {
-    const res = await fetch('/api/v1/scan/session', { credentials: 'same-origin' });
+    const res = await fetch('/api/v1/scan/roster', { credentials: 'same-origin' });
     return { status: res.status, code: ((await res.json()) as { code?: string }).code };
   });
   expect(refused).toEqual({ status: 403, code: 'KIOSK_NOT_ALLOWED' });
