@@ -57,7 +57,9 @@ export async function offboardPlan(ctx: ServiceContext, userId: string): Promise
     sponsorships: sponsorOrgs.map((s) => ({
       org: { id: s.org_id, name: orgs.get(s.org_id)?.name ?? '' },
     })),
-    grants: grants.map((g) => g.role),
+    grants: grants
+      .map((g) => g.role)
+      .filter((r): r is OffboardPlan['grants'][number] => r !== 'beta'),
     personalKeys: await livePersonalKeyCount(
       db,
       memberships.map((m) => m.membership_id),
