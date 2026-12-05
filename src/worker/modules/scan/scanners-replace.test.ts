@@ -135,8 +135,8 @@ describe('replacing a device', () => {
     const insert = (other: string) =>
       run(
         env.DB,
-        `INSERT INTO scanners (id, org_id, mode, kind, device_role, name, time_zone, created_at, updated_at, replaces_id)
-         VALUES (?, ?, 'live', 'device', 'scan', ?, 'UTC', 1, 1, ?)`,
+        `INSERT INTO scanners (id, org_id, mode, kind, device_role, name, settings, time_zone, created_at, updated_at, replaces_id)
+         VALUES (?, ?, 'live', 'device', 'scan', ?, '{}', 'UTC', 1, 1, ?)`,
         [f.ids.id(), orgId, `Row ${f.ids.token(3)}`, other],
       );
     await expect(insert(foreign.id)).rejects.toThrow(/same org and mode/);
@@ -187,7 +187,7 @@ describe('replacing a device', () => {
         roles: ['admin', 'user'],
         authTime: clock.now() - 11 * 60_000,
       });
-      await expectProblem(await mint(fresh.body.id, old.id, stale), 403, 'STEP_UP_REQUIRED');
+      await expectProblem(await mint(fresh.body.id, old.id, stale), 403, 'APP_SESSION_STEP_UP');
     } finally {
       fake.stores.sessions.resolve = resolve;
     }
