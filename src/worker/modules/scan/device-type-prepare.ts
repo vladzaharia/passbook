@@ -134,7 +134,12 @@ export async function prepareSwitch(
   const stored = parsed.data;
   const same = stored.display?.arrangement;
   const wanted = input.arrangement ?? (to === 'scanner' || to === 'operator' ? same : undefined);
-  const storedSettings = JSON.parse(device.settings) as Record<string, unknown>;
+  const storedRaw: unknown = JSON.parse(device.settings);
+  // A value that is not an object holds no lock: treat it as empty settings.
+  const storedSettings =
+    typeof storedRaw === 'object' && storedRaw !== null && !Array.isArray(storedRaw)
+      ? (storedRaw as Record<string, unknown>)
+      : {};
   const storedKiosk = KioskDeviceSettingsSchema.safeParse(storedSettings.kiosk);
   const kioskStored = storedKiosk.success ? storedKiosk.data : undefined;
   const kioskNext = to === 'kiosk' ? (input.kiosk ?? kioskStored) : undefined;

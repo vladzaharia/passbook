@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "GET /api/v1/scan-help 200.items[].needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200|0.deviceName: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.deviceName: field added",
+      "note": "The name of the device that asked, for the responder."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200|0.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.needsLevel: field added",
+      "note": "The assurance level the decision needs."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200|0.request.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.request.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200|0.requesterName: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.requesterName: field added",
+      "note": "The first name and last initial of the staff member who asked, for the responder."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200|0.summary: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.summary: field added",
+      "note": "What the responder is asked to approve, rendered by the server."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200|0.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200|0.needsLevel: field added",
+      "note": "The assurance level the decision needs."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200|0.reachable: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200|0.reachable: field added",
+      "note": "Whether at least one online responder device can reach the needed level; false means a manager must come in person."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200|0.request.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200|0.request.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200|0.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200|0.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.needsLevel: enum value null added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.needsLevel: enum value null added",
+      "note": "Null when the request needs no level beyond the approver's own."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.staff.assurance.stepUntil: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.staff.assurance.stepUntil: field added",
+      "note": "When the signed-in staff member's step-up lapses unless they act; absent with no live step-up."
+    }
+  ]
+}
