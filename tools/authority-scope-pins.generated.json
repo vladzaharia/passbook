@@ -206,6 +206,8 @@
       "pass_events:ab54fbcb111e",
       "pass_notes:a78a2119f896",
       "roll_calls:64348c6387af",
+      "scan_gates:7c35134d98a0",
+      "scan_presence:176032c2689b",
       "scans:b9e37001ebbc"
     ],
     "src/worker/modules/sandbox/repo.ts": [
@@ -281,7 +283,7 @@
     "src/worker/modules/passes/repo-ops-retention.ts": "c98b4e8bbcc5",
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
-    "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
+    "src/worker/modules/retention/repo-sweep.ts": "a6441bd4d877",
     "src/worker/modules/scan/repo-act-claim.ts": "042772fcfa47",
     "src/worker/modules/scan/repo-counts.ts": "8597ecc8af80",
     "src/worker/modules/scan/repo-scans.ts": "73f61c681eb8",

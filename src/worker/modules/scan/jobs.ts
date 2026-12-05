@@ -233,6 +233,8 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const offline = await sweepClass(ctx, 'scans', undefined, 'scan_offline', byEpoch);
   const notes = await sweepClass(ctx, 'scans', undefined, 'pass_notes', byEpoch);
   const help = await sweepClass(ctx, 'scans', undefined, 'scan_help', byEpoch);
+  const gates = await sweepClass(ctx, 'scans', undefined, 'scan_gates', byEpoch);
+  const presence = await sweepClass(ctx, 'scans', undefined, 'scan_presence', byEpoch);
   const test = await purgeTestScans(ctx, now - settings['sandbox.purgeDays'] * DAY);
   const testNotes = await deleteNotesBefore(
     ctx.env.DB,
@@ -253,6 +255,8 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     testNotes,
     help,
     testHelp,
+    gates,
+    presence,
     overrides,
   });
   await sweepEnrollments(ctx);

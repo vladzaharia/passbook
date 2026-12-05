@@ -5695,6 +5695,15 @@
       ]
     },
     {
+      "code": "ORG_EXPORT_AUDIT_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "org-lifecycle"
+      ]
+    },
+    {
       "code": "ORG_EXPORT_FAILED",
       "statuses": [
         500
