@@ -13,11 +13,13 @@ import {
   purgesIn,
   retentionSnapshot,
 } from './repo-retention-audit.ts';
+import { writeAnchor } from './retention-audit-anchor.ts';
 import { type AuditBase, type AuditTally, FOUND_CAP } from './retention-audit-job.ts';
 import {
   addDigest,
+  checkpointFlags,
+  jsonList,
   signCheckpoint,
-  verifyCheckpoint,
   verifyPurge,
   ZERO_DIGEST,
 } from './retention-seal.ts';
@@ -40,29 +42,7 @@ export const EMPTY_TALLY: AuditTally = {
   taken: ZERO_DIGEST,
 };
 
-const list = <T>(text: string, ok: (v: unknown) => v is T): T[] | null => {
-  try {
-    const v: unknown = JSON.parse(text);
-    return Array.isArray(v) && v.every(ok) ? v : null;
-  } catch {
-    return null;
-  }
-};
 const isInt = (v: unknown): v is number => Number.isInteger(v);
-const isKey = (v: unknown): v is string => typeof v === 'string';
-
-const bodyOf = (c: CheckpointRow, flagged: readonly string[]) => ({
-  id: c.id,
-  at: c.at,
-  maxSeq: c.max_seq,
-  purgeN: c.purge_n,
-  sealed: c.sealed,
-  prior: c.prior,
-  orphans: c.orphans,
-  findings: c.findings,
-  digest: c.digest,
-  flagged,
-});
 
 /**
  * The newest checkpoint whose signature holds and whose time has come. Rows that fail are paged past, up to
@@ -75,9 +55,8 @@ export async function verifiedCheckpoint(
   for (let page = 0; page < CANDIDATE_PAGES; page++) {
     const rows = await checkpointCandidates(ctx.env.DB, ctx.clock.now(), from, CANDIDATES);
     for (const c of rows) {
-      const flagged = list(c.flagged, isKey);
-      if (flagged && (await verifyCheckpoint(ctx.env, bodyOf(c, flagged), c.mac)))
-        return { row: c, flagged: new Set(flagged) };
+      const flagged = await checkpointFlags(ctx.env, c);
+      if (flagged) return { row: c, flagged };
     }
     if (rows.length < CANDIDATES) return null;
     from = rows.at(-1) ?? null;
@@ -104,7 +83,7 @@ async function signedPurges(
     if (page.length === 0) break;
     read += page.length;
     for (const p of page) {
-      const seqs = list(p.seqs, isInt);
+      const seqs = jsonList(p.seqs, isInt);
       const ok =
         seqs !== null &&
         new Set(seqs).size === seqs.length &&
@@ -147,7 +126,8 @@ export interface AuditRun {
  * at or below the old mark equals the checkpoint's; every seal at or below the old mark is still here or left
  * under a new signed purge; every sequence up to `upTo` above it is a live seal or one a new purge took. Then
  * counts checkpoint rows nobody signed, new proofs with no seal, and the walk's findings. A run whose base is no
- * longer the newest checkpoint (another run finished first) stops without a verdict.
+ * longer the newest checkpoint (another run finished first) stops without a verdict; one that finds no checkpoint
+ * at all alerts and stops.
  */
 export async function finishAudit(
   ctx: ServiceContext,
@@ -157,6 +137,19 @@ export async function finishAudit(
   const t = { ...tally };
   const prev = await verifiedCheckpoint(ctx);
   const was = prev?.row;
+  // A later run's checkpoint is newer than the base; no checkpoint at all means the base went.
+  if (!was && run.base) {
+    ctx.log.error('scan.retention_audit_base_lost', {
+      code: 'SCAN_RETENTION_BASE_LOST',
+      runId: run.runId,
+    });
+    await emailPlatformAdmins(
+      ctx,
+      SCAN_RETENTION_AUDIT_COPY.baseLostSubject,
+      SCAN_RETENTION_AUDIT_COPY.baseLostBody,
+    );
+    return { ok: false, tally: t };
+  }
   if ((was?.id ?? null) !== (run.base?.id ?? null)) {
     ctx.log.info('scan.retention_audit_superseded', { runId: run.runId });
     return { ok: true, tally: t };
@@ -212,7 +205,7 @@ export async function finishAudit(
     digest: addDigest(addDigest(t.below, t.above), t.taken, true),
     flagged: t.found.slice(0, FOUND_CAP),
   };
-  const written = await insertCheckpoint(ctx.env.DB, {
+  const row = {
     id: body.id,
     at: body.at,
     max_seq: body.maxSeq,
@@ -224,7 +217,10 @@ export async function finishAudit(
     digest: body.digest,
     flagged: JSON.stringify(body.flagged),
     mac: await signCheckpoint(ctx.env, body),
-  });
+  };
+  const written = await insertCheckpoint(ctx.env.DB, row);
+  // A redelivered message writes no head: the first delivery did, or the next run re-puts its base.
+  if (written) await writeAnchor(ctx, row);
   if (written && fresh === 0)
     ctx.log.info('scan.retention_audit_ok', { sealed: t.live, maxSeq: run.upTo, known: t.rows });
   return { ok: fresh === 0, tally: t };

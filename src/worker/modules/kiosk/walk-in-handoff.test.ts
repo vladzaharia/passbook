@@ -6,7 +6,7 @@ import { setupWalkIn } from './walk-in-test-fixtures.ts';
 let fx: Awaited<ReturnType<typeof setupWalkIn>>;
 let kiosk: Record<string, string>;
 const post = (b: unknown, h = kiosk) => fx.kit.post(h, '/kiosk/walk-in', b);
-type Answer = { screen: string; handoff?: { id: string } };
+type Answer = { screen: string; handoff?: { id: string; url?: string } };
 const answer = async (b: unknown) => (await (await post(b)).json()) as Answer;
 const rows = () =>
   all<{ id: string; revoked_at: number | null; opened_at: number | null }>(
@@ -68,9 +68,19 @@ describe('a replayed walk-in and its handoff', () => {
   });
 });
 
+describe('a handoff on a loopback base URL', () => {
+  it('is minted as http for local dev and e2e (K14 found it dropped as a ZodError)', async () => {
+    fx.kit.env.PUBLIC_BASE_URL = 'http://localhost:8787';
+    const res = await answer(fx.body());
+    expect(res.screen).toBe('welcome');
+    expect(res.handoff?.id).toBeTruthy();
+    expect(res.handoff?.url).toMatch(/^http:\/\/localhost:8787\/h\//);
+  });
+});
+
 describe('a handoff that fails the contract', () => {
   it('is dropped and logged by code; the walk-in still succeeds and retries leave one open row', async () => {
-    fx.kit.env.PUBLIC_BASE_URL = 'http://localhost:8787';
+    fx.kit.env.PUBLIC_BASE_URL = 'http://handoff.example.test';
     const sinks = (['log', 'info', 'warn', 'error'] as const).map((m) =>
       vi.spyOn(console, m).mockImplementation(() => undefined),
     );
@@ -86,6 +96,6 @@ describe('a handoff that fails the contract', () => {
     expect(await open()).toHaveLength(1);
     const text = JSON.stringify(sinks.flatMap((s) => s.mock.calls));
     expect(text).toContain('KIOSK_HANDOFF_FAILED');
-    expect(text).not.toContain('localhost');
+    expect(text).not.toContain('handoff.example.test');
   });
 });

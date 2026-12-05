@@ -1,46 +1,10 @@
 /* State colours shared by the scanner frame, result card, customer and kiosk screens, holder pages and
-   LiveCode. Six states per theme (success, caution, error, neutral, decide, offline): wash (camera tint), frame, text-on, border, sheet. Meaning rides on
-   the glyph and verdict word; the hue is secondary. LiveCode's --lc-* are aliases of the frame hues, re-declared wherever a scope swaps the hues
-   (var() resolves where it is declared). */
-:root {
-  --w-ok-wash: rgb(22 163 74 / 0.34);
-  --w-ok-frame: #15803d;
-  --w-ok-on: #0b3d1c;
-  --w-ok-bd: #a6dcb8;
-  --w-ok-sheet: #e6f6ec;
-  --w-warn-wash: rgb(245 158 11 / 0.36);
-  --w-warn-frame: #b45309;
-  --w-warn-on: #4a2c00;
-  --w-warn-bd: #f0cf94;
-  --w-warn-sheet: #fff3dc;
-  --w-bad-wash: rgb(220 38 38 / 0.34);
-  --w-bad-frame: #b91c1c;
-  --w-bad-on: #5c0f0f;
-  --w-bad-bd: #f0b4b4;
-  --w-bad-sheet: #fcebeb;
-  --w-neu-wash: rgb(2 132 199 / 0.3);
-  --w-neu-frame: #0369a1;
-  --w-neu-on: #082f49;
-  --w-neu-bd: #a9d3ea;
-  --w-neu-sheet: #ffffff;
-  --w-dec-wash: rgb(79 70 229 / 0.32);
-  --w-dec-frame: #4338ca;
-  --w-dec-on: #1e1b4b;
-  --w-dec-bd: #c4c0f2;
-  --w-dec-sheet: #ecebff;
-  --w-off-wash: rgb(107 114 128 / 0.3);
-  --w-off-frame: #6b7280;
-  --w-off-on: #1f2937;
-  --w-off-bd: #c9ccd2;
-  --w-off-sheet: #f1f2f4;
-  --lc-ok: var(--w-ok-frame);
-  --lc-caution: var(--w-warn-frame);
-  --lc-error: var(--w-bad-frame);
-  --lc-neutral: var(--w-neu-frame);
-  --lc-decide: var(--w-dec-frame);
-  --lc-offline: var(--w-off-frame);
-}
-
+   LiveCode: success, caution, error, neutral, decide and offline, each as wash (camera tint), frame,
+   text-on, border and sheet. Dark is the default and light follows wallet.css (prefers-color-scheme
+   or data-theme). Meaning rides on the glyph and verdict word; the hue is secondary. The scanner
+   hues differ on purpose from --pk-tone-*: they sit over live camera video. --lc-* alias the frame
+   hues and are re-declared wherever a scope swaps them (var() resolves where it is declared). */
+:root,
 [data-theme="dark"],
 .lc-on-dark {
   --w-ok-wash: rgb(52 211 105 / 0.32);
@@ -81,14 +45,79 @@
   --lc-offline: var(--w-off-frame);
 }
 
-/* A dark page holding a light surface (and the reverse) keeps its own hues. */
-[data-theme="dark"] .lc-on-light {
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --w-ok-wash: rgb(22 163 74 / 0.34);
+    --w-ok-frame: #15803d;
+    --w-ok-on: #0b3d1c;
+    --w-ok-bd: #a6dcb8;
+    --w-ok-sheet: #e6f6ec;
+    --w-warn-wash: rgb(245 158 11 / 0.36);
+    --w-warn-frame: #b45309;
+    --w-warn-on: #4a2c00;
+    --w-warn-bd: #f0cf94;
+    --w-warn-sheet: #fff3dc;
+    --w-bad-wash: rgb(220 38 38 / 0.34);
+    --w-bad-frame: #b91c1c;
+    --w-bad-on: #5c0f0f;
+    --w-bad-bd: #f0b4b4;
+    --w-bad-sheet: #fcebeb;
+    --w-neu-wash: rgb(2 132 199 / 0.3);
+    --w-neu-frame: #0369a1;
+    --w-neu-on: #082f49;
+    --w-neu-bd: #a9d3ea;
+    --w-neu-sheet: #ffffff;
+    --w-dec-wash: rgb(79 70 229 / 0.32);
+    --w-dec-frame: #4338ca;
+    --w-dec-on: #1e1b4b;
+    --w-dec-bd: #c4c0f2;
+    --w-dec-sheet: #ecebff;
+    --w-off-wash: rgb(107 114 128 / 0.3);
+    --w-off-frame: #6b7280;
+    --w-off-on: #1f2937;
+    --w-off-bd: #c9ccd2;
+    --w-off-sheet: #f1f2f4;
+    --lc-ok: var(--w-ok-frame);
+    --lc-caution: var(--w-warn-frame);
+    --lc-error: var(--w-bad-frame);
+    --lc-neutral: var(--w-neu-frame);
+    --lc-decide: var(--w-dec-frame);
+    --lc-offline: var(--w-off-frame);
+  }
+}
+
+[data-theme="light"],
+.lc-on-light {
+  --w-ok-wash: rgb(22 163 74 / 0.34);
   --w-ok-frame: #15803d;
+  --w-ok-on: #0b3d1c;
+  --w-ok-bd: #a6dcb8;
+  --w-ok-sheet: #e6f6ec;
+  --w-warn-wash: rgb(245 158 11 / 0.36);
   --w-warn-frame: #b45309;
+  --w-warn-on: #4a2c00;
+  --w-warn-bd: #f0cf94;
+  --w-warn-sheet: #fff3dc;
+  --w-bad-wash: rgb(220 38 38 / 0.34);
   --w-bad-frame: #b91c1c;
+  --w-bad-on: #5c0f0f;
+  --w-bad-bd: #f0b4b4;
+  --w-bad-sheet: #fcebeb;
+  --w-neu-wash: rgb(2 132 199 / 0.3);
   --w-neu-frame: #0369a1;
+  --w-neu-on: #082f49;
+  --w-neu-bd: #a9d3ea;
+  --w-neu-sheet: #ffffff;
+  --w-dec-wash: rgb(79 70 229 / 0.32);
   --w-dec-frame: #4338ca;
+  --w-dec-on: #1e1b4b;
+  --w-dec-bd: #c4c0f2;
+  --w-dec-sheet: #ecebff;
+  --w-off-wash: rgb(107 114 128 / 0.3);
   --w-off-frame: #6b7280;
+  --w-off-on: #1f2937;
+  --w-off-bd: #c9ccd2;
+  --w-off-sheet: #f1f2f4;
   --lc-ok: var(--w-ok-frame);
   --lc-caution: var(--w-warn-frame);
   --lc-error: var(--w-bad-frame);

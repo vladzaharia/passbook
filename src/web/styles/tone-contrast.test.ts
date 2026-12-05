@@ -136,19 +136,36 @@ describe('scanner state tokens', () => {
     ['dec', 'decide'],
     ['off', 'offline'],
   ] as const;
-  for (const [name, env] of THEMES.slice(0, 2)) {
-    const tokens = resolveTheme(rules, env);
+  type Env = Parameters<typeof resolveTheme>[1];
+  const scope = (cls: string) => {
+    const raw = new Map<string, string>();
+    for (const r of rules)
+      if (r.selector.split(',').some((s) => s.trim() === `.${cls}`))
+        for (const [k, v] of r.decls) raw.set(k, v);
+    const resolve = (v: string): string =>
+      v.replace(/var\((--[a-z0-9-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? ''));
+    return new Map([...raw].map(([k, v]) => [k, resolve(v)]));
+  };
+  const cases: [string, () => Map<string, string>][] = [
+    ...THEMES.map(([n, env]): [string, () => Map<string, string>] => [
+      n,
+      () => resolveTheme(rules, env as Env),
+    ]),
+    ['.lc-on-dark', () => scope('lc-on-dark')],
+    ['.lc-on-light', () => scope('lc-on-light')],
+  ];
+  for (const [name, load] of cases) {
+    const tokens = load();
     for (const [w, lc] of STATES) {
-      it(`reads text-on at 4.5:1 on the ${w} sheet and aliases --lc-${lc} (${name})`, () => {
+      it(`reads text-on at 4.5:1 and frame at 3:1 on the ${w} sheet, and aliases --lc-${lc} (${name})`, () => {
         const get = (token: string) => {
           const v = tokens.get(token);
           if (!v) throw new Error(`${token} is not defined in ${name}`);
           return v;
         };
-        expect(ratio(hex(get(`--w-${w}-on`)), hex(get(`--w-${w}-sheet`)))).toBeGreaterThanOrEqual(
-          4.5,
-        );
-        expect(ratio(hex(get(`--w-${w}-frame`)), hex(get('--w-neu-sheet')))).toBeGreaterThan(1);
+        const sheet = hex(get(`--w-${w}-sheet`));
+        expect(ratio(hex(get(`--w-${w}-on`)), sheet)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(hex(get(`--w-${w}-frame`)), sheet)).toBeGreaterThanOrEqual(3);
         expect(get(`--lc-${lc}`)).toBe(get(`--w-${w}-frame`));
       });
     }

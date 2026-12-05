@@ -16,6 +16,7 @@ import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { cn } from '../../../lib/cn.ts';
 import { useInsertHighlight } from '../../../lib/motion.ts';
+import { CredentialChips } from '../../../ui/credential-chip.tsx';
 import {
   Badge,
   Button,
@@ -31,6 +32,7 @@ import { RelTime, useNow } from '../../../ui/rel-time.tsx';
 import { usePassEvents } from './sync-api.ts';
 import {
   eventCodes,
+  eventCredential,
   eventDetail,
   eventLabel,
   groupEvents,
@@ -75,6 +77,13 @@ const DOT = {
   danger: 'border-danger-border bg-danger-subtle text-danger',
 } as const;
 
+function Chips({ e }: { e: PassEventDto }) {
+  const cred = eventCredential(e);
+  return cred ? (
+    <CredentialChips credential={cred.credential} unverified={cred.unverified} compact />
+  ) : null;
+}
+
 function Child({ e, now, zone }: { e: PassEventDto; now: number; zone: string | undefined }) {
   const detail = eventDetail(e);
   return (
@@ -82,6 +91,7 @@ function Child({ e, now, zone }: { e: PassEventDto; now: number; zone: string | 
       <span className="text-fg">{eventLabel(e)}</span>
       {e.device ? <span className="font-mono">{shortDevice(e.device)}</span> : null}
       {detail ? <span>{detail}</span> : null}
+      <Chips e={e} />
       {eventCodes(e) ? <span className="font-mono">{eventCodes(e)}</span> : null}
       <span className="ml-auto">
         <RelTime at={e.at} now={now} zone={zone} />
@@ -138,6 +148,11 @@ function Row({
           </span>
         </div>
         {detail ? <p className="line-clamp-2 text-xs break-words text-fg-muted">{detail}</p> : null}
+        {single ? (
+          <div className="mt-1 empty:hidden">
+            <Chips e={single} />
+          </div>
+        ) : null}
         {messageLinks && row.broadcastId ? (
           <Link
             to="/admin/messages/$broadcastId"
