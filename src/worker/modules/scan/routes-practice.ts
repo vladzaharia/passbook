@@ -69,6 +69,8 @@ register(
     method: 'get',
     path: '/kits/{sessionId}',
     summary: 'Practice kit',
+    description:
+      'The Test mirror of a Live scan session, with the persona passes for one staff member.',
     auth: READ,
     params: PracticeKitParamSchema,
     query: PracticeKitQuerySchema,
@@ -114,6 +116,8 @@ register(
     method: 'get',
     path: '/kits/{sessionId}/staff/{staffId}/history',
     summary: 'Practice history',
+    description:
+      "A staff member's practice scans on the Test mirror, newest first, and how many chapters were reset.",
     auth: READ,
     params: PracticeStaffParamSchema,
     response: PracticeHistorySchema,
