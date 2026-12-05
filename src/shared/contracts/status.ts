@@ -109,7 +109,7 @@ export const AdminIncidentSchema = PublicIncidentSchema.extend({
     .array(
       IncidentUpdateSchema.extend({
         postedBy: z.string().nullable(),
-        /** The author's name as an audit row shows it. Null for a removed author. */
+        /** The author's name as an audit row shows it. Null for a removed author or a name that looks like an address or token. */
         postedByLabel: z.string().nullable(),
       }),
     )
@@ -152,7 +152,7 @@ export const IncidentListQuerySchema = CursorQuerySchema.extend({
   component: z.enum([...IncidentComponentSchema.options, 'all']).optional(),
   audience: z.enum(['all', 'orgs']).optional(),
   /** Matches the title. */
-  q: z.string().trim().min(1).max(80).optional(),
+  q: z.preprocess((v) => (v === '' ? undefined : v), z.string().trim().min(1).max(80).optional()),
   limit: z.coerce.number().int().min(1).max(50).default(25),
 });
 export const PublicStatusSchema = z.object({

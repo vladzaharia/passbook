@@ -55,7 +55,10 @@ register(
     query: IncidentListQuerySchema,
     response: IncidentListSchema,
   },
-  async (c) => c.json(await listIncidents(serviceContext(c), c.req.valid('query'))),
+  async (c) =>
+    c.json(
+      await listIncidents(serviceContext(c), c.req.valid('query'), c.var.auth?.kind !== 'session'),
+    ),
 );
 register(
   statusIncidentRoutes,
@@ -68,7 +71,10 @@ register(
     params: IdParamSchema,
     response: AdminIncidentSchema,
   },
-  async (c) => c.json(await getIncident(serviceContext(c), c.req.valid('param').id)),
+  async (c) =>
+    c.json(
+      await getIncident(serviceContext(c), c.req.valid('param').id, c.var.auth?.kind !== 'session'),
+    ),
 );
 register(
   statusIncidentRoutes,

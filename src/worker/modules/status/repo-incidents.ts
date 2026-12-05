@@ -53,7 +53,7 @@ export const KNOWN = `audience IN ('all', 'orgs')`;
 const PUBLIC_WHERE = `audience = 'all' AND withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)`;
 
 const OPEN_FIRST = `(resolved_at IS NULL AND withdrawn_at IS NULL) DESC, started_at DESC`;
-/** The admin list order: total, so a keyset cursor never skips or repeats a row. */
+/** The admin list order: total for a fixed table. A row that closes between pages can appear again in the closed band. */
 export const ADMIN_ORDER = `${OPEN_FIRST}, id DESC`;
 
 export async function publicIncidents(
@@ -84,8 +84,9 @@ export async function adminRead(
   db: D1Database,
   where: string,
   params: (string | number)[],
-  limit: number,
+  limitRaw: number,
 ): Promise<{ notes: IncidentRow[]; updates: UpdateRow[]; targets: TargetRow[] }> {
+  const limit = Math.max(1, Math.min(101, Math.trunc(limitRaw)));
   const ids = `SELECT id FROM status_incidents WHERE ${where} ORDER BY ${ADMIN_ORDER} LIMIT ${limit}`;
   const [notes, updates, targets] = await db.batch([
     stmt(

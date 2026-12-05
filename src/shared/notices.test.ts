@@ -57,6 +57,15 @@ describe('incidentSurfaces', () => {
     );
     expect(old).toMatchObject({ publicPage: false, consoleBanner: false });
   });
+  it('keeps a resolved incident on the public page up to and including the window edge, as the SQL does', () => {
+    const edge = incidentSurfaces({ ...open, resolvedAt: NOW - PUBLIC_RESOLVED_DAYS * DAY }, NOW);
+    expect(edge.publicPage).toBe(true);
+    const past = incidentSurfaces(
+      { ...open, resolvedAt: NOW - PUBLIC_RESOLVED_DAYS * DAY - 1 },
+      NOW,
+    );
+    expect(past.publicPage).toBe(false);
+  });
   it('shows a withdrawn incident nowhere', () => {
     expect(incidentSurfaces({ ...open, withdrawnAt: NOW }, NOW)).toEqual({
       publicPage: false,

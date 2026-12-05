@@ -13,6 +13,7 @@ export const PUBLIC_RESOLVED_DAYS = 14;
 /** How long the console banner keeps a resolved incident. */
 export const BANNER_RESOLVED_HOURS = 24;
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 
 export interface IncidentSurfaceInput {
   audience: 'all' | 'orgs';
@@ -42,15 +43,19 @@ export function affectsScanning(component: Component, impact: Impact): boolean {
   );
 }
 
-/** Where an incident shows right now. One rule for the list, the detail page, the wizard review and the tests. */
+/**
+ * Where an incident shows right now: eligible for, not guaranteed. The readers cap their lists (20 public, 20 org,
+ * 3 scanner) and the banner shows one notice at a time. One rule for the list,
+ * the detail page, the wizard review and the tests.
+ */
 export function incidentSurfaces(n: IncidentSurfaceInput, now: number): IncidentSurfaces {
   if (n.withdrawnAt !== null)
     return { publicPage: false, consoleBanner: false, scanners: false, dismissible: false };
   const open = n.resolvedAt === null;
   const since = n.resolvedAt === null ? 0 : now - n.resolvedAt;
   return {
-    publicPage: n.audience === 'all' && (open || since < PUBLIC_RESOLVED_DAYS * DAY),
-    consoleBanner: open || since < (BANNER_RESOLVED_HOURS * DAY) / 24,
+    publicPage: n.audience === 'all' && (open || since <= PUBLIC_RESOLVED_DAYS * DAY),
+    consoleBanner: open || since < BANNER_RESOLVED_HOURS * HOUR,
     scanners: open && affectsScanning(n.component, n.impact),
     dismissible: !(open && n.impact === 'outage'),
   };
