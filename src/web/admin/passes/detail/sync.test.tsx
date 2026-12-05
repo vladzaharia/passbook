@@ -174,6 +174,29 @@ describe('Sync log tab', () => {
     expect(within(log).getByTestId('cred-rolling')).toHaveAttribute('data-tone', 'teal');
   });
 
+  it('shows no PIN chip for a staff PIN read, only the factor', async () => {
+    await renderApp('/admin/passes/p1?tab=sync', {
+      session: 'admin',
+      ...orgScope,
+      handlers: handlers({
+        '/api/v1/passes/p1/events': () =>
+          json({
+            nextCursor: null,
+            items: [
+              {
+                ...event('s1', 'scan.checked_in', NOW - 5_000, {}),
+                factor: 'static',
+                pinKind: 'staff',
+              },
+            ],
+          }),
+      }),
+    });
+    const log = await screen.findByRole('list', { name: 'Sync log' });
+    expect(within(log).getByTestId('cred-static')).toHaveAttribute('data-tone', 'neutral');
+    expect(within(log).queryByTestId('cred-pin')).toBeNull();
+  });
+
   it('groups a version with its push and fetches, and filters by group', async () => {
     const queries: string[] = [];
     await renderApp('/admin/passes/p1?tab=sync', {

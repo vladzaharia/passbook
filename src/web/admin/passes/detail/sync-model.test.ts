@@ -264,6 +264,7 @@ describe('scan credentials', () => {
       credential: { factor: 'rolling', pin: null },
       unverified: true,
     });
+    expect(eventCredential({ ...scan, pinKind: 'staff' })?.credential.pin).toBe('staff');
     expect(eventCredential(ev('scan.checked_in', 10))).toBeNull();
     expect(eventCredential({ ...ev('push.sent', 10), factor: 'static' })).toBeNull();
   });

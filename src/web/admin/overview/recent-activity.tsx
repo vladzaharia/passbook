@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { actionOf } from '@/web/lib/actions.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { entityLabel } from '@/web/lib/entity-label.ts';
@@ -74,6 +75,7 @@ function RecentCard({
     return name === e.orgId ? 'Unknown organization' : name;
   };
   const now = useNow();
+  const zone = useOrgTimeZone(auditSearch.filterOrgId);
   if (hideEmpty && !log.isPending && !log.isError && items.length === 0) return null;
   return (
     <Card className="flex h-full flex-col">
@@ -137,7 +139,7 @@ function RecentCard({
                   meta={[target?.name, actor, orgNameOf(e)].filter(Boolean).join(' · ')}
                   trailing={
                     <span className="text-xs whitespace-nowrap text-fg-muted">
-                      <RelTime at={e.at} now={now} />
+                      <RelTime at={e.at} now={now} zone={zone} />
                     </span>
                   }
                 />

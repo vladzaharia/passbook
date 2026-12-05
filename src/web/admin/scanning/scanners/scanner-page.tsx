@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Ban, FlaskConical, KeyRound, QrCode, ScanQrCode } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScannerSetup } from '@/shared/contracts/scan-setups.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope, useResourceOrg } from '@/web/lib/org-filter.tsx';
@@ -97,6 +98,7 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
   }, [sessionId, s.id, navigate]);
   const events = useScanEvents(s.orgId, s.accepts !== null && s.mode === mode);
   const now = useNow();
+  const zone = useOrgTimeZone(s.orgId);
   const [dialog, setDialog] = useState<Dialog>();
   const crumbs = [{ label: 'Scanning', to: '/admin/scanning' }, { label: s.name }];
   const revoked = s.status === 'revoked';
@@ -123,7 +125,12 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
             <StatusPill status={scannerStatus(s)} />
             <ModePill mode={s.mode} />
             <span>
-              Last seen {s.lastSeenAt === null ? 'never' : <RelTime at={s.lastSeenAt} now={now} />}
+              Last seen{' '}
+              {s.lastSeenAt === null ? (
+                'never'
+              ) : (
+                <RelTime at={s.lastSeenAt} now={now} zone={zone} />
+              )}
             </span>
             <span className="inline-flex items-center gap-1.5">
               {eventId ? <ENTITY.event.icon aria-hidden className="size-4" /> : null}
@@ -172,7 +179,7 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
       <TwoPane
         aside={
           <>
-            <DeviceCard scanner={s} now={now} />
+            <DeviceCard scanner={s} now={now} zone={zone} />
             {!canManage || revoked ? null : <DangerCard onRevoke={() => setDialog('revoke')} />}
           </>
         }

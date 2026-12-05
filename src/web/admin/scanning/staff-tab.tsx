@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/re
 import { useState } from 'react';
 import { z } from 'zod';
 import { ScanStaffSchema } from '@/shared/contracts/scanners.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -53,6 +54,7 @@ function OrganizationStaff({
   const client = useQueryClient();
   const mode = useMode();
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const queryKey = ['admin', 'scanning', 'staff', orgId] as const;
   const [dialog, setDialog] = useState<StaffDialog>();
   const [text, setText] = useState('');
@@ -75,7 +77,7 @@ function OrganizationStaff({
     refetchInterval: 30_000,
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
-  const columns = useStaffColumns({ canManage, now, setDialog });
+  const columns = useStaffColumns({ canManage, now, zone, setDialog });
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
