@@ -1,6 +1,6 @@
 import { ConflictError } from '../../platform/errors.ts';
 
-const EXEMPT = /\/(?:session|branding\/logo|device|unpair|staff|staff\/pin)$/;
+const EXEMPT = /^\/api\/v1\/scan\/(?:session|branding\/logo|device|unpair|staff|staff\/pin)$/;
 
 /** What a person who has not taken the new PIN the server set may still call: the session, the PIN itself, sign-in and out. */
 export const pinResetExempt = (method: string, path: string) =>

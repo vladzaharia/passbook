@@ -16,7 +16,6 @@ it('lets only the session, PIN, sign-out and device routes through a required PI
     'DELETE /api/v1/scan/staff',
     'GET /api/v1/scan/branding/logo',
     'GET /api/v1/scan/session',
-    'GET /api/v1/session',
     'POST /api/v1/scan/device',
     'POST /api/v1/scan/staff',
     'POST /api/v1/scan/staff/pin',
