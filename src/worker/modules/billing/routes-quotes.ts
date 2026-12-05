@@ -1,3 +1,4 @@
+import type { Context } from 'hono';
 import { QuoteFiguresSchema, QuoteInputSchema } from '../../../shared/contracts/quotes.ts';
 import {
   AcceptQuoteSchema,
@@ -11,9 +12,11 @@ import {
   QuoteSchema,
 } from '../../../shared/contracts/quotes-saved.ts';
 import { platformActorOf } from '../../platform/actor.ts';
+import type { AppBindings } from '../../platform/context.ts';
 import { BadRequestError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { idpIdempotent } from '../idp/idempotent.ts';
@@ -28,6 +31,17 @@ export const platformQuoteRoutes = createRouter();
 
 /** A quote carries cost and margin: every route, the reads too, is a money route. */
 const auth = { platform: 'platform:catalog', key: true, money: true } as const;
+class Unseen extends Error {}
+/** For a key a personal org is an unknown one: the service gets an id no org has, so every answer and its order match. */
+async function seen(c: Context<AppBindings>, orgId: string): Promise<string> {
+  try {
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, orgId, () => new Unseen());
+    return orgId;
+  } catch (error) {
+    if (error instanceof Unseen) return 'unseen-org';
+    throw error;
+  }
+}
 const BASE = ['CATALOG_NOT_FOUND', 'ORG_NOT_FOUND', 'PLAN_ORG_KIND_MISMATCH'];
 const GUARD = ['QUOTE_BELOW_FLOOR', 'QUOTE_MARGIN_TOO_LOW'];
 const STATE = ['QUOTE_NOT_FOUND', 'QUOTE_EXPIRED', 'QUOTE_CHANGED'];
@@ -63,6 +77,8 @@ register(
   },
   async (c) => {
     const body = c.req.valid('json');
+    const named = body.input.customer;
+    if (named.orgId) named.orgId = await seen(c, named.orgId);
     const actor = requestActor(c);
     const admin = platformActorOf(c, { scope: 'platform:catalog' });
     return idpIdempotent(c, body, 201, (ctx) => saveQuote(ctx, actor, admin, body));
@@ -115,6 +131,8 @@ register(
   async (c) => {
     const { id } = c.req.valid('param');
     const body = c.req.valid('json');
+    const named = body.input?.customer;
+    if (named?.orgId) named.orgId = await seen(c, named.orgId);
     const actor = requestActor(c);
     const admin = platformActorOf(c, { scope: 'platform:catalog' });
     return idpIdempotent(c, { id, ...body }, 200, (ctx) => patchQuote(ctx, actor, admin, id, body));
@@ -203,6 +221,7 @@ register(
       throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
     const { id } = c.req.valid('param');
     const body = c.req.valid('json');
+    body.orgId = await seen(c, body.orgId);
     const actor = requestActor(c);
     const admin = platformActorOf(c, { scope: 'platform:catalog' });
     return idpIdempotent(c, { id, ...body }, 200, async (ctx) => {
