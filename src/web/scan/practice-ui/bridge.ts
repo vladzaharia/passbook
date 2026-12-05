@@ -81,6 +81,7 @@ export function usePracticeBridge(
   enabled = true,
   onCall?: (letInOffered: boolean) => void,
   isCasey: (code: string) => boolean = () => false,
+  onBusy?: (on: boolean) => void,
 ) {
   const prev = useRef(s);
   const staff = useRef(staffId);
@@ -153,6 +154,9 @@ export function usePracticeBridge(
     const holding = (x: ScanState) =>
       Boolean(x.overlay === 'lookup' || x.block || (approval && approvalHeld(x)));
     const busy = holding(s);
-    if (busy !== holding(before)) store.dispatch({ type: 'busy', on: busy, now: t });
-  }, [s, store, now, enabled, onCall, isCasey]);
+    if (busy !== holding(before)) {
+      if (onBusy) onBusy(busy);
+      else store.dispatch({ type: 'busy', on: busy, now: t });
+    }
+  }, [s, store, now, enabled, onCall, isCasey, onBusy]);
 }

@@ -100,7 +100,13 @@ function OpenMenu() {
         ? { onManage: () => undefined, onPolarisSignOut: () => undefined }
         : {})}
       {...(new URLSearchParams(location.search).get('practice') === '1'
-        ? { practice: { scanner: () => undefined, approval: () => undefined } }
+        ? {
+            practice: {
+              label: 'Practice round',
+              onSelect: () => undefined,
+              approval: () => undefined,
+            },
+          }
         : {})}
       open
       handheld={{

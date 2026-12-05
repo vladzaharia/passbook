@@ -8,6 +8,8 @@ import './practice-sheets.css';
 export function StartExtra({
   snap,
   ready,
+  label = COACH_COPY.round,
+  className = 'scan-practice-row',
   onOffer,
   onContinue,
   approval,
@@ -15,6 +17,8 @@ export function StartExtra({
   snap: PracticeSnapshot;
   /** The kit is served; until then there is nothing to practise on, so no offer. */
   ready: boolean;
+  label?: string;
+  className?: string;
   onOffer: () => void;
   onContinue: () => void;
   /** Approval practice, for a manager (or desk where Desk approves): the first-time offer. Replay lives in the menu. */
@@ -31,7 +35,7 @@ export function StartExtra({
   const row = (
     <button
       type="button"
-      className="scan-practice-row"
+      className={className}
       data-testid={at ? 'practice-continue' : 'practice-offer'}
       onClick={at ? onContinue : onOffer}
     >
@@ -39,7 +43,7 @@ export function StartExtra({
       <span>
         {at
           ? `${COACH_COPY.continuePractice} · ${fill(COACH_COPY.stepOf, { n: String(at.stepNumber), total: String(at.stepCount) })}`
-          : COACH_COPY.round}
+          : label}
       </span>
     </button>
   );

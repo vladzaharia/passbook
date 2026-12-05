@@ -21,6 +21,7 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
+import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
 import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
@@ -130,6 +131,7 @@ export function ScanLoop({
     s,
     now: Date.now,
     store: runtime.rollCallQueue,
+    round: workspace ? 'desk' : 'scanner',
   });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
@@ -147,7 +149,7 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
-      practice={practice.menu}
+      practice={practice.menuItem}
     />
   );
   const cardNode = loopCard({
@@ -275,7 +277,7 @@ export function ScanLoop({
     />
   );
   return (
-    <>
+    <DeskPracticeProvider practice={practice}>
       {workspace ? (
         <Suspense fallback={null}>
           <OperatorWorkspace
@@ -314,6 +316,6 @@ export function ScanLoop({
         cameraError={cameraError}
         clearError={() => setCameraError('')}
       />
-    </>
+    </DeskPracticeProvider>
   );
 }

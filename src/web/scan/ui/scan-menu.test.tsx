@@ -128,15 +128,15 @@ describe('the Practice entries', () => {
   });
 
   it('replay the Scanner round, and Manager approval for a manager', async () => {
-    const practice = { scanner: vi.fn(), approval: vi.fn() };
+    const practice = { label: 'Practice round', onSelect: vi.fn(), approval: vi.fn() };
     menu({ practice });
     expect(screen.getByText('Practice')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Practice round' }));
-    expect(practice.scanner).toHaveBeenCalled();
+    expect(practice.onSelect).toHaveBeenCalled();
   });
 
   it('offer Manager approval only where the layer gives it', async () => {
-    const practice = { scanner: vi.fn(), approval: vi.fn() };
+    const practice = { label: 'Practice round', onSelect: vi.fn(), approval: vi.fn() };
     menu({ practice });
     await userEvent.click(screen.getByRole('menuitem', { name: 'Manager approval' }));
     expect(practice.approval).toHaveBeenCalled();
@@ -145,7 +145,15 @@ describe('the Practice entries', () => {
 
 describe('the Practice entries without approval', () => {
   it('list the Scanner round alone', () => {
-    menu({ practice: { scanner: vi.fn() } });
+    menu({ practice: { label: 'Practice round', onSelect: vi.fn() } });
     expect(screen.queryByRole('menuitem', { name: 'Manager approval' })).toBeNull();
+  });
+
+  it('show the round disabled, with its reason, while it cannot run', () => {
+    menu({
+      practice: { label: 'Practice round', note: 'Needs a Test scanner', onSelect: vi.fn() },
+    });
+    expect(screen.getByTestId('scan-menu-practice')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Needs a Test scanner')).toBeInTheDocument();
   });
 });

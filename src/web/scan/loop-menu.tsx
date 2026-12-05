@@ -83,6 +83,7 @@ export function LoopMenu(p: {
       }}
       push={push}
       tags={p.tags.menu}
+      practice={p.practice}
       hasReader={p.readerUsable}
       cameraOff={s.camera === 'disabled'}
       onCameraOff={(off) => {
@@ -91,7 +92,6 @@ export function LoopMenu(p: {
         if (!off && s.started) runtime.camera.start();
       }}
       onReaderTips={() => p.showPanel('tips')}
-      practice={p.practice ?? null}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}

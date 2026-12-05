@@ -13,18 +13,18 @@ import { COACH_EXTRA_COPY } from './copy.ts';
 import './practice-sheets.css';
 
 export interface IntroProps {
+  round?: 'scanner' | 'approval' | 'desk';
   stepIds: readonly string[];
-  round?: 'scanner' | 'approval';
   onStart: () => void;
   onClose: () => void;
   onNoPrintout: () => void;
 }
 
 /** The offer (§3.2): what the round is, then Start practice. Not now keeps the real Start card. */
-export function Intro({ stepIds, round = 'scanner', onStart, onClose, onNoPrintout }: IntroProps) {
+export function Intro({ round = 'scanner', stepIds, onStart, onClose, onNoPrintout }: IntroProps) {
   const words = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<string, { title: string }>;
   const r = ROUND_COPY[round];
-  const name = round === 'approval' ? r.name : COACH_COPY.round;
+  const name = round === 'approval' || round === 'desk' ? r.name : COACH_COPY.round;
   const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame

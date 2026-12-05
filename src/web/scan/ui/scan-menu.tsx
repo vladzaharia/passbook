@@ -23,7 +23,6 @@ import {
 import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
-import { ROUND_COPY } from '../../../shared/copy/scan-practice.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import {
   DropdownMenu,
@@ -122,8 +121,8 @@ export interface ScanMenuProps {
   onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
-  /** Practice: replay a round. Absent on Live or without the practice kit; `approval` for managers. */
-  practice?: { scanner: () => void; approval?: () => void } | null;
+  /** Practice: replay a round, disabled with its reason while it cannot run; `approval` for managers. */
+  practice?: { label: string; note?: string; onSelect: () => void; approval?: () => void } | null;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -243,11 +242,15 @@ export function ScanMenu(p: ScanMenuProps) {
             <DropdownMenuSeparator />
             <DropdownMenuLabel>{PRACTICE_MENU.label}</DropdownMenuLabel>
             <DropdownMenuItem
-              onSelect={p.practice.scanner}
-              data-testid="scan-menu-practice-scanner"
+              disabled={Boolean(p.practice.note)}
+              onSelect={p.practice.onSelect}
+              data-testid="scan-menu-practice"
             >
               <GraduationCap aria-hidden />
-              {ROUND_COPY.scanner.name}
+              {p.practice.label}
+              {p.practice.note ? (
+                <span className="ms-auto text-xs text-fg-muted">{p.practice.note}</span>
+              ) : null}
             </DropdownMenuItem>
             {p.practice.approval ? (
               <DropdownMenuItem
