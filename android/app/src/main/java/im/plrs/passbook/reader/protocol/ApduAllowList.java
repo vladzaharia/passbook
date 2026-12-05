@@ -23,15 +23,28 @@ public final class ApduAllowList {
     }
 
     /** What the native layer passes in besides the APDU. {@code chip} is "unknown" when it could not name one. */
-    public record Options(boolean passThrough, String chip, Integer ccSize, boolean lock, Gate type4) {
-        public static Options of(boolean passThrough) { return new Options(passThrough, "unknown", null, false, null); }
+    public record Options(boolean passThrough, String chip, Integer ccSize, TagLock lock, Gate type4) {
+        public static Options of(boolean passThrough) { return new Options(passThrough, "unknown", null, TagLock.NONE, null); }
     }
 
     /** The Type 4 gate: one per card session, replaced after every exchange by {@link #observe}. */
-    public record Gate(boolean aid, int selected, Cc cc) {
+    public record Gate(boolean aid, int selected, Cc cc, boolean secure) {
         public static final int NONE = 0, CC = 1, NDEF = 2;
         public record Cc(int mlc, int fileId, int max, int write) {}
-        public static Gate fresh() { return new Gate(false, NONE, null); }
+        /** Secure until {@link #probe} cleared the card, so a gate that never saw the probe refuses every Type 4 write. */
+        public static Gate fresh() { return new Gate(false, NONE, null, true); }
+        Gate reset() { return new Gate(false, NONE, null, secure); }
+    }
+
+    /**
+     * The gate after the card start {@code GetVersion} ({@code 90 60 00 00 00}); {@code resp} is the answer with its status
+     * word, or empty when the exchange failed or timed out. Vendor 04 (any NXP DESFire family type), any answer whose SW1 is 91 except a 9-byte version frame ending AF, or no usable answer is
+     * secure; any other answer clears it.
+     */
+    public static Gate probe(Gate g, String resp) {
+        int[] r = toBytes(resp);
+        boolean secure = r == null || r.length < 2 || (r.length >= 3 && r[0] == 0x04) || (r[r.length - 2] == 0x91 && !(r.length == 9 && r[8] == 0xaf));
+        return new Gate(g.aid(), g.selected(), g.cc(), secure);
     }
 
     private record Row(int userLast, int lock, int[] dynLock, int format, int cfg0, int cfg1, int pwd, int pack) {
@@ -118,39 +131,41 @@ public final class ApduAllowList {
 
     // Type 2
 
-    static boolean type2PageOk(String chip, Integer ccSize, int page, int[] data, boolean lock) {
+    static boolean type2PageOk(String chip, Integer ccSize, int page, int[] data, TagLock lock) {
+        boolean pw = lock != TagLock.NONE;
+        boolean perm = lock == TagLock.PERMANENT;
         Row row = CHIPS.get(chip);
         int userLast = row != null ? row.userLast : ccSize == null ? 3 : Math.min(0x27, 3 + ccSize * 2);
         if (page >= 4 && page <= userLast) return true;
         if (row == null) return false;
         if (page == row.lock) {
-            if (!lock || row.dynLock == null || data[3] != 0) return false;
+            if (!perm || row.dynLock == null || data[3] != 0) return false;
             for (int i = 0; i < 3; i++) if ((data[i] & ~row.dynLock[i]) != 0) return false;
             return true;
         }
-        if (page == 2) return lock && data[0] == 0 && data[1] == 0 && data[2] == 0xff && data[3] == 0xff;
+        if (page == 2) return perm && data[0] == 0 && data[1] == 0 && data[2] == 0xff && data[3] == 0xff;
         if (page == 3) {
-            if (lock && data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 15) return true;
+            if (perm && data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 15) return true;
             return row.format >= 0 && data[0] == 0xe1 && data[1] == 0x10 && data[2] == row.format && data[3] == 0;
         }
-        if (row.hasCfg() && page == row.cfg0) return lock && data[3] >= 4;
+        if (row.hasCfg() && page == row.cfg0) return pw && data[3] >= 4;
         if (row.hasCfg() && page == row.cfg1) {
             int access = data[0];
-            return lock && (access & 0x80) == 0 && (access & 0x07) == 0;
+            return pw && (access & 0x80) == 0 && (access & 0x07) == 0 && (perm || (access & 0x40) == 0);
         }
-        return lock && row.hasCfg() && (page == row.pwd || page == row.pack);
+        return pw && row.hasCfg() && (page == row.pwd || page == row.pack);
     }
 
     /** One Type 2 write command (command byte first): {@code A2 page d0..d3} or {@code 1B pwd0..pwd3}. */
-    static boolean type2WriteOk(int[] cmd, String chip, Integer ccSize, boolean lock) {
+    static boolean type2WriteOk(int[] cmd, String chip, Integer ccSize, TagLock lock) {
         if (cmd.length == 0) return false;
         int want = cmd[0] == 0xa2 ? 6 : cmd[0] == 0x1b ? 5 : -1;
         if (want < 0 || cmd.length != want) return false;
-        if (cmd[0] == 0x1b) return lock && !chip.equals("unknown") && !chip.equals("mf0ulc");
+        if (cmd[0] == 0x1b) return lock != TagLock.NONE && !chip.equals("unknown") && !chip.equals("mf0ulc");
         return type2PageOk(chip, ccSize, cmd[1], slice(cmd, 2), lock);
     }
 
-    private static boolean pageUpdateOk(int[] b, String chip, Integer ccSize, boolean lock) {
+    private static boolean pageUpdateOk(int[] b, String chip, Integer ccSize, TagLock lock) {
         return b.length == 9 && b[2] == 0 && b[4] == 4 && type2PageOk(chip, ccSize, b[3], slice(b, 5), lock);
     }
 
@@ -159,7 +174,7 @@ public final class ApduAllowList {
     }
 
     /** Raw Type 2 frames for the built-in {@code tagCommand} op: the {@code read} commands plus the {@code write} ones. */
-    public static boolean isType2FrameAllowed(String hex, String chip, Integer ccSize, boolean lock) {
+    public static boolean isType2FrameAllowed(String hex, String chip, Integer ccSize, TagLock lock) {
         int[] b = toBytes(hex);
         if (b == null) return false;
         Integer want = PASS_THROUGH_LC.get(b[0]);
@@ -184,29 +199,29 @@ public final class ApduAllowList {
         int cla = a[0], ins = a[1], p1 = a[2];
         if (cla != 0x00 || (ins != 0xa4 && ins != 0xb0 && ins != 0xd6)) return g;
         if (ins == 0xb0) {
-            if (!ok || (p1 & 0x80) != 0) return Gate.fresh();
+            if (!ok || (p1 & 0x80) != 0) return g.reset();
             if (g.selected() == Gate.CC && p1 == 0 && a[3] == 0) {
                 Gate.Cc parsed = parseCc(slice(r, 0, r.length - 2));
-                return new Gate(g.aid(), g.selected(), parsed != null ? parsed : g.cc());
+                return new Gate(g.aid(), g.selected(), parsed != null ? parsed : g.cc(), g.secure());
             }
             return g;
         }
-        if (!ok || ins == 0xd6) return ok ? g : Gate.fresh();
+        if (!ok || ins == 0xd6) return ok ? g : g.reset();
         int lc = a.length > 4 ? a[4] : 0;
         int[] data = slice(a, Math.min(5, a.length), Math.min(5 + lc, a.length));
         StringBuilder hexData = new StringBuilder();
         for (int x : data) hexData.append(String.format("%02X", x));
-        if (p1 == 0x04 && hexData.toString().equals(NDEF_AID)) return new Gate(true, Gate.NONE, null);
+        if (p1 == 0x04 && hexData.toString().equals(NDEF_AID)) return new Gate(true, Gate.NONE, null, g.secure());
         if (p1 == 0x00 && g.aid() && data.length == 2) {
             int id = word(data, 0);
-            if (id == CC_FILE) return new Gate(g.aid(), Gate.CC, g.cc());
-            if (g.cc() != null && id == g.cc().fileId()) return new Gate(g.aid(), Gate.NDEF, g.cc());
+            if (id == CC_FILE) return new Gate(g.aid(), Gate.CC, g.cc(), g.secure());
+            if (g.cc() != null && id == g.cc().fileId()) return new Gate(g.aid(), Gate.NDEF, g.cc(), g.secure());
         }
-        return Gate.fresh();
+        return g.reset();
     }
 
     private static boolean type4WriteOk(Gate g, int[] b) {
-        if (b[0] != 0x00 || b[1] != 0xd6 || g.selected() != Gate.NDEF || g.cc() == null || g.cc().write() != 0) return false;
+        if (g.secure() || b[0] != 0x00 || b[1] != 0xd6 || g.selected() != Gate.NDEF || g.cc() == null || g.cc().write() != 0) return false;
         int p1 = b[2], p2 = b[3];
         if ((p1 & 0x80) != 0 || b.length < 5 || b[4] == 0 || b.length != 5 + b[4]) return false;
         int lc = b[4];

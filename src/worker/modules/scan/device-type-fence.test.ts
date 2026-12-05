@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
 const t = typeSwitchFixture();
@@ -114,6 +114,31 @@ describe('GET /scan/device/type', () => {
     await expectProblem(keyed, 403, 'API_KEY_ROUTE');
     const res = await fx.call('GET', '/scan/device/type', undefined, {});
     expect(res.status).toBe(401);
+  });
+
+  it('refuses a scoped admin and a managed admin actor with 403', async () => {
+    const d = await paired('scoped-admin');
+    const scope = `orgId=${fx.kit.org.id}&timeZone=UTC`;
+    await expectProblem(await fx.call('GET', `/scan/device/type?${scope}`), 403, 'FORBIDDEN');
+    await expectProblem(
+      await fx.call('GET', `/scan/device/type?${scope}&setupId=${d.id}`),
+      403,
+      'SCAN_ADMIN_SETUP_REQUIRED',
+    );
+  });
+
+  it('does not count as a contact: the floor for queued reads stays put', async () => {
+    const d = await paired('no-contact');
+    const contactAt = () =>
+      first<{ contact_at: number | null }>(
+        fx.kit.env.DB,
+        'SELECT contact_at FROM scanners WHERE id = ?',
+        [d.id],
+      ).then((r) => r?.contact_at ?? null);
+    const before = await contactAt();
+    fx.kit.clock.advance(60_000);
+    expect((await d.call('GET', '/scan/device/type')).status).toBe(200);
+    expect(await contactAt()).toBe(before);
   });
 
   it.each(['unpaired', 'removed'] as const)('401 with reason %s once revoked', async (reason) => {

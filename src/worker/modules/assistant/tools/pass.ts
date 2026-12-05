@@ -74,7 +74,7 @@ export async function getPassTool(ctx: ServiceContext, scope: ToolScope): Promis
   return toolData('pass_input', {
     passId: pass.id,
     revision: pass.version,
-    input: withoutPrivateInput(pass.personalization, manifest.inputs),
+    input: withoutPrivateInput(pass.personalization, manifest),
     schema: manifest.inputs,
   });
 }
@@ -96,6 +96,7 @@ export async function checkPassChange(
     await clearDraft(ctx.env.DB, scope.orgId, scope.runId, ctx.clock.now());
     return toolError(message);
   };
+  const visible = withoutPrivateInput(pass.personalization, manifest);
   const merged: Record<string, unknown> = { ...pass.personalization };
   const changes: PassChange[] = [];
   const seen = new Set<string>();
@@ -104,6 +105,14 @@ export async function checkPassChange(
       return refuse(`FIELD_UNKNOWN: ${field} is not an input of this pass.`);
     if (seen.has(field)) return refuse(`FIELD_DUPLICATE: ${field} is set twice.`);
     seen.add(field);
+    // The model never saw all of this field, so a replacement would overwrite hidden data blind.
+    if (
+      field in pass.personalization &&
+      JSON.stringify(visible[field]) !== JSON.stringify(pass.personalization[field])
+    )
+      return refuse(
+        `FIELD_WITHHELD: ${field} holds data you cannot read, so it cannot be changed.`,
+      );
     let after: unknown;
     try {
       after = JSON.parse(valueJson);

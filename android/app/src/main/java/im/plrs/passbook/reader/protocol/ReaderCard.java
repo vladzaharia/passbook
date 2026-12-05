@@ -44,6 +44,8 @@ public final class ReaderCard {
     public static final long SESSION_MS = 10_000;
     /** The Type 4 and Type 2 probes the shell sends itself, before a write. */
     private static final byte[] GET_VERSION = {(byte) 0xFF, 0, 0, 0, 1, 0x60};
+    /** DESFire native {@code GetVersion}, sent once per card to tell the NXP DESFire family (the Secure tier) from other Type 4 tags. */
+    private static final byte[] TYPE4_GET_VERSION = {(byte) 0x90, 0x60, 0, 0, 0};
     private static final byte[] READ_PAGE_3 = {(byte) 0xFF, (byte) 0xB0, 0, 3, 4};
 
     private final String reader;
@@ -138,17 +140,17 @@ public final class ReaderCard {
                     Intent intent = arms.intent(reader, clock.now());
                     probe = intent == Intent.WRITE && !probed;
                 }
-                if (probe) probeTag(mine);
+                if (probe) probeTag(mine, apdu.startsWith("00"));
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     Intent intent = arms.intent(reader, clock.now());
-                    Options options = new Options(passThrough, chip, ccSize, false, gate);
+                    Options options = new Options(passThrough, chip, ccSize, TagLock.NONE, gate);
                     int[] values = ApduAllowList.toBytes(apdu);
                     if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)) {
                         out.apdu(id, forSession, responses, true, null);
                         return;
                     }
-                    if (zeroKeyReply(values)) { endRefused(id, forSession, responses); refusedEnd = true; }
+                    if (Ev2ZeroKey.isZeroKeyReply(challenge, values)) { endRefused(id, forSession, responses); refusedEnd = true; }
                     else frame = bytes(values);
                 }
                 if (refusedEnd) { powerOffQuietly(); return; }
@@ -156,7 +158,8 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     responses.add(response);
-                    challenge = challengeOf(apdu, response);
+                    byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
+                    if (c != null) challenge = c;
                     gate = ApduAllowList.observe(gate, apdu, response);
                     if (writesPage3(bytes(ApduAllowList.toBytes(apdu)))) page3Blank = false;
                 }
@@ -191,21 +194,6 @@ public final class ReaderCard {
         }
     }
 
-    /** A first keying under the public zero key: AuthenticateEV2First part two answering the challenge the card just gave. */
-    private boolean zeroKeyReply(int[] v) {
-        if (challenge == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
-        byte[] part2 = new byte[32];
-        for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
-        return Ev2ZeroKey.matches(challenge, part2);
-    }
-
-    /** Remembers E(RndB) when an AES authentication (EV2First or the native AES one) answered 91AF; any other exchange forgets it. */
-    private static byte[] challengeOf(String apdu, String response) {
-        int[] v = ApduAllowList.toBytes(apdu);
-        if (v == null || v.length < 2 || v[0] != 0x90 || (v[1] != 0x71 && v[1] != 0xAA) || response.length() != 36 || !response.endsWith("91AF")) return null;
-        return bytes(ApduAllowList.toBytes(response.substring(0, 32)));
-    }
-
     /** The reply was refused: end the session, the page has had its one answer. */
     private void endRefused(String id, String forSession, List<String> responses) {
         String ended = session;
@@ -217,7 +205,7 @@ public final class ReaderCard {
     }
 
     /** The shell names the Type 2 chip itself from GET_VERSION, and reads page 3 for the CC size and the one-time format guard. */
-    private void probeTag(long mine) throws IOException {
+    private void probeTag(long mine, boolean iso7816) throws IOException {
         String chipName = "unknown";
         if (passThrough) {
             String answer = ApduAllowList.hex(slot.transmit(GET_VERSION));
@@ -225,6 +213,14 @@ public final class ReaderCard {
         }
         Integer size = null;
         boolean blank = false;
+        // Fail closed: a probe that fails or times out leaves the gate secure; only a lost card ends the probe.
+        // Only an ISO 7816 (Type 4) write needs the DESFire probe; a Type 2 tag never sees it.
+        String version = null;
+        if (iso7816) {
+            try { version = ApduAllowList.hex(slot.transmit(TYPE4_GET_VERSION)); }
+            catch (CcidSlot.NoCardException gone) { throw gone; }
+            catch (IOException | RuntimeException unanswered) { version = ""; }
+        }
         String page = ApduAllowList.hex(slot.transmit(READ_PAGE_3));
         if (page.length() == 12 && page.endsWith("9000")) {
             if (page.startsWith("E1")) size = Integer.parseInt(page.substring(4, 6), 16);
@@ -233,6 +229,7 @@ public final class ReaderCard {
         synchronized (this) {
             if (stale(mine)) return;
             chip = chipName; ccSize = size; page3Blank = blank; probed = true;
+            if (version != null) gate = ApduAllowList.probe(gate, version);
         }
     }
 

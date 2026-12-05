@@ -1,0 +1,24 @@
+/* A verdict disc is the shape itself, filled in the verdict's colour; anything else is outline. */
+.scan-vglyph {
+  --vg-fill: var(--scan-system);
+  --vg-on: var(--scan-system-on);
+  width: 18px;
+  height: 16px;
+  color: var(--vg-fill);
+}
+.scan-vglyph[data-kind="ok"] {
+  --vg-fill: var(--scan-ok);
+  --vg-on: var(--scan-ok-on);
+}
+.scan-vglyph[data-kind="heads_up"] {
+  --vg-fill: var(--scan-heads);
+  --vg-on: var(--scan-heads-on);
+}
+.scan-vglyph[data-kind="refused"] {
+  --vg-fill: var(--scan-refused);
+  --vg-on: var(--scan-refused-on);
+}
+.scan-vglyph[data-kind="system"] {
+  --vg-fill: var(--scan-system);
+  --vg-on: var(--scan-system-on);
+}

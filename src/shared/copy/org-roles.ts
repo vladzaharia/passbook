@@ -1,5 +1,16 @@
 import type { OrgRole } from '../contracts/org-membership.ts';
 
+export const ROLE_LABELS: Record<OrgRole, string> = {
+  org_admin: 'Admin',
+  manager: 'Manager',
+  pass_operator: 'Issuer',
+  read_only: 'Viewer',
+  template_author: 'Designer',
+  template_reviewer: 'Approver',
+  integration_admin: 'Integrations',
+  billing: 'Billing',
+};
+
 /** What each role allows, one line, worded from its grants in `worker/platform/org-role-grants.ts`. */
 export const ROLE_BLURBS: Record<OrgRole, string> = {
   org_admin: 'Everything, including members.',

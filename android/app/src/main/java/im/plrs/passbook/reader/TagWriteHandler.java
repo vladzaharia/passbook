@@ -7,6 +7,7 @@ import android.nfc.tech.Ndef;
 import android.nfc.tech.NdefFormatable;
 import im.plrs.passbook.reader.protocol.NdefReader;
 import im.plrs.passbook.reader.protocol.NdefRecords;
+import im.plrs.passbook.reader.protocol.TagLock;
 import im.plrs.passbook.reader.protocol.TagSession;
 import im.plrs.passbook.reader.protocol.TagWriter;
 import java.io.IOException;
@@ -42,7 +43,7 @@ final class TagWriteHandler implements BridgeHandler {
     }
 
     /** The seam for the device-credential hold fetch: a permanent lock is refused until it exists. */
-    static boolean holdAllowsLock() { return false; }
+    static TagLock holdAllowsLock() { return TagLock.NONE; }
 
     @Override public Set<String> ops() { return Set.of("tagCommand", "tagWrite"); }
     @Override public List<String> features() { return nfc.available() ? List.of(FEATURE, RECORD_FEATURE) : List.of(); }
@@ -110,7 +111,7 @@ final class TagWriteHandler implements BridgeHandler {
         NdefRecords.Parsed parsed = NdefRecords.parse(items);
         String type = held.info.type();
         boolean typeOk = "type3".equals(type) || "type4".equals(type) || "type5".equals(type) || (type == null && "isodep".equals(held.info.tech()));
-        if (parsed.refusal() != null || !typeOk || !(lockName.equals("none") || lock) || (lock && !holdAllowsLock())) {
+        if (parsed.refusal() != null || !typeOk || !(lockName.equals("none") || lock) || (lock && holdAllowsLock() != TagLock.PERMANENT)) {
             sendFailed(id, session, "UNSUPPORTED");
             return;
         }
@@ -119,7 +120,7 @@ final class TagWriteHandler implements BridgeHandler {
             AndroidNdefPort port = new AndroidNdefPort(held);
             TagWriter.WriteResult result;
             // A Secure-tier tag (NTAG 424 DNA) keeps a SUN template in its NDEF file: a Basic write must never replace it.
-            if (held.link != null && TagWriter.isSecureTier(held.link)) {
+            if (TagWriter.refusesBasicWrite(held.link, held.info.tech(), type)) {
                 ctx.handler.post(() -> { busy = false; sendFailed(id, session, "UNSUPPORTED"); });
                 return;
             }

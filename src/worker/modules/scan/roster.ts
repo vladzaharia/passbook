@@ -7,11 +7,12 @@ import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
+import { livePrintKeyVersions } from '../prints/codes.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, voidedPrintsSince } from './repo-roster.ts';
+import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
 import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
@@ -85,7 +86,12 @@ async function entriesOf(
   return {
     live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
-    gone: [...ended, ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : [])]
+    gone: [
+      ...ended,
+      ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : []),
+      // A print under a retired key version never verifies online: a device that holds it drops it.
+      ...(opts.delta && row.retired_print_hash ? [row.retired_print_hash] : []),
+    ]
       .filter((h, i, all) => !hashes.has(h) && all.indexOf(h) === i)
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };
@@ -103,7 +109,8 @@ function gateScopes(actor: ScanActor, now: number): string[] {
 /**
  * `GET /roster`: one page of the session's offline list. A cursor continues a download; `since`
  * asks for what changed after an earlier `asOf`. The scope is the actor's own: its admitted templates,
- * narrowed by its events' pass filters, so a device never learns of a pass its door would not admit.
+ * narrowed by its events' pass filters. A delta also names passes that left that scope (`gone`), so the
+ * device deletes what it holds; the hashes are of passes it may have held, never of a pass it was not sent.
  */
 export async function rosterFor(
   ctx: ServiceContext,
@@ -124,19 +131,21 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
     PAGE,
   );
   const entries: Entry[] = [];
   const ended = new Map<string, string[]>();
-  if (since !== null)
-    for (const v of await voidedPrintsSince(
-      ctx.env.DB,
-      rows.map((r) => r.id),
-      since,
-    ))
-      ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  if (since !== null) {
+    const ids = rows.map((r) => r.id);
+    const dropped = [
+      ...(await voidedPrintsSince(ctx.env.DB, ids, since)),
+      ...(await rotatedCodesSince(ctx.env.DB, ids, since)),
+    ];
+    for (const v of dropped) ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  }
   const inScope = rows.filter((row) =>
     matchesEvent(actor, {
       templateId: row.template_id,
@@ -161,6 +170,22 @@ export async function rosterFor(
     })),
   );
   let ordinal = 0;
+  // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
+  // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
+  // a pass ended in the same window go too.
+  if (since !== null) {
+    const inScopeRows = new Set(inScope);
+    for (const row of rows) {
+      if (inScopeRows.has(row)) continue;
+      const hashes = [
+        row.scan_code ? short(await sha256Hex(row.scan_code)) : null,
+        row.print_hash,
+        ...(ended.get(row.id) ?? []),
+      ];
+      for (const h of new Set(hashes))
+        if (h) entries.push({ h, status: 'voided', state: null, gone: true });
+    }
+  }
   for (const row of inScope) {
     const inputs = loaded.get(row.id)?.inputs;
     const paper = inputs ? effectiveChannels({ ...inputs, entitlement: {} }).paper.on : false;

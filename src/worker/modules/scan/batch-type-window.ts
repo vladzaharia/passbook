@@ -2,10 +2,10 @@ import type { ScanActor } from './actor.ts';
 import { type OpenTypeChange, openTypeChanges } from './repo-device-type.ts';
 
 /**
- * A read queued while the device's type was switched was made under the old type. The first change whose window
- * is still open at the read's date decides it: only a read dated between the last contact before the
+ * A read queued while the device's type was switched was made under the old type. Each change whose window
+ * is still open at the read's date must cover it: only a read dated between the last contact before the
  * switch and the switch stands, within a trust class or across one (a Customer screen never makes a new scan:
- * nothing dated after the switch stands). `open` is that change whether or not the read is inside it.
+ * nothing dated after the switch stands). `open` is the first such change whether or not the read is inside it.
  */
 export type TypeWindow = ((clientTs: number) => OpenTypeChange | null) & {
   open(clientTs: number): OpenTypeChange | null;
@@ -40,11 +40,14 @@ export async function loadTypeWindow(
   const open = (ts: number) => changes.find((x) => ts < closeOf(x, floor, slackMs)) ?? null;
   const judge: TypeWindow = Object.assign(
     (ts: number) => {
-      const c = open(ts);
-      if (!c) return null;
-      // With no `contact_before` there is no lower bound on a back-dated read.
-      const inside = (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;
-      return inside ? null : c;
+      // Every change still open at the read's date must cover it: a later change refuses what an earlier one would accept.
+      for (const c of changes) {
+        if (ts >= closeOf(c, floor, slackMs)) continue;
+        // With no `contact_before` there is no lower bound on a back-dated read.
+        const inside = (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;
+        if (!inside) return c;
+      }
+      return null;
     },
     { open },
   );

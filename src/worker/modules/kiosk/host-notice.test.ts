@@ -6,7 +6,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { handleKioskHostNotice, notifyHost } from './host-notice.ts';
+import { ENQUEUE_MS, handleKioskHostNotice, notifyHost } from './host-notice.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { insertHost } from './repo-hosts.ts';
 
@@ -15,6 +15,8 @@ const HOST = 'sam.host@corp.test';
 let kit: ScanKit;
 let tpl: string;
 let kiosk: Awaited<ReturnType<typeof pairKiosk>>;
+/** Resolves every pending `clock.sleep`, as the wait running out. */
+let timeUp: () => void;
 let mail: { to: string; subject: string; text: string; html: string }[];
 
 const walkIn = (emailHost: boolean) =>
@@ -64,6 +66,14 @@ const queued = (send: { mock: { calls: unknown[][] } }) =>
 
 beforeEach(async () => {
   kit = await setupScanKit();
+  // The test clock sleeps instantly, which would always lose the enqueue race: that wait is the test's to end.
+  const sleepers: (() => void)[] = [];
+  timeUp = () => {
+    for (const done of sleepers.splice(0)) done();
+  };
+  vi.spyOn(kit.clock, 'sleep').mockImplementation((ms) =>
+    ms === ENQUEUE_MS ? new Promise<void>((done) => void sleepers.push(done)) : Promise.resolve(),
+  );
   mail = [];
   Object.assign(kit.env, {
     EMAIL: {
@@ -209,9 +219,15 @@ describe('a slow queue', () => {
   it('answers not notified once the wait runs out', async () => {
     vi.spyOn(kit.env.JOBS, 'send').mockReturnValue(new Promise(() => undefined));
     const pass = await guest();
-    expect(await notifyHost(kit.ctx, ids(pass.id), () => Promise.resolve())).toEqual({
-      notified: false,
-    });
+    const answer = notifyHost(kit.ctx, ids(pass.id));
+    await vi.waitFor(() => expect(kit.clock.sleep).toHaveBeenCalledWith(ENQUEUE_MS));
+    timeUp();
+    expect(await answer).toEqual({ notified: false });
+  });
+
+  it('answers notified when the queue is quicker than the wait', async () => {
+    const pass = await guest();
+    expect(await notifyHost(kit.ctx, ids(pass.id))).toEqual({ notified: true });
   });
 });
 

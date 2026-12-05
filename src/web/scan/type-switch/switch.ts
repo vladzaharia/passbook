@@ -8,7 +8,7 @@ import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../../shared/scan-surf
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
 import { deviceCapabilities } from '../boot/use-device-report.ts';
-import { createQueueStore, type QueueRow, type QueueStore } from '../offline/queue-store.ts';
+import { createQueueStore, type QueueStore, type StoredRow } from '../offline/queue-store.ts';
 import { syncQueue } from '../offline/sync.ts';
 import { syncBeforeOnline } from '../offline/sync-gate.ts';
 import type { KeyValue } from '../offline/wipe.ts';
@@ -73,7 +73,7 @@ export function bindTypeCheck(fn: (res?: Response) => void): () => void {
 export type TypeSwitch = ReturnType<typeof createTypeSwitch>;
 
 const defaultWipe = async (target: string) => {
-  const { stores } = await openLocalStores(() => undefined);
+  const { stores } = await openLocalStores(() => undefined, null);
   await wipeForType(target, stores);
 };
 /** Lets queued reads go up first; a stuck queue never holds the switch longer than DRAIN_MS. */
@@ -102,7 +102,10 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
   async function defaultFlush(giveUp: boolean): Promise<boolean> {
     const queue =
       deps.queue ??
-      createQueueStore((await openLocalStores(() => undefined)).stores.queue as KeyValue<QueueRow>);
+      createQueueStore(
+        (await openLocalStores(() => undefined, null)).stores.queue as KeyValue<StoredRow>,
+        null,
+      );
     let refused = false;
     try {
       await syncQueue(

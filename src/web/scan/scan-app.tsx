@@ -7,6 +7,7 @@ import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { blockedCopy } from './boot/blocked-copy.ts';
 import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
@@ -15,6 +16,7 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
+import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { requestTypeCheck, watch } from './type-switch/state.ts';
 import { useTypeWatch } from './type-switch/use-type-watch.ts';
 import { pausedLine, UI_COPY } from './ui/copy.ts';
@@ -43,14 +45,17 @@ const StaffPinReset = lazy(() =>
   import('./boot/staff-pin-reset.tsx').then((m) => ({ default: m.StaffPinReset })),
 );
 
-const StaffStart = lazy(() =>
-  import('./boot/staff-start.tsx').then((m) => ({ default: m.StaffStart })),
+const StaffSignIn = lazy(() =>
+  import('./boot/staff-sign-in.tsx').then((m) => ({ default: m.StaffSignIn })),
 );
 
 function ScanBoot() {
   const platform = usePlatformSession();
   const canManage = useScanManageAccess(platform?.user.id);
   const csrf = useMemo(createCsrfHolder, []);
+  // One claims for sign-in and the door after it: a badge still held stays out of the door.
+  const claims = useRef<ClaimsSlot>({ claims: null }).current;
+  useEffect(() => () => claims.claims?.dispose(), [claims]);
   const params = new URLSearchParams(location.search);
   const orgId = params.get('orgId');
   const eventId = params.get('eventId');
@@ -105,6 +110,7 @@ function ScanBoot() {
   const [error, setError] = useState('');
   const [failedCode, setFailedCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const screenBeat = useCallback(() => api.screenBeat(), [api]);
   const previewPair = useCallback(
     (code: string) => {
       setBusy(true);
@@ -185,14 +191,19 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return <LiveScreen session={session.session} refetch={session.refetch} />;
+      return (
+        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
+      );
     if (session.session.state === 'staff_required')
       return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={<StaffStart session={session.session} api={api} refetch={session.refetch} />}
-        />
+        <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
+          <StaffSignIn
+            session={session.session}
+            api={api}
+            refetch={session.refetch}
+            claims={claims}
+          />
+        </Suspense>
       );
     if (needsPinReset(session.session))
       return (
@@ -248,6 +259,7 @@ function ScanBoot() {
         session={session.session}
         api={api}
         refetch={session.refetch}
+        claims={claims}
         onMachine={setMachine}
       />
     );
@@ -299,8 +311,7 @@ function ScanBoot() {
   ) : session.phase === 'blocked' ? (
     <Stage
       kind="blocked"
-      title="Scanner unavailable"
-      line="Check the connection and try again."
+      {...blockedCopy(session.block)}
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
           {TRY_AGAIN_COPY}

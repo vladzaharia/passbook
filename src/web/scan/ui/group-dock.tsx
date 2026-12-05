@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import { DockButton } from './dock.tsx';
 
@@ -13,7 +13,7 @@ export function GroupDock({ label }: { label: string }) {
         data-testid="dock-group"
         onClick={() => dispatch({ type: 'group' })}
       >
-        <Users aria-hidden size={20} />
+        <UsersRound aria-hidden size={20} />
         {label}
       </DockButton>
       <DockButton shape="fixed" onClick={() => dispatch({ type: 'dismiss' })}>

@@ -19,7 +19,7 @@ async function workList(db: D1Database, version: number): Promise<string[]> {
   return (await presetIds(db, version)).sort(presetOrder);
 }
 
-async function desiredValues(
+export async function desiredValues(
   ctx: ServiceContext,
   version: number,
   preset: string,

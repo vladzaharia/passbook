@@ -5,6 +5,7 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { startDueHolds } from './catalog-hold-due.ts';
 import { handleCatalogPublishMove } from './jobs-catalog-publish.ts';
 import { projectOrg } from './projection.ts';
 
@@ -62,12 +63,26 @@ async function draft(templates: number, plan = 'starter') {
   return version;
 }
 
-const publish = (version: number, noticeDays = 0) =>
-  call('POST', `${BASE}/${version}/publish`, root, { movePrices: 'none', noticeDays });
 const statusOf = async (version: number) =>
   (await (
     await call('GET', `${BASE}/${version}/publish-status`, root)
   ).json()) as CatalogPublishStatus;
+
+/** A publish that raises a gate is held 24 h: bring its due time to now and let the cron start it. */
+async function publish(version: number, noticeDays = 0) {
+  const res = await call('POST', `${BASE}/${version}/publish`, root, {
+    movePrices: 'none',
+    noticeDays,
+  });
+  const body = (await res.clone().json()) as { held?: boolean; holdId?: string };
+  if (!body.held) return res;
+  await run(rk.kit.env.DB, 'UPDATE catalog_publish_holds SET scheduled_for = ? WHERE id = ?', [
+    rk.kit.clock.now(),
+    body.holdId,
+  ]);
+  await startDueHolds(jobCtxOf(rk.kit));
+  return new Response(JSON.stringify(await statusOf(version)), { status: 202 });
+}
 
 /** Runs the queued job until the run leaves `running`, as the queue consumer would. */
 async function drain(runId: string) {

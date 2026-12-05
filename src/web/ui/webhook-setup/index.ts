@@ -19,6 +19,7 @@ export {
   outboundTrouble,
   type Trouble,
   type TroubleAction,
+  verifyTrouble,
 } from './troubleshoot-copy.ts';
 export { TwoSided, type TwoSidedProps } from './two-sided.tsx';
 export type * from './types.ts';

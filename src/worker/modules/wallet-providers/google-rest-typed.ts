@@ -122,6 +122,7 @@ export async function upsertGoogleObject(
   type: GoogleType,
   scope: GoogleObjectScope,
   projection: GoogleGenericProjection,
+  replaceCodes = false,
 ): Promise<GoogleUpsertResult> {
   const body = copyGoogleProjection(projection);
   const { classId, objectId } = await googleObjectIds(
@@ -129,7 +130,33 @@ export async function upsertGoogleObject(
     ctx.objectIdHmacKey,
     scope,
   );
+  if (replaceCodes) return putGoogleRollingObject(ctx, type, objectId, classId, body);
   return upsert(ctx, GOOGLE_RESOURCES[type].object, objectId, body, classId);
+}
+
+/**
+ * A write that must replace the code fields (rolling on or off): GET, drop `barcode`/`rotatingBarcode` and
+ * Google's output fields, then PUT the held object with the new body, so a PATCH cannot leave the old code.
+ * An object Google does not have (404) is created.
+ */
+async function putGoogleRollingObject(
+  ctx: GoogleWalletRestContext,
+  type: GoogleType,
+  objectId: DerivedGoogleId,
+  classId: DerivedGoogleId,
+  body: Record<string, unknown>,
+): Promise<GoogleUpsertResult> {
+  const resource = GOOGLE_RESOURCES[type].object;
+  let held: Record<string, unknown>;
+  try {
+    held = await verifyIdentity(ctx, resource, objectId, classId);
+  } catch (error) {
+    if (!(error instanceof GoogleWalletError) || error.code !== 'not_found') throw error;
+    await request(ctx, resource, 'POST', undefined, { ...body, id: objectId, classId });
+    return 'created';
+  }
+  await request(ctx, resource, 'PUT', objectId, { ...gone(held), ...body, id: objectId, classId });
+  return 'updated';
 }
 
 /** The one place an existing object is PATCHed: edits and change messages (GM2) go through it. */

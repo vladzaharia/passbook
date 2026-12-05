@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       PASSBOOK_XCODE: /Applications/Xcode_27.1.app
       INPUT_VERSION: ${{ inputs.version }}
@@ -79,6 +81,12 @@ jobs:
             echo "SHA-256: \`$sha\`"
           } > "$out/notes.md"
           echo "IPA=$out/$ipa" >> "$GITHUB_ENV"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ env.IPA }}
+            ios/dist/SHA256SUMS
+            ios/dist/release.json
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,9 +94,13 @@ jobs:
           tag="ios-v$VERSION"
           files=("$IPA" ios/dist/SHA256SUMS ios/dist/release.json)
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" "${files[@]}" --clobber
+            existing="$(gh release view "$tag" --json assets --jq '.assets | length')"
+            [[ "$existing" == "0" ]] || { echo "::error::Release $tag already has assets; published builds are not replaced."; exit 1; }
+            gh release upload "$tag" "${files[@]}"
           else
-            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --prerelease \
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --prerelease \
               --title "PassBook Scanner iOS $VERSION" --notes-file ios/dist/notes.md
+            gh release upload "$tag" "${files[@]}"
+            gh release edit "$tag" --draft=false
           fi
           echo "PassBook Scanner $VERSION ($BUILD) is on the $tag release." >> "$GITHUB_STEP_SUMMARY"

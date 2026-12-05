@@ -12,13 +12,11 @@ import {
   patchGoogleGenericClass,
   patchGoogleGenericObject,
   upsertGoogleGenericClass,
-  upsertGoogleGenericObject,
 } from './google-rest.ts';
 import {
   patchGoogleObjectBody,
   revokeGoogleObject,
   upsertGoogleClass,
-  upsertGoogleObject,
 } from './google-rest-typed.ts';
 import type { GoogleClassWrite } from './repo-google-class.ts';
 import {
@@ -51,10 +49,12 @@ interface GoogleRuntimeClassInput extends GoogleRuntimePartition {
   assertCurrent?: () => Promise<void>;
 }
 
-interface GoogleRuntimeObjectInput extends GoogleRuntimeClassInput {
+export interface GoogleRuntimeObjectInput extends GoogleRuntimeClassInput {
   passId: string;
   credentialGeneration: number;
   channelEpoch: number;
+  /** Rolling on or off: the write replaces the code fields instead of PATCHing over them. */
+  replaceCodes?: boolean;
 }
 
 export interface GoogleRuntimeObjectIdentity extends GoogleRuntimePartition {
@@ -246,25 +246,6 @@ export async function patchGoogleRuntimeClass(
         { tenantId: s.orgId, releaseId: input.releaseId },
         input.projection,
       ),
-  );
-}
-
-export async function upsertGoogleRuntimeObject(
-  ctx: ServiceContext,
-  scope: WalletRuntimeScope,
-  input: GoogleRuntimeObjectInput,
-): Promise<void> {
-  ctx = snapshotWalletCredentialContext(ctx);
-  await withGoogleRest(
-    ctx,
-    scope,
-    input.assertCurrent,
-    'google-object',
-    input.onProviderResponse,
-    (rest, s) =>
-      input.type === undefined
-        ? upsertGoogleGenericObject(rest, objectScope(s, input), input.projection)
-        : upsertGoogleObject(rest, input.type, objectScope(s, input), input.projection),
   );
 }
 

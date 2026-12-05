@@ -87,14 +87,16 @@ export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispat
         }}
       >
         <KioskCode value={value} disabled={busy} failed={failed} onChange={set} />
-        {failed ? <PanelNote>{KIOSK_COPY.code.bad}</PanelNote> : null}
-        {failed ? null : (
-          <KioskKeyboard
-            layout="code"
-            onKey={(k) => set(applyKey(value, k, 'code', GUEST_CODE_LENGTH))}
-            onBack={() => set(applyKey(value, 'back', 'code'))}
-          />
-        )}
+        <div className="kpanel-keys" data-held={failed ? '' : undefined}>
+          {failed ? <PanelNote>{KIOSK_COPY.code.bad}</PanelNote> : null}
+          <div className="kpanel-keys-pad" inert={failed}>
+            <KioskKeyboard
+              layout="code"
+              onKey={(k) => set(applyKey(value, k, 'code', GUEST_CODE_LENGTH))}
+              onBack={() => set(applyKey(value, 'back', 'code'))}
+            />
+          </div>
+        </div>
         <div className="kpanel-foot" data-pair={failed ? '' : undefined}>
           {failed ? (
             <KioskButton

@@ -126,10 +126,9 @@ describe('platform keys in the wizard', () => {
   it('offers 90 days for a read-only Platform key and 7 or 30 once a write scope is ticked', async () => {
     const { user, dialog } = await openAccess();
     await user.click(within(dialog).getByRole('radio', { name: 'Platform' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Back' }));
-    const expires = within(dialog).getByRole('combobox', { name: /Expires/ });
-    await user.click(expires);
-    expect(screen.getByRole('option', { name: '90 days' })).toBeInTheDocument();
+    await next(user, dialog);
+    const expires = await within(dialog).findByRole('radiogroup', { name: 'Expires' });
+    expect(within(expires).getByRole('radio', { name: /^90 days/ })).toBeInTheDocument();
   });
 
   it('blocks a break-glass session from making a Platform key', async () => {

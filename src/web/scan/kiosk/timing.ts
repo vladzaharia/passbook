@@ -4,6 +4,8 @@ import { SCAN_TIMING } from '../timing.ts';
 export const KIOSK_TIMING = {
   /** "Checking pass" shows only after this, so a fast answer does not flash it. */
   CHECKING_DELAY: SCAN_TIMING.SPINNER_DELAY,
+  /** A request still unanswered after this long is given up: the guest is sent to the desk. */
+  CHECK_TIMEOUT: 15_000,
   /** A welcome or goodbye holds this long, then home. */
   OK_HOLD: 4000,
   /** A see-the-desk or locked screen holds this long, or until Done. */

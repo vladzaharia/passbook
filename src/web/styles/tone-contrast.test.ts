@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolveTheme } from '../../../tools/lib/css-tokens.ts';
 import { readSources, tokenSheet } from '../../../tools/lib/ssr-tokens.ts';
@@ -73,4 +74,55 @@ describe('tone tokens', () => {
       );
     });
   }
+});
+
+/** The scanner's verdict glyphs (`scan/result/verdict-glyph.tsx`): the mark is drawn in `--scan-<tone>-on` over a shape filled `--scan-<tone>`. The tokens are theme-invariant, so one check covers both themes; a test pins that no theme block redefines them. */
+describe('scanner verdict glyph marks', () => {
+  const css = readFileSync('src/web/scan/ui/scan.css', 'utf8');
+  const disc = readFileSync('src/web/scan/ui/scan-vglyph.css', 'utf8');
+  const hero = readFileSync('src/web/scan/result/result.css', 'utf8');
+  const token = (name: string) => {
+    const m = new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(css);
+    if (!m?.[1]) throw new Error(`${name} is not a hex colour in scan.css`);
+    return hex(m[1]);
+  };
+  const rule = (sheet: string, selector: string) => {
+    const at = sheet.indexOf(`${selector} {`);
+    if (at < 0) throw new Error(`${selector} is missing`);
+    return sheet.slice(at, sheet.indexOf('}', at));
+  };
+  const GLYPHS = [
+    ['ok', 'ok', 'check'],
+    ['heads_up', 'heads', '!'],
+    ['refused', 'refused', 'x'],
+    ['system', 'system', 'pause bars'],
+  ] as const;
+  for (const [kind, tone, mark] of GLYPHS) {
+    it(`keeps the ${mark} at 3:1 on the ${tone} fill`, () => {
+      expect(
+        ratio(token(`--scan-${tone}-on`), token(`--scan-${tone}`)),
+        `${tone} mark`,
+      ).toBeGreaterThanOrEqual(3);
+    });
+    it(`maps the disc ${kind} to the ${tone} tokens`, () => {
+      const r = rule(disc, `.scan-vglyph[data-kind="${kind}"]`);
+      expect(r).toContain(`--vg-fill: var(--scan-${tone});`);
+      expect(r).toContain(`--vg-on: var(--scan-${tone}-on);`);
+    });
+    if (kind !== 'system')
+      it(`maps the hero ${kind} to the ${tone} tokens`, () => {
+        const r = rule(hero, `.scan-result[data-kind="${kind}"]`);
+        expect(r).toContain(`--v: var(--scan-${tone});`);
+        expect(r).toContain(`--v-on: var(--scan-${tone}-on);`);
+      });
+  }
+  it('draws checking and choose in the system tokens', () => {
+    for (const r of [rule(disc, '.scan-vglyph'), rule(hero, '.scan-result')]) {
+      expect(r).toContain('var(--scan-system)');
+      expect(r).toContain('var(--scan-system-on)');
+    }
+  });
+  it('keeps the scanner tokens out of the theme blocks', () => {
+    expect(css.match(/--scan-(ok|heads|refused|system)(-on)?:/g)?.length).toBe(8);
+  });
 });

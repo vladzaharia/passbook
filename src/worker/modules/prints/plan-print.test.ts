@@ -130,8 +130,11 @@ describe('the print feature', () => {
           rosterHash: 'b'.repeat(32),
           generation: 1,
           passVersion: 1,
+          templateId: kit.dated.id,
+          templateVersion: '1',
           paperHash: null,
           globalRef: 'c'.repeat(64),
+          keyVersion: 1,
         },
         false,
       );

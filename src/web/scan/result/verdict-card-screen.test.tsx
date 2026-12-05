@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { SCREEN, type ScreenTone } from './screen-look.ts';
 import { VerdictCard } from './verdict-card.tsx';
 
 const base = { replay: 0, brandName: 'Henry', logoUrl: null };
@@ -58,4 +59,12 @@ describe('VerdictCard.Screen', () => {
       expect(container.querySelector('[data-signal="slate"]')).not.toBeNull();
     },
   );
+  it.each(Object.keys(SCREEN) as ScreenTone[])('a %s card never shows credential chips', (tone) => {
+    const credential = { factor: 'rolling', pin: 'personal' };
+    // @ts-expect-error the Customer screen takes no credential
+    const card = <VerdictCard.Screen {...base} tone={tone} credential={credential} />;
+    const { container } = render(card);
+    expect(container.querySelector('.wl-creds, .wl-cred, [data-testid^="cred-"]')).toBeNull();
+    expect(container.querySelector('[data-testid="scan-result-cred"]')).toBeNull();
+  });
 });

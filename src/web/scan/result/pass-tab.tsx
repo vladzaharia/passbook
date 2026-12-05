@@ -4,10 +4,10 @@ import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { DisplayPanels } from '../display/display-panels.tsx';
 import type { ScanOutcome } from '../machine/types.ts';
 import { verdictLine } from '../machine/verdict-lines.ts';
-import { DISC_GLYPH } from '../ui/disc-glyph.ts';
 import { rowLabel } from '../ui/recent-scans.tsx';
 import { sessionTime } from '../ui/session-time.ts';
 import { type Tone, toneOf } from './tone.ts';
+import { VerdictGlyph } from './verdict-glyph.tsx';
 import './pass-sheet.css';
 
 const COPY = SCAN_HANDHELD_COPY.sheet;
@@ -23,14 +23,13 @@ function VerdictLine({
   where: string;
 }) {
   const tone = toneOf(o.kind);
-  const Glyph = DISC_GLYPH[tone];
   const time = o.at ? sessionTime(o.at) : '';
   const said = tone === 'ok' ? null : verdictLine(o, now);
   const first = tone === 'ok' ? rowLabel(o, now) : (said?.headline ?? rowLabel(o, now));
   return (
     <div className="scan-verdict-line" data-kind={tone} data-testid="scan-pass-verdict">
       <span aria-hidden className="scan-strip-disc" data-kind={tone}>
-        <Glyph size={15} strokeWidth={2.5} />
+        <VerdictGlyph kind={tone} size="disc" />
       </span>
       <div>
         <p>{[first, time, tone === 'ok' ? where : ''].filter(Boolean).join(' · ')}</p>
@@ -121,11 +120,10 @@ export function PassTab({
           <h2 id="scan-today">{COPY.today}</h2>
           <ul>
             {today.map((row) => {
-              const Glyph = DISC_GLYPH[row.kind];
               return (
                 <li key={row.id}>
                   <span aria-hidden className="scan-strip-disc" data-kind={row.kind}>
-                    <Glyph size={15} strokeWidth={2.5} />
+                    <VerdictGlyph kind={row.kind} size="disc" />
                   </span>
                   <div>
                     <p>{row.label}</p>
@@ -137,7 +135,7 @@ export function PassTab({
             {tag ? (
               <li>
                 <span aria-hidden className="scan-strip-disc" data-kind="none">
-                  <Nfc size={15} strokeWidth={2.5} />
+                  <Nfc size={16} strokeWidth={2} />
                 </span>
                 <div>
                   <p>{COPY.tagLinked}</p>

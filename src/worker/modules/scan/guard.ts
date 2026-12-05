@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { modeFromRequest } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
@@ -41,7 +41,9 @@ import {
   withKioskRefusal,
 } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
-import { registerGuardRedo } from './guard-retry.ts';
+import { guardWithStaleFence, registerGuardRedo } from './guard-retry.ts';
+import { rowMatchesAuth } from './guard-row.ts';
+import { screenGate } from './guard-screen.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { assertKioskTypeClaim } from './guard-type.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -85,7 +87,7 @@ const unauthenticated = () =>
 export const requireScanActor = (o: GuardOptions = {}) => withKioskRefusal(scanGuard(o));
 function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
-    await establishActor(c, options);
+    await guardWithStaleFence(c, () => establishActor(c, options));
     // Establishing is read-only (a redo re-runs it); the step-up idle stamp is written here, on hits and misses alike.
     await nextStamping(
       c,
@@ -191,20 +193,11 @@ async function establish(
       );
       assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
-      if (
-        !row ||
-        row.id !== auth.scannerId ||
-        row.orgId !== auth.orgId ||
-        row.mode !== auth.mode ||
-        row.kind !== auth.scannerKind ||
-        row.deviceRole !== auth.deviceRole ||
-        (auth.transport === 'bearer') !== (row.kind === 'terminal')
-      )
-        throw unauthenticated();
+      if (!row || !rowMatchesAuth(row, auth)) throw unauthenticated();
       if (isKioskRole(auth.deviceRole)) {
         assertKioskTypeClaim(c);
         gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
-      }
+      } else if (isScreenRole(auth.deviceRole)) screenGate(c, ctx, auth, row);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';

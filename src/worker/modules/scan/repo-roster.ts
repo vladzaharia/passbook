@@ -11,6 +11,8 @@ export interface RosterRow {
   scan_code: string | null;
   /** The active printed ticket's 128-bit roster hash, if the pass has one. */
   print_hash: string | null;
+  /** An active print under a key version that no longer verifies: devices drop it, the list never carries it. */
+  retired_print_hash: string | null;
   /** A check-in gate in the session's scope says the pass is in. */
   inside: 0 | 1;
 }
@@ -28,6 +30,8 @@ export interface RosterScope {
   gateScopes: readonly string[];
   /** Only passes or gates changed since this instant; null reads everything. */
   since: number | null;
+  /** Key versions print codes verify under (`livePrintKeyVersions`). */
+  printKeyVersions: readonly number[];
 }
 
 /**
@@ -44,7 +48,10 @@ export const rosterPage = (
     db,
     `SELECT p.id, p.template_id, p.template_version, p.personalization, p.status, p.removed_at, p.deleted_at,
             p.scan_code,
-            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active') AS print_hash,
+            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active'
+               AND pp.code_key_version IN (SELECT value FROM json_each(?))) AS print_hash,
+            (SELECT pp.roster_hash FROM pass_prints pp WHERE pp.pass_id = p.id AND pp.status = 'active'
+               AND pp.code_key_version NOT IN (SELECT value FROM json_each(?))) AS retired_print_hash,
             EXISTS (SELECT 1 FROM scan_gates g
                     WHERE g.pass_id = p.id AND g.kind = 'check_in' AND g.state IN ('in', 'used')
                       AND g.scope IN (SELECT value FROM json_each(?))) AS inside
@@ -58,10 +65,14 @@ export const rosterPage = (
             OR EXISTS (SELECT 1 FROM scan_gates c WHERE c.pass_id = p.id AND c.kind = 'check_in' AND c.last_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_channels ch WHERE ch.pass_id = p.id AND ch.set_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?))
-            OR EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id AND COALESCE(r.rotated_at, r.created_at) >= ?))`
+            OR EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id AND COALESCE(r.rotated_at, r.created_at) >= ?)
+            OR EXISTS (SELECT 1 FROM pass_prints r WHERE r.pass_id = p.id AND r.status = 'active'
+                       AND r.code_key_version NOT IN (SELECT value FROM json_each(?))))`
        }
      ORDER BY p.id LIMIT ?`,
     [
+      JSON.stringify(scope.printKeyVersions),
+      JSON.stringify(scope.printKeyVersions),
       JSON.stringify(['', ...scope.gateScopes]),
       scope.orgId,
       scope.mode,
@@ -69,7 +80,15 @@ export const rosterPage = (
       JSON.stringify(scope.templateIds),
       ...(scope.since === null
         ? []
-        : [scope.since, scope.since, scope.since, scope.since, scope.since, scope.since]),
+        : [
+            scope.since,
+            scope.since,
+            scope.since,
+            scope.since,
+            scope.since,
+            scope.since,
+            JSON.stringify(scope.printKeyVersions),
+          ]),
       limit,
     ],
   );
@@ -87,25 +106,30 @@ export const voidedPrintsSince = (
     [since, JSON.stringify(passIds)],
   );
 
-/** The scan a key already produced, so a replay after the session closed returns its first answer. */
-export const offlineReadScan = async (db: D1Database, actorKey: string, key: string) =>
-  (
+/** Scan codes a New code rotated out at or after `since`: the device drops their hashes. */
+export const rotatedCodesSince = (
+  db: D1Database,
+  passIds: readonly string[],
+  since: number,
+): Promise<VoidedPrint[]> =>
+  all<VoidedPrint>(
+    db,
+    `SELECT pass_id, old_roster_hash AS roster_hash FROM scan_code_rotations
+     WHERE old_roster_hash IS NOT NULL AND rotated_at >= ? AND pass_id IN (SELECT value FROM json_each(?))`,
+    [since, JSON.stringify(passIds)],
+  );
+
+/** The offline record of a key, if any: whether it exists, and the scan its first run produced (a replay after the session closed returns that answer). A record with no scan means the first run stopped before it. */
+export const offlineReadOf = async (db: D1Database, actorKey: string, key: string) => {
+  const row = (
     await all<{ scan_id: string | null }>(
       db,
       'SELECT scan_id FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
       [actorKey, key],
     )
-  )[0]?.scan_id ?? null;
-
-/** Whether the key's read was recorded: a replay with no row is one whose first run stopped before it. */
-export const offlineReadRecorded = async (db: D1Database, actorKey: string, key: string) =>
-  (
-    await all<{ one: 1 }>(
-      db,
-      'SELECT 1 AS one FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
-      [actorKey, key],
-    )
-  ).length > 0;
+  )[0];
+  return { recorded: row !== undefined, scanId: row?.scan_id ?? null };
+};
 
 export interface OfflineRead {
   id: string;
@@ -125,6 +149,8 @@ export interface OfflineRead {
   clientTs: number;
   recordedTs: number;
   syncedAt: number;
+  /** The door's claim of who made the read; never an attribution. */
+  claimedStaffId: string | null;
 }
 
 /** One row per uploaded read. A second upload of the same key keeps the first row. */
@@ -132,8 +158,8 @@ export const recordOfflineRead = (db: D1Database, r: OfflineRead) =>
   run(
     db,
     `INSERT OR IGNORE INTO scan_offline_reads (id, pass_id, actor_key, idempotency_key, org_id, mode, session_id,
-       scanner_id, door, scan_id, outcome, reason, conflict, late, client_ts, recorded_ts, synced_at)
-     VALUES (?, (SELECT pass_id FROM scans WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       scanner_id, door, scan_id, outcome, reason, conflict, late, client_ts, recorded_ts, synced_at, claimed_staff_id)
+     VALUES (?, (SELECT pass_id FROM scans WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       r.id,
       r.scanId,
@@ -152,6 +178,7 @@ export const recordOfflineRead = (db: D1Database, r: OfflineRead) =>
       r.clientTs,
       r.recordedTs,
       r.syncedAt,
+      r.claimedStaffId,
     ],
   );
 

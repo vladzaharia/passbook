@@ -44,6 +44,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_reads'),
   inOrg('scan_session_changes'),
   inOrg('scan_offline_state'),
+  inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
   inOrg('scanners'),
@@ -89,6 +90,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('broadcasts'),
   inOrg('message_rules'),
   inOrg('nfc_tag_programs'),
+  inOrg('nfc_tag_writes'),
   inOrg('nfc_tags'),
   inOrg('nfc_tag_keysets'),
   inOrg('nfc_tag_types'),
@@ -106,6 +108,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('identity_moves'),
   inOrg('pass_live_spans'),
   inOrg('pass_usage'),
+  // Bookkeeping: a statement carries its own bounds and zone.
+  inOrg('billing_periods'),
   inOrg('usage_periods'),
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
@@ -146,7 +150,25 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_inbound_events'),
   inOrg('billing_outbox'),
   inOrg('billing_provider_refs'),
-  inOrg('billing_credits'),
+  // Payments keep their amounts and ids; the free-text reference goes. Action notes go the same way.
+  {
+    table: 'billing_payments',
+    where: 'org_id = ?1 AND reference IS NOT NULL',
+    scrub: 'reference = NULL',
+  },
+  {
+    table: 'billing_statement_actions',
+    where: 'org_id = ?1 AND note IS NOT NULL',
+    scrub: 'note = NULL',
+  },
+  // A money record (wallet-38): the credit stays with its amounts; only its free-text note goes.
+  {
+    table: 'billing_credits',
+    where: "org_id = ?1 AND note <> '-'",
+    scrub: "note = '-'",
+  },
+  // Statements and lines stay as money records; only a statement's free-text note goes.
+  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('holder_suppressions'),
@@ -200,6 +222,9 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('brands'),
 ];
 
+const MONEY_RECORD =
+  'money record: kept 7 years after the purge (wallet-38); deleted by billing.money_retention';
+
 /** The stub: rows a purge leaves, each with the reason. The org row itself is scrubbed, never deleted. */
 export const PURGE_KEEP: Readonly<Record<string, string>> = {
   orgs: 'the stub: id, slug and status stay so the slug cannot be reused and the history has an anchor',
@@ -212,10 +237,21 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
   ai_runs:
     'assistant run ledger: cost and usage the platform budget counts, scrubbed of draft, proposal and keys',
   ai_run_turns: 'assistant call ledger: usage and cost only',
+  billing_credits: MONEY_RECORD,
+  billing_statements: `${MONEY_RECORD}; its note is scrubbed`,
+  billing_statement_lines: `${MONEY_RECORD}; lines hold no free text`,
+  billing_credit_applications: MONEY_RECORD,
+  billing_invoices: MONEY_RECORD,
+  billing_payments: `${MONEY_RECORD}; its reference is scrubbed`,
+  billing_statement_actions: `${MONEY_RECORD}; its note is scrubbed`,
   wallet_google_issuers:
     'an issuer claim is permanent: no reuse after a purge without proof of ownership',
   org_entitlements:
     'the stub keeps its plan row: a trigger refuses deleting it while the org exists',
+  scan_retention_seals:
+    'signed deletion evidence for the scan retention audit: ids, mode and a MAC, no content; a seal leaves only with a signed purge, which the scans step writes once the scans of the org are gone',
+  scan_retention_purges: 'the signed purge of a seal: sequence numbers and a MAC, no content',
+  scan_retention_purged: 'the sequence lookup of a signed purge: numbers only',
   developer_sandboxes:
     "the one-per-person record: ids and times only, so a closed sandbox is not made again; a trigger refuses deleting it until the org is closed, and a person's own delete then removes it",
 };
@@ -223,6 +259,7 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
+  scan_retention_checkpoints: 'platform audit checkpoints, no org_id',
   billing_linkage_findings: 'platform billing review across orgs, no org_id',
   catalog_versions: 'platform billing catalog, no org',
   entitlement_value_ranks: 'platform rank table, no org_id',
@@ -235,6 +272,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   catalog_rows: 'platform billing catalog, no org',
   catalog_switches: 'platform billing catalog, no org',
   catalog_publish_runs: 'platform billing catalog publish runs, no org',
+  catalog_publish_holds: 'platform billing catalog publish holds, no org',
   device_pass_blocks: 'a platform control on one developer, removed with the user',
   wallet_sa_keys: 'platform service-account key inventory',
   ai_budget_alerts: 'platform assistant budget alerts, no org',
@@ -263,6 +301,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   idp_group_intents: 'Polaris ID custom groups about to be created, platform level',
   idp_run_lease: 'Polaris ID sync run locks by name',
   idp_target_state: 'Polaris ID projection cache by subject and target',
+  idp_users_member: 'Polaris ID users group members PassBook added, by subject',
   entitlement_preset_meta: 'platform plan presets',
   entitlement_presets: 'platform plan presets',
   nfc_tag_systems: 'platform tag system registry',
@@ -296,5 +335,6 @@ export const orgPrefixes = (orgId: string): string[] => [
   `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
+  `pass-art/${orgId}/`,
   `assistant-images/${orgId}/`,
 ];

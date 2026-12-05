@@ -19,7 +19,7 @@ from ._errors import (
 from ._generated.models import *  # noqa: F403
 from ._pagination import Page
 from .client import PassBook
-from .webhooks import verify_webhook
+from .webhooks import verify_challenge, verify_webhook
 
 __all__ = [
     "ApiError",
@@ -38,5 +38,6 @@ __all__ = [
     "ServerError",
     "ValidationError",
     "WebhookSignatureError",
+    "verify_challenge",
     "verify_webhook",
 ]

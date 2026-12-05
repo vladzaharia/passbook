@@ -2,8 +2,9 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { DeviceType } from '../../../shared/scan-roles.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { kit, setupActionFixture } from './act-test-fixtures.ts';
+import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
+import { key } from './test-kit.ts';
 import { seedTypeChange } from './type-change-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
@@ -134,6 +135,27 @@ describe('queued reads across a type switch', () => {
     );
   });
 
+  it('a later change refuses a read dated before its last contact, which an earlier change would accept', async () => {
+    const tplId = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tplId], settings: LIST });
+    const who = { id: scanner.id, orgId: kit.org.id };
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'scanner',
+      to: 'operator',
+      at: TEST_NOW - 50 * MIN,
+    });
+    await seedTypeChange(kit.env.DB, who, {
+      from: 'operator',
+      to: 'customer',
+      at: TEST_NOW - 30 * MIN,
+      contactBefore: TEST_NOW - 50 * MIN,
+    });
+    const pass = await kit.scanPass(tplId);
+    expect(
+      (await sync(scanner.headers, pass.scanCode ?? '', TEST_NOW - 2 * 60 * MIN)).recorded,
+    ).toBe('DEVICE_TYPE_CHANGED');
+  });
+
   it.each(['paused', 'ended'])(
     'a crossed read in a %s session still answers its outcomes',
     async (status) => {
@@ -200,5 +222,27 @@ describe('queued reads across a type switch', () => {
         reason: 'ended',
       },
     );
+  });
+
+  it('an unfinished claim for the key does not exempt a read from the type window', async () => {
+    const at = TEST_NOW - 10 * MIN;
+    const { tpl, scanner, id } = await switched('scanner', 'customer', at, TEST_NOW - 60 * MIN);
+    const pass = await kit.scanPass(tpl);
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    await run(kit.env.DB, "UPDATE scans SET state = 'pending' WHERE idempotency_key = ?", [k]);
+    const [only] = (
+      await batchOf(
+        await batch(scanner.headers, [
+          item(pass.scanCode ?? '', { idempotencyKey: k, clientTs: at + 5 * MIN }),
+        ]),
+      )
+    ).items;
+    expect(only?.outcome).toMatchObject({ kind: 'heads_up', reason: 'ended' });
+    expect(await refused(id)).toBe(1);
   });
 });

@@ -101,8 +101,21 @@ describe('lookup privacy', () => {
     expect(audits.results.length).toBeGreaterThan(0);
     for (const audit of audits.results) {
       expect(audit.target_id).toBeNull();
-      expect(JSON.parse(audit.detail)).toEqual({ count: expect.any(Number) });
+      expect(JSON.parse(audit.detail)).toEqual({
+        count: expect.any(Number),
+        kind: expect.stringMatching(/^(email|id|code|name)$/),
+        len: expect.any(Number),
+      });
     }
+    // An email and a name search record their kind and length, and the text is in no column.
+    const kinds = audits.results.map((a) => JSON.parse(a.detail) as { kind: string; len: number });
+    expect(kinds).toContainEqual(expect.objectContaining({ kind: 'email', len: email.length }));
+    expect(kinds).toContainEqual(expect.objectContaining({ kind: 'name', len: 'Harbor'.length }));
+    const columns = await kit.env.DB.prepare(
+      "SELECT * FROM audit_log WHERE action = 'scan.lookup'",
+    ).all();
+    for (const text of [email, 'Harbor', 'private-holder'])
+      expect(JSON.stringify(columns.results)).not.toContain(text);
     for (const value of [...forbidden, pass.id])
       expect(JSON.stringify(audits.results)).not.toContain(value);
   });

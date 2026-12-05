@@ -96,7 +96,7 @@ const describePath = (orgId: string) => `/admin/o/${orgId}/templates/describe`;
 
 async function begin(page: Page, orgId: string) {
   await page.goto(describePath(orgId));
-  await page.getByRole('textbox', { name: 'Describe your pass' }).fill('Monthly gym membership');
+  await page.getByRole('textbox', { name: 'Describe the pass' }).fill('Monthly gym membership');
   await page.getByRole('button', { name: 'Create pass' }).click();
 }
 
@@ -117,7 +117,7 @@ test('entry points', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Describe it' })).toBeVisible();
   await shoot(page, 'a3-blueprints');
   await page.getByRole('link', { name: 'Describe it' }).click();
-  await expect(page.getByRole('textbox', { name: 'Describe your pass' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Describe the pass' })).toBeVisible();
 });
 
 const DESCRIBE: [string, Partial<AssistantStatus> & { used?: number }, boolean][] = [
@@ -132,7 +132,7 @@ for (const [name, over, fill] of DESCRIBE) {
     const { org } = readSeed();
     await mock(page, { status: status(over), run: run() });
     await page.goto(describePath(org.id));
-    const box = page.getByRole('textbox', { name: 'Describe your pass' });
+    const box = page.getByRole('textbox', { name: 'Describe the pass' });
     if (fill) await box.fill('Monthly gym membership with a photo');
     await expect(page.getByRole('button', { name: 'Create pass' })).toBeVisible();
     await shoot(page, name);
@@ -216,7 +216,7 @@ test('d1 result, d3 start over', async ({ page }) => {
   });
   await begin(page, org.id);
   await expect(page.getByRole('button', { name: 'Use this' })).toBeVisible();
-  await expect(page.getByText('Pass is ready').first()).toBeVisible();
+  await expect(page.getByText('Check and use').first()).toBeVisible();
   await page.waitForTimeout(500);
   await shoot(page, 'd1-result');
   await page.getByRole('button', { name: 'Start over' }).click();

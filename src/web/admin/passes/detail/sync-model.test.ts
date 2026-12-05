@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PassEventDto } from '@/shared/contracts/events.ts';
-import { duration, eventDetail, eventLabel, groupEvents, pushReason } from './sync-model.ts';
+import {
+  duration,
+  eventCredential,
+  eventDetail,
+  eventLabel,
+  groupEvents,
+  pushReason,
+} from './sync-model.ts';
 
 let n = 0;
 const ev = (
@@ -243,5 +250,22 @@ describe('tap-outs', () => {
       groupEvents([ev('scan.checked_out', 1000, data)])[0]?.title;
     expect(titles({ method: 'auto', outCause: 'stay' })).toBe('Auto tapped out');
     expect(titles({ method: 'camera' })).toBe('Tapped out');
+  });
+});
+
+describe('scan credentials', () => {
+  it('reads factor, PIN kind and unverified off a scan event only', () => {
+    const scan = { ...ev('scan.checked_in', 10), factor: 'rolling', pinKind: 'personal' } as const;
+    expect(eventCredential(scan)).toEqual({
+      credential: { factor: 'rolling', pin: 'personal' },
+      unverified: false,
+    });
+    expect(eventCredential({ ...scan, pinKind: undefined, unverified: true })).toEqual({
+      credential: { factor: 'rolling', pin: null },
+      unverified: true,
+    });
+    expect(eventCredential({ ...scan, pinKind: 'staff' })?.credential.pin).toBe('staff');
+    expect(eventCredential(ev('scan.checked_in', 10))).toBeNull();
+    expect(eventCredential({ ...ev('push.sent', 10), factor: 'static' })).toBeNull();
   });
 });

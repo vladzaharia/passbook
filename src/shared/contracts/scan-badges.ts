@@ -20,7 +20,7 @@ import {
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
 import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
-import { ScanOverrideApprovalSchema } from './scan-base.ts';
+import { ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -78,7 +78,7 @@ export const OverrideStartSchema = z.discriminatedUnion('kind', [
     request: ScanUndoRequestSchema.omit({ approval: true }),
   }),
 ]);
-/** `POST /me/approvals/{id}/not-me`: a Manager disowns a receipt; it opens a review. */
+/** `POST /me/approvals/{id}/not-me`: a Manager disowns a receipt: the badge link ends, the PIN clears and the admins are told. */
 export const ApprovalNotMeSchema = z.strictObject({ note: z.string().max(500).optional() });
 export const OverrideChallengeSchema = z.strictObject({
   challenge: IdSchema,
@@ -160,6 +160,8 @@ export const StaffBadgeSchema = z.strictObject({
   createdAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
   endCause: z.enum(BADGE_END_CAUSES).nullable(),
+  /** The pass's credential: `rolling` when it has a rolling code. */
+  factor: z.enum(['rolling', 'static']).optional(),
   tags: z.array(StaffBadgeTagSchema).max(50).optional(),
   onboarding: BadgeOnboardingSchema.optional(),
 });
@@ -232,9 +234,11 @@ export const MyBadgeSchema = z.strictObject({
   active: z.boolean(),
   mode: ModeSchema.optional(),
   onboarding: MyBadgeOnboardingSchema.optional(),
+  /** The org's zone, for the times the setup page shows. */
+  timeZone: TimeZoneSchema.optional(),
 });
 export const MyBadgesSchema = z.strictObject({ items: z.array(MyBadgeSchema).max(50) });
-/** `GET /me/approvals`: what Managers' own badges approved. "Not me" opens a review. */
+/** `GET /me/approvals`: what Managers' own badges approved. "Not me" ends the badge link, clears the PIN and tells the admins. */
 export const ApprovalReceiptSchema = z.strictObject({
   id: IdSchema,
   summary: z.string(),
@@ -244,6 +248,24 @@ export const ApprovalReceiptSchema = z.strictObject({
 export const ApprovalReceiptsSchema = z.strictObject({
   items: z.array(ApprovalReceiptSchema).max(100),
 });
+/** `GET /scan/approvals/receipts`: the bound staff member's own approvals, last 24 h, on their devices. */
+export const ScanApprovalReceiptSchema = z.strictObject({
+  id: IdSchema,
+  at: TimestampSchema,
+  /** The pass's label only; the holder appears in `summary`, masked. */
+  passLabel: z.string().nullable(),
+  deviceName: z.string(),
+  /** What was approved, as the help detail shows it. */
+  summary: OverrideSummarySchema,
+  /** `granted` until the requester spends it, then `used`; `expired` when the grant lapsed unused. */
+  outcome: z.enum(['granted', 'used', 'expired']),
+  level: AssuranceLevelSchema,
+});
+export const ScanApprovalReceiptsSchema = z.strictObject({
+  items: z.array(ScanApprovalReceiptSchema).max(100),
+});
+/** `POST /scan/approvals/{id}/not-me`: the personal PIN; ends the badge link, clears the PIN and tells the admins, as the portal's Not me does. */
+export const ScanDeviceNotMeSchema = z.strictObject({ pin: ScanPinSchema });
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),

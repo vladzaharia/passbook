@@ -20,7 +20,7 @@ export function parseKekVersion(raw: unknown): number | null {
  * `kekVersions` null skips the existence check (a deploy check that cannot see the secrets).
  */
 export function macKeyProblems(
-  settings: { pin?: unknown; previous?: unknown },
+  settings: { pin?: unknown; previous?: unknown; printFloor?: unknown },
   kekVersions: readonly number[] | null,
 ): string[] {
   const problems: string[] = [];
@@ -46,6 +46,20 @@ export function macKeyProblems(
     parsed.MAC_KEY_VERSION === parsed.MAC_KEY_VERSION_PREVIOUS
   )
     problems.push('MAC_KEY_VERSION and MAC_KEY_VERSION_PREVIOUS must differ.');
+  const floorRaw = settings.printFloor;
+  if (floorRaw !== undefined && floorRaw !== null && floorRaw !== '') {
+    const floor = parseKekVersion(floorRaw);
+    if (floor === null)
+      problems.push('PRINT_CODE_MIN_VERSION must be a KEK version number (1, 2, ...).');
+    else {
+      if (floor > (parsed.MAC_KEY_VERSION ?? EVIDENCE_ROOT))
+        problems.push(
+          'PRINT_CODE_MIN_VERSION is above MAC_KEY_VERSION: every new print would be retired at once.',
+        );
+      if (kekVersions && !kekVersions.includes(floor))
+        problems.push(`PRINT_CODE_MIN_VERSION=${floor} names a root that is not set.`);
+    }
+  }
   return problems;
 }
 
@@ -60,6 +74,7 @@ export function keyRingProblems(input: {
   macRoot: readonly number[];
   pin?: unknown;
   previous?: unknown;
+  printFloor?: unknown;
 }): string[] {
   const { kek, macRoot } = input;
   if (kek.length === 0) return ['No KEK is set (KEK_V1, KEK_V2, ...).'];

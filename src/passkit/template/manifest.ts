@@ -1,5 +1,6 @@
 import { Validator } from '@cfworker/json-schema';
 import { schemaFor } from '../../shared/safe-pattern.ts';
+import { artIssues } from '../art/issues.ts';
 import type { BehaviorRegistry } from '../behaviors/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type {
@@ -214,6 +215,7 @@ export function validateManifest(
   issues.push(...messagingIssues(manifest, options.passJson));
   issues.push(...emailManifestIssues(manifest));
   issues.push(...scanManifestIssues(manifest, options));
+  issues.push(...artIssues(manifest, options.passJson));
   issues.push(...stampsIssues(manifest, options.passJson, options.assetNames));
   issues.push(...countersIssues(manifest, options.passJson, options.assetNames));
   issues.push(...walletsManifestIssues(manifest, options));

@@ -52,7 +52,9 @@ export function createQueryClient(): QueryClient {
         const memberships =
           key.length === membershipsQuery.queryKey.length &&
           key.every((value, index) => value === membershipsQuery.queryKey[index]);
-        return key[0] !== sessionQuery.queryKey[0] && !memberships;
+        // Tour progress belongs to the person, not the mode.
+        const tours = key[0] === 'me' && key[1] === 'tours';
+        return key[0] !== sessionQuery.queryKey[0] && !memberships && !tours;
       },
     });
   });

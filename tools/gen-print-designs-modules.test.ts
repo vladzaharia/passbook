@@ -25,19 +25,24 @@ const hashOf = (d: unknown) =>
 /**
  * sha256 (first 24 hex) of the key-sorted JSON of each design, computed on origin/land/sweep-28
  * (fe9cd9dae) before the registry was split. A design edit changes its hash: update the line.
+ * Sweep 34: eight lines moved with the card back edit (#944); banner, poster and tear-stub are new.
+ * Banner spacing (#1112) moved banner.
  */
 const PINNED: Record<string, string> = {
-  'big-name': '94b6e9e3bb35de25e129acf0',
-  'crew-stub': '8cd04ce3737b22d44e5cea9c',
-  'data-page': '596e5a590533fe90ae4b2470',
-  ledger: '35020c6ea4f49f93fae2d5ce',
-  'pass-twin': 'd006d66d72c1dd7b37a64151',
+  banner: '2819a69b41154296eb169f07',
+  'big-name': 'a54c7b4d404d4feff4716033',
+  'crew-stub': '796c9c5d35a144f69e5a251e',
+  'data-page': '1bcf25eb4e08be530f0dc8d0',
+  ledger: 'fd57539e158ff0a8a3f1cfa8',
+  'pass-twin': 'b7b2f1de30c4b6b5e32b164c',
   'plain-k': 'b1429ebcd25af89606d522fb',
   'portrait-frame': 'aa9e4b9c42b7596dcd3f2b51',
+  poster: '3e2bd3dcd70053d69b66c2dc',
   rail: '9febf9ee78e6578298bdc578',
-  'role-band': 'f196157b8f8a50097cb1fc89',
-  'scan-first': '5ab8ff811fa35f878ed9b1a0',
-  swiss: 'a3f662df64bd5fdb0d59e3ed',
+  'role-band': '6d1734c71257fe705f457461',
+  'scan-first': '69ca2a3761cc47160ed5dcd7',
+  swiss: '6396072d10be08f2e0657922',
+  'tear-stub': '30c6b327119cc98a78f49d9e',
 };
 
 describe('print design modules', () => {

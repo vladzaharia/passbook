@@ -1,4 +1,5 @@
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
@@ -12,7 +13,9 @@ import {
   scanCapabilityChecks,
   scanPrincipal,
 } from './authority-checks.ts';
+import { audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
+import { readerChanged } from './repo-reader-audit.ts';
 import {
   addLinkedDeviceRole,
   addScanningDeviceUpdate,
@@ -66,7 +69,8 @@ export async function commitReportedDevice(
     purpose: 'org_mode.scan.device.report',
     principal: scanPrincipal(actor),
     checks: [
-      ...scanCapabilityChecks(actor),
+      // A report changes the device: pinned to `scanning:manage`, whatever the caller was admitted for.
+      ...scanCapabilityChecks(actor, 'scanning:manage'),
       ...scanActorChecks(actor, { now }),
       exactlyOne(
         'scanning_devices',
@@ -79,6 +83,23 @@ export async function commitReportedDevice(
     codes: REPORT_CODES,
   });
   reportedCapabilitiesStmt(g, device.scanner_id, storedReport(ctx.env, capabilities), now);
+  const reader = capabilities.nfcReader;
+  if (
+    isStaffDeviceRole(device.device_role) &&
+    reader?.label &&
+    (await readerChanged(ctx.env.DB, device.scanner_id, reader.label))
+  )
+    g.add(
+      audited(g, ctx, {
+        orgId: device.org_id,
+        actorType: 'scanner',
+        actorId: device.scanner_id,
+        action: 'scanner.reader_paired',
+        targetType: 'scanner',
+        targetId: device.scanner_id,
+        detail: { model: reader.model, transport: reader.transport, label: reader.label },
+      }),
+    );
   if (surfaceChanged) {
     addScanningDeviceUpdate(
       g,

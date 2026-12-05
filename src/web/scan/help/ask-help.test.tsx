@@ -74,3 +74,26 @@ describe('the requester tray states', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 });
+
+describe('networked approval on the requester', () => {
+  it('Go to device shows who is coming over the ring', () => {
+    const stage = of({ state: 'claimed', comingName: 'Maya R.', expiresAt: Date.now() + 120_000 });
+    expect(stage).toMatchObject({ s: 'claimed', coming: { name: 'Maya R.' } });
+    show(stage);
+    expect(screen.getByTestId('scan-ask-coming')).toHaveTextContent('Maya R. is coming');
+    expect(screen.getByTestId('scan-coming-ring')).toHaveTextContent(/^[12]:\d\d$/);
+    expect(screen.getByRole('button', { name: 'Cancel request' })).toBeEnabled();
+  });
+
+  it('with nobody to ask and badges on, says a manager must come here', () => {
+    const help: RequesterHelp = {
+      stage: { s: 'none' },
+      busy: false,
+      ask: vi.fn(),
+      cancel: vi.fn(),
+    };
+    render(<AskHelp help={help} onPin={vi.fn()} badges />);
+    expect(screen.getByTestId('scan-ask-here')).toHaveTextContent('Needs a manager here');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

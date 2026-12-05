@@ -68,10 +68,10 @@ describe('validity-only templates print what they printed before', () => {
     expect(content.start).toBeUndefined();
     expect(content.end).toBeUndefined();
     expect(content.validFrom).toBeUndefined();
-    expect(content.validUntil).toBe(until);
+    expect(content.validUntil).toBe(until?.slice(0, 10));
   });
 
-  it('a permit across a clock change prints each end in its own offset', async () => {
+  it('a permit field declared date-only prints the day it is written in, not a time', async () => {
     const { content } = await printed('starter-permit', {
       validFrom: '2030-06-01T00:00:00-07:00',
       validTo: '2030-12-31T23:59:00-08:00',
@@ -79,7 +79,8 @@ describe('validity-only templates print what they printed before', () => {
     expect(rangeText({ ...content, validFrom: '2030-06-01T00:00:00-07:00' })).toBe(
       '1 Jun – 31 Dec 2030',
     );
-    expect(endsText(content)).toBe('31 Dec, 11:59 pm GMT-8');
+    expect(content.validUntil).toBe('2030-12-31');
+    expect(endsText(content)).toBe('31 Dec 2030');
   });
 });
 
@@ -133,7 +134,7 @@ describe('a start at midnight UTC is a clock, not a bare date', () => {
 
   it('a bare-date validity stays on its own date', async () => {
     const { content } = await printed('starter-permit', {}, 'America/Los_Angeles');
-    expect(content.validUntil).toBe('2030-12-31T00:00:00Z');
+    expect(content.validUntil).toBe('2030-12-31');
     expect(content.zoneNamed).toBe(false);
   });
 });

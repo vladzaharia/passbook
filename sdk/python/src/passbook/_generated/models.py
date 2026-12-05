@@ -1100,6 +1100,10 @@ __all__ = [
     "OrgsReopenResponse",
     "OrgsRetrieveLifecycleResponse",
     "OrgsRetrievePassSetupResult",
+    "OrgsRolesListResponse",
+    "OrgsRolesListResponseAddOnsItem",
+    "OrgsRolesListResponseLevelsItem",
+    "OrgsRolesListResult",
     "OrgsStageBrandAssetBody",
     "OrgsStageBrandAssetParams",
     "OrgsStageBrandAssetResult",
@@ -1527,6 +1531,7 @@ __all__ = [
     "PassesMemberPhotoUploadParams",
     "PassesMemberPhotoUploadResponse",
     "PassesMemberPhotoUploadResult",
+    "PassesPersonalizationResetResponse",
     "PassesPrintsCreateResponse",
     "PassesPrintsCreateResult",
     "PassesPrintsListResponse",
@@ -1578,6 +1583,8 @@ __all__ = [
     "PassesStampsApplyParams1",
     "PassesStampsApplyParams2",
     "PassesStampsApplyResult",
+    "PassesStartRollingResponse",
+    "PassesStartRollingResult",
     "PassesUnvoidResult",
     "PassesUpdateBody",
     "PassesUpdateParams",
@@ -1858,6 +1865,7 @@ __all__ = [
     "PlatformBillingQuotesUpdateResponseInputVolumes",
     "PlatformBillingQuotesUpdateResponseUpdated",
     "PlatformBillingQuotesUpdateResult",
+    "PlatformCatalogCancelPublishResponse",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -1885,14 +1893,16 @@ __all__ = [
     "PlatformCatalogListVersionsResponse",
     "PlatformCatalogListVersionsResponseItemsItem",
     "PlatformCatalogListVersionsResult",
+    "PlatformCatalogPublishHoldResponse",
     "PlatformCatalogPublishStatusResponse",
     "PlatformCatalogPublishStatusResult",
-    "PlatformCatalogPublishVersionBody",
     "PlatformCatalogPublishVersionParams",
     "PlatformCatalogPublishVersionResponse",
-    "PlatformCatalogPublishVersionResult",
+    "PlatformCatalogPublishVersionResponse1",
+    "PlatformCatalogPublishVersionResponse2",
     "PlatformCatalogRetireVersionResponse",
-    "PlatformCatalogRetireVersionResult",
+    "PlatformCatalogRetrieveImpactResponse",
+    "PlatformCatalogRetrieveImpactResponseChangesItem",
     "PlatformCatalogRetrieveVersionResponse",
     "PlatformCatalogRetrieveVersionResponseAddonsItem",
     "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
@@ -2239,6 +2249,9 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsRevokeCredentialsParams",
+    "PlatformOrgsRevokeCredentialsResponse",
+    "PlatformOrgsRevokeCredentialsResponseConnectionsItem",
     "PlatformOrgsSecurityNoticeCreateParams",
     "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
@@ -2662,6 +2675,7 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem8PairsItem",
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOfferedItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseRegionFaces",
     "PrintDesignsRetrieveResponseRegionRules",
@@ -2855,6 +2869,7 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
+    "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
@@ -2957,6 +2972,7 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
+    "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
     "ScanStaffResetPinResponse",
@@ -3041,6 +3057,8 @@ __all__ = [
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
     "ScannersListResponse",
+    "ScannersPairingCreateBody",
+    "ScannersPairingCreateParams",
     "ScannersPairingCreateResponse",
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
@@ -3640,6 +3658,7 @@ __all__ = [
     "WebhookEndpointsUpdateBody",
     "WebhookEndpointsUpdateParams",
     "WebhookEndpointsUpdateResult",
+    "WebhookEndpointsVerifyResult",
     "WebhookEvent",
     "WebhookPassRef",
     "WebhookTestAttemptPage",
@@ -3650,6 +3669,7 @@ __all__ = [
     "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
+    "WebhookVerifyResult",
     "ZapierHooksCreateBody",
     "ZapierHooksCreateParams",
     "ZapierHooksCreateResponse",
@@ -7130,6 +7150,7 @@ class CreatedScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -10402,6 +10423,31 @@ class OrgsRetrieveLifecycleResponse(_Model):
     held: bool
     canReopen: bool
 
+class OrgsRolesListResponse(_Model):
+    orgId: str
+    levels: _List[OrgsRolesListResponseLevelsItem]
+    addOns: _List[OrgsRolesListResponseAddOnsItem]
+
+class OrgsRolesListResponseAddOnsItem(_Model):
+    role: _Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str
+    label: str
+    summary: str
+    rank: int
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
+    requiresAdvanced: bool
+    available: bool
+    includedFrom: _Dict[str, _Any] | None
+
+class OrgsRolesListResponseLevelsItem(_Model):
+    role: _Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str
+    label: str
+    summary: str
+    rank: int
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
+    requiresAdvanced: bool
+    available: bool
+    includedFrom: _Dict[str, _Any] | None
+
 class OrgsStageBrandAssetParams(_Model):
     slot: _Literal["logo", "icon", "webLogo"] | str
     png: str
@@ -10517,6 +10563,7 @@ class PassDetail(_Model):
     ownerName: str | None
     ownerEmail: str | None
     personalization: _Dict[str, _Any]
+    personalized: bool
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
     assetBaseUrl: str | None
@@ -12969,6 +13016,9 @@ class PassesMemberPhotoUploadResponse(_Model):
     walletSupported: bool
     updatedAt: int | None
 
+class PassesPersonalizationResetResponse(_Model):
+    ok: _Literal[True]
+
 class PassesPrintsCreateResponse(_Model):
     id: str
     passId: str
@@ -13121,6 +13171,9 @@ class PassesStampsApplyParams1(_Model):
 
 class PassesStampsApplyParams2(_Model):
     action: _Literal["redeem"] | str
+
+class PassesStartRollingResponse(_Model):
+    ok: _Literal[True]
 
 class PassesUpdateParams(_Model):
     input: _Dict[str, _Any] | None = None
@@ -14747,6 +14800,18 @@ class PlatformBillingQuotesUpdateResponseUpdated(_Model):
     at: int
     by: str
 
+class PlatformCatalogCancelPublishResponse(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
+
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
     valid: bool
@@ -14896,6 +14961,18 @@ class PlatformCatalogListVersionsResponseItemsItem(_Model):
     createdAt: int
     publishedAt: int | None
 
+class PlatformCatalogPublishHoldResponse(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
+
 class PlatformCatalogPublishStatusResponse(_Model):
     runId: str
     version: int
@@ -14916,7 +14993,7 @@ class PlatformCatalogPublishVersionParams(_Model):
     movePrices: _Literal["none", "next_period"] | str
     noticeDays: int
 
-class PlatformCatalogPublishVersionResponse(_Model):
+class PlatformCatalogPublishVersionResponse1(_Model):
     runId: str
     version: int
     kind: _Literal["publish", "retire"] | str
@@ -14931,6 +15008,18 @@ class PlatformCatalogPublishVersionResponse(_Model):
     errorCode: str | None
     startedAt: int
     finishedAt: int | None
+
+class PlatformCatalogPublishVersionResponse2(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
 
 class PlatformCatalogRetireVersionResponse(_Model):
     runId: str
@@ -14947,6 +15036,18 @@ class PlatformCatalogRetireVersionResponse(_Model):
     errorCode: str | None
     startedAt: int
     finishedAt: int | None
+
+class PlatformCatalogRetrieveImpactResponse(_Model):
+    version: int
+    raises: int
+    holdHours: int
+    changes: _List[PlatformCatalogRetrieveImpactResponseChangesItem]
+
+class PlatformCatalogRetrieveImpactResponseChangesItem(_Model):
+    key: str
+    preset: str
+    kind: _Literal["off", "down", "on", "up", "changed"] | str
+    orgs: int
 
 class PlatformCatalogRetrieveVersionResponse(_Model):
     version: int
@@ -15318,7 +15419,7 @@ class PlatformGroupsMembersCreateResponse(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsMembersDeleteResponse(_Model):
@@ -15328,7 +15429,7 @@ class PlatformGroupsMembersListItem(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsMembersListResponse(_Model):
@@ -15339,7 +15440,7 @@ class PlatformGroupsMembersListResponseItemsItem(_Model):
     id: str
     subject: str
     userId: str | None
-    source: _Literal["manual", "invitation"] | str
+    source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
 class PlatformGroupsRulesCreateParams(_Model):
@@ -16768,6 +16869,24 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     apiKeys: int
     members: int | None = None
 
+class PlatformOrgsRevokeCredentialsParams(_Model):
+    since: int
+
+class PlatformOrgsRevokeCredentialsResponse(_Model):
+    keys: int
+    scanners: int
+    invitations: int
+    developerInvitations: int
+    memberships: int
+    staff: int
+    sessions: int
+    endpoints: int
+    connections: _List[PlatformOrgsRevokeCredentialsResponseConnectionsItem]
+
+class PlatformOrgsRevokeCredentialsResponseConnectionsItem(_Model):
+    id: str
+    name: str
+
 class PlatformOrgsSecurityNoticeCreateParams(_Model):
     subject: str
     body: str
@@ -17367,6 +17486,7 @@ class PlatformUsersOffboardResponsePlan(_Model):
     sessions: int
     sandboxOrgId: str | None
     removes: _List[_Literal["console", "developer", "support", "personal"] | str]
+    usersGroup: bool | None = None
     external: _List[_Literal["console", "developer", "support", "personal"] | str]
     blockers: _List[PlatformUsersOffboardResponsePlanBlockersItem]
 
@@ -18867,6 +18987,7 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    offered: _List[PrintDesignsRetrieveResponseOfferedItem]
     baseline: PrintDesignsRetrieveResponseBaseline
     regionFaces: PrintDesignsRetrieveResponseRegionFaces
     regionRules: PrintDesignsRetrieveResponseRegionRules
@@ -19651,6 +19772,10 @@ class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
     format: str
 
+class PrintDesignsRetrieveResponseOfferedItem(_Model):
+    id: str
+    type: str
+
 class PrintDesignsRetrieveResponseOptionsItem(_Model):
     id: str
     values: _List[str]
@@ -20402,6 +20527,7 @@ class ScanBatchResultItemsItem(_Model):
     idempotencyKey: str
     outcome: ScanOutcome
     conflict: bool | None = None
+    unreadable: bool | None = None
 
 class ScanBranding(_Model):
     accent: str | None
@@ -20579,7 +20705,7 @@ class ScanHelpListItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -20621,7 +20747,7 @@ class ScanHelpListResponseItemsItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -20659,7 +20785,7 @@ class ScanHelpRetrieveResponse(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -20829,6 +20955,7 @@ class ScanRecord(_Model):
     passState: _Literal["voided", "expired", "suspended", None] | str = None
     unverified: bool | None = None
     late: bool | None = None
+    claimedStaffName: str | None = None
     actor: ScanRecordActor
     undoneAt: int | None
     undoneBy: str | None
@@ -20853,6 +20980,7 @@ class ScanRosterEntriesItem(_Model):
     status: _Literal["active", "voided", "removed"] | str
     state: _Literal["in", "out", None] | str
     day: bool | None = None
+    gone: bool | None = None
     g: str | None = None
 
 class ScanRosterKeysItem(_Model):
@@ -20873,6 +21001,7 @@ class ScanRosterSubjectsItemPItem(_Model):
 
 class ScanSession(_Model):
     workspace: ScanWorkspace | None = None
+    offlineSeal: ScanSessionOfflineSeal | None = None
     principal: _Literal["scanner", "admin"] | str
     state: _Literal["ready", "staff_required", "not_open", "closed", "unassigned"] | str
     branding: ScanBranding | None = None
@@ -20898,6 +21027,10 @@ class ScanSessionLevels(_Model):
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
 
+class ScanSessionOfflineSeal(_Model):
+    kid: str
+    spki: str
+
 class ScanSessionOrKiosk2(_Model):
     staff: _Dict[str, _Any] | None
     expiresAt: int | None
@@ -20905,7 +21038,7 @@ class ScanSessionOrKiosk2(_Model):
 class ScanSessionStaffListItem(_Model):
     id: str
     name: str
-    role: _Literal["door", "desk", "manager"] | str
+    role: _Literal["door", "desk", "manager"] | str | None = None
 
 class ScanSessionTemplatesItem(_Model):
     id: str
@@ -21488,6 +21621,7 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+    link: _Dict[str, _Any] | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -21597,6 +21731,9 @@ class ScanStaffCreateParams(_Model):
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
     pin: str | None
+
+class ScanStaffLinkParams(_Model):
+    email: str
 
 class ScanStaffListResponse(_Model):
     items: _List[ScanStaff]
@@ -22148,6 +22285,9 @@ class ScannersListResponse(_Model):
     items: _List[Scanner]
     nextCursor: str | None
 
+class ScannersPairingCreateParams(_Model):
+    replaces: str | None = None
+
 class ScannersPairingCreateResponse(_Model):
     code: str | None
     url: str | None
@@ -22252,6 +22392,7 @@ class ScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -22662,6 +22803,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItem(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -22765,6 +22907,7 @@ class ScanningSessionsDevicesCreateParams(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -22927,6 +23070,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -23024,6 +23168,7 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -25521,6 +25666,7 @@ class WebhookEndpoint(_Model):
     previousSecretExpiresAt: int | None
     ownerConnectionId: str | None
     disabledReason: _Literal["revoked", "plan", "failures", None] | str
+    verifiedAt: int | None
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -25726,6 +25872,10 @@ class WebhookTestResult(_Model):
     durationMs: int
     errorCode: str | None
     captureId: str | None
+
+class WebhookVerifyResult(_Model):
+    verified: bool
+    reason: _Literal["UNREACHABLE", "BAD_STATUS", "BAD_RESPONSE", "URL_CHANGED", None] | str
 
 class ZapierHooksCreateParams(_Model):
     hookUrl: str
@@ -26324,6 +26474,8 @@ OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
 
 OrgsRetrievePassSetupResult = PassSetup
 
+OrgsRolesListResult = OrgsRolesListResponse
+
 OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 OrgsStageBrandAssetResult = StagedBrandAsset
@@ -26486,6 +26638,8 @@ PassesStampsApplyBody = PassesStampsApplyParams
 
 PassesStampsApplyResult = PassDetail
 
+PassesStartRollingResult = PassesStartRollingResponse
+
 PassesUnvoidResult = PassSummary
 
 PassesUpdateBody = PassesUpdateParams
@@ -26554,11 +26708,7 @@ PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
 
 PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
 
-PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
-
-PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
-
-PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+PlatformCatalogPublishVersionResponse = PlatformCatalogPublishVersionResponse1 | PlatformCatalogPublishVersionResponse2
 
 PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
 
@@ -26916,6 +27066,8 @@ ScannersCreateBody = ScannersCreateParams
 
 ScannersCreateResult = CreatedScanner
 
+ScannersPairingCreateBody = ScannersPairingCreateParams
+
 ScannersPairingCreateResult = ScannersPairingCreateResponse
 
 ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
@@ -27151,6 +27303,8 @@ WebhookEndpointsTestsListResult = WebhookTestAttemptPage
 WebhookEndpointsUpdateBody = WebhookEndpointsUpdateParams
 
 WebhookEndpointsUpdateResult = WebhookEndpoint
+
+WebhookEndpointsVerifyResult = WebhookVerifyResult
 
 ZapierHooksCreateBody = ZapierHooksCreateParams
 
