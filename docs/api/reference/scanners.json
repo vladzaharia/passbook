@@ -337,6 +337,9 @@
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
       "expiresAt": 1795572600000
+    },
+    "request": {
+      "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
     }
   },
   "scanners.getScannersByIdPairing": {
@@ -2432,6 +2435,9 @@
       "at": 1795570500000
     }
   },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe."
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",
     "response": {
@@ -3723,6 +3729,99 @@
     "response": {
       "dryRun": false,
       "devices": []
+    }
+  },
+  "scanners.postScanPracticeKits": {
+    "request": {
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
+    }
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
+    "response": {
+      "scans": [
+        {
+          "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+          "at": 1795570500000,
+          "personaId": "0193a1b2-7c00-7000-8000-607d093a9e49",
+          "outcome": "ok",
+          "reason": "Pass was voided at the desk.",
+          "mark": "Practice"
+        }
+      ],
+      "resets": 16
     }
   },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {

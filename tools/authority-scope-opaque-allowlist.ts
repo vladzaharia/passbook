@@ -58,6 +58,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
+      'src/worker/platform/repo-own-personal.ts',
     ],
   },
   'src/worker/modules/events/repo.ts': {

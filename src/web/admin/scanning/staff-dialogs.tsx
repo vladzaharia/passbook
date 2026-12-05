@@ -33,7 +33,7 @@ export function StaffStatusDialog({
       description={
         enable
           ? 'They can sign in again with their existing PIN in both live and test.'
-          : 'They will be signed out of all scanners and cannot sign in. Their scans remain. This applies in both live and test.'
+          : 'They will be signed out of all scanners and cannot sign in, and any person link ends. Their scans remain. This applies in both live and test.'
       }
       confirmLabel={enable ? 'Enable' : 'Disable'}
       destructive={!enable}

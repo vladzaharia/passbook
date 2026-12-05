@@ -10,6 +10,7 @@ export const SCANNING_TABS = [
   'hosts',
   'activity',
   'tags',
+  'settings',
 ] as const;
 export type ScanningTab = (typeof SCANNING_TABS)[number];
 export const DEFAULT_TAB: ScanningTab = 'sessions';
