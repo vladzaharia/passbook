@@ -1,7 +1,11 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { IdSchema } from '../../../shared/contracts/common.ts';
+import { TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import {
+  HoldIdSchema,
+  TAG_HOLD_UID_HEADER,
+  TagHoldSchema,
   TagWriteAbortSchema,
   TagWriteCompleteSchema,
   TagWriteDoneSchema,
@@ -12,6 +16,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from '../scan/guard.ts';
+import { tagHoldOf } from './tag-hold.ts';
 import { scannerWriteAuthority } from './tag-write-authority.ts';
 import { completeWrite } from './tag-write-commit.ts';
 import { abortWrite, startWrite } from './tag-writes.ts';
@@ -75,5 +80,34 @@ export function registerScanWriteRoutes(scanRoutes: OpenAPIHono<AppBindings>): v
           c.req.valid('json'),
         ),
       ),
+  );
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'get',
+      path: '/tags/writes/{id}/hold',
+      summary: 'Check a tag hold',
+      params: z.object({ id: z.string().max(64) }),
+      response: TagHoldSchema,
+    },
+    async (c) => {
+      const actor = scanActorOf(c);
+      const id = HoldIdSchema.safeParse(c.req.valid('param').id);
+      const uid = TagUidSchema.safeParse(c.req.header(TAG_HOLD_UID_HEADER));
+      // A terminal, a key and a Console session have no scanner: the same 404 as every other refusal.
+      const viewer =
+        actor.principal === 'scanner' && actor.scanner && !actor.terminal && !actor.apiKeyId
+          ? { orgId: actor.orgId, mode: actor.mode, scannerId: actor.scanner.id }
+          : { orgId: actor.orgId, mode: actor.mode, scannerId: '' };
+      return c.json(
+        await tagHoldOf(
+          serviceContext(c),
+          viewer,
+          id.success ? id.data : null,
+          uid.success ? uid.data : null,
+        ),
+      );
+    },
   );
 }

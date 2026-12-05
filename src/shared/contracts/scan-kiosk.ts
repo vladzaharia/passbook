@@ -152,8 +152,14 @@ export const KioskViewSchema = z.strictObject({
   handoff: z
     .strictObject({
       id: IdSchema,
-      /** A QR for `/h/{token}` on this site. */
-      url: z.url({ protocol: /^https$/ }).max(512),
+      /** A QR for `/h/{token}` on this site: https, or http on a loopback host (local dev and e2e). */
+      url: z
+        .url({ protocol: /^https?$/ })
+        .max(512)
+        .refine((u) => {
+          const { protocol, hostname } = new URL(u);
+          return protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+        }),
       expiresAt: TimestampSchema,
     })
     .optional(),

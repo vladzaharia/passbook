@@ -63,7 +63,8 @@ Both web views (scanner and customer display) use a dedicated `WKWebsiteDataStor
 
 ## Legacy NDEF session
 
-`nfcRead` on the legacy NDEF session used to end with `cancelled` on wire v1. It now emits a v2 `nfc-tag` scan with `tech: "unknown"` and no `uid`; on v1 it still emits `cancelled`. Pages that need a uid must use `tagRead`.
+`nfcRead` reads through the tag reader on v2 when tag reading is available, so the `nfc-tag` scan carries `uid`, `uidRandom` and `tech` like `tagRead`; while a scan or tag read is in flight it ends `cancelled`, not `busy`; on v1 it still emits `cancelled`.
+The legacy NDEF session (`tech: "unknown"`, no `uid`) runs only when tag reading is unavailable.
 
 ## On-tag records
 
@@ -106,10 +107,21 @@ The shell decides the mode; the page only hints. Op `deviceMode` carries `id` an
 
 Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
 
-- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
-- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Lock frames need a verified hold that allows the lock and the page's own request (the stricter wins). Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` unless the verified hold says `permanent`), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
 - `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
 - `frames` and `responses` are never logged.
+
+### Hold verification (feature `tagHold`, op `tagSessionHold`)
+
+The hold id a page names is a claim. Once the tag is held the shell fetches it: `GET /api/v1/scan/tags/writes/{UUIDv7}/hold` on the pinned app origin, device cookie, header `x-tag-uid`, ephemeral session, no redirect, no cache. A Swift port of `parseTagHold` and `verifyTagHold` (`HoldVerifier.swift`, vectors `test/vectors/tag-hold.json`) decides; any status but 200, a redirect, a network error, a body that does not parse strictly or a missing fetcher is `HOLD_UNVERIFIED` (fail closed).
+
+- Events: `tagSessionHold{session, ...}` once verified, else `tagHoldFailed{code}` (`HOLD_UNVERIFIED`, `HOLD_UID_MISMATCH`, `HOLD_INTENT_MISMATCH`, `HOLD_EXPIRED`, `SESSION_NOT_READ`). Until a hold is verified every write and program step is refused. The effective intent is `read` until then.
+- The window is `min(expiresAt, now + 5 min)` on a monotonic deadline (a wall clock set back does not extend it) and replaces the claimed timers. A frame after it answers `refused: 'HOLD_EXPIRED'`.
+- `tagSessionHold` upgrades an open read session. The first hold id fixes the session; a repeat of the same id fetches again. A changed purpose, or a changed or dropped bind, is `HOLD_UNVERIFIED`; adding a bind is allowed. A refusal in a read or program session sends `tagHoldFailed`, then `tagLost`, and ends the session; a write session keeps its own behaviour.
+- Lock level is `TagLock.effective(pageLock, verdict)`: a page cannot raise it past the hold.
+- G-8, `read` intent: only `9060000000`, `90AF000000` (while the last answer was `91AF`) and `903C0000010000`, uppercase and exact. `90 71` is never allowed under `read`.
+- G-8, `program` with a `blank` hold: `9071000002000000` exactly (keyNo `00`), counted per session: one before the lift, four in all after it. A re-sent `tagSessionHold` or a re-fetch never resets the count. A `rekey` or purposeless hold has no count and no keyNo rule. The zero-key lift is not here (I9b); a zero-key part 2 stays refused.
 
 ## Displays
 
