@@ -85355,7 +85355,8 @@
               "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -198267,7 +198268,8 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION"
         ]
       },
       "post": {
@@ -198855,6 +198857,7 @@
           "TELL_ALREADY_SENT",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -203295,6 +203298,7 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "VERSION_CONFLICT",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
