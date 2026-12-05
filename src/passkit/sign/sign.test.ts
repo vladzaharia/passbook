@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { packagePass, packagePassBytes, packagePasses } from '../package/zip.ts';
 import { createFixtureIdentity, FIXTURE_IDENTITY } from '../testing/fixture-identity.ts';
 import type { SigningMaterial } from '../types.ts';
-import { certificateInfo, signManifest, signPass } from './index.ts';
+import { certificateInfo, derFromPem, signManifest, signPass } from './index.ts';
 
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
 const pass = {
@@ -81,6 +81,20 @@ describe('signPass', () => {
     expect(() =>
       opensslVerify(signed.files.signature as Uint8Array, new TextEncoder().encode('tampered')),
     ).toThrow();
+  });
+
+  it('signs with an imported CryptoKey the same way as with the PEM', async () => {
+    const key = await crypto.subtle.importKey(
+      'pkcs8',
+      derFromPem(material.privateKey as string),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+    const manifest = new TextEncoder().encode('{"icon.png":"x"}');
+    const signature = await signManifest(manifest, { ...material, privateKey: key });
+    opensslVerify(signature, manifest);
+    expect(() => opensslVerify(signature, new TextEncoder().encode('tampered'))).toThrow();
   });
 
   it('uses precomputed asset hashes when given', async () => {

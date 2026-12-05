@@ -16,7 +16,7 @@ import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { updatePass } from '../passes/service.ts';
 import { identityComponent } from '../status/checks-identity.ts';
-import { resetEnvMismatchLog } from './db-resolver.ts';
+import { loadIdentityKey, resetEnvMismatchLog } from './db-resolver.ts';
 import { ensurePlatformIdentity, getIdentityRow } from './repo.ts';
 import { createIdentityResolver } from './resolver.ts';
 
@@ -304,6 +304,10 @@ describe('identity guards, second round', () => {
       kit.clock.now() - 1,
       own.id,
     ]);
+    // The update moved the row's revision: warm the key cache for it with the key ring that sealed the credential.
+    const lapsed = await getIdentityRow(kit.env.DB, own.id);
+    if (!lapsed) throw new Error('no identity row');
+    await loadIdentityKey(own.env, lapsed);
     try {
       await expect(resolver.forOrg(kit.org.id, null, kit.clock.now())).rejects.toMatchObject({
         code: 'IDENTITY_EXPIRED',
