@@ -3088,6 +3088,7 @@ __all__ = [
     "ScanStaffResetPinResponse",
     "ScanStaffResetPinResult",
     "ScanStaffResetUntaggedResponse",
+    "ScanStaffRetrieveResult",
     "ScanStaffTrainingListResponse",
     "ScanStaffTrainingListResponseItemsItem",
     "ScanStaffTrainingListResponseItemsItemRoundsItem",
@@ -28549,6 +28550,8 @@ ScanStaffCreateResult = ScanStaffCreateResponse
 ScanStaffListResult = ScanStaffListResponse
 
 ScanStaffResetPinResult = ScanStaffResetPinResponse
+
+ScanStaffRetrieveResult = ScanStaff
 
 ScanStaffUpdateBody = ScanStaffUpdateParams
 

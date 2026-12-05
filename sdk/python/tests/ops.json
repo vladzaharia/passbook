@@ -19253,6 +19253,41 @@
   }
  },
  {
+  "id": "scan-staff.getScanStaffById",
+  "call": "scan_staff.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-staff/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "name": "x",
+   "role": "door",
+   "pinSetAt": 0,
+   "pinResetRequired": false,
+   "pinLockedToday": false,
+   "locked": false,
+   "disabledAt": 0,
+   "today": 0,
+   "lastScan": {
+    "at": 0,
+    "scannerName": "x"
+   }
+  }
+ },
+ {
   "id": "scan-staff.patchScanStaffById",
   "call": "scan_staff.update",
   "published": true,
