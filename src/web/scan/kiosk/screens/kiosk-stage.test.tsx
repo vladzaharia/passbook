@@ -112,8 +112,9 @@ describe('kiosk screens', () => {
   it('a refusal shows one title and no reason', () => {
     for (const name of ['see-desk', 'locked']) {
       const { container, unmount } = show(KIOSK_CASES[name]?.() as KioskState);
-      const slate = container.querySelector('[data-signal="slate"]');
+      const slate = container.querySelector('[data-signal="neutral"]');
       expect(slate, name).not.toBeNull();
+      expect(container.querySelector('[data-signal="slate"]'), name).toBeNull();
       expect(slate?.querySelectorAll('h1')).toHaveLength(1);
       expect(slate?.querySelector('.kview-sub') === null, name).toBe(name === 'see-desk');
       unmount();
@@ -156,8 +157,17 @@ describe('kiosk screens', () => {
     expect(container.querySelector('.kview-sub')?.textContent).toBe('The desk is by the door.');
   });
 
-  it('closed and paused show no personal data and dim', () => {
-    for (const name of ['closed', 'paused']) {
+  it('paused stands neutral and does not dim', () => {
+    const state = KIOSK_CASES.paused?.() as KioskState;
+    const { container } = show(state);
+    expect(dimmed(state)).toBe(false);
+    expect(container.querySelector('[data-dim]')).toBeNull();
+    expect(container.querySelector('[data-signal="neutral"]')).not.toBeNull();
+    expect(container.querySelector('[data-signal="slate"]')).toBeNull();
+  });
+
+  it('closed shows no personal data and dims', () => {
+    for (const name of ['closed']) {
       const state = KIOSK_CASES[name]?.() as KioskState;
       const { container, unmount } = show(state);
       expect(dimmed(state)).toBe(true);
