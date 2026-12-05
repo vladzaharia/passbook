@@ -158,8 +158,7 @@ public final class BridgeRouterTest {
     @Test public void stubsAdvertiseAndClaimNothing() {
         ReaderContext ctx = new ReaderContext(null, null, null);
         List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null),
-            new WebChromeHandler(ctx), new DownloadHandler(ctx),
-            new LockTaskHandler(ctx), new ScanEngineHandler(ctx, null));
+            new WebChromeHandler(ctx), new DownloadHandler(ctx), new ScanEngineHandler(ctx, null));
         for (BridgeHandler stub : stubs) {
             assertTrue(stub.getClass().getSimpleName(), stub.features().isEmpty());
             assertTrue(stub.getClass().getSimpleName(), stub.ops().isEmpty());

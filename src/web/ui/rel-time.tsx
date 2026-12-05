@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { formatAgo, formatDateTime } from '../lib/format.ts';
+import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
+import { formatAgo, formatDateTimeIn, formatZoneAbbr } from '../lib/format.ts';
 
 /**
  * Re-renders every `ms` so relative times and countdowns stay true while a tab is open. While
@@ -16,10 +17,21 @@ export function useNow(ms = 30_000, active = true): number {
   return now;
 }
 
-/** "3 minutes ago", with the exact time on hover and in the markup. */
-export function RelTime({ at, now }: { at: number; now: number }) {
+/** "3 minutes ago", with the exact time and zone on hover, in `zone` (the org default when none). */
+export function RelTime({
+  at,
+  now,
+  zone = DEFAULT_TIME_ZONE,
+}: {
+  at: number;
+  now: number;
+  zone?: string;
+}) {
   return (
-    <time dateTime={new Date(at).toISOString()} title={formatDateTime(at)}>
+    <time
+      dateTime={new Date(at).toISOString()}
+      title={`${formatDateTimeIn(at, zone)} ${formatZoneAbbr(at, zone)}`}
+    >
       {formatAgo(at, now)}
     </time>
   );

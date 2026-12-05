@@ -13,6 +13,7 @@ import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { beginTransfer, interveneAtD1 } from './credential-transfer-test-fixtures.ts';
+import { openPersonalizationWindow } from './repo-personalize-window.ts';
 
 const TYPE = 'pass.im.plrs.wallet';
 // Storage lasts for the whole file; the credential keyset is immutable, so each case gets its own D1.
@@ -72,6 +73,8 @@ async function personalizableFixture() {
   await run(kit.env.DB, 'UPDATE signing_identities SET nfc_enabled = 1 WHERE id = ?', [
     pass.identityId,
   ]);
+  // A holder delivery opens the window the personalize route requires.
+  await openPersonalizationWindow(kit.ctx, pass);
   return { kit, pass, apple, barcode: 'none' as const };
 }
 
@@ -199,6 +202,8 @@ describe('Apple personalization transfer fence', () => {
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM pass_personalizations WHERE pass_id = ?', [old.id]),
     ).toBeNull();
+    // The new credential has had no delivery yet: its window opens with one.
+    await openPersonalizationWindow(kit.ctx, fresh);
     const token = 'new-wallet-token';
     const response = await post(
       kit,

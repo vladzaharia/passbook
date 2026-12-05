@@ -147,7 +147,8 @@ describe('org shell without a logo', () => {
   it('keeps the platform shell when no org is given', () => {
     const html = hostedPage({ nonce: 'n', title: 'Hello', art: 'confirm', body: '' });
     expect(html).toContain('class="mark"');
-    expect(html).not.toContain('org-mark');
+    expect(html).not.toContain('class="org-credit"');
+    expect(html).toContain('passbook.mobile/terms');
   });
 });
 

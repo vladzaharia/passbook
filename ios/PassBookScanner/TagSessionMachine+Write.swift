@@ -39,7 +39,7 @@ extension TagSessionMachine {
         guard active.request.intent == .write, ["type3", "type4", "type5"].contains(tag.read.type),
               !Self.secureChips.contains(tag.read.chip ?? ""),
               case .success(let list) = records,
-              !lock || active.request.hold.map(holdAllowsLock) == true else {
+              !lock || active.request.hold.map(holdAllowsLock) == .permanent else {
             Log.bridge.error("tagWrite.refused")
             emitter.emit(["event": "tagWriteFailed", "id": id, "session": session, "code": "UNSUPPORTED"])
             return

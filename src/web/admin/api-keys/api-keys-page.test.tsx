@@ -116,7 +116,7 @@ describe('api keys page', () => {
 
   it('creates a key and shows the secret once', async () => {
     let body: Record<string, unknown> = {};
-    await renderApp('/admin/api-keys', {
+    const { queryClient } = await renderApp('/admin/api-keys', {
       session: 'admin',
       handlers: {
         '/api/v1/api-keys': (_u, init) => {
@@ -161,7 +161,7 @@ describe('api keys page', () => {
     await next(user, dialog);
     expect(await within(dialog).findByText('All organizations')).toBeInTheDocument();
     expect(body).toEqual({});
-    await user.click(within(dialog).getByRole('button', { name: 'Edit basics' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Edit key' }));
     expect(within(dialog).getByLabelText(/Name/)).toHaveValue('CI key');
     await toReview(user, dialog);
     expect(within(dialog).getByText('203.0.113.0/24')).toBeInTheDocument();
@@ -178,7 +178,6 @@ describe('api keys page', () => {
     expect(reveal.querySelectorAll('.wl-sheen-once')).toHaveLength(1);
     expect(reveal.querySelector('[data-verb-done] svg.lucide-key-round')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Copy API key' })).toBeInTheDocument();
-    expect(within(reveal).getByText('Read passes')).toBeInTheDocument();
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     const secret = within(reveal).getByLabelText('API key');
@@ -187,11 +186,21 @@ describe('api keys page', () => {
     expect(secret).toHaveTextContent('wlt_abc123_SECRETVALUE');
     await user.click(within(reveal).getByRole('button', { name: 'Copy API key' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('wlt_abc123_SECRETVALUE'));
-    const done = screen.getByRole('button', { name: 'Done' });
-    expect(done).toBeDisabled();
-    await user.click(screen.getByRole('checkbox', { name: 'I saved the key' }));
-    await user.click(done);
+    // The Store step holds the name; the secret shows once.
+    expect(within(reveal).getByDisplayValue('PASSBOOK_API_KEY')).toBeInTheDocument();
+    expect(within(reveal).getAllByText(/SECRETVALUE/)).toHaveLength(1);
+    expect(within(reveal).getByText(/\/api\/v1\/api-keys\/me/)).toBeInTheDocument();
+    expect(within(reveal).getByText('Waiting for the first call')).toBeInTheDocument();
+    const holds = () =>
+      queryClient
+        .getMutationCache()
+        .getAll()
+        .some((m) => JSON.stringify(m.state.data ?? null).includes('SECRETVALUE'));
+    expect(holds()).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'I saved it' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // Leaving the reveal drops the secret from the mutation cache too.
+    await waitFor(() => expect(holds()).toBe(false));
   });
 
   it("lists an organization's keys at its own address, with no key context picker", async () => {
@@ -262,8 +271,7 @@ describe('api keys page', () => {
     await user.click(await within(dialog).findByRole('checkbox', { name: 'Front till' }));
     await next(user, dialog);
     await next(user, dialog);
-    expect(await within(dialog).findByText('Service')).toBeInTheDocument();
-    expect(within(dialog).getByText('North')).toBeInTheDocument();
+    expect(await within(dialog).findByText(/North/)).toBeInTheDocument();
     expect(body).toEqual({});
     await createKey(user, dialog);
     await waitFor(() => expect(body.orgId).toBe('o1'));
@@ -348,9 +356,7 @@ describe('api keys page', () => {
       await next(user, dialog);
       await next(user, dialog);
       // The mode is shown, not offered: the server gives a key the console's mode.
-      expect(
-        within(dialog).getByText(/Test passes\. Their emails stay in the Test inbox/),
-      ).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'About the mode' })).toBeInTheDocument();
       expect(within(dialog).queryByRole('radiogroup', { name: 'Mode' })).not.toBeInTheDocument();
       await next(user, dialog);
       await createKey(user, dialog);
@@ -448,7 +454,7 @@ describe('api keys page', () => {
     await next(user, dialog);
     await createKey(user, dialog);
     expect(await within(dialog).findByText('A key with this name exists.')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Edit basics' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Edit key' }));
     expect(within(dialog).getByLabelText(/Name/)).toHaveValue('x');
     // Every later step is still valid: the primary goes straight back to Review.
     await next(user, dialog);

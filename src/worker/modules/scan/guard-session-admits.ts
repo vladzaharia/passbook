@@ -46,6 +46,8 @@ async function assertSessionAdmits(
   const parent = captureObservedScanningSession(actor)?.parent;
   if (!parent)
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
+  if (parent.archived_at !== null || parent.deleted_at !== null)
+    throw new ForbiddenError('Scanning is closed now.', 'SCANNING_SESSION_CLOSED');
   if (
     !/\/staff(?:\/pin)?$/.test(c.req.path) &&
     !(sessionWindow(parent, ctx.clock.now()).open || (await retriesCommitted(c, ctx.env.DB, actor)))

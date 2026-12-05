@@ -79,7 +79,7 @@ export function registrationCountStmt(db: D1Database, passId: string) {
 export async function addRegistration(
   ctx: ServiceContext,
   r: NewRegistration,
-): Promise<{ created: boolean; superseded: string[] }> {
+): Promise<{ created: boolean; superseded: string[]; raced?: boolean }> {
   const db = ctx.env.DB;
   const { pass } = r;
   const held = `EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`;

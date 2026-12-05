@@ -29,12 +29,14 @@ const CEILING = {
   // A2-4 dropped the claim batch's second tombstone clear (the candidate plan's answers it).
   // A1 took the act's first read into the claim batch; A2 took the preflight into it too (a
   // speculative read of the pass the credential names): a claim, then the commit.
-  'session check-in miss': { trips: 3, stmts: 46 },
-  'session check-in hit': { trips: 2, stmts: 38 },
+  // #1058 added one retention seal insert per grant variant to the commit batch (session 3, no-session
+  // 2): the seal must commit with its proof, so it stays in the batch, no extra trip.
+  'session check-in miss': { trips: 3, stmts: 49 },
+  'session check-in hit': { trips: 2, stmts: 41 },
   // G1 raised statements 38 to 42: the guard's one batch carries the session reads whether or not
   // the device has a session, for 3 fewer trips.
-  'no-session check-in miss': { trips: 3, stmts: 38 },
-  'no-session check-in hit': { trips: 2, stmts: 30 },
+  'no-session check-in miss': { trips: 3, stmts: 40 },
+  'no-session check-in hit': { trips: 2, stmts: 32 },
   // L1: the lookup is the guard, one read batch (limits, search, candidates, proofs), one final batch
   // with its audit row.
   'session lookup miss': { trips: 3, stmts: 20 },

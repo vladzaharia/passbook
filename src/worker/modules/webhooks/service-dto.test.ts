@@ -24,6 +24,8 @@ const row = (over: Partial<EndpointRow> = {}): EndpointRow => ({
   previousSecretExpiresAt: null,
   ownerConnectionId: 'c1',
   disabledReason: 'revoked',
+  verifiedAt: null,
+  verifyFailedAt: null,
   createdBy: null,
   createdAt: 1,
   updatedAt: 1,

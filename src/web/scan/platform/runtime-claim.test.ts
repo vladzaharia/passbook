@@ -6,6 +6,7 @@ import { sessionFixture } from '../boot/session.test-support.ts';
 import type { RawRead } from '../input/types.ts';
 import { fixtureCard, fixtureCounts } from '../machine/fixtures.test-support.ts';
 import { localOutcome } from '../machine/outcome.ts';
+import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { createRuntime, type ScanRuntime } from './runtime.ts';
 
 const ports = vi.hoisted(() => ({
@@ -127,5 +128,25 @@ describe('runtime input claims', () => {
     r.update(next);
     expect(r.emit({ method: 'wedge', code: 'PBR1G-abc' })).toBeNull();
     expect(r.store.getSnapshot().state.loop.s).not.toBe('checking');
+  });
+
+  it('a badge still held after the boot sign-in is not a door scan: the slot shares the claims', async () => {
+    const slot: ClaimsSlot = { claims: null };
+    const signIn = claimsOf(slot, { setTimeout, clearTimeout }, () => 'salt');
+    const release = signIn.claims.acquire('badge', { read: vi.fn() });
+    signIn.claims.route({ method: 'wedge', code: 'PBR1G-abc' });
+    release?.();
+    signIn.end();
+    const api = {
+      stats: vi.fn().mockResolvedValue(fixtureCounts()),
+      act: vi.fn(),
+      resolve: vi.fn(),
+    } as unknown as ScanApi;
+    runtime = await createRuntime(sessionFixture(), api, () => null, vi.fn(), slot);
+    runtime.start();
+    expect(runtime.claims).toBe(slot.claims);
+    expect(runtime.emit({ method: 'wedge', code: 'PBR1G-abc' })).toBeNull();
+    expect(api.resolve).not.toHaveBeenCalled();
+    expect(api.act).not.toHaveBeenCalled();
   });
 });

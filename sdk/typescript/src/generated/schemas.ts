@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,11 +189,12 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "connections:credentials" | "webhooks:read" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "connections:credentials" | "webhooks:read" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
   passStyles?: Array<"generic" | "posterGeneric" | "storeCard" | "coupon" | "eventTicket" | "boardingPass">;
+  keysetId?: string;
   terminalIds?: Array<string>;
   mode?: "live" | "test";
   expiresAt?: number | null;
@@ -207,7 +208,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -451,7 +452,7 @@ export type BillingCloseResponse = {
   closedAt: number;
   finalStatement: {
     lines: Array<{
-      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
       amountMinor: number;
       plan?: string;
       to?: string;
@@ -615,6 +616,10 @@ export type BillingPreviewPlanChangeResponse = {
   }>;
   holdEnds: string | null;
   annualCreditMinor: number;
+  annualFee?: {
+    amountMinor: number;
+    on: string;
+  };
 };
 
 export type BillingPreviewPurchaseParams = {
@@ -790,6 +795,10 @@ export type BillingSetPlanResponse = {
     }>;
     holdEnds: string | null;
     annualCreditMinor: number;
+    annualFee?: {
+      amountMinor: number;
+      on: string;
+    };
   };
 };
 
@@ -3466,6 +3475,7 @@ export type CreatedScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -5945,6 +5955,7 @@ export type NfcTagProgramsCompleteParams = {
     record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
+  prove?: Array<string>;
   bind?: {
     passId: string;
     scope: "pass" | "user";
@@ -5976,6 +5987,17 @@ export type NfcTagProgramsCompleteResponse = {
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
   refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+} | {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
 };
 
 export type NfcTagProgramsConfirmParams = {
@@ -7032,6 +7054,36 @@ export type OrgsRetrieveLifecycleResponse = {
   canReopen: boolean;
 };
 
+export type OrgsRolesListResponse = {
+  orgId: string;
+  levels: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+  addOns: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+};
+
 export type OrgsStageBrandAssetParams = {
   slot: "logo" | "icon" | "webLogo";
   png: string;
@@ -7166,6 +7218,7 @@ export type PassDetail = {
   ownerName: string | null;
   ownerEmail: string | null;
   personalization: Record<string, unknown>;
+  personalized: boolean;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
   assetBaseUrl: string | null;
@@ -9220,6 +9273,9 @@ export type PassesActivityListResponse = {
     actorType: "user" | "api_key" | "system" | "connection" | "device" | "holder" | "scanner" | null;
     actorId: string | null;
     data: Record<string, unknown>;
+    factor?: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+    pinKind?: "staff" | "personal" | null;
+    unverified?: boolean;
     at: number;
   }>;
   nextCursor: string | null;
@@ -9771,6 +9827,10 @@ export type PassesMemberPhotoUploadResponse = {
   includeInPass: boolean;
   walletSupported: boolean;
   updatedAt: number | null;
+};
+
+export type PassesPersonalizationResetResponse = {
+  ok: true;
 };
 
 export type PassesPrintsCreateResponse = {
@@ -11486,6 +11546,1188 @@ export type PlatformBillingQuotesUpdateResponse = {
   } | null;
 };
 
+export type PlatformBillingStatementsApproveParams = {
+  revision: number;
+  note?: string;
+};
+
+export type PlatformBillingStatementsApproveResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsIssueParams = {
+  revision: number;
+};
+
+export type PlatformBillingStatementsIssueResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsListResponse = {
+  items: Array<{
+    id: string;
+    orgId: string;
+    kind: "period" | "final" | "one_off" | "credit_note";
+    periodKey: string;
+    reissue: number;
+    replacesId: string | null;
+    status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+    revision: number;
+    periodStartMs: number;
+    periodEndMs: number;
+    timeZone: string;
+    zoneFallback: boolean;
+    catalogVersion: number;
+    currency: "usd";
+    subtotalMinor: number;
+    creditsMinor: number;
+    totalMinor: number;
+    ratingInputHash: string;
+    raterVersion: number;
+    evidence: Record<string, unknown>;
+    note: string | null;
+    ratedAt: number;
+    approvedAt: number | null;
+    issuedAt: number | null;
+    settledAt: number | null;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingStatementsMarkFailedParams = {
+  revision: number;
+  reason: "declined" | "expired" | "insufficient" | "other";
+  failedOn: string;
+};
+
+export type PlatformBillingStatementsMarkFailedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkInvoicedParams = {
+  revision: number;
+  number: string;
+  dueDate: string;
+};
+
+export type PlatformBillingStatementsMarkInvoicedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkPaidParams = {
+  revision: number;
+  amountMinor: number;
+  paidOn: string;
+  reference?: string;
+};
+
+export type PlatformBillingStatementsMarkPaidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsRefundParams = {
+  paymentId: string;
+  amountMinor: number;
+  refundedOn: string;
+  reason: "customer_request" | "service_issue" | "duplicate_payment" | "goodwill" | "other";
+  reference?: string;
+  note?: string;
+};
+
+export type PlatformBillingStatementsRefundResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsReissueParams = {
+  revision: number;
+  note?: string;
+};
+
+export type PlatformBillingStatementsReissueResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsRerateParams = {
+  revision: number;
+};
+
+export type PlatformBillingStatementsRerateResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+  changed: boolean;
+};
+
+export type PlatformBillingStatementsRetrieveResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsVoidParams = {
+  revision: number;
+  reason: "duplicate" | "wrong_figures" | "customer_request" | "other";
+  note?: string;
+};
+
+export type PlatformBillingStatementsVoidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsWriteOffParams = {
+  revision: number;
+  reason: "customer_gone" | "disputed" | "small_balance" | "goodwill" | "other";
+  note?: string;
+};
+
+export type PlatformBillingStatementsWriteOffResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformCatalogCancelPublishResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -11616,6 +12858,19 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishHoldResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogPublishStatusResponse = {
   runId: string;
   version: number;
@@ -11653,6 +12908,17 @@ export type PlatformCatalogPublishVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+} | {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
 };
 
 export type PlatformCatalogRetireVersionResponse = {
@@ -11670,6 +12936,18 @@ export type PlatformCatalogRetireVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+};
+
+export type PlatformCatalogRetrieveImpactResponse = {
+  version: number;
+  raises: number;
+  holdHours: number;
+  changes: Array<{
+    key: string;
+    preset: string;
+    kind: "off" | "down" | "on" | "up" | "changed";
+    orgs: number;
+  }>;
 };
 
 export type PlatformCatalogRetrieveVersionResponse = {
@@ -12020,7 +13298,7 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
-  source: "manual" | "invitation";
+  source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
 
@@ -12033,7 +13311,7 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
-    source: "manual" | "invitation";
+    source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -13119,6 +14397,27 @@ export type PlatformOrgsCreditsListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformOrgsCreditsRevokeParams = {
+  note?: string;
+};
+
+export type PlatformOrgsCreditsRevokeResponse = {
+  id: string;
+  orgId: string;
+  amountMinor: number;
+  remainingMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+  createdAt: number;
+  createdBy: {
+    kind: "user" | "api_key";
+    id: string;
+  };
+  revokedAt: number | null;
+};
+
 export type PlatformOrgsDeleteResponse = {
   ok: true;
 };
@@ -13883,7 +15182,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14177,13 +15476,14 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support" | "personal">;
+    grants: Array<"developer" | "support" | "personal" | "beta">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support" | "personal">;
-    external: Array<"console" | "developer" | "support" | "personal">;
+    removes: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
+    usersGroup?: boolean;
+    external: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     blockers: Array<{
       org: {
         id: string;
@@ -14323,7 +15623,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14361,7 +15661,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -16289,6 +17589,7 @@ export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
   face?: "front" | "back" | "all";
+  oldKey?: boolean;
 };
 
 export type PrintJobsCreateResponse = {
@@ -17063,6 +18364,7 @@ export type ScanBatchResult = {
     idempotencyKey: string;
     outcome: ScanOutcome;
     conflict?: boolean;
+    unreadable?: boolean;
   }>;
 };
 
@@ -18103,6 +19405,7 @@ export type ScanRecord = {
   passState?: "voided" | "expired" | "suspended" | null;
   unverified?: boolean;
   late?: boolean;
+  claimedStaffName?: string | null;
   actor: {
     type: "scanner" | "user";
     id: string;
@@ -18118,6 +19421,7 @@ export type ScanRoster = {
     status: "active" | "voided" | "removed";
     state: "in" | "out" | null;
     day?: boolean;
+    gone?: boolean;
     g?: string;
   }>;
   cursor: string | null;
@@ -18144,6 +19448,10 @@ export type ScanRoster = {
 
 export type ScanSession = {
   workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
@@ -18222,7 +19530,7 @@ export type ScanSession = {
   staffList: Array<{
     id: string;
     name: string;
-    role: "door" | "desk" | "manager";
+    role?: "door" | "desk" | "manager";
   }> | null;
   staffTruncated?: boolean;
   approvals: boolean;
@@ -19094,6 +20402,7 @@ export type ScanWorkspace = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -19712,6 +21021,7 @@ export type ScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -20156,6 +21466,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -20178,7 +21489,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       detail?: string;
     }>;
     refusal: {
-      code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+      code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
       reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
       plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
     } | null;
@@ -20317,6 +21628,16 @@ export type ScanningSessionsDevicesResumeResponse = {
   scannerId: string;
   paused: boolean;
   at: number;
+};
+
+export type ScanningSessionsDevicesSetNetworkParams = {
+  cidrs: Array<string>;
+  revision?: number;
+  previous?: Array<string> | null;
+};
+
+export type ScanningSessionsDevicesSetNetworkResponse = {
+  cidrs: Array<string>;
 };
 
 export type ScanningSessionsDevicesSetTypeParams = {
@@ -20472,6 +21793,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -20494,7 +21816,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     detail?: string;
   }>;
   refusal: {
-    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
   } | null;
@@ -22958,6 +24280,7 @@ export type WebhookEndpoint = {
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
   disabledReason: "revoked" | "plan" | "failures" | null;
+  verifiedAt: number | null;
   createdAt: number;
 };
 
@@ -23147,6 +24470,11 @@ export type WebhookTestResult = {
   durationMs: number;
   errorCode: string | null;
   captureId: string | null;
+};
+
+export type WebhookVerifyResult = {
+  verified: boolean;
+  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | "URL_CHANGED" | null;
 };
 
 export type ZapierHooksCreateParams = {

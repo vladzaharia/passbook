@@ -22,6 +22,7 @@ import { VisualLookup } from './visual-lookup.tsx';
 import { NOTICE_CASES, NoticeVisual, VISUAL_NOTICES } from './visual-notices.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
+import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
@@ -280,6 +281,8 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
+  if (surface === 'override')
+    return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
   if (surface === 'access')

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/kiosk/roster new operation",
+      "class": "additive",
+      "operationId": "scan.getScanKioskRoster",
+      "op": "GET /api/v1/scan/kiosk/roster",
+      "change": "new operation",
+      "note": "A kiosk downloads its offline check-in list: hashes, status and state only."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/batch new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskBatch",
+      "op": "POST /api/v1/scan/kiosk/batch",
+      "change": "new operation",
+      "note": "A kiosk uploads check-ins it queued offline; the answer says only whether each synced."
+    }
+  ]
+}

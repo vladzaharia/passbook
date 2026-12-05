@@ -1079,6 +1079,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1462,6 +1466,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1868,6 +1876,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -2251,6 +2263,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -2637,6 +2653,10 @@
             "signIn": "paired",
             "adminName": "Sam Rivera"
           }
+        },
+        "offlineSeal": {
+          "kid": "k7Qm2xVd9LpA",
+          "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
         },
         "principal": "scanner",
         "state": "ready",
@@ -3722,6 +3742,7 @@
           "status": "active",
           "state": "in",
           "day": false,
+          "gone": false,
           "g": "1"
         }
       ],
@@ -3761,8 +3782,7 @@
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "method": "camera",
           "clientTs": 18,
-          "direction": "in",
-          "override": false
+          "direction": "in"
         }
       ],
       "roster": {
@@ -4030,7 +4050,8 @@
               }
             }
           },
-          "conflict": false
+          "conflict": false,
+          "unreadable": false
         }
       ]
     }
@@ -5326,6 +5347,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6271,6 +6296,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6659,6 +6688,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -7046,6 +7079,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -7278,6 +7315,151 @@
       "type": "scanner",
       "configEpoch": 3,
       "suspended": false
+    }
+  },
+  "scan.getScanKioskRoster": {
+    "response": {
+      "entries": [
+        {
+          "h": "60b3de0c71978be13cc004e3fc023546",
+          "status": "active",
+          "state": "in",
+          "day": false
+        }
+      ],
+      "cursor": "c1.4812",
+      "asOf": 1795570500000,
+      "validUntil": 1798790399999,
+      "sig": "2bd2696064b55af28816fc2e99ee4b1090adbe06e5f233350866c2b23de6f835"
+    }
+  },
+  "scan.postScanKioskBatch": {
+    "request": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "method": "camera",
+          "clientTs": 18
+        }
+      ],
+      "roster": {
+        "asOf": 1795570500000,
+        "validUntil": 1798790399999,
+        "sig": "afab2ba9737861afeedb66045985853b5a12aa4c1ccd5347a987a7932f284ad0"
+      }
+    },
+    "response": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "synced": false
+        }
+      ]
+    }
+  },
+  "scan.postScanTagsWrites": {
+    "request": {
+      "tag": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "lock": "password",
+      "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
+      "idem": "write-0001",
+      "bind": {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "scope": "pass"
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "tier": "secure",
+      "expiresAt": 1798790399999,
+      "payload": {
+        "type": "U",
+        "value": "Day pass"
+      },
+      "record": {
+        "bytes": "northwind",
+        "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
+      },
+      "lock": "password",
+      "password": {
+        "pwd": "1a2b3c4d",
+        "pack": "5e6f"
+      }
+    }
+  },
+  "scan.postScanTagsWritesByIdComplete": {
+    "request": {
+      "readback": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "lockApplied": "password"
+    },
+    "response": {
+      "state": "completed",
+      "tier": "secure",
+      "tag": {
+        "id": "0193a1b2-7c00-7000-8000-000000000082",
+        "hint": "C9D0"
+      },
+      "binding": {
+        "id": "0193a1b2-7c00-7000-8000-b0ae5e430cfc",
+        "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+        "scope": "pass",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "passTitle": "Day pass",
+        "userId": null,
+        "holderName": "Ada Example",
+        "source": "scanner",
+        "lent": false,
+        "boundAt": 1795570500000,
+        "boundByName": "Sam Rivera",
+        "scannerName": "Front desk",
+        "expiresAt": 1798790399999,
+        "endedAt": null,
+        "endCause": null
+      },
+      "refusal": "PASS_NOT_FOUND"
+    }
+  },
+  "scan.postScanTagsWritesByIdAbort": {
+    "request": {
+      "reason": "moved",
+      "code": "TAG_READ_ONLY"
+    },
+    "response": {
+      "state": "completed",
+      "tier": "secure",
+      "tag": {
+        "id": "0193a1b2-7c00-7000-8000-000000000082",
+        "hint": "0BA3"
+      },
+      "binding": {
+        "id": "0193a1b2-7c00-7000-8000-b273aa6edc5d",
+        "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+        "scope": "pass",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "passTitle": "Day pass",
+        "userId": null,
+        "holderName": "Ada Example",
+        "source": "scanner",
+        "lent": false,
+        "boundAt": 1795570500000,
+        "boundByName": "Sam Rivera",
+        "scannerName": "Front desk",
+        "expiresAt": 1798790399999,
+        "endedAt": null,
+        "endCause": null
+      },
+      "refusal": "PASS_NOT_FOUND"
     }
   }
 }

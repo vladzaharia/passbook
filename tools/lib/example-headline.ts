@@ -226,6 +226,7 @@ export const HEADLINE: Record<string, unknown> = {
     mode: 'test',
     subtitle: TICKET_INPUT.attendee,
     personalization: TICKET_INPUT,
+    personalized: false,
     createdAt: T.now,
     modifiedAt: T.now,
     deviceCount: 0,

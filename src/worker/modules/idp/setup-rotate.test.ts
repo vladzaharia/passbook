@@ -18,19 +18,22 @@ const ROTATE = '/api/v1/platform/idp/scim-token/rotate';
 
 /** Every group placed and allowed, and the app restricted: what rotating needs. */
 function restricted() {
-  rig.idp.groupStore.set('support', {
-    kind: 'role',
-    name: 'passbook_support',
-    friendlyName: 'passbook_support',
-    otherClients: 0,
-  });
-  rig.idp.groupStore.set('personal', {
-    kind: 'role',
-    name: 'passbook_personal',
-    friendlyName: 'passbook_personal',
-    otherClients: 0,
-  });
-  for (const g of ['console', 'developer', 'support', 'personal', 'platform_admin'])
+  for (const g of ['support', 'personal', 'staff', 'beta'])
+    rig.idp.groupStore.set(g, {
+      kind: 'role',
+      name: `passbook_${g}`,
+      friendlyName: `passbook_${g}`,
+      otherClients: 0,
+    });
+  for (const g of [
+    'console',
+    'developer',
+    'support',
+    'personal',
+    'staff',
+    'beta',
+    'platform_admin',
+  ])
     rig.idp.setup.client.allowed.add(g);
   rig.idp.setup.client.restricted = true;
 }

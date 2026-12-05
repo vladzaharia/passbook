@@ -33,6 +33,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'SCAN_MODE_MISMATCH 422 modules/scan/scanner-mode.ts',
   // Changing a PIN with no bound staff session is a conflict; the kiosk lookup refusing a device with no signed-in staff is a 403.
   'STAFF_SIGN_IN_REQUIRED 409 modules/scan/staff-self-pin.ts',
+  // A lock the caller may not plan is forbidden (403); a tag found locked beyond the plan at commit is a conflict.
+  'TAG_LOCK_FORBIDDEN 409 modules/nfc/tag-write-commit.ts',
   // An archived template named in a body field is a validation error; changing one is a conflict.
   'TEMPLATE_ARCHIVED 422 modules/scan/events-validation.ts',
   'TEMPLATE_ARCHIVED 422 modules/scan/scanner-validation.ts',

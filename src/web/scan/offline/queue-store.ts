@@ -14,6 +14,8 @@ export interface QueueRow {
   clientTs: number;
   /** `listed` was on the roster, `unverified` was staff's word, `refused` was turned away. */
   door: 'listed' | 'unverified' | 'refused';
+  /** The staff signed in when the read was made; absent for a row queued before this was kept. */
+  staffId?: string;
 }
 
 export interface QueueStore {

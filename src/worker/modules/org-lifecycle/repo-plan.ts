@@ -44,6 +44,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_reads'),
   inOrg('scan_session_changes'),
   inOrg('scan_offline_state'),
+  inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
   inOrg('scanners'),
@@ -91,6 +92,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('broadcasts'),
   inOrg('message_rules'),
   inOrg('nfc_tag_programs'),
+  inOrg('nfc_tag_writes'),
   inOrg('nfc_tags'),
   inOrg('nfc_tag_keysets'),
   inOrg('nfc_tag_types'),
@@ -108,6 +110,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('identity_moves'),
   inOrg('pass_live_spans'),
   inOrg('pass_usage'),
+  // Bookkeeping: a statement carries its own bounds and zone.
+  inOrg('billing_periods'),
   inOrg('usage_periods'),
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
@@ -148,7 +152,25 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_inbound_events'),
   inOrg('billing_outbox'),
   inOrg('billing_provider_refs'),
-  inOrg('billing_credits'),
+  // Payments keep their amounts and ids; the free-text reference goes. Action notes go the same way.
+  {
+    table: 'billing_payments',
+    where: 'org_id = ?1 AND reference IS NOT NULL',
+    scrub: 'reference = NULL',
+  },
+  {
+    table: 'billing_statement_actions',
+    where: 'org_id = ?1 AND note IS NOT NULL',
+    scrub: 'note = NULL',
+  },
+  // A money record (wallet-38): the credit stays with its amounts; only its free-text note goes.
+  {
+    table: 'billing_credits',
+    where: "org_id = ?1 AND note <> '-'",
+    scrub: "note = '-'",
+  },
+  // Statements and lines stay as money records; only a statement's free-text note goes.
+  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('holder_suppressions'),
@@ -201,91 +223,6 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('templates'),
   inOrg('brands'),
 ];
-
-/** The stub: rows a purge leaves, each with the reason. The org row itself is scrubbed, never deleted. */
-export const PURGE_KEEP: Readonly<Record<string, string>> = {
-  orgs: 'the stub: id, slug and status stay so the slug cannot be reused and the history has an anchor',
-  audit_log: 'kept for retention.auditDays; the audit retention job removes it',
-  retention_receipts: 'deletion evidence: counts and a digest, never content',
-  retention_receipt_anchors: 'the anchor of the receipt chain',
-  retention_holds: 'a hold cannot be deleted while its org exists; released before a purge starts',
-  pass_credential_tombstones: 'revocation evidence: refs only, no personal data',
-  identity_handles: 'a handle is reserved forever: no reuse after a purge',
-  ai_runs:
-    'assistant run ledger: cost and usage the platform budget counts, scrubbed of draft, proposal and keys',
-  ai_run_turns: 'assistant call ledger: usage and cost only',
-  wallet_google_issuers:
-    'an issuer claim is permanent: no reuse after a purge without proof of ownership',
-  org_entitlements:
-    'the stub keeps its plan row: a trigger refuses deleting it while the org exists',
-  developer_sandboxes:
-    "the one-per-person record: ids and times only, so a closed sandbox is not made again; a trigger refuses deleting it until the org is closed, and a person's own delete then removes it",
-};
-
-/** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
-export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
-  apns_keys: 'platform push key',
-  billing_linkage_findings: 'platform billing review across orgs, no org_id',
-  catalog_versions: 'platform billing catalog, no org',
-  entitlement_value_ranks: 'platform rank table, no org_id',
-  catalog_plans: 'platform billing catalog, no org',
-  catalog_plan_values: 'platform billing catalog, no org',
-  catalog_meters: 'platform billing catalog, no org',
-  catalog_addons: 'platform billing catalog, no org',
-  catalog_addon_plans: 'platform billing catalog, no org',
-  catalog_event_passes: 'platform billing catalog, no org',
-  catalog_rows: 'platform billing catalog, no org',
-  catalog_switches: 'platform billing catalog, no org',
-  catalog_publish_runs: 'platform billing catalog publish runs, no org',
-  device_pass_blocks: 'a platform control on one developer, removed with the user',
-  wallet_sa_keys: 'platform service-account key inventory',
-  ai_budget_alerts: 'platform assistant budget alerts, no org',
-  wallet_provider_releases: 'platform release state of each provider and mode, no org',
-  auth_identities: 'user sign-in',
-  auth_native_flows: 'app sign-in handoffs, no org, swept in minutes',
-  key_reseal_marks: 'platform reseal scratch, no org, lives inside one batch',
-  authority_grant_leaks: 'grant bookkeeping',
-  counters: 'rate-limit windows',
-  console_email_grace: 'users who keep the console by email until the cutover',
-  credential_ref_keyset: 'platform keyset',
-  wallet_reissue_steps: 'reissue continuation dedupe, no tenant column, purged after 3 days',
-  oidc_flows: 'sign-in flows',
-  platform_invitation_setups: 'platform invitation signup token ids, no org',
-  platform_invitations: 'platform invitations to Polaris ID groups, no org',
-  platform_role_grants: 'platform admin grants of developer or support, no org',
-  pass_transfer_asset_gc: 'retired storage keys, collected by the transfer asset sweep',
-  hook_health: 'platform cron and queue hook health, no org',
-  idp_dirty: 'Polaris ID drain queue, keyed by subject',
-  idp_directory_groups: 'Polaris ID SCIM mirror: opaque ids and flags',
-  idp_directory_users: 'Polaris ID SCIM mirror: opaque ids and flags',
-  idp_drift: 'Polaris ID differences by subject and target',
-  idp_group_members: 'Polaris ID group members by subject, no org',
-  idp_groups: 'Polaris ID custom groups, platform level',
-  idp_scim_tokens: 'Polaris ID SCIM receiver token hashes, platform level',
-  idp_group_intents: 'Polaris ID custom groups about to be created, platform level',
-  idp_run_lease: 'Polaris ID sync run locks by name',
-  idp_target_state: 'Polaris ID projection cache by subject and target',
-  entitlement_preset_meta: 'platform plan presets',
-  entitlement_presets: 'platform plan presets',
-  nfc_tag_systems: 'platform tag system registry',
-  retention_platform_rev: 'platform setting revision',
-  retired_api_key_ids: 'retired ids, never reused',
-  retired_scanner_ids: 'retired ids, never reused',
-  retired_session_ids: 'retired ids, never reused',
-  sessions: 'user sessions, not org data',
-  signing_identity_revision_sequence: 'platform sequence',
-  status_incident_updates: 'platform incident note updates, no org',
-  status_incidents: 'platform incident notes for the public status page',
-  status_notice_dismissals: 'per-person notice dismissals, no org; removed with the user',
-  template_version_tombstones: 'retired ids, never reused',
-  user_emails: 'user accounts',
-  user_tours: 'per-person console tour progress, no org; removed with the user',
-  users: 'user accounts',
-  wallet_logs: 'platform device log posts',
-  wallet_samsung_auth_replays: 'replay guard of the platform callback',
-  workbench_token_epochs:
-    'Workbench token generation of a user session: no org, ends with the session',
-};
 
 /**
  * R2 prefixes that belong to one org: prints, branding, template files, assistant run images, pass import sheets, connection files, exports and member

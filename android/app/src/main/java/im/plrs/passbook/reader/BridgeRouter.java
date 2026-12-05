@@ -23,6 +23,7 @@ final class BridgeRouter {
     private final List<BridgeHandler> handlers;
     private final BooleanSupplier active;
     private final Consumer<String> unclaimed;
+    private Predicate<JSONObject> gate = message -> true;
 
     /**
      * @param active    false while the activity is not resumed: only {@code hello} is served then
@@ -50,11 +51,27 @@ final class BridgeRouter {
         }
     }
 
+    /** Asked after the active check and before any handler: false answers {@code NOT_PERMITTED} (device mode). */
+    void gate(Predicate<JSONObject> allowed) { this.gate = allowed; }
+
     void dispatch(JSONObject message, BridgeEmitter reply) {
         String op = message.optString("op");
         boolean hello = op.equals("hello");
         if (hello) each("onHello", BridgeHandler::onHello);
         if (!hello && !active.getAsBoolean()) return;
+        if (!hello && !gate.test(message)) {
+            String id = message.optString("id", "");
+            if (!id.isEmpty()) {
+                JSONObject refusal = new JSONObject();
+                ReaderContext.put(refusal, "version", reply.version());
+                ReaderContext.put(refusal, "event", "shellResult");
+                ReaderContext.put(refusal, "id", id);
+                ReaderContext.put(refusal, "ok", false);
+                ReaderContext.put(refusal, "code", "NOT_PERMITTED");
+                reply.send(refusal);
+            }
+            return;
+        }
         for (BridgeHandler handler : handlers) {
             if (handler.ops().contains(op)) { handler.handle(message, reply); return; }
         }

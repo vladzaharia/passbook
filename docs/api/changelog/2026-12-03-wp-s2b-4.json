@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/mark-failed new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidMarkFailed",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/mark-failed",
+      "change": "new operation",
+      "note": "Records a failed collection attempt on an issued statement."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/mark-invoiced new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidMarkInvoiced",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/mark-invoiced",
+      "change": "new operation",
+      "note": "Records that the invoice was issued, with its number and due date, for a provider that does not track invoices."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/mark-paid new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidMarkPaid",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/mark-paid",
+      "change": "new operation",
+      "note": "Records payment of an issued statement in full and settles it."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/refund new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidRefund",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/refund",
+      "change": "new operation",
+      "note": "Refunds all or part of a recorded payment; the total refunds cannot exceed it."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/reissue new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidReissue",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/reissue",
+      "change": "new operation",
+      "note": "Replaces a statement that is not paid with a new rated one and returns it; needs the billing money scope."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/void new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidVoid",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/void",
+      "change": "new operation",
+      "note": "Voids a statement that is not paid and gives its credits back; needs the billing money scope."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/write-off new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidWriteOff",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/write-off",
+      "change": "new operation",
+      "note": "Writes off an issued statement as uncollectible; a later payment can still be recorded."
+    }
+  ]
+}

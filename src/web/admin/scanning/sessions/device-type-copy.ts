@@ -19,6 +19,7 @@ export const TYPE_REFUSAL: Record<z.infer<typeof DeviceTypeRefusalSchema>['code'
   DEVICE_TYPE_UNSUPPORTED: 'Cannot take this type.',
   KIOSK_SETTINGS_REQUIRED: 'Needs kiosk settings first.',
   KIOSK_SETTINGS_INVALID: 'Kiosk settings are invalid.',
+  SCREEN_SETTINGS_INVALID: 'Network list unreadable. Save one first.',
   FEATURE_NOT_INCLUDED: 'Not in your plan.',
   SCANNING_DEVICE_CHANGED: 'Changed meanwhile. Reopen.',
 };

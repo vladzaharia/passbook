@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { countD1 } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import type { GrantPart } from '../../platform/authority-include.ts';
 import { all, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 import type { EventRow } from '../events/repo.ts';
 import { RACE_RETENTION_PROOF } from './race-tags.ts';
@@ -11,7 +12,7 @@ import {
   scanRetentionCandidateSql,
   stageScanRetentionDeleteStmt,
 } from './repo-scan-retention.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import { registerRetentionOccupancyTests } from './repo-scan-retention-proof-occupancy-test-fixtures.ts';
 import {
   ACTION,
@@ -38,7 +39,7 @@ beforeAll(setupRetentionProof);
 
 /** The rows a proof part would insert against the live rows, with the grant's tenant and `{grant}` bound. */
 async function insertPart(prepared: PreparedScanRetentionProof) {
-  const part = retentionProofPart(prepared);
+  const [part] = retentionProofParts(prepared) as [GrantPart];
   const sql = part.sql
     .replaceAll('{org}', `'${prepared.scan.orgId}'`)
     .replaceAll('{mode}', `'${prepared.scan.mode}'`)

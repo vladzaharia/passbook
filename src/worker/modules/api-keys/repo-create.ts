@@ -7,6 +7,7 @@ import {
   type TenantScope,
 } from '../../platform/api-scopes.ts';
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { first } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
@@ -69,7 +70,15 @@ export async function createKey(
   audit: AuditEntry,
   extras: Partial<KeyExtras> = {},
 ): Promise<void> {
-  const { terminalIds = [], templateIds = [], passStyles = [], replaces, connectionId } = extras;
+  const {
+    terminalIds = [],
+    templateIds = [],
+    passStyles = [],
+    replaces,
+    connectionId,
+    before = [],
+    keysetId,
+  } = extras;
   const rotating = replaces !== undefined;
   // The grant supplies org_id and mode of a tenant key: the creator's org and request mode.
   const { columns, values } = keyInsert(key);
@@ -101,7 +110,7 @@ export async function createKey(
     g.insertSelect('api_keys', platformColumns, platformValues);
     g.add(grantedAudit(g, ctx, audit));
     if (rotating) retireOld(g, replaces);
-    await g.commit();
+    await grantedBatchWith(ctx.env.DB, [g], [], before);
     return;
   }
   const explicit = JSON.parse(key.scopes) as TenantScope[];
@@ -193,13 +202,17 @@ export async function createKey(
       ),
       // A restricted key names templates of its own org.
       ...templateIds.map((id) => exactlyOne('templates', { id })),
+      // A station key's keyset is of the grant's org and mode.
+      ...(keysetId ? [exactlyOne('nfc_tag_keysets', { id: keysetId })] : []),
     ],
     codes: {
       lineage: rotating
         ? 'API_KEY_NOT_FOUND'
-        : terminalIds.length
-          ? 'API_KEY_TERMINAL_UNKNOWN'
-          : 'API_KEY_TEMPLATE_UNKNOWN',
+        : keysetId
+          ? 'API_KEY_KEYSET_UNKNOWN'
+          : terminalIds.length
+            ? 'API_KEY_TERMINAL_UNKNOWN'
+            : 'API_KEY_TEMPLATE_UNKNOWN',
     },
   });
   g.insertSelect('api_keys', ['id', ...columns], [key.id, ...values]);
@@ -208,6 +221,12 @@ export async function createKey(
       parents: { key_id: key.id, scanner_id: scannerId },
       columns: [],
       values: [],
+    });
+  if (keysetId)
+    g.insertJoined('api_key_keysets', {
+      parents: { key_id: key.id, keyset_id: keysetId },
+      columns: ['created_at'],
+      values: [key.created_at],
     });
   // A rotation keeps its connection: the binding is copied with the key, and the endpoints stay.
   if (connectionId !== undefined && rotating)
@@ -227,5 +246,5 @@ export async function createKey(
     });
   g.add(grantedAudit(g, ctx, audit));
   if (rotating) retireOld(g, replaces);
-  await g.commit();
+  await grantedBatchWith(ctx.env.DB, [g], [], before);
 }
