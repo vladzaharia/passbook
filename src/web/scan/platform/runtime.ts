@@ -1,5 +1,4 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
@@ -13,7 +12,6 @@ import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import { decodeActive } from '../machine/derive.ts';
 import { createDirectionPin } from '../machine/direction-pin.ts';
-import { initialState } from '../machine/initial-state.ts';
 import { createScanStore } from '../machine/store.ts';
 import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
@@ -22,14 +20,15 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
+import { browserClock as clock } from './browser-clock.ts';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
 import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
-import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
+import { initialRuntimeState } from './initial-runtime-state.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
@@ -42,17 +41,9 @@ export async function createRuntime(
   video: () => HTMLVideoElement | null,
   announce: (message: Announcement) => void,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
+  const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const sealer = await openSealer(session);
-  const {
-    db,
-    unsure,
-    stores: localStores,
-  } = await openLocalStores((text) => announce({ text, polite: true, n: Date.now() }), sealer);
+  const { db, unsure, stores: localStores } = await openLocalStores(notice, sealer);
   let scanner = session.scanner;
   const cameraDisabled = () => cameraDisabledFor(session, scanner);
   try {
@@ -62,32 +53,15 @@ export async function createRuntime(
       eventId: session.event?.id ?? null,
     });
   } catch {
-    announce({
-      text: 'Local storage unavailable. Keep this page open.',
-      polite: true,
-      n: Date.now(),
-    });
+    notice('Local storage unavailable. Keep this page open.');
   }
-  const state = initialState(clock.now());
-  state.counts = session.counts;
-  state.posture = scanner?.settings.flow === 'choose' ? 'desk' : 'door';
-  state.prefs.sound = sound.enabled();
-  Object.assign(state.prefs, loadDevicePrefs());
-  state.reader.kind =
-    scanner?.settings.reader === 'nfc'
-      ? 'nfc'
-      : scanner?.settings.reader === 'barcode'
-        ? 'barcode'
-        : 'none';
-  state.camera = cameraDisabled() ? 'disabled' : 'off';
-  state.offline.mode = scanner ? offlineModeOf(scanner.settings) : 'stop';
+  const state = initialRuntimeState(session, scanner, clock.now(), cameraDisabled());
   let offline: OfflineController | null = null;
   if (scanner) state.unsure = await hydrateUnsure(unsure, scanner.id, clock.now());
   const fields = new WedgeFields();
   const webNfc = createWebNfcSource();
   const tagEnded = new Set<(why: 'cancelled' | 'timeout') => void>();
   const pin = createDirectionPin(clock);
-  const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const wakeLock = createWakeLock(notice);
   const tapOnly = consoleCamera(
     createCamera(

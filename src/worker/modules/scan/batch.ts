@@ -16,6 +16,8 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { finishedRead, isResent } from './batch-resend.ts';
+import { stateAt } from './batch-state.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
@@ -38,7 +40,7 @@ import {
   captureObservedScanningSession,
   cloneObservedScanActor,
 } from './scanning-workspace-observation.ts';
-import { type HoursFields, openAt } from './session-hours.ts';
+import { openAt } from './session-hours.ts';
 
 /** The staff id a door claims, kept only when it names staff of this org; anything else is stored as no claim. */
 async function claimedStaffOf(
@@ -100,47 +102,6 @@ async function doorOf(
   if (!safeEqualBytes(enc.encode(want), enc.encode(roster.sig)))
     return { door: 'unverified', expired: false };
   return { door: 'listed', expired: item.clientTs > roster.validUntil };
-}
-
-interface StateAt {
-  status: string;
-  mode: string;
-  /** Hours, hold and zone in force then; null when the log has none (older rows): the current ones apply. */
-  timing: HoursFields | null;
-}
-
-const timingOf = (raw: string | null): HoursFields | null => {
-  if (!raw) return null;
-  try {
-    const t = JSON.parse(raw) as { hours: string | null; hold: string | null; timeZone: string };
-    return { hours: t.hours, hold: t.hold, time_zone: t.timeZone };
-  } catch {
-    return null;
-  }
-};
-
-/** The session's status, offline mode and timing in force at `t`, from its recorded changes; the current ones when it never changed. */
-function stateAt(actor: ScanActor, changes: readonly SessionChange[], t: number): StateAt {
-  const past = changes.filter((c) => c.at <= t).at(-1);
-  const later = changes.find((c) => c.at > t);
-  // A row from before timing was kept has none: the next row's `prev_timing` is what was in force until it.
-  if (past)
-    return {
-      status: past.status,
-      mode: past.mode,
-      timing: timingOf(past.timing) ?? timingOf(later?.prev_timing ?? null),
-    };
-  if (later)
-    return {
-      status: later.prev_status,
-      mode: later.prev_mode,
-      timing: timingOf(later.prev_timing),
-    };
-  return {
-    status: actor.scanningSession?.status ?? 'active',
-    mode: offlineModeOf(actor.settings),
-    timing: null,
-  };
 }
 
 /**
@@ -211,11 +172,9 @@ export async function syncBatch(
   const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
   const claimed = new Map<string, boolean>();
   for (const { item, index } of order) {
-    // A sealed read with no `door` is an online read confirmed after a reload: answered only if it landed.
-    const resent = item.sealed !== undefined && item.door === undefined;
-    const landed = resent ? await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey) : null;
-    // Only a finished claim is confirmed: a pending or failed one would be reopened by `act`.
-    if (resent && landed?.state !== 'done') continue;
+    const resent = isResent(item);
+    const landed = resent ? await finishedRead(ctx.env.DB, actor.actorKey, item) : null;
+    if (resent && landed === null) continue;
     // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
     // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
     // answered is returned, and only a request that answers nothing is a 429.
