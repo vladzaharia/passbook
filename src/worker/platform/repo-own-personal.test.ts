@@ -16,7 +16,7 @@ beforeAll(async () => {
 
 const keyOf = (orgId: string | null) => ({ kind: 'api_key', orgId }) as unknown as AuthContext;
 const refusal = async (auth: AuthContext, orgId: string) =>
-  assertKeyMayReadOrg(kit.env.DB, auth, orgId).then(
+  assertKeyMayReadOrg(kit.ctx, auth, orgId).then(
     () => null,
     (error: unknown) => error,
   );

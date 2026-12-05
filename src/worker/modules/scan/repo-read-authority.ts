@@ -5,6 +5,7 @@ import { assertActorOnce } from '../../platform/authority-read-once.ts';
 import { assertBudget, PARAM_BUDGET } from '../../platform/authority-statements.ts';
 import { exactStmt, type SqlValue } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from './actor.ts';
@@ -201,7 +202,7 @@ export function apiKeyReadAuthority(
         bound
           ? predicate.tenant(alias, table, 'org_mode')
           : `${predicate.platform} AND ${named ? `${alias}.org_id = nm.org_id AND ` : ''}${alias}.mode = ao.mode
-            AND ${alias}.org_id NOT IN (SELECT id FROM orgs WHERE personal_user_id IS NOT NULL)`,
+            AND ${alias}.${NOT_PERSONAL_ORG_SQL}`,
     }),
     relaxed: true,
   };

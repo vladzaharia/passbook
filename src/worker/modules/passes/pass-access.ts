@@ -45,7 +45,7 @@ export async function requireTenantPassRead(
     if (auth.mode === 'live' && membership.testOnly) throw orgTestOnly();
   } else if (auth.kind === 'api_key') {
     assertOrgAccess(auth, orgId);
-    await assertKeyMayReadOrg(ctx.env.DB, auth, orgId);
+    await assertKeyMayReadOrg(ctx, auth, orgId);
   } else {
     throw new ForbiddenError();
   }
