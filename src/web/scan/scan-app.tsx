@@ -31,6 +31,9 @@ const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paire
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
 );
+const StaffStart = lazy(() =>
+  import('./boot/staff-scope.tsx').then((m) => ({ default: m.StaffStart })),
+);
 const KioskBoot = lazy(() =>
   import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
 );
@@ -61,6 +64,10 @@ function ScanBoot() {
   const eventId = params.get('eventId');
   const setupId = params.get('setupId');
   const [adminStart, setAdminStart] = useState(params.get('admin') === '1');
+  // "Use pairing code" on the staff screen, or no staff access for this sign-in.
+  const [staffOff, setStaffOff] = useState(false);
+  const staffAutoStarted = useRef(false);
+  const leaveStaff = useCallback(() => setStaffOff(true), []);
   const scope = useRef<z.infer<typeof ScanAdminScopeSchema> | undefined>(
     orgId && setupId
       ? {
@@ -305,6 +312,15 @@ function ScanBoot() {
           {TRY_AGAIN_COPY}
         </button>
       }
+    />
+  ) : platform?.amr === 'oidc' && !staffOff ? (
+    <StaffStart
+      userId={platform.user.id}
+      join={session.joinStaff}
+      skipEmpty={canManage}
+      autoStarted={staffAutoStarted}
+      onCancel={leaveStaff}
+      onUnavailable={leaveStaff}
     />
   ) : (
     <PairView

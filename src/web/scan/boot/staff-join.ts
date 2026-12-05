@@ -1,0 +1,66 @@
+import { queryOptions } from '@tanstack/react-query';
+import { ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
+import {
+  type StaffAccess,
+  StaffAccessSchema,
+} from '../../../shared/contracts/scan-staff-access.ts';
+import { SessionResponseSchema } from '../../../shared/contracts/session.ts';
+import { api } from '../../lib/api.ts';
+import { errorMessage, isApiError } from '../../lib/errors.ts';
+import { UI_COPY } from '../ui/copy.ts';
+import { scanDeviceKey } from './device-key.ts';
+
+export const staffAccessQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ['scan', 'staff-access', userId] as const,
+    queryFn: ({ signal }) => api.get('/api/v1/scan/me/access', StaffAccessSchema, { signal }),
+    staleTime: 0,
+    retry: false,
+  });
+
+/** Joins a session as the signed-in staff person. The server sets the scanner cookie. */
+export async function joinStaff(sessionId: string) {
+  const identity = await api.get('/api/v1/session', SessionResponseSchema);
+  if (!identity.authenticated) throw new Error(UI_COPY.staffJoin.signedOut);
+  return api.post(
+    '/api/v1/scanning-sessions/join-staff',
+    ScanSessionSchema,
+    { sessionId, deviceKey: scanDeviceKey() },
+    { headers: { 'x-csrf-token': identity.csrfToken } },
+  );
+}
+
+/** One sentence per refusal: what happened and what to do. */
+export function staffJoinMessage(error: unknown): string {
+  const copy = UI_COPY.staffJoin;
+  if (isApiError(error)) {
+    switch (error.code) {
+      case 'SCAN_STAFF_LINK_NONE':
+        return copy.none;
+      case 'STAFF_SIGN_IN_OIDC':
+      case 'IDP_SIGN_IN_REQUIRED':
+        return copy.oidc;
+      case 'SCANNING_SESSION_PAUSED':
+        return copy.paused;
+      case 'SCAN_STAFF_SIGN_IN_OFF':
+        return copy.off;
+      case 'SCAN_STAFF_DEVICE_EXISTS':
+        return copy.deviceExists;
+    }
+  }
+  return errorMessage(error);
+}
+
+export interface StaffChoice {
+  id: string;
+  label: string;
+}
+
+/** Orgs that have at least one open session; a linked org with none is not a choice. */
+export function staffOrgs(access: StaffAccess) {
+  return access.orgs.filter((org) => org.sessions.length > 0);
+}
+
+export function sessionLabel(s: { name: string; mode: 'live' | 'test' }): string {
+  return s.mode === 'test' ? `${s.name} · Test` : s.name;
+}

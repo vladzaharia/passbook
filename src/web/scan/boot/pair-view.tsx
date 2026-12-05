@@ -7,7 +7,7 @@ import { CodeField } from '../../ui/code-field.tsx';
 import { Label } from '../../ui/label.tsx';
 import { UI_COPY } from '../ui/copy.ts';
 import { StageCard } from '../ui/stage-card.tsx';
-import { MANAGER_SIGN_IN_HREF } from './pair-qr.ts';
+import { POLARIS_SIGN_IN_HREF } from './pair-qr.ts';
 import { PairScan } from './pair-scan.tsx';
 
 const PAIR_LENGTH = 10;
@@ -33,7 +33,7 @@ export function PairView({
   onAdmin?: () => void;
   /** Who the admin scan would use: their name or email. */
   adminWho?: string | null | undefined;
-  /** A Polaris ID session exists: Manager sign-in has nothing to add. */
+  /** A Polaris ID session exists: signing in has nothing to add. */
   hasPolarisSession?: boolean;
   /** A code whose preview failed (a link, refused or offline), so Pair can be pressed again. */
   initialCode?: string;
@@ -127,10 +127,10 @@ export function PairView({
           <p className="scan-boot-divider">or</p>
           <a
             className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} w-full`}
-            href={MANAGER_SIGN_IN_HREF}
+            href={POLARIS_SIGN_IN_HREF}
           >
             <KeyRound aria-hidden />
-            {UI_COPY.managerSignIn}
+            {UI_COPY.polarisSignIn}
           </a>
         </div>
       )}

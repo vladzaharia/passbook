@@ -14,6 +14,7 @@ import { keepSession, keptSession } from '../offline/shell.ts';
 import { syncBeforeOnline } from '../offline/sync-gate.ts';
 import { requestDeviceModeHint } from '../platform/device-mode-hint.ts';
 import { takePairCode, watchPairLink } from './pair-link.ts';
+import { joinStaff } from './staff-join.ts';
 
 /** A sync holds session polls this long at most. */
 const SYNC_HOLD_MS = 30_000;
@@ -50,6 +51,8 @@ export interface ScanSessionHook {
   /** The session read keeps answering "configuration changed": the scanning session ended. */
   ended: boolean;
   pair(code: string): Promise<void>;
+  /** Join a session as the signed-in staff person; the server swaps the scanner cookie. */
+  joinStaff(sessionId: string): Promise<void>;
   refetch(): Promise<void>;
 }
 
@@ -162,6 +165,16 @@ export function useScanSession(
     },
     [api, csrf, client],
   );
+  const join = useCallback(
+    async (sessionId: string) => {
+      const next = await joinStaff(sessionId);
+      csrf.set(next.csrfToken);
+      client.setQueryData(KEY, next);
+      hinted.current = identityOf(next);
+      requestDeviceModeHint();
+    },
+    [csrf, client],
+  );
   const again = useCallback(async () => {
     await refetch();
   }, [refetch]);
@@ -220,6 +233,7 @@ export function useScanSession(
     block,
     ended: isEnded,
     pair,
+    joinStaff: join,
     refetch: again,
   };
 }
