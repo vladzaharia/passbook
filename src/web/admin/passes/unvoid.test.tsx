@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { FORBIDDEN_MESSAGE } from '@/shared/copy/states.ts';
 import { json, membershipFixture, problem, renderApp } from '../../lib/test-utils.tsx';
 import { toast } from '../../ui/index.ts';
 import {
+  connectionDetail,
   ORG,
   passSummary,
   previewsHandler,
@@ -64,7 +66,7 @@ describe('unvoid from the selection bar', () => {
     const ask = await screen.findByRole('alertdialog', { name: 'Unvoid 2 passes?' });
     expect(
       within(ask).getByText(
-        'Sync voids a pass again only when it next reports the record missing.',
+        'Sync voids a pass again only when it next reports the record missing. Prints stay void.',
       ),
     ).toBeInTheDocument();
     await user.click(within(ask).getByRole('button', { name: 'Unvoid' }));
@@ -111,24 +113,44 @@ describe('unvoid from the selection bar', () => {
     const ask = await screen.findByRole('alertdialog', { name: 'Unvoid pass?' });
     await user.click(within(ask).getByRole('button', { name: 'Unvoid' }));
     expect(
-      await screen.findByText(
-        'Voided by needs a connection. Filter by one connection and try again.',
-      ),
+      await screen.findByText('Choose one connection first, then try again.'),
     ).toBeInTheDocument();
   });
 
-  it('starts a run for more than 100 matching, as Void does', async () => {
-    const user = userEvent.setup();
-    const bodies: unknown[] = [];
-    await renderApp('/admin/passes?connectionId=c1&voidedBy=connection&voidedSince=5', {
+  const FILTERED = '/admin/passes?connectionId=c1&voidedBy=connection&voidedSince=5';
+  const unvoidRun = (state: string, done: number) => ({
+    id: 'run1',
+    orgId: ORG.id,
+    action: 'unvoid',
+    state,
+    total: 150,
+    done,
+    skipped: 0,
+    skippedBy: {},
+    stopRequested: false,
+    createdAt: 1,
+    finishedAt: null,
+    code: null,
+  });
+
+  async function pick(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {
+    const trigger = () => screen.queryByRole('combobox', { name: new RegExp(`^${label}:`) });
+    if (!trigger()) await user.click(await screen.findByRole('button', { name: /Filters/ }));
+    await user.click(await screen.findByRole('combobox', { name: new RegExp(`^${label}`) }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  }
+
+  async function startRun(
+    user: ReturnType<typeof userEvent.setup>,
+    start: (init?: RequestInit) => Response,
+  ) {
+    await renderApp(FILTERED, {
       session: 'admin',
       ...orgScope,
       handlers: handlers({
         '/api/v1/passes': () => json({ items: [voided('p1')], nextCursor: 'c', count: 150 }),
-        '/api/v1/passes/bulk-runs': (_u, init) => {
-          bodies.push(JSON.parse(String(init?.body)));
-          return problem(422, 'VALIDATION', 'Not available.');
-        },
+        '/api/v1/passes/bulk-runs': (_u, init) => start(init),
+        '/api/v1/passes/bulk-runs/run1': () => json(unvoidRun('running', 40)),
       }),
     });
     const bar = await selectAll(user);
@@ -137,6 +159,15 @@ describe('unvoid from the selection bar', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Unvoid' }));
     const ask = await screen.findByRole('alertdialog', { name: 'Unvoid 150 passes?' });
     await user.click(within(ask).getByRole('button', { name: 'Unvoid' }));
+  }
+
+  it('starts a run for more than 100 matching and shows its progress', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+    await startRun(user, (init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return json(unvoidRun('queued', 0), 202);
+    });
     await waitFor(() =>
       expect(bodies).toEqual([
         {
@@ -149,6 +180,65 @@ describe('unvoid from the selection bar', () => {
         },
       ]),
     );
+    expect(await screen.findByText('Unvoiding 40 of 150')).toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'BULK_RUN_ACTIVE', 'A bulk run is already going. Wait for it to finish, then try again.'],
+    [403, 'FORBIDDEN', FORBIDDEN_MESSAGE],
+    [422, 'VALIDATION', 'These passes can’t be unvoided. Select them again and try again.'],
+  ])('says one sentence when the run is refused with %i', async (status, code, sentence) => {
+    const user = userEvent.setup();
+    await startRun(user, () => problem(status, code, 'Raw server text.'));
+    expect(await screen.findByText(sentence)).toBeInTheDocument();
+    expect(screen.queryByText('Raw server text.')).not.toBeInTheDocument();
+  });
+
+  it('drops voidedBy and voidedSince when the connection filter goes back to Any', async () => {
+    const user = userEvent.setup();
+    const seen: URL[] = [];
+    await renderApp(FILTERED, {
+      session: 'admin',
+      ...orgScope,
+      handlers: handlers({
+        '/api/v1/connections': () =>
+          json({ items: [{ ...connectionDetail(), passCount: 1 }], nextCursor: null }),
+        '/api/v1/passes': (url) => {
+          seen.push(url);
+          return json({ items: [voided('p1')], nextCursor: null, count: 1 });
+        },
+      }),
+    });
+    await screen.findByText('Pass p1');
+    await pick(user, 'Connection', 'Any');
+    await waitFor(() => {
+      const last = seen.at(-1)?.searchParams;
+      expect(last?.has('connectionId')).toBe(false);
+      expect(last?.has('voidedBy')).toBe(false);
+      expect(last?.has('voidedSince')).toBe(false);
+    });
+  });
+
+  it('shows voidedSince as a filter that clears on its own', async () => {
+    const user = userEvent.setup();
+    const seen: URL[] = [];
+    await renderApp(FILTERED, {
+      session: 'admin',
+      ...orgScope,
+      handlers: handlers({
+        '/api/v1/passes': (url) => {
+          seen.push(url);
+          return json({ items: [voided('p1')], nextCursor: null, count: 1 });
+        },
+      }),
+    });
+    await screen.findByText('Pass p1');
+    await pick(user, 'Voided since', 'Any time');
+    await waitFor(() => {
+      const last = seen.at(-1)?.searchParams;
+      expect(last?.has('voidedSince')).toBe(false);
+      expect(last?.get('voidedBy')).toBe('connection');
+    });
   });
 
   it('reads the voided-by filter from the URL and sends it to the list', async () => {

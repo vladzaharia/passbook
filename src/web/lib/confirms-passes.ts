@@ -18,7 +18,8 @@ export function unvoidConfirm(count = 1): ConfirmCopy {
   return {
     title: count === 1 ? 'Unvoid pass?' : `Unvoid ${count} passes?`,
     confirmLabel: 'Unvoid',
-    description: 'Sync voids a pass again only when it next reports the record missing.',
+    description:
+      'Sync voids a pass again only when it next reports the record missing. Prints stay void.',
     typed: false,
   };
 }
