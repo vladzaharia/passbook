@@ -1,3 +1,4 @@
+import '../../pass-card/barcode-loader.ts';
 import { COACH_COPY, PERSONA_COPY } from '../../../shared/copy/scan-practice.ts';
 import { PERSONA_IDS, type PersonaId } from '../../../shared/staff-training/personas.ts';
 import { QrTile } from '../../ui/qr-tile.tsx';

@@ -1,3 +1,4 @@
+import '../../pass-card/barcode-loader.ts';
 import { useState } from 'react';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
