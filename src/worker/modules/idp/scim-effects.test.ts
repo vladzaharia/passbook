@@ -48,12 +48,12 @@ describe('SCIM effects: sessions', () => {
     expect(await mirror(scimId)).toMatchObject({ revoke_pending: 0 });
   });
 
-  it('ends them when the only role left is beta', async () => {
+  it.each(['beta', 'staff'] as const)('ends them when the only role left is %s', async (role) => {
     const s = await scimRig();
     const { p, link, scimId } = await pushed(s);
     const account = s.r.fake.accounts.get(p.subject);
     account?.roles.clear();
-    account?.roles.add('beta');
+    account?.roles.add(role);
     await off(s, scimId, p);
     expect(await liveSessions(p.id)).toEqual([link]);
   });
