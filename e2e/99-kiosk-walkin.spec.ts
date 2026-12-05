@@ -67,7 +67,7 @@ test.afterEach(async () => {
 
 const welcome = (text: RegExp) => page.getByTestId('kiosk-result').filter({ hasText: text });
 
-test('a walk-in gives details, accepts the terms, signs the waiver and gets a handoff code', async () => {
+test('a walk-in gives details, accepts the terms, signs the waiver and is checked in', async () => {
   await action(page, 'walkIn').click();
   await page.getByLabel('First name').fill('Noor');
   await page.getByLabel('Last name').fill('Siddiqui');
@@ -83,12 +83,13 @@ test('a walk-in gives details, accepts the terms, signs the waiver and gets a ha
   await expect(page.getByTestId('kiosk-walkin-text')).toBeVisible();
   await page.getByTestId('kiosk-walkin-typed').fill('Noor Siddiqui');
   const pad = page.getByTestId('kiosk-signature');
+  await pad.scrollIntoViewIfNeeded();
   const box = await pad.boundingBox();
   if (!box) throw new Error('the signature pad has no box');
-  await page.mouse.move(box.x + 30, box.y + 40);
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.3);
   await page.mouse.down();
-  await page.mouse.move(box.x + 160, box.y + 110, { steps: 8 });
-  await page.mouse.move(box.x + 300, box.y + 50, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.7, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.4, { steps: 8 });
   await page.mouse.up();
   await expect(page.getByTestId('kiosk-signature-clear')).toBeEnabled();
   await page.getByTestId('kiosk-walkin-next').click();
@@ -96,8 +97,7 @@ test('a walk-in gives details, accepts the terms, signs the waiver and gets a ha
   // Review, then check in.
   await expect(page.getByTestId('kiosk-walkin-review')).toBeVisible();
   await page.getByTestId('kiosk-walkin-go').click();
-  await expect(page.getByTestId('kiosk-handoff')).toBeVisible();
-  await expect(welcome(/You're checked in/).or(page.getByTestId('kiosk-handoff'))).toBeVisible();
+  await expect(welcome(/You're checked in/)).toBeVisible();
   await page.getByTestId('kiosk-done').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
 });
@@ -111,6 +111,7 @@ test('a guest code checks the guest in', async () => {
   await action(page, 'code').click();
   await page.getByTestId('kiosk-code').getByRole('textbox').fill(rotated.code);
   await page.getByTestId('kiosk-code-go').click();
+  await page.getByTestId('kiosk-yes').click();
   await expect(welcome(/You're checked in/)).toBeVisible();
 });
 
