@@ -21,6 +21,8 @@ test.describe('admin', () => {
       'Console',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     await expect(menu.getByRole('menuitem', { name: 'Console' })).toHaveAttribute(
@@ -44,6 +46,8 @@ test.describe('admin', () => {
       'Console',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     await expect(menu.getByRole('menuitem', { name: 'Developers' })).toHaveAttribute(
@@ -149,6 +153,8 @@ test.describe('organization member', () => {
       'Account',
       'Console',
       'Workbench',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     await expect(menu.getByRole('menuitem', { name: 'My passes' })).toHaveAttribute(
@@ -163,6 +169,8 @@ test.describe('organization member', () => {
       'Account',
       'Console',
       'Workbench',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
   });
