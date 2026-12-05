@@ -42,7 +42,7 @@ async function oldVoidRow() {
     mapping: { memberName: { from: '/name' } },
   } as never);
   await run(kit.env.DB, 'UPDATE connections SET config = ? WHERE id = ?', [
-    JSON.stringify({ ...base, list: { path: '/members' } }),
+    JSON.stringify({ ...base, list: { path: '/members', listing: 'feed' } }),
     dto.id,
   ]);
   return dto.id;

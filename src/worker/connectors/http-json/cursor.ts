@@ -17,13 +17,26 @@ export interface PageState {
   s?: string;
 }
 
-/** `p` page state (null: start at page one), `h` high-water mark, `m` highest seen this run, `w` wait until (ms). */
+/** A removal's ref is at most 200 characters, which is 267 once encoded. */
+export const MAX_GONE_CHARS = 280;
+
+/**
+ * `p` page state (null: start at page one), `h` high-water mark, `m` highest seen this run, `w` wait until (ms).
+ * Snapshot passes: `f` start of this pass, `g` start of the previous complete pass, `t` records listed in this
+ * pass, `x` the removals phase: the last ref emitted, base64url, empty at its start.
+ */
 export interface CursorState {
   p: PageState | null;
   h?: number;
   m?: number;
   w?: number;
+  f?: number;
+  g?: number;
+  t?: number;
+  x?: string;
 }
+
+const NUMBERS = ['h', 'm', 'w', 'f', 'g', 't'] as const;
 
 export function b64urlEncode(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -70,10 +83,11 @@ export function decodeCursor(raw: string | null): { state: CursorState; damaged:
   try {
     const o = JSON.parse(b64urlDecode(raw.slice(PREFIX.length))) as Record<string, unknown>;
     const state: CursorState = { p: pageOf(o.p) };
-    for (const key of ['h', 'm', 'w'] as const) {
+    for (const key of NUMBERS) {
       const v = num(o[key]);
       if (v !== undefined) state[key] = v;
     }
+    if (typeof o.x === 'string' && o.x.length <= MAX_GONE_CHARS) state.x = o.x;
     return { state, damaged: false };
   } catch {
     return { state: { p: null }, damaged: true };
@@ -89,7 +103,11 @@ export function encodeCursor(state: CursorState): string {
     throw tooLong();
   }
   const body: Record<string, unknown> = { p: state.p };
-  for (const key of ['h', 'm', 'w'] as const) if (state[key] !== undefined) body[key] = state[key];
+  for (const key of NUMBERS) if (state[key] !== undefined) body[key] = state[key];
+  if (state.x !== undefined) {
+    if (state.x.length > MAX_GONE_CHARS) throw tooLong();
+    body.x = state.x;
+  }
   const out = `${PREFIX}${b64urlEncode(JSON.stringify(body))}`;
   if (out.length > MAX_CURSOR_CHARS) throw tooLong();
   return out;
