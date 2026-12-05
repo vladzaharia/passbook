@@ -4,6 +4,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
 import { runBulkChunk } from './bulk-run-chunk.ts';
+import { pageKey, voidByKey } from './bulk-run-core.ts';
 import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { readRun } from './repo-bulk-runs.ts';
 import { setupTenantTestAuth } from './tenant-test-fixtures.ts';
@@ -72,6 +73,9 @@ describe('bulk run: unvoid dispatch', () => {
     expect(res.status).toBe(202);
     const runId = ((await res.json()) as { id: string }).id;
     await run(v.kit.env.DB, 'UPDATE passes SET version = version + 1 WHERE id = ?', [skipped]);
+    const planned = await readRun(v.kit.env.DB, runId);
+    if (!planned) throw new Error('Run not found');
+    const page = await (await v.kit.env.BUCKET.get(pageKey(planned, 0)))?.text();
     const hooks = await hookRows(endpoint);
     const pushes = [await pushJobs(a), await pushJobs(b), await pushJobs(skipped)];
 
@@ -83,9 +87,23 @@ describe('bulk run: unvoid dispatch', () => {
     expect((await pushJobs(skipped)) - (pushes[2] ?? 0)).toBe(0);
     expect((await hookRows(endpoint)) - hooks).toBe(2);
 
-    // The same step delivered again (a retry) changes nothing.
+    // The step runs again from the start (a retry after a lost write): pages, run row and lock come back.
+    await v.kit.env.BUCKET.put(pageKey(planned, 0), page ?? '[]');
+    await v.kit.env.BUCKET.put(voidByKey(planned), '{}');
+    await run(
+      v.kit.env.DB,
+      `UPDATE pass_bulk_runs SET state = 'running', cursor = 0, done = 0, skipped = 0, skipped_by = '{}',
+        code = NULL, finished_at = NULL WHERE id = ?`,
+      [runId],
+    );
+    await run(
+      v.kit.env.DB,
+      'INSERT INTO pass_bulk_locks (org_id, mode, run_id, moved_at) VALUES (?, ?, ?, ?)',
+      [v.kit.org.id, 'live', runId, v.kit.clock.now()],
+    );
     expect(await runBulkChunk(jobCtxOf(v.kit), runId)).toEqual({ more: false });
     await v.kit.settle();
+    expect(await readRun(v.kit.env.DB, runId)).toMatchObject({ state: 'done', cursor: 3 });
     expect((await pushJobs(a)) - (pushes[0] ?? 0)).toBe(1);
     expect((await pushJobs(b)) - (pushes[1] ?? 0)).toBe(1);
     expect((await hookRows(endpoint)) - hooks).toBe(2);

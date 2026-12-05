@@ -7,6 +7,7 @@ import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { grantKitMembership } from './apple-release-test-fixtures.ts';
 import { runBulkChunk } from './bulk-run-chunk.ts';
+import { voidByKey } from './bulk-run-core.ts';
 import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { readRun } from './repo-bulk-runs.ts';
 import { getPass } from './repo-read-pass.ts';
@@ -184,6 +185,10 @@ describe('bulk run: unvoid', () => {
     });
     expect(res.status).toBe(202);
     const runId = ((await res.json()) as { id: string }).id;
+    const planned = await readRun(v.kit.env.DB, runId);
+    if (!planned) throw new Error('Run not found');
+    const kept = await v.kit.env.BUCKET.get(voidByKey(planned));
+    expect(await kept?.json()).toEqual({ connectionId: c, since });
     expect(await finishRun(runId)).toMatchObject({ done: 1, skipped: 0 });
     expect([await statusOf(early), await statusOf(late)]).toEqual(['voided', 'active']);
   });
