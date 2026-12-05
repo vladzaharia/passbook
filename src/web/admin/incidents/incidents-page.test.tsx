@@ -101,12 +101,15 @@ describe('incidents page', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('does not repeat an open incident in History', async () => {
-    const { handlers: h } = handlers({ open: [live('o1')], history: [live('o1'), incident('h1')] });
+  it('asks History for closed incidents, so an open one is not repeated', async () => {
+    const { handlers: h, seen } = handlers({ open: [live('o1')], history: [incident('h1')] });
     await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
     const table = await screen.findByRole('table', { name: 'Incident history' });
     expect(within(table).queryByText('Incident o1')).toBeNull();
     expect(within(table).getByText('Incident h1')).toBeInTheDocument();
+    const states = seen.map((u) => u.searchParams.get('state'));
+    expect(states).toContain('closed');
+    expect(states.filter((s) => s !== 'open' && s !== 'closed')).toEqual([]);
   });
 
   it('appends the next page on Load more', async () => {

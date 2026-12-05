@@ -8,10 +8,8 @@ import { formatDateTime } from '@/web/lib/format.ts';
 import { Button, PageHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { HistoryTable } from './history-table.tsx';
 import { IncidentCard } from './incident-card.tsx';
-import { type AdminIncident, useIncidentPages } from './queries.ts';
+import { useIncidentPages } from './queries.ts';
 import { hasFilters, type IncidentSearch } from './search.ts';
-
-const isOpen = (i: AdminIncident) => i.resolvedAt === null && i.withdrawnAt === null;
 
 export function IncidentsPage({
   search,
@@ -21,17 +19,14 @@ export function IncidentsPage({
   onSearch: (patch: Partial<IncidentSearch>) => void;
 }) {
   const open = useIncidentPages({ state: 'open' });
-  const history = useIncidentPages(search);
+  // Open ones already have their cards: History lists closed ones unless State says otherwise.
+  const history = useIncidentPages({ ...search, state: search.state ?? 'closed' });
   // One reading of the clock per render keeps every row's "shown on" in step.
   const now = useMemo(() => Date.now(), []);
   const openRows = useMemo(() => open.data?.pages.flatMap((p) => p.items) ?? [], [open.data]);
-  // Open ones already have their cards: History lists them only when asked for by State.
   const historyRows = useMemo(
-    () =>
-      (history.data?.pages.flatMap((p) => p.items) ?? []).filter(
-        (i) => search.state === 'open' || !isOpen(i),
-      ),
-    [history.data, search.state],
+    () => history.data?.pages.flatMap((p) => p.items) ?? [],
+    [history.data],
   );
   const filtered = hasFilters(search);
   const settled = !open.isPending && !history.isPending;
