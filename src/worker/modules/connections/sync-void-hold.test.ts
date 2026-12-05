@@ -110,6 +110,17 @@ describe('void blast radius', () => {
     expect((await apply(dto.id, 60)).failure?.code).toBe('CONNECTION_VOID_HOLD');
   });
 
+  it('discard leaves the cursor of a connector without a skipRemovals hook', async () => {
+    const dto = await setup(60);
+    await apply(dto.id, 60);
+    await run(kit.env.DB, 'UPDATE connections SET cursor = ? WHERE id = ?', [
+      'c1:gone::abc',
+      dto.id,
+    ]);
+    await resolveHeldVoids(kit.sctx, kit.actor, dto.id, 'discard');
+    expect((await getConnection(kit.env.DB, dto.id))?.cursor).toBe('c1:gone::abc');
+  });
+
   it('does not count deleted refs that have no live pass', async () => {
     const dto = await setup(30);
     const conn = await getConnection(kit.env.DB, dto.id);

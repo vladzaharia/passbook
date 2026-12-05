@@ -108,7 +108,9 @@ export async function prepare(
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
       : {}),
-    ...(def.capabilities.read?.missingFromSnapshot && effectiveOnMissing(conn) !== 'keep'
+    ...(def.capabilities.read?.missingFromSnapshot &&
+    effectiveOnMissing(conn) !== 'keep' &&
+    (def.snapshotList?.(config.data) ?? true)
       ? {
           linked: linkedPort(sctx, {
             orgId: conn.orgId,

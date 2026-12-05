@@ -6,6 +6,7 @@ import type { SafeFetch } from '../platform/safe-fetch.ts';
 import type { ConnectorCapabilities, ObjectCatalog } from './types-capabilities.ts';
 import type { ConnectorHooks } from './types-hooks.ts';
 import type { ConnectorOAuth } from './types-oauth.ts';
+import type { ConnectionLinkedPort } from './types-ports.ts';
 import type { ConnectorWrite } from './types-write.ts';
 
 export type UpstreamRecord = Record<string, Json>;
@@ -62,12 +63,6 @@ export interface ConnectionFilesPort {
   refs(fileId: string): Promise<ConnectorFileRef[]>;
   /** One row, or null when the file has no such ref. */
   find(fileId: string, ref: string): Promise<UpstreamRecord | null>;
-}
-
-/** The refs this connection's live, active, unflagged passes are linked to; connectors never see D1. */
-export interface ConnectionLinkedPort {
-  /** Up to `limit` linked refs sorted after `after` ('' for the first page). */
-  refs(after: string, limit: number): Promise<string[]>;
 }
 
 export interface ConnectorContext<C, S> {
@@ -186,6 +181,13 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
   migrate?(oldVersion: number, config: unknown): C;
   /** Every URL the connector will fetch; checked against the SSRF rules at save time. */
   urls?(config: C): string[];
+  /** Whether this config lists the whole source on every pass, so a ref it stops listing is gone. Absent means yes. */
+  snapshotList?(config: C): boolean;
+  /**
+   * The cursor that skips the removals a held run was about to emit, or null when the cursor is not at
+   * its removals. Called when an admin discards a void hold.
+   */
+  skipRemovals?(cursor: string | null): string | null;
   /**
    * The only origins `ctx.fetch` may reach; any other URL throws OFF_ORIGIN before DNS. `[]` means no
    * egress at all. Absent leaves the fetch unpinned (each URL and hop still passes safe-fetch).
