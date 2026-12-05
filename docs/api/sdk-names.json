@@ -1117,6 +1117,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMePassesByIdCode": {
+    "resource": "me.passes",
+    "method": "retrieveCode",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMePassesPkpasses": {
     "resource": "me.passes",
     "method": "downloadAll",
@@ -2061,6 +2067,12 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "public.getBByTokenByPassIdCode": {
+    "resource": "public.bundles",
+    "method": "retrievePassCode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
   "public.getBByTokenByPassIdPassPkpass": {
     "resource": "public.bundles",
     "method": "downloadPass",
@@ -2118,6 +2130,12 @@
   "public.getPByTokenBarcode": {
     "resource": "public.passes",
     "method": "retrieveBarcode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.getPByTokenCode": {
+    "resource": "public.passes",
+    "method": "retrieveCode",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
@@ -2352,6 +2370,10 @@
   "scan-staff.getScanStaff": {
     "resource": "scanStaff",
     "method": "list"
+  },
+  "scan-staff.getScanStaffById": {
+    "resource": "scanStaff",
+    "method": "retrieve"
   },
   "scan-staff.patchScanStaffById": {
     "resource": "scanStaff",

@@ -55,6 +55,41 @@ describe('switch', () => {
     expect(h.reload).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['STAFF_REQUIRED', 'SCREEN_ONLY'])(
+    'a 403 %s reads the type, once while the type stays the same',
+    async (code) => {
+      believe('scanner');
+      const h = harness((_m, path) =>
+        path === '/device/type'
+          ? ok({ type: 'scanner', configEpoch: 1, suspended: false })
+          : problem(403, code),
+      );
+      for (let i = 0; i < 3; i += 1) {
+        await expect(h.api.request('POST', '/actions', null, {})).rejects.toBeInstanceOf(
+          ScanApiError,
+        );
+        await flush();
+      }
+      expect(h.calls.filter((c) => c.path === '/device/type')).toHaveLength(1);
+      expect(h.reload).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a 403 STAFF_REQUIRED on a switched device reads the type and applies it', async () => {
+    believe('scanner');
+    const h = harness((_m, path) =>
+      path === '/device/type'
+        ? ok({ type: 'customer', configEpoch: 2, suspended: false })
+        : path === '/device'
+          ? ok({})
+          : problem(403, 'STAFF_REQUIRED'),
+    );
+    await expect(h.api.request('POST', '/actions', null, {})).rejects.toBeInstanceOf(ScanApiError);
+    await flush();
+    expect(h.wipe).toHaveBeenCalledWith('customer');
+    expect(h.reload).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['scanner', 'operator', 'customer', 'kiosk'] as const)(
     'reports applied for %s',
     async (target) => {

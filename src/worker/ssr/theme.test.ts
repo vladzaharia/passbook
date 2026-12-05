@@ -7,6 +7,7 @@ import { type Kit, setupKit } from '../modules/passes/pass-test-fixtures.ts';
 import { renderErrorPage } from './error-page.tsx';
 import { themeFromCookie } from './head.ts';
 import { renderNotFoundPage } from './pass-page.tsx';
+import { wordmarkHtml } from './theme.ts';
 
 const NONCE = 'n0nce';
 const ORIGIN = 'https://wallet.test';
@@ -101,5 +102,12 @@ describe('theme cookie on Worker pages', () => {
   ])('stamps %s', async (_, path) => {
     expect(await get(path, 'light')).toContain('<html lang="en" data-theme="light">');
     expect(await get(path)).toContain('<html lang="en"><head>');
+  });
+});
+
+describe('wordmarkHtml', () => {
+  it('escapes the link target', () => {
+    expect(wordmarkHtml('/x"><b>')).toContain('href="/x&quot;&gt;&lt;b&gt;"');
+    expect(wordmarkHtml()).toContain('href="/"');
   });
 });

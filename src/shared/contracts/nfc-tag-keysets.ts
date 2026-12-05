@@ -1,6 +1,38 @@
 import { z } from 'zod';
-import { IdSchema, pageOf, TimestampSchema } from './common.ts';
-import { CreatedTagKeysetSchema, KeyHexSchema, TagKeysetSchema } from './nfc-tags.ts';
+import { IdSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
+
+export const TagKeysetSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  /** The 8-character path of the tag URL, `/t/{slug}`. */
+  slug: z.string().regex(/^[a-z0-9]{8}$/),
+  diversify: z.boolean(),
+  /** The tags carry their own file keys, imported from the supplier. */
+  perTag: z.boolean(),
+  createdAt: TimestampSchema,
+  disabledAt: TimestampSchema.nullable(),
+  /** Absent means false. Reserved for tags keyed through the page (`key` jobs); no station key may use or bind it. Set at create, never changed. */
+  pageKeying: z.boolean().optional(),
+});
+export const KeyHexSchema = z.string().regex(/^[0-9a-fA-F]{32}$/, 'A key is 32 hex digits.');
+const keysetName = {
+  name: PlainLineSchema(40),
+  diversify: z.boolean().default(true),
+  /** Required with `diversify: false`: one leaked key then forges every tag of the keyset. */
+  confirmShared: z.literal(true).optional(),
+  /** A keyset for tags keyed through the page; immutable. Not for a `perTag` keyset. */
+  pageKeying: z.boolean().optional(),
+};
+/** Entered keys, `generate: true` (recommended), or `perTag`: the shared meta key only, each tag's own file key comes by import. */
+export const CreateTagKeysetSchema = z.union([
+  z.strictObject({ ...keysetName, generate: z.literal(true) }),
+  z.strictObject({ ...keysetName, metaKey: KeyHexSchema, fileKey: KeyHexSchema }),
+  z.strictObject({ name: PlainLineSchema(40), perTag: z.literal(true), metaKey: KeyHexSchema }),
+]);
+/** The generated keys are shown once, in this response. */
+export const CreatedTagKeysetSchema = TagKeysetSchema.extend({
+  keys: z.object({ metaKey: KeyHexSchema, fileKey: KeyHexSchema }).nullable(),
+});
 
 /** Secure tag keysets. No response ever carries a key except the one that made it, once. */
 export const TagKeyStateSchema = z.enum(['active', 'retiring', 'retired']);

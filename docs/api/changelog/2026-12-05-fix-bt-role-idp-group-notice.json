@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{id}/memberships 200.idpRoles: field added",
+      "class": "additive",
+      "operationId": "organization-memberships.getOrgsByIdMemberships",
+      "op": "GET /api/v1/orgs/{id}/memberships",
+      "change": "200.idpRoles: field added",
+      "note": "Org roles that an org rule also maps to a Polaris ID group; the group is not named."
+    }
+  ]
+}

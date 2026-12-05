@@ -15,6 +15,7 @@ export interface ReaderVectors {
     chip?: Type2Chip;
     ccSize?: number;
     lock?: TagLock;
+    versionPending?: boolean;
   }[];
   frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: TagLock }[];
   chips: [string, Type2Chip][];
@@ -24,6 +25,12 @@ export interface ReaderVectors {
   type4: {
     name: string;
     steps: ({ probe: string } | { apdu: string; resp: string; allowed: boolean })[];
+  }[];
+  /** `read` sequences that derive `versionPending`; older copies of the file have none. */
+  versionSeq?: {
+    name: string;
+    note?: string;
+    steps: { apdu: string; resp: string; allowed: boolean }[];
   }[];
 }
 
@@ -44,6 +51,7 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
       chip: c.chip,
       ccSize: c.ccSize,
       lock,
+      versionPending: c.versionPending,
     });
     if (got !== c.allowed) bad.push(`apdu ${c.intent} ${c.apdu} ${JSON.stringify(c)}`);
   }
@@ -71,6 +79,15 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
       const got = isApduAllowed(s.apdu, 'write', { passThrough: true, type4: gate });
       if (got !== s.allowed) bad.push(`type4 "${seq.name}" step ${i + 1}`);
       if (s.allowed) gate = type4Observe(gate, s.apdu, s.resp);
+    });
+  }
+  for (const seq of v.versionSeq ?? []) {
+    let pending = false;
+    seq.steps.forEach((s, i) => {
+      const got = isApduAllowed(s.apdu, 'read', { passThrough: true, versionPending: pending });
+      if (got !== s.allowed) bad.push(`versionSeq "${seq.name}" step ${i + 1}`);
+      const more = ['9060000000', '90AF000000'].includes(s.apdu.toUpperCase());
+      pending = got && more && s.resp.toUpperCase().endsWith('91AF');
     });
   }
   return bad;

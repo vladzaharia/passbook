@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import {
-  ScanActRequestSchema,
   ScanCountsSchema,
-  type ScanInput,
   ScanOutcomeSchema,
-  ScanResolveRequestSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import {
+  ScanActRequestSchema,
+  type ScanInput,
+  ScanResolveRequestSchema,
+} from '../../../shared/contracts/scan-act.ts';
 import {
   ScanLookupRequestSchema,
   ScanLookupResultSchema,
