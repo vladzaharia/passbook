@@ -13,6 +13,7 @@ import { getDeps, resolverOf } from './deps.ts';
 import { filesPort } from './files-port.ts';
 import { linkedPort } from './linked-port.ts';
 import { accessToken } from './oauth-tokens.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import type { ConnectionRow } from './repo.ts';
 import { readConnectorSecrets, readPreviousWebhookSecret, readWebhookSecret } from './secrets.ts';
 
@@ -107,12 +108,12 @@ export async function prepare(
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
       : {}),
-    ...(def.capabilities.read?.missingFromSnapshot && conn.onMissing !== 'keep'
+    ...(def.capabilities.read?.missingFromSnapshot && effectiveOnMissing(conn) !== 'keep'
       ? {
           linked: linkedPort(sctx, {
             orgId: conn.orgId,
             connectionId: conn.id,
-            includeFlagged: conn.onMissing === 'void',
+            includeFlagged: effectiveOnMissing(conn) === 'void',
           }),
         }
       : {}),

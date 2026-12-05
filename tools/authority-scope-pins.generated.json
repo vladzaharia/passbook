@@ -292,6 +292,6 @@
     "src/worker/modules/scan/repo-act-claim.ts": "4d430a173da6",
     "src/worker/modules/scan/repo-counts.ts": "7abcbf786bec",
     "src/worker/modules/scan/repo-scans.ts": "5debee189af2",
-    "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
+    "src/worker/modules/webhooks/repo-retention.ts": "ecda8a90d6f1"
   }
 }

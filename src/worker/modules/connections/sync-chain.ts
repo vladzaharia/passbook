@@ -2,6 +2,7 @@ import type { ListWindow } from '../../connectors/types.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { setWorkflowInstance } from '../operations/repo-write.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import type { Totals } from './records.ts';
 import type { ConnectionRow } from './repo.ts';
 import { syncRunCurrent } from './repo-runs.ts';
@@ -55,6 +56,15 @@ export function stopBackfill(samples: string[]): Failure {
 export function noteListing(samples: string[], note: string): void {
   samples.length = Math.min(samples.length, 4);
   samples.push(note);
+}
+
+/** The run note for a policy the source cannot honour; the connection acts as if it kept passes. */
+export function onMissingNote(
+  conn: Pick<ConnectionRow, 'connectorType' | 'config' | 'mode' | 'onMissing'>,
+): string | undefined {
+  return effectiveOnMissing(conn) === conn.onMissing
+    ? undefined
+    : 'ON_MISSING_UNSUPPORTED: Removals are not checked for this list.';
 }
 
 /** A window is whole ms with `since` before `until`. */

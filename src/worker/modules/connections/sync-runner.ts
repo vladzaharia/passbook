@@ -21,6 +21,7 @@ import {
   MAX_HANDOFFS,
   noteCapped,
   noteListing,
+  onMissingNote,
   type SyncChain,
   spent,
   stopBackfill,
@@ -114,7 +115,6 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
   let stale = false;
   let releaseBlocked: ReleaseBlockCode | undefined;
   let staleCode: 'STALE_CONTEXT' | 'STALE_GENERATION' = 'STALE_CONTEXT';
-
   if (!start.ok) {
     if (start.reason === 'GONE') {
       await markGone(sctx, step, p);
@@ -138,8 +138,10 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
       return {
         rpm: row?.requestsPerMinute ?? def?.defaults.requestsPerMinute ?? 60,
         concurrency: row?.maxConcurrency ?? def?.defaults.maxConcurrency ?? 1,
+        note: row && onMissingNote(row),
       };
     });
+    if (limits.note && !p.chain) noteListing(samples, limits.note);
     const take = (r: StepResult): boolean => {
       if (!validStep(r)) {
         stale = true;
