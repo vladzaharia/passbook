@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { connectors } from '../../connectors/registry.ts';
 import { all, first, run } from '../../platform/db.ts';
 import * as actions from './actions.ts';
 import { resetDeps, setDeps } from './deps.ts';
 import { getConnection } from './repo.ts';
+import { prepare } from './runtime.ts';
 import { inlineStep, seedConnectionWorkflow } from './runtime-fixtures.ts';
 import * as schedule from './schedule.ts';
 import * as service from './service.ts';
 import { executeSync } from './sync-runner.ts';
 import { type Kit, linkedPass, makeKit } from './test-kit.ts';
+import { resolveHeldVoids } from './void-hold.ts';
 
 let kit: Kit;
 let body: () => Response;
@@ -96,6 +99,12 @@ describe('csv-url removals through the sync engine', () => {
     body = () => csv(ids(2, 10));
     await sync(keep.id);
     expect(kit.seams.missing).toEqual([]);
+    const synced = await first<{ last_synced_at: number | null }>(
+      kit.env.DB,
+      'SELECT last_synced_at FROM passes WHERE id = ?',
+      [keep.passes.get('r-12') ?? ''],
+    );
+    expect(synced?.last_synced_at).not.toBeNull();
   });
 
   it('updates the same pass when a removed row comes back (rule 4)', async () => {
@@ -104,6 +113,7 @@ describe('csv-url removals through the sync engine', () => {
     await sync(id);
     body = () => csv(ids(2));
     await sync(id);
+    expect(kit.seams.missing).toEqual([{ passId: passes.get('r-2'), mode: 'flag' }]);
     reset();
     body = () => csv(ids(3), ' again');
     await sync(id);
@@ -120,7 +130,14 @@ describe('csv-url removals through the sync engine', () => {
     expect(await sync(id)).toBe(before);
     body = () => new Response('Id,Name\n"unterminated');
     expect(await sync(id)).toBe(before);
+    body = () => {
+      throw new Error('timeout');
+    };
+    expect(await sync(id)).toBe(before);
     expect(kit.seams.missing).toEqual([]);
+    body = () => csv(ids(4));
+    await sync(id);
+    expect(kit.seams.missing).toHaveLength(1);
   });
 
   it('holds 60 removals of 100 before any void is applied (rule 9)', async () => {
@@ -199,5 +216,69 @@ describe('csv-url removals through the sync engine', () => {
     body = () => csv(ids(2), ' b');
     await sync(id);
     expect(kit.seams.missing).toEqual([]);
+  });
+
+  it('holds on the whole count of removals, not the first page of them (L3)', async () => {
+    const { id } = await connect('void', ids(300));
+    body = () => csv(ids(50));
+    await sync(id);
+    expect(kit.seams.missing).toEqual([]);
+    const hold = await first<{ planned: number }>(
+      kit.env.DB,
+      'SELECT planned FROM connection_void_holds WHERE connection_id = ?',
+      [id],
+    );
+    expect(hold?.planned).toBe(250);
+  });
+
+  it('does not hold again on the same sheet after a discard, but does on a new version (L4)', async () => {
+    const { id } = await connect('void', ids(100));
+    body = () => csv(ids(40));
+    await sync(id);
+    await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
+    expect((await getConnection(kit.env.DB, id))?.cursor).toMatch(/^c1:done::/);
+    await sync(id);
+    const holds = () =>
+      first<{ n: number }>(
+        kit.env.DB,
+        'SELECT COUNT(*) AS n FROM connection_void_holds WHERE connection_id = ?',
+        [id],
+      );
+    expect((await holds())?.n).toBe(0);
+    body = () => csv(ids(40), ' b');
+    await sync(id);
+    expect((await holds())?.n).toBe(1);
+  });
+
+  it('refuses a missing change from a connector that does not declare it (L1)', async () => {
+    const { id } = await connect('void', ids(3));
+    const def = connectors.get('csv-url');
+    const read = def?.capabilities.read as { missingFromSnapshot?: boolean };
+    if (!def) throw new Error('csv-url missing');
+    vi.spyOn(def, 'listChanges').mockResolvedValue({
+      changes: [{ ref: 'r-1', missing: true }],
+      cursor: 'x',
+      hasMore: false,
+    });
+    read.missingFromSnapshot = false;
+    try {
+      await sync(id);
+    } finally {
+      read.missingFromSnapshot = true;
+    }
+    expect(kit.seams.missing).toEqual([]);
+  });
+
+  it('gives the connector no linked port under keep (L2)', async () => {
+    for (const [policy, linked] of [
+      ['keep', false],
+      ['flag', true],
+      ['void', true],
+    ] as const) {
+      const { id } = await connect(policy, []);
+      const row = await getConnection(kit.env.DB, id);
+      if (!row) throw new Error('no connection');
+      expect(Boolean((await prepare(kit.sctx, row)).cc.linked)).toBe(linked);
+    }
   });
 });

@@ -1,11 +1,16 @@
 import type { VoidHoldAction } from '../../../shared/contracts/connections-void-hold.ts';
+import { connectors } from '../../connectors/registry.ts';
 import type { Actor } from '../../platform/context.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
+import { patchConnection } from './repo.ts';
 import { resolveVoidHold } from './repo-void-hold.ts';
 import { requireConnection } from './service-shared.ts';
 import { VOID_CONFIRM_MS } from './sync-void-guard.ts';
+
+/** A snapshot listing stopped at its removals: `c1:gone:<after>:<hash>[:<check>]`. */
+const GONE_CURSOR = /^c1:gone:[^:]*:([^:]+)(:[gs])?$/;
 
 /** An admin's answer to a held sync: let the voids through for an hour, or drop the hold. */
 export async function resolveHeldVoids(
@@ -26,4 +31,18 @@ export async function resolveHeldVoids(
     targetType: 'connection',
     targetId: conn.id,
   });
+  // Without this the next poll lists the same removals again and holds again; a new sheet version is checked afresh.
+  const gone = conn.cursor === null ? null : GONE_CURSOR.exec(conn.cursor);
+  if (
+    action === 'discard' &&
+    gone &&
+    connectors.get(conn.connectorType)?.capabilities.read?.missingFromSnapshot
+  ) {
+    await patchConnection(
+      ctx,
+      conn.id,
+      { cursor: `c1:done::${gone[1]}${gone[2] ?? ''}` },
+      { actor: { orgId: conn.orgId }, generation: conn.generation },
+    );
+  }
 }
