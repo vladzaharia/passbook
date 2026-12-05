@@ -74,8 +74,8 @@ export const INCIDENT_PRESETS: readonly Preset[] = [
     label: 'Service outage',
     component: null,
     impact: 'outage',
-    title: 'PassBook is unavailable',
-    note: 'PassBook is not responding. We are investigating.',
+    title: 'Service unavailable',
+    note: 'The service is not responding. We are investigating.',
   },
   {
     id: 'notice',
