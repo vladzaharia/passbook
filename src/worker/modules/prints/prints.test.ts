@@ -253,6 +253,7 @@ describe('prints: holder', () => {
       rosterHash: String(n).repeat(32),
       generation: n,
       passVersion: 1,
+      templateId: kit.dated.id,
       templateVersion: '1',
       paperHash: null,
     });

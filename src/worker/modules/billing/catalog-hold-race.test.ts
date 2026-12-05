@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import type { CatalogPublishStatus } from '../../../shared/contracts/catalog-publish.ts';
+import { raises } from '../../../shared/entitlement-impact.ts';
 import { createApp } from '../../app.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -8,7 +9,6 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
-import { raises } from './catalog-hold.ts';
 import { startDueHolds } from './catalog-hold-due.ts';
 import { patchDraftRows } from './repo-catalog-draft.ts';
 
