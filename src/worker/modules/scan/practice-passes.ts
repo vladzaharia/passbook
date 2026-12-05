@@ -1,3 +1,4 @@
+import type { Personalization } from '../../../passkit/types.ts';
 import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
@@ -5,7 +6,7 @@ import { createPassRow } from '../passes/create.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { voidPass } from '../passes/service.ts';
 import { activeRelease } from '../templates/releases.ts';
-import { labelPass, registerPass } from './repo-practice.ts';
+import { registerPass } from './repo-practice.ts';
 
 /**
  * The personas a Test pass can stand for without a time or a state the template does not give:
@@ -31,6 +32,10 @@ export interface PersonaPassInput {
   authority: TenantPassWrite;
 }
 
+/** A template whose sample has a name field shows the persona with the Practice mark. */
+const labelled = (sample: Personalization, name: string): Personalization =>
+  typeof sample.name === 'string' ? { ...sample, name: `${name} (Practice)` } : sample;
+
 /** One persona pass on a template, as a labelled Test pass. Null when the template has no Test release. */
 export async function createPersonaPass(
   ctx: ServiceContext,
@@ -49,7 +54,7 @@ export async function createPersonaPass(
     templateVersion: release.version,
     releaseId: release.id,
     releaseGeneration: release.generation,
-    input: manifest.sample,
+    input: labelled(manifest.sample, PERSONAS[persona.id].name ?? persona.id),
     passId,
     source: 'manual',
     mode: 'test',
@@ -74,7 +79,5 @@ export async function createPersonaPass(
       { orgId: input.orgId, mode: 'test', principal: 'session' },
       input.authority,
     );
-  // Last: a status change rebuilds the display fields.
-  await labelPass(ctx.env.DB, input.orgId, passId, PERSONAS[persona.id].name ?? persona.id);
   return passId;
 }

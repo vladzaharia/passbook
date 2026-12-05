@@ -5536,5 +5536,29 @@
     "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
     "fix": "Send one level with any add-ons, or Admin alone.",
     "retryable": false
+  },
+  "PRACTICE_KIT_NOT_FOUND": {
+    "title": "No practice kit",
+    "when": "The Live scan session has no practice kit yet.",
+    "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
+    "retryable": false
+  },
+  "PRACTICE_SETTINGS": {
+    "title": "Practice settings not mirrorable",
+    "when": "The Live session's settings cannot be copied to a Test session.",
+    "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_TEST_MODE": {
+    "title": "Test mode required",
+    "when": "The request was not made in Test mode.",
+    "fix": "Send the request with the x-passbook-mode: test header.",
+    "retryable": false
+  },
+  "STAFF_NOT_FOUND": {
+    "title": "Staff member not found",
+    "when": "No staff member with this id exists in the organization.",
+    "fix": "Check the staff id with GET /api/v1/scan/staff, then send the request again.",
+    "retryable": false
   }
 }

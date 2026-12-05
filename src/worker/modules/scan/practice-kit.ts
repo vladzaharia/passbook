@@ -1,5 +1,9 @@
 import type { PracticeKit } from '../../../shared/contracts/scan-practice-kit.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
+import {
+  ScanningSessionSettingsSchema,
+  SessionHoursSchema,
+} from '../../../shared/contracts/scanning-sessions.ts';
 import { batch } from '../../platform/db.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -16,20 +20,25 @@ import {
 import {
   archiveStaffPasses,
   currentPasses,
+  insertKit,
   kitRow,
   lastGeneration,
-  mirrorStatements,
   type PracticeKitRow,
   practiceScans,
   resetCount,
   staffExists,
+  updateKit,
   zoneIdsOf,
 } from './repo-practice.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
+import { insertScanningSession } from './scanning-session-insert.ts';
+import { applyScanningSessionUpdate } from './scanning-sessions.ts';
 
 export interface PracticeActor {
   userId: string;
   authority: TenantPassWrite;
+  /** Writes the mirror session: needs scanning:manage, where the passes need passes:operate. */
+  setupAuthority: TenantPassWrite;
 }
 
 /** The mirror keeps the live settings, less the check-in event: events are bound to one mode. */
@@ -123,33 +132,79 @@ export async function syncPracticeKit(
   )
     .slice(0, 4)
     .toUpperCase();
+  const parsedSettings = ScanningSessionSettingsSchema.partial().safeParse(
+    JSON.parse(settings.json),
+  );
+  const parsedHours =
+    live.hours === null ? null : SessionHoursSchema.safeParse(JSON.parse(live.hours));
+  if (!parsedSettings.success || (parsedHours && !parsedHours.success))
+    throw new ValidationError(
+      'The scanning session settings are unreadable.',
+      [],
+      'PRACTICE_SETTINGS',
+    );
+  const hours = parsedHours?.data ?? null;
   const existing = await kitRow(db, live.id);
   const now = ctx.clock.now();
-  const testSessionId = existing?.test_session_id ?? ctx.ids.id();
-  const action = 'scan.practice_sync';
-  await batch(db, [
-    ...mirrorStatements(db, {
-      orgId: live.org_id,
-      liveSessionId: live.id,
+  const name = `${live.name} (Practice)`;
+  const admitsInput = admits ? { templateIds: released, eventIds: [] } : null;
+  let testSessionId = existing?.test_session_id;
+  if (testSessionId) {
+    await applyScanningSessionUpdate(
+      ctx,
+      actor.userId,
       testSessionId,
-      edition,
-      name: `${live.name} (Practice)`,
-      accepts,
-      settings: settings.json,
-      timeZone: live.time_zone,
-      hours: live.hours,
-      hold: live.hold,
-      remoteApprovals: live.remote_approvals,
-      zoneIds,
-      createdBy: actor.userId,
-      now,
-      create: !existing,
-    }),
+      {
+        name,
+        status: 'active',
+        timeZone: live.time_zone,
+        accepts: admitsInput,
+        settings: parsedSettings.data,
+        zoneIds,
+        hours,
+        remoteApprovals: live.remote_approvals === 1,
+      },
+      actor.setupAuthority,
+    );
+  } else {
+    testSessionId = await insertScanningSession(
+      ctx,
+      actor.userId,
+      'test',
+      {
+        orgId: live.org_id,
+        name,
+        timeZone: live.time_zone,
+        accepts: admitsInput,
+        settings: parsedSettings.data,
+        zoneIds,
+        hours,
+      },
+      actor.setupAuthority,
+    );
+    if (live.remote_approvals === 1)
+      await applyScanningSessionUpdate(
+        ctx,
+        actor.userId,
+        testSessionId,
+        { remoteApprovals: true },
+        actor.setupAuthority,
+      );
+  }
+  const kitWrite = {
+    live_session_id: live.id,
+    org_id: live.org_id,
+    test_session_id: testSessionId,
+    edition,
+    synced_at: now,
+  };
+  await batch(db, [
+    existing ? updateKit(db, kitWrite) : insertKit(db, { ...kitWrite, created_at: now }),
     auditStmt(db, ctx, {
       orgId: live.org_id,
       actorType: 'user',
       actorId: actor.userId,
-      action,
+      action: 'scan.practice_sync',
       targetType: 'scanning_session',
       targetId: live.id,
       detail: { testSessionId, edition, created: !existing },

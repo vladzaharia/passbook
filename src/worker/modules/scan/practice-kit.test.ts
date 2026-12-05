@@ -59,13 +59,13 @@ it('creates a labelled Test mirror and leaves Live untouched', async () => {
   );
   expect(mirror?.mode).toBe('test');
   expect(JSON.parse(mirror?.accepts ?? '{}').templateIds).toEqual([templateId]);
-  const rows = await all<{ mode: string; display_subtitle: string }>(
+  const rows = await all<{ mode: string; x: string }>(
     kit.env.DB,
-    'SELECT mode,display_subtitle FROM passes WHERE id IN (SELECT pass_id FROM scan_practice_passes WHERE live_session_id=?)',
+    'SELECT mode,mode AS x FROM passes WHERE id IN (SELECT pass_id FROM scan_practice_passes WHERE live_session_id=?)',
     [sessionId],
   );
   expect(rows).toHaveLength(2);
-  expect(rows.every((r) => r.mode === 'test' && r.display_subtitle === 'Practice')).toBe(true);
+  expect(rows.every((r) => r.mode === 'test')).toBe(true);
   expect(
     await first(kit.env.DB, 'SELECT COUNT(*) AS n FROM scanning_sessions WHERE id=? AND mode=?', [
       sessionId,

@@ -32,93 +32,20 @@ export const zoneIdsOf = async (db: D1Database, sessionId: string) =>
     )
   ).map((r) => r.zone_id);
 
-export interface MirrorWrite {
-  orgId: string;
-  liveSessionId: string;
-  testSessionId: string;
-  edition: string;
-  name: string;
-  accepts: string | null;
-  settings: string;
-  timeZone: string;
-  hours: string | null;
-  hold: string | null;
-  remoteApprovals: number;
-  zoneIds: string[];
-  createdBy: string;
-  now: number;
-  create: boolean;
-}
+export const insertKit = (db: D1Database, k: PracticeKitRow & { created_at: number }) =>
+  stmt(
+    db,
+    `INSERT INTO scan_practice_kits (live_session_id,org_id,test_session_id,edition,synced_at,created_at)
+     VALUES (?,?,?,?,?,?)`,
+    [k.live_session_id, k.org_id, k.test_session_id, k.edition, k.synced_at, k.created_at],
+  );
 
-/** Inserts or overwrites the mirror and its kit row, with the zone links, in one batch. */
-export function mirrorStatements(db: D1Database, w: MirrorWrite): D1PreparedStatement[] {
-  const out: D1PreparedStatement[] = [];
-  if (w.create) {
-    out.push(
-      stmt(
-        db,
-        `INSERT INTO scanning_sessions (id,org_id,mode,name,status,accepts,settings,time_zone,hours,hold,remote_approvals,created_at,updated_at,created_by)
-         VALUES (?,?,'test',?,'active',?,?,?,?,?,?,?,?,?)`,
-        [
-          w.testSessionId,
-          w.orgId,
-          w.name,
-          w.accepts,
-          w.settings,
-          w.timeZone,
-          w.hours,
-          w.hold,
-          w.remoteApprovals,
-          w.now,
-          w.now,
-          w.createdBy,
-        ],
-      ),
-      stmt(
-        db,
-        `INSERT INTO scan_practice_kits (live_session_id,org_id,test_session_id,edition,synced_at,created_at)
-         VALUES (?,?,?,?,?,?)`,
-        [w.liveSessionId, w.orgId, w.testSessionId, w.edition, w.now, w.now],
-      ),
-    );
-  } else {
-    out.push(
-      stmt(
-        db,
-        `UPDATE scanning_sessions SET name=?,status='active',accepts=?,settings=?,time_zone=?,hours=?,hold=?,remote_approvals=?,updated_at=?
-         WHERE id=? AND org_id=? AND mode='test'`,
-        [
-          w.name,
-          w.accepts,
-          w.settings,
-          w.timeZone,
-          w.hours,
-          w.hold,
-          w.remoteApprovals,
-          w.now,
-          w.testSessionId,
-          w.orgId,
-        ],
-      ),
-      stmt(
-        db,
-        'UPDATE scan_practice_kits SET edition=?,synced_at=? WHERE live_session_id=? AND org_id=?',
-        [w.edition, w.now, w.liveSessionId, w.orgId],
-      ),
-      stmt(db, 'DELETE FROM scanning_session_zones WHERE session_id=?', [w.testSessionId]),
-    );
-  }
-  w.zoneIds.forEach((zoneId, sort) => {
-    out.push(
-      stmt(db, 'INSERT INTO scanning_session_zones (session_id,zone_id,sort) VALUES (?,?,?)', [
-        w.testSessionId,
-        zoneId,
-        sort,
-      ]),
-    );
-  });
-  return out;
-}
+export const updateKit = (db: D1Database, k: PracticeKitRow) =>
+  stmt(
+    db,
+    'UPDATE scan_practice_kits SET edition=?,synced_at=? WHERE live_session_id=? AND org_id=?',
+    [k.edition, k.synced_at, k.live_session_id, k.org_id],
+  );
 
 export const currentPasses = (db: D1Database, liveSessionId: string, staffId: string | null) =>
   all<PracticePassRow>(
@@ -207,12 +134,4 @@ export const practiceScans = (
      WHERE s.org_id=? AND s.mode='test' AND s.session_id=? AND s.staff_id=?
      ORDER BY s.at DESC,s.id DESC LIMIT ?`,
     [orgId, testSessionId, staffId, limit],
-  );
-
-/** The Practice label on a persona pass: its title is the persona's name, its subtitle says what it is. */
-export const labelPass = (db: D1Database, orgId: string, passId: string, title: string) =>
-  run(
-    db,
-    `UPDATE passes SET display_title=?,display_subtitle='Practice' WHERE id=? AND org_id=? AND mode='test'`,
-    [title, passId, orgId],
   );

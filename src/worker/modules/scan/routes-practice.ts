@@ -41,6 +41,7 @@ async function actorOf(c: Parameters<typeof serviceContext>[0], orgId: string) {
   return {
     userId: currentUserId(c),
     authority: await tenantAuthorityOf(ctx, authOf(c), orgId, 'passes:operate'),
+    setupAuthority: await tenantAuthorityOf(ctx, authOf(c), orgId, 'scanning:manage'),
   };
 }
 
