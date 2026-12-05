@@ -26,7 +26,12 @@ export function pinOnlyIsOff(lock: D1Result, setting: D1Result): boolean {
   if (row?.value === 'false') return true;
   const locked = (lock.results[0] as { value?: string } | undefined)?.value;
   if (locked === undefined) return false;
-  const at = (JSON.parse(locked) as { at: number }).at;
+  let at = 0;
+  try {
+    at = (JSON.parse(locked) as { at: number }).at;
+  } catch {
+    // A lockout that cannot be read stands until an admin sets the flag again.
+  }
   return !(row?.value === 'true' && (row.updated_at ?? 0) > at);
 }
 
