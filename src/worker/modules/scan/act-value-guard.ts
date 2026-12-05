@@ -7,7 +7,14 @@ import type { ActRequest } from './act-claim.ts';
 import { finishStop, type StopContext } from './act-stop.ts';
 import { scanValueOf } from './act-value-result.ts';
 import { localDayStart } from './counts.ts';
-import { amountOf, ScanEffectStop, schemaOf, valueEffect } from './effects-value.ts';
+import {
+  amountOf,
+  appliedAmount,
+  movesAmount,
+  ScanEffectStop,
+  schemaOf,
+  valueEffect,
+} from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import { amountUsedSince } from './repo-scan-amount.ts';
 import type { Found, Stop } from './resolve.ts';
@@ -16,14 +23,14 @@ import type { StopAuthority } from './scan-stop-authority.ts';
 
 /**
  * The maximum of a release waiting to reissue the pass, when it is lower than the pass's own: an
- * add never takes the count above what the next version accepts.
+ * add or a set never takes the count above what the next version accepts.
  */
 export async function pendingCap(
   ctx: ServiceContext,
   found: Found,
   action: ResolvedScanAction,
 ): Promise<number | undefined> {
-  if (action.kind !== 'add' || !action.input) return undefined;
+  if ((action.kind !== 'add' && action.kind !== 'set') || !action.input) return undefined;
   const { pass } = found;
   // The release the evaluation found current is already known: only a different one needs a read.
   if (found.activeVersion === pass.templateVersion) return undefined;
@@ -64,13 +71,23 @@ export async function valueRefusal(
       return new ScanEffectStop('limit_reached');
   }
   try {
-    valueEffect(
+    const effect = valueEffect(
       action,
       found.template.manifest,
       pass,
       { amount: req.amount, value: req.value },
       await pendingCap(ctx, found, action),
     );
+    // A set on a number moves an amount too: it spends the daily amount like an add or a take.
+    if (limit != null && action.kind === 'set' && movesAmount(action, effect.after)) {
+      const used = await amountUsedSince(
+        ctx.env.DB,
+        actor,
+        localDayStart(ctx.clock.now(), actor.timeZone),
+      );
+      if (Math.round((used + appliedAmount(effect)) * 1e6) / 1e6 > limit)
+        return new ScanEffectStop('limit_reached');
+    }
     return null;
   } catch (error) {
     if (error instanceof ScanEffectStop) return error;

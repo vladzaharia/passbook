@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminNavGroups, firstAllowedPath, isActivePath, sectionLabel } from './nav.ts';
 import { ALL, PLATFORM } from './scope.ts';
 import { membershipFixture } from './test-utils.tsx';
@@ -113,5 +113,15 @@ describe('the All scope navigation', () => {
   it('opens Passes first and labels the section', () => {
     expect(firstAllowedPath(ALL, false, undefined, two)).toBe('/admin/all/passes');
     expect(sectionLabel('/admin/all/passes')).toBe('Passes');
+  });
+});
+
+describe('native app navigation', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows only Scanning in the app', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 PassBookStaff/1.0.0 (ios)' });
+    expect(labels(adminNavGroups(org, true, membershipFixture('o1')))).toEqual([['Scanning']]);
+    expect(adminNavGroups(PLATFORM, true)).toEqual([]);
   });
 });

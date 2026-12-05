@@ -14,17 +14,22 @@ import {
 import { versionRow } from './repo-google-managed.ts';
 import { mapWalletWriteError } from './wallet-write-errors.ts';
 
-/** The Google secret in a credential's current version, or in the named one. */
+/** The Google secret in a credential's current version, or in the named one, of the owner `cred` names. */
 export async function readGoogleSecret(
   ctx: ServiceContext,
-  credentialId: string,
+  cred: Pick<CredentialRow, 'id' | 'org_id' | 'mode'>,
   versionId: string | null = null,
 ): Promise<{ credentials: GoogleWalletCredentials; versionId: string; storedKey: boolean }> {
-  const row = await versionRow(ctx.env.DB, credentialId, versionId);
+  const row = await versionRow(
+    ctx.env.DB,
+    { orgId: cred.org_id, mode: cred.mode },
+    cred.id,
+    versionId,
+  );
   if (row?.provider !== 'google') throw corrupt();
   const opened = await openSourceVersion(
     ctx,
-    { id: credentialId, orgId: row.credential_org_id ?? '', mode: row.mode, provider: 'google' },
+    { id: cred.id, orgId: row.credential_org_id ?? '', mode: row.mode, provider: 'google' },
     row,
   );
   if (opened.provider !== 'google') throw corrupt();

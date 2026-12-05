@@ -4,6 +4,8 @@ import type {
   ScanCodeInput,
   ScanInput,
 } from '../../../shared/contracts/scan.ts';
+import type { Grant } from '../../platform/authority.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
@@ -25,6 +27,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   approveAs?: string | undefined;
   /** Set by a kiosk path only; the request body cannot carry it. */
   via?: ScanVia | undefined;
+  /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
+  onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
   hostId?: string | undefined;
   /** Set by the offline batch only: nothing could check the read when it was made. Not part of the request hash. */

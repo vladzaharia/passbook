@@ -19,6 +19,5 @@ export function recogniseTag(read: TagRead, env: TagEnv): Recognised | null {
   return null;
 }
 
-/** The assurance of a stored system id; an unknown id is treated as Secure so it never passes as Basic. */
-export const assuranceOfSystem = (id: string): TagAssurance =>
-  systemById(id)?.assurance ?? 'secure';
+/** The assurance of a stored system id; an unknown id is treated as Basic, the lowest, so it never passes as Secure. */
+export const assuranceOfSystem = (id: string): TagAssurance => systemById(id)?.assurance ?? 'basic';

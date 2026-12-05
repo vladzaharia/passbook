@@ -264,7 +264,12 @@ export const TagKeysetSchema = z.object({
   disabledAt: TimestampSchema.nullable(),
 });
 export const KeyHexSchema = z.string().regex(/^[0-9a-fA-F]{32}$/, 'A key is 32 hex digits.');
-const keysetName = { name: PlainLineSchema(40), diversify: z.boolean().default(true) };
+const keysetName = {
+  name: PlainLineSchema(40),
+  diversify: z.boolean().default(true),
+  /** Required with `diversify: false`: one leaked key then forges every tag of the keyset. */
+  confirmShared: z.literal(true).optional(),
+};
 /** Entered keys, `generate: true` (recommended), or `perTag`: the shared meta key only, each tag's own file key comes by import. */
 export const CreateTagKeysetSchema = z.union([
   z.strictObject({ ...keysetName, generate: z.literal(true) }),

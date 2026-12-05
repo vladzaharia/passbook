@@ -7,7 +7,7 @@ import { consumeSun, type SunSeen, sunFreshCheck } from '../nfc/repo-sun.ts';
 import { endBinding } from '../nfc/repo-tags-write.ts';
 import { triggerRefusal } from '../nfc/tags.ts';
 import type { ScanActor } from './guard.ts';
-import { scanWriteGrant } from './scan-write-grant.ts';
+import { scanAuditActor, scanWriteGrant } from './scan-write-grant.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { TABLES } from './tags-bind.ts';
 
@@ -61,8 +61,7 @@ export async function collectTags(
     endBinding(g, binding, cause, by, now);
     grantedAudit(g, ctx, {
       orgId: actor.orgId,
-      actorType: actor.actor.type === 'scanner' ? 'scanner' : 'user',
-      actorId: actor.actor.id,
+      ...scanAuditActor(actor),
       action: as === 'returned' ? 'tag.unbind' : 'tag.lost',
       targetType: 'tag',
       targetId: binding.tagId,

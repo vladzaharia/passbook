@@ -161,7 +161,7 @@ export async function createAppleReleaseCandidate(
   await prepareAppleReleaseVersion(fixture, { templateId, version });
   const authorAuth = await releasePrincipal(fixture, orgId, mode, [
     'template_author',
-    'template_publisher',
+    'template_reviewer',
   ]);
   const reviewerAuth = await releasePrincipal(fixture, orgId, mode, ['template_reviewer']);
   const candidate = await createCandidate(fixture.ctx, authorAuth, templateId, {

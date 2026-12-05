@@ -19,7 +19,8 @@ export const IDP_CODES = [
 export type IdpCode = (typeof IDP_CODES)[number];
 
 export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
-export type WritableRole = (typeof WRITABLE_ROLES)[number];
+/** The binding also writes staff and beta (#1030); PassBook manages them from R4b, so the runtime list leaves them out. */
+export type WritableRole = (typeof WRITABLE_ROLES)[number] | 'staff' | 'beta';
 export type Role = WritableRole | 'platform_admin' | 'users';
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';

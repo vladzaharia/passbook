@@ -14,6 +14,8 @@ export interface SunStored {
   keysetId: string;
   keyVersion: number;
   ctr: number;
+  /** The tag was first read with its fixed ID, so a later read without one is a relay. */
+  uidFixed?: boolean;
 }
 
 /** What a verified read leaves on the tag: the keyset and key version that verified it and the counter it used. */
@@ -23,6 +25,8 @@ export interface SunSeen {
   slug: string;
   keyVersion: number;
   ctr: number;
+  /** The read carried the tag's fixed ID: recorded when the tag enrols or is next consumed. */
+  uidFixed?: boolean;
   /** A follow-up of this scan (same device, same tag, same counter) presents the read once more: nothing new is consumed. */
   followUp?: string;
 }
@@ -36,9 +40,10 @@ interface RawStored {
   keyset_id: string;
   key_version: number;
   ctr: number;
+  uid_fixed: number;
 }
 
-const STORED = `SELECT t.id AS tag_id, t.system, s.keyset_id, s.key_version, s.ctr
+const STORED = `SELECT t.id AS tag_id, t.system, s.keyset_id, s.key_version, s.ctr, s.uid_fixed
   FROM nfc_tags t JOIN nfc_tag_sun s ON s.tag_id = t.id
   WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ?`;
 
@@ -72,6 +77,7 @@ const storedOf = (r: RawStored | null | undefined): SunStored | null =>
         keysetId: r.keyset_id,
         keyVersion: r.key_version,
         ctr: r.ctr,
+        uidFixed: r.uid_fixed === 1,
       }
     : null;
 
@@ -198,7 +204,13 @@ export function consumeSun(g: Grant, tagId: string, seen: SunSeen, now: number):
   return g.joined('nfc_tag_sun', {
     via: 'tag_id',
     where: fresh(tagId, seen),
-    set: { ctr: seen.ctr, ctr_at: now, key_version: seen.keyVersion },
+    set: {
+      ctr: seen.ctr,
+      ctr_at: now,
+      key_version: seen.keyVersion,
+      // A verified read with the fixed ID makes the tag a fixed-ID tag; it never goes back.
+      ...(seen.uidFixed ? { uid_fixed: 1 } : {}),
+    },
     returning: ['tag_id'],
   });
 }
@@ -207,8 +219,8 @@ export function consumeSun(g: Grant, tagId: string, seen: SunSeen, now: number):
 export function enrolSun(g: Grant, tagId: string, seen: SunSeen, now: number): GrantedStatement {
   return g.insertJoined('nfc_tag_sun', {
     parents: { tag_id: tagId },
-    columns: ['keyset_id', 'key_version', 'ctr', 'ctr_at'],
-    values: [seen.keysetId, seen.keyVersion, seen.ctr, now],
+    columns: ['keyset_id', 'key_version', 'ctr', 'ctr_at', 'uid_fixed'],
+    values: [seen.keysetId, seen.keyVersion, seen.ctr, now, seen.uidFixed ? 1 : 0],
     returning: ['tag_id'],
   });
 }

@@ -2929,9 +2929,17 @@
     "resource": "scanningSessions.devices",
     "method": "create"
   },
+  "scanners.postScanningSessionsByIdArchive": {
+    "resource": "scanningSessions",
+    "method": "archive"
+  },
   "scanners.postScanningSessionsByIdHold": {
     "resource": "scanningSessions",
     "method": "overrideHours"
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "resource": "scanningSessions",
+    "method": "restore"
   },
   "scanners.postScanningSessionsJoin": {
     "resource": "scanningSessions",
