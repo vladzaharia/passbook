@@ -20,13 +20,17 @@ async function setup(live: number) {
   return dto;
 }
 
-async function apply(connectionId: string, deleted: number) {
+async function apply(
+  connectionId: string,
+  deleted: number,
+  flag: 'deleted' | 'missing' = 'deleted',
+) {
   const conn = await getConnection(kit.env.DB, connectionId);
   if (!conn) throw new Error('Missing connection');
   const prep = await prepare(kit.sctx, conn);
   const changes: Change[] = Array.from({ length: deleted }, (_, i) => ({
     ref: `r-${i}`,
-    deleted: true,
+    [flag]: true,
   }));
   return applyChanges(
     kit.sctx,
@@ -60,6 +64,14 @@ describe('void blast radius', () => {
       [dto.id],
     );
     expect(audit).toHaveLength(1);
+  });
+
+  it('counts missing changes as pending voids', async () => {
+    const dto = await setup(60);
+    const result = await apply(dto.id, 60, 'missing');
+    expect(result.failure?.code).toBe('CONNECTION_VOID_HOLD');
+    expect(kit.seams.missing).toEqual([]);
+    expect(await holdRow(dto.id)).toMatchObject({ planned: 60, live: 60 });
   });
 
   it('applies a run below the thresholds as before', async () => {

@@ -10,7 +10,10 @@ type Cfg = ReturnType<typeof connector.configSchema.parse>;
 
 const URL_ = 'https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub?gid=0&single=true&output=csv';
 
-function harness(csv: string | (() => string), over: { status?: number; throws?: Error } = {}) {
+function harness(
+  csv: string | (() => string),
+  over: { status?: number; throws?: Error; linked?: string[] } = {},
+) {
   const logs: { event: string; data?: unknown }[] = [];
   const calls: string[] = [];
   const fetch: SafeFetch = async (url) => {
@@ -35,6 +38,17 @@ function harness(csv: string | (() => string), over: { status?: number; throws?:
     secrets: undefined,
     now: () => 0,
     fetch,
+    ...(over.linked
+      ? {
+          linked: {
+            refs: async (after: string, limit: number) =>
+              [...(over.linked ?? [])]
+                .sort()
+                .filter((r) => r > after)
+                .slice(0, limit),
+          },
+        }
+      : {}),
     signal: new AbortController().signal,
     log: (event, data) => logs.push({ event, data }),
   };
@@ -80,7 +94,7 @@ describe('listChanges', () => {
       { ref: 'A2', record: { Id: 'A2', Name: 'Jo', Email: 'jo@x.co' } },
     ]);
     expect(r?.hasMore).toBe(false);
-    expect(r?.cursor).toMatch(/^2:[0-9a-f]{16}$/);
+    expect(r?.cursor).toMatch(/^c1:done::[0-9a-f]{16}$/);
   });
 
   it('pages 200 rows at a time on an offset and hash cursor', async () => {
@@ -162,6 +176,83 @@ describe('listChanges', () => {
     const err = await connector.listChanges?.(refused.ctx, null).catch((e: Error) => e);
     expect(err).toMatchObject({ code: 'UPSTREAM' });
     expect(String((err as Error).message)).not.toContain('google');
+  });
+});
+
+async function drain(
+  ctx: ConnectorContext<Cfg, unknown>,
+  cursor: string | null,
+): Promise<{ changes: { ref: string; missing?: boolean }[]; cursor: string }> {
+  const changes: { ref: string; missing?: boolean }[] = [];
+  let at = cursor;
+  for (;;) {
+    const r = await connector.listChanges?.(ctx, at);
+    if (!r) throw new Error('no listing');
+    changes.push(...r.changes);
+    at = r.cursor;
+    if (!r.hasMore) return { changes, cursor: at };
+  }
+}
+const gone = (r: { changes: { ref: string; missing?: boolean }[] }) =>
+  r.changes.filter((c) => c.missing).map((c) => c.ref);
+
+describe('linked refs the sheet lost', () => {
+  const linked = ['A0', 'A1', 'A2', 'A3', 'Z9'];
+
+  it('lists them as missing after the rows, and nothing on the same file again (rule 3)', async () => {
+    const { ctx } = harness(sheet(3), { linked });
+    const run = await drain(ctx, null);
+    expect(gone(run)).toEqual(['A3', 'Z9']);
+    expect(run.cursor).toMatch(/^c1:done::/);
+    expect((await drain(ctx, run.cursor)).changes).toEqual([]);
+  });
+
+  it('removes nothing from an empty sheet, and logs it (rule 5)', async () => {
+    const { ctx, logs } = harness('Id,Name', { linked });
+    expect(gone(await drain(ctx, null))).toEqual([]);
+    expect(logs).toContainEqual({
+      event: 'csv_empty_sheet',
+      data: { code: 'CSV_EMPTY_SHEET', linked: 5 },
+    });
+  });
+
+  it('removes nothing when no linked ref is in the sheet, and logs it (rule 6)', async () => {
+    const { ctx, logs } = harness('Id,Name\nQ1,x', { linked });
+    expect(gone(await drain(ctx, null))).toEqual([]);
+    expect(logs).toContainEqual({
+      event: 'csv_no_linked_match',
+      data: { code: 'CSV_NO_LINKED_MATCH', linked: 5 },
+    });
+  });
+
+  it('pages 200 at a time, and restarts at the rows when the file changes in the gone phase (rule 8)', async () => {
+    const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
+    let body = sheet(2);
+    const { ctx } = harness(() => body, { linked: ['A0', ...many] });
+    const rows = await connector.listChanges?.(ctx, null);
+    expect(rows?.cursor).toMatch(/^c1:gone::/);
+    const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
+    expect(first?.changes).toHaveLength(200);
+    expect(first?.cursor).toMatch(/^c1:gone:[\w-]+:/);
+    body = sheet(2, '\nA9,New,n@x.co');
+    const after = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(after?.changes.map((c) => c.ref)).toEqual(['A0', 'A1', 'A9']);
+    expect(gone(after ?? { changes: [] })).toEqual([]);
+  });
+
+  it('reads a legacy cursor as rows, and a finished one reaches the gone phase once (rule 11)', async () => {
+    const { ctx } = harness(sheet(3), { linked });
+    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':').pop();
+    const mid = await connector.listChanges?.(ctx, `1:${hash}`);
+    expect(mid?.changes.map((c) => c.ref)).toEqual(['A1', 'A2']);
+    const finished = await drain(ctx, `3:${hash}`);
+    expect(gone(finished)).toEqual(['A3', 'Z9']);
+    expect(gone(await drain(ctx, finished.cursor))).toEqual([]);
+  });
+
+  it('never removes an id whose first, duplicated row is present (rule 12)', async () => {
+    const { ctx } = harness('Id,Name\nA0,One\nA0,Dup\nA1,Two', { linked: ['A0', 'A1', 'B7'] });
+    expect(gone(await drain(ctx, null))).toEqual(['B7']);
   });
 });
 
