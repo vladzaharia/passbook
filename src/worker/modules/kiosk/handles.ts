@@ -15,7 +15,7 @@ import {
 export const HANDLE_TTL_MS = 60_000;
 
 function scannerIdOf(actor: ScanActor): string {
-  if (!actor.scanner) throw new Error('A kiosk handle needs a device.');
+  if (!actor.scanner) throw new Error('A Lobby handle needs a device.');
   return actor.scanner.id;
 }
 

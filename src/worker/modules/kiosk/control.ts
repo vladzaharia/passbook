@@ -34,7 +34,7 @@ export async function kioskOf(
     device.revoked_at !== null ||
     !isKioskRole(device.device_role)
   )
-    throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
+    throw new NotFoundError('Lobby not found.', 'KIOSK_NOT_FOUND');
   return { device, session };
 }
 
@@ -117,7 +117,7 @@ export async function reloadKiosk(
   const { device, session } = await kioskOf(ctx, sessionId, id);
   const { org_id: orgId, mode } = session;
   await requireKioskGates(ctx, orgId, mode, null);
-  if (device.mode !== mode) throw new NotFoundError('Kiosk not found.', 'KIOSK_NOT_FOUND');
+  if (device.mode !== mode) throw new NotFoundError('Lobby not found.', 'KIOSK_NOT_FOUND');
   const now = ctx.clock.now();
   const stored = JSON.parse(device.settings) as Record<string, unknown>;
   const g = adminGrant(

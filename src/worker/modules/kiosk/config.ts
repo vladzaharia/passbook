@@ -57,7 +57,7 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
   const scanner = actor.scanner;
   const settings = kioskSettingsOf(actor);
   if (!scanner || !settings)
-    throw new AppError('KIOSK_SETTINGS_INVALID', 422, 'This kiosk is not set up.');
+    throw new AppError('KIOSK_SETTINGS_INVALID', 422, 'This Lobby is not set up.');
   const { orgId, mode } = actor;
   const [walkInPlan, approvals, entitlements, hours] = await Promise.all([
     entitledIn(ctx, orgId, 'scanning.kioskWalkIn', mode),

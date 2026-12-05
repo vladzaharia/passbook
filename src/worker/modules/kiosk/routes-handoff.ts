@@ -27,7 +27,7 @@ export function registerKioskHandoffRoutes(scanRoutes: OpenAPIHono<AppBindings>)
     {
       method: 'post',
       path: '/kiosk/handoff/{id}/revoke',
-      summary: 'Revoke the kiosk’s own handoff link',
+      summary: 'Revoke Lobby’s own handoff link',
       params: KioskHandoffRevokeParamsSchema,
       status: 204,
     },
@@ -43,7 +43,7 @@ export function registerKioskHandoffRoutes(scanRoutes: OpenAPIHono<AppBindings>)
     {
       method: 'get',
       path: '/kiosk/live',
-      summary: 'What changed for this kiosk since its cursor',
+      summary: 'What changed for this Lobby since its cursor',
       query: z.strictObject({ cursor: z.string().max(64).optional() }),
       response: KioskLiveSnapshotSchema,
     },

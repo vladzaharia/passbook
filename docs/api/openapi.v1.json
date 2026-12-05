@@ -253122,7 +253122,7 @@
     },
     "/api/v1/scan/kiosk/config": {
       "get": {
-        "summary": "The kiosk’s own settings, under its plan",
+        "summary": "Lobby’s own settings, under its plan",
         "tags": [
           "scan"
         ],
@@ -253755,7 +253755,7 @@
     },
     "/api/v1/scan/kiosk/heartbeat": {
       "post": {
-        "summary": "The kiosk reports its screen and learns its epoch and pause",
+        "summary": "Lobby reports its screen and learns its epoch and pause",
         "tags": [
           "scan"
         ],
@@ -254174,7 +254174,7 @@
     },
     "/api/v1/scan/kiosk/handoff/{id}/revoke": {
       "post": {
-        "summary": "Revoke the kiosk’s own handoff link",
+        "summary": "Revoke Lobby’s own handoff link",
         "tags": [
           "scan"
         ],
@@ -254231,7 +254231,7 @@
     },
     "/api/v1/scan/kiosk/live": {
       "get": {
-        "summary": "What changed for this kiosk since its cursor",
+        "summary": "What changed for this Lobby since its cursor",
         "tags": [
           "scan"
         ],
@@ -254343,7 +254343,7 @@
     },
     "/api/v1/scan": {
       "post": {
-        "summary": "Kiosk: scan a pass",
+        "summary": "Lobby: scan a pass",
         "tags": [
           "scan"
         ],
@@ -254643,7 +254643,7 @@
     },
     "/api/v1/scan/kiosk/roster": {
       "get": {
-        "summary": "Kiosk: the offline check-in list",
+        "summary": "Lobby: the offline check-in list",
         "tags": [
           "scan"
         ],
@@ -254808,7 +254808,7 @@
     },
     "/api/v1/scan/kiosk/batch": {
       "post": {
-        "summary": "Kiosk: upload check-ins queued offline",
+        "summary": "Lobby: upload check-ins queued offline",
         "tags": [
           "scan"
         ],
@@ -255350,7 +255350,7 @@
     },
     "/api/v1/scan/kiosk/staff/pause": {
       "post": {
-        "summary": "Pause this kiosk from its staff menu",
+        "summary": "Pause this Lobby from its staff menu",
         "tags": [
           "scan"
         ],
@@ -255415,7 +255415,7 @@
     },
     "/api/v1/scan/kiosk/staff/resume": {
       "post": {
-        "summary": "Resume this kiosk",
+        "summary": "Resume this Lobby",
         "tags": [
           "scan"
         ],
@@ -255480,7 +255480,7 @@
     },
     "/api/v1/scan/kiosk/staff/exit": {
       "post": {
-        "summary": "Unpair this kiosk with a fresh PIN",
+        "summary": "Unpair this Lobby with a fresh PIN",
         "tags": [
           "scan"
         ],
@@ -267845,7 +267845,7 @@
             "session": []
           }
         ],
-        "summary": "Pause a kiosk",
+        "summary": "Pause a Lobby",
         "tags": [
           "scanners"
         ],
@@ -268162,7 +268162,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "Resume a kiosk",
+        "summary": "Resume a Lobby",
         "tags": [
           "scanners"
         ],
@@ -268479,7 +268479,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "Reload a kiosk",
+        "summary": "Reload a Lobby",
         "tags": [
           "scanners"
         ],
@@ -268792,7 +268792,7 @@
             "session": []
           }
         ],
-        "summary": "Clear a kiosk’s PIN lock",
+        "summary": "Clear a Lobby’s PIN lock",
         "tags": [
           "scanners"
         ],
@@ -268890,7 +268890,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "A kiosk’s live state and today’s counts",
+        "summary": "A Lobby’s live state and today’s counts",
         "tags": [
           "scanners"
         ],
@@ -278212,7 +278212,7 @@
             "session": []
           }
         ],
-        "summary": "Kiosk presets",
+        "summary": "Lobby presets",
         "tags": [
           "scanners"
         ],

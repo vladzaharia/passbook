@@ -29,7 +29,7 @@ export async function kioskHeartbeat(
   ip: string | undefined,
 ): Promise<HeartbeatResult> {
   const scanner = actor.scanner;
-  if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a kiosk.');
+  if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a Lobby.');
   const now = ctx.clock.now();
   await upsertKioskStatus(ctx.env.DB, scanner, {
     screen: body.screen,

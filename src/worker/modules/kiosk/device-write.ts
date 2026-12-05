@@ -140,7 +140,7 @@ export async function updateKioskDevice(
   const storedAll = JSON.parse(device.settings) as Record<string, unknown>;
   const current = KioskDeviceSettingsSchema.safeParse(storedAll.kiosk);
   if (!current.success)
-    throw new ValidationError('Correct this kiosk’s settings first.', [], 'KIOSK_SETTINGS_INVALID');
+    throw new ValidationError('Correct this Lobby’s settings first.', [], 'KIOSK_SETTINGS_INVALID');
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);

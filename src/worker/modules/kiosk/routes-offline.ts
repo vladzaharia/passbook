@@ -25,7 +25,7 @@ export function registerKioskOfflineRoutes(scanRoutes: OpenAPIHono<AppBindings>)
     {
       method: 'get',
       path: '/kiosk/roster',
-      summary: 'Kiosk: the offline check-in list',
+      summary: 'Lobby: the offline check-in list',
       query: z.object({
         cursor: z.string().max(128).optional(),
         since: z.coerce.number().int().nonnegative().optional(),
@@ -49,7 +49,7 @@ export function registerKioskOfflineRoutes(scanRoutes: OpenAPIHono<AppBindings>)
     {
       method: 'post',
       path: '/kiosk/batch',
-      summary: 'Kiosk: upload check-ins queued offline',
+      summary: 'Lobby: upload check-ins queued offline',
       body: KioskBatchRequestSchema,
       response: KioskBatchResultSchema,
     },

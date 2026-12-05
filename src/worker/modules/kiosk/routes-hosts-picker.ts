@@ -34,7 +34,7 @@ register(
   async (c) => {
     const actor = scanActorOf(c);
     if (!isKioskRole(actor.scanner?.deviceRole))
-      throw new ForbiddenError('Only a kiosk can look up hosts.', 'KIOSK_ONLY');
+      throw new ForbiddenError('Only a Lobby can look up hosts.', 'KIOSK_ONLY');
     const ctx = serviceContext(c);
     // The device guard cannot carry a feature rule, so the kiosk's plan is checked here on every lookup.
     if (!(await entitledIn(ctx, actor.orgId, 'scanning.selfCheckIn', actor.mode)))

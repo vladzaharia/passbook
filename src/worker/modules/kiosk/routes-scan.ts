@@ -27,7 +27,7 @@ export function registerKioskScanRoute(scanRoutes: OpenAPIHono<AppBindings>): vo
     {
       method: 'post',
       path: '/',
-      summary: 'Kiosk: scan a pass',
+      summary: 'Lobby: scan a pass',
       body: KioskScanSchema,
       response: KioskViewSchema,
     },

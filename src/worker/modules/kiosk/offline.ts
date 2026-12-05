@@ -21,7 +21,7 @@ type Batch = z.infer<typeof KioskBatchRequestSchema>;
 function requireOfflineKiosk(actor: ScanActor): void {
   const k = kioskSettingsOf(actor);
   if (k?.direction !== 'in' || !k.entries.pass)
-    throw new ConflictError('This kiosk does not check in offline.', 'OFFLINE_OFF');
+    throw new ConflictError('This Lobby does not check in offline.', 'OFFLINE_OFF');
 }
 
 /**

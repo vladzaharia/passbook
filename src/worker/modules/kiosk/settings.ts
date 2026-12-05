@@ -22,7 +22,7 @@ export function validateNetworkList(cidrs: readonly string[], subject: 'kiosk' |
     );
   if (ipListTooBroad(cidrs))
     throw refuse(
-      `That list is too broad to restrict the ${subject}. Use narrower ranges.`,
+      `That list is too broad to restrict the ${subject === 'kiosk' ? 'Lobby' : subject}. Use narrower ranges.`,
       'network.cidrs',
       'KIOSK_CIDR_TOO_BROAD',
     );

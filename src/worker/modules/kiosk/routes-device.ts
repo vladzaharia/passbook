@@ -17,7 +17,7 @@ import { kioskHeartbeat } from './heartbeat.ts';
 export function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
   const actor = scanActorOf(c);
   if (actor.principal !== 'scanner' || !isKioskRole(actor.scanner?.deviceRole))
-    throw new ForbiddenError('This is for a kiosk.', 'KIOSK_ONLY');
+    throw new ForbiddenError('This is for a Lobby.', 'KIOSK_ONLY');
   return actor;
 }
 
@@ -37,7 +37,7 @@ export function registerKioskDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     {
       method: 'get',
       path: '/kiosk/config',
-      summary: 'The kiosk’s own settings, under its plan',
+      summary: 'Lobby’s own settings, under its plan',
       response: KioskConfigSchema,
     },
     async (c) => {
@@ -53,7 +53,7 @@ export function registerKioskDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     {
       method: 'post',
       path: '/kiosk/heartbeat',
-      summary: 'The kiosk reports its screen and learns its epoch and pause',
+      summary: 'Lobby reports its screen and learns its epoch and pause',
       body: KioskHeartbeatSchema,
       response: KioskHeartbeatResultSchema,
     },
