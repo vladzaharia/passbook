@@ -1,6 +1,6 @@
 import { ChevronRight, Pause, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { STAFF_SHEET_COPY } from '../../../shared/copy/staff-sheet.ts';
 import { SHEET_IDS, SheetButton, SheetFrame, type SheetIds, SheetNote } from './sheet-frame.tsx';
 import { useIdleClose } from './use-idle-close.ts';
 
@@ -64,7 +64,7 @@ export function StaffSheet({
         <SheetRow
           testId={pauseTestId}
           icon={paused ? <Play /> : <Pause />}
-          label={paused ? KIOSK_COPY.sheet.resume : KIOSK_COPY.sheet.pause}
+          label={paused ? STAFF_SHEET_COPY.resume : STAFF_SHEET_COPY.pause}
           disabled={busy}
           onClick={onPauseToggle}
         />

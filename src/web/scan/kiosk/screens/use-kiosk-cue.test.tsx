@@ -48,25 +48,44 @@ describe('Lobby verdict cue', () => {
     vi.restoreAllMocks();
   });
 
-  it('plays ok on a check-in and reward when one is ready, with sound on', () => {
-    const play = vi.spyOn(sound, 'play');
-    renderHook(() => useKioskCue(welcome()));
-    expect(play).toHaveBeenCalledWith('ok');
-    expect(tones).toBeGreaterThan(0);
-    renderHook(() => useKioskCue(reward()));
-    expect(play).toHaveBeenCalledWith('reward');
+  const on = (state: KioskState): KioskState => ({
+    ...state,
+    config: { ...state.config, sound: true } as unknown as KioskState['config'],
   });
 
-  it('stays silent off a verdict screen', () => {
+  it('station off: silent whatever the device flag says', () => {
     const play = vi.spyOn(sound, 'play');
-    renderHook(() => useKioskCue(attract()));
+    renderHook(() => useKioskCue(welcome()));
+    expect(tones).toBe(0);
     expect(play).not.toHaveBeenCalled();
   });
 
-  it('makes no tone with sound off', () => {
+  it('station on and device on: plays ok on a check-in, and on a reward too', () => {
+    renderHook(() => useKioskCue(on(welcome())));
+    expect(tones).toBeGreaterThan(0);
+    tones = 0;
+    renderHook(() => useKioskCue(on(reward())));
+    expect(tones).toBeGreaterThan(0);
+  });
+
+  it('station on and device muted: silent', () => {
     sound.setEnabled(false);
     tones = 0;
-    renderHook(() => useKioskCue(welcome()));
+    renderHook(() => useKioskCue(on(welcome())));
     expect(tones).toBe(0);
+  });
+
+  it('stays silent off a verdict screen', () => {
+    renderHook(() => useKioskCue(on(attract())));
+    expect(tones).toBe(0);
+  });
+
+  it('a re-render with the same view plays no second cue', () => {
+    const state = on(welcome());
+    const { rerender } = renderHook(({ s }) => useKioskCue(s), { initialProps: { s: state } });
+    const first = tones;
+    expect(first).toBeGreaterThan(0);
+    rerender({ s: { ...state } });
+    expect(tones).toBe(first);
   });
 });

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { STAFF_SHEET_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
 import { sound } from '../../sound/player.ts';
@@ -50,7 +51,7 @@ describe('staff menu', () => {
     show();
     expect(screen.getByText('Dana · Desk')).toBeTruthy();
     expect(screen.queryByTestId('kiosk-staff-admit')).toBeNull();
-    expect(screen.getByText(KIOSK_COPY.sheet.pause)).toBeTruthy();
+    expect(screen.getByText(STAFF_SHEET_COPY.pause)).toBeTruthy();
     expect(screen.getByText(S.exit)).toBeTruthy();
   });
 
@@ -85,7 +86,7 @@ describe('staff menu', () => {
     expect(a.staff.pause).toHaveBeenCalled();
     cleanup();
     const b = show({ halt: 'paused' });
-    expect(screen.getByText(KIOSK_COPY.sheet.resume)).toBeTruthy();
+    expect(screen.getByText(STAFF_SHEET_COPY.resume)).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-pause')));
     expect(b.staff.resume).toHaveBeenCalled();
   });
@@ -113,13 +114,18 @@ describe('staff menu', () => {
     const rows = screen.getAllByRole('button').filter((b) => b.className === 'ssheet-row');
     expect(rows[0]?.getAttribute('data-testid')).toBe('kiosk-staff-pause');
     expect(rows.at(-1)?.getAttribute('data-testid')).toBe('kiosk-staff-exit');
-    expect(KIOSK_COPY.sheet.pause).toBe('Pause');
-    expect(KIOSK_COPY.sheet.resume).toBe('Resume');
+    expect(STAFF_SHEET_COPY.pause).toBe('Pause');
+    expect(STAFF_SHEET_COPY.resume).toBe('Resume');
   });
 
-  it('toggles Sound through the scan sound setting', () => {
-    sound.setEnabled(false);
+  it('hides the Sound row unless the station setting is on', () => {
     show();
+    expect(screen.queryByTestId('kiosk-staff-sound')).toBeNull();
+  });
+
+  it('toggles the device Sound flag when the station setting is on', () => {
+    sound.setEnabled(false);
+    show({ config: { ...fresh().config, sound: true } as unknown as KioskState['config'] });
     expect(screen.getByTestId('kiosk-staff-sound').textContent).toContain(S.off);
     fireEvent.click(screen.getByTestId('kiosk-staff-sound'));
     expect(sound.enabled()).toBe(true);

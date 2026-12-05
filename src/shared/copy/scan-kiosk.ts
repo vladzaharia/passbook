@@ -118,11 +118,6 @@ export const KIOSK_COPY = {
     ask: 'Ask for approval',
     cancel: 'Cancel',
   },
-  /** Words the shared staff sheet shows on every device that hosts it. */
-  sheet: {
-    pause: 'Pause',
-    resume: 'Resume',
-  },
   staff: {
     staff: 'Staff',
     pinTitle: 'Staff PIN',

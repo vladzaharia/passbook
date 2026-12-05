@@ -12,6 +12,7 @@ import type { KioskController } from '../controller.ts';
 import { staffErrorOf, staffErrorText } from '../staff-errors.ts';
 import type { KioskScreen, KioskState } from '../types.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
+import { stationSoundOf } from './use-kiosk-cue.ts';
 
 const S = KIOSK_COPY.staff;
 type Staff = Extract<KioskScreen, { s: 'staff' }>;
@@ -122,17 +123,21 @@ function Menu({
       onClick: () => void run(() => staff.admit({ lastRefusal: true })),
     });
   items.push(
-    {
-      id: 'sound',
-      testId: 'kiosk-staff-sound',
-      icon: soundOn ? <Volume2 /> : <VolumeX />,
-      label: S.sound,
-      value: soundOn ? S.on : S.off,
-      onClick: () => {
-        sound.setEnabled(!soundOn);
-        setSoundOn(!soundOn);
-      },
-    },
+    ...(stationSoundOf(state.config)
+      ? [
+          {
+            id: 'sound',
+            testId: 'kiosk-staff-sound',
+            icon: soundOn ? <Volume2 /> : <VolumeX />,
+            label: S.sound,
+            value: soundOn ? S.on : S.off,
+            onClick: () => {
+              sound.setEnabled(!soundOn);
+              setSoundOn(!soundOn);
+            },
+          },
+        ]
+      : []),
     {
       id: 'reload',
       testId: 'kiosk-staff-reload',

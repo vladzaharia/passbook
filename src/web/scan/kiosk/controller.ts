@@ -1,38 +1,18 @@
 import type { KioskConfig } from '../../../shared/contracts/scan-kiosk.ts';
 import { ScanApiError } from '../api/scan-api.ts';
-import type { ClockPort } from '../machine/ports.ts';
 import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
 import { watch } from '../type-switch/state.ts';
 import type { KioskApi } from './api.ts';
+import { type KioskDeps, unreachable } from './controller-deps.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
-import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
+import { heartbeatBody } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
-import type { KioskOfflineStores } from './offline-store.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
-
-export interface KioskDeps {
-  api: KioskApi;
-  clock: ClockPort;
-  scannerId: string;
-  /** Where the offline queue and list are kept; memory when absent. */
-  offlineStores?: KioskOfflineStores;
-  newId?: () => string;
-  camera?: () => KioskCameraState;
-  battery?: () => Promise<KioskHeartbeat['battery']>;
-  /** A call with no screen to tell failed. Classified by `code`; carries no guest data. */
-  report?: (code: string, error: unknown) => void;
-  /** The kiosk left kiosk mode: the owner of the app unpairs or reloads. */
-  onExit?: () => void;
-}
-
-/** Only a dead connection means offline; a 4xx or 5xx answer proves the network is up. */
-const unreachable = (error: unknown): boolean =>
-  !(error instanceof ScanApiError) || error.status === 0;
 
 /**
  * The kiosk's headless core: the reducer, one deadline timer, the heartbeat, the hub poll and the

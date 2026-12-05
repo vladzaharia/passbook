@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { STAFF_SHEET_COPY } from '../../../shared/copy/staff-sheet.ts';
 import { STAFF_HOLD_MS, STAFF_SHEET_IDLE_MS } from './idle.ts';
 import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffSheet } from './staff-sheet.tsx';
@@ -32,10 +32,10 @@ describe('staff sheet', () => {
     sheet(false);
     const rows = [...document.querySelectorAll('.ssheet-row')];
     expect(rows[0]?.getAttribute('data-testid')).toBe('pause');
-    expect(rows[0]?.textContent).toBe(KIOSK_COPY.sheet.pause);
+    expect(rows[0]?.textContent).toBe(STAFF_SHEET_COPY.pause);
     cleanup();
     sheet(true);
-    expect(document.querySelector('.ssheet-row')?.textContent).toBe(KIOSK_COPY.sheet.resume);
+    expect(document.querySelector('.ssheet-row')?.textContent).toBe(STAFF_SHEET_COPY.resume);
   });
 
   it('lists the items after it, shows a value instead of the chevron, and the device line', () => {
