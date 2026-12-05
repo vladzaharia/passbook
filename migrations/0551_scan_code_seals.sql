@@ -15,3 +15,7 @@ CREATE INDEX pass_scan_code_seals_org ON pass_scan_code_seals (org_id, mode);
 CREATE TRIGGER pass_scan_code_seals_owner BEFORE INSERT ON pass_scan_code_seals
 WHEN NOT EXISTS (SELECT 1 FROM passes p WHERE p.id = NEW.pass_id AND p.org_id = NEW.org_id AND p.mode = NEW.mode)
 BEGIN SELECT RAISE(ABORT, 'scan_code_seal_pass_org'); END;
+
+CREATE TRIGGER pass_scan_code_seals_fixed BEFORE UPDATE OF pass_id, org_id ON pass_scan_code_seals
+WHEN NEW.pass_id IS NOT OLD.pass_id OR NEW.org_id IS NOT OLD.org_id
+BEGIN SELECT RAISE(ABORT, 'pass_scan_code_seals identity is immutable'); END;

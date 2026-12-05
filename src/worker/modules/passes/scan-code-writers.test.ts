@@ -156,15 +156,18 @@ describe('a seal lands only with its pass update', () => {
     on();
     const made = { id: await makeLegacy() };
     const other = await sha256Hex('OTHERWRITERCODE');
+    let rival: Promise<unknown> = Promise.resolve();
     await publishPass(jobCtxOf(kit), {
       passId: made.id,
       cause: 'admin',
       actor,
-      mutate: async () => {
-        await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [other, made.id]);
+      mutate: () => {
+        // Queued before the publish's own statements, so it lands first.
+        rival = run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [other, made.id]);
         return { personalization: { memberName: 'Changed Name' } } as never;
       },
     });
+    await rival;
     const pass = await getPass(kit.env.DB, made.id);
     expect(pass?.scanCode).toBe(other);
     expect(await readScanCodeSeal(kit.env.DB, kit.org.id, made.id)).toBeNull();
@@ -182,5 +185,23 @@ describe('a seal lands only with its pass update', () => {
     const { pass, code } = await codeOf(made.id);
     expect(code).toMatch(/^[A-Z2-7]{26}$/);
     expect(pass.scanCode).toBe(await sha256Hex(code ?? ''));
+  });
+});
+
+describe('a seal row keeps its pass and org', () => {
+  it('refuses to move to another pass or org', async () => {
+    const made = await make();
+    for (const [column, value] of [
+      ['pass_id', 'other-pass'],
+      ['org_id', 'other-org'],
+    ] as const) {
+      await expect(
+        run(kit.env.DB, `UPDATE pass_scan_code_seals SET ${column} = ? WHERE pass_id = ?`, [
+          value,
+          made.id,
+        ]),
+      ).rejects.toThrow();
+    }
+    expect(await readScanCodeSeal(kit.env.DB, kit.org.id, made.id)).not.toBeNull();
   });
 });
