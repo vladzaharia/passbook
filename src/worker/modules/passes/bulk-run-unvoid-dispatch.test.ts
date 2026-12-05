@@ -103,7 +103,13 @@ describe('bulk run: unvoid dispatch', () => {
     );
     expect(await runBulkChunk(jobCtxOf(v.kit), runId)).toEqual({ more: false });
     await v.kit.settle();
-    expect(await readRun(v.kit.env.DB, runId)).toMatchObject({ state: 'done', cursor: 3 });
+    // The restored passes count as done without a write; the one that moved stays skipped.
+    expect(await readRun(v.kit.env.DB, runId)).toMatchObject({
+      state: 'done',
+      cursor: 3,
+      done: 2,
+      skipped: 1,
+    });
     expect((await pushJobs(a)) - (pushes[0] ?? 0)).toBe(1);
     expect((await pushJobs(b)) - (pushes[1] ?? 0)).toBe(1);
     expect((await hookRows(endpoint)) - hooks).toBe(2);
