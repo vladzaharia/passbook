@@ -132,7 +132,7 @@ export async function jobFixture() {
     jobOf,
     stateOf,
     advance,
-    first: <T>(sql: string, params: unknown[] = []) => first<T>(db, sql, params),
+    first: <T>(sql: string, params: (string | number | null)[] = []) => first<T>(db, sql, params),
     count: async (table: string, column: string, value: string) =>
       (
         await first<{ n: number }>(db, `SELECT count(*) AS n FROM ${table} WHERE ${column} = ?`, [
