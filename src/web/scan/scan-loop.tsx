@@ -11,6 +11,7 @@ import { feelOf } from './help/requester.ts';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { loopCard } from './loop-card.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
+import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
 import { nextChecking } from './machine/derive.ts';
@@ -22,7 +23,6 @@ import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
-import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
@@ -125,13 +125,9 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
-  const practice = usePracticeLayer({
-    api,
-    session,
-    s,
-    now: Date.now,
-    store: runtime.rollCallQueue,
-    round: workspace ? 'desk' : 'scanner',
+  const { practice, acc } = useLoopLayers({
+    ...{ api, session, s, runtime, workspace },
+    ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
   });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
@@ -149,6 +145,7 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
+      onAccepted={acc.entry?.open}
       practice={practice.menuItem}
     />
   );
@@ -170,7 +167,8 @@ export function ScanLoop({
     </>
   );
   const screen = loopScreen(session, s.started || auto);
-  const screenOf = screen.s === 'start' ? { ...screen, extra: practice.startExtra } : screen;
+  const screenOf =
+    screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
   const appView = (
     <ScanAppView
       branding={branding}
@@ -249,6 +247,7 @@ export function ScanLoop({
               approving={approving !== null}
               handheld={handheld}
               direction={access.direction}
+              accepted={acc.button}
             />
           )}
         </>
@@ -296,6 +295,7 @@ export function ScanLoop({
       )}
       {access.layer}
       {practice.layer}
+      {acc.layer}
       {tags.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}

@@ -6,6 +6,7 @@ import {
   BookOpen,
   CameraOff,
   Check,
+  ChevronRight,
   GraduationCap,
   Hand,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import {
   UserRoundCog,
   UserRoundX,
   Volume2,
+  Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
@@ -121,6 +123,8 @@ export interface ScanMenuProps {
   onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
+  /** Accepted passes: absent where the sheet is hidden. */
+  onAccepted?: (() => void) | undefined;
   /** Practice: replay a round, disabled with its reason while it cannot run; `approval` for managers. */
   practice?: { label: string; note?: string; onSelect: () => void; approval?: () => void } | null;
   onShift: () => void;
@@ -147,6 +151,13 @@ export function ScanMenu(p: ScanMenuProps) {
           <Activity aria-hidden />
           This shift
         </DropdownMenuItem>
+        {p.onAccepted ? (
+          <DropdownMenuItem onSelect={p.onAccepted} data-testid="scan-menu-accepted">
+            <Wallet aria-hidden />
+            Accepted passes
+            <ChevronRight aria-hidden className="ms-auto" />
+          </DropdownMenuItem>
+        ) : null}
         {p.tags ? (
           <DropdownMenuItem
             disabled={p.tags.offline}
