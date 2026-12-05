@@ -262,8 +262,7 @@ export const JobSchema = z.discriminatedUnion('kind', [
   /** A claim delivered after its print ended: rotates the pass's credential so the copy stops admitting. */
   z.object({
     kind: z.literal('prints.claimed_rotate'),
-    /** Absent on a job queued before it was added. */
-    orgId: z.string().min(1).optional(),
+    orgId: z.string().min(1),
     passId: z.string().min(1),
     printId: z.string().min(1),
   }),
