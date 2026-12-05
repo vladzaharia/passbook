@@ -63,9 +63,7 @@ guard(
   settingsRoutes,
   declareKeyAccess(
     (c, next) =>
-      c.req.method === 'GET' &&
-      SETTINGS_READ.test(c.req.path) &&
-      sentTryToken(c)
+      c.req.method === 'GET' && SETTINGS_READ.test(c.req.path) && sentTryToken(c)
         ? tokenRead(c, next)
         : requireTenantSession(c, next),
     { read: [] },
