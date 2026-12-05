@@ -8315,14 +8315,7 @@
     {
       "code": "SCAN_STAFF_LINK_NONE",
       "statuses": [
-        403,
-        404,
-        409
-      ],
-      "primary": [
-        403,
-        404,
-        409
+        404
       ],
       "modules": [
         "scan"
