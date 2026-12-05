@@ -62,4 +62,14 @@ describe('usePractice', () => {
     unmount();
     expect(store.getSnapshot().run.status).not.toBe('running');
   });
+
+  it('a new sync does not end the run', () => {
+    const d = deps();
+    const { result, rerender } = renderHook((p: ReturnType<typeof deps>) => usePractice(p), {
+      initialProps: d,
+    });
+    act(() => result.current.store.startRun({ round: 'scanner', run: 'round' }));
+    rerender({ ...d, sync: { ...d.sync } as typeof d.sync });
+    expect(result.current.snapshot.run.status).toBe('running');
+  });
 });
