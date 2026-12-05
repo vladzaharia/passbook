@@ -90,11 +90,11 @@ function Menu({
     return (
       <PanelShell
         testId="kiosk-staff-unsent"
-        title={`${unsent} ${unsent === 1 ? 'check-in' : 'check-ins'} not sent. Exit anyway?`}
+        title={(unsent === 1 ? S.unsentTitleOne : S.unsentTitle).replace('{count}', String(unsent))}
         onBack={() => setStep('menu')}
       >
         <KioskButton full onClick={() => setStep('unpair')} testId="kiosk-staff-unsent-exit">
-          Exit anyway
+          {S.unsentExit}
         </KioskButton>
         <KioskButton
           full
@@ -102,7 +102,7 @@ function Menu({
           onClick={() => setStep('menu')}
           testId="kiosk-staff-unsent-keep"
         >
-          Cancel
+          {S.unsentKeep}
         </KioskButton>
       </PanelShell>
     );

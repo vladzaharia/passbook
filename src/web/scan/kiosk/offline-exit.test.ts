@@ -82,7 +82,9 @@ function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boole
       };
     },
   });
+  const report = vi.fn();
   const controller = createKioskController({
+    report,
     api: server.api,
     clock,
     scannerId: 'sc1',
@@ -90,7 +92,7 @@ function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boole
     camera: () => 'available',
     battery: async () => undefined,
   });
-  return { controller, clock, server };
+  return { controller, clock, server, report };
 }
 
 describe('staff exit', () => {
@@ -103,11 +105,9 @@ describe('staff exit', () => {
     await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
     await stores.queue.set(ROW_ID, row);
     expect(await k.controller.staff.unsent()).toBe(1);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await k.controller.staff.exit('123456');
-    expect(warn).toHaveBeenCalledWith('kiosk.exit_unsent_dropped', { count: 1 });
+    expect(k.report).toHaveBeenCalledWith('kiosk.exit_unsent_dropped', { count: 1 });
     expect(await stores.queue.all()).toHaveLength(0);
-    warn.mockRestore();
     k.controller.stop();
   });
 
@@ -116,11 +116,9 @@ describe('staff exit', () => {
     const k = boot(stores, true);
     await k.controller.start();
     await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(await k.controller.staff.unsent()).toBe(0);
     await k.controller.staff.exit('123456');
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
+    expect(k.report).not.toHaveBeenCalled();
     k.controller.stop();
   });
 });

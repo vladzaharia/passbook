@@ -296,9 +296,7 @@ export function createKioskController(deps: KioskDeps) {
         ended = true;
         // Staff confirmed the unsent check-ins go (see `unsent`); the count is the only thing logged.
         const left = (await offline.queueRows()).length;
-        if (left > 0)
-          // biome-ignore lint/suspicious/noConsole: the kiosk has no client log; this is the one stable code, a count only
-          console.warn('kiosk.exit_unsent_dropped', { count: left });
+        if (left > 0) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
         await offline.wipe();
         deps.onExit?.();
       },
