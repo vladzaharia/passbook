@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import type { CheckpointRow } from './repo-retention-audit.ts';
 import { matches, retentionKeyEnv, sign } from './scan-retention-proof.ts';
 
 /**
@@ -83,3 +84,34 @@ export const signCheckpoint = (env: object, b: CheckpointBody): Promise<string> 
 
 export const verifyCheckpoint = (env: object, b: CheckpointBody, mac: string): Promise<boolean> =>
   matches(retentionKeyEnv(env), 'scan-retention-checkpoint.v1', checkpointValue(b), mac);
+
+/** A JSON array whose every item passes `ok`, else null. */
+export const jsonList = <T>(text: string, ok: (v: unknown) => v is T): T[] | null => {
+  try {
+    const v: unknown = JSON.parse(text);
+    return Array.isArray(v) && v.every(ok) ? v : null;
+  } catch {
+    return null;
+  }
+};
+
+const isKey = (v: unknown): v is string => typeof v === 'string';
+
+/** The keys a checkpoint row flags when its signature holds, else null. */
+export async function checkpointFlags(env: object, c: CheckpointRow): Promise<Set<string> | null> {
+  const flagged = jsonList(c.flagged, isKey);
+  if (!flagged) return null;
+  const body = {
+    id: c.id,
+    at: c.at,
+    maxSeq: c.max_seq,
+    purgeN: c.purge_n,
+    sealed: c.sealed,
+    prior: c.prior,
+    orphans: c.orphans,
+    findings: c.findings,
+    digest: c.digest,
+    flagged,
+  };
+  return (await verifyCheckpoint(env, body, c.mac)) ? new Set(flagged) : null;
+}

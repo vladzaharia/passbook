@@ -10,6 +10,7 @@ import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { scanIdTime } from '../retention/seal-purge.ts';
 import { type AuditRow, oldestSealScanId, runMarks, sealChunk } from './repo-retention-audit.ts';
 import { proofAndScanOf } from './repo-scan-retention.ts';
+import { checkAnchor } from './retention-audit-anchor.ts';
 import {
   type AuditRun,
   EMPTY_TALLY,
@@ -152,10 +153,14 @@ export async function auditChunk(
   return { next: end >= run.upTo ? null : end, tally: t };
 }
 
-/** The base checkpoint and the marks a run starts from; the walk covers every sequence up to the base's too. */
+/**
+ * The base checkpoint and the marks a run starts from; the walk covers every sequence up to the base's too. The
+ * triggers are checked first, and the base against the head kept outside D1.
+ */
 export async function startRun(ctx: ServiceContext): Promise<Omit<AuditRun, 'runId'>> {
   await checkRetentionTriggers(ctx);
   const prev = await verifiedCheckpoint(ctx);
+  await checkAnchor(ctx, prev?.row ?? null);
   const marks = await runMarks(ctx.env.DB);
   const base = prev
     ? { id: prev.row.id, maxSeq: prev.row.max_seq, purgeN: prev.row.purge_n }

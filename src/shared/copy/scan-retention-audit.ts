@@ -12,4 +12,7 @@ export const SCAN_RETENTION_AUDIT_COPY = {
   triggersSubject: 'Scan retention triggers changed',
   triggersBody: (d: { missing: string[]; extra: string[]; altered: string[] }) =>
     `The scan retention tables have ${d.missing.length} missing, ${d.extra.length} extra and ${d.altered.length} altered triggers. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_TRIGGERS.`,
+  anchorSubject: 'Scan retention checkpoints rolled back',
+  anchorBody: (reason: string) =>
+    `The scan retention audit's newest checkpoint does not match the head kept outside the database (${reason}). Checkpoints were deleted or the database was restored. Door counts may be wrong. Check the worker logs for SCAN_RETENTION_ANCHOR.`,
 } as const;

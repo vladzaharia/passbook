@@ -197,6 +197,14 @@ export const retentionTriggers = (db: D1Database): Promise<{ name: string; sql: 
        AND (name LIKE 'scan_retention%' OR tbl_name LIKE 'scan_retention%') ORDER BY name`,
   );
 
+/** One checkpoint row by id, signed or not. */
+export const checkpointById = (db: D1Database, id: string): Promise<CheckpointRow | null> =>
+  first<CheckpointRow>(db, 'SELECT * FROM scan_retention_checkpoints WHERE id = ?', [id]);
+
+/** Checkpoint rows of any kind: none means none was ever written (the table refuses deletes). */
+export const checkpointCount = async (db: D1Database): Promise<number> =>
+  (await first<{ n: number }>(db, 'SELECT count(*) AS n FROM scan_retention_checkpoints'))?.n ?? 0;
+
 /** The scan id of the oldest live seal. */
 export const oldestSealScanId = async (db: D1Database): Promise<string | null> =>
   (
