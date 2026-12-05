@@ -2,22 +2,13 @@ import { approverCapEmail } from '../../email/approver-cap.ts';
 import { pinOrgCapEmail } from '../../email/pin-digest.ts';
 import { pinOnlyOffEmail } from '../../email/pin-only-off.ts';
 import { claim } from '../../platform/counters.ts';
-import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
-import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
+import { mailableOrgName } from './repo-pin-only.ts';
 
 const DAY = 24 * 3_600_000;
-
-/** The org's name, for a mail: none for a developer org. */
-const mailableOrgName = (db: D1Database, orgId: string) =>
-  first<{ name: string }>(
-    db,
-    `SELECT name FROM orgs WHERE id = ? AND ${notPreviewOnlySql('orgs.id')}`,
-    [orgId],
-  );
 
 /**
  * Tell every org admin that wrong PINs switched PIN-only off. At most one mail an org a day, so a

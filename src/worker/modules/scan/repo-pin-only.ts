@@ -2,6 +2,7 @@ import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
 import { first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { writeSystemValueStmt } from '../settings/repo.ts';
 
 const HOUR = 3_600_000;
@@ -53,6 +54,14 @@ export const kioskOrgDayKey = (orgId: string) => `scan:pinonly:d:kiosks:${orgId}
 
 export const orgNameOf = (db: D1Database, orgId: string) =>
   first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
+
+/** The org's name for a mail to its admins: none for a developer org. */
+export const mailableOrgName = (db: D1Database, orgId: string) =>
+  first<{ name: string }>(
+    db,
+    `SELECT name FROM orgs WHERE id = ? AND ${notPreviewOnlySql('orgs.id')}`,
+    [orgId],
+  );
 
 export const pinOnlyLockoutStatement = (db: D1Database, orgId: string, now: number) =>
   writeSystemValueStmt(db, LOCKOUT_KEY(orgId), { at: now }, now);
