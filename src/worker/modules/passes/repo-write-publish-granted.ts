@@ -61,8 +61,9 @@ export interface GrantedPublish {
   alsoCommit?: ((g: Grant, version: number) => void) | undefined;
   /** A new scan code: its mark is written before the update, in the same batch. */
   rotation?: ScanCodeRotation | undefined;
-  /** The sealed copy of a newly minted code: written before the update, in the same batch. */
+  /** The sealed copy of a newly minted code and the column value it matches: written after the update, in the same batch. */
   scanCodeSeal?: ScanCodeSeal | null | undefined;
+  scanCodeDigest?: string | undefined;
 }
 
 /**
@@ -113,7 +114,6 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
       codes: { stale: PUBLISH_STALE, release: 'TEMPLATE_RELEASE_CONFLICT' },
     });
   if (w.rotation) addRotationMark(g, ctx.requestId ?? null, w.id, w.expectedVersion, w.rotation);
-  if (w.scanCodeSeal) upsertScanCodeSeal(g, w.id, w.expectedVersion, w.scanCodeSeal);
   const update = g.update('passes', {
     set: w.set,
     inc: ['version'],
@@ -133,6 +133,9 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
     returning: ['version'],
     tag: RACE_PASS_PUBLISH,
   });
+  // After the update: the seal lands only if the update stored this code at the new version.
+  if (w.scanCodeSeal && w.scanCodeDigest)
+    upsertScanCodeSeal(g, w.id, w.scanCodeDigest, w.expectedVersion + 1, w.scanCodeSeal);
   try {
     if (w.commit) {
       const done = await w.commit.add(g, {

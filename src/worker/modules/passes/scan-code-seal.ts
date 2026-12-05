@@ -5,9 +5,10 @@ import {
   encryptSecret,
   loadKekRing,
 } from '../../platform/crypto.ts';
-import { fromBase64Url, toBase32 } from '../../platform/ids.ts';
+import { UnavailableError } from '../../platform/errors.ts';
+import { fromBase64Url, sha256Hex, toBase32 } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { atRest, scanCodeDigest } from './scan-code-at-rest.ts';
+import { scanCodeDigest } from './scan-code-at-rest.ts';
 
 /** The sealed copy of a scan code: the envelope that goes in `pass_scan_code_seals`. */
 export interface ScanCodeSeal {
@@ -46,20 +47,38 @@ export async function mintScanCode(
   };
 }
 
+const DIGEST_SHAPE = /^[0-9a-f]{64}$/;
+const SEAL_MISSING = 'SCAN_CODE_SEAL_MISSING';
+const sealMissing = () =>
+  new UnavailableError('The pass code is not available. Try again later.', SEAL_MISSING);
+
 /**
- * The scan code of a pass: the opened seal, or, while the column switch is off and the pass has no seal,
- * the column itself. Null when neither holds one. The only decrypt.
+ * The scan code of a pass, by the shape of its column: a 64-hex digest needs a seal that opens to a code
+ * with that digest; a code in the column is the code, and a seal beside it must open to the same code.
+ * Null when the column is empty. Any mismatch or decrypt failure is `SCAN_CODE_SEAL_MISSING`. The only decrypt.
  */
 export async function revealScanCode(
   env: object,
   pass: { id: string; orgId: string; scanCode: string | null },
   seal: ScanCodeSeal | null,
 ): Promise<string | null> {
-  if (seal)
-    return decryptSecretText(
+  const column = pass.scanCode;
+  if (column === null) return null;
+  const digested = DIGEST_SHAPE.test(column);
+  if (!seal) {
+    if (digested) throw sealMissing();
+    return column;
+  }
+  let code: string;
+  try {
+    code = await decryptSecretText(
       await loadKekRing(env),
       seal.envelope,
       credentialAad(pass.id, pass.orgId, KIND),
     );
-  return atRest.column ? null : pass.scanCode;
+  } catch {
+    throw sealMissing();
+  }
+  if ((digested ? await sha256Hex(code) : code) !== column) throw sealMissing();
+  return code;
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import type { PassJson } from '../../../passkit/types.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
@@ -178,5 +178,53 @@ describe('a caller cannot choose the code', () => {
     await expect(make({ memberName: SCAN_CODE_SENTINEL })).rejects.toMatchObject({
       code: 'SCAN_CODE_RESERVED',
     });
+  });
+});
+
+/** A pass from before scan codes: no code, no seal. The transfer guard is lifted for the one update. */
+async function makeLegacy(): Promise<string> {
+  const made = await make();
+  const guard = await first<{ sql: string }>(
+    kit.env.DB,
+    "SELECT sql FROM sqlite_master WHERE name = 'pass_credential_transfer_required'",
+  );
+  await run(kit.env.DB, 'DROP TRIGGER pass_credential_transfer_required');
+  await run(kit.env.DB, 'UPDATE passes SET scan_code = NULL WHERE id = ?', [made.id]);
+  await run(kit.env.DB, guard?.sql ?? '');
+  await run(kit.env.DB, 'DELETE FROM pass_scan_code_seals WHERE pass_id = ?', [made.id]);
+  return made.id;
+}
+
+describe('a seal lands only with its pass update', () => {
+  it('a lazy fill that lost to another writer leaves no seal', async () => {
+    on();
+    const made = { id: await makeLegacy() };
+    const other = await sha256Hex('OTHERWRITERCODE');
+    await publishPass(jobCtxOf(kit), {
+      passId: made.id,
+      cause: 'admin',
+      actor,
+      mutate: async () => {
+        await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [other, made.id]);
+        return { personalization: { memberName: 'Changed Name' } } as never;
+      },
+    });
+    const pass = await getPass(kit.env.DB, made.id);
+    expect(pass?.scanCode).toBe(other);
+    expect(await readScanCodeSeal(kit.env.DB, kit.org.id, made.id)).toBeNull();
+  });
+
+  it('a lazy fill that wins writes the seal with the column', async () => {
+    on();
+    const made = { id: await makeLegacy() };
+    await publishPass(jobCtxOf(kit), {
+      passId: made.id,
+      cause: 'admin',
+      actor,
+      mutate: () => ({ personalization: { memberName: 'Changed Name' } }) as never,
+    });
+    const { pass, code } = await codeOf(made.id);
+    expect(code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(pass.scanCode).toBe(await sha256Hex(code ?? ''));
   });
 });

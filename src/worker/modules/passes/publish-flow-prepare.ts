@@ -114,8 +114,6 @@ export async function preparePublishAttempt(
     current.scanCodeDigest === null
       ? null
       : await revealScanCode(ctx.env, current, reads.scanCodeSeal);
-  if (current.scanCodeDigest !== null && existingCode === null)
-    throw new Error('The pass has a scan code but no sealed copy of it.');
   const minted =
     options.rotateScanCode || existingCode === null
       ? await mintScanCode(ctx, { passId: current.id, orgId: current.orgId })

@@ -190,7 +190,7 @@ export async function finishTransferBatch(
     returning: ['id'],
   });
   // After the pass update: the first statement's result decides whether the transfer wrote.
-  upsertScanCodeSeal(g, p.id, p.version + 1, i.scanCodeSeal);
+  upsertScanCodeSeal(g, p.id, i.scanCodeDigest, p.version + 1, i.scanCodeSeal);
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

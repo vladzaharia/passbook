@@ -168,6 +168,7 @@ export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<
           }
         : undefined,
       scanCodeSeal: w.scanCodeSeal ?? null,
+      scanCodeDigest: w.scanCode,
       extraChecks: w.extraChecks,
     };
     // A tenant publish is one grant. A connector (or legacy no-principal) publish is a connection job grant.
@@ -255,6 +256,7 @@ export async function casMeta(
       ...(set.connectionState ? { sync_error_code: set.connectionState.syncErrorCode } : {}),
     },
     scanCodeSeal: set.scanCodeSeal ?? null,
+    scanCodeDigest: set.scanCode,
     extraChecks: set.extraChecks,
   };
   if (set.commit && !set.connectionContext)

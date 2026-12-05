@@ -32,16 +32,20 @@ export function insertScanCodeSeal(
   });
 }
 
-/** A new code's seal, in the rotation's batch: replaces the old one, only while the pass is at `expectedVersion`. */
+/**
+ * A new code's seal, written after the pass update in the same batch: replaces the old one, only while
+ * the pass row carries that code's digest at `version` (the version the update left).
+ */
 export function upsertScanCodeSeal(
   g: Grant,
   passId: string,
-  expectedVersion: number,
+  digest: string,
+  version: number,
   seal: ScanCodeSeal,
 ): GrantedStatement {
   return g.upsert('pass_scan_code_seals', COLUMNS, values(passId, seal), {
     update: ['kek_version', 'iv', 'wrapped_dek', 'ciphertext'],
-    when: [exists('passes', { id: passId, version: expectedVersion })],
+    when: [exists('passes', { id: passId, scan_code: digest, version })],
   });
 }
 

@@ -44,8 +44,9 @@ export interface ConnectorWrite {
   extraChecks?: readonly Check[] | undefined;
   /** A new scan code: its mark is written before the update, in the same batch. */
   rotation?: ScanCodeRotation | undefined;
-  /** The sealed copy of a newly minted code, written before the update. */
+  /** The sealed copy of a newly minted code and the column value it matches: written after the update. */
   scanCodeSeal?: ScanCodeSeal | null | undefined;
+  scanCodeDigest?: string | undefined;
 }
 
 /** What the connector's captured context pins on the pass row, beyond the publish snapshot. */
@@ -155,7 +156,6 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
           ...(w.closedOk ? { closedOk: true as const } : {}),
         });
   if (w.rotation) addRotationMark(g, ctx.requestId ?? null, w.id, w.expectedVersion, w.rotation);
-  if (w.scanCodeSeal) upsertScanCodeSeal(g, w.id, w.expectedVersion, w.scanCodeSeal);
   const update = g.update('passes', {
     set: w.set,
     ...(w.bumpVersion ? { inc: ['version'] } : {}),
@@ -174,6 +174,15 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
     returning: ['version'],
     tag: RACE_PASS_PUBLISH,
   });
+  // After the update: the seal lands only if the update stored this code at the version it left.
+  if (w.scanCodeSeal && w.scanCodeDigest)
+    upsertScanCodeSeal(
+      g,
+      w.id,
+      w.scanCodeDigest,
+      w.bumpVersion ? w.expectedVersion + 1 : w.expectedVersion,
+      w.scanCodeSeal,
+    );
   try {
     const result = (await g.commit())[g.indexOf(update)];
     return (result?.results as { version: number }[] | undefined)?.[0]?.version ?? null;
