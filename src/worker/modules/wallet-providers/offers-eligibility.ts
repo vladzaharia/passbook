@@ -23,6 +23,7 @@ import { newInstanceRoute } from './repo-brand-route.ts';
 import { googlePassClassRejected } from './repo-google-class-write.ts';
 import { walletOfferSnapshotCurrent } from './repo-offers.ts';
 import { getProjectionCandidate } from './repo-projection-store.ts';
+import { samsungRollingRefused } from './rolling-google.ts';
 import {
   assertWalletRuntimeAccount,
   WalletRuntimeError,
@@ -226,6 +227,7 @@ export async function eligibleWalletProvider(
   if (!pass.releaseId) return null;
   // The one channel gate: platform, org, template and pass levels, and the design's capability.
   if (!(channels ? channels[provider].on : await channelOn(ctx, pass, provider))) return null;
+  if (provider === 'samsung' && (await samsungRollingRefused(ctx, pass))) return null;
   const policy = projectionPolicy(provider);
   const instance = await getWalletInstance(ctx.env.DB, {
     orgId: pass.orgId,
