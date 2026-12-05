@@ -17,10 +17,13 @@ let kit: Kit;
 let listed: string[];
 let size = 1000;
 let fail: ((page: number) => boolean) | null = null;
+/** The per-record GET: set to answer something other than a record. */
+let detail: (() => Response) | null = null;
 afterEach(() => {
   vi.restoreAllMocks();
   resetDeps();
   fail = null;
+  detail = null;
   size = 1000;
 });
 beforeEach(async () => {
@@ -30,7 +33,9 @@ beforeEach(async () => {
   vi.spyOn(schedule, 'startSync').mockResolvedValue({ runId: 'r', workflowInstanceId: 'r' });
   setDeps({
     fetchImpl: async (input) => {
-      const page = Number(new URL(String(input)).searchParams.get('page') ?? '1');
+      const url = new URL(String(input));
+      if (detail && url.pathname !== '/v1/members') return detail();
+      const page = Number(url.searchParams.get('page') ?? '1');
       if (fail?.(page)) return new Response('down', { status: 500 });
       const items = listed.slice((page - 1) * size, page * size).map((id) => ({ id, name: id }));
       return Response.json({ items }, { headers: { 'content-type': 'application/json' } });
@@ -181,15 +186,20 @@ describe('http-json removals through the sync engine', () => {
     expect(kit.seams.missing).toEqual([{ passId: passes.get('m-2'), mode: 'void' }]);
   });
 
-  it('rule 16: a record that failed validation is not reported missing', async () => {
-    const { id, passes } = await connect('void', ids(3));
-    await sync(id, ids(3));
-    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_INVALID' WHERE id = ?", [
-      passes.get('m-2') ?? '',
-    ]);
-    await sync(id, ids(2));
-    await sync(id, ids(2));
+  it('rule 16: a listed record whose own fetch is refused is in error, not reported missing', async () => {
+    const config = { ...listConfig({ recordPointer: '/record' }), recordPath: '/members/{ref}' };
+    const { id, passes } = await connect('void', ids(3), config);
+    detail = () =>
+      Response.json('not a record', { headers: { 'content-type': 'application/json' } });
+    for (let i = 0; i < 3; i++) await sync(id, ids(3));
     expect(kit.seams.missing).toEqual([]);
+    const rows = await all<{ code: string | null }>(
+      kit.env.DB,
+      'SELECT sync_error_code AS code FROM passes WHERE id = ?',
+      [passes.get('m-2') ?? ''],
+    );
+    expect(rows[0]?.code).toBe('RECORD_INVALID');
+    expect(await syncedAt(passes.get('m-2') ?? '')).toBeNull();
   });
 
   it('rule 17: a pass bound after the previous pass started is not reported missing', async () => {

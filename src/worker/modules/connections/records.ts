@@ -187,6 +187,28 @@ export async function applyIncoming(
   const preserveBinding = !!options.retainedBinding;
 
   if (await fenced()) return { outcome: 'fenced', effectFree: true };
+  const fail = async (error: unknown): Promise<Applied> => {
+    if (!snapshot && (await fenced())) return { outcome: 'fenced' };
+    if (
+      snapshot &&
+      (await requireCredentialRefKeyset(db, sctx.env)) !== options.credentialKeysetCommitment
+    ) {
+      return { outcome: 'fenced' };
+    }
+    const code = errorCode(error);
+    if (snapshot && !(await markPassSyncError(sctx, { ...snapshot, code, nextSyncAt }))) {
+      return { outcome: 'fenced' };
+    }
+    if (options.samples && options.samples.length < MAX_SAMPLES)
+      options.samples.push(describeFailure(ref, error));
+    const log = { connectionId: conn.id, code, ...signCauseOf(error) };
+    sctx.log.warn('connection.record_invalid', log);
+    return snapshot ? appliedSnapshot('invalid', snapshot, pass) : { outcome: 'invalid' };
+  };
+  // A listed record whose own fetch was refused: the pass is in error, so it is not read as missing.
+  if (incoming.kind === 'invalid') {
+    return snapshot ? fail({ code: 'RECORD_INVALID' }) : { outcome: 'invalid' };
+  }
   if (incoming.kind === 'unchanged') {
     return snapshot
       ? markIncomingSynced(sctx, snapshot, pass, now, nextSyncAt)
@@ -220,24 +242,6 @@ export async function applyIncoming(
   );
   if (gated) return gated;
   const fields = await guardInbound(sctx, conn, ref, pass, incoming.record);
-  const fail = async (error: unknown): Promise<Applied> => {
-    if (!snapshot && (await fenced())) return { outcome: 'fenced' };
-    if (
-      snapshot &&
-      (await requireCredentialRefKeyset(db, sctx.env)) !== options.credentialKeysetCommitment
-    ) {
-      return { outcome: 'fenced' };
-    }
-    const code = errorCode(error);
-    if (snapshot && !(await markPassSyncError(sctx, { ...snapshot, code, nextSyncAt }))) {
-      return { outcome: 'fenced' };
-    }
-    if (options.samples && options.samples.length < MAX_SAMPLES)
-      options.samples.push(describeFailure(ref, error));
-    const log = { connectionId: conn.id, code, ...signCauseOf(error) };
-    sctx.log.warn('connection.record_invalid', log);
-    return snapshot ? appliedSnapshot('invalid', snapshot, pass) : { outcome: 'invalid' };
-  };
 
   try {
     const holderEmail = holderEmailOf(conn, incoming);
