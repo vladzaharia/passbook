@@ -7,8 +7,18 @@ import { passKeys } from './api.ts';
 import { useBulkRun, useStopBulkRun } from './find-api.ts';
 import { RunProgress } from './run-kit.tsx';
 
-const VERB = { void: 'Voiding', send_email: 'Emailing', remove: 'Removing' } as const;
-const DONE = { void: 'voided', send_email: 'emailed', remove: 'removed' } as const;
+const VERB = {
+  void: 'Voiding',
+  unvoid: 'Unvoiding',
+  send_email: 'Emailing',
+  remove: 'Removing',
+} as const;
+const DONE = {
+  void: 'voided',
+  unvoid: 'unvoided',
+  send_email: 'emailed',
+  remove: 'removed',
+} as const;
 
 /**
  * A bulk run over every pass a filter matched: the bar while it goes (with Stop), then what it did.

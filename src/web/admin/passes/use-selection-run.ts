@@ -9,11 +9,19 @@ import { passKeys, useBulkPassAction } from './api.ts';
 import { useStartBulkRun } from './find-api.ts';
 import { canonical } from './find-query.ts';
 import { fingerprint, newKey } from './format.ts';
-import { UNVOID_REFUSED, unvoidSummary } from './unvoid-copy.ts';
+import { UNVOID_INVALID, UNVOID_REFUSED, unvoidSummary } from './unvoid-copy.ts';
 
 export type BulkAction = 'void' | 'unvoid' | 'send_email' | 'remove';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** What a request refused whole says: nothing ran, so nothing needs checking. */
+function refusal(action: BulkAction, error: unknown): string | undefined {
+  if (!isApiError(error)) return undefined;
+  if (error.status === 403) return errorMessage(error);
+  if (action !== 'unvoid') return undefined;
+  return UNVOID_REFUSED[error.code] ?? (error.status === 422 ? UNVOID_INVALID : undefined);
+}
 
 /**
  * The selection bar's one action runner: filter selections over the inline limit start a
@@ -58,7 +66,8 @@ export function useSelectionRun({
         })
         .catch(async (error: unknown) => {
           await queryClient.invalidateQueries({ queryKey: passKeys.all });
-          throw error;
+          const refused = refusal(action, error);
+          throw refused ? new UserMessageError(refused) : error;
         });
       if (!stillCurrent()) return;
       onRun?.(run.id);
@@ -82,8 +91,7 @@ export function useSelectionRun({
         // Nothing ran: the count moved, and the message already says what to check.
         if (isApiError(error) && error.code === 'SELECTION_CHANGED')
           throw new UserMessageError(error.message);
-        // Refused whole: nothing ran, so there is nothing to check.
-        const refused = isApiError(error) ? UNVOID_REFUSED[error.code] : undefined;
+        const refused = refusal(action, error);
         if (refused) throw new UserMessageError(refused);
         throw new UserMessageError(
           `${errorMessage(error)} Some selected passes may already have been processed. Check their status before retrying.`,

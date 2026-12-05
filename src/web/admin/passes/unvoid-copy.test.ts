@@ -28,7 +28,7 @@ describe('unvoidSummary', () => {
 
   it('has one sentence for a request the server refused whole', () => {
     expect(UNVOID_REFUSED.VOIDED_BY_NEEDS_CONNECTION).toBe(
-      'Voided by needs a connection. Filter by one connection and try again.',
+      'Choose one connection first, then try again.',
     );
   });
 });
