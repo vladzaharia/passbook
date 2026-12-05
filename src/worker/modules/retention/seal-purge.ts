@@ -1,7 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { deleteScansByIdStmt, testScanIdsBefore } from '../scan/repo-scans.ts';
-import { signPurge } from '../scan/retention-seal.ts';
+import { sealHash, signPurge } from '../scan/retention-seal.ts';
 import { goneSealsOfPurgedOrg, purgeStmts, type SealRow, sealsOf } from './repo-seal-purge.ts';
 
 const SLICE = 1000;
@@ -67,11 +67,14 @@ export async function sealPurgeStmts(
     if (signable(s, w)) groups.set(s.org_id, [...(groups.get(s.org_id) ?? []), s]);
   const out: D1PreparedStatement[] = [];
   for (const [orgId, rows] of groups) {
-    const body = { orgId, mode: w.mode, cutoff: w.cutoff, seqs: rows.map((r) => r.seq), receiptId };
+    const seqs = rows.map((r) => r.seq);
+    const body = { id: ctx.ids.id(), orgId, mode: w.mode, cutoff: w.cutoff, seqs, receiptId };
     out.push(
       ...purgeStmts(ctx.env.DB, {
         ...body,
-        id: ctx.ids.id(),
+        hashes: await Promise.all(
+          rows.map((r) => sealHash(ctx.env, r.seq, r.scan_id, r.proof_mac)),
+        ),
         scanIds: rows.map((r) => r.scan_id),
         mac: await signPurge(ctx.env, body),
         needsReceipt,

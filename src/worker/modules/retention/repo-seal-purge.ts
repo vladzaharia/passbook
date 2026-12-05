@@ -6,6 +6,7 @@ export interface SealRow {
   scan_id: string;
   org_id: string;
   mode: Mode;
+  proof_mac: string;
   /** The scan's current org and mode, null once it is gone. */
   scan_org_id: string | null;
   scan_mode: Mode | null;
@@ -17,6 +18,8 @@ export interface PurgeWrite {
   mode: Mode;
   cutoff: number;
   seqs: readonly number[];
+  /** Each sequence's seal hash, in the order of `seqs`. */
+  hashes: readonly string[];
   scanIds: readonly string[];
   receiptId: string;
   mac: string;
@@ -27,7 +30,7 @@ export interface PurgeWrite {
 export const sealsOf = (db: D1Database, scanIds: readonly string[]): Promise<SealRow[]> =>
   all<SealRow>(
     db,
-    `SELECT z.seq, z.scan_id, z.org_id, z.mode, s.org_id AS scan_org_id, s.mode AS scan_mode
+    `SELECT z.seq, z.scan_id, z.org_id, z.mode, z.proof_mac, s.org_id AS scan_org_id, s.mode AS scan_mode
      FROM scan_retention_seals z LEFT JOIN scans s ON s.id = z.scan_id
      WHERE z.scan_id IN (SELECT value FROM json_each(?)) ORDER BY z.seq`,
     [JSON.stringify(scanIds)],
@@ -41,7 +44,7 @@ export const goneSealsOfPurgedOrg = (
 ): Promise<SealRow[]> =>
   all<SealRow>(
     db,
-    `SELECT z.seq, z.scan_id, z.org_id, z.mode, NULL AS scan_org_id, NULL AS scan_mode FROM scan_retention_seals z
+    `SELECT z.seq, z.scan_id, z.org_id, z.mode, z.proof_mac, NULL AS scan_org_id, NULL AS scan_mode FROM scan_retention_seals z
      WHERE z.org_id = ? AND NOT EXISTS (SELECT 1 FROM scans s WHERE s.id = z.scan_id)
        AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = z.org_id AND o.status = 'deleted' AND o.purge_started_at IS NOT NULL)
      ORDER BY z.seq LIMIT ?`,
@@ -67,9 +70,10 @@ export function purgeStmts(db: D1Database, p: PurgeWrite): D1PreparedStatement[]
       : stmt(db, `${insert} WHERE ${gone}`, [...header, JSON.stringify(p.scanIds)]),
     stmt(
       db,
-      `INSERT INTO scan_retention_purged (seq, purge_id)
-       SELECT value, ? FROM json_each(?) WHERE EXISTS (SELECT 1 FROM scan_retention_purges WHERE id = ?)`,
-      [p.id, JSON.stringify(p.seqs), p.id],
+      `INSERT INTO scan_retention_purged (seq, purge_id, n, h)
+       SELECT json_extract(e.value, '$[0]'), p.id, p.n, json_extract(e.value, '$[1]')
+       FROM json_each(?) e JOIN scan_retention_purges p ON p.id = ?`,
+      [JSON.stringify(p.seqs.map((seq, i) => [seq, p.hashes[i]])), p.id],
     ),
     stmt(
       db,

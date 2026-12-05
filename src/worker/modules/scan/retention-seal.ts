@@ -3,9 +3,11 @@ import { matches, retentionKeyEnv, sign } from './scan-retention-proof.ts';
 
 /**
  * What a purge attests: the seals of these sequences left with the scans a retention receipt deleted, inside a
- * window of one mode whose scans were all created before `cutoff`.
+ * window of one mode whose scans were all created before `cutoff`. `n` is assigned at insert and can't be
+ * signed: the purged rows carry it, and the audit requires the rows under each `n` to be exactly `seqs`.
  */
 export interface PurgeBody {
+  id: string;
   orgId: string;
   mode: Mode;
   cutoff: number;
@@ -14,6 +16,7 @@ export interface PurgeBody {
 }
 
 const purgeValue = (b: PurgeBody) => [
+  b.id,
   b.orgId,
   b.mode,
   b.cutoff,
@@ -27,9 +30,26 @@ export const signPurge = (env: object, b: PurgeBody): Promise<string> =>
 export const verifyPurge = (env: object, b: PurgeBody, mac: string): Promise<boolean> =>
   matches(retentionKeyEnv(env), 'scan-retention-purge.v1', purgeValue(b), mac);
 
+/** A seal's keyed hash: the audit sums them, so a seal rewritten or moved to another sequence changes the sum. */
+export const sealHash = (
+  env: object,
+  seq: number,
+  scanId: string,
+  proofMac: string,
+): Promise<string> => sign(retentionKeyEnv(env), 'scan-retention-seal.v1', [seq, scanId, proofMac]);
+
+export const ZERO_DIGEST = '0'.repeat(64);
+const MOD = 1n << 256n;
+
+/** `a + b` (or `a - b`) modulo 2^256 over hex: a sum of seal hashes that does not depend on order. */
+export function addDigest(a: string, b: string, minus = false): string {
+  const v = BigInt(`0x${a}`) + (minus ? -1n : 1n) * BigInt(`0x${b}`);
+  return (((v % MOD) + MOD) % MOD).toString(16).padStart(64, '0');
+}
+
 /**
  * One audit run's snapshot: the sequence high-water mark, the live seals at or below it, the newest purge, the
- * checkpoints before this one, the proofs with no seal, the findings, and the seals already reported.
+ * checkpoints before this one, the proofs with no seal, the findings, and the findings already reported.
  */
 export interface CheckpointBody {
   id: string;
@@ -40,7 +60,9 @@ export interface CheckpointBody {
   prior: number;
   orphans: number;
   findings: number;
-  flagged: readonly number[];
+  /** The sum of the hashes of the live seals at or below `maxSeq` once purges up to `purgeN` took theirs. */
+  digest: string;
+  flagged: readonly string[];
 }
 
 const checkpointValue = (b: CheckpointBody) => [
@@ -52,6 +74,7 @@ const checkpointValue = (b: CheckpointBody) => [
   b.prior,
   b.orphans,
   b.findings,
+  b.digest,
   [...b.flagged],
 ];
 
