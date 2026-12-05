@@ -7,6 +7,7 @@ import type { SqlValue } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
+import { recordAudit } from '../audit/service.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import { refuseCapped } from './approver-cap.ts';
 import type { ScanActor } from './guard.ts';
@@ -272,6 +273,16 @@ export async function cancelHelp(
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);
   if (!after) throw stale();
   ctx.log.info('scan.help.cancelled', { orgId: row.org_id, code: row.topic });
+  if (row.state === 'approved')
+    await recordAudit(ctx, {
+      orgId: row.org_id,
+      actorType: actor.actor.type,
+      actorId: actor.actor.id,
+      action: 'scan.help.withdrawn',
+      targetType: 'scan_help_request',
+      targetId: id,
+      detail: { topic: row.topic, requesterScannerId: row.requester_scanner_id },
+    });
   await ringHelp(
     ctx,
     actor,

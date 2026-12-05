@@ -34,6 +34,12 @@ describe('kiosk_admit bounds', () => {
       [h.id],
     );
     expect(after).toMatchObject({ state: 'cancelled', ...before });
+    const audit = await first<{ n: number }>(
+      kit.env.DB,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'scan.help.withdrawn' AND target_id = ?",
+      [h.id],
+    );
+    expect(audit?.n).toBe(1);
   });
 
   it('the remote approval needs a Manager when the kiosk override role is Manager', async () => {
