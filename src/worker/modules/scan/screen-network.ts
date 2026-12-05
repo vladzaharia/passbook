@@ -52,8 +52,10 @@ export async function setScreenNetwork(
   if (device.mode !== session.mode) throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
-  const before = screenNetworkOf(device.settings)?.cidrs ?? [];
-  if (input.previous !== undefined && input.previous.join(',') !== before.join(','))
+  const prior = screenNetworkOf(device.settings);
+  // null: the stored list is unreadable; the audit records it as such.
+  const before = prior?.cidrs ?? null;
+  if (input.previous !== undefined && String(input.previous) !== String(before))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   validateNetworkList(input.cidrs, 'screen');
   const stored = JSON.parse(device.settings) as Record<string, unknown>;

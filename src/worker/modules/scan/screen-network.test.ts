@@ -64,6 +64,37 @@ describe('a concurrent edit', () => {
   });
 });
 
+describe('an unreadable stored list', () => {
+  const breakList = (id: string) =>
+    run(fx.kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
+      JSON.stringify({ network: { cidrs: 'nope' } }),
+      id,
+    ]);
+
+  it('is audited as unreadable and replaced by a saved list', async () => {
+    const id = await deviceAs('monitor', 'lock-unreadable');
+    await breakList(id);
+    expect((await put(id, { cidrs: [], previous: null })).status).toBe(200);
+    const row = await first<{ detail: string }>(
+      fx.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'scan.screen.network_update' AND target_id = ?",
+      [id],
+    );
+    expect(JSON.parse(row?.detail ?? '{}')).toEqual({ before: null, after: [] });
+  });
+
+  it('refuses a save made against an unreadable list once another admin saved a list', async () => {
+    const id = await deviceAs('monitor', 'lock-unreadable-race');
+    await breakList(id);
+    expect((await put(id, { cidrs: LAN })).status).toBe(200);
+    expect((await put(id, { cidrs: [], previous: null })).status).toBe(409);
+    expect((await put(id, { cidrs: [], previous: [] })).status).toBe(409);
+    expect((await put(id, { cidrs: [], previous: LAN })).status).toBe(200);
+    await breakList(id);
+    expect((await put(id, { cidrs: [], previous: [] })).status).toBe(409);
+  });
+});
+
 describe('the lock across a device type switch', () => {
   it('refuses a switch to a kiosk while the screen list is unreadable', async () => {
     const id = await deviceAs('monitor', 'carry-unreadable');

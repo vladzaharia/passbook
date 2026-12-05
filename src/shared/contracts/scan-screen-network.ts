@@ -13,8 +13,8 @@ export type ScreenNetwork = z.infer<typeof ScreenNetworkSchema>;
 /** `PUT /scanning-sessions/{id}/devices/{deviceId}/network`: replaces the list. */
 export const ScreenNetworkUpdateSchema = ScreenNetworkSchema.extend({
   revision: TimestampSchema.optional(),
-  /** The list the caller loaded; a different stored list is a conflict. */
-  previous: z.array(CidrSchema).max(20).optional(),
+  /** The list the caller loaded, null for an unreadable one; a different stored list is a conflict. */
+  previous: z.array(CidrSchema).max(20).nullable().optional(),
 });
 
 /**
