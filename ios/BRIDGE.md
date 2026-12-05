@@ -63,7 +63,8 @@ Both web views (scanner and customer display) use a dedicated `WKWebsiteDataStor
 
 ## Legacy NDEF session
 
-`nfcRead` on the legacy NDEF session used to end with `cancelled` on wire v1. It now emits a v2 `nfc-tag` scan with `tech: "unknown"` and no `uid`; on v1 it still emits `cancelled`. Pages that need a uid must use `tagRead`.
+`nfcRead` reads through the tag reader on v2 when tag reading is available, so the `nfc-tag` scan carries `uid`, `uidRandom` and `tech` like `tagRead`; on v1 it still emits `cancelled`.
+The legacy NDEF session (`tech: "unknown"`, no `uid`) runs only when tag reading is unavailable.
 
 ## On-tag records
 

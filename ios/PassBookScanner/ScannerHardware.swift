@@ -18,6 +18,14 @@ final class ScannerHardware {
 
     init() {
         // A wedge scanner appears as a hardware keyboard; report it when it connects or goes away.
+        startTagReader = { [weak self] id, prompt, timeoutMs in
+            guard let self else { return }
+            TagReader.start(owner: self, id: id, prompt: prompt, timeoutMs: timeoutMs)
+        }
+        startLegacyNFC = { [weak self] in
+            guard let self else { return }
+            NFCReader.start(owner: self)
+        }
         for name in [NSNotification.Name.GCKeyboardDidConnect, .GCKeyboardDidDisconnect] {
             let token = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.onChange?() }
@@ -81,7 +89,7 @@ final class ScannerHardware {
         // The TAG entitlement is not detectable at runtime (no public API; embedded.mobileprovision is absent
         // from App Store builds), so check-archive.sh verifies it at build time. Without it begin() fails and the
         // read answers cancelled.
-        return tagsEnabled && TagReader.available ? ["ndef", "tag-uid"] : ["ndef"]
+        return tagsEnabled && tagReadingAvailable() ? ["ndef", "tag-uid"] : ["ndef"]
     }
 
     func start() { onChange?() }
@@ -96,8 +104,18 @@ final class ScannerHardware {
         readingNFC = value
         onChange?()
     }
-    func readNFC() { NFCReader.start(owner: self) }
-    func readTag(id: String, prompt: String, timeoutMs: Int) { TagReader.start(owner: self, id: id, prompt: prompt, timeoutMs: timeoutMs) }
+    /// Seams for tests; the defaults are Core NFC.
+    var tagReadingAvailable: () -> Bool = { TagReader.available }
+    var startTagReader: (String, String, Int) -> Void = { _, _, _ in }
+    var startLegacyNFC: () -> Void = {}
+    /// Tag reading (uid, tech) is on for this page: `nfcRead` then goes through the tag reader, not the NDEF session.
+    var nfcReadUsesTagReader: Bool { tagsEnabled && tagReadingAvailable() }
+    func readNFC() {
+        if nfcReadUsesTagReader { readTag(id: UUID().uuidString, prompt: Self.nfcReadPrompt, timeoutMs: Self.nfcReadTimeoutMs) } else { startLegacyNFC() }
+    }
+    static let nfcReadPrompt = "Hold near a supported NFC tag."
+    static let nfcReadTimeoutMs = 60000
+    func readTag(id: String, prompt: String, timeoutMs: Int) { startTagReader(id, prompt, timeoutMs) }
     func cancelTag(id: String) { TagReader.cancel(id: id) }
     func requestCameraPermission(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
