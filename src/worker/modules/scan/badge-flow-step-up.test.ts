@@ -245,3 +245,23 @@ describe('step-up lifetime', () => {
     expect((await f.bound(d)).staff_step_level).toBeNull();
   });
 });
+
+describe('session deadline', () => {
+  it('GET /session carries the deadline: absent before, last gesture plus 15 minutes, moved by an action', async () => {
+    const { d } = await signedIn();
+    const assurance = async () =>
+      (
+        await f.body<{ staff: { assurance: { stepLevel?: string; stepUntil?: number } } }>(
+          await f.session(d),
+        )
+      ).staff.assurance;
+    expect((await assurance()).stepUntil).toBeUndefined();
+    expect((await f.stepUp(d, { pin: PIN })).status).toBe(200);
+    const raisedAt = f.kit.clock.now();
+    expect(await assurance()).toMatchObject({ stepLevel: 'high', stepUntil: raisedAt + 15 * MIN });
+    f.kit.clock.advance(5 * MIN);
+    expect((await assurance()).stepUntil).toBe(raisedAt + 15 * MIN);
+    expect((await f.act(d)).status).toBe(200);
+    expect((await assurance()).stepUntil).toBe(f.kit.clock.now() + 15 * MIN);
+  });
+});
