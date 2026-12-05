@@ -101,7 +101,8 @@ export function coachView(
   if (!step || snap.run.status !== 'running') return null;
   const words = WORDS[step.id];
   if (!words) return null;
-  const turn = snap.turnLeft;
+  // A turn that ends on one decision (Approval practice) has one left until it is made.
+  const turn = snap.turnLeft ?? (step.kind === 'turn' ? 1 : null);
   return {
     stepId: step.id,
     kind: step.kind,

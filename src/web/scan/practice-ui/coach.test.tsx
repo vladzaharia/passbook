@@ -175,3 +175,13 @@ describe('the Your call consequence line', () => {
     expect(w?.happened?.lines[0]).toMatch(/not let in/);
   });
 });
+
+describe('the approval turn line', () => {
+  it('says one decision is left, never the undo minutes', () => {
+    const v = coachView(snapshotAt(5, 'test', 'approval'), 'a gym', 5);
+    expect(v?.stepId).toBe('approval.your_turn');
+    expect(v?.instruction).toContain('1 left.');
+    expect(v?.instruction).not.toContain('5 left');
+    expect(v?.counter).toBe('Your turn · 1 left');
+  });
+});
