@@ -76,7 +76,7 @@ describe('a program hold', () => {
     ]);
     return { d, body, id };
   }
-  const state = (id: string, sql: string, ...args: unknown[]) =>
+  const state = (id: string, sql: string, ...args: (string | number)[]) =>
     run(h.db(), `UPDATE nfc_tag_programs SET ${sql} WHERE id = ?`, [...args, id]);
 
   it('maps purpose rekey, and omits it for blank', async () => {
