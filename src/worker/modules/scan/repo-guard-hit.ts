@@ -17,7 +17,7 @@ export function hitStatements(
     stmt(
       db,
       `SELECT revoked_at, credential_epoch, config_epoch, staff_id, staff_since, staff_auth_epoch,
-         staff_seen_at, staff_confirmed_at, staff_until, paused_at, staff_via, staff_badge_id,
+         staff_seen_at, staff_confirmed_at, staff_until, paused_at, staff_via, staff_factor, staff_pin_kind, staff_badge_id,
          staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level,
          staff_step_seen_at, token_hash, csrf_secret,
          ${HAS_SCREENS_SQL} AS has_screens,

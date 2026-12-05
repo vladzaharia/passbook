@@ -237471,9 +237471,9 @@
                   "deviceName": "Front desk tablet",
                   "needsLevel": "low",
                   "summary": {
-                    "action": "issue",
-                    "amount": 14,
-                    "max": 2,
+                    "action": "Let in again",
+                    "amount": null,
+                    "max": null,
                     "reason": "Already scanned today.",
                     "holder": "Ada Example",
                     "device": "iPhone 15"
@@ -237507,9 +237507,16 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "NOT_FOUND",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]

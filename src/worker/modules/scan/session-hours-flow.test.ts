@@ -181,6 +181,11 @@ describe('closed sessions, more doors', () => {
     f.kit.clock.set(at(3, 23));
     const res = await f.kit.post(s.headers, '/staff', { staffId: door.id, pin: door.pin });
     expect(res.status).toBe(200);
+    expect(
+      await first(f.kit.env.DB, 'SELECT staff_factor, staff_pin_kind FROM scanners WHERE id = ?', [
+        s.id,
+      ]),
+    ).toEqual({ staff_factor: 'staff-pin', staff_pin_kind: 'staff' });
     const { pass } = await f.pass();
     expect(await code(await doAct(s, codeOf(pass)))).toBe('SCANNING_SESSION_CLOSED');
   });
