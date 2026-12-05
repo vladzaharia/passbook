@@ -6,7 +6,7 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const between = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** Modules pop on their own clocks: 450 ms +-20 %, a random 0.25 to 1 s gap, at most half out at once. Nothing is scheduled while reduced motion is on or the mark is off screen. */
-function shimmer(svg: SVGElement, stage: HTMLElement, alive: () => boolean): void {
+function shimmer(svg: SVGElement, stage: HTMLElement, alive: () => boolean): () => void {
   const mods = [...svg.querySelectorAll<SVGElement>('.lc-m')];
   const cols = (svg.getAttribute('data-beat') ?? '').split(',').filter(Boolean);
   const cap = Math.max(1, Math.floor(mods.length / 2));
@@ -42,23 +42,30 @@ function shimmer(svg: SVGElement, stage: HTMLElement, alive: () => boolean): voi
       setTimeout(() => tick(m), between(250, 1000));
     }
   };
-  new IntersectionObserver((es) => {
+  const io = new IntersectionObserver((es) => {
     seen = es.some((e) => e.isIntersecting);
     start();
-  }).observe(stage);
+  });
+  io.observe(stage);
   still.addEventListener('change', start);
+  return () => {
+    io.disconnect();
+    still.removeEventListener('change', start);
+  };
 }
 
 /** The animated mark: the ring laps on CSS, the modules pop on their own random clocks. */
 export function drawLiveCode(stage: HTMLElement): void {
   let gen = 0;
+  let dispose = (): void => {};
   const draw = (): void => {
+    dispose();
     const mine = ++gen;
     stage.innerHTML = trustedHtml(
       liveCodeSvgString({ size: 168, scheme: dark.matches ? 'dark' : 'light' }),
     );
     const svg = stage.querySelector<SVGElement>('svg');
-    if (svg) shimmer(svg, stage, () => mine === gen && svg.isConnected);
+    if (svg) dispose = shimmer(svg, stage, () => mine === gen && svg.isConnected);
   };
   draw();
   dark.addEventListener('change', draw);
