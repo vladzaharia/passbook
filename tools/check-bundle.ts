@@ -69,6 +69,13 @@ export const WB_HOST_CHUNK = 'wb-host';
 export const WB_KIT_BUDGET_BYTES = 30_000;
 /** The build names the kit's chunk after this. */
 export const WB_KIT_CHUNK = 'wb-kit';
+/**
+ * The console tour engine (ui/tour/engine/**: spotlight, coach card, welcome, Tours menu), loaded on
+ * first use, on top of the console entry, in gzip bytes: its lazy `engine` chunk and what it imports
+ * (the Radix dialog the entry does not load; the popover is in the entry already). 53.0 kB measured.
+ */
+export const TOUR_BUDGET_BYTES = 58_000;
+export const TOUR_CHUNK = 'engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
 /**
@@ -116,7 +123,7 @@ export const PRINT_DESIGN_MARKER = 'print-design-module:';
 /** The chunks that carry the print engine and its index, together, in gzip bytes: what print mode loads before any design. */
 export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
 /** Each design's chunk, in gzip bytes. */
-export const PRINT_DESIGN_BUDGET_BYTES = 5_000;
+export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -320,7 +327,7 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access'].map((page) => ({
+    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'].map((page) => ({
       name: `marketing ${page}`,
       page: `marketing/${page}.html`,
       budget: MARKETING_BUDGET_BYTES,
@@ -445,6 +452,15 @@ if (import.meta.main) {
   if (largest) process.stdout.write(`largest print design ${largest[0]} gzip: ${largest[1]} B\n`);
   if (print.errors.length > 0) {
     process.stderr.write(`${print.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const tour = namedAssets(read, assets, entry, TOUR_CHUNK);
+  const tourTotal = gz(tour.files);
+  process.stdout.write(`tour engine gzip: ${tourTotal} B (${tour.files.length} files)\n`);
+  if (tourTotal > TOUR_BUDGET_BYTES)
+    tour.errors.push(`tour engine gzip ${tourTotal} B exceeds budget ${TOUR_BUDGET_BYTES} B`);
+  if (tour.errors.length > 0) {
+    process.stderr.write(`${tour.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).

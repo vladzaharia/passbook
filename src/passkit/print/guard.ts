@@ -69,9 +69,12 @@ function hits(value: string, secret: string): boolean {
   if (s.length < SUBSTRING_MIN) return joined(fold(value).split(/[^\p{L}\p{N}]+/u), s);
   const v = normalise(value);
   // An all-digit credential inside a longer number is a different number (a phone, a room).
-  if (/^\d+$/.test(s)) return new RegExp(`(?<!\\d)${s}(?!\\d)`).test(v);
+  if (/^\d+$/.test(s)) return new RegExp(`(?<!\\d)${s}(?!\\d)`).test(v.replace(GROUPING, ''));
   return v.includes(s);
 }
+
+/** Digit grouping marks left after folding: comma, apostrophes, prime and the Arabic thousands separator. */
+const GROUPING = /[,'\u2018\u2019\u02BC\u2032\u066C]/g;
 
 const list = (xs: readonly (string | null | undefined)[] | undefined): string[] =>
   (xs ?? []).filter((x): x is string => typeof x === 'string' && x.trim() !== '');

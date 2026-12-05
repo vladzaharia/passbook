@@ -1,5 +1,5 @@
 import { canonicalTagUid } from './nfc-tag-read.ts';
-import { type Type4Gate, type4GateNew, type4Observe } from './reader-allow-type4.ts';
+import { type Type4Gate, type4GateNew, type4Observe, type4Probe } from './reader-allow-type4.ts';
 import { type Type2Chip, type2ChipFromVersion } from './reader-allow-write.ts';
 import { isApduAllowed, isType2FrameAllowed, type ReaderIntent } from './reader-bridge.ts';
 
@@ -18,7 +18,10 @@ export interface ReaderVectors {
   frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: boolean }[];
   chips: [string, Type2Chip][];
   uids: [string, 'msb' | 'lsb', string, string][];
-  type4: { name: string; steps: { apdu: string; resp: string; allowed: boolean }[] }[];
+  type4: {
+    name: string;
+    steps: ({ probe: string } | { apdu: string; resp: string; allowed: boolean })[];
+  }[];
 }
 
 /** Every vector the TypeScript matcher disagrees with, as one line each. */
@@ -44,6 +47,10 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
   for (const seq of v.type4) {
     let gate: Type4Gate = type4GateNew();
     seq.steps.forEach((s, i) => {
+      if ('probe' in s) {
+        gate = type4Probe(gate, s.probe);
+        return;
+      }
       const got = isApduAllowed(s.apdu, 'write', { passThrough: true, type4: gate });
       if (got !== s.allowed) bad.push(`type4 "${seq.name}" step ${i + 1}`);
       if (s.allowed) gate = type4Observe(gate, s.apdu, s.resp);

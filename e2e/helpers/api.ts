@@ -10,7 +10,7 @@ import {
   request,
 } from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
-import { type Role, startOidcAs, stateFile } from './auth.ts';
+import { dismissTour, type Role, startOidcAs, stateFile } from './auth.ts';
 
 export const BASE = e2eOrigin;
 
@@ -74,6 +74,8 @@ export async function recentAdminState(): Promise<string> {
     const page = await context.newPage();
     await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
     await page.waitForURL(/\/admin/);
+    // Pages opened on this state must not get the console tour's welcome over them.
+    await dismissTour(page);
     mkdirSync(dirname(recentAdminFile), { recursive: true });
     const tmp = `${recentAdminFile}.${process.pid}.${Date.now()}.tmp`;
     await context.storageState({ path: tmp });

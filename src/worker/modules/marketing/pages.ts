@@ -22,7 +22,7 @@ const PAGE_MARKS = ['/assets/marketing-', '/src/web/marketing/pages/'];
  * The built page for an address, or null when the build has none. A missing file would come back
  * as the app's shell (the asset layer's SPA fallback), which must not be served as a site page.
  */
-async function builtPage(
+export async function builtPage(
   c: Ctx,
   address: Address,
 ): Promise<{ html: string; etag: string | null } | null> {
@@ -35,7 +35,7 @@ async function builtPage(
     : null;
 }
 
-function pageResponse(
+export function pageResponse(
   c: Ctx,
   page: { html: string | ReadableStream; etag: string | null },
   headers: Record<string, string>,
@@ -56,7 +56,7 @@ function pageResponse(
 }
 
 /** A page the build lacks is a 404, never the app shell the asset layer falls back to. */
-const notBuilt = async (c: Ctx) => asBrowserPage(c, notFoundHandler(c));
+export const notBuilt = async (c: Ctx) => asBrowserPage(c, notFoundHandler(c));
 
 /** /door, /blueprints, /build and /access: public, cached for five minutes. */
 export async function marketingPage(c: Ctx, address: Address): Promise<Response> {

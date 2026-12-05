@@ -23,6 +23,7 @@ import {
   type WalletMood,
 } from '../ui/index.ts';
 import { myPassesQuery } from './api.ts';
+import { BadgeSetupCard } from './badge-setup/home-card.tsx';
 import { browserDevice } from './device.ts';
 import { MyPassesStack, type StackItem } from './my-passes-stack.tsx';
 import { PassDetailPage } from './pass-detail-page.tsx';
@@ -236,6 +237,7 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
         pending={pages?.[0]?.pendingRemovals.length ?? 0}
         reissue={pages?.[0]?.reissueRequired ?? []}
       />
+      {selectedId ? null : <BadgeSetupCard />}
       {body}
     </>
   );

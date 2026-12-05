@@ -54,6 +54,8 @@
     "src/web/pass-card/forms/index.ts": ["files", "exports", "types"],
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
-    "src/web/billing/inclusions/item.ts": ["exports", "types"]
+    "src/web/billing/inclusions/item.ts": ["exports", "types"],
+    "src/web/ui/tour/tour-chip.tsx": ["files"],
+    "src/generated/tour-index.ts": ["types"]
   }
 }

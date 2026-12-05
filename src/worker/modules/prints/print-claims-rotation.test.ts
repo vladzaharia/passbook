@@ -111,7 +111,12 @@ describe('the spend and the delivery mark', () => {
     await expect(markDelivered(ctx, grant)).rejects.toMatchObject({ code: 'PRINT_CLAIM_REFUSED' });
     expect(await claimsRepo.printDelivered(db, p.pass.orgId, p.print.id)).toBe(true);
     await handleClaimedRotate(
-      { kind: 'prints.claimed_rotate', passId: p.pass.id, printId: p.print.id },
+      {
+        kind: 'prints.claimed_rotate',
+        orgId: p.pass.orgId,
+        passId: p.pass.id,
+        printId: p.print.id,
+      },
       ctx,
     );
     expect(await serialOf(p.pass.id)).not.toBe(before);

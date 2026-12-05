@@ -838,6 +838,9 @@ describe('verify email', () => {
     const email = addr();
     for (let i = 0; i < 8; i++) expect((await add(jar, csrf, email)).status).toBe(202);
     expect(links()).toHaveLength(5);
+    // The requester's change notice is not capped: one per request.
+    expect(notices()).toHaveLength(8);
+    expect(h.mail).toHaveLength(13);
   });
 
   it('refuses at confirmation when the address was taken meanwhile', async () => {

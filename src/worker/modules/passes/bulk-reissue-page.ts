@@ -3,6 +3,7 @@ import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import { recordRolloutFailure } from '../templates/repo-rollout.ts';
+import { artBudgetSpent, resetArtBudget } from './pass-art.ts';
 import { publishPass } from './publish.ts';
 import { passesForReissue } from './repo.ts';
 import {
@@ -127,7 +128,14 @@ export async function reissuePage(
     plans.set(id, planned);
     return planned;
   };
-  for (const row of rows) {
+  // Each page pays for its own art renders; once spent, the page ends and the next step renders the rest.
+  resetArtBudget(ctx);
+  let stoppedAfter: string | null = null;
+  for (const [i, row] of rows.entries()) {
+    if (i > 0 && artBudgetSpent(ctx)) {
+      stoppedAfter = rows[i - 1]?.id ?? null;
+      break;
+    }
     try {
       const release = row.release;
       if (
@@ -226,7 +234,8 @@ export async function reissuePage(
     if (result.changed > 0) await dispatchSafely(ctx);
     return result;
   }
-  if (rows.length === REISSUE_PAGE) result.nextCursor = rows[rows.length - 1]?.id ?? null;
+  if (stoppedAfter) result.nextCursor = stoppedAfter;
+  else if (rows.length === REISSUE_PAGE) result.nextCursor = rows[rows.length - 1]?.id ?? null;
   if (result.changed > 0) await dispatchSafely(ctx);
   return result;
 }
