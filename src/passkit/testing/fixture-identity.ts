@@ -99,7 +99,8 @@ export async function createFixtureIdentity(
   identity: PassIdentity = FIXTURE_IDENTITY,
   options: { now?: Date; days?: number; caDays?: number; siblings?: PassIdentity[] } = {},
 ): Promise<
-  SigningMaterial & {
+  Omit<SigningMaterial, 'privateKey'> & {
+    privateKey: string;
     identity: PassIdentity;
     siblings: { identity: PassIdentity; certificate: string; privateKey: string }[];
   }

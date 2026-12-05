@@ -12,6 +12,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
+import { assertNoSharedEgress } from './ip-egress.ts';
 import { effectiveKeyTier, mintRateTier } from './plan-rate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
@@ -120,6 +121,7 @@ function checkKindRules(
       'API_KEY_IP_TOO_BROAD',
       'ipAllow',
     );
+  assertNoSharedEgress(ipAllow);
   if (input.scopes.length === 0 && input.roles.length === 0)
     throw invalid('Pick at least one scope or role.', 'API_KEY_SCOPES_REQUIRED');
   if (kind !== 'service') {

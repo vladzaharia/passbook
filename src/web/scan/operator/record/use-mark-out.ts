@@ -3,6 +3,7 @@ import { ApiError } from '../../../lib/errors.ts';
 import { toast } from '../../../ui/toaster.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { scanId } from '../../platform/id.ts';
+import { useDeskSignal } from '../../practice-ui/desk-signal.tsx';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 
@@ -13,6 +14,7 @@ export function useMarkOut(
   name: string,
   onChange: (out: boolean) => void,
 ) {
+  const signal = useDeskSignal();
   const [busy, setBusy] = useState(false);
   const markOut = useCallback(
     async (place: string) => {
@@ -26,6 +28,7 @@ export function useMarkOut(
             onChange(false);
           });
         onChange(true);
+        signal.emit('marked_out');
       } catch (error) {
         if (error instanceof ApiError && error.code === 'NOT_INSIDE') {
           toast.info(fill(ACCESS_COPY.inside.alreadyOut, { name }));
@@ -35,7 +38,7 @@ export function useMarkOut(
         setBusy(false);
       }
     },
-    [api, passId, name, onChange],
+    [api, passId, name, onChange, signal],
   );
   return { markOut, busy };
 }

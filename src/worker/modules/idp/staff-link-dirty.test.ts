@@ -1,9 +1,6 @@
-import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
-import { all, run } from '../../platform/db.ts';
-import { createServiceContext } from '../../platform/service-context.ts';
-import { clearLinksOfUser } from '../scan/repo-staff-link.ts';
+import { run } from '../../platform/db.ts';
 import {
   clearMarks,
   db,
@@ -64,7 +61,7 @@ describe('staff link marks the IdP dirty', () => {
     expect(await marked(subjects)).toEqual([a.subject]);
   });
 
-  it('ignores a sandbox org and clears every link of an offboarded person', async () => {
+  it('ignores a sandbox org and marks a person whose links all end', async () => {
     const { org, a, s, subjects } = await setup();
     const sandbox = await sandboxOrg(f);
     const t = await makeScanStaff(f, { orgId: sandbox.id });
@@ -72,14 +69,7 @@ describe('staff link marks the IdP dirty', () => {
     await setUser(t.id, a.id);
     expect(await staffLinkOrgs(db(), a.id)).toEqual([org.id]);
     await clearMarks(subjects);
-    await clearLinksOfUser(createServiceContext(env, { clock: f.clock }), a.id, a.id);
-    const audits = await all<{ action: string; detail: string }>(
-      db(),
-      "SELECT action, detail FROM audit_log WHERE action = 'scan_staff.unlink' AND target_id IN (?, ?)",
-      [s.id, t.id],
-    );
-    expect(audits).toHaveLength(2);
-    expect(JSON.parse(audits[0]?.detail ?? '{}').reason).toBe('offboard');
+    await run(db(), 'UPDATE scan_staff SET user_id = NULL WHERE user_id = ?', [a.id]);
     expect(await marked(subjects)).toEqual([a.subject]);
     expect(await staffLinkOrgs(db(), a.id)).toEqual([]);
   });

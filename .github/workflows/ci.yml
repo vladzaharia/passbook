@@ -95,6 +95,23 @@ jobs:
         run: node tools/check-gitleaks-allowlist.ts ./gitleaks
       - name: Scan the tree
         run: ./gitleaks dir . --no-banner --redact
+      - name: Scan the PR's commits
+        # A secret added and removed within the PR is gone from the tree but stays in the history. The weekly workflow scans all of it.
+        # The range is the head not reachable from the base: the PR's own commits, and none of the base's, even after a merge of the base.
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+        run: |
+          # Commits only (no trees or blobs); git fetches what the range's diffs need on demand.
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter tree:0
+          git fetch --no-tags --filter=tree:0 origin "$HEAD_SHA" "$BASE_SHA"
+          # The job checks out the merge ref; a depth-1 checkout of the head would cut the range short.
+          found=$(git rev-list --count "$HEAD_SHA" --not "$BASE_SHA")
+          if [ "$found" -lt "$COMMITS" ]; then echo "::error::PR range has $found commits, the PR has $COMMITS: the checkout is too shallow to scan."; exit 1; fi
+          ./gitleaks git . --no-banner --redact --log-opts="$HEAD_SHA --not $BASE_SHA"
 
   check:
     # Draft and unlabelled PRs skip CI; the `ci` label on a ready PR runs it.
@@ -126,6 +143,9 @@ jobs:
       - run: timeout 180 npm ci || timeout 420 npm ci
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies, dev tools included
+        # Fails on a high or critical advisory that tools/audit-deps.ts does not list as having no fix in range.
+        run: node tools/audit-deps.ts
       # `npm run check` minus the tests, which run sharded in `test`.
       - run: npm run gen
       - run: npm run ci:lint

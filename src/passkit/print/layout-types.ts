@@ -101,6 +101,7 @@ export interface FaceCtx<D = unknown> {
   baseline?: Frame['baseline'];
   /** The frame's region aliases and `none`s (03 3.2). */
   regions?: Frame['regions'];
+  omitTo?: Frame['omitTo'];
   /** The region being laid out: block sizes are steps from its `base`, up to its `max` (03 3.3). */
   scale?: { base: number; max: number };
   /** The face's slots by id, for stacks. */

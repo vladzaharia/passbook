@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/approvals/receipts new operation",
+      "class": "additive",
+      "operationId": "scan.getScanApprovalsReceipts",
+      "op": "GET /api/v1/scan/approvals/receipts",
+      "change": "new operation",
+      "note": "New: the signed-in staff member lists the approvals their badge gave in the last 24 hours."
+    },
+    {
+      "key": "POST /api/v1/scan/approvals/{id}/not-me new operation",
+      "class": "additive",
+      "operationId": "scan.postScanApprovalsByIdNotMe",
+      "op": "POST /api/v1/scan/approvals/{id}/not-me",
+      "change": "new operation",
+      "note": "New: the signed-in staff member says an approval made with their badge was not them, with their PIN."
+    }
+  ]
+}

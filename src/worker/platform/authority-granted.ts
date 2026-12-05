@@ -1,8 +1,8 @@
 // Grant plumbing shared by authority.ts: the opaque statement type and the grant-insert SQL.
 import type { Check } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
-import { CREATOR_ORG_PURPOSE, PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
 import { HOLDER_BADGE_PIN_PURPOSE } from './authority-pin.ts';
+import { INACTIVE_OK_PLATFORM, PLATFORM_ADMIN_PURPOSES } from './authority-platform-purposes.ts';
 import {
   actorSql,
   Binds,
@@ -155,22 +155,6 @@ export function grantInsert(
 }
 
 const PURPOSE = /^(org_mode|org|platform)\.[a-z0-9_]+(\.[a-z0-9_]+)+$/;
-
-/** Purposes only a platform admin session holds: no org principal, key or job. */
-const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
-  PERSONAL_ORG_PURPOSE,
-  CREATOR_ORG_PURPOSE,
-  'org_mode.wallet.enrolment_hold',
-  'org_mode.wallet.enrolment_release',
-  'org_mode.wallet.migration_resolve',
-];
-
-/** The purposes a platform admin may run on a suspended org: offboarding ends what the user holds there. */
-const INACTIVE_OK_PLATFORM: readonly string[] = [
-  'org.member.revoke',
-  'org.developer.remove',
-  'org.org.credentials_revoke',
-];
 
 /** The scope a purpose names, checked against the principal that may hold it. */
 export function scopeOf(input: GrantInput): GrantScope {
