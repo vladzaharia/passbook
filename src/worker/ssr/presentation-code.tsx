@@ -123,5 +123,7 @@ export function presentationCodeSvg(barcode: PresentationBarcode): string | null
   const html = renderToStaticMarkup(
     <PresentationCode barcode={barcode} orgName="" label={HOLDER_COPY.passCode} />,
   );
-  return /<svg[\s\S]*<\/svg>/.exec(html)?.[0] ?? null;
+  const svg = /<svg[\s\S]*<\/svg>/.exec(html)?.[0];
+  // Standalone SVG (image or data URL) renders blank without the namespace.
+  return svg ? svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') : null;
 }
