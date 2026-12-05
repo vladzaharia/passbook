@@ -29,6 +29,7 @@ jobs:
       actions: read # reads the ci run's jobs
     outputs:
       deployed: ${{ steps.release.outputs.deployed }}
+      previous: ${{ steps.before.outputs.version }}
     steps:
       - name: Check Cloudflare secrets
         id: secrets
@@ -220,28 +221,9 @@ jobs:
         if: steps.deploy.outcome == 'success'
         run: echo "deployed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Smoke checks
-        id: smoke
-        if: steps.deploy.outcome == 'success'
-        run: |
-          status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1"; }
-          fail=0
-          check() { # url expected
-            for _ in 1 2 3 4 5 6; do
-              got=$(status "$1")
-              [ "$got" = "$2" ] && break
-              sleep 10
-            done
-            if [ "$got" = "$2" ]; then echo "ok   $1 $got"; else echo "FAIL $1 expected $2 got $got"; fail=1; fi
-          }
-          for p in / /door /blueprints /build /access /login /admin /developers /scan; do check "$BASE$p" 200; done
-          check "$BASE/api/v1/orgs" 401
-          check https://developers.passbook.mobile/ 308
-          check https://wallet.plrs.im/ 308
-          exit $fail
-
       - name: Summary
         if: always() && steps.order.outputs.run == 'true'
+        timeout-minutes: 3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -249,7 +231,6 @@ jobs:
           PENDING: ${{ steps.before.outputs.pending }}
           FIRST: ${{ steps.first.outputs.flag }}
           DEPLOYED: ${{ steps.deploy.outcome }}
-          SMOKE: ${{ steps.smoke.outcome }}
         run: |
           now=$(npx wrangler deployments list --json 2>/dev/null | node -e '
             let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
@@ -260,21 +241,14 @@ jobs:
             });')
           {
             echo "## Deploy ${SHA:0:9}"
-            echo "- Deploy: ${DEPLOYED}; smoke checks: ${SMOKE:-skipped}"
+            echo "- Deploy: ${DEPLOYED}"
             echo "- Mode: ${FIRST:-versions upload and promote}"
             echo "- Worker version now serving: \`$now\`"
             echo "- Migrations pending before deploy: ${PENDING:-none}"
-            if [ "$DEPLOYED" = success ] && [ "$SMOKE" != success ]; then
-              echo
-              echo "**Smoke checks failed.** Rollback is manual. Migrations are forward-only, so roll forward when you can; the previous version is a degraded fallback:"
-              echo
-              echo "    npx wrangler rollback ${PREVIOUS_VERSION} --message 'smoke failure ${SHA:0:9}'"
-            else
-              echo "- Previous version (for \`npx wrangler rollback <id>\`): \`${PREVIOUS_VERSION}\`"
-            fi
+            echo "- Previous version (for \`npx wrangler rollback <id>\`): \`${PREVIOUS_VERSION}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The only job with a write token. Moves the tag once the deploy and the tail check succeeded; later smoke failures do not hold it back.
+  # The only job with a write token and no environment. Moves the tag once the deploy and the tail check succeeded.
   mark-deployed:
     needs: deploy
     if: ${{ always() && needs.deploy.outputs.deployed == 'true' }}
@@ -290,3 +264,41 @@ jobs:
         run: |
           git tag -f deployed/production "$SHA"
           git push --force origin refs/tags/deployed/production
+
+  smoke:
+    needs: [deploy, mark-deployed]
+    if: ${{ always() && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Smoke checks
+        id: smoke
+        env:
+          PREVIOUS_VERSION: ${{ needs.deploy.outputs.previous }}
+        run: |
+          status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1"; }
+          fail=0
+          check() { # url expected
+            for _ in 1 2 3 4 5 6; do
+              got=$(status "$1")
+              [ "$got" = "$2" ] && break
+              sleep 10
+            done
+            if [ "$got" = "$2" ]; then echo "ok   $1 $got"; else echo "FAIL $1 expected $2 got $got"; fail=1; fi
+          }
+          for p in / /door /blueprints /build /access /login /admin /developers /scan; do check "$BASE$p" 200; done
+          check "$BASE/api/v1/orgs" 401
+          check https://developers.passbook.mobile/ 308
+          check https://wallet.plrs.im/ 308
+          if [ "$fail" != 0 ]; then
+            {
+              echo "## Smoke checks failed ${SHA:0:9}"
+              echo "Rollback is manual. Migrations are forward-only, so roll forward when you can; the previous version is a degraded fallback:"
+              echo
+              echo "    npx wrangler rollback ${PREVIOUS_VERSION} --message 'smoke failure ${SHA:0:9}'"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $fail
+
