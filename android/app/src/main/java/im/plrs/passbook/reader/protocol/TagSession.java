@@ -56,7 +56,7 @@ public final class TagSession {
     private String chip = "unknown";
     private Integer ccSize;
     private Gate gate = Gate.fresh();
-    /** E(RndB) of the AES authentication the card just answered; judged against the next frame, then forgotten. */
+    /** E(RndB) of the AES authentication the card just answered; kept until the session ends or another 90 71 answers; Ev2ZeroKey.UNJUDGED for a non-16-byte part one. */
     private byte[] challenge;
 
     public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
@@ -157,7 +157,8 @@ public final class TagSession {
             synchronized (this) {
                 if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 responses.add(response);
-                challenge = Ev2ZeroKey.challengeOf(apdu, response);
+                byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
+                if (c != null) challenge = c;
                 gate = ApduAllowList.observe(gate, apdu, response);
             }
             if (!response.endsWith("9000") && !response.endsWith("9100")) break;

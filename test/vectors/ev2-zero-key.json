@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "format": "Cases for AuthenticateEV2First first-keying detection. challenge is E(RndB), 16 bytes hex, the card's answer to 90 71 (part one). part2 is E(RndA||RndB'), 32 bytes hex, the data of the reader's 90 AF frame. Decrypt both with AES-128-CBC, no padding, zero IV, under the all-zero key. zeroKey is true only when part2 has 32 bytes and its last 16 bytes equal RndB rotated left by one byte. A true result means the shell refuses the session before part two reaches the card; false means it passes. Hex is upper case.",
+  "format": "Cases for AuthenticateEV2First first-keying detection. challenge is E(RndB), 16 bytes hex, the card's answer to 90 71 (part one). part2 is E(RndA||RndB'), 32 bytes hex, the data of the reader's 90 AF frame. Decrypt both with AES-128-CBC, no padding, zero IV, under the all-zero key. zeroKey is true only when part2 has 32 bytes and its last 16 bytes equal RndB rotated left by one byte. A true result means the shell refuses the session before part two reaches the card; false means it passes. Hex is upper case. frames: sequences of steps {apdu, response, expect[, batch]} for the session relay (upper-case hex). The card answers each sent apdu with response. A step is a part one when apdu is 90 71 00 00 02 00 00 00 (any 90 71 frame; 90 AA with a 16-byte answer counts too) and the answer is 91AF. Rules: (1) A 91AF answer to 90 71 with exactly 16 data bytes stores E(RndB) as the challenge; a 91AF answer with any other length stores an unjudgeable marker. Any other exchange leaves the stored value as it is. The value is cleared when the session ends. (2) A frame 90 AF 00 00 20 + 32 bytes + optional 00 (37 or 38 bytes in all) is refused, never sent, when the stored value is the marker, or when a stored challenge and the 32 bytes give a zeroKey true result. With nothing stored it passes. (3) Refusal answers the op with refused APDU_REFUSED (the responses so far), ends the session and sends tagLost. expect: challenge = sent, and the stored value changes; sent = sent, nothing refused; refused = not sent, the op is refused, the session ends; skipped = never reached. batch true puts the step in the same apdu op as the step before it; the relay stops at the first answer that does not end 9000 or 9100, 91AF included, so a batched part two is skipped. Steps without batch are separate ops.",
   "cases": [
     {
       "name": "zero key, RndB' rotated",
@@ -31,6 +31,149 @@
       "challenge": "7ACA0FD9BCD6EC7C9F97466616E6A282",
       "part2": "7ACA0FD9BCD6EC7C9F97466616E6A282",
       "zeroKey": false
+    }
+  ],
+  "frames": [
+    {
+      "name": "zero-key EV2First, 38-byte part two",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "zero-key EV2First, 37-byte part two",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "keyed EV2First passes, 38-byte part two",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "keyed EV2First passes, 37-byte part two",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "zero-key part two without a challenge is not judged",
+      "steps": [
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "batched: the relay stops at 91AF, part two is never reached",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "skipped",
+          "batch": true
+        }
+      ]
+    },
+    {
+      "name": "ISO select between part one and a zero-key part two keeps the challenge",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "00A4040007D276000085010100",
+          "response": "9000",
+          "expect": "sent"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a 17-byte part one (LRP) cannot be judged: the next part two is refused",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "017ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a new part one replaces the challenge",
+      "steps": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "9071000002000000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
     }
   ]
 }
