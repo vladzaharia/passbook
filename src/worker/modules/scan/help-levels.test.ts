@@ -67,14 +67,9 @@ describe('networked approval levels', () => {
     const { answerer, request } = await setup();
     const res = await resolve(answerer?.headers ?? {}, request.id, 'approved', request.version);
     expect(res.status).toBe(403);
-    expect(await res.json()).toMatchObject({
-      code: 'APPROVAL_LEVEL',
-      required: 'top',
-      stepUp: false,
-    });
-    expect(['low', 'medium', 'high']).toContain(
-      ((await res.clone().json()) as { have: string }).have,
-    );
+    const out = (await res.json()) as { have: string };
+    expect(out).toMatchObject({ code: 'APPROVAL_LEVEL', required: 'top', stepUp: false });
+    expect(['low', 'medium', 'high']).toContain(out.have);
     await approveLevel('medium');
   });
 
@@ -156,6 +151,6 @@ describe('a spent override closes the networked request', () => {
       'SELECT state, resolved_by FROM scan_help_requests WHERE id = ?',
       [request.id],
     );
-    expect(after).toEqual({ state: 'handled', resolved_by: 'on_device' });
+    expect(after).toEqual({ state: 'handled', resolved_by: 'requester' });
   });
 });

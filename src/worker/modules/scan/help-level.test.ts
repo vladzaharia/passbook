@@ -45,6 +45,24 @@ describe('the level a networked responder holds', () => {
     expect(responderCredential(responder)).toEqual({ factor: 'staff-pin', pin: 'staff' });
   });
 
+  it('a step-up is offered to a badge binding when High reaches the minimum, never to a PIN or at top', async () => {
+    const badge = { orgId: bk.kit.org.id, scanner: { staffVia: 'badge' } } as unknown as Parameters<
+      typeof requireNetworkedLevel
+    >[1];
+    const seen: Record<string, [boolean, boolean]> = {};
+    for (const level of ['medium', 'high', 'top']) {
+      await run(
+        bk.db,
+        "INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.levels.approve', ?, 1) ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value",
+        [`org:${bk.kit.org.id}`, JSON.stringify(level)],
+      );
+      const onBadge = await requireNetworkedLevel(bk.kit.ctx, badge, responder);
+      const onPin = await requireNetworkedLevel(bk.kit.ctx, actorOf(), responder);
+      seen[level] = [onBadge.canStepUp, onPin.canStepUp];
+    }
+    expect(seen).toEqual({ medium: [true, false], high: [true, false], top: [false, false] });
+  });
+
   it('meets low and medium; a staff PIN is not high or top', async () => {
     await run(
       bk.db,

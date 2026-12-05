@@ -21,7 +21,7 @@ export async function closeHelpOnDevice(
       const done = await transitionHelp(
         ctx.env.DB,
         { ...at, from: ['open', 'claimed'] },
-        { state: 'handled', resolved_by: 'on_device', decided_at: now },
+        { state: 'handled', resolved_by: 'requester', decided_at: now },
       );
       if (!done) continue;
       ctx.log.info('scan.help.handled', { orgId: actor.orgId, code: 'on_device' });
