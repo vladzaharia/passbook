@@ -22,8 +22,7 @@ import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { holderPassJson } from '../passes/rolling-holder.ts';
-import { stripScanCode } from '../passes/scan-code-at-rest.ts';
-import { readStoredPassJson } from '../passes/stored-pass-json.ts';
+import { readStoredPassJson, stripStored } from '../passes/stored-pass-json.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
@@ -146,8 +145,8 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   }
   // A rolling pass's mail never carries the static scan code (D11).
   // The mail holds neither the code nor its stored placeholder.
-  const passJson = stripScanCode(
-    await holderPassJson(db, pass, readStoredPassJson(artifact.pass_json), ctx.log),
+  const passJson = stripStored(
+    await holderPassJson(ctx, pass, readStoredPassJson(artifact.pass_json)),
   );
   let plainToken: string | null;
   try {

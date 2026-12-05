@@ -3,7 +3,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
-import { openStored } from './stored-pass-json.ts';
+import { assertCodeForSentinel, openStored, scanCodeOf } from './stored-pass-json.ts';
 
 type Db = D1Database;
 
@@ -41,7 +41,9 @@ export function holderProjection<T extends BarcodeJson>(
   rolling: boolean,
   logTo?: HolderLog,
 ): T {
-  if (!rolling || !scanCode) return json;
+  if (!rolling) return json;
+  assertCodeForSentinel(json, scanCode);
+  if (!scanCode) return json;
   // The stored form holds the sentinel where the code sits; it is dropped and stripped like the code.
   const needles = [scanCode, SCAN_CODE_SENTINEL];
   const out: BarcodeJson = { ...json };
@@ -65,28 +67,33 @@ export function holderProjection<T extends BarcodeJson>(
   return withheld ? ({} as T) : redacted;
 }
 
-/** `holderProjection` for one pass, reading whether it rolls. */
+/** `holderProjection` for one pass, reading whether it rolls; the code is the revealed one, whatever the column holds. */
 export async function holderPassJson<T extends BarcodeJson>(
-  db: Db,
+  ctx: Pick<ServiceContext, 'env' | 'log'>,
   pass: { id: string; orgId: string; scanCode: string | null },
   json: T,
-  log: HolderLog['log'],
 ): Promise<T> {
-  const rolling = (await isRollingPass(db, [pass.id])).has(pass.id);
-  return holderProjection(json, pass.scanCode, rolling, { log, orgId: pass.orgId });
+  const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
+  if (!rolling) return json;
+  return holderProjection(json, await scanCodeOf(ctx, pass), true, {
+    log: ctx.log,
+    orgId: pass.orgId,
+  });
 }
 
 /**
  * The pass.json a holder surface shows, from the stored form: a rolling pass's view never carries the
- * static code (`holderProjection`), any other carries the code opened from its seal.
+ * static code (`holderProjection`), any other carries the code opened from its seal. `code` is the
+ * pass's already revealed code (`undefined` to reveal it here), so a caller that needs it too reveals once.
  */
 export async function holderViewJson(
   ctx: Pick<ServiceContext, 'env' | 'log'>,
   pass: { id: string; orgId: string; scanCode: string | null },
   stored: StoredPassJson,
   rolling: boolean,
+  code?: string | null,
 ): Promise<PassJson> {
-  return rolling
-    ? holderProjection<PassJson>(stored, pass.scanCode, true, { log: ctx.log, orgId: pass.orgId })
-    : openStored(ctx, pass, stored);
+  if (!rolling) return openStored(ctx, pass, stored, code);
+  const revealed = code === undefined ? await scanCodeOf(ctx, pass) : code;
+  return holderProjection<PassJson>(stored, revealed, true, { log: ctx.log, orgId: pass.orgId });
 }

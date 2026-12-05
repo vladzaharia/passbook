@@ -108,9 +108,10 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
   }
   const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
-  const shown = json ? await holderViewJson(ctx, pass, json, rolling) : null;
+  const code = await scanCodeOf(ctx, pass);
+  const shown = json ? await holderViewJson(ctx, pass, json, rolling, code) : null;
   // A rolling pass never falls back to the static scan code (D11).
-  const fallback = rolling ? null : await scanCodeOf(ctx, pass);
+  const fallback = rolling ? null : code;
   const model = {
     barcode: shown ? barcodeOf(shown, fallback) : null,
     rolling,
