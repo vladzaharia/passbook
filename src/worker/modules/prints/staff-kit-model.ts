@@ -49,10 +49,12 @@ const round = (n: number) => Math.round(n * 100) / 100;
 /** A page being laid out: the pen measures and wraps text, the items collect what `drawItems` replays. */
 export class KitPage {
   readonly items: KitItem[] = [];
-  constructor(
-    readonly pen: Pen,
-    readonly size: { w: number; h: number },
-  ) {}
+  readonly pen: Pen;
+  readonly size: { w: number; h: number };
+  constructor(pen: Pen, size: { w: number; h: number }) {
+    this.pen = pen;
+    this.size = size;
+  }
 
   rect(
     box: Box,

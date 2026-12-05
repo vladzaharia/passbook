@@ -38,7 +38,8 @@ export function situationRows(
   const rows: Situation[] = [];
   for (const m of modules) {
     const guide = MODULE_COPY[m].guide;
-    if (guide) rows.push({ ...guide, icon: MODULE_BY_ID[m].guideIcon });
+    const icon = MODULE_BY_ID[m].guideIcon;
+    if (guide && icon) rows.push({ ...guide, icon });
   }
   for (const id of GUIDE_SITUATION_IDS)
     rows.push({ ...GUIDE_SITUATION_COPY[id], icon: GUIDE_SITUATION_ICONS[id] });

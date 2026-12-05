@@ -39,7 +39,7 @@ export function verdictShape(
 ) {
   const u = s / UNIT;
   const pnt = (p: [number, number]): [number, number] => [x + p[0] * u, y + p[1] * u];
-  const L = (a: [number, number], b: [number, number], w: number, color = WHITE) => {
+  const L = (a: [number, number], b: [number, number], w: number, color: string = WHITE) => {
     const [p, q] = [pnt(a), pnt(b)];
     page.line(p[0], p[1], q[0], q[1], color, w * u);
   };

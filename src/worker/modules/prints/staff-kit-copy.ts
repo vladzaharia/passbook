@@ -48,7 +48,13 @@ export interface DoorRow {
 }
 
 /** The "This door" rows that apply to the session's settings, in print order. */
-export function doorRows(settings: ScannerSettings, undoMinutes: number): DoorRow[] {
+export function doorRows(
+  settings: Pick<
+    ScannerSettings,
+    'letInAgain' | 'offline' | 'whenOffline' | 'showPhoto' | 'hardLimit' | 'approvals'
+  >,
+  undoMinutes: number,
+): DoorRow[] {
   const c = KIT_PRINT_COPY.doorRows;
   const rows: DoorRow[] = [
     { label: c.letInAgain.label, value: c.letInAgain.value[settings.letInAgain] },
