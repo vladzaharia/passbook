@@ -2959,8 +2959,18 @@
     { "intent": "read", "apdu": "903C0000010100", "allowed": false },
     { "intent": "read", "apdu": "90600000020000", "allowed": false },
     { "intent": "read", "apdu": "90BD000000", "allowed": false, "versionPending": true },
-    { "intent": "read", "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2", "allowed": false, "versionPending": true },
-    { "intent": "read", "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200", "allowed": false, "versionPending": true }
+    {
+      "intent": "read",
+      "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
+      "allowed": false,
+      "versionPending": true
+    },
+    {
+      "intent": "read",
+      "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+      "allowed": false,
+      "versionPending": true
+    }
   ],
   "frames": [
     { "frame": "3004", "chip": "ntag216", "allowed": true },
@@ -3747,7 +3757,11 @@
         { "apdu": "90AF000000", "resp": "9100", "allowed": false },
         { "apdu": "9060000000", "resp": "0400010100160591AF", "allowed": true },
         { "apdu": "90AF000000", "resp": "0400010100160591AF", "allowed": true },
-        { "apdu": "90AF000000", "resp": "04A1B2C3D4E5800000000000000000000000000000000000009100", "allowed": true },
+        {
+          "apdu": "90AF000000",
+          "resp": "04A1B2C3D4E5800000000000000000000000000000000000009100",
+          "allowed": true
+        },
         { "apdu": "90AF000000", "resp": "9100", "allowed": false }
       ]
     },

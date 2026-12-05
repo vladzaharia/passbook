@@ -683,7 +683,7 @@
             "expiresAt": 1060000,
             "state": "started",
             "purpose": "blank",
-            "challenge": "22222222222222222222222222222222",
+            "challenge": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
             "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
           }
         }
