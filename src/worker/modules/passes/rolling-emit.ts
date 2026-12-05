@@ -10,6 +10,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readRollingForEmit } from './repo-rolling-emit.ts';
 import { rollingKeyMaterial } from './rolling-keys.ts';
+import { atRest } from './scan-code-at-rest.ts';
 import { revealScanCode } from './scan-code-seal.ts';
 
 export type RollingChannel = 'A' | 'W' | 'S';
@@ -48,11 +49,15 @@ export async function mintRolling(
     step,
     stepStartMs: stepStartMs(step, periodS),
     periodS,
-    scanCode: (await revealScanCode(
-      ctx.env,
-      { id: pass.id, orgId: pass.orgId, scanCode: row.scanCode },
-      row.scanCodeSeal,
-    )) as string,
+    // Both switches off: the column is the code, and no seal is read.
+    scanCode:
+      atRest.column || atRest.redact
+        ? ((await revealScanCode(
+            ctx.env,
+            { id: pass.id, orgId: pass.orgId, scanCode: row.scanCode },
+            row.scanCodeSeal,
+          )) as string)
+        : row.scanCode,
   };
 }
 
