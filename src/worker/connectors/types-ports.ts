@@ -7,6 +7,9 @@ export interface ConnectionLinkedPort {
    * not synced at or after it, not in error, not bound at or after it.
    */
   unseen(after: string, limit: number, since: number): Promise<string[]>;
-  /** Linked passes, those stamped at or after `since`, and the unseen ones (as in `unseen`). */
-  counts(since: number): Promise<{ linked: number; seen: number; unseen: number }>;
+  /**
+   * Linked passes, those stamped at or after `since`, and the unseen ones (as in `unseen`), with `before`, counting only
+   * passes bound before it (and the unseen ones leave out later binds).
+   */
+  counts(since: number, before?: number): Promise<{ linked: number; seen: number; unseen: number }>;
 }

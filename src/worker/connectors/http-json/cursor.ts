@@ -23,7 +23,8 @@ export const MAX_GONE_CHARS = 280;
 /**
  * `p` page state (null: start at page one), `h` high-water mark, `m` highest seen this run, `w` wait until (ms).
  * Snapshot passes: `f` start of this pass, `g` start of the previous complete pass, `t` records listed in this
- * pass, `x` the removals phase: the last ref emitted, base64url, empty at its start.
+ * pass, `x` the removals phase: the last ref emitted, base64url, empty at its start, `z` 1 while removals are
+ * paused until the connection is edited.
  */
 export interface CursorState {
   p: PageState | null;
@@ -34,9 +35,10 @@ export interface CursorState {
   g?: number;
   t?: number;
   x?: string;
+  z?: number;
 }
 
-const NUMBERS = ['h', 'm', 'w', 'f', 'g', 't'] as const;
+const NUMBERS = ['h', 'm', 'w', 'f', 'g', 't', 'z'] as const;
 
 export function b64urlEncode(text: string): string {
   const bytes = new TextEncoder().encode(text);

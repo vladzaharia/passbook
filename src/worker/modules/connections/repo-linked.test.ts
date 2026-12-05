@@ -30,7 +30,7 @@ async function pass(
 const unseen = (after = '', limit = 50, flagged = false, org = kit.org.id, conn = connectionId) =>
   listUnseenRefsAfter(kit.env.DB, org, conn, after, limit, SINCE, flagged);
 const counts = (flagged = false, org = kit.org.id) =>
-  countLinkedSeen(kit.env.DB, org, connectionId, SINCE, flagged);
+  countLinkedSeen(kit.env.DB, org, connectionId, SINCE, undefined, flagged);
 
 describe('listUnseenRefsAfter', () => {
   it('lists passes not stamped since, with the boundary at exactly since', async () => {
@@ -107,6 +107,19 @@ describe('countLinkedSeen', () => {
     ]);
     await pass('c', 0);
     expect(await counts()).toEqual({ linked: 3, seen: 0, unseen: 1 });
+  });
+
+  it('with before, counts only passes bound before it', async () => {
+    await pass('a', SINCE);
+    const late = await pass('b', SINCE);
+    await run(kit.env.DB, 'UPDATE connection_links SET updated_at = ? WHERE local_id = ?', [
+      SINCE + 10,
+      late.id,
+    ]);
+    expect(await counts()).toEqual({ linked: 2, seen: 2, unseen: 0 });
+    expect(
+      await countLinkedSeen(kit.env.DB, kit.org.id, connectionId, SINCE, SINCE + 10, false),
+    ).toEqual({ linked: 1, seen: 1, unseen: 0 });
   });
 
   it('follows the flagged policy and is scoped to the org', async () => {

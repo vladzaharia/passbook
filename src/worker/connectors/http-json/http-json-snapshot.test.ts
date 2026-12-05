@@ -117,64 +117,64 @@ describe('http-json snapshot passes', () => {
   it('rule 19: an old cursor ends its pass without a mark, and the next complete pass only sets g', async () => {
     const s = setup(['a', 'b', 'c']);
     const old = `r2.${btoa(JSON.stringify({ p: { n: 2, k: 1 } })).replace(/=+$/, '')}`;
-    const mid = await s.run(old, 1000, ['a', 'b']);
+    const mid = await s.run(old, 10000, ['a', 'b']);
     expect(decodeCursor(mid.cursor).state).toEqual({ p: null });
-    const first = await s.run(mid.cursor, 2000, ['a', 'b']);
+    const first = await s.run(mid.cursor, 20000, ['a', 'b']);
     expect(first.missing).toEqual([]);
-    expect(decodeCursor(first.cursor).state).toEqual({ p: null, g: 2000 });
+    expect(decodeCursor(first.cursor).state).toEqual({ p: null, g: 20000 });
   });
 
   it('rule 9: a pass cut by maxPages and finished next run keeps its first start', async () => {
     const s = setup(['a', 'b', 'c'], { maxPages: 1 });
-    const cut = await s.run(null, 1000, ['a', 'b', 'c']);
-    expect(decodeCursor(cut.cursor).state).toMatchObject({ f: 1000, t: 2 });
-    const mid = await s.run(cut.cursor, 5000);
-    expect(decodeCursor(mid.cursor).state).toMatchObject({ f: 1000, t: 3 });
-    const done = await s.run(mid.cursor, 9000);
-    expect(decodeCursor(done.cursor).state).toEqual({ p: null, g: 1000 });
+    const cut = await s.run(null, 10000, ['a', 'b', 'c']);
+    expect(decodeCursor(cut.cursor).state).toMatchObject({ f: 10000, t: 2 });
+    const mid = await s.run(cut.cursor, 50000);
+    expect(decodeCursor(mid.cursor).state).toMatchObject({ f: 10000, t: 3 });
+    const done = await s.run(mid.cursor, 90000);
+    expect(decodeCursor(done.cursor).state).toEqual({ p: null, g: 10000 });
   });
 
   it('rule 10: a repeated page ends the pass incomplete, keeps g and removes nothing', async () => {
     const s = setup(['a', 'b', 'c']);
-    const one = await s.run(null, 1000, ['a', 'b', 'c']);
-    expect(decodeCursor(one.cursor).state.g).toBe(1000);
+    const one = await s.run(null, 10000, ['a', 'b', 'c']);
+    expect(decodeCursor(one.cursor).state.g).toBe(10000);
     const ignoring = setup(['a', 'b', 'c'], {}, true);
-    const seed = encodeCursor({ p: null, g: 1000 });
-    const out = await ignoring.run(seed, 2000, ['a', 'b']);
+    const seed = encodeCursor({ p: null, g: 10000 });
+    const out = await ignoring.run(seed, 20000, ['a', 'b']);
     expect(out.missing).toEqual([]);
-    expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 1000 });
+    expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 10000 });
     expect(ignoring.logs).toContain('rest.repeat_page');
   });
 
   it('rule 12: an empty list with linked passes removes nothing and notes REST_EMPTY_LIST', async () => {
     const s = setup(['a', 'b']);
-    const one = await s.run(null, 1000, ['a', 'b']);
-    const two = await s.run(one.cursor, 2000, []);
+    const one = await s.run(null, 10000, ['a', 'b']);
+    const two = await s.run(one.cursor, 20000, []);
     expect(two.missing).toEqual([]);
     expect(two.notes.join()).toContain('REST_EMPTY_LIST');
     expect(s.logs).toContain('rest.empty_list');
-    expect(decodeCursor(two.cursor).state).toEqual({ p: null, g: 2000 });
+    expect(decodeCursor(two.cursor).state).toEqual({ p: null, g: 10000 });
   });
 
   it('rule 13: a list that shares no id with the linked passes removes nothing and notes REST_NO_LINKED_MATCH', async () => {
     const s = setup(['a', 'b']);
-    const one = await s.run(null, 1000, ['a', 'b']);
-    const two = await s.run(one.cursor, 2000, ['x', 'y']);
+    const one = await s.run(null, 10000, ['a', 'b']);
+    const two = await s.run(one.cursor, 20000, ['x', 'y']);
     expect(two.missing).toEqual([]);
     expect(two.notes.join()).toContain('REST_NO_LINKED_MATCH');
     expect(s.logs).toContain('rest.no_linked_match');
-    expect(decodeCursor(two.cursor).state).toEqual({ p: null, g: 2000 });
+    expect(decodeCursor(two.cursor).state).toEqual({ p: null, g: 10000, z: 1 });
   });
 
   it('emits removals in pages of 200 with the count still to go, and moves g only at the end', async () => {
     const refs = Array.from({ length: 450 }, (_, i) => `r${String(i).padStart(3, '0')}`);
     const s = setup(['keep', ...refs]);
-    const out = await s.run(encodeCursor({ p: null, g: 1000 }), 2000, ['keep']);
+    const out = await s.run(encodeCursor({ p: null, g: 10000 }), 20000, ['keep']);
     expect(out.trace.map((p) => p.n)).toEqual([1, 0, 200, 200, 50]);
     expect(out.trace.map((p) => p.total)).toEqual([undefined, undefined, 450, 250, 50]);
-    expect(out.trace.map((p) => p.state.g)).toEqual([1000, 1000, 1000, 1000, 2000]);
+    expect(out.trace.map((p) => p.state.g)).toEqual([10000, 10000, 10000, 10000, 20000]);
     expect(out.trace[1]?.state.x).toBe('');
     expect(out.missing).toHaveLength(450);
-    expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 2000 });
+    expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 20000 });
   });
 });

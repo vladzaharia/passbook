@@ -37,7 +37,9 @@ beforeEach(async () => {
       if (detail && url.pathname !== '/v1/members') return detail();
       const page = Number(url.searchParams.get('page') ?? '1');
       if (fail?.(page)) return new Response('down', { status: 500 });
-      const items = listed.slice((page - 1) * size, page * size).map((id) => ({ id, name: id }));
+      const items = listed
+        .slice((page - 1) * size, page * size)
+        .map((id) => ({ id, name: id, email: `e-${id}` }));
       return Response.json({ items }, { headers: { 'content-type': 'application/json' } });
     },
   });
@@ -163,7 +165,7 @@ describe('http-json removals through the sync engine', () => {
     const held = await state(id);
     expect(held.x).toBe('');
     await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
-    expect(await state(id)).toEqual({ p: null, g: held.f });
+    expect(await state(id)).toEqual({ p: null, g: held.g });
     expect(kit.seams.missing).toEqual([]);
   });
 
@@ -200,6 +202,59 @@ describe('http-json removals through the sync engine', () => {
     );
     expect(rows[0]?.code).toBe('RECORD_INVALID');
     expect(await syncedAt(passes.get('m-2') ?? '')).toBeNull();
+  });
+
+  it('a guard-refused pass does not become the reference: a record missed once after it is not removed', async () => {
+    const { id, passes } = await connect('void', ids(5));
+    await sync(id, ids(5));
+    await sync(id, ids(5));
+    const reference = (await state(id)).g;
+    await sync(id, []);
+    expect((await state(id)).g).toBe(reference);
+    await sync(id, ids(4));
+    expect(kit.seams.missing).toEqual([]);
+    await sync(id, ids(4));
+    expect(missingIds(passes)).toEqual(['m-4']);
+  });
+
+  it('a wrong record ID with the passes it creates does not remove the originals; editing the ID ends the pause', async () => {
+    const wrong = listConfig({ idPointer: '/email' });
+    const { id, passes } = await connect('void', ids(3), wrong);
+    const duplicates = async () => {
+      for (const ref of ids(3).map((r) => `e-${r}`)) {
+        const dup = await linkedPass(kit, id, ref);
+        await run(kit.env.DB, 'UPDATE passes SET last_synced_at = ? WHERE id = ?', [
+          kit.clock.now(),
+          dup.id,
+        ]);
+      }
+    };
+    await sync(id, ids(3));
+    await duplicates();
+    for (let i = 0; i < 3; i++) await sync(id, ids(3));
+    expect(kit.seams.missing).toEqual([]);
+    expect((await state(id)).z).toBe(1);
+    await service.update(kit.sctx, kit.actor, id, { config: listConfig() } as never);
+    expect((await state(id)).z).toBeUndefined();
+    await sync(id, ids(2));
+    await sync(id, ids(2));
+    expect(kit.seams.missing.map((m) => m.passId)).toContain(passes.get('m-2'));
+  });
+
+  it('a pass flagged missing that is listed again is unflagged and stays active', async () => {
+    const { id, passes } = await connect('flag', ids(3));
+    await sync(id, ids(3));
+    const pass = passes.get('m-2') ?? '';
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_MISSING' WHERE id = ?", [
+      pass,
+    ]);
+    await sync(id, ids(3));
+    const row = await first<{ code: string | null; status: string }>(
+      kit.env.DB,
+      'SELECT sync_error_code AS code, status FROM passes WHERE id = ?',
+      [pass],
+    );
+    expect(row).toEqual({ code: null, status: 'active' });
   });
 
   it('rule 17: a pass bound after the previous pass started is not reported missing', async () => {

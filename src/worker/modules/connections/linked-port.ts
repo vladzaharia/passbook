@@ -27,12 +27,13 @@ export function linkedPort(
         since,
         binding.includeFlagged,
       ),
-    counts: (since) =>
+    counts: (since, before) =>
       countLinkedSeen(
         ctx.env.DB,
         binding.orgId,
         binding.connectionId,
         since,
+        before,
         binding.includeFlagged,
       ),
   };

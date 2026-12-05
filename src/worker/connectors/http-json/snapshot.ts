@@ -10,9 +10,12 @@ type Ctx = ConnectorContext<Config, Secrets>;
 type Listed = Awaited<ReturnType<NonNullable<ConnectorDefinition<Config, Secrets>['listChanges']>>>;
 
 const PAGE = 200;
+/** A stamp written by a step whose clock runs a little behind the one that started the pass still counts. */
+const SKEW_MS = 5000;
+const since = (start: number): number => start - SKEW_MS;
 const EMPTY_NOTE = 'REST_EMPTY_LIST: Removals are paused while the list comes back empty.';
 const NO_MATCH_NOTE =
-  'REST_NO_LINKED_MATCH: Removals are paused: no listed record matches a linked pass. Check the Record ID setting.';
+  "REST_NO_LINKED_MATCH: Removals stay paused until the connection's source settings or mapping change. No listed record matches a linked pass: check the Record ID setting.";
 
 /** A listing that learns of removals: a full, non-incremental list. */
 export const snapshotList = (c: Config): boolean =>
@@ -27,12 +30,13 @@ export function carry(
   ctx: Ctx,
   state: CursorState,
   listedNow: number,
-): Pick<CursorState, 'f' | 'g' | 't'> {
+): Pick<CursorState, 'f' | 'g' | 't' | 'z'> {
   if (!ctx.linked) return {};
   const f = state.f ?? (state.p === null ? ctx.now() : undefined);
   return {
     ...(f === undefined ? {} : { f, t: (state.t ?? 0) + listedNow }),
     ...(state.g === undefined ? {} : { g: state.g }),
+    ...(state.z === undefined ? {} : { z: state.z }),
   };
 }
 
@@ -41,10 +45,16 @@ export function carry(
  * go on to the removals phase, which is its own call, after this page was applied and stamped.
  */
 export function endOfPass(
-  marks: Pick<CursorState, 'f' | 'g' | 't'>,
+  marks: Pick<CursorState, 'f' | 'g' | 't' | 'z'>,
   base: Pick<CursorState, 'h' | 'w'>,
 ): { cursor: string; hasMore: boolean } {
-  const { f, g } = marks;
+  const { f, g, z } = marks;
+  if (z !== undefined) {
+    return {
+      cursor: encodeCursor({ p: null, ...base, ...(g === undefined ? {} : { g }), z }),
+      hasMore: false,
+    };
+  }
   if (f === undefined || g === undefined) {
     const mark = f ?? g;
     return {
@@ -55,10 +65,10 @@ export function endOfPass(
   return { cursor: encodeCursor({ p: null, ...base, ...marks, x: '' }), hasMore: true };
 }
 
-/** The cursor of a held removals phase that was discarded: the pass counts as done. */
+/** The cursor of a held removals phase that was discarded: the pass does not become the reference. */
 export function skipped(cursor: CursorState): CursorState | null {
   if (cursor.x === undefined) return null;
-  const g = cursor.f ?? cursor.g;
+  const { g } = cursor;
   return {
     p: null,
     ...(cursor.h === undefined ? {} : { h: cursor.h }),
@@ -68,38 +78,49 @@ export function skipped(cursor: CursorState): CursorState | null {
 
 /**
  * One page of the linked refs the last two complete passes did not list. The guards run on its first page:
- * an empty list or one that shares no ref with the linked passes (a wrong path or a renamed ID) removes
- * nothing. Either way the pass counts as complete, so `g` moves to its start only when this phase ends.
+ * an empty list, or one that shares no ref with the passes bound before the reference pass (a wrong path
+ * or a renamed ID), removes nothing and does not become the reference. A pass with no match pauses
+ * removals until the connection is edited, since the passes a wrong ID creates would soon look like a match.
+ * `g` moves to this pass's start only when the phase ends whole.
  */
 export async function gone(ctx: Ctx, state: CursorState): Promise<Listed> {
   const { linked } = ctx;
   const { f, g } = state;
   const hold = state.h === undefined ? {} : { h: state.h };
-  const done = (note?: string): Listed => ({
+  const done = (note?: string, pause?: boolean, reference = g): Listed => ({
     changes: [],
-    cursor: encodeCursor({ p: null, ...hold, ...(f === undefined ? {} : { g: f }) }),
+    cursor: encodeCursor({
+      p: null,
+      ...hold,
+      ...(reference === undefined ? {} : { g: reference }),
+      ...(pause ? { z: 1 } : {}),
+    }),
     hasMore: false,
     ...(note ? { note } : {}),
   });
   if (!linked || f === undefined || g === undefined) return done();
   if (state.x === '') {
-    const now = await linked.counts(f);
-    if (now.linked > 0 && (state.t ?? 0) === 0) {
-      ctx.log('rest.empty_list', { code: 'REST_EMPTY_LIST', linked: now.linked });
+    const old = await linked.counts(since(f), since(g));
+    if (old.linked > 0 && (state.t ?? 0) === 0) {
+      ctx.log('rest.empty_list', { code: 'REST_EMPTY_LIST', linked: old.linked });
       return done(EMPTY_NOTE);
     }
-    if (now.linked > 0 && now.seen === 0) {
-      ctx.log('rest.no_linked_match', { code: 'REST_NO_LINKED_MATCH', linked: now.linked });
-      return done(NO_MATCH_NOTE);
+    if (old.linked > 0 && old.seen === 0) {
+      ctx.log('rest.no_linked_match', { code: 'REST_NO_LINKED_MATCH', linked: old.linked });
+      return done(NO_MATCH_NOTE, true);
     }
   }
-  const total = (await linked.counts(g)).unseen;
+  const total = (await linked.counts(since(g))).unseen;
   const refs =
-    total === 0 ? [] : await linked.unseen(state.x ? b64urlDecode(state.x) : '', PAGE, g);
+    total === 0 ? [] : await linked.unseen(state.x ? b64urlDecode(state.x) : '', PAGE, since(g));
   const last = refs[refs.length - 1];
   const changes = refs.map((ref) => ({ ref, missing: true as const }));
   if (last === undefined || refs.length < PAGE) {
-    return { ...done(), changes, ...(changes.length > 0 ? { missingTotal: total } : {}) };
+    return {
+      ...done(undefined, false, f),
+      changes,
+      ...(changes.length > 0 ? { missingTotal: total } : {}),
+    };
   }
   return {
     changes,
