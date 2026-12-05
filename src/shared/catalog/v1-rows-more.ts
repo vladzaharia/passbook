@@ -127,6 +127,6 @@ export const ROWS_V1_B: readonly PricingRow[] = [
     F,
   ),
   // LiveCode rows sit last so the published rows keep their order; the table groups them by group.
-  { ...door('LiveCode', [F, F, T, T, T, T]), iconKey: 'live-code' },
+  { ...door('LiveCode', [F, F, T, T, T, T]), iconKey: 'live-code-door' },
   { ...brand('Branded LiveCode', [F, F, F, T, T, T]), iconKey: 'live-code' },
 ];
