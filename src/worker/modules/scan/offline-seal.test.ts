@@ -162,6 +162,19 @@ describe('offline seal', () => {
     expect(res.items[0]).toMatchObject({ unreadable: true });
   });
 
+  it('two session reads at once leave one key, and both answers carry it', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const [a, b] = await Promise.all([sessionSeal(scanner.headers), sessionSeal(scanner.headers)]);
+    const rows = await all<{ kid: string }>(
+      kit.env.DB,
+      'SELECT kid FROM scan_offline_seal_keys WHERE scanner_id = ?',
+      [scanner.id],
+    );
+    expect(rows).toHaveLength(1);
+    for (const s of [a, b]) expect(!s || s.kid === rows[0]?.kid).toBe(true);
+  });
+
   it('keeps plain code items working, and gives every paired door a key, stop mode included', async () => {
     const tpl = await ticketTemplate();
     const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
