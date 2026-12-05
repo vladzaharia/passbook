@@ -10,7 +10,7 @@ import { states } from './machine/fixtures.test-support.ts';
 import { fakeClock, fakeDeps } from './machine/store.test-support.ts';
 import { createScanStore } from './machine/store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
-import { installAccepted } from './operator/accepted/fixture-source.ts';
+import { installAccepted } from './operator/accepted/demo-source.ts';
 import { OperatorWorkspace } from './operator/workspace/workspace.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { FLOOR_CASES, floorApi } from './visual-operator-floor.ts';

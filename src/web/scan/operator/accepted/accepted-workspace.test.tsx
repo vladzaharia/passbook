@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setAcceptedSource } from '../../accepted/source.ts';
 import { RING_TARGET, ringAction } from '../../practice-ui/coach-ring.tsx';
 import { setup } from '../workspace/workspace.test-support.tsx';
-import { installAccepted } from './fixture-source.ts';
+import { installAccepted } from './demo-source.ts';
 
 const stack = () => screen.getByTestId('op-accepted-stack');
 

@@ -8,7 +8,7 @@ import { sessionFixture } from '../../boot/session.test-support.ts';
 import { DeskSignalContext, NO_SIGNAL } from '../../practice-ui/desk-signal.tsx';
 import { InputModeContext } from '../workspace/input-mode.ts';
 import { AcceptedDesk } from './accepted-desk.tsx';
-import { fixtureSource, installAccepted } from './fixture-source.ts';
+import { fixtureSource, installAccepted } from './demo-source.ts';
 
 const tpl = (id: string, name: string) => ({
   id,
@@ -203,10 +203,11 @@ describe('the accepted passes stack', () => {
   it('shows a quiet strip when the feed fails, and a press tries again', async () => {
     installAccepted(NAMES, true);
     view();
-    const strip = await screen.findByTestId('op-accepted-strip');
-    await waitFor(() => expect(strip).toHaveTextContent('not loaded'));
+    await waitFor(() =>
+      expect(screen.getByTestId('op-accepted-strip')).toHaveTextContent('not loaded'),
+    );
     installAccepted(NAMES);
-    fireEvent.click(strip);
+    fireEvent.click(screen.getByTestId('op-accepted-strip'));
     await screen.findByRole('button', { name: /Accepted passes/ });
   });
 });
