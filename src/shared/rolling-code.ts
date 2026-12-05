@@ -16,10 +16,12 @@ export const ROLLING_DIGITS = 8;
 export const ROLLING_LEEWAY_TARGET_S = 120;
 export const APPLE_MIN_PERIOD_S = 1800;
 export const APPLE_ACCEPTED_PERIODS = 3;
+/** `scan.rolling.interval` in seconds (D10). */
+export const ROLLING_INTERVALS = [60, 300, 600, 1800] as const;
+export type RollingInterval = (typeof ROLLING_INTERVALS)[number];
 
 const MESSAGE_LEN = 39;
 const TEXT = new TextEncoder();
-const INTERVALS: readonly number[] = [60, 300, 600, 1800];
 const EMBEDDED_RE = /PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/;
 const MAX_READ_LEN = 512;
 const NUL_EDGES = new RegExp(
@@ -28,7 +30,7 @@ const NUL_EDGES = new RegExp(
 );
 
 function checkInterval(intervalSeconds: number): void {
-  if (!INTERVALS.includes(intervalSeconds))
+  if (!(ROLLING_INTERVALS as readonly number[]).includes(intervalSeconds))
     throw new RangeError('rolling: interval must be 60, 300, 600 or 1800');
 }
 
