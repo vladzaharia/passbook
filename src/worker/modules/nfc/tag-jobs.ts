@@ -17,8 +17,8 @@ import { tagsRefusal } from './policy.ts';
 import { ownerIsActive } from './repo-enrollments.ts';
 import { passFacts } from './repo-tag-bindings.ts';
 import { creatorName } from './repo-tag-creator.ts';
-import { jobRow } from './repo-tag-jobs.ts';
-import { addJobInsert, tenantJobGrant } from './repo-tag-jobs-write.ts';
+import { jobRow, liveJobOf } from './repo-tag-jobs.ts';
+import { addJobEnd, addJobInsert, settleEnd, tenantJobGrant } from './repo-tag-jobs-write.ts';
 import { tagTarget } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { tagDeviceFor } from './tag-devices.ts';
@@ -67,6 +67,7 @@ async function checkTarget(
         );
     }
   }
+  if (input.kind === 'spares' && opt.limited) throw limitedKeyRefusal();
   if (input.kind === 'rekey') {
     if (a.mode !== 'live')
       throw new ConflictError('Rekeying is for live tags only.', 'TAG_REKEY_LIVE_ONLY');
@@ -130,6 +131,11 @@ export async function createTagJob(
   const now = ctx.clock.now();
   const id = ctx.ids.id();
   const g = tenantJobGrant(ctx, 'org_mode.nfc.tag.job_create', a);
+  // A lapsed job (or one whose creator lost authority) never blocks the device: it is ended in this grant, before
+  // the insert, pinned to the state read. Two creates racing for it: one end matches, the other's insert hits the CAS.
+  const stale = await liveJobOf(ctx.env.DB, a.orgId, a.mode, input.deviceId);
+  const ended = stale ? await settleEnd(ctx, stale) : null;
+  if (stale && ended) addJobEnd(g, stale, ended.end, true);
   addJobInsert(g, {
     id,
     kind: input.kind,
@@ -169,7 +175,7 @@ export async function createTagJob(
     { orgId: a.orgId, mode: a.mode, scannerId: input.deviceId },
     { id, expiresAt: now + TAG_JOB_PENDING_MS },
   );
-  const row = await jobRow(ctx.env.DB, id);
+  const row = await jobRow(ctx.env.DB, a.orgId, a.mode, id);
   if (!row) throw new NotFoundError('Job not found.', 'TAG_JOB_NOT_FOUND');
   return jobView(ctx, row);
 }

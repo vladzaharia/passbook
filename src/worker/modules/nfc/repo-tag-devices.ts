@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { TagWriteCapabilitySchema } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import { all } from '../../platform/db.ts';
+import { jobUnlapsedSql } from './repo-tag-jobs.ts';
 
 type Db = D1Database;
 type Caps = z.infer<typeof TagWriteCapabilitySchema>;
@@ -78,7 +79,7 @@ export async function jobDevices(
     `SELECT s.id, s.name, s.settings, ss.name AS session_name, ss.settings AS session_settings,
        (s.device_role = 'scan') AS scan_role, (d.effective_surface = 'operator') AS operator,
        (SELECT st.role FROM scan_staff st WHERE st.id = s.staff_id AND st.org_id = s.org_id AND st.disabled_at IS NULL) AS staff_role,
-       (EXISTS (SELECT 1 FROM nfc_tag_jobs j WHERE j.scanner_id = s.id AND j.state IN ('pending', 'active'))
+       (EXISTS (SELECT 1 FROM nfc_tag_jobs j WHERE j.scanner_id = s.id AND ${jobUnlapsedSql('j')})
          OR EXISTS (SELECT 1 FROM tag_enrollments e WHERE e.scanner_id = s.id AND e.state = 'pending' AND e.expires_at > ?)) AS busy,
        c.caps_json, c.reported_at,
        (SELECT max(j.created_at) FROM nfc_tag_jobs j WHERE j.scanner_id = s.id AND j.created_by_id = ?) AS last_used
@@ -88,7 +89,7 @@ export async function jobDevices(
      LEFT JOIN nfc_tag_device_caps c ON c.scanner_id = s.id AND c.org_id = s.org_id AND c.mode = s.mode
      WHERE s.org_id = ? AND s.mode = ? AND s.kind = 'device' AND s.revoked_at IS NULL
      ORDER BY s.name COLLATE NOCASE, s.id LIMIT 200`,
-    [now, creatorId, orgId, mode],
+    [now, now, creatorId, orgId, mode],
   );
   return rows.map((r) => {
     const settings = settingsOf(r.session_settings ?? r.settings);

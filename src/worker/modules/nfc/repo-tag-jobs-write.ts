@@ -1,11 +1,13 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { creatorLost } from './repo-tag-creator.ts';
-import { type JobRow, jobExpiresAt, jobRow, lapsedState } from './repo-tag-jobs.ts';
+import { type JobRow, jobExpiresAt, jobRow, lapsedState, liveJobOf } from './repo-tag-jobs.ts';
 
 export const JOB_TABLES = ['nfc_tag_jobs'] as const;
 export const JOB_CODES = { lineage: 'TAG_JOB_REVOKED', stale: 'TAG_JOB_ENDED' } as const;
@@ -135,24 +137,53 @@ export const jobStillLive = (job: Pick<JobRow, 'id' | 'state'>): Check =>
   exactlyOne('nfc_tag_jobs', { id: job.id, state: job.state }, undefined, 'stale');
 
 /**
- * D15: a device change cancels the device's live job in the caller's own grant (the type switch, revoke,
- * re-pair or replacement). The grant must name `nfc_tag_jobs` in its tables. At most one of the two
- * statements matches (one live job per device), and none when the device has no job.
+ * D15: a device change (type switch, revoke, re-pair, replacement) cancels the device's live job in the caller's own
+ * grant, with its audit row (system actor). The grant must name `nfc_tag_jobs` in its tables. The job is read
+ * first; the audit row and the end are both pinned to that job and its state, so a job that moved meanwhile gets
+ * neither, and no row is audited that was not ended.
  */
-export function cancelDeviceTagJobs(
+export async function cancelDeviceTagJobs(
+  ctx: ServiceContext,
   g: Grant,
   input: { orgId: string; mode: Mode; scannerId: string; reason: string; now: number },
-): void {
-  for (const state of ['pending', 'active'] as const)
-    g.update('nfc_tag_jobs', {
-      set: {
-        state: 'cancelled',
-        ended_at: input.now,
-        ended_by: 'system',
-        error_code: input.reason,
-      },
-      where: { scanner_id: input.scannerId, state },
-    });
+): Promise<void> {
+  const job = await liveJobOf(ctx.env.DB, input.orgId, input.mode, input.scannerId);
+  if (!job) return;
+  grantedAudit(
+    g,
+    ctx,
+    {
+      orgId: input.orgId,
+      actorType: 'system',
+      actorId: null,
+      action: 'tag.job.cancelled',
+      targetType: 'tag_job',
+      targetId: job.id,
+      detail: { jobId: job.id, scannerId: job.scannerId, kind: job.kind, reason: input.reason },
+    },
+    [exists('nfc_tag_jobs', { id: job.id, state: job.state })],
+  );
+  addJobEnd(g, job, { state: 'cancelled', by: 'system', at: input.now, errorCode: input.reason });
+}
+
+/** How a live job ends when it is read: lapsed, or its creator lost authority. None while it stands. */
+export async function settleEnd(
+  ctx: ServiceContext,
+  job: JobRow,
+): Promise<{ lost: boolean; end: JobEnd } | null> {
+  if (job.state !== 'pending' && job.state !== 'active') return null;
+  const now = ctx.clock.now();
+  const lost = await creatorLost(ctx.env.DB, job, now);
+  if (!lost && jobExpiresAt(job) > now) return null;
+  return {
+    lost,
+    end: {
+      state: lost ? 'failed' : await lapsedState(ctx.env.DB, job),
+      by: 'system',
+      at: now,
+      errorCode: lost ? 'TAG_JOB_REVOKED' : null,
+    },
+  };
 }
 
 /**
@@ -164,23 +195,10 @@ export async function settleJob(
   job: JobRow,
   mk: () => Grant,
 ): Promise<JobRow> {
-  if (job.state !== 'pending' && job.state !== 'active') return job;
-  const now = ctx.clock.now();
-  const lost = await creatorLost(ctx.env.DB, job);
-  const lapsed = jobExpiresAt(job) <= now;
-  if (!lost && !lapsed) return job;
+  const ended = await settleEnd(ctx, job);
+  if (!ended) return job;
   const g = mk();
-  addJobEnd(
-    g,
-    job,
-    {
-      state: lost ? 'failed' : await lapsedState(ctx.env.DB, job),
-      by: 'system',
-      at: now,
-      errorCode: lost ? 'TAG_JOB_REVOKED' : null,
-    },
-    true,
-  );
+  addJobEnd(g, job, ended.end, true);
   await g.commit();
-  return (await jobRow(ctx.env.DB, job.id)) ?? job;
+  return (await jobRow(ctx.env.DB, job.orgId, job.mode, job.id)) ?? job;
 }
