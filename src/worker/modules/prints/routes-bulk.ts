@@ -48,7 +48,10 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
         mode: scope.mode,
         actor: actorFor(c),
       };
-      return c.json(await startBulkPrint(ctx, caller, scope, body.ids, body.face, body.oldKey), 202);
+      return c.json(
+        await startBulkPrint(ctx, caller, scope, body.ids, body.face, body.oldKey),
+        202,
+      );
     },
   );
 
