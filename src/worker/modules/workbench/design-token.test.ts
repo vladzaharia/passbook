@@ -258,7 +258,7 @@ describe('Design on the member token: save, dry run and the designer reads', () 
   it('does not take a token named outside the bearer value as a token read', async () => {
     const m = await t.member();
     const res = await t.call('GET', `/settings?scope=org:${m.orgId}`, {
-      headers: { authorization: 'Basic pbtry_x' },
+      authorization: 'Basic pbtry_x',
     });
     expect([401, 403]).toContain(res.status);
   });
