@@ -186,7 +186,13 @@ export function createKioskController(deps: KioskDeps) {
       if (seq === haltSeq)
         dispatch({
           type: 'halt',
-          halt: res.paused ? 'paused' : state.halt === 'closed' ? 'closed' : null,
+          halt: res.view?.suspended
+            ? 'suspended'
+            : res.paused
+              ? 'paused'
+              : state.halt === 'closed'
+                ? 'closed'
+                : null,
         });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
