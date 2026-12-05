@@ -56,6 +56,19 @@ describe('scan.roles', () => {
     ).toEqual(['SCAN_ROLES']);
   });
 
+  it('keeps the guest code out of the barcode and the visible fields', () => {
+    const base = manifest({ access: ACCESS, roles: { guestCode: 'code' } });
+    const issues = (m: TemplateManifest) =>
+      scanIssues(m)
+        .filter((i) => i.severity === 'error')
+        .map((i) => i.code);
+    expect(
+      issues({ ...base, bindings: [{ to: { barcode: 0, prop: 'message' }, value: '{{code}}' }] }),
+    ).toEqual(['SCAN_ROLES']);
+    expect(issues({ ...base, display: { title: '{{name}} {{code}}' } })).toEqual(['SCAN_ROLES']);
+    expect(issues(base)).toEqual([]);
+  });
+
   it('needs an access plan of kind guest for a guest code', () => {
     expect(codes({ roles: { guestCode: 'code' } })).toEqual(['SCAN_ROLES']);
     const noGuest = { ...ACCESS, plans: [ACCESS.plans[1]] };
