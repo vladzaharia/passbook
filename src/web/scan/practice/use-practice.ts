@@ -29,7 +29,7 @@ import type { ProgressSync } from './sync.ts';
 export function usePractice(
   deps: PracticeStoreDeps & {
     sync: ProgressSync;
-    progress?: { load: () => Promise<readonly PracticeProgress[]>; round: PracticeRound };
+    progress?: { load: () => Promise<readonly PracticeProgress[]>; round?: PracticeRound };
   },
 ) {
   const ref = useRef<PracticeStore | null>(null);
@@ -72,9 +72,11 @@ export function usePractice(
   }, [sync, store]);
   // Only leaving the screen ends the run, not a new `sync`.
   useEffect(() => () => void store.dispatch({ type: 'interrupt', reason: 'left_screen' }), [store]);
+  const running = snapshot.run.status === 'running';
   useEffect(() => {
+    if (!running) return;
     const id = setInterval(() => store.dispatch({ type: 'tick', now: now() }), 5000);
     return () => clearInterval(id);
-  }, [store, now]);
+  }, [store, now, running]);
   return { snapshot, store };
 }

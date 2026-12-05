@@ -295,6 +295,7 @@ describe('createScanApi', () => {
         'overrideConfirm',
         'request',
         'batch',
+        'resend',
         'endRollCall',
         'history',
         'inside',

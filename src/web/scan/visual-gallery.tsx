@@ -15,6 +15,7 @@ import { CountChip } from './ui/chips.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
 import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
+import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { KioskVisual } from './visual-kiosk.tsx';
@@ -22,6 +23,7 @@ import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
+import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
@@ -274,6 +276,16 @@ export function ScanVisualGallery() {
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+  if (surface === 'desk-practice')
+    return (
+      <DeskPracticeVisual
+        scenario={DESK_PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'offer'}
+      />
+    );
+  if (surface === 'practice')
+    return (
+      <PracticeVisual scenario={PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'start'} />
+    );
   if (surface === 'access')
     return (
       <AccessVisual scenario={ACCESS_SCENARIOS.find((c) => c === params.get('case')) ?? 'grant'} />
