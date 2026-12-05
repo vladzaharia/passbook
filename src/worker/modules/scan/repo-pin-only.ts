@@ -13,7 +13,9 @@ const LOCKOUT_KEY = (orgId: string) => `${PIN_ONLY_SETTING}.lockout:${orgId}`;
 
 /** The lockout the server wrote, and the admin's own setting (written later, it turns PIN-only back on). */
 const flagStatements = (db: D1Database, orgId: string) => [
-  stmt(db, "SELECT value FROM settings WHERE scope = 'system' AND key = ?", [LOCKOUT_KEY(orgId)]),
+  stmt(db, "SELECT value, updated_at FROM settings WHERE scope = 'system' AND key = ?", [
+    LOCKOUT_KEY(orgId),
+  ]),
   stmt(db, 'SELECT value, updated_at FROM settings WHERE scope = ? AND key = ?', [
     `org:${orgId}`,
     PIN_ONLY_SETTING,
@@ -24,13 +26,15 @@ const flagStatements = (db: D1Database, orgId: string) => [
 export function pinOnlyIsOff(lock: D1Result, setting: D1Result): boolean {
   const row = setting.results[0] as { value?: string; updated_at?: number } | undefined;
   if (row?.value === 'false') return true;
-  const locked = (lock.results[0] as { value?: string } | undefined)?.value;
+  const lockRow = lock.results[0] as { value?: string; updated_at?: number } | undefined;
+  const locked = lockRow?.value;
   if (locked === undefined) return false;
-  let at = 0;
+  let at: number;
   try {
     at = (JSON.parse(locked) as { at: number }).at;
   } catch {
-    // A lockout that cannot be read stands until an admin sets the flag again.
+    // A lockout value that cannot be read counts from when it was written, or stands for good without that time.
+    at = lockRow?.updated_at ?? Number.POSITIVE_INFINITY;
   }
   return !(row?.value === 'true' && (row.updated_at ?? 0) > at);
 }
