@@ -10,7 +10,8 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { AppError } from '../../platform/errors.ts';
+import { isScreenRole } from '../../../shared/scan-roles.ts';
+import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
@@ -206,6 +207,14 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
+  const screen = !!actor.scanner && isScreenRole(actor.scanner.deviceRole);
+  // A screen has no signed-in person: the role the door runs under without one, if its settings name one.
+  const screenRole = screen ? (actor.role ?? actor.settings.roleWithoutSignIn ?? null) : null;
+  if (screen && actor.scanner) {
+    actor.role = screenRole;
+    // The reads were made at a door: they are judged as one, and only those a switch window covers stand.
+    actor.scanner = { ...actor.scanner, deviceRole: 'scan' };
+  } else if (actor.role === null) throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
   for (const { item, index } of order) {
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
@@ -225,9 +234,16 @@ export async function syncBatch(
       door === 'refused'
         ? null
         : await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey);
-    const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
+    const byWindow = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
+    // A screen (Customer, Monitor) drains what it queued as a door, never more: only a read inside the window of
+    // a switch it has undergone stands, and only under a role the server can name for it.
+    const covering = screen ? typeWindow.open(item.clientTs) : null;
+    const fromDoor = covering?.from_type === 'scanner' || covering?.from_type === 'operator';
+    const barred = screen && door !== 'refused' && replay === null && (!screenRole || !fromDoor);
+    const crossed = byWindow ?? (barred ? covering : null);
     const taken =
-      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
+      !barred &&
+      (door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null);
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
@@ -238,7 +254,7 @@ export async function syncBatch(
     )
       // The value does not hold at the time it was read: recorded, never acted on.
       outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
-    else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (crossed || barred || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
       // The daily gate is the day the door read the code, not the day it synced.

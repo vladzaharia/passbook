@@ -59,21 +59,37 @@ describe('queued reads across a type switch', () => {
     expect(await refused(id)).toBe(2);
   });
 
-  it('across a class: every queued read is refused and counted once', async () => {
+  it('across a class: a Customer screen drains inside the window, the rest is refused and counted once', async () => {
     const at = TEST_NOW - 10 * MIN;
     const { tpl, scanner, id } = await switched('scanner', 'customer', at, TEST_NOW - 60 * MIN);
-    const pass = await kit.scanPass(tpl);
-    const it = item(pass.scanCode ?? '', { clientTs: at - 5 * MIN });
+    await run(kit.env.DB, "UPDATE scanners SET device_role = 'customer' WHERE id = ?", [
+      scanner.id,
+    ]);
+    const [a, b] = [await kit.scanPass(tpl), await kit.scanPass(tpl)];
+    const inside = await sync(scanner.headers, a.scanCode ?? '', at - 5 * MIN);
+    expect(inside, JSON.stringify(inside)).toMatchObject({ kind: 'ok' });
+    const late = item(b.scanCode ?? '', { clientTs: at + MIN });
     for (let i = 0; i < 2; i++) {
-      const [only] = (await batchOf(await batch(scanner.headers, [it]))).items;
+      const [only] = (await batchOf(await batch(scanner.headers, [late]))).items;
       expect(only?.outcome).toMatchObject({ kind: 'heads_up', reason: 'ended' });
     }
     expect(await refused(id)).toBe(1);
     expect(
       await all(kit.env.DB, 'SELECT reason FROM scan_offline_reads WHERE idempotency_key = ?', [
-        it.idempotencyKey,
+        late.idempotencyKey,
       ]),
     ).toEqual([{ reason: 'DEVICE_TYPE_CHANGED' }]);
+  });
+
+  it('a Customer screen with no switch behind a read never scans: ended, nothing counted', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    await run(kit.env.DB, "UPDATE scanners SET device_role = 'customer' WHERE id = ?", [
+      scanner.id,
+    ]);
+    const pass = await kit.scanPass(tpl);
+    const result = await sync(scanner.headers, pass.scanCode ?? '', TEST_NOW - MIN);
+    expect(result).toMatchObject({ kind: 'heads_up', reason: 'ended' });
   });
 
   it('a change the device already applied before the read judges nothing', async () => {
@@ -131,7 +147,7 @@ describe('queued reads across a type switch', () => {
         )
       )?.session_id;
       const pass = await kit.scanPass(tpl);
-      const it = item(pass.scanCode ?? '', { clientTs: at - 5 * MIN });
+      const it = item(pass.scanCode ?? '', { clientTs: at + MIN });
       await run(kit.env.DB, 'UPDATE scanning_sessions SET status = ? WHERE id = ?', [
         status,
         sessionId ?? '',
@@ -158,7 +174,7 @@ describe('queued reads across a type switch', () => {
     },
   );
 
-  it('a contact after the switch closes a same-class window; a pre-switch cross-class read stays refused', async () => {
+  it('a contact after the switch closes the window: same class judges normally, a Customer screen still makes no scan', async () => {
     const at = TEST_NOW - 3 * 60 * MIN;
     const same = await switched('scanner', 'operator', at, TEST_NOW - 5 * 60 * MIN);
     await run(kit.env.DB, 'UPDATE scanners SET contact_at = ? WHERE id = ?', [
@@ -174,9 +190,15 @@ describe('queued reads across a type switch', () => {
       TEST_NOW - 2 * 60 * MIN,
       cross.scanner.id,
     ]);
+    await run(kit.env.DB, "UPDATE scanners SET device_role = 'customer' WHERE id = ?", [
+      cross.scanner.id,
+    ]);
     const p2 = await kit.scanPass(cross.tpl);
-    expect((await sync(cross.scanner.headers, p2.scanCode ?? '', at - 10 * MIN)).recorded).toBe(
-      'DEVICE_TYPE_CHANGED',
+    expect(await sync(cross.scanner.headers, p2.scanCode ?? '', TEST_NOW - 30 * MIN)).toMatchObject(
+      {
+        kind: 'heads_up',
+        reason: 'ended',
+      },
     );
   });
 });
