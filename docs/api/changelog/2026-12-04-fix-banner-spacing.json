@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/orgs/{id}/credentials/revoke operation removed",
+      "class": "breaking",
+      "operationId": "orgs.postOrgsByIdCredentialsRevoke",
+      "op": "POST /api/v1/orgs/{id}/credentials/revoke",
+      "change": "operation removed",
+      "note": ""
+    }
+  ]
+}
