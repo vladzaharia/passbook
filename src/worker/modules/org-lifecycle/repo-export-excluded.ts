@@ -5,11 +5,12 @@ const DERIVED = 'derived from rows the archive holds, rebuilt from them';
 
 /**
  * Tables the archive leaves out, each with the reason. `repo-export.test.ts` reads the migrated schema: every
- * table is an entity of `EXPORT_ENTITIES`, listed here, or not tenant data (`PURGE_NOT_TENANT`).
+ * table is an entity of `EXPORT_ENTITIES`, listed here, or not tenant data (`PURGE_NOT_TENANT`, repo-plan-keep.ts).
  */
 export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_resources: 'template and style limits of an API key; keys are never exported',
   api_key_connections: 'links an API key to a Zapier connection; keys are never exported',
+  api_key_keysets: 'links an API key to a tag keyset; keys are never exported',
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
