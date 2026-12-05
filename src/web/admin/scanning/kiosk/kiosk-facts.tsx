@@ -16,11 +16,13 @@ export function KioskFacts({
   status,
   stale,
   now,
+  zone,
 }: {
   device: ScanningDevice;
   status: KioskStatus | undefined;
   stale: boolean;
   now: number;
+  zone: string;
 }) {
   const battery = batteryText(status?.battery);
   const Battery = status?.battery?.charging ? BatteryCharging : BatteryMedium;
@@ -75,7 +77,9 @@ export function KioskFacts({
               },
               {
                 label: 'Last seen',
-                value: device.lastSeenAt ? <RelTime at={device.lastSeenAt} now={now} /> : null,
+                value: device.lastSeenAt ? (
+                  <RelTime at={device.lastSeenAt} now={now} zone={zone} />
+                ) : null,
               },
             ]}
           />

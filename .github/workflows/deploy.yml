@@ -25,8 +25,11 @@ jobs:
     timeout-minutes: 30
     environment: production
     permissions:
-      contents: write # moves the deployed/production tag
+      contents: read
       actions: read # reads the ci run's jobs
+    outputs:
+      deployed: ${{ steps.release.outputs.deployed }}
+      previous: ${{ steps.before.outputs.version }}
     steps:
       - name: Check Cloudflare secrets
         id: secrets
@@ -47,6 +50,7 @@ jobs:
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
+          persist-credentials: false # install scripts run in this job; the tag is moved by mark-deployed
 
       - name: Skip when a newer commit is deployed
         id: order
@@ -212,15 +216,68 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
 
-      - name: Mark deployed
+      - name: Release succeeded
+        id: release
         if: steps.deploy.outcome == 'success'
-        run: |
-          git tag -f deployed/production "$SHA"
-          git push --force origin refs/tags/deployed/production
+        run: echo "deployed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Summary
+        if: ${{ !cancelled() && steps.order.outputs.run == 'true' }}
+        timeout-minutes: 3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIOUS_VERSION: ${{ steps.before.outputs.version }}
+          PENDING: ${{ steps.before.outputs.pending }}
+          FIRST: ${{ steps.first.outputs.flag }}
+          DEPLOYED: ${{ steps.deploy.outcome }}
+        run: |
+          now=$(npx wrangler deployments list --json 2>/dev/null | node -e '
+            let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+              try {
+                const l = JSON.parse(s).sort((a, b) => String(a.created_on).localeCompare(String(b.created_on)));
+                console.log(l.at(-1)?.versions?.[0]?.version_id ?? "unknown");
+              } catch { console.log("unknown"); }
+            });')
+          {
+            echo "## Deploy ${SHA:0:9}"
+            echo "- Deploy: ${DEPLOYED}"
+            echo "- Mode: ${FIRST:-versions upload and promote}"
+            echo "- Worker version now serving: \`$now\`"
+            echo "- Migrations pending before deploy: ${PENDING:-none}"
+            echo "- Previous version (for \`npx wrangler rollback <id>\`): \`${PREVIOUS_VERSION}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The only job with a write token and no environment. Moves the tag once the deploy and the tail check succeeded.
+  mark-deployed:
+    needs: deploy
+    if: ${{ always() && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # moves the deployed/production tag
+    steps:
+      - name: Mark deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api -X PATCH "$ref/tags/deployed/production" -f sha="$SHA" -F force=true \
+            || gh api -X POST "$ref" -f ref=refs/tags/deployed/production -f sha="$SHA"
+
+  smoke:
+    needs: [deploy, mark-deployed]
+    if: ${{ always() && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
       - name: Smoke checks
         id: smoke
-        if: steps.deploy.outcome == 'success'
+        timeout-minutes: 12
+        env:
+          PREVIOUS_VERSION: ${{ needs.deploy.outputs.previous }}
         run: |
           status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1"; }
           fail=0
@@ -236,38 +293,13 @@ jobs:
           check "$BASE/api/v1/orgs" 401
           check https://developers.passbook.mobile/ 308
           check https://wallet.plrs.im/ 308
-          exit $fail
-
-      - name: Summary
-        if: always() && steps.order.outputs.run == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIOUS_VERSION: ${{ steps.before.outputs.version }}
-          PENDING: ${{ steps.before.outputs.pending }}
-          FIRST: ${{ steps.first.outputs.flag }}
-          DEPLOYED: ${{ steps.deploy.outcome }}
-          SMOKE: ${{ steps.smoke.outcome }}
-        run: |
-          now=$(npx wrangler deployments list --json 2>/dev/null | node -e '
-            let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
-              try {
-                const l = JSON.parse(s).sort((a, b) => String(a.created_on).localeCompare(String(b.created_on)));
-                console.log(l.at(-1)?.versions?.[0]?.version_id ?? "unknown");
-              } catch { console.log("unknown"); }
-            });')
-          {
-            echo "## Deploy ${SHA:0:9}"
-            echo "- Deploy: ${DEPLOYED}; smoke checks: ${SMOKE:-skipped}"
-            echo "- Mode: ${FIRST:-versions upload and promote}"
-            echo "- Worker version now serving: \`$now\`"
-            echo "- Migrations pending before deploy: ${PENDING:-none}"
-            if [ "$DEPLOYED" = success ] && [ "$SMOKE" != success ]; then
-              echo
-              echo "**Smoke checks failed.** Rollback is manual. Migrations are forward-only, so roll forward when you can; the previous version is a degraded fallback:"
+          if [ "$fail" != 0 ]; then
+            {
+              echo "## Smoke checks failed ${SHA:0:9}"
+              echo "Rollback is manual. Migrations are forward-only, so roll forward when you can; the previous version is a degraded fallback:"
               echo
               echo "    npx wrangler rollback ${PREVIOUS_VERSION} --message 'smoke failure ${SHA:0:9}'"
-            else
-              echo "- Previous version (for \`npx wrangler rollback <id>\`): \`${PREVIOUS_VERSION}\`"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $fail
+

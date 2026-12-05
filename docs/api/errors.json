@@ -1085,6 +1085,15 @@
       ]
     },
     {
+      "code": "BADGE_PIN_NOT_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_READY",
       "statuses": [
         409
@@ -1205,6 +1214,15 @@
       "code": "BRANDING_UNREADABLE",
       "statuses": [
         500
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_ASSET_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "orgs"
@@ -2218,6 +2236,7 @@
         403
       ],
       "modules": [
+        "passes",
         "platform",
         "scan"
       ]
@@ -3164,12 +3183,39 @@
       ]
     },
     {
+      "code": "HELP_RESPONDER_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "HOLDER_CHANGED",
       "statuses": [
         409
       ],
       "modules": [
         "holders"
+      ]
+    },
+    {
+      "code": "HOLDER_CODE_MINT_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "HOLDER_CODE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -5324,6 +5370,15 @@
       ]
     },
     {
+      "code": "NFC_READER_NOT_SUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_CAP",
       "statuses": [
         409
@@ -5393,7 +5448,8 @@
       ],
       "modules": [
         "connections",
-        "platform"
+        "platform",
+        "scan"
       ]
     },
     {
@@ -5790,6 +5846,7 @@
         "org-lifecycle",
         "orgs",
         "passes",
+        "platform",
         "retention",
         "scan",
         "scan-agreements",
@@ -6440,6 +6497,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "PRACTICE_STEP_NOT_IN_ROUND",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7140,6 +7206,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_STATIC_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7959,6 +8034,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "SCAN_LEVEL_TOP_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "settings"
       ]
     },
     {
@@ -9826,6 +9910,15 @@
       ],
       "modules": [
         "tours"
+      ]
+    },
+    {
+      "code": "TRAINING_PROGRESS_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

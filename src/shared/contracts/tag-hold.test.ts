@@ -36,9 +36,11 @@ const hold = {
 describe('TagHoldSchema', () => {
   it('parses a live hold and refuses unknown fields, other states and locks', () => {
     expect(TagHoldSchema.safeParse(hold).success).toBe(true);
-    expect(TagHoldSchema.safeParse({ ...hold, purpose: 'rekey', chip: 'NTAG213' }).success).toBe(
+    expect(TagHoldSchema.safeParse({ ...hold, chip: 'NTAG213' }).success).toBe(true);
+    expect(TagHoldSchema.safeParse({ ...hold, intent: 'program', purpose: 'rekey' }).success).toBe(
       true,
     );
+    expect(TagHoldSchema.safeParse({ ...hold, purpose: 'rekey' }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, extra: 1 }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, state: 'completed' }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, lock: 'forever' }).success).toBe(false);
@@ -60,7 +62,8 @@ describe('verifyTagHold vectors', () => {
       const verdict = parsed
         ? verifyTagHold(parsed, c.want, c.now)
         : { ok: false, code: 'HOLD_UNVERIFIED' };
-      expect(verdict).toEqual(c.expect);
+      const want = c.expect as Record<string, unknown>;
+      expect(verdict).toEqual(want);
     });
   }
 });

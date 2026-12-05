@@ -1,5 +1,5 @@
 import { KeyRound } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { reconnectZapierConfirm, revokeZapierKeyConfirm } from '../../lib/confirms-zapier.ts';
@@ -22,10 +22,13 @@ export function ZapierKeyCard({
   connectionId,
   orgId,
   canManage,
+  onSecret,
 }: {
   connectionId: string;
   orgId: string;
   canManage: boolean;
+  /** Tells the guide beside it which key is on screen, so its Key field can copy it. */
+  onSecret?: ((secret: string | undefined) => void) | undefined;
 }) {
   const key = useZapierKey(connectionId);
   const { reconnect, revoke } = useZapierActions(connectionId);
@@ -33,6 +36,7 @@ export function ZapierKeyCard({
   const [secret, setSecret] = useState<string>();
   const current = key.data;
   const hadKey = useRef(false);
+  useEffect(() => onSecret?.(secret), [secret, onSecret]);
 
   return (
     <Card>

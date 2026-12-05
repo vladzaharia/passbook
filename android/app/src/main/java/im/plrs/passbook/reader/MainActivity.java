@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -32,9 +33,10 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void onCreate(Bundle state) {
         EdgeToEdge.enable(this);
         super.onCreate(state);
+        protectWindow();
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
         ManagedConfig managed = ManagedConfig.read(this);
-        ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
+        ctx.config = startConfig(managed.apply(savedConfig()), getIntent());
         ctx.keepAwake = on -> { scanOn = on; applyAwake(); };
         ctx.awakeChanged = this::applyAwake;
         handlers = new HandlerRegistry(ctx);
@@ -62,6 +64,22 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
             handlers.links.coldReturn(getIntent(), fresh);
         }
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
+    }
+
+    /**
+     * The whole window shows holder data (names, photos, verdicts), so release builds block screenshots, screen
+     * recording and the recents thumbnail. Debug builds stay capturable for screenshots in testing.
+     */
+    private void protectWindow() {
+        SecureWindow.protect(this);
+    }
+
+    /** The saved config; an origin that release rules refuse resets to the default verifier. */
+    private ReaderConfig savedConfig() {
+        ReaderConfig saved = ReaderConfig.load(this);
+        ReaderConfig checked = VerifierOriginPolicy.enforce(saved, BuildConfig.DEBUG, ManagedConfig.allowedOrigins(this));
+        if (checked != saved) android.util.Log.w("PassBook", "reader.config_reset code=origin_refused");
+        return checked;
     }
 
     /** A debug build can start on one local origin from an intent extra; release builds and bad values keep the saved one. */

@@ -1,50 +1,45 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSetupCheck, ScanSetupPreset } from '@/shared/contracts/scan-setup-intent.ts';
 import { hasErrors } from '@/shared/scan-setup-checks.ts';
 import { planScanSetup } from '@/shared/scan-setup-plan.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { useDocumentTitle } from '@/web/lib/route-focus.tsx';
 import {
-  Badge,
-  Button,
   EmptyState,
   ErrorState,
-  Form,
   PageHeader,
   Skeleton,
   UnsavedChangesDialog,
   useUnsavedChangesGuard,
   useWizard,
-  Wizard,
+  WizardFrame,
 } from '@/web/ui/index.ts';
+import { Breadcrumbs } from '@/web/ui/page-header.tsx';
+import { useOrgPlan } from '../../plan/queries.ts';
 import { scanningKeys } from '../queries.ts';
 import { applySetup } from './api.ts';
-import { DoneStep } from './done-step.tsx';
 import { DoorSummary } from './door-summary.tsx';
-import {
-  DIRECTION_LABEL,
-  type Draft,
-  initialDraft,
-  isPreset,
-  LAYOUT_LABEL,
-  presetLabel,
-  type StepId,
-} from './draft.ts';
+import { type Draft, initialDraft, isPreset, type StepId } from './draft.ts';
 import { useSetupFacts } from './facts.ts';
 import { applyFix, promotable, toIntent } from './intent.ts';
 import { PresetTiles } from './preset-tiles.tsx';
-import { ReviewStep } from './review-step.tsx';
+import { ReviewChecks, reviewConsequences, reviewSections } from './review-step.tsx';
+import { setupResult } from './setup-result.tsx';
 import { AdmitsStep } from './steps/admits-step.tsx';
 import { DevicesStep } from './steps/devices-step.tsx';
 import { ScannersStep } from './steps/scanners-step.tsx';
 import { WhenStep } from './steps/when-step.tsx';
 import { WhereStep } from './steps/where-step.tsx';
 import { setupErrors, setupSteps } from './steps-model.ts';
-import { deviceNames, directionsOf, doorLines } from './summary.ts';
+import { deviceMeter, deviceNames, directionsOf, doorLines, plural } from './summary.ts';
 import { useSetupPreview } from './use-preview.ts';
 
-const CRUMBS = [{ label: 'Scanning', to: '/admin/scanning' }, { label: 'Set up' }];
+const crumbs = (orgId: string) => [
+  { label: 'Scanning', to: `/admin/o/${orgId}/scanning` },
+  { label: 'Set up' },
+];
 
 function Body({
   orgId,
@@ -65,9 +60,11 @@ function Body({
   );
   const first = useRef(JSON.stringify(draft));
   const [reviewing, setReviewing] = useState(false);
-  const [phase, setPhase] = useState<'build' | 'done'>('build');
-  const guard = useUnsavedChangesGuard(
-    phase === 'build' && JSON.stringify(draft) !== first.current,
+  const [paired, setPaired] = useState<ReadonlySet<string>>(new Set());
+  const [saved, setSaved] = useState(false);
+  const onPaired = useCallback(
+    (id: string) => setPaired((p) => (p.has(id) ? p : new Set(p).add(id))),
+    [],
   );
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const intent = useMemo(() => toIntent(draft, orgId), [draft, orgId]);
@@ -75,9 +72,26 @@ function Body({
     const r = planScanSetup(intent, ctx);
     return r.ok ? r.plan : undefined;
   }, [intent, ctx]);
+  // One key per body: a retry of the same answers replays, new answers make a new request.
+  const sent = useRef<{ body: string; key: string } | undefined>(undefined);
+  const apply = useMutation({
+    // The PINs live only while Done is on screen.
+    gcTime: 0,
+    mutationFn: () => {
+      const body = JSON.stringify(intent);
+      if (sent.current?.body !== body) sent.current = { body, key: crypto.randomUUID() };
+      return applySetup(intent, sent.current.key);
+    },
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: scanningKeys.all }),
+        client.invalidateQueries({ queryKey: ['orgs', 'plan', orgId] }),
+      ]),
+  });
+
   const directions = directionsOf(draft, local);
   const lines = doorLines(draft, ctx, local);
-  const preview = useSetupPreview(intent, phase === 'build' && reviewing);
+  const preview = useSetupPreview(intent, reviewing && !apply.data);
   const checks = preview.data?.plan.checks ?? [];
   const reviewProblem =
     !reviewing || preview.isPending
@@ -85,9 +99,15 @@ function Body({
       : preview.error
         ? 'Could not check the plan.'
         : hasErrors(checks)
-          ? `Fix ${checks.filter((c) => c.level === 'error').length} error`
+          ? `Fix ${plural(checks.filter((c) => c.level === 'error').length, 'error')}`
           : undefined;
-  const errors = setupErrors(draft, reviewProblem);
+  const plan = useOrgPlan(orgId).data;
+  const meter = deviceMeter(plan, draft.devices.length);
+  const errors = setupErrors(
+    draft,
+    reviewProblem,
+    meter && meter.used > meter.limit ? 'Remove a device or upgrade.' : undefined,
+  );
   const wizard = useWizard({
     steps: setupSteps(draft, lines),
     errors,
@@ -95,9 +115,8 @@ function Body({
       Object.entries(errors).map(([k, v]) => [k, Object.values(v ?? {})[0]]),
     ),
     fieldStep: {},
-    onFinish: () => {
-      setPhase('done');
-      apply.mutate();
+    onFinish: async () => {
+      await apply.mutateAsync();
     },
   });
   const onReview = wizard.id === 'review';
@@ -107,17 +126,6 @@ function Body({
   // The furthest step opened; later door lines read dimmed.
   const reached = wizard.steps.reduce((at, s, i) => (s.state === 'todo' ? at : i), 0);
   const stepIndex = (id: StepId) => wizard.steps.findIndex((s) => s.id === id);
-
-  // One key per body: a retry of the same answers replays, new answers make a new request.
-  const sent = useRef<{ body: string; key: string } | undefined>(undefined);
-  const apply = useMutation({
-    mutationFn: () => {
-      const body = JSON.stringify(intent);
-      if (sent.current?.body !== body) sent.current = { body, key: crypto.randomUUID() };
-      return applySetup(intent, sent.current.key);
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: scanningKeys.all }),
-  });
 
   const namesFor = (c: ScanSetupCheck) => ({
     ...(c.fix?.kind === 'device_direction'
@@ -129,94 +137,75 @@ function Body({
   });
   const fix = (c: ScanSetupCheck) => c.fix && setDraft((d) => (c.fix ? applyFix(d, c.fix) : d));
 
-  if (phase === 'done') {
-    const meta = draft.devices.map((d, i) =>
-      d.layout === 'customer'
-        ? LAYOUT_LABEL[d.layout]
-        : `${LAYOUT_LABEL[d.layout]} · ${DIRECTION_LABEL[directions[i] ?? 'in']}`,
-    );
-    if (apply.data)
-      return (
-        <DoneStep
-          result={apply.data}
-          deviceMeta={meta}
-          crumbs={CRUMBS}
-          onOpen={(sessionId) =>
-            void navigate({
-              to: '/admin/o/$orgId/scanning/sessions/$sessionId',
-              params: { orgId, sessionId },
-            })
-          }
-        />
-      );
-    return (
-      <>
-        <PageHeader title="Set up scanning" breadcrumbs={CRUMBS} />
-        {apply.isError ? (
-          <ErrorState
-            error={apply.error}
-            title="Could not set up scanning. Try again."
-            onRetry={() => apply.mutate()}
-            action={
-              <Button variant="outline" onClick={() => setPhase('build')}>
-                Back
-              </Button>
-            }
-          />
-        ) : (
-          <Skeleton className="h-64" aria-label="Setting up" role="status" />
-        )}
-      </>
-    );
-  }
+  const zone = draft.timeZone;
+  const result = apply.data
+    ? setupResult({
+        result: apply.data,
+        paired,
+        onPaired,
+        saved,
+        onSaved: () => setSaved(true),
+        zone,
+        onOpen: (sessionId) =>
+          void navigate({
+            to: '/admin/o/$orgId/scanning/sessions/$sessionId',
+            params: { orgId, sessionId },
+            ignoreBlocker: true,
+          }),
+      })
+    : undefined;
+  const guard = useUnsavedChangesGuard(!apply.data && JSON.stringify(draft) !== first.current);
+  useDocumentTitle('Set up scanning');
 
   return (
     <>
-      <PageHeader
+      <Breadcrumbs items={crumbs(orgId)} className="-mb-2" />
+      <WizardFrame
         title="Set up scanning"
-        breadcrumbs={CRUMBS}
-        meta={<Badge tone="accent">{presetLabel(draft.preset)}</Badge>}
-      />
-      <Wizard
-        {...wizard.frame}
+        wizard={wizard}
+        finishLabel="Set up"
+        onCancel={() => void navigate({ to: '/admin/o/$orgId/scanning', params: { orgId } })}
+        busy={apply.isPending}
         aside={
-          onReview ? undefined : (
-            <DoorSummary name={draft.name} lines={lines} reached={reached} stepIndex={stepIndex} />
-          )
+          <DoorSummary name={draft.name} lines={lines} reached={reached} stepIndex={stepIndex} />
         }
         asideLabel="Door"
         asideQuiet
-        onCancel={() => void navigate({ to: '/admin/o/$orgId/scanning', params: { orgId } })}
-        nextLabel={
-          wizard.primary === 'finish'
-            ? 'Set up'
-            : wizard.primary === 'review' || wizard.id === 'devices'
-              ? 'Review'
-              : 'Next'
-        }
-      >
-        <Form {...wizard.form}>
-          {wizard.id === 'where' ? <WhereStep draft={draft} set={set} ctx={ctx} /> : null}
-          {wizard.id === 'admits' ? <AdmitsStep draft={draft} set={set} ctx={ctx} /> : null}
-          {wizard.id === 'when' ? <WhenStep draft={draft} set={set} ctx={ctx} /> : null}
-          {wizard.id === 'scanners' ? <ScannersStep draft={draft} set={set} ctx={ctx} /> : null}
-          {wizard.id === 'devices' ? (
-            <DevicesStep draft={draft} set={set} ctx={ctx} directions={directions} />
-          ) : null}
-          {onReview ? (
-            <ReviewStep
-              name={draft.name}
-              lines={lines}
+        review={{
+          step: 'review',
+          onEdit: wizard.go,
+          sections: reviewSections(draft, lines),
+          consequences: reviewConsequences(draft),
+          preview: (
+            <ReviewChecks
               preview={preview}
               timeZone={draft.timeZone}
               onZone={(timeZone) => set({ timeZone })}
-              onEdit={(s) => wizard.go(s)}
               onFix={fix}
               namesFor={namesFor}
             />
-          ) : null}
-        </Form>
-      </Wizard>
+          ),
+        }}
+        result={result}
+      >
+        {wizard.id === 'where' ? <WhereStep draft={draft} set={set} ctx={ctx} /> : null}
+        {wizard.id === 'admits' ? <AdmitsStep draft={draft} set={set} ctx={ctx} /> : null}
+        {wizard.id === 'when' ? <WhenStep draft={draft} set={set} ctx={ctx} /> : null}
+        {wizard.id === 'scanners' ? <ScannersStep draft={draft} set={set} ctx={ctx} /> : null}
+        {wizard.id === 'devices' ? (
+          <DevicesStep
+            draft={draft}
+            set={set}
+            ctx={ctx}
+            directions={directions}
+            orgId={orgId}
+            meter={meter}
+            planName={
+              plan?.preset && plan.label ? { id: plan.preset, name: plan.label } : undefined
+            }
+          />
+        ) : null}
+      </WizardFrame>
       <UnsavedChangesDialog blocker={guard} />
     </>
   );
@@ -261,7 +250,7 @@ function Facts({
   if (!preset)
     return (
       <>
-        <PageHeader title="Set up scanning" breadcrumbs={CRUMBS} />
+        <PageHeader title="Set up scanning" breadcrumbs={crumbs(orgId)} />
         <PresetTiles orgId={orgId} />
       </>
     );
@@ -270,7 +259,7 @@ function Facts({
   if (!facts.ready || !facts.zoneReady)
     return (
       <>
-        <PageHeader title="Set up scanning" breadcrumbs={CRUMBS} />
+        <PageHeader title="Set up scanning" breadcrumbs={crumbs(orgId)} />
         <Skeleton className="h-64" aria-label="Loading setup" role="status" />
       </>
     );

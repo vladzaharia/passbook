@@ -156,6 +156,11 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/scanning?tab=settings",
+    "name": "admin-scanning-settings"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/scanning/setup",
     "name": "admin-scanning-setup"
   },

@@ -1,0 +1,96 @@
+/* Desk practice (SK11): the coach under the list or the record, and the offer in the idle pane. */
+.op-app {
+  --coach-bg: #ffffff;
+  --coach-ink: #0b1220;
+  --coach-muted: #4b5568;
+  --coach-line: rgb(11 18 32 / 0.14);
+  --coach-teal: #0f766e;
+  --coach-ring: #0d9488;
+  --scan-coach-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .op-app {
+    --coach-bg: #0f1a2e;
+    --coach-ink: #f1f5fb;
+    --coach-muted: #a9b1c4;
+    --coach-line: rgb(185 212 255 / 0.14);
+    --coach-teal: #2dd4bf;
+    --coach-ring: #5eead4;
+    --scan-coach-on: #0b1220;
+  }
+}
+:root[data-theme="dark"] .op-app {
+  --coach-bg: #0f1a2e;
+  --coach-ink: #f1f5fb;
+  --coach-muted: #a9b1c4;
+  --coach-line: rgb(185 212 255 / 0.14);
+  --coach-teal: #2dd4bf;
+  --coach-ring: #5eead4;
+  --scan-coach-on: #0b1220;
+}
+
+.op-coach-slot {
+  flex: none;
+  padding: 12px;
+  border-top: 1px solid var(--op-line);
+}
+.op-coach-slot .scan-coach {
+  position: static;
+  width: 100%;
+  margin: 0;
+}
+.op-record-pane > .op-coach-slot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 3;
+  margin-top: 16px;
+  padding: 0;
+  border-top: 0;
+}
+
+.op-practice-offer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin-block: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--op-line);
+  border-radius: 12px;
+  background: var(--op-raised);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.op-practice-offer:hover {
+  background: var(--op-hover);
+}
+.op-practice-offer:focus-visible {
+  outline: 2px solid var(--coach-ring);
+  outline-offset: 2px;
+}
+.op-practice-offer > svg {
+  flex: none;
+  color: var(--coach-teal);
+}
+.op-practice-offer > span {
+  min-width: 0;
+  flex: 1;
+}
+
+@container op-app (max-width: 1023px) {
+  .op-list-pane > .op-coach-slot {
+    grid-area: 3 / 1;
+    align-self: end;
+    z-index: 2;
+    border-top: 0;
+    background: transparent;
+  }
+  .op-list-pane:has(> .op-coach-slot) .op-panel {
+    grid-area: 3 / 1;
+    padding-bottom: 168px;
+  }
+}
