@@ -4,4 +4,6 @@
         android:restrictionType="string" android:defaultValue="" />
     <restriction android:key="pairUrl" android:title="@string/restriction_pair_url"
         android:restrictionType="string" android:defaultValue="" />
+    <restriction android:key="allowedOrigins" android:title="@string/restriction_allowed_origins"
+        android:restrictionType="string" android:defaultValue="" />
 </restrictions>
