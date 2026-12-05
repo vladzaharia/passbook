@@ -127,6 +127,8 @@ final class TagSessionMachine: TagSessionEvents {
         var tag: HeldTag?
         var sessionId = ""
         var gate = Type4Gate()
+        /// The last AES authentication challenge the card issued; judged against each AuthenticateEV2First part two.
+        var challenge: Ev2ZeroKey.Pending?
         /// The `apdu` op in flight and its answers so far. Every op is answered exactly once.
         var relayId: String?
         var relayKind = RelayKind.apdu
@@ -148,8 +150,8 @@ final class TagSessionMachine: TagSessionEvents {
     private let newSessionId: () -> String
     private let onActiveChange: (Bool) -> Void
     var current: Active?
-    /// Whether the server's hold allows the permanent lock. The device-credential hold fetch does not exist yet, so nothing does.
-    var holdAllowsLock: (String) -> Bool = { _ in false }
+    /// The lock level the server's hold allows. The device-credential hold fetch does not exist yet, so nothing does.
+    var holdAllowsLock: (String) -> TagLock = { _ in .none }
 
     var isActive: Bool { current != nil }
 
@@ -197,6 +199,8 @@ final class TagSessionMachine: TagSessionEvents {
         guard let active = current, active.tag == nil else { return }
         if windowClosed(active) { expire(active); return }
         active.tag = tag
+        // The gate stays secure unless the probe named a Type 4 tag outside the DESFire family (no chip).
+        if tag.read.type == "type4" { active.gate.secure = Self.secureChips.contains(tag.read.chip ?? "") }
         active.sessionId = newSessionId()
         // A hold bounds a write or program from the first tap; a read keeps its sheet timeout until it ends.
         if active.request.intent != .read, let sheet = active.timers.first { sheet.cancel() }
@@ -263,11 +267,17 @@ final class TagSessionMachine: TagSessionEvents {
                 refused = true
                 break
             }
+            if Ev2ZeroKey.isZeroKeyReply(pending: active.challenge, frame: bytes) {
+                Log.bridge.error("tagSession.zeroKeyRefused")
+                finish(active, closePort: true, message: "Tag refused.")
+                return
+            }
             do {
                 let answer = try await tag.transceive(bytes)
                 guard current === active else { return }
                 let hex = ApduAllowList.hex(answer)
                 active.responses.append(hex)
+                active.challenge = Ev2ZeroKey.observe(active.challenge, apdu: bytes, response: answer)
                 active.gate = Type4.observe(active.gate, apdu: apdu, resp: hex)
                 if !Self.statusOk(answer) { break }
             } catch is TagTransportError {

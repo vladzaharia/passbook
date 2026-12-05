@@ -31,6 +31,8 @@ export interface Desired {
    */
   skip: 'platform_admin' | 'disabled' | null;
   targets: Map<Target, Reason[]>;
+  /** The Polaris ID `users` group: an active PassBook user, or a subject with an open invitation claim. */
+  users: boolean;
 }
 
 const asGroup = (key: string): GroupTarget => `g:${key}`;
@@ -61,6 +63,8 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
  * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
+ * `staff` and `beta` are valid targets, but nothing produces a staff target yet (R5 links staff to users) and a
+ * `beta` target comes only from a live platform grant.
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
  * the proof, and the signup token already carried the group. Holds and external presence are applied by the drain.
  * A subject with no PassBook user still gets its group memberships and claims.
@@ -68,12 +72,15 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
 export async function desiredState(db: D1Database, subject: string, now: number): Promise<Desired> {
   const identity = await identityOfSubject(db, subject);
   const targets = new Map<Target, Reason[]>();
+  let users = false;
   const out = (skip: Desired['skip']): Desired => ({
     subject,
     userId: identity?.user_id ?? null,
     skip,
     targets: skip ? new Map() : targets,
+    users: !skip && (identity?.status === 'active' || users),
   });
+
   if (identity?.status === 'disabled') return out('disabled');
   if (identity && isPlatformAdmin(identity.last_roles)) return out('platform_admin');
 
@@ -90,7 +97,9 @@ export async function desiredState(db: D1Database, subject: string, now: number)
   for (const m of await memberSources(db, subject))
     add(targets, asGroup(m.group_key), { kind: 'group_member', memberId: m.id, source: m.source });
 
-  for (const c of await claimSources(db, subject, now)) {
+  const claims = await claimSources(db, subject, now);
+  users = claims.length > 0;
+  for (const c of claims) {
     const reason: Reason = { kind: 'claim', claimId: c.id, invitation: c.invitation };
     if (c.invitation === 'member') add(targets, 'console', reason);
     if (c.invitation === 'developer') add(targets, 'developer', reason);

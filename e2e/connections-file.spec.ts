@@ -99,7 +99,7 @@ test('file upload: create from a CSV, sync, upload a new version, review the rem
     await page.getByRole('checkbox', { name: 'Create passes for new records' }).check();
     await shots(page, 'file-wizard-lifecycle');
     await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.getByRole('button', { name: 'Create connection', exact: true }).click();
     // Create ends on a done view; Open connection goes to the connection.
     await page.getByRole('button', { name: 'Open connection' }).click();
     await page.waitForURL((url) => url.pathname.startsWith(`${inOrg}/connections/`));

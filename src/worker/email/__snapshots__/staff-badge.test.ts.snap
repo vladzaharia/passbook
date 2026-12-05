@@ -1,5 +1,229 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`staff badge mail > renders the device_moved admin mail 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Staff badge moved to a new phone in Acme</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}body,table,td,p,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.e-page{background:#060912!important}
+.e-card{background:#0d111b!important;border-color:#212633!important}
+.e-seam{background-color:#0d111b!important;background-image:linear-gradient(115deg,#2dd4bf,#9a5cff 55%,#ffc24d)!important}
+.e-text{color:#dbe4ff!important}
+.e-strong{color:#ffffff!important}
+.e-muted,.e-muted a{color:#8f98ad!important}
+.e-btn{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#04201c!important}
+.e-block{border-color:#61697b!important;color:#dbe4ff!important}
+.e-chip{background:#020408!important;color:#ffffff!important}
+.e-line{border-color:#212633!important}
+.e-link{color:#2dd4bf!important}
+.e-test{background:#020408!important;border-color:#ffc24d!important;color:#ffc24d!important}
+}</style>
+</head>
+<body class="e-page" style="margin:0;padding:0;background:#f6f8ff;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f6f8ff" class="e-page" style="background:#f6f8ff">
+<tr><td align="center" style="padding:24px 16px">
+<!--[if mso]><table role="presentation" width="480" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px">
+<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="e-strong" valign="bottom" style="padding:0 0 7px 25px;font-size:20px;line-height:28px;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.015em;color:#060912;vertical-align:bottom">Acme</td><td valign="bottom" align="right" width="96" style="width:96px;padding:0 9px 0 0;vertical-align:bottom;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-top-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-top-2x.png" srcset="https://passbook.example/email/buddy-curious-light-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-top-3x.png 4x" alt="" role="presentation" width="96" height="66" border="0" style="display:block;width:96px;height:66px;border:0;outline:none;text-decoration:none"></picture></td></tr></table></td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" class="e-card" style="width:100%;background:#ffffff;border:1px solid #dadee9;border-top:0;border-radius:18px;border-collapse:separate;overflow:hidden">
+<!--[if mso]><tr><td height="2" bgcolor="#0f766e" style="height:2px;background:#0f766e;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr><![endif]--><tr><td class="e-seam" align="right" valign="top" style="height:9px;padding:0 8px 0 0;background-color:#ffffff;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-legs-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-legs-2x.png" srcset="https://passbook.example/email/buddy-curious-light-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-legs-3x.png 4x" alt="" role="presentation" width="96" height="9" border="0" style="display:block;width:96px;height:9px;border:0;outline:none;text-decoration:none"></picture></td></tr>
+<tr><td class="e-text" style="padding:15px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
+<h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Staff badge moved to a new phone</h1>
+<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">The badge of Sam Door was added to a new phone. Its old phones stopped updating. Check Activity if this was not expected.</p>
+</td></tr>
+</table>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>",
+  "subject": "Staff badge moved to a new phone in Acme",
+  "text": "Staff badge moved to a new phone
+
+The badge of Sam Door was added to a new phone. Its old phones stopped updating. Check Activity if this was not expected.",
+}
+`;
+
+exports[`staff badge mail > renders the device_moved holder mail 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Your badge moved to another phone</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}body,table,td,p,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.e-page{background:#060912!important}
+.e-card{background:#0d111b!important;border-color:#212633!important}
+.e-seam{background-color:#0d111b!important;background-image:linear-gradient(115deg,#2dd4bf,#9a5cff 55%,#ffc24d)!important}
+.e-text{color:#dbe4ff!important}
+.e-strong{color:#ffffff!important}
+.e-muted,.e-muted a{color:#8f98ad!important}
+.e-btn{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#04201c!important}
+.e-block{border-color:#61697b!important;color:#dbe4ff!important}
+.e-chip{background:#020408!important;color:#ffffff!important}
+.e-line{border-color:#212633!important}
+.e-link{color:#2dd4bf!important}
+.e-test{background:#020408!important;border-color:#ffc24d!important;color:#ffc24d!important}
+}</style>
+</head>
+<body class="e-page" style="margin:0;padding:0;background:#f6f8ff;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f6f8ff" class="e-page" style="background:#f6f8ff">
+<tr><td align="center" style="padding:24px 16px">
+<!--[if mso]><table role="presentation" width="480" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px">
+<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="e-strong" valign="bottom" style="padding:0 0 7px 25px;font-size:20px;line-height:28px;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.015em;color:#060912;vertical-align:bottom">Acme</td><td valign="bottom" align="right" width="96" style="width:96px;padding:0 9px 0 0;vertical-align:bottom;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-top-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-top-2x.png" srcset="https://passbook.example/email/buddy-curious-light-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-top-3x.png 4x" alt="" role="presentation" width="96" height="66" border="0" style="display:block;width:96px;height:66px;border:0;outline:none;text-decoration:none"></picture></td></tr></table></td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" class="e-card" style="width:100%;background:#ffffff;border:1px solid #dadee9;border-top:0;border-radius:18px;border-collapse:separate;overflow:hidden">
+<!--[if mso]><tr><td height="2" bgcolor="#0f766e" style="height:2px;background:#0f766e;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr><![endif]--><tr><td class="e-seam" align="right" valign="top" style="height:9px;padding:0 8px 0 0;background-color:#ffffff;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-legs-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-legs-2x.png" srcset="https://passbook.example/email/buddy-curious-light-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-legs-3x.png 4x" alt="" role="presentation" width="96" height="9" border="0" style="display:block;width:96px;height:9px;border:0;outline:none;text-decoration:none"></picture></td></tr>
+<tr><td class="e-text" style="padding:15px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
+<h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Your badge moved to another phone</h1>
+<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">Your pass Staff pass at Acme was added to a new phone. It stops updating on your other phones, and the code there stops working. If this was not you, tell an admin.</p>
+</td></tr>
+</table>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>",
+  "subject": "Your badge moved to another phone",
+  "text": "Your badge moved to another phone
+
+Your pass Staff pass at Acme was added to a new phone. It stops updating on your other phones, and the code there stops working. If this was not you, tell an admin.",
+}
+`;
+
+exports[`staff badge mail > renders the google_second_save admin mail 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Staff badge saved to a second Google Wallet in Acme</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}body,table,td,p,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.e-page{background:#060912!important}
+.e-card{background:#0d111b!important;border-color:#212633!important}
+.e-seam{background-color:#0d111b!important;background-image:linear-gradient(115deg,#2dd4bf,#9a5cff 55%,#ffc24d)!important}
+.e-text{color:#dbe4ff!important}
+.e-strong{color:#ffffff!important}
+.e-muted,.e-muted a{color:#8f98ad!important}
+.e-btn{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#04201c!important}
+.e-block{border-color:#61697b!important;color:#dbe4ff!important}
+.e-chip{background:#020408!important;color:#ffffff!important}
+.e-line{border-color:#212633!important}
+.e-link{color:#2dd4bf!important}
+.e-test{background:#020408!important;border-color:#ffc24d!important;color:#ffc24d!important}
+}</style>
+</head>
+<body class="e-page" style="margin:0;padding:0;background:#f6f8ff;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f6f8ff" class="e-page" style="background:#f6f8ff">
+<tr><td align="center" style="padding:24px 16px">
+<!--[if mso]><table role="presentation" width="480" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px">
+<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="e-strong" valign="bottom" style="padding:0 0 7px 25px;font-size:20px;line-height:28px;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.015em;color:#060912;vertical-align:bottom">Acme</td><td valign="bottom" align="right" width="96" style="width:96px;padding:0 9px 0 0;vertical-align:bottom;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-top-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-top-2x.png" srcset="https://passbook.example/email/buddy-curious-light-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-top-3x.png 4x" alt="" role="presentation" width="96" height="66" border="0" style="display:block;width:96px;height:66px;border:0;outline:none;text-decoration:none"></picture></td></tr></table></td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" class="e-card" style="width:100%;background:#ffffff;border:1px solid #dadee9;border-top:0;border-radius:18px;border-collapse:separate;overflow:hidden">
+<!--[if mso]><tr><td height="2" bgcolor="#0f766e" style="height:2px;background:#0f766e;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr><![endif]--><tr><td class="e-seam" align="right" valign="top" style="height:9px;padding:0 8px 0 0;background-color:#ffffff;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-legs-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-legs-2x.png" srcset="https://passbook.example/email/buddy-curious-light-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-legs-3x.png 4x" alt="" role="presentation" width="96" height="9" border="0" style="display:block;width:96px;height:9px;border:0;outline:none;text-decoration:none"></picture></td></tr>
+<tr><td class="e-text" style="padding:15px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
+<h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Staff badge saved to a second Google Wallet</h1>
+<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">Sam Door&#39;s badge was saved to a second Google Wallet. Replace its codes to reissue.</p>
+</td></tr>
+</table>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>",
+  "subject": "Staff badge saved to a second Google Wallet in Acme",
+  "text": "Staff badge saved to a second Google Wallet
+
+Sam Door's badge was saved to a second Google Wallet. Replace its codes to reissue.",
+}
+`;
+
+exports[`staff badge mail > renders the google_second_save holder mail 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Your badge stopped working</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}body,table,td,p,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.e-page{background:#060912!important}
+.e-card{background:#0d111b!important;border-color:#212633!important}
+.e-seam{background-color:#0d111b!important;background-image:linear-gradient(115deg,#2dd4bf,#9a5cff 55%,#ffc24d)!important}
+.e-text{color:#dbe4ff!important}
+.e-strong{color:#ffffff!important}
+.e-muted,.e-muted a{color:#8f98ad!important}
+.e-btn{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#04201c!important}
+.e-block{border-color:#61697b!important;color:#dbe4ff!important}
+.e-chip{background:#020408!important;color:#ffffff!important}
+.e-line{border-color:#212633!important}
+.e-link{color:#2dd4bf!important}
+.e-test{background:#020408!important;border-color:#ffc24d!important;color:#ffc24d!important}
+}</style>
+</head>
+<body class="e-page" style="margin:0;padding:0;background:#f6f8ff;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f6f8ff" class="e-page" style="background:#f6f8ff">
+<tr><td align="center" style="padding:24px 16px">
+<!--[if mso]><table role="presentation" width="480" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px">
+<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="e-strong" valign="bottom" style="padding:0 0 7px 25px;font-size:20px;line-height:28px;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.015em;color:#060912;vertical-align:bottom">Acme</td><td valign="bottom" align="right" width="96" style="width:96px;padding:0 9px 0 0;vertical-align:bottom;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-top-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-top-2x.png" srcset="https://passbook.example/email/buddy-curious-light-top-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-top-3x.png 4x" alt="" role="presentation" width="96" height="66" border="0" style="display:block;width:96px;height:66px;border:0;outline:none;text-decoration:none"></picture></td></tr></table></td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" class="e-card" style="width:100%;background:#ffffff;border:1px solid #dadee9;border-top:0;border-radius:18px;border-collapse:separate;overflow:hidden">
+<!--[if mso]><tr><td height="2" bgcolor="#0f766e" style="height:2px;background:#0f766e;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr><![endif]--><tr><td class="e-seam" align="right" valign="top" style="height:9px;padding:0 8px 0 0;background-color:#ffffff;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:0"><picture><source srcset="https://passbook.example/email/buddy-curious-dark-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-dark-legs-3x.png 4x" media="(prefers-color-scheme: dark)"><img src="https://passbook.example/email/buddy-curious-light-legs-2x.png" srcset="https://passbook.example/email/buddy-curious-light-legs-2x.png 2.67x, https://passbook.example/email/buddy-curious-light-legs-3x.png 4x" alt="" role="presentation" width="96" height="9" border="0" style="display:block;width:96px;height:9px;border:0;outline:none;text-decoration:none"></picture></td></tr>
+<tr><td class="e-text" style="padding:15px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
+<h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Your badge stopped working</h1>
+<p style="margin:0;font-size:14px;font-size:0.875rem;line-height:1.43;color:#262d40" class="e-text">Your badge was added to a second Google Wallet, so it stopped working. Ask an admin for a new one.</p>
+</td></tr>
+</table>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>",
+  "subject": "Your badge stopped working",
+  "text": "Your badge stopped working
+
+Your badge was added to a second Google Wallet, so it stopped working. Ask an admin for a new one.",
+}
+`;
+
 exports[`staff badge mail > renders the invite admin mail 1`] = `
 {
   "html": "<!doctype html>
@@ -43,6 +267,7 @@ exports[`staff badge mail > renders the invite admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -101,6 +326,7 @@ exports[`staff badge mail > renders the invite holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -161,6 +387,7 @@ exports[`staff badge mail > renders the linked admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -217,6 +444,7 @@ exports[`staff badge mail > renders the linked holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -273,6 +501,7 @@ exports[`staff badge mail > renders the override_not_me admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -329,6 +558,7 @@ exports[`staff badge mail > renders the override_not_me holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -386,6 +616,7 @@ exports[`staff badge mail > renders the pin_not_me admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -444,6 +675,7 @@ exports[`staff badge mail > renders the pin_reset admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -502,6 +734,7 @@ exports[`staff badge mail > renders the pin_reset holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -562,6 +795,7 @@ exports[`staff badge mail > renders the pin_set admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -618,6 +852,7 @@ exports[`staff badge mail > renders the pin_set holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -675,6 +910,7 @@ exports[`staff badge mail > renders the ready admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -733,6 +969,7 @@ exports[`staff badge mail > renders the unlinked admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -789,6 +1026,7 @@ exports[`staff badge mail > renders the unlinked holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>

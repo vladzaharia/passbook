@@ -1,6 +1,8 @@
 import { handleCatalogPublishMove } from '../modules/billing/jobs-catalog-publish.ts';
+import { handleBillingClose } from '../modules/billing/jobs-close.ts';
 import { handleBillingInbound } from '../modules/billing/jobs-inbound.ts';
 import { handleBillingLinkage } from '../modules/billing/jobs-linkage.ts';
+import { handleMoneyRetention } from '../modules/billing/jobs-money-retention.ts';
 import { handleBillingOutbox } from '../modules/billing/jobs-outbox.ts';
 import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
@@ -19,7 +21,9 @@ import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
+import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
+import { handleScanRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
 import { handleCredentialCheck } from '../modules/wallet-providers/account-check-job.ts';
@@ -46,12 +50,15 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'catalog.publish_move': handleCatalogPublishMove,
   'billing.linkage': handleBillingLinkage,
   'billing.outbox': handleBillingOutbox,
+  'billing.close': handleBillingClose,
+  'billing.money_retention': handleMoneyRetention,
   'billing.inbound': handleBillingInbound,
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
+  'scan.retention_audit': handleScanRetentionAudit,
   'kiosk.host_notice': handleKioskHostNotice,
   'passes.rolling_reseed': handleRollingReseed,
   'message_rule.check': handleMessageRuleCheck,
@@ -81,6 +88,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.replace_code': handleReplaceCode,
   'prints.bulk': handlePrintsBulk,
   'prints.claimed_rotate': handleClaimedRotate,
+  'prints.pdf_drop': handlePdfDrop,
   'operation.run': handleOperationRun,
 };
 
@@ -98,6 +106,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'passes.rolling_reseed':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'scan.retention_audit':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.host_notice':
       return JOB_HANDLERS[job.kind](job, ctx);
@@ -159,9 +169,15 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.outbox':
       return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.close':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.money_retention':
+      return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.inbound':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.claimed_rotate':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'prints.pdf_drop':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'operation.run':
       return JOB_HANDLERS[job.kind](job, ctx);

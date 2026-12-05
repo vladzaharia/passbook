@@ -55,6 +55,10 @@ const SITES: Record<string, Site> = {
     file: VERSION,
     callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
   },
+  'passes.rolling': {
+    file: 'modules/templates/rolling-gate.ts',
+    callers: [...(PROMOTE ?? []), ['modules/templates/versions.ts', 'assertRollingEntitled(']],
+  },
   print: { file: 'modules/prints/routes.ts' },
   'reports.full': { file: 'modules/metrics/routes.ts' },
   'roles.advanced': { file: 'modules/orgs/role-gate.ts' },

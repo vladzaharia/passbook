@@ -66,7 +66,8 @@ export async function commitReportedDevice(
     purpose: 'org_mode.scan.device.report',
     principal: scanPrincipal(actor),
     checks: [
-      ...scanCapabilityChecks(actor),
+      // A report changes the device: pinned to `scanning:manage`, whatever the caller was admitted for.
+      ...scanCapabilityChecks(actor, 'scanning:manage'),
       ...scanActorChecks(actor, { now }),
       exactlyOne(
         'scanning_devices',

@@ -21,16 +21,15 @@ import { attachLogLines } from './log-events.ts';
 import { sealRegistrationTokens } from './push-token-seal.ts';
 import {
   addRegistration,
-  currentSerials,
   identityByPassType,
   registrationExists,
   registrationsSince,
   removeRegistration,
-  serialsSince,
 } from './repo.ts';
 import { type AppleCredential, appleCredentialCurrent } from './repo-credential.ts';
 import { bumpLogCounter, GLOBAL_LOG_KEY, insertLogs } from './repo-logs.ts';
 import { updatePushToken } from './repo-push-seal.ts';
+import { currentSerials, serialsSince } from './repo-serials.ts';
 import { takeOverBadgePass } from './takeover.ts';
 
 const MAX_SERIALS = 200;
@@ -152,12 +151,19 @@ export async function registerDevice(
   }
   let added: Awaited<ReturnType<typeof addRegistration>>;
   try {
-    added = await addRegistration(db, {
+    added = await addRegistration(ctx, {
       deviceId: input.deviceId,
       pass,
       pushToken,
       now,
     });
+    if (added.raced)
+      throw new AppError(
+        'APPLE_REGISTRATION_RACE',
+        503,
+        'Another device registered this pass at the same time. Try again.',
+        { headers: { 'retry-after': '5' } },
+      );
     if (!added.created) throw unauthorized();
   } catch (error) {
     // The pass is at the cap: the trigger aborts the batch.

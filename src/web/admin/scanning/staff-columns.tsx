@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowActions, StatusPill } from '@/web/ui/index.ts';
 import { RelTime } from '@/web/ui/rel-time.tsx';
+import { BadgeStateChip } from './badges/badge-chip.tsx';
+import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
 import { pairPhoneAction } from './staff-pair-phone.tsx';
 import { type PinToolDialog, StaffPinCell, StaffTodayCell } from './staff-pin-cells.tsx';
@@ -22,10 +24,13 @@ export function useStaffColumns({
   canManage,
   now,
   setDialog,
+  onBadge,
 }: {
   canManage: boolean;
   now: number;
   setDialog: (dialog: StaffDialog) => void;
+  /** Opens the person's badge panel; absent without `scanning:read`. */
+  onBadge: ((person: ScanStaff) => void) | undefined;
 }): DataColumnDef<ScanStaff, never>[] {
   // flexRender treats cell callbacks as components, so keep this one stable across
   // refetches and clock ticks rather than remounting an open action menu.
@@ -44,6 +49,9 @@ export function useStaffColumns({
               onSelect: () => setDialog({ type: 'edit', staff: person }),
             },
             ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
+            ...(onBadge
+              ? [{ label: BADGE_ADMIN_COPY.column, icon: IdCard, onSelect: () => onBadge(person) }]
+              : []),
             {
               label: 'Reset PIN',
               icon: RotateCw,
@@ -68,7 +76,7 @@ export function useStaffColumns({
         />
       );
     },
-    [canManage, setDialog],
+    [canManage, setDialog, onBadge],
   );
   return [
     {
@@ -101,6 +109,28 @@ export function useStaffColumns({
       header: 'PIN',
       meta: { nowrap: true },
       cell: ({ row }) => <StaffPinCell person={row.original} />,
+    },
+    {
+      id: 'badge',
+      header: BADGE_ADMIN_COPY.column,
+      meta: { nowrap: true },
+      cell: ({ row }) => {
+        const state = row.original.badgeState;
+        if (!state || state === 'none')
+          return <span className="text-fg-muted">{BADGE_ADMIN_COPY.noBadge}</span>;
+        const chip = <BadgeStateChip state={state} />;
+        if (!onBadge) return chip;
+        return (
+          <button
+            type="button"
+            className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label={`${BADGE_ADMIN_COPY.column}: ${row.original.name}`}
+            onClick={() => onBadge(row.original)}
+          >
+            {chip}
+          </button>
+        );
+      },
     },
     {
       id: 'today',

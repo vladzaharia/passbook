@@ -1,10 +1,12 @@
 import { SCANNER_TOKEN } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { bump, read } from '../../platform/counters.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -87,6 +89,8 @@ export async function createPairing(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  settle?: Settle<Pairing>,
+  committed: () => void = () => undefined,
 ): Promise<Pairing> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
   if (
@@ -129,8 +133,10 @@ export async function createPairing(
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
   // A restore makes the name active again; another scanner may have taken it meanwhile.
-  await g.commit().catch(nameTaken);
-  return { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  const made = { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
+  committed();
+  return made;
 }
 
 export interface PairingState {
@@ -173,16 +179,15 @@ async function recordMiss(ctx: ServiceContext, ip: string | null): Promise<void>
 async function openCode(ctx: ServiceContext, ip: string | null, raw: string) {
   const now = ctx.clock.now();
   const window = windowOf(now);
-  if ((await read(ctx.env.DB, failKey(ip), window)) >= PAIR_FAILS_PER_IP)
-    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
   const code = normalizePairCode(raw);
   const hash = code ? await hashPairCode(ctx.env, code) : null;
   const hit = hash ? await findByPairCode(ctx.env.DB, hash, now) : null;
-  if (!hit || !hash) {
-    await recordMiss(ctx, ip);
-    throw invalid();
-  }
-  return { hit, hash };
+  if (hit && hash) return { hit, hash };
+  // The lockout only gates guessing: a valid code opens even when a shared network has used up the misses.
+  if ((await read(ctx.env.DB, failKey(ip), window)) >= PAIR_FAILS_PER_IP)
+    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  await recordMiss(ctx, ip);
+  throw invalid();
 }
 
 /** Consumes nothing: the confirm card shows what the code is for. */

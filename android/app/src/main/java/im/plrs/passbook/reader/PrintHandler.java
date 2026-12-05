@@ -13,6 +13,7 @@ final class PrintHandler {
 
     /** Entry point for page printing. Only a trusted page in the foreground prints. */
     void print() {
+        if (ctx.scanOnly()) return;
         ctx.activity.runOnUiThread(() -> {
             if (!ctx.trustedPage() || ctx.web == null) return;
             WebView view = ctx.web.view;

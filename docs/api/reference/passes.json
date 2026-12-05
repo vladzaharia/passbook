@@ -162,6 +162,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -308,6 +309,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -729,6 +731,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -843,6 +846,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -1120,6 +1124,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -1228,6 +1233,7 @@
         "attendee": "Ada Example",
         "ticketId": "NW-1001"
       },
+      "personalized": false,
       "fieldSources": {
         "eventName": "manual",
         "venueName": "manual",
@@ -1781,7 +1787,8 @@
     "request": {
       "ids": ["0193a1b2-7c00-7000-8000-7df1a6663d89"],
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-      "face": "front"
+      "face": "front",
+      "oldKey": false
     },
     "response": {
       "jobId": "0193a1b2-7c00-7000-8000-000000000063",
@@ -1906,6 +1913,9 @@
           "data": {
             "tier": null
           },
+          "factor": "static",
+          "pinKind": "staff",
+          "unverified": false,
           "at": 1795570500000
         }
       ],
@@ -2005,6 +2015,12 @@
     }
   },
   "passes.postPassesByIdRolling": {
+    "description": "Switches the pass to a rolling wallet code and reissues it. The template must declare scan.rolling with the scan code as its barcode. A repeat changes nothing.",
+    "response": {
+      "ok": true
+    }
+  },
+  "passes.postPassesByIdPersonalizationReset": {
     "response": {
       "ok": true
     }

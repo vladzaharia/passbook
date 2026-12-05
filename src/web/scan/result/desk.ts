@@ -4,6 +4,7 @@ import type { RequesterHelp } from '../help/requester.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { Counts, ScanEvent, ScanOutcome, ScanState } from '../machine/types.ts';
 import { shortName } from './approval-parts.tsx';
+import type { BadgeOverride } from './use-badge-override.ts';
 
 /** What the result card's desk regions need from the machine: the open picker and the PIN's managers. */
 export function deskOf(
@@ -13,6 +14,8 @@ export function deskOf(
   },
   dispatch: (event: ScanEvent) => void,
   help?: RequesterHelp,
+  badge?: BadgeOverride,
+  timeZone?: string,
 ) {
   const { staffList } = session;
   const approvals = session.scanner?.settings.approvals;
@@ -25,6 +28,8 @@ export function deskOf(
     onCancel: () => dispatch({ type: 'cancel' }),
     note: loop.s === 'verdict' ? loop.pin : undefined,
     help,
+    badge,
+    timeZone,
     code: staffList === null,
     approvals: approvals ?? 'managers',
     // Whoever may approve here, never the signed-in person asking.

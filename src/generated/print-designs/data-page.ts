@@ -411,9 +411,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             {
               "id": "typed",
               "box": {
-                "l": 9,
+                "l": 4,
                 "t": 55,
-                "w": 36,
+                "w": 46,
                 "h": 9.5
               },
               "type": "typed",
@@ -435,7 +435,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "base": 7,
               "max": 7,
               "align": [
-                "center"
+                "left"
               ],
               "gap": 2
             },
@@ -454,7 +454,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "base": 8,
               "max": 10,
               "align": [
-                "center"
+                "left"
               ],
               "gap": 2,
               "overflow": "drop"
@@ -480,7 +480,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "base": 8,
               "max": 10,
               "align": [
-                "center"
+                "left"
               ],
               "gap": 2,
               "overflow": "info"

@@ -87,6 +87,13 @@ const HOLDER: Partial<Record<BadgeNoticeKind, (c: HolderCtx) => Rendered>> = {
       setUp(c),
       BADGE_SETUP_COPY.inviteFooter,
     ),
+  pin_set: (c) =>
+    notice(
+      c.base,
+      'Your badge PIN was set',
+      `The badge PIN for your staff sign-in at ${c.org} was set or changed. If this was not you, tell an admin.`,
+      c.org,
+    ),
   device_moved: (c) =>
     notice(
       c.base,
@@ -99,13 +106,6 @@ const HOLDER: Partial<Record<BadgeNoticeKind, (c: HolderCtx) => Rendered>> = {
       c.base,
       'Your badge stopped working',
       'Your badge was added to a second Google Wallet, so it stopped working. Ask an admin for a new one.',
-      c.org,
-    ),
-  pin_set: (c) =>
-    notice(
-      c.base,
-      'Your badge PIN was set',
-      `The badge PIN for your staff sign-in at ${c.org} was set or changed. If this was not you, tell an admin.`,
       c.org,
     ),
 };

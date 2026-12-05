@@ -22,7 +22,7 @@ import { extendStaff } from './staff-extend.ts';
 import { setOwnPin } from './staff-self-pin.ts';
 import { searchStaff, signInStaff, signOutStaff } from './staff-session.ts';
 
-const RosterQuery = z.object({ q: z.string().trim().min(1).max(80) });
+const RosterQuery = z.object({ q: z.string().trim().min(2).max(80) });
 
 export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   registerScanStaffBadgeRoutes(scanRoutes);

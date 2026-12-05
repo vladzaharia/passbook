@@ -1,5 +1,8 @@
-import { all, batch, chunk, placeholders, run, stmt } from '../../platform/db.ts';
-import { ORG_SERVES_SQL } from '../orgs/repo.ts';
+import { ModeSchema } from '../../../shared/contracts/common.ts';
+import { jobGrant } from '../../platform/authority.ts';
+import { all, batch, chunk, placeholders, stmt } from '../../platform/db.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 
 export interface DueRolling {
   passId: string;
@@ -12,7 +15,10 @@ export interface DueRolling {
   nextPushAt: number;
 }
 
-/** Apple-channel refreshes due now, oldest first, for passes a wallet may still hold and an org that serves. */
+/**
+ * Apple-channel refreshes due now, oldest first, for passes a wallet may still hold. Perpetual work pauses
+ * while the org is suspended and resumes on reactivation (authority-epochs Rule 4).
+ */
 export async function dueApple(db: D1Database, now: number, limit: number): Promise<DueRolling[]> {
   const rows = await all<{
     pass_id: string;
@@ -26,7 +32,7 @@ export async function dueApple(db: D1Database, now: number, limit: number): Prom
     db,
     `SELECT s.pass_id, p.org_id, p.identity_id, p.mode, p.template_id, p.credential_generation, s.next_push_at
      FROM pass_rolling_state s JOIN passes p ON p.id = s.pass_id
-     JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
+     JOIN orgs o ON o.id = p.org_id AND o.status = 'active'
      WHERE s.channel = 'A' AND s.next_push_at <= ? AND p.status = 'active'
        AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined = 0
      ORDER BY s.next_push_at, s.pass_id LIMIT ?`,
@@ -68,21 +74,44 @@ export async function stoppedDevices(
 
 /**
  * Records the step pushed and when the next one is due, only while the schedule is still the one read
- * (`observed`): a rotate that set it to 0 meanwhile keeps its immediate push.
+ * (`nextPushAt`): a rotate that set it to 0 meanwhile keeps its immediate push. False when the grant
+ * refused because the org stopped being active since the read.
  */
 export async function advanceApple(
-  db: D1Database,
-  passId: string,
-  observed: number,
+  ctx: ServiceContext,
+  pass: DueRolling,
   step: number,
   nextAt: number,
-): Promise<void> {
-  await run(
-    db,
-    `UPDATE pass_rolling_state SET last_step = ?, next_push_at = ?
-     WHERE pass_id = ? AND channel = 'A' AND next_push_at = ?`,
-    [step, nextAt, passId, observed],
-  );
+): Promise<boolean> {
+  const mode = ModeSchema.safeParse(pass.mode);
+  if (!mode.success) {
+    ctx.log.error('passes.rolling_refresh_mode', {
+      code: 'ROLLING_REFRESH_MODE_INVALID',
+      orgId: pass.orgId,
+      passId: pass.passId,
+    });
+    return false;
+  }
+  const g = jobGrant(ctx, {
+    job: 'rolling-refresh',
+    purpose: 'org_mode.job.pass_rolling_refresh',
+    orgId: pass.orgId,
+    mode: mode.data,
+    target: pass.passId,
+    tables: ['pass_rolling_state'],
+  });
+  g.joined('pass_rolling_state', {
+    where: { pass_id: pass.passId, channel: 'A', next_push_at: pass.nextPushAt },
+    set: { last_step: step, next_push_at: nextAt },
+  });
+  try {
+    await g.commit();
+    return true;
+  } catch (error) {
+    // Only the org refusal is a pause (Rule 4); any other refusal is a bug the run logs.
+    if (error instanceof ForbiddenError && error.code === 'ORG_ACCESS_CHANGED') return false;
+    throw error;
+  }
 }
 
 /** One more failed push on each device's registration of the pass. */

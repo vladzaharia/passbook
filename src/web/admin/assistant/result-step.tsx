@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { FlaskConical, Rocket, Smartphone } from 'lucide-react';
+import { FlaskConical, Rocket, Smartphone, Sparkles } from 'lucide-react';
 import type { AssistantRun } from '@/shared/contracts/assistant.ts';
 import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
-import { Badge, Buddy, Button, CreditChip, Skeleton } from '../../ui/index.ts';
+import { Buddy, Button, Skeleton, WizardReview, type WizardReviewSection } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from '../templates/api.ts';
 
@@ -49,53 +49,58 @@ export function ResultStep({
   const templateId = run.result?.templateId ?? run.resultTemplateId;
   const testPassId = run.result?.testPassId ?? null;
   const rows = run.summary ?? [];
+  const items = (list: typeof rows) => list.map(({ label, value }) => ({ label, value }));
+  const bands: WizardReviewSection[] = [
+    {
+      id: 'template',
+      title: AI_UI.bands.template,
+      items: items(rows.filter((r) => r.label === 'Blueprint')),
+      edit: false as const,
+    },
+    {
+      id: 'fields',
+      title: AI_UI.bands.fields,
+      items: items(rows.filter((r) => r.label !== 'Blueprint' && r.label !== 'Credits')),
+      edit: false as const,
+    },
+  ].filter((band) => band.items.length > 0);
   return (
     <div className="flex flex-col gap-5">
       <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
         <Buddy size="sm" at="start" mood="happy" scene="cheer" />
-        <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
-      {templateId ? (
-        <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
-          <PassPreviewPair templateId={templateId} orgId={orgId} />
-        </div>
-      ) : null}
-      {rows.length > 0 ? (
-        <dl
-          aria-label={AI_UI.summary}
-          className="m-0 grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-raised p-4 text-sm"
-        >
-          {rows.map((row) => (
-            <div key={row.label} className="contents">
-              <dt className="text-fg-muted">{row.label}</dt>
-              <dd className="m-0 min-w-0 break-words text-fg-strong">{row.value}</dd>
+      <WizardReview
+        level={3}
+        sections={bands}
+        onEdit={() => undefined}
+        preview={
+          templateId ? (
+            <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
+              <PassPreviewPair templateId={templateId} orgId={orgId} />
             </div>
-          ))}
-        </dl>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
-        <Badge tone="warning">
-          <FlaskConical aria-hidden />
-          Test
-        </Badge>
-        <span className="me-auto text-sm text-fg-strong">{AI_UI.madeInTest}</span>
-        {templateId ? (
-          <>
-            {testPassId ? (
-              <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
-                <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
-                  {AI_UI.openTestPass}
-                </Link>
-              </Button>
-            ) : null}
-            <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
-              <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
-                {AI_UI.release}
+          ) : undefined
+        }
+        consequences={[
+          { icon: FlaskConical, text: AI_UI.madeInTest },
+          { icon: Sparkles, text: AI_UI.creditsUsed(run.credits.charged, left, limit) },
+        ]}
+      />
+      {templateId ? (
+        <div className="flex flex-wrap items-center gap-3">
+          {testPassId ? (
+            <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
+              <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
+                {AI_UI.openTestPass}
               </Link>
             </Button>
-          </>
-        ) : null}
-      </div>
+          ) : null}
+          <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
+            <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
+              {AI_UI.release}
+            </Link>
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

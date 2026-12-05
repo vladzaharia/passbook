@@ -1,4 +1,5 @@
 import { lazy, type ReactNode, Suspense } from 'react';
+import type { BuddyScene, WalletMood } from '../../ui/art/index.ts';
 import { HostedCard, type HostedLock } from '../../ui/hosted-card.tsx';
 import './scan-boot.css';
 
@@ -14,6 +15,7 @@ export function StageCard({
   title,
   lede,
   scene,
+  mood,
   lineError,
   lock,
   footer,
@@ -23,7 +25,8 @@ export function StageCard({
   state: string;
   title: string;
   lede?: ReactNode;
-  scene?: 'peek' | 'wave';
+  scene?: BuddyScene;
+  mood?: WalletMood;
   lineError?: string | undefined;
   lock?: HostedLock | undefined;
   footer?: ReactNode;
@@ -42,7 +45,7 @@ export function StageCard({
         footer={footer}
         scene={
           <Suspense fallback={null}>
-            <StageScene scene={scene ?? 'peek'} />
+            <StageScene scene={scene ?? 'peek'} {...(mood ? { mood } : {})} />
           </Suspense>
         }
       >

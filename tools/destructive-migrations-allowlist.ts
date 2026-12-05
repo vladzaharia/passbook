@@ -72,6 +72,18 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
   {
+    file: '0525_idp_staff_beta.sql',
+    kind: 'table-rebuild',
+    table: 'idp_target_state',
+    reason: 'Rebuild keeps rows via _keep_ copies: widens the target check to staff and beta.',
+  },
+  {
+    file: '0525_idp_staff_beta.sql',
+    kind: 'table-rebuild',
+    table: 'idp_drift',
+    reason: 'Rebuild keeps rows via _keep_ copies: widens the target check to staff and beta.',
+  },
+  {
     file: '0473_idp_provision.sql',
     kind: 'table-rebuild',
     table: 'platform_invitations',
@@ -117,5 +129,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'idp_grants',
     reason:
       'Rebuild copies every row and column into idp_grants_new and recreates the one index: widens the target CHECK to staff and beta.',
+  },
+  {
+    file: '0514_authority_device_badge_takeover.sql',
+    kind: 'table-rebuild',
+    table: 'authority_grants',
+    reason:
+      'Rebuild keeps rows via a _keep_ copy: widens the device purpose CHECK for the badge takeover.',
   },
 ];

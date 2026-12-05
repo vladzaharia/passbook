@@ -12,7 +12,7 @@ import { needBinding } from './ops-start.ts';
 import { isLiveAdmin } from './platform-admin.ts';
 import { insertGrant, liveGrantOf, revokeGrant } from './repo-role-grants.ts';
 import { statesOfUser } from './repo-state.ts';
-import type { WritableRole } from './types.ts';
+import type { ManagedRole } from './types.ts';
 
 const ADMIN_MESSAGE = 'Platform admins hold every role. Change it in Polaris ID.';
 
@@ -75,7 +75,7 @@ export async function removeExternalRole(
   ctx: ServiceContext,
   actor: Actor,
   userId: string,
-  role: WritableRole,
+  role: ManagedRole,
 ): Promise<AccessView> {
   needBinding(ctx);
   await nonAdmin(ctx, userId);

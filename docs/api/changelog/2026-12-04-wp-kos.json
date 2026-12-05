@@ -1,0 +1,1525 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/tours operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.apple.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.apple.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.google.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.google.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.mobile.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.mobile.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.nfc.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.nfc.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.paper.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.paper.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.channels.samsung.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.channels.samsung.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.templates[].channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.templates[].channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/wallet-enrolments 200.items[].prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "wallet-enrolments.getOrgsByOrgIdWalletEnrolments",
+      "op": "GET /api/v1/orgs/{orgId}/wallet-enrolments",
+      "change": "200.items[].prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.effective.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.apple[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.google[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.mobile[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.nfc[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.paper[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/channels 200.levels.samsung[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdChannels",
+      "op": "GET /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/wallet-release 200.releases[].enrolments[].blocks[]: enum value \"round_trip\" added",
+      "class": "notable",
+      "operationId": "wallet-platform.getPlatformWalletRelease",
+      "op": "GET /api/v1/platform/wallet-release",
+      "change": "200.releases[].enrolments[].blocks[]: enum value \"round_trip\" added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/kiosk/roster new operation",
+      "class": "additive",
+      "operationId": "scan.getScanKioskRoster",
+      "op": "GET /api/v1/scan/kiosk/roster",
+      "change": "new operation",
+      "note": "A kiosk downloads its offline check-in list: hashes, status and state only."
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.effective.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.apple[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.google[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.mobile[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.nfc[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.paper[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id}/channels 200.levels.samsung[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesByIdChannels",
+      "op": "GET /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.apple.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.apple.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.google.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.google.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.mobile.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.mobile.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.nfc.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.nfc.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.paper.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.paper.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.account.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.account.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.channels.samsung.levels[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.channels.samsung.levels[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.templates[].channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.templates[].channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/disable 200.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderDisable",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/disable",
+      "change": "200.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/enable 200.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderEnable",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/enable",
+      "change": "200.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke 200.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "wallet-enrolments.postOrgsByOrgIdWalletEnrolmentsByProviderRevoke",
+      "op": "POST /api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke",
+      "change": "200.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes 201.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/batch new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskBatch",
+      "op": "POST /api/v1/scan/kiosk/batch",
+      "change": "new operation",
+      "note": "A kiosk uploads check-ins it queued offline; the answer says only whether each synced."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.admin: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.admin: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.approvals: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.approvals: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.badges: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.branding: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.branding: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.counts: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.counts: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.csrfToken: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.csrfToken: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.event: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.event: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.formats: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.formats: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.levels: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.pausedBy: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.pausedBy: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.principal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.principal: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.scanner: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.scanner: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staff: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staff: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffEnded: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffEnded: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffList: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffList: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.staffTruncated: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.staffTruncated: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.state: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.state: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.templates: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.templates: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.undoWindowMinutes: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.undoWindowMinutes: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200.workspace: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200.workspace: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.admin: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.admin: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.approvals: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.approvals: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.badges: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.branding: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.branding: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.counts: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.counts: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.csrfToken: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.csrfToken: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.event: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.event: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.formats: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.formats: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.levels: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.pausedBy: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.pausedBy: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.principal: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.principal: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.scanner: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.scanner: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staff: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staff: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffEnded: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffEnded: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffList: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffList: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.staffTruncated: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.staffTruncated: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.state: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.state: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.templates: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.templates: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.undoWindowMinutes: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.undoWindowMinutes: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200.workspace: field added",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/releases/revoke operation removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdReleasesRevoke",
+      "op": "POST /api/v1/templates/{id}/releases/revoke",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} operation removed",
+      "class": "breaking",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/wallet-enrolments/{provider} 200.prerequisites.roundTrip: field added",
+      "class": "additive",
+      "operationId": "wallet-enrolments.putOrgsByOrgIdWalletEnrolmentsByProvider",
+      "op": "PUT /api/v1/orgs/{orgId}/wallet-enrolments/{provider}",
+      "change": "200.prerequisites.roundTrip: field added",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.effective.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.apple[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.google[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.mobile[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.nfc[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.paper[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/channels 200.levels.samsung[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdChannels",
+      "op": "PUT /api/v1/passes/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.channels.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.channels.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.apple.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.apple.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.google.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.google.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.mobile.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.mobile.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.nfc.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.nfc.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.paper.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.paper.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.effective.samsung.reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.effective.samsung.reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.apple[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.apple[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.google[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.google[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.mobile[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.mobile[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.nfc[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.nfc[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.paper[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.paper[].reason: enum value \"off\" removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/channels 200.levels.samsung[].reason: enum value \"off\" removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdChannels",
+      "op": "PUT /api/v1/templates/{id}/channels",
+      "change": "200.levels.samsung[].reason: enum value \"off\" removed",
+      "note": ""
+    }
+  ]
+}

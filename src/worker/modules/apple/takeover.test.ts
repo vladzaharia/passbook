@@ -4,12 +4,7 @@ import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
-import {
-  acknowledgeBadgeMove,
-  badgeMoveAcknowledgedAt,
-  latestBadgeMove,
-  unacknowledgedBadgeMove,
-} from './repo-takeover.ts';
+import { latestBadgeMove, unacknowledgedBadgeMove } from './repo-takeover.ts';
 import { registerDevice } from './service.ts';
 
 const TYPE = 'pass.im.plrs.wallet';
@@ -92,20 +87,59 @@ describe('badge pass takeover', () => {
     expect(await devicesOf(pass)).toEqual([dev('a'), dev('b')]);
   });
 
+  /** Registers the racers together; each is either kept or refused with a retryable 503, and exactly one is refused. */
+  async function race(pass: Pass, racers: string[]) {
+    const outcomes = await Promise.allSettled(racers.map((d) => register(pass, d)));
+    const refused = racers.filter((_, i) => outcomes[i]?.status === 'rejected');
+    for (const o of outcomes)
+      if (o.status === 'rejected')
+        expect(o.reason).toMatchObject({
+          status: 503,
+          code: 'APPLE_REGISTRATION_RACE',
+          headers: { 'retry-after': '5' },
+        });
+    expect(refused).toHaveLength(1);
+    return refused;
+  }
+  const supersededOf = async (pass: Pass) =>
+    (
+      await all<{ device_id: string }>(
+        kit.env.DB,
+        'SELECT device_id FROM badge_device_supersedes WHERE pass_id = ? ORDER BY device_id',
+        [pass.id],
+      )
+    ).map((d) => d.device_id);
+
   it('leaves exactly one device when two register at once', async () => {
     const pass = await badgePass();
     await register(pass, dev('a'));
-    await Promise.all([register(pass, dev('b')), register(pass, dev('c'))]);
+    const racers = [dev('b'), dev('c')];
+    const refused = await race(pass, racers);
     const left = await devicesOf(pass);
-    expect(left).toHaveLength(1);
-    const dropped = await all<{ device_id: string }>(
-      kit.env.DB,
-      'SELECT device_id FROM badge_device_supersedes WHERE pass_id = ?',
-      [pass.id],
-    );
-    expect(dropped.map((d) => d.device_id).sort()).toEqual(
-      [dev('a'), dev('b'), dev('c')].filter((d) => d !== left[0]).sort(),
-    );
+    expect(left).toEqual(racers.filter((d) => !refused.includes(d)));
+    // The loser never held the pass, so only the displaced device is recorded.
+    expect(await supersededOf(pass)).toEqual([dev('a')]);
+  });
+
+  it('keeps one device when the first two registrations race', async () => {
+    const pass = await badgePass();
+    const racers = [dev('b'), dev('c')];
+    const refused = await race(pass, racers);
+    expect(await devicesOf(pass)).toEqual(racers.filter((d) => !refused.includes(d)));
+    expect(await supersededOf(pass)).toEqual([]);
+  });
+
+  it('refuses a takeover while the org is suspended', async () => {
+    const pass = await badgePass();
+    await register(pass, dev('a'));
+    await run(kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [pass.orgId]);
+    try {
+      await expect(register(pass, dev('b'))).rejects.toMatchObject({ status: 401 });
+    } finally {
+      await run(kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [pass.orgId]);
+    }
+    expect(await devicesOf(pass)).toEqual([dev('a')]);
+    expect(await supersededOf(pass)).toEqual([]);
   });
 
   it('tells the holder at most once an hour', async () => {
@@ -131,14 +165,6 @@ describe('badge pass takeover', () => {
     expect(toHolder()).toBe(2);
   });
 
-  it('records the holder acknowledging a move', async () => {
-    const pass = await badgePass();
-    expect(await badgeMoveAcknowledgedAt(kit.env.DB, pass.id)).toBeNull();
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, 500);
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, 300);
-    expect(await badgeMoveAcknowledgedAt(kit.env.DB, pass.id)).toBe(500);
-  });
-
   it('shows a move until the holder acknowledges it, and a later move again', async () => {
     const pass = await badgePass();
     const unseen = () => unacknowledgedBadgeMove(kit.env.DB, pass.orgId, pass.id);
@@ -147,7 +173,11 @@ describe('badge pass takeover', () => {
     await register(pass, dev('b'));
     const moved = await unseen();
     expect(moved).not.toBeNull();
-    await acknowledgeBadgeMove(kit.env.DB, pass.id, kit.ctx.clock.now());
+    // No production writer yet: BL15's acknowledge route adds it as a grant.
+    await run(kit.env.DB, 'INSERT INTO badge_move_acks (pass_id, acknowledged_at) VALUES (?, ?)', [
+      pass.id,
+      kit.ctx.clock.now(),
+    ]);
     expect(await unseen()).toBeNull();
     kit.clock.advance(60_000);
     await register(pass, dev('c'));

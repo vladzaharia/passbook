@@ -2,8 +2,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { hashDevice } from '../events/record.ts';
 import type { Pass } from '../passes/repo.ts';
 import { type AppleEvent, recordAppleEvents } from './events.ts';
-import { anyRegisteredDevice, identityByPassType, passesBySerials } from './repo.ts';
+import { anyRegisteredDevice, identityByPassType } from './repo.ts';
 import { pendingAppleFetchDevice } from './repo-events.ts';
+import { passesBySerials } from './repo-serials.ts';
 
 const SERIAL_LIKE = /[A-Za-z0-9][A-Za-z0-9._-]{7,63}/g;
 const PASS_TYPE = /pass type ([A-Za-z0-9._-]+)/i;

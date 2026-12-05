@@ -120,7 +120,7 @@ const detail = (id: string) => getDesign(id, 'cr80', registry);
 const edit = (id: string, text: string): Op =>
   ({ op: 'paper-block-set', id, patch: { text } }) as Op;
 const offerOf = (id: string): DesignOffer => ({
-  slots: detail(id).slots.map((x) => ({ id: x.id, type: x.type })),
+  slots: detail(id).offered,
   options: detail(id).options,
 });
 const blocksOf = (doc: { manifest: { paper?: unknown } }) =>
@@ -273,11 +273,55 @@ describe('every design pair leaves a customisation the save accepts', () => {
         ((out.manifest.paper as { custom?: { slots?: object } }).custom?.slots ?? {}) as object,
       ).length;
       const offer = {
-        slots: getDesign(b.id, SIZE, designs).slots.map((x) => ({ id: x.id, type: x.type })),
+        slots: getDesign(b.id, SIZE, designs).offered,
         options: getDesign(b.id, SIZE, designs).options,
       };
       const web = pruneCustom(custom, offer);
       expect(web.slotEdits, `${a.id} -> ${b.id}`).toBe(Object.keys(custom.slots).length - kept);
     }
+  });
+});
+
+describe('a switch to the default design (none named) prunes options against that design', () => {
+  const dflt = PrintDesignSchema.parse({
+    ...optioned('opt-default', ['title'], [{ id: 'tone', values: ['dark'], default: 'dark' }]),
+    defaultFor: [{ kind: 'admission', format: 'card-landscape' }],
+  });
+  it('drops an option value the default lacks, so the save accepts the result', () => {
+    const designs = [dflt];
+    const before = withPaper({
+      size: 'cr80',
+      design: 'opt-default',
+      custom: { options: { tone: 'light' } },
+    });
+    const after = withPaper({ size: 'cr80', custom: { options: { tone: 'light' } } });
+    const out = pruneForDesign(before, after, designs);
+    expect((out.manifest.paper as { custom?: unknown }).custom).toBeUndefined();
+    const issues = paperManifestIssues(out.manifest as never, {
+      passJson: out.passJson as never,
+      designs,
+    }).filter((i) => i.code === 'PAPER_OPTION');
+    expect(issues).toEqual([]);
+  });
+});
+
+describe('a design detail offers every slot it draws at any size', () => {
+  const twoSizes = PrintDesignSchema.parse({
+    id: 'two-sizes',
+    name: 'two-sizes',
+    fits: { kinds: ['admission'] },
+    formats: {
+      'card-landscape': { front: { slots: [textSlot('title')] } },
+      page: { front: { slots: [textSlot('title'), textSlot('letter-only')] } },
+    },
+  });
+  it('lists a slot drawn only on a page when the size is a card, or no size at all', () => {
+    const ids = (size?: Parameters<typeof getDesign>[1]) =>
+      getDesign('two-sizes', size, [twoSizes]).offered.map((s) => s.id);
+    expect(ids('cr80')).toContain('letter-only');
+    expect(ids()).toContain('letter-only');
+    expect(getDesign('two-sizes', 'cr80', [twoSizes]).slots.map((s) => s.id)).not.toContain(
+      'letter-only',
+    );
   });
 });

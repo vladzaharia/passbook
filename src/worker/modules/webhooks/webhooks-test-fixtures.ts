@@ -10,6 +10,8 @@ export interface EndpointSeed {
   templateIds?: string[] | null;
   status?: 'active' | 'paused' | 'disabled';
   url?: string;
+  /** Default: verified far ahead, so delivery tests are not held for a challenge. `null` is unverified. */
+  verifiedAt?: number | null;
 }
 
 /** A raw endpoint row, as the migration allows it. Tests only: the app writes through a grant. */
@@ -19,8 +21,8 @@ export async function seedEndpoint(db: D1Database, seed: EndpointSeed): Promise<
   await run(
     db,
     `INSERT INTO webhook_endpoints (id, org_id, mode, url, event_types, template_ids, api_version,
-       status, disabled_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, '2026-11-20', ?, ?, 1, 1)`,
+       status, disabled_at, verified_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, '2026-11-20', ?, ?, ?, 1, 1)`,
     [
       id,
       seed.orgId,
@@ -30,6 +32,7 @@ export async function seedEndpoint(db: D1Database, seed: EndpointSeed): Promise<
       seed.templateIds ? JSON.stringify(seed.templateIds) : null,
       status,
       status === 'disabled' ? 1 : null,
+      seed.verifiedAt === undefined ? 4_102_444_800_000 : seed.verifiedAt,
     ],
   );
   return id;

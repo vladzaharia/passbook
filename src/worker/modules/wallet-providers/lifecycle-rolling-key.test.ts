@@ -1,7 +1,8 @@
 // BL15 T7: a rolling Google pass adds its seed and interval to the upsert request key; no other key moves.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { WalletInstance, WalletPassSnapshot } from './instance-types.ts';
+import type { WalletInstance } from './instance-types.ts';
+import type { WalletPassSnapshot } from './repo-instance.ts';
 
 const mocks = vi.hoisted(() => ({
   provider: 'google',

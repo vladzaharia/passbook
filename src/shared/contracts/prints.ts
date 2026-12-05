@@ -67,6 +67,8 @@ export const BulkPrintSchema = z.object({
   orgId: IdSchema,
   /** Cards only: `front` or `back` make one part; `all` makes a part of fronts and one of backs. Other sizes ignore it. */
   face: z.enum(PRINT_FACES).default('all'),
+  /** Re-mints only the passes whose active print is under an older key version; every other pass is skipped. */
+  oldKey: z.boolean().default(false),
 });
 
 export const BulkPrintStartedSchema = z.object({

@@ -325,5 +325,61 @@
       "sent": 4,
       "failed": 28
     }
+  },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "request": {
+      "since": 1794362400000
+    },
+    "response": {
+      "keys": 39,
+      "scanners": 27,
+      "invitations": 38,
+      "developerInvitations": 36,
+      "memberships": 2,
+      "staff": 34,
+      "sessions": 34,
+      "endpoints": 13,
+      "connections": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000051",
+          "name": "Booking sheet"
+        }
+      ]
+    }
+  },
+  "orgs.getOrgsByIdRoles": {
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "levels": [
+        {
+          "role": "org_admin",
+          "label": "Northwind Climbing",
+          "summary": "Everything, including members.",
+          "rank": 4,
+          "capabilities": ["org:read"],
+          "requiresAdvanced": false,
+          "available": false,
+          "includedFrom": {
+            "id": "0193a1b2-7c00-7000-8000-8e225e6afef4",
+            "name": "Northwind Climbing"
+          }
+        }
+      ],
+      "addOns": [
+        {
+          "role": "org_admin",
+          "label": "Northwind Climbing",
+          "summary": "Create and edit templates.",
+          "rank": 4,
+          "capabilities": ["org:read"],
+          "requiresAdvanced": false,
+          "available": false,
+          "includedFrom": {
+            "id": "0193a1b2-7c00-7000-8000-f74ad31b3e5a",
+            "name": "Northwind Climbing"
+          }
+        }
+      ]
+    }
   }
 }

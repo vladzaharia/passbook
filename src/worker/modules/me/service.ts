@@ -12,6 +12,7 @@ import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
+import { holderProjection } from '../passes/rolling-holder.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -89,7 +90,10 @@ async function toPass(
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  const passJson = parsePassJson(ctx, row);
+  const passJson = holderProjection(parsePassJson(ctx, row), row.scan_code, row.rolling === 1, {
+    log: ctx.log,
+    orgId: row.org_id,
+  });
   const readOnly = row.read_only === 1;
   const { linked } = await guardLinkedOutlet(
     ctx,

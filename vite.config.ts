@@ -232,6 +232,7 @@ export default defineConfig(({ command }) => ({
               new URL('./marketing/pricing.html', import.meta.url),
             ),
             'marketing-access': fileURLToPath(new URL('./marketing/access.html', import.meta.url)),
+            'marketing-legal': fileURLToPath(new URL('./marketing/legal.html', import.meta.url)),
           },
         },
       },

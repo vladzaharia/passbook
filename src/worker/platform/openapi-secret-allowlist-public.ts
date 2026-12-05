@@ -202,6 +202,8 @@ export const PUBLIC: readonly Allowed[] = [
   meta('requestHash', 'digest of a request, not of a secret'),
   meta('candidateHash', 'template content digest'),
   meta('contentHash', 'template content digest'),
+  meta('ratingInputHash', 'digest of the rated inputs, not of a secret'),
+  meta('periodKey', 'the billed month (YYYY-MM), not a credential'),
   meta('providerIdentityHash', 'template provider digest'),
   meta('sourceReleaseHash', 'template release digest'),
   meta('fromHash', 'design content digest'),

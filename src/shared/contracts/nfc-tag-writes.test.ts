@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   TagWriteAbortSchema,
-  TagWriteByPassSchema,
   TagWriteCompleteSchema,
   TagWriteDoneSchema,
   TagWriteStartedSchema,
@@ -20,13 +19,6 @@ describe('start', () => {
     expect(TagWriteStartSchema.safeParse({ ...start, lock: 'forever' }).success).toBe(false);
     expect(TagWriteStartSchema.safeParse({ ...start, idem: 'short' }).success).toBe(false);
     expect(TagWriteStartSchema.safeParse({ tag, idem: 'idem-0001' }).success).toBe(false);
-  });
-
-  it('the pass route takes the scope in the body and no bind', () => {
-    const body = { tag, lock: 'password', idem: 'idem-0001' };
-    const parsed = TagWriteByPassSchema.safeParse(body);
-    expect(parsed.success && parsed.data.scope).toBe('pass');
-    expect(TagWriteByPassSchema.safeParse({ ...body, bind: start.bind }).success).toBe(false);
   });
 });
 

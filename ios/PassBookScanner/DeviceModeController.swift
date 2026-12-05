@@ -18,6 +18,12 @@ protocol DeviceLocking: AnyObject {
     /// Asks for Autonomous Single App Mode. True only when the OS accepted it.
     func request() async -> Bool
     func end() async
+    /// The OS reported a Guided Access status change.
+    func statusChanged()
+}
+
+extension DeviceLocking {
+    func statusChanged() {}
 }
 
 /// What the profile touches: UIKit, the web view, handlers and the page.
@@ -67,11 +73,17 @@ final class DeviceModeController {
     private let reader: ModeReading
     private let lock: DeviceLocking
     private unowned let platform: DeviceModePlatform
+    private let dedicated: () -> Bool
+    private let now: () -> Date
+    private var backoff = LockRequestBackoff()
     private(set) var profile: DeviceModeProfile
     private(set) var appliedType: DeviceType?
     private(set) var lastEvent: DeviceModeEvent?
 
-    init(store: DeviceModeStoring, reader: ModeReading, lock: DeviceLocking, platform: DeviceModePlatform) {
+    init(store: DeviceModeStoring, reader: ModeReading, lock: DeviceLocking, platform: DeviceModePlatform,
+         dedicated: @escaping () -> Bool = { false }, now: @escaping () -> Date = Date.init) {
+        self.dedicated = dedicated
+        self.now = now
         self.store = store
         self.reader = reader
         self.lock = lock
@@ -107,8 +119,15 @@ final class DeviceModeController {
         await refresh()
     }
 
+    /// Back in the foreground: a dedicated device asks again for a session the OS dropped, then reads.
+    func foreground() async {
+        await enterLockIfNeeded()
+        await refresh()
+    }
+
     /// The OS lock changed under us. A locking profile asks for it again; the page hears either way.
     func lockChanged() async {
+        lock.statusChanged()
         await enterLockIfNeeded()
         let state = lock.state
         platform.sendLockChanged(lock: state.lock, support: state.support)
@@ -172,7 +191,7 @@ final class DeviceModeController {
         case .type(let deviceId, let orgId, let type, let epoch, let suspended):
             return await handleType(read, deviceId: deviceId, orgId: orgId, type: type, epoch: epoch, suspended: suspended, id: id)
         case .unauthorized(_, let deviceId, let orgId):
-            if DeviceModeRules.releasesLock(read, locked: store.identity) {
+            if DeviceModeRules.releasesLock(read, locked: store.identity, dedicated: dedicated()) {
                 await release(wipe: true)
                 return event(id: id, ok: false, code: .noCredential)
             }
@@ -183,10 +202,16 @@ final class DeviceModeController {
             // `removed` and any other 401 keep the lock and wipe nothing.
             return event(id: id, ok: false, code: .readFailed)
         case .failed(let code):
-            if code == .noCredential, store.identity != nil, !credentialWiped {
-                // The credential is gone while locked: its data goes, the lock and identity stay.
-                credentialWiped = true
-                await clearSession()
+            if code == .noCredential, store.identity != nil {
+                // A dedicated device holds no lock without its credential, however often it was wiped; a Kiosk keeps its own.
+                if !profile.locks {
+                    await clearSession()
+                    await release(wipe: false)
+                } else if !credentialWiped {
+                    // The credential is gone while locked: its data goes, the lock and identity stay.
+                    credentialWiped = true
+                    await clearSession()
+                }
             }
             return event(id: id, ok: false, code: code)
         }
@@ -196,7 +221,7 @@ final class DeviceModeController {
                             epoch: Int, suspended: Bool, id: String?) async -> DeviceModeEvent {
         let target = DeviceModeProfile.profile(for: type)
         if let locked = store.identity {
-            if DeviceModeRules.releasesLock(read, locked: locked) {
+            if DeviceModeRules.releasesLock(read, locked: locked, dedicated: dedicated()) {
                 // Switched in place by an admin: the credential stays, so no wipe and no re-pair.
                 await release(wipe: false)
                 platform.apply(target)
@@ -212,9 +237,10 @@ final class DeviceModeController {
             credentialWiped = false
             if appliedType != type { platform.teardownSteps() }
             store.identity = LockedIdentity(deviceId: locked.deviceId, orgId: locked.orgId, type: type.rawValue, configEpoch: epoch)
-        } else if target.locks {
+        } else if target.locks || DedicatedLock.holds(type, dedicated: dedicated()) {
             if appliedType != type { platform.teardownSteps() }
-            store.identity = DeviceModeRules.nextIdentity(locked: nil, read: read)
+            store.identity = DeviceModeRules.nextIdentity(locked: nil, read: read, dedicated: dedicated())
+            backoff.succeeded()
         } else if appliedType != type {
             platform.teardownSteps()
         }
@@ -240,6 +266,7 @@ final class DeviceModeController {
         profile = .unmanaged
         appliedType = nil
         credentialWiped = false
+        backoff.succeeded()
         if wipe { platform.returnToScan() }
     }
 
@@ -270,8 +297,13 @@ final class DeviceModeController {
     private func enterLockIfNeeded() async {
         await ending?.value
         // Also when Guided Access is already on: the OS decides whether that session is ours to end.
-        guard profile.locks, lock.state.lock != .asam else { return }
-        _ = await lock.request()
+        guard lock.state.lock != .asam else { return }
+        if profile.locks {
+            _ = await lock.request()
+            return
+        }
+        guard store.identity != nil, DedicatedLock.holds(appliedType, dedicated: dedicated()), backoff.allows(at: now()) else { return }
+        if await lock.request() { backoff.succeeded() } else { backoff.failed(at: now()) }
     }
 
     private func event(id: String?, type: DeviceType? = nil, epoch: Int? = nil, suspended: Bool? = nil,

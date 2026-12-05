@@ -38,7 +38,7 @@ describe('rolling Google canary across every surface', () => {
     const { kit } = f;
     const logs: unknown[] = [];
     const sink = (...a: unknown[]) => logs.push(a);
-    const log = { info: sink, warn: sink, error: sink, debug: sink };
+    const log = { info: sink, warn: sink, error: sink, debug: sink, child: () => log } as never;
     const ctx = { ...kit.ctx, log } as typeof kit.ctx;
     const jobCtx = { ...jobCtxOf(kit), log } as ReturnType<typeof jobCtxOf>;
 

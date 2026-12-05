@@ -5,7 +5,10 @@ import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { startDueHolds } from '../modules/billing/catalog-hold-due.ts';
+import { billingTick } from '../modules/billing/jobs-close.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
+import { dailyMoneyRetention } from '../modules/billing/jobs-money-retention.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
 import { projectDueOrgs } from '../modules/billing/projection.ts';
@@ -61,11 +64,13 @@ import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
+import { dailyReceiptLockProbe } from '../modules/retention/receipt-lock-probe.ts';
 import { dailySandbox, sweepSandboxForwards } from '../modules/sandbox/jobs.ts';
 import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
+import { dailyRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
@@ -122,7 +127,9 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
     { name: 'billing.project_due', run: projectDueOrgs },
+    { name: 'billing.catalog_hold_due', run: startDueHolds },
     { name: 'billing.overage', run: overageTick },
+    { name: 'billing.tick', run: billingTick },
     { name: 'billing.outbox_sweep', run: sweepOutbox },
     { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },
@@ -168,11 +175,14 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
+    // First, so the query budget never skips the alert that the door-count audit stopped.
+    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     {
       name: 'billing.linkage',
       run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
     },
     { name: 'billing.inbound_retention', run: inboundRetention },
+    { name: 'billing.money_retention', run: dailyMoneyRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
@@ -204,6 +214,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'templates.fork_orphans', run: sweepForkOrphans },
     { name: 'message_rules.retention', run: dailyMessageRules },
     { name: 'photos.retention', run: dailyPhotos },
+    { name: 'retention.receipt_lock', run: dailyReceiptLockProbe },
     { name: 'org_lifecycle.sweep', run: dailyOrgLifecycle },
     { name: 'developer.idle_close', run: dailyDeveloperSandbox },
     { name: 'idp.reconcile', run: reconcileIdp },

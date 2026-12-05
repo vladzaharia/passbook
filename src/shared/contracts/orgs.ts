@@ -158,3 +158,18 @@ export const SecurityNoticeResultSchema = z.object({
   sent: z.number().int(),
   failed: z.number().int(),
 });
+
+export const REVOKE_LOOKBACK_MS = 90 * 24 * 60 * 60 * 1000;
+export const RevokeCredentialsSchema = z.object({ since: TimestampSchema });
+export const RevokeCredentialsResultSchema = z.object({
+  keys: z.number().int(),
+  scanners: z.number().int(),
+  invitations: z.number().int(),
+  developerInvitations: z.number().int(),
+  memberships: z.number().int(),
+  staff: z.number().int(),
+  sessions: z.number().int(),
+  endpoints: z.number().int(),
+  /** Connections changed since then: their credentials are rotated by hand. */
+  connections: z.array(z.object({ id: IdSchema, name: z.string() })),
+});

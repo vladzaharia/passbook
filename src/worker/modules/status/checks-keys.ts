@@ -1,5 +1,6 @@
+import { macKeyVersion } from '../../platform/crypto.ts';
 import { UnavailableError } from '../../platform/errors.ts';
-import { keyRingProblems } from '../../platform/mac-key-config.ts';
+import { keyRingProblems, macKeyProblems } from '../../platform/mac-key-config.ts';
 import { macRootAgrees, secretVersions } from '../../platform/mac-roots.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { RESEAL_ERRORS_DEGRADED, resealStatus } from '../keys/reseal-status.ts';
@@ -8,6 +9,8 @@ import { CURSOR, type Cursor, DONE, type Done } from '../keys/rewrap.ts';
 import { stampOf } from '../keys/rewrap-tables.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { countOnMaster } from '../passes/repo-rolling-reseed.ts';
+import { livePrintKeyVersions } from '../prints/codes.ts';
+import { activePrintsByKeyVersion, countRetiredActivePrints } from '../prints/repo-key-versions.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import type { Draft } from './checks.ts';
 import { keysetInitialized } from './repo.ts';
@@ -20,11 +23,16 @@ import { keysetInitialized } from './repo.ts';
 export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
   const base = { id: 'keys', kind: 'build', label: 'Key rotation' } as const;
   try {
-    const env = ctx.env as { MAC_KEY_VERSION?: string; MAC_KEY_VERSION_PREVIOUS?: string };
+    const env = ctx.env as {
+      MAC_KEY_VERSION?: string;
+      MAC_KEY_VERSION_PREVIOUS?: string;
+      PRINT_CODE_MIN_VERSION?: string;
+    };
     const kek = secretVersions(env, 'KEK');
     const macRoot = secretVersions(env, 'MAC_ROOT');
     const settings = { pin: env.MAC_KEY_VERSION, previous: env.MAC_KEY_VERSION_PREVIOUS };
-    const problems = keyRingProblems({ kek, macRoot, ...settings });
+    const printFloor = env.PRINT_CODE_MIN_VERSION;
+    const problems = keyRingProblems({ kek, macRoot, ...settings, printFloor });
     const verified = new Set<number>();
     for (const version of macRoot) {
       const agrees = await macRootAgrees(env, version);
@@ -68,7 +76,20 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
     );
     const unreadable = finished ? Number(done?.unreadable ?? 0) : 0;
     const reseal = await resealStatus(ctx.env, ctx.env.DB, current);
+    // Active prints under a version that no longer verifies, or that is about to be retired: step 2 of the print code
+    // rotation is done when this reaches 0 (docs/runbooks/mac-key-rotation.md). Skipped while a setting is invalid.
+    const floorOk = macKeyProblems({ ...settings, printFloor }, null).length === 0;
+    const printsRetired = floorOk
+      ? await countRetiredActivePrints(ctx.env.DB, livePrintKeyVersions(ctx.env))
+      : null;
+    const printsOnOld = floorOk
+      ? [...(await activePrintsByKeyVersion(ctx.env.DB))]
+          .filter(([v]) => v < macKeyVersion(ctx.env))
+          .reduce((sum, [, n]) => sum + n, 0)
+      : null;
     const data = {
+      printsRetired,
+      printsOnOldVersion: printsOnOld,
       current,
       kekVersions: kek.join(','),
       macRoots: macRoot.join(','),
@@ -86,6 +107,13 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
       ctx.log.error('status.keys', { code: 'KEY_RING_INVALID' });
       return { ...base, state: 'failing', detail: problems.join(' '), data };
     }
+    if (printsRetired !== null && printsRetired > 0)
+      return {
+        ...base,
+        state: 'degraded',
+        detail: `${printsRetired} active prints are under a retired key version. Reprint them.`,
+        data,
+      };
     if (unreadable > 0)
       return {
         ...base,
