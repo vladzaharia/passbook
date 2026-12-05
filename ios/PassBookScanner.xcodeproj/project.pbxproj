@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0AADF085CE9A2E0AD3EC25F1 /* SceneRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21DACA7F1C77FB7DF23D2367 /* SceneRoles.swift */; };
 		0DD95DC35153BE4274C27240 /* CameraCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15CD1391AACDB89D10D78BBB /* CameraCard.swift */; };
+		0F8725B07708C3DD17CF7A79 /* Ev2ZeroKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF98971F23C29C3DBB5045A /* Ev2ZeroKeyTests.swift */; };
 		1012C2BC48682094C4A9A54E /* NavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50519ACC6974E537F5334E8 /* NavigationPolicy.swift */; };
 		11FAE63F026E23EAD0FA5BA0 /* ScannerNavigationDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3063CE5142931CB60162579 /* ScannerNavigationDelegate.swift */; };
 		17E6AB7B8B92C7E0542750E8 /* DiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE6AD437578CCC8A94BC3DA /* DiagnosticsTests.swift */; };
@@ -61,6 +62,7 @@
 		9DD96212B402E900F1CD1BCA /* HardwareMapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18EF202B56BA57145B68685E /* HardwareMapTests.swift */; };
 		A07E88286B7A5C74B2E7B3AA /* LaunchRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D66E70B75C88B1E686C1148 /* LaunchRouter.swift */; };
 		A3AC6AEF46E1443E6AE05F8E /* LoadErrorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F95E2ED88DB5F54283D5D5 /* LoadErrorOverlay.swift */; };
+		A45E8367496C4255B82BB996 /* Ev2ZeroKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 212E8B4A1B4B1D82877EE093 /* Ev2ZeroKey.swift */; };
 		AA8D7B505BCA7BA0BF187C06 /* SecondaryPagePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E832BECBB4E646EE23BB3A0 /* SecondaryPagePolicy.swift */; };
 		AF433D8E5AA41D28AC52E544 /* DownloadSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F69EA30CD6715600EA82A0 /* DownloadSink.swift */; };
 		B0F35470109CE1C23236217A /* GuidedAccessLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516A92A5CEA4E5859BF49987 /* GuidedAccessLock.swift */; };
@@ -127,8 +129,10 @@
 		19A1B4976E8A1E26301840B6 /* DebugStartURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugStartURL.swift; sourceTree = "<group>"; };
 		1A600D2FD4733EFC3369A044 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		1AF5A094918BBE8642F41C58 /* NativeUserAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeUserAgent.swift; sourceTree = "<group>"; };
+		1CF98971F23C29C3DBB5045A /* Ev2ZeroKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ev2ZeroKeyTests.swift; sourceTree = "<group>"; };
 		1E99864B79A05E515A57DC10 /* PlaceholderHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderHandlers.swift; sourceTree = "<group>"; };
 		204DF88858A95EC17807C9B8 /* BridgeRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeRouterTests.swift; sourceTree = "<group>"; };
+		212E8B4A1B4B1D82877EE093 /* Ev2ZeroKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ev2ZeroKey.swift; sourceTree = "<group>"; };
 		21DACA7F1C77FB7DF23D2367 /* SceneRoles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRoles.swift; sourceTree = "<group>"; };
 		247F401F95F823ECDD692D7C /* WebViewEmitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewEmitter.swift; sourceTree = "<group>"; };
 		2E10DE697DB1C8AE8DBFA915 /* DownloadHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadHandler.swift; sourceTree = "<group>"; };
@@ -227,6 +231,7 @@
 				6EE6AD437578CCC8A94BC3DA /* DiagnosticsTests.swift */,
 				8024B58E29AC9DBF86BB6943 /* DisplayArrangementTests.swift */,
 				340439C9934AE13DBFA2FA6E /* DownloadPolicyTests.swift */,
+				1CF98971F23C29C3DBB5045A /* Ev2ZeroKeyTests.swift */,
 				18EF202B56BA57145B68685E /* HardwareMapTests.swift */,
 				E583DA0A02499A3B30C43236 /* LaunchRouterTests.swift */,
 				C185690498307AD7251C4F3D /* LinkAndConfigTests.swift */,
@@ -273,6 +278,7 @@
 				2E10DE697DB1C8AE8DBFA915 /* DownloadHandler.swift */,
 				16BE88FB4B8A64F2E4D7F2A4 /* DownloadPolicy.swift */,
 				D7F69EA30CD6715600EA82A0 /* DownloadSink.swift */,
+				212E8B4A1B4B1D82877EE093 /* Ev2ZeroKey.swift */,
 				516A92A5CEA4E5859BF49987 /* GuidedAccessLock.swift */,
 				38024E19CC74DD55CE490995 /* HapticHandler.swift */,
 				5F0EA748F3477F535BCB3DF7 /* HardwareMap.swift */,
@@ -441,6 +447,7 @@
 				17E6AB7B8B92C7E0542750E8 /* DiagnosticsTests.swift in Sources */,
 				43FE665795C75978B8C9F9A1 /* DisplayArrangementTests.swift in Sources */,
 				F675A9127FF4F7D6BF352287 /* DownloadPolicyTests.swift in Sources */,
+				0F8725B07708C3DD17CF7A79 /* Ev2ZeroKeyTests.swift in Sources */,
 				9DD96212B402E900F1CD1BCA /* HardwareMapTests.swift in Sources */,
 				B98D69585EADD619FA1AEF66 /* LaunchRouterTests.swift in Sources */,
 				6C27CC7A4B445EC4417BE1EE /* LinkAndConfigTests.swift in Sources */,
@@ -486,6 +493,7 @@
 				1AB6E90BC1C528164746A188 /* DownloadHandler.swift in Sources */,
 				EE8AF9FE61CCD34606625EE9 /* DownloadPolicy.swift in Sources */,
 				AF433D8E5AA41D28AC52E544 /* DownloadSink.swift in Sources */,
+				A45E8367496C4255B82BB996 /* Ev2ZeroKey.swift in Sources */,
 				B0F35470109CE1C23236217A /* GuidedAccessLock.swift in Sources */,
 				D7D250F6A54C09FC7EA979DE /* HapticHandler.swift in Sources */,
 				EDB8B16FFE5FBEFDAD36B5C0 /* HardwareMap.swift in Sources */,
