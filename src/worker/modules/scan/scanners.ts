@@ -6,6 +6,7 @@ import {
   type UpdateScannerSchema,
 } from '../../../shared/contracts/index.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -39,6 +40,7 @@ import { nameTaken } from './scanner-name.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
 export const SCANNER_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
@@ -171,6 +173,7 @@ export async function updateScanner(
       'This scanner changed. Reload its settings and try again.',
       'SCANNER_CHANGED',
     );
+  if (parent) assertWritable(parent);
   const accepts = input.accepts
     ? await checkAccepts(ctx, row.orgId, row.mode, input.accepts, row.templateIds)
     : null;
@@ -201,7 +204,12 @@ export async function updateScanner(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
-      ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
+      ...(parent
+        ? [
+            sessionEpoch(parent.id, parent.config_epoch),
+            rowIs('scanning_sessions', parent.id, { archived_at: null }, 'config'),
+          ]
+        : []),
       ...eventsOpen([accepts?.eventId, input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),
       ...(settings ? ruleSaveChecks(requireScannerSettings(row.settings), settings) : []),

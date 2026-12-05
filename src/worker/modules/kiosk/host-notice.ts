@@ -67,7 +67,7 @@ async function recipientOf(ctx: ServiceContext, ids: HostNoticeIds): Promise<Rec
   return address ? { address, name: null, scanner, pass } : null;
 }
 
-const ENQUEUE_MS = 300;
+export const ENQUEUE_MS = 300;
 
 const firstWord = (name: string) => name.trim().split(/\s+/)[0]?.slice(0, 24) ?? '';
 
@@ -78,7 +78,6 @@ const firstWord = (name: string) => name.trim().split(/\s+/)[0]?.slice(0, 24) ??
 export async function notifyHost(
   ctx: ServiceContext,
   ids: HostNoticeIds,
-  wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
 ): Promise<{ notified: boolean; hostName?: string } | null> {
   // Test passes are free and take any address, and a developer org sends no real mail: neither mails a host.
   if (ids.mode !== 'live' || (await isPreviewOnlyOrg(ctx.env.DB, ids.orgId)))
@@ -99,7 +98,12 @@ export async function notifyHost(
     // The guest waits on this answer: a slow queue reads as not notified, the check-in stands.
     const queued = ctx.env.JOBS.send({ kind: 'kiosk.host_notice', ...ids, at: ctx.clock.now() });
     queued.catch(() => undefined);
-    const won = await Promise.race([queued.then(() => true), wait(ENQUEUE_MS).then(() => false)]);
+    const won = await Promise.race([
+      queued.then(() => true),
+      (
+        ctx.clock.sleep?.(ENQUEUE_MS) ?? new Promise<void>((done) => setTimeout(done, ENQUEUE_MS))
+      ).then(() => false),
+    ]);
     return answer(won);
   } catch {
     ctx.log.error('kiosk.host_notice.enqueue_failed', {

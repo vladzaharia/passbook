@@ -53,6 +53,7 @@ export const BADGE_REASON_COPY = {
   code_used: { headline: 'Code used', sub: 'Use a tag or PIN.' },
   level_too_low: { headline: 'Needs more', sub: 'Ask a manager.' },
   rolling_failed: { headline: 'Code not valid', sub: 'Refresh the pass.' },
+  rolling_static: { headline: 'Old code', sub: 'Show the live code.' },
 } as const;
 
 /** Level names as people read them; `top` is Polaris ID. */
@@ -138,7 +139,7 @@ export const BADGE_STATE_CHIP = {
 export const CREDENTIAL_CHIP_LABEL = {
   static: 'Static',
   printed: 'Printed',
-  rolling: 'Rolling',
+  rolling: 'LiveCode',
   'basic-nfc': 'Basic tag',
   'secure-nfc': 'Secure tag',
   'staff-pin': 'Staff PIN',

@@ -15,6 +15,7 @@ export type BadgeRefusalCause =
   | 'portal_code'
   | 'rolling_expired'
   | 'rolling_used'
+  | 'rolling_static'
   | 'not_found'
   | 'tag_refused'
   | 'tag_inactive'

@@ -30,6 +30,8 @@ export const scannerSnapshot = z.strictObject({
   staffConfirmedAt: TimestampSchema.nullable(),
   staffUntil: TimestampSchema.nullable(),
   staffVia: z.string().nullable(),
+  staffFactor: z.string().nullable(),
+  staffPinKind: z.string().nullable(),
   staffBadgeId: IdSchema.nullable(),
   staffBadgeCredentialGeneration: z.number().int().nullable(),
   staffBadgeLifecycleGeneration: z.number().int().nullable(),

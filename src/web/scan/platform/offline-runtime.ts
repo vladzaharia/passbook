@@ -5,8 +5,9 @@ import type { ScanApi } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanStore } from '../machine/store.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
+import { createQueueStore, type StoredRow } from '../offline/queue-store.ts';
 import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
+import type { Sealer } from '../offline/seal.ts';
 import { registerShell } from '../offline/sw-shell.ts';
 import { registerSync } from '../offline/sync-gate.ts';
 import type { KeyValue, LocalStores } from '../offline/wipe.ts';
@@ -22,6 +23,8 @@ export function connectOffline(a: {
   stores: LocalStores;
   clock: ClockPort;
   store: ScanStore;
+  /** The seal for queued codes; null refuses to queue. */
+  sealer: Sealer | null;
   /** The session as it is now: its id and config revision key the roster. */
   session: () => ScanSession;
 }): OfflineController | null {
@@ -32,7 +35,7 @@ export function connectOffline(a: {
     mode,
     scannerId: scanner.id,
     api: a.api,
-    queue: createQueueStore(a.stores.queue as KeyValue<QueueRow>),
+    queue: createQueueStore(a.stores.queue as KeyValue<StoredRow>, a.sealer),
     roster: createRosterStore(
       a.stores.roster as KeyValue<RosterEntry>,
       a.stores.meta as KeyValue<RosterMeta>,

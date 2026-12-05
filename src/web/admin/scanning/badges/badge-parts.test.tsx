@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { BadgeStateChip } from './badge-chip.tsx';
+import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
 import { onboarding, staffBadge } from './badge-fixtures.ts';
-import { badgeSteps } from './badge-panel.tsx';
+import { badgeSteps } from './badge-steps.ts';
 import { firstName, setupCardUrl } from './setup-card.tsx';
 
 const LA = 'America/Los_Angeles';
@@ -21,16 +21,18 @@ describe('badge parts', () => {
     expect(firstName('  Ada  ')).toBe('Ada');
   });
 
-  it('shows a chip per state and none without a badge', () => {
+  it('shows a chip per state, dashed when there is no badge', () => {
     const { container, rerender } = render(<BadgeStateChip state="none" />);
-    expect(container).toBeEmptyDOMElement();
+    expect(container.textContent).toBe('No badge');
     for (const [state, label] of [
       ['invited', 'Invited'],
       ['code_expired', 'Code expired'],
       ['review', 'Review'],
     ] as const) {
       rerender(<BadgeStateChip state={state} />);
-      expect(container.querySelector(`[data-badge-state="${state}"]`)?.textContent).toBe(label);
+      expect(container.querySelector(`[data-badge-state="${state}"]`)?.textContent).toContain(
+        label,
+      );
     }
   });
 
