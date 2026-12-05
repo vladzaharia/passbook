@@ -5,7 +5,7 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { FormsData } from '../pass-forms/index.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
 import fixture from './accepted/forms-fixture.json' with { type: 'json' };
-import type { AcceptedSource } from './accepted/source.ts';
+import { type AcceptedSource, setAcceptedSource } from './accepted/source.ts';
 import { useAccepted } from './accepted/use-accepted.tsx';
 import { ScanAppView } from './app.tsx';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
@@ -26,7 +26,7 @@ const forms = (): FormsData =>
     v && typeof v === 'object' && '$date' in v ? new Date(v.$date) : v,
   );
 
-export const fixtureSource = (fail = false): AcceptedSource => ({
+const fixtureSource = (fail = false): AcceptedSource => ({
   forms: async () => {
     if (fail) throw new Error('offline');
     return forms();
@@ -47,9 +47,9 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
   const session = {
     templates: names.map((name, i) => ({ id: `t${i}`, name })),
   } as unknown as ScanSession;
+  useState(() => setAcceptedSource(fixtureSource(scenario === 'error')));
   const acc = useAccepted({
     session,
-    source: fixtureSource(scenario === 'error'),
     handheld: true,
     phone,
     started: scenario !== 'start',
