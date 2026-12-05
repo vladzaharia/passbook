@@ -119,6 +119,7 @@
       "blockedUsers": [],
       "downloadUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ/pass.pkpass",
       "publicUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+      "personalized": false,
       "email": {
         "outcome": "queued",
         "cap": "org"

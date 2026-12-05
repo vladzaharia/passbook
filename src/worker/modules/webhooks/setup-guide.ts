@@ -4,7 +4,7 @@ import { SetupGuideSchema } from '../../../shared/contracts/connection-setup.ts'
 export const outboundSetup = SetupGuideSchema.parse({
   direction: 'outbound',
   recipe: 'outbound',
-  version: '2026-11-27',
+  version: '2026-12-04',
   checkedAt: '2026-11-25',
   provider: { name: 'Your server', consoleUrl: null, docs: [] },
   secret: {

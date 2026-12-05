@@ -182,17 +182,16 @@ export async function syncBatch(
     let outcome: ScanOutcome;
     let scanId: string | null = null;
     // A read made under a type the device has since been switched out of, outside the rule for its change.
-    // A replay of a read acted before the switch answers its first run, not `ended`.
+    // A replay of a read acted before the switch answers its first run, not `ended`: found by its offline
+    // record, or by its scan when the first run stopped before recording it.
     const replay =
       door === 'refused'
         ? null
-        : await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey);
+        : ((await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) ??
+          (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)));
     const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
     const taken =
-      door === 'refused' ||
-      sessionAcceptsAt(actor, clientTs, changes) ||
-      replay !== null ||
-      (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
     if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
@@ -261,7 +260,7 @@ export async function syncBatch(
       claimedStaffId: await claimedStaffOf(ctx, actor, item.staffId, claimed),
     });
     // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
-    if (crossed && inserted > 0)
+    if (crossed && !unreadable && inserted > 0)
       await recordRefused(ctx, actor, crossed.id).catch((error) =>
         ctx.log.warn('scan.batch.refused_not_counted', {
           orgId: actor.orgId,
