@@ -6,6 +6,7 @@ import { getPracticeKit, practicePrintCodes } from '../scan/practice-kit.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readScopeRows } from '../settings/repo.ts';
 import { templateNames } from './repo-staff-kit.ts';
+import { passTemplates } from './repo-staff-kit-practice.ts';
 import { formTemplates } from './repo-staff-kit-signals.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
@@ -67,12 +68,11 @@ export async function templateCodes(
   templateIds: readonly string[],
 ): Promise<Record<string, string>> {
   if (passes.length === 0 || templateIds.length === 0) return {};
-  const marks = passes.map(() => '?').join(',');
-  const { results } = await ctx.env.DB.prepare(
-    `SELECT id, template_id FROM passes WHERE org_id = ? AND id IN (${marks})`,
-  )
-    .bind(orgId, ...passes.map((p) => p.passId))
-    .all<{ id: string; template_id: string }>();
+  const results = await passTemplates(
+    ctx.env.DB,
+    orgId,
+    passes.map((p) => p.passId),
+  );
   const wanted = new Set(templateIds);
   const out: Record<string, string> = {};
   const rank = (personaId: string | null) => (personaId === null ? 0 : personaId === 'p1' ? 1 : 2);

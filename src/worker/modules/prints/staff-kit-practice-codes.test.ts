@@ -15,9 +15,15 @@ async function passOn(templateId: string, scanCode: string, personaId: string | 
 }
 
 it('prints each template its own code, and none for a template without a kit pass', async () => {
-  const a = await kit.scanTemplate('Forms A', {});
-  const b = await kit.scanTemplate('Forms B', {});
-  const c = await kit.scanTemplate('Forms C', {});
+  const a = await kit.scanTemplate('Forms A', {
+    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+  });
+  const b = await kit.scanTemplate('Forms B', {
+    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+  });
+  const c = await kit.scanTemplate('Forms C', {
+    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+  });
   const passes = [
     await passOn(a, 'CODE-A-0001', null),
     await passOn(b, 'CODE-B-0002', 'p1'),
