@@ -140082,7 +140082,6 @@
           "BUNDLE_EMPTY",
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
-          "CREDENTIAL_STALE",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -274318,7 +274317,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -274708,7 +274706,6 @@
           "BADGE_LINK_USED",
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -274777,7 +274774,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -275717,7 +275713,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
