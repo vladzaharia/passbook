@@ -49,7 +49,8 @@ export function usePracticeLayer({
     const calls = practiceCalls(api.request);
     const sync = createProgressSync({ api: calls, kv: createMemoryKeyValue<QueuedUpdate>(), now });
     const seen = createSeenNotes(createMemoryKeyValue<SeenNote>(), staffId);
-    return { calls, sync, seen };
+    const progress = { load: () => calls.getProgress('scanner'), round: 'scanner' as const };
+    return { sync, seen, progress };
   }, [api, now, staffId]);
   const { snapshot: snap, store } = usePractice({
     sync: deps.sync,
@@ -57,18 +58,11 @@ export function usePracticeLayer({
     mode: mode === 'test' ? 'test' : 'live',
     inKit: (code) => kitHas(kit, code),
     seen: deps.seen,
+    progress: deps.progress,
   });
   const [sheet, setSheet] = useState<Sheet>(null);
   const [finished, setFinished] = useState(false);
   usePracticeBridge(store, s, now);
-  useEffect(() => {
-    void store.loadSeen();
-    deps.calls.getProgress('scanner').then(
-      (rows) => store.hydrate(rows, 'scanner'),
-      () => undefined,
-    );
-  }, [store, deps]);
-  useEffect(() => store.setMode(mode === 'test' ? 'test' : 'live'), [store, mode]);
   const status = snap.run.status;
   useEffect(() => {
     if (status === 'finished') setFinished(true);
@@ -80,7 +74,7 @@ export function usePracticeLayer({
   const menu = (a: CoachMenuAction) => {
     const t = now();
     if (a === 'skip') store.dispatch({ type: 'skip', now: t });
-    else if (a === 'pause') store.dispatch({ type: 'pause' });
+    else if (a === 'pause') store.dispatch({ type: 'pause', now: t });
     else store.dispatch({ type: 'end' });
   };
   const start = (resume: boolean) => {
