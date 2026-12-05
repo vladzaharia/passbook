@@ -29,9 +29,9 @@ export const HEAD_KEY = new RegExp(
     .replace('\0i', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')}$`,
 );
 
-// Head keys start with a digit. R2 orders keys by UTF-8 bytes up to 1024 of them, so this is the last key that
-// sorts before `<prefix>0`: listing after it never returns a key planted to sort first.
-const BEFORE_DIGITS = `${ANCHOR_PREFIX}/${'\u{10FFFF}'.repeat(Math.floor((1024 - ANCHOR_PREFIX.length - 1) / 4))}`;
+// Head keys start with a digit, and `/` sorts after `!`-style keys and before `0`, so listing after this skips
+// keys planted to sort first. Keys between it and the digits are not head-shaped: they are ignored and counted.
+const BEFORE_DIGITS = `${ANCHOR_PREFIX}/`;
 
 /** How far a run looks for a valid head. More planted keys than this make every run report `invalid`. */
 export const ANCHOR_PAGE = 1000;
