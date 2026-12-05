@@ -3435,6 +3435,8 @@ export type CreatedScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -3473,6 +3475,9 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -4968,6 +4973,7 @@ export type MembershipsListResponse = {
     accessPaused?: boolean;
   }>;
   nextCursor: string | null;
+  idpRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type MembershipsRevokeResponse = {
@@ -5541,6 +5547,15 @@ export type NfcBindingsDeleteResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcBindingsUpdateParams = {
@@ -5583,6 +5598,15 @@ export type NfcBindingsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -5705,11 +5729,13 @@ export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   metaKey: string;
   fileKey: string;
 } | {
@@ -5726,6 +5752,7 @@ export type NfcKeysetsCreateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -5748,6 +5775,7 @@ export type NfcKeysetsDisableResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5786,6 +5814,7 @@ export type NfcKeysetsListResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5813,6 +5842,7 @@ export type NfcKeysetsReenrollResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5832,6 +5862,7 @@ export type NfcKeysetsRetireKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5850,6 +5881,7 @@ export type NfcKeysetsRevokeKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5877,6 +5909,7 @@ export type NfcKeysetsRotateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -6238,6 +6271,15 @@ export type NfcTagsAssignResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsListForPassResponse = {
@@ -6276,6 +6318,15 @@ export type NfcTagsListForPassResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
   }>;
   nextCursor: string | null;
@@ -6317,6 +6368,15 @@ export type NfcTagsListForUserResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
     orgId: string;
     orgName: string;
@@ -6387,6 +6447,15 @@ export type NfcTagsListResponse = {
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
     } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
+    } | null;
   }>;
   nextCursor: string | null;
 };
@@ -6432,6 +6501,15 @@ export type NfcTagsRebindResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsReportLostResponse = {
@@ -6469,6 +6547,15 @@ export type NfcTagsReportLostResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6508,6 +6595,15 @@ export type NfcTagsRestoreResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetireResponse = {
@@ -6546,6 +6642,15 @@ export type NfcTagsRetireResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetrieveResponse = {
@@ -6583,6 +6688,15 @@ export type NfcTagsRetrieveResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6626,6 +6740,15 @@ export type NfcTagsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -17398,6 +17521,9 @@ export type Problem = {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  required?: "low" | "medium" | "high" | "top";
+  have?: "low" | "medium" | "high" | "top";
+  stepUp?: boolean;
 };
 
 export type PushFailedEvent = {
@@ -18691,6 +18817,7 @@ export type ScanHelpListResponse = {
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
+    noteCount?: number;
   }>;
   nextCursor: string | null;
 };
@@ -18732,6 +18859,7 @@ export type ScanHelpRetrieveResponse = {
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
+  noteCount?: number;
 };
 
 export type ScanHostsCreateParams = {
@@ -19165,6 +19293,7 @@ export type ScanRecord = {
   undoneAt: number | null;
   undoneBy: string | null;
   undoes: string | null;
+  identifyId?: string | null;
 };
 
 export type ScanRoster = {
@@ -19269,6 +19398,7 @@ export type ScanSession = {
       stepLevel?: "low" | "medium" | "high" | "top";
       stepUntil?: number;
     };
+    cameraDefault?: "on" | "off" | null;
   } | null;
   levels?: {
     signIn: "low" | "medium" | "high" | "top";
@@ -19290,6 +19420,12 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -19471,6 +19607,9 @@ export type ScanSetupAnswer = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -19495,6 +19634,8 @@ export type ScanSetupAnswer = {
           arrangement?: string;
         };
         follows?: Array<string>;
+        identify?: "off" | "allowed" | "default";
+        camera?: "on" | "off";
       };
       role: "scan" | "customer" | "monitor";
     }>;
@@ -19583,6 +19724,9 @@ export type ScanSetupsCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
   watch?: {
@@ -19792,6 +19936,9 @@ export type ScanSetupsUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -19872,6 +20019,8 @@ export type ScanStaff = {
     name: string | null;
   } | null;
   overridesThisHour?: number;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -19973,6 +20122,8 @@ export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
   role: "door" | "desk" | "manager";
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffCreateResponse = {
@@ -20181,6 +20332,8 @@ export type ScanStaffUpdateParams = {
   name?: string;
   role?: "door" | "desk" | "manager";
   disabled?: boolean;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanSummary = {
@@ -20296,6 +20449,8 @@ export type ScanWorkspace = {
       display?: {
         arrangement?: string;
       };
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -20334,6 +20489,9 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -20653,6 +20811,9 @@ export type ScannerSettings = {
   display?: {
     arrangement?: string;
   };
+  identify?: "off" | "allowed" | "default";
+  camera?: "on" | "off";
+  resultFrame?: boolean | null;
 };
 
 export type ScannerStatusChangedEvent = {
@@ -20768,6 +20929,9 @@ export type ScannersCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
 };
@@ -20867,6 +21031,9 @@ export type ScannersUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
 };
 
@@ -20920,6 +21087,8 @@ export type ScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -20958,6 +21127,9 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21028,6 +21200,9 @@ export type ScanningSession = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21122,6 +21297,9 @@ export type ScanningSessionDetail = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21230,6 +21408,9 @@ export type ScanningSessionsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21366,6 +21547,8 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         arrangement?: string;
       };
       follows?: Array<string>;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -21404,6 +21587,9 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -21466,6 +21652,8 @@ export type ScanningSessionsDevicesCreateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   kiosk?: {
     entries: {
@@ -21695,6 +21883,8 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21733,6 +21923,9 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21787,6 +21980,8 @@ export type ScanningSessionsDevicesUpdateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   revision?: number;
   kiosk?: {
@@ -22028,6 +22223,9 @@ export type ScanningSessionsSetupParams = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -22087,6 +22285,9 @@ export type ScanningSessionsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -23553,6 +23754,9 @@ export type TerminalActParams = {
     overrideId: string;
   } | {
     approveAs: string;
+  };
+  origin?: {
+    identifyId: string;
   };
 };
 

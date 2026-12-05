@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod';
+import type { EntitlementKey } from '@/shared/contracts/entitlements/registry.ts';
 
-export type FieldKind = 'boolean' | 'text' | 'int' | 'color' | 'zone';
+export type FieldKind = 'boolean' | 'text' | 'int' | 'color' | 'zone' | 'choice';
 
 export interface SettingField {
   key: string;
@@ -21,6 +22,10 @@ export interface SettingField {
   optional?: boolean;
   /** The stored value is `{ enabled }` rather than a bare boolean. */
   wrapped?: boolean;
+  /** Choice fields: the segments, in order. An unset value shows the first. */
+  options?: readonly { value: string; label: string }[];
+  /** Plan-gated: while the plan lacks this feature the control is locked and reads `Included from <plan>`. */
+  includedFrom?: EntitlementKey;
   /** Key of the boolean that gates this field: hidden while it is off, the value kept. */
   parent?: string;
   schema: ZodType;

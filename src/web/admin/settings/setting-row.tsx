@@ -2,7 +2,15 @@ import { type ReactNode, useId } from 'react';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { localZone, zoneLabel, zoneOptions } from '@/web/lib/timezones.ts';
-import { Button, Combobox, Input, Label, NumberField, SwitchRow } from '@/web/ui/index.ts';
+import {
+  Button,
+  Combobox,
+  Input,
+  Label,
+  NumberField,
+  SegmentedControl,
+  SwitchRow,
+} from '@/web/ui/index.ts';
 import type { SettingField } from './fields.ts';
 
 export interface SettingRowProps {
@@ -17,6 +25,8 @@ export interface SettingRowProps {
   placeholder?: string;
   /** A platform kill switch is off: the control does nothing. */
   disabled?: boolean;
+  /** Why a plan-gated control is locked: the kit's tooltip and description on each choice. */
+  lockReason?: string;
   /** Org scope: the reset reads "Use default". */
   inherits?: boolean;
   onReset?: () => void;
@@ -43,6 +53,7 @@ function Control({
   invalid,
   placeholder,
   disabled,
+  lockReason,
   onChange,
 }: Omit<SettingRowProps, 'error' | 'flat' | 'inherits'> & {
   id: string;
@@ -66,6 +77,23 @@ function Control({
         step={1}
         value={text === '' ? null : Number(text)}
         onValueChange={(n) => onChange(n === null ? '' : String(n))}
+      />
+    );
+  }
+  if (field.kind === 'choice' && field.options) {
+    const options = field.options.map((o) =>
+      lockReason ? { ...o, reason: lockReason } : { ...o, disabled },
+    );
+    const current =
+      !disabled && options.some((o) => o.value === value) ? String(value) : options[0]?.value;
+    return (
+      <SegmentedControl
+        label={field.label}
+        options={options}
+        value={current ?? ''}
+        onValueChange={onChange}
+        aria-describedby={describedBy}
+        block
       />
     );
   }
@@ -121,6 +149,7 @@ export function SettingRow({
   meta,
   placeholder,
   disabled,
+  lockReason,
   inherits,
   onReset,
   onChange,
@@ -209,6 +238,7 @@ export function SettingRow({
         invalid={Boolean(error)}
         placeholder={placeholder}
         disabled={disabled}
+        lockReason={lockReason}
         onChange={onChange}
       />
       {error ? (

@@ -24,10 +24,24 @@ export const ORG_FIELDS: readonly SettingField[] = [
   },
   {
     key: 'branding.accent',
+    group: 'Brand',
     label: 'Accent color',
     kind: 'color',
     optional: true,
     schema: O['branding.accent'],
+  },
+  {
+    key: 'branding.liveCode',
+    group: 'Brand',
+    label: 'LiveCode',
+    kind: 'choice',
+    optional: true,
+    options: [
+      { value: 'foil', label: 'Foil Run' },
+      { value: 'brand', label: 'Brand colours' },
+    ],
+    includedFrom: 'brand.liveCode',
+    schema: O['branding.liveCode'],
   },
   {
     key: 'email.fromName',
