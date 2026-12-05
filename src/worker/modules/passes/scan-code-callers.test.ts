@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setAtRest } from '../../../../test/helpers/at-rest.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { applyMapping } from '../connections/mapping.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -40,8 +40,9 @@ describe('a caller-chosen scan code, switches off and on', () => {
       it('is ignored in a personalization field named scanCode', async () => {
         setAtRest({ column });
         const { kit, make } = code;
-        const pass = await make({ scanCode: PLANTED }).catch(() => null);
-        expect(pass?.scanCode).not.toBe(PLANTED);
+        const pass = await make({ scanCode: PLANTED });
+        expect(pass.scanCode).toMatch(/^[A-Z2-7]{26}$/);
+        expect(pass.scanCode).not.toBe(PLANTED);
         expect(await holders(kit)).toEqual([]);
       });
 
@@ -53,6 +54,7 @@ describe('a caller-chosen scan code, switches off and on', () => {
           { name: 'Synced', code: PLANTED },
         );
         const connectionId = kit.fx.ids.id();
+        const externalRef = `sync-ref-planted-${column}`;
         await run(
           kit.env.DB,
           `INSERT INTO connections (id, org_id, connector_type, name, generation, created_at, updated_at)
@@ -66,7 +68,7 @@ describe('a caller-chosen scan code, switches off and on', () => {
           'live',
           'apple',
         );
-        await createPassFromConnection(jobCtxOf(kit), {
+        const created = await createPassFromConnection(jobCtxOf(kit), {
           orgId: kit.org.id,
           templateId: kit.template.id,
           expectedRelease: {
@@ -79,28 +81,30 @@ describe('a caller-chosen scan code, switches off and on', () => {
           expectedConnectionMode: 'poll',
           credentialKeysetCommitment: await ensureCredentialRefKeyset(kit.env.DB, kit.env),
           connectionId,
-          externalRef: 'sync-ref-planted',
+          externalRef,
           fields: mapped as never,
           holderEmail: null,
           sendEmail: false,
-        }).catch(() => null);
+        });
+        const rows = await all<{ id: string }>(
+          kit.env.DB,
+          'SELECT id FROM passes WHERE connection_id = ? AND external_ref = ?',
+          [connectionId, externalRef],
+        );
+        expect(rows).toEqual([{ id: created.passId }]);
         expect(await holders(kit)).toEqual([]);
       });
 
-      it('is ignored in a bulk import column mapped to scanCode', async () => {
+      it('is refused in a bulk import column mapped to scanCode', async () => {
         setAtRest({ column });
         const h = imports;
         const csv = `Name,Points,Email,Id,Code\nAda,1,ada@example.test,r1,${PLANTED}\n`;
-        const d = await h
-          .draft(
+        await expect(
+          h.draft(
             csv,
             plan({ mapping: { memberName: { from: '/Name' }, scanCode: { from: '/Code' } } }),
-          )
-          .catch(() => null);
-        if (d) {
-          await h.commit(d.id);
-          await h.runWorkflow(d.id);
-        }
+          ),
+        ).rejects.toThrow(/IMPORT_PLAN_INVALID.*mapping\.scanCode/);
         expect(await holders(h.kit)).toEqual([]);
       });
 
@@ -110,14 +114,20 @@ describe('a caller-chosen scan code, switches off and on', () => {
         const pass = await kit.pass();
         const expected = await getHolderPass(kit.env.DB, pass.id, null);
         if (!expected) throw new Error('Missing holder source');
-        await startCredentialTransfer(
+        const started = await startCredentialTransfer(
           jobCtxOf(kit),
           { type: 'system', id: null },
           pass.id,
           { holderEmail: 'next@example.test', ownerUserId: null, scanCode: PLANTED } as never,
           null,
           { kind: 'tenant-holder', expected },
-        ).catch(() => null);
+        );
+        const row = await first<{ pass_id: string }>(
+          kit.env.DB,
+          'SELECT pass_id FROM pass_credential_transfers WHERE id = ?',
+          [started.transferId],
+        );
+        expect(row?.pass_id).toBe(pass.id);
         expect(await holders(kit)).toEqual([]);
       });
     });
