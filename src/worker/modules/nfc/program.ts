@@ -34,7 +34,9 @@ import {
   OPEN_PROGRAM_CAP,
   programError,
 } from './program-recover.ts';
+import { loadRekey, rekeyByte } from './program-rekey.ts';
 import { hex, openSession, type SessionState, sealSession, unhex } from './program-seal.ts';
+import { rekeyTargetByRef } from './repo-program-rekey.ts';
 import {
   onlyProgrammableKeyset,
   openProgramCount,
@@ -73,16 +75,20 @@ export function genuineUid(req: Pick<StartRequest, 'uid' | 'version' | 'sig'>): 
   return uid;
 }
 
-/** Auth part 2 under the factory key: the intended K0 is only tried after the tag refuses this one. */
+/**
+ * Auth part 2 under the key the tag holds before this program: the factory zeros, or for a rekey its stored K0. The
+ * intended K0 is only tried after the tag refuses this one.
+ */
 async function newHold(
   by: string,
   req: StartRequest,
   relay: ProgramAuthority['relay'],
+  k0: Uint8Array = ZERO16,
 ): Promise<SessionState> {
   const rndA = randomBytes(16);
   let part2: Awaited<ReturnType<typeof authPart2>>;
   try {
-    part2 = await authPart2(ZERO16, unhex(req.auth1), rndA);
+    part2 = await authPart2(k0, unhex(req.auth1), rndA);
   } catch (error) {
     throw mapNtag(error);
   }
@@ -134,11 +140,16 @@ export async function startProgram(
   if (!isEntitled(await entitlementsOf(ctx, a.orgId), 'nfc', 'secure'))
     throw new FeatureNotIncludedError('nfc', featureNotIncluded('nfc'));
   refuseScannerBlank(ctx, a, req.purpose);
-  if (req.purpose !== 'blank') throw programError('TAG_PROGRAM_FAILED');
+  const rekey = req.purpose === 'rekey';
+  if (req.purpose !== 'blank' && !rekey) throw programError('TAG_PROGRAM_FAILED');
   const uid = genuineUid(req);
   const db = ctx.env.DB;
   const { ref, hint } = await tagRef(ctx.env, a.orgId, a.mode, uid);
-  if (await tagByRef(db, a.orgId, a.mode, ref)) throw programError('TAG_KNOWN');
+  // A rekey is for a tag the org has, with its keys; a blank is for one it does not.
+  const target = rekey ? await rekeyTargetByRef(db, a.orgId, a.mode, ref) : null;
+  if (rekey && (!target || (req.keysetId && req.keysetId !== target.keysetId)))
+    throw programError('TAG_NOT_REKEYABLE');
+  if (!rekey && (await tagByRef(db, a.orgId, a.mode, ref))) throw programError('TAG_KNOWN');
   const by = actorKeyOf(a);
   const ring = await loadKekRing(ctx.env);
 
@@ -148,19 +159,22 @@ export async function startProgram(
     const replayed = await replayOf(ring, open ?? used, by, req);
     if (replayed) return replayed;
     if (used) throw programError('TAG_PROGRAM_FAILED');
+    // A rekey body never takes over a blank row, nor a blank body a rekey's.
+    if (open && open.purpose !== req.purpose) throw programError('TAG_PROGRAM_FAILED');
     // A station key names no other keyset than its own, and a body without one gets it.
     if (a.keysetId && (req.keysetId ?? a.keysetId) !== a.keysetId)
       throw programError('KEYSET_NOT_PROGRAMMABLE');
-    if (a.keysetId && open && open.keysetId !== a.keysetId)
+    if (a.keysetId && (open ?? target) && (open ?? target)?.keysetId !== a.keysetId)
       throw programError('KEYSET_NOT_PROGRAMMABLE');
     const keysetId =
       open?.keysetId ??
+      target?.keysetId ??
       req.keysetId ??
       a.keysetId ??
       (await onlyProgrammableKeyset(db, a.orgId, a.mode));
     const keyset = keysetId ? await programKeyset(db, a.orgId, a.mode, keysetId) : null;
-    if (!keyset?.perTag || !keyset.programmable || keyset.disabled)
-      throw programError('KEYSET_NOT_PROGRAMMABLE');
+    if (!keyset?.perTag || (!rekey && !keyset.programmable) || keyset.disabled)
+      throw programError(rekey ? 'TAG_NOT_REKEYABLE' : 'KEYSET_NOT_PROGRAMMABLE');
     if (open && req.keysetId && req.keysetId !== open.keysetId)
       throw programError('TAG_PROGRAM_FAILED');
     const started = open
@@ -178,8 +192,19 @@ async function begin(
   tag: { keysetId: string; ref: string; hint: string },
   req: StartRequest,
 ): Promise<Started | null> {
+  const rekey = req.purpose === 'rekey';
   const version = await activeVersion(ctx.env.DB, tag.keysetId);
-  if (version === null) throw programError('KEYSET_NOT_PROGRAMMABLE');
+  if (version === null) throw programError(rekey ? 'TAG_NOT_REKEYABLE' : 'KEYSET_NOT_PROGRAMMABLE');
+  const old = rekey
+    ? await loadRekey(ctx, {
+        orgId: a.orgId,
+        mode: a.mode,
+        keysetId: tag.keysetId,
+        tagRef: tag.ref,
+      })
+    : null;
+  if (rekey && (!old || rekeyByte(version, old.gen) === null))
+    throw programError('TAG_NOT_REKEYABLE');
   if (
     (await openProgramCount(ctx.env.DB, a.orgId, a.mode, a.actor, ctx.clock.now())) >=
     OPEN_PROGRAM_CAP
@@ -187,10 +212,11 @@ async function begin(
     throw programError('TAG_PROGRAM_RATE_LIMITED');
   const id = ctx.ids.id();
   const now = ctx.clock.now();
-  const hold = await newHold(actorKeyOf(a), req, a.relay);
+  const hold = await newHold(actorKeyOf(a), req, a.relay, old?.keys[0]);
   const g = programGrant(ctx, a, nfcChecks());
   const row = {
     id,
+    purpose: rekey ? ('rekey' as const) : ('blank' as const),
     keysetId: tag.keysetId,
     keyVersion: version,
     tagRef: tag.ref,
@@ -207,9 +233,12 @@ async function begin(
     expiresAt: now + HOLD_TTL_MS,
   };
   insertProgram(g, row);
-  grantedAudit(g, ctx, programAudit(a, row, 'nfc_tag.program_started'), [
-    exists('nfc_tag_programs', { id }),
-  ]);
+  grantedAudit(
+    g,
+    ctx,
+    programAudit(a, row, 'nfc_tag.program_started', rekey ? { purpose: 'rekey' } : {}),
+    [exists('nfc_tag_programs', { id })],
+  );
   try {
     await g.commit();
   } catch (error) {
@@ -247,7 +276,9 @@ async function resume(
   // The keys go back to the device that first released them, or to a Manager.
   const original = open.releasedBy === null || open.releasedBy === by;
   if (!original && !a.manager) throw finishOnOriginal();
-  const hold = await newHold(by, req, a.relay);
+  const old = open.purpose === 'rekey' ? await loadRekey(ctx, open) : null;
+  if (open.purpose === 'rekey' && !old) throw programError('TAG_NOT_REKEYABLE');
+  const hold = await newHold(by, req, a.relay, old?.keys[0]);
   const g = programGrant(ctx, a, nfcChecks());
   const expiresAt = now + HOLD_TTL_MS;
   const move = moveProgram(g, open.id, {
