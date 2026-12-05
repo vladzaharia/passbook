@@ -27,10 +27,23 @@ const CODES = {
   stale: 'SCANNING_DEVICE_CHANGED',
 } as const;
 
+/** The stored settings as an object; null when they are not one, so the save replaces them rather than merging. */
+function storedObject(raw: string): Record<string, unknown> | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
 /**
  * `PUT …/devices/{deviceId}/network`: an admin sets the networks a customer or monitor screen may attach from
  * (D07-05). An empty list lifts the lock. The list lives in `settings.network`, apart from a kiosk's own, so
- * a device type switch keeps it.
+ * a device type switch keeps it. Settings that are not an object are replaced by one holding only this list.
  */
 export async function setScreenNetwork(
   ctx: ServiceContext,
@@ -52,13 +65,12 @@ export async function setScreenNetwork(
   if (device.mode !== session.mode) throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
-  const prior = screenNetworkOf(device.settings);
-  // null: the stored list is unreadable; the audit records it as such.
-  const before = prior?.cidrs ?? null;
+  const stored = storedObject(device.settings);
+  // null: the stored settings or list are unreadable; the audit records it as such.
+  const before = stored ? (screenNetworkOf(device.settings)?.cidrs ?? null) : null;
   if (input.previous !== undefined && String(input.previous) !== String(before))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   validateNetworkList(input.cidrs, 'screen');
-  const stored = JSON.parse(device.settings) as Record<string, unknown>;
   const g = adminGrant(
     ctx,
     'org_mode.scan.device.update',

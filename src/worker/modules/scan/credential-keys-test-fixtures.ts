@@ -102,7 +102,7 @@ export function credentialKeysFixture() {
           method,
           headers: {
             ...headers,
-            'content-type': 'application/json',
+            ...(body === undefined ? {} : { 'content-type': 'application/json' }),
             'cf-connecting-ip': NETWORK,
             ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
           },

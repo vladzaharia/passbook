@@ -47,7 +47,7 @@ public class NdefReaderTest {
             }
             assertEquals(0xb0, instruction);
             int offset = (command[2] & 255) << 8 | (command[3] & 255), length = command[4] & 255;
-            assertTrue("Le within MLe", length <= mle);
+            assertTrue("Le within MLe", length <= Math.max(mle, 15));
             byte[] source = ccSelected[0] ? cc : file;
             return BerTlv.concat(Arrays.copyOfRange(source, offset, Math.min(source.length, offset + length)), OK);
         };
@@ -111,6 +111,46 @@ public class NdefReaderTest {
     @Test public void valuesOver1024BytesAreNotReported() {
         assertNull(NdefReader.parse(longUri(1025)));
         assertEquals(1024, NdefReader.parse(longUri(1024)).value().length());
+    }
+
+    @Test public void messagesOver1280BytesAreNotRead() throws Exception {
+        assertNull(NdefReader.readType4(type4(new byte[1281], 1300, OK)));
+    }
+
+    @Test public void valuesWithControlCharactersAreNotReported() {
+        for (String bad : new String[] {"a\u0000b", "a\nb", "a\u007fb", "a\u0085b", "a\u009fb", "a\u2028b", "a\u2029b"}) {
+            byte[] text = BerTlv.concat(new byte[] {2, 'e', 'n'}, bad.getBytes(StandardCharsets.UTF_8));
+            assertNull(bad, NdefReader.parse(shortRecord(0xd1, "T", text)));
+            byte[] uri = BerTlv.concat(new byte[] {0}, bad.getBytes(StandardCharsets.UTF_8));
+            assertNull(bad, NdefReader.parse(shortRecord(0xd1, "U", uri)));
+        }
+        assertEquals(new NdefReader.Ndef("T", "caf\u00e9 \u00a0ok"), NdefReader.parse(shortRecord(0xd1, "T",
+            BerTlv.concat(new byte[] {2, 'e', 'n'}, "caf\u00e9 \u00a0ok".getBytes(StandardCharsets.UTF_8)))));
+    }
+
+    @Test public void type4RefusesAnMleBelow15() throws Exception {
+        assertNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
+        assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 15, OK)));
+    }
+
+    @Test public void aSlowTagEndsTheReadAtTheDeadline() {
+        long[] now = {0};
+        byte[] message = uriRecord(3, "example.com/a/" + "x".repeat(60));
+        VasReader.Channel slow = type4(message, 16, OK);
+        assertThrows(IOException.class, () -> NdefReader.readType4(command -> {
+            now[0] += 800_000_000L;
+            return slow.exchange(command);
+        }, () -> now[0]));
+        now[0] = 0;
+        assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
+            now[0] += 800_000_000L;
+            return type2(uriRecord(4, "example.com/t?x=1")).exchange(command);
+        }, () -> now[0]));
+    }
+
+    @Test public void aPromptTagReadsUnderTheDeadline() throws Exception {
+        long[] now = {0};
+        assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 16, OK), () -> now[0]));
     }
 
     @Test public void parsesLongFormRecordsAndSkipsUnknownOnes() {

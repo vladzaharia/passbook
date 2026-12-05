@@ -42,13 +42,16 @@ final class Ev2ZeroKeyTests: XCTestCase {
         XCTAssertEqual(state, .challenge(second))
         state = Ev2ZeroKey.observe(state, apdu: [0x90, 0x71, 0, 0, 0], response: [UInt8](repeating: 0x33, count: 17) + [0x91, 0xAF])
         XCTAssertEqual(state, .unjudgeable)
+        state = Ev2ZeroKey.observe(.challenge(first), apdu: [0x90, 0xAA, 0, 0, 0], response: [UInt8](repeating: 0x33, count: 17) + [0x91, 0xAF])
+        XCTAssertEqual(state, .unjudgeable)
     }
 
     func testUnjudgeableChallengeRefusesAnyPartTwo() {
         let frame = [0x90, 0xAF, 0x00, 0x00, 0x20] + [UInt8](repeating: 0x44, count: 32)
         XCTAssertTrue(Ev2ZeroKey.isZeroKeyReply(pending: .unjudgeable, frame: frame))
         XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: .unjudgeable, frame: [0x90, 0x60, 0, 0, 0]))
-        XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: frame))
+        XCTAssertTrue(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: frame))
+        XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: [0x90, 0xAF, 0x01, 0x00, 0x20] + [UInt8](repeating: 0x44, count: 32)))
     }
 
     private func session(_ part2Case: Bool, _ body: (TagSessionMachine, FakeTag, RecordingEmitter) async -> Void) async throws {

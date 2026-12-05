@@ -221,6 +221,12 @@
     "was": "at-sign"
   },
   {
+    "kind": "row",
+    "area": "brand",
+    "key": "live-code",
+    "label": "LiveCode"
+  },
+  {
     "kind": "area",
     "area": "templates",
     "key": "area-templates",

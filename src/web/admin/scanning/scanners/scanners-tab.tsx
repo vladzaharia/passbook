@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import type { ScannerSetup as ScannerDto } from '@/shared/contracts/scan-setups.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { Button, DataTable, EmptyState, ErrorState, LoadMore } from '@/web/ui/index.ts';
@@ -22,6 +23,7 @@ export function ScannersTab({ live, newButton }: { live: Pages; newButton: React
   const { orgId, membership } = useOrgScope();
   const _canManage = Boolean(orgId && membership?.capabilities.includes('scanning:manage'));
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const events = useScanEvents(orgId, Boolean(orgId));
   const [showRevoked, setShowRevoked] = useState(false);
   const revokedList = useScannerPages(orgId, true, Boolean(orgId));
@@ -44,8 +46,8 @@ export function ScannersTab({ live, newButton }: { live: Pages; newButton: React
     return (id: string) => names.get(id);
   }, [staff.data]);
   const columns = useMemo(
-    () => scannerColumns(now, eventName, sessionOf, staffName),
-    [now, eventName, sessionOf, staffName],
+    () => scannerColumns(now, zone, eventName, sessionOf, staffName),
+    [now, zone, eventName, sessionOf, staffName],
   );
 
   const liveRows = flatScanners(live).filter((s) => s.orgId === orgId && s.status !== 'revoked');

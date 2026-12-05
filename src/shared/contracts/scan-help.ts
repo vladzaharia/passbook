@@ -1,8 +1,12 @@
 import { z } from 'zod';
 import { AssuranceLevelSchema } from './assurance.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
-import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
+import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { StaffStepUpSchema } from './scan-badge-step-up.ts';
+import { OverrideSummarySchema } from './scan-badges.ts';
+import { ScanHelpNotesSchema } from './scan-help-notes.ts';
+import { NoteSchema, PassNoteSchema } from './scan-history.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [
@@ -27,6 +31,8 @@ export const SCAN_HELP_ERROR_CODES = [
   'KIOSK_NOT_ALLOWED',
   'SIGN_IN_ROLE_NOT_ALLOWED',
   'SIGN_IN_NOT_THIS_DEVICE',
+  'HELP_NOTE_DEVICE',
+  'HELP_CLOSED',
 ] as const;
 export const ScanHelpErrorCodeSchema = z.enum(SCAN_HELP_ERROR_CODES);
 export type ScanHelpErrorCode = z.infer<typeof ScanHelpErrorCodeSchema>;
@@ -54,6 +60,8 @@ export const SCAN_HELP_ERROR_STATUS: Record<ScanHelpErrorCode, 401 | 403 | 409 |
   KIOSK_NOT_ALLOWED: 403,
   SIGN_IN_ROLE_NOT_ALLOWED: 403,
   SIGN_IN_NOT_THIS_DEVICE: 403,
+  HELP_NOTE_DEVICE: 403,
+  HELP_CLOSED: 409,
 };
 
 export const ScanHelpKindSchema = z.enum(['approval', 'help']);
@@ -124,21 +132,6 @@ export const SCAN_HELP_RERING_MS = [45_000, 90_000] as const;
 /** `POST /scan/staff/extend` opens this long before the binding ends. */
 export const STAFF_EXTEND_WINDOW_MS = 10 * 60_000;
 
-/**
- * The reach actions that need a fresh PIN: under `scan.approvalPin: 'shared'`, on a Shared
- * device, a PIN older than `SHARED_REACH_CONFIRM_MS` gives 401 `REACH_CONFIRM_REQUIRED`.
- */
-export const SCAN_REACH_FRESH_ACTIONS = [
-  'approve',
-  'deny',
-  'remote_undo',
-  'remote_sign_out',
-  'kiosk_pause',
-  'kiosk_resume',
-] as const;
-export type ScanReachFreshAction = (typeof SCAN_REACH_FRESH_ACTIONS)[number];
-export const SHARED_REACH_CONFIRM_MS = 2 * 60_000;
-
 const IdempotencyKeySchema = IdSchema;
 
 /** `POST /scan/help`. The server re-derives every fact from `act`, `undo` or `scanId`. */
@@ -150,6 +143,8 @@ export const ScanHelpRaiseSchema = z
     undo: z.strictObject({ scanId: IdSchema }).optional(),
     scanId: IdSchema.optional(),
     idempotencyKey: IdempotencyKeySchema,
+    /** Written with the raise. A kiosk, customer or monitor token sending it is refused. */
+    note: NoteSchema.optional(),
   })
   .refine((b) => !(b.act && b.undo), { message: 'Send act or undo, not both.', path: ['undo'] })
   .refine((b) => b.kind === 'help' || b.act || b.undo || b.scanId, {
@@ -157,6 +152,9 @@ export const ScanHelpRaiseSchema = z
     path: ['kind'],
   });
 export type ScanHelpRaise = z.infer<typeof ScanHelpRaiseSchema>;
+
+/** The level a decision needs; absent or null when none is set. Shared by the row, the raise response and the detail. */
+export const ScanHelpNeedsLevelSchema = AssuranceLevelSchema.nullable().optional();
 
 /** One help request as devices and the admin API see it. Ids only: no names or personalization. */
 export const ScanHelpRequestSchema = z.object({
@@ -180,7 +178,7 @@ export const ScanHelpRequestSchema = z.object({
   state: ScanHelpStateSchema,
   level: ScanHelpLevelSchema,
   /** Assurance level the decision needs, stored at raise, and the level it was decided at. */
-  needsLevel: AssuranceLevelSchema.optional(),
+  needsLevel: ScanHelpNeedsLevelSchema,
   decidedLevel: AssuranceLevelSchema.nullable().optional(),
   /** After `come_here`: the responder's first name and last initial, for "{name} is coming". */
   comingName: z.string().nullable().optional(),
@@ -199,6 +197,8 @@ export const ScanHelpRequestSchema = z.object({
   grantExpiresAt: TimestampSchema.nullable(),
   usedScanId: IdSchema.nullable(),
   version: z.number().int().nonnegative(),
+  /** How many notes the request holds; the bodies come with the detail. */
+  noteCount: z.number().int().nonnegative().optional(),
 });
 export type ScanHelpRequest = z.infer<typeof ScanHelpRequestSchema>;
 
@@ -206,6 +206,10 @@ export const ScanHelpRaiseResponseSchema = z.object({
   request: ScanHelpRequestSchema,
   /** Devices that were rung. */
   responders: z.number().int().nonnegative(),
+  /** The level the decision needs. */
+  needsLevel: ScanHelpNeedsLevelSchema,
+  /** Whether at least one online responder device can reach `needsLevel`. `false` shows "Needs a manager here". Raise response only. */
+  reachable: z.boolean().optional(),
 });
 
 /** `GET /scan/help`. */
@@ -220,6 +224,8 @@ export const ScanHelpListSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/** Person notes a responder's detail carries. */
+export const HELP_PERSON_NOTE_CAP = 3;
 /** `GET /scan/help/{id}`: the request plus what the responder shows. */
 export const ScanHelpDetailSchema = z.object({
   request: ScanHelpRequestSchema,
@@ -229,6 +235,17 @@ export const ScanHelpDetailSchema = z.object({
     passLabel: z.string().nullable(),
     photoUrl: z.string().nullable(),
   }),
+  /** Responder view: the requester's first name and last initial, and the device's name. */
+  requesterName: z.string().nullable().optional(),
+  deviceName: z.string().nullable().optional(),
+  /** Mirrors `request.needsLevel`. */
+  needsLevel: ScanHelpNeedsLevelSchema,
+  /** What is being approved, rendered by the server as for an in-person override. */
+  summary: OverrideSummarySchema.nullable().optional(),
+  /** Oldest first. Absent from an older server. */
+  notes: ScanHelpNotesSchema.optional(),
+  /** Responders only, newest first; absent for `rolling_static` and from an older server. */
+  personNotes: z.array(PassNoteSchema).max(HELP_PERSON_NOTE_CAP).optional(),
 });
 
 export const ScanHelpClaimSchema = z.strictObject({ version: z.number().int().nonnegative() });

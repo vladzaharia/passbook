@@ -31,10 +31,11 @@ public final class Ev2ZeroKey {
 
     /**
      * True when {@code v} is AuthenticateEV2First part two (90 AF 00 00 20, 32 bytes, optional Le) answering the stored
-     * {@code challenge}: a first keying under the zero key. Fails closed on {@link #UNJUDGED}.
+     * {@code challenge}: a first keying under the zero key. Fails closed on {@link #UNJUDGED} and on a part two (P1 P2 00) with no challenge stored in this session.
      */
     public static boolean isZeroKeyReply(byte[] challenge, int[] v) {
-        if (challenge == null || v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        if (v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        if (challenge == null) return v[2] == 0x00 && v[3] == 0x00;
         if (challenge == UNJUDGED) return true;
         byte[] part2 = new byte[32];
         for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
@@ -43,12 +44,12 @@ public final class Ev2ZeroKey {
 
     /**
      * What a {@code 90 71} (or {@code 90 AA}) answered {@code 91AF} leaves to judge: E(RndB) for a 16-byte answer;
-     * {@link #UNJUDGED} for any other length after {@code 90 71}; null for every other exchange (the caller keeps what it had).
+     * {@link #UNJUDGED} for any other length; null for every other exchange (the caller keeps what it had).
      */
     public static byte[] challengeOf(String apdu, String response) {
         int[] v = ApduAllowList.toBytes(apdu);
         if (v == null || v.length < 2 || v[0] != 0x90 || (v[1] != 0x71 && v[1] != 0xAA) || !response.endsWith("91AF")) return null;
-        if (response.length() != 36) return v[1] == 0x71 ? UNJUDGED : null;
+        if (response.length() != 36) return UNJUDGED;
         int[] c = ApduAllowList.toBytes(response.substring(0, 32));
         byte[] out = new byte[c.length];
         for (int i = 0; i < out.length; i++) out[i] = (byte) c[i];
