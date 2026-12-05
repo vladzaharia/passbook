@@ -124,4 +124,23 @@ public final class PageGateTest {
         gate.pageStarted("https://evil.example/admin");
         assertFalse("the recorded start is untrusted", gate.trustedPage(origin));
     }
+
+    @Test public void eventsNeedTheLiveUrlOnTheConfiguredScanner() {
+        PageGate gate = new PageGate(DEV);
+        String origin = "https://passbook.mobile";
+        String[] url = {origin + "/scan"};
+        gate.live(() -> url[0]);
+        gate.pageStarted(origin + "/scan");
+        assertTrue(gate.openFor(origin));
+        url[0] = "https://evil.example/scan";
+        assertFalse("untrusted live origin", gate.openFor(origin));
+        url[0] = origin + "/admin";
+        assertFalse("trusted live page that is not the scanner", gate.openFor(origin));
+        url[0] = "https://wallet.plrs.im/scan";
+        assertFalse("trusted scanner on another origin", gate.openFor(origin));
+        url[0] = null;
+        assertFalse(gate.openFor(origin));
+        url[0] = origin + "/scan/desk";
+        assertTrue(gate.openFor(origin));
+    }
 }
