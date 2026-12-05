@@ -2518,6 +2518,16 @@ class ScanningSessionsDevicesResource:
         """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
 
+    def set_network(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesSetNetworkBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesSetNetworkResult:
+        """Set the networks a customer or monitor screen may attach from `PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network`"""
+        return self._core.request("PUT", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/network", body=body, result=m.ScanningSessionsDevicesSetNetworkResult, **opts)
+
     def set_type(
         self,
         id: str,

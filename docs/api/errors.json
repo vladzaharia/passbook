@@ -8234,7 +8234,7 @@
       ]
     },
     {
-      "code": "SCREEN_ONLY",
+      "code": "SCREEN_NETWORK",
       "statuses": [
         403
       ],
@@ -8243,9 +8243,28 @@
       ]
     },
     {
+      "code": "SCREEN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk",
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_REQUIRED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_SETTINGS_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "scan"

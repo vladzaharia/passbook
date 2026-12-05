@@ -3157,6 +3157,10 @@ __all__ = [
     "ScanningSessionsDevicesReloadResult",
     "ScanningSessionsDevicesResumeResponse",
     "ScanningSessionsDevicesResumeResult",
+    "ScanningSessionsDevicesSetNetworkBody",
+    "ScanningSessionsDevicesSetNetworkParams",
+    "ScanningSessionsDevicesSetNetworkResponse",
+    "ScanningSessionsDevicesSetNetworkResult",
     "ScanningSessionsDevicesSetTypeBody",
     "ScanningSessionsDevicesSetTypeParams",
     "ScanningSessionsDevicesSetTypeParamsKiosk",
@@ -7144,6 +7148,7 @@ class CreatedScanningDevice(_Model):
     overrides: CreatedScanningDeviceOverrides
     settings: CreatedScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -22379,6 +22384,7 @@ class ScanningDevice(_Model):
     overrides: ScanningDeviceOverrides
     settings: ScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -22993,6 +22999,14 @@ class ScanningSessionsDevicesResumeResponse(_Model):
     paused: bool
     at: int
 
+class ScanningSessionsDevicesSetNetworkParams(_Model):
+    cidrs: _List[str]
+    revision: int | None = None
+    previous: _List[str] | None = None
+
+class ScanningSessionsDevicesSetNetworkResponse(_Model):
+    cidrs: _List[str]
+
 class ScanningSessionsDevicesSetTypeParams(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     arrangement: str | None = None
@@ -23054,6 +23068,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     overrides: ScanningSessionsDevicesSetTypeResponseOverrides
     settings: ScanningSessionsDevicesSetTypeResponseSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -27086,6 +27101,10 @@ ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
 ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
 
 ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
+
+ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
 
 ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 

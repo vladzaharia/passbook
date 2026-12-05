@@ -1059,6 +1059,12 @@ export const SEEDS: Record<string, unknown> = {
     })),
   },
   // The request's own id is not its requester's device id.
+  'scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork request': {
+    cidrs: ['203.0.113.0/24'],
+  },
+  'scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork response': {
+    cidrs: ['203.0.113.0/24'],
+  },
   'scanners.getScanHelpById response': { id: uuid('help-request') },
   'scanners.postScanHelpByIdResolve response': { id: uuid('help-request') },
   'scan.getScanStaff response': {

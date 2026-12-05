@@ -18,6 +18,7 @@ import {
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
+import { DeviceNetwork } from './device-network.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
 import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
@@ -289,6 +290,16 @@ export function DeviceSheet({
               )}
             </fieldset>
           </Form>
+          {device.screenNetwork !== undefined ? (
+            <div className="px-4 pb-4">
+              <DeviceNetwork
+                sessionId={session.id}
+                deviceId={device.id}
+                cidrs={device.screenNetwork}
+                canManage={canManage && !device.revoked}
+              />
+            </div>
+          ) : null}
         </SheetContent>
       </Sheet>
       <DiscardDialog open={discard} onOpenChange={setDiscard} onDiscard={onClose} />

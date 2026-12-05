@@ -4341,6 +4341,7 @@ type CreatedScanningDevice struct {
 	Overrides        CreatedScanningDeviceOverrides          `json:"overrides"`
 	Settings         CreatedScanningDeviceSettings           `json:"settings"`
 	Kiosk            map[string]any                          `json:"kiosk,omitempty"`
+	ScreenNetwork    []string                                `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
@@ -22837,6 +22838,7 @@ type ScanningDevice struct {
 	Overrides        ScanningDeviceOverrides          `json:"overrides"`
 	Settings         ScanningDeviceSettings           `json:"settings"`
 	Kiosk            map[string]any                   `json:"kiosk,omitempty"`
+	ScreenNetwork    []string                         `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
 	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
@@ -23358,6 +23360,20 @@ type ScanningSessionsDevicesResumeResponse struct {
 
 type ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
 
+type ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
+
+type ScanningSessionsDevicesSetNetworkParams struct {
+	Cidrs    []string `json:"cidrs"`
+	Revision *int64   `json:"revision,omitempty"`
+	Previous []string `json:"previous,omitempty"`
+}
+
+type ScanningSessionsDevicesSetNetworkResponse struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
+
 type ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 
 type ScanningSessionsDevicesSetTypeParams struct {
@@ -23427,6 +23443,7 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Overrides        ScanningSessionsDevicesSetTypeResponseOverrides          `json:"overrides"`
 	Settings         ScanningSessionsDevicesSetTypeResponseSettings           `json:"settings"`
 	Kiosk            map[string]any                                           `json:"kiosk,omitempty"`
+	ScreenNetwork    []string                                                 `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`

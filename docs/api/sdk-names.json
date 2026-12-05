@@ -2465,6 +2465,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanLiveBeat": {
+    "resource": "terminal.live",
+    "method": "sendBeat",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanActivity": {
     "resource": "terminal",
     "method": "listActivity",
@@ -2908,6 +2914,10 @@
   "scanners.patchScanningSessionsByIdDevicesByDeviceId": {
     "resource": "scanningSessions.devices",
     "method": "update"
+  },
+  "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
+    "resource": "scanningSessions.devices",
+    "method": "setNetwork"
   },
   "scanners.postScanSetups": {
     "resource": "scanSetups",

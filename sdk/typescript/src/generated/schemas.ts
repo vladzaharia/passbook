@@ -3466,6 +3466,7 @@ export type CreatedScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -18927,6 +18928,7 @@ export type ScanWorkspace = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -19545,6 +19547,7 @@ export type ScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -19968,6 +19971,16 @@ export type ScanningSessionsDevicesResumeResponse = {
   at: number;
 };
 
+export type ScanningSessionsDevicesSetNetworkParams = {
+  cidrs: Array<string>;
+  revision?: number;
+  previous?: Array<string> | null;
+};
+
+export type ScanningSessionsDevicesSetNetworkResponse = {
+  cidrs: Array<string>;
+};
+
 export type ScanningSessionsDevicesSetTypeParams = {
   type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
   arrangement?: string;
@@ -20121,6 +20134,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -20143,7 +20157,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     detail?: string;
   }>;
   refusal: {
-    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
   } | null;
