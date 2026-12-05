@@ -275068,6 +275068,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
