@@ -76,6 +76,8 @@ export function setup(
     ids: { id: () => `salt-${timers.length}-${Math.random()}` },
   });
   const steps: BadgeStep[] = [];
+  /** The PIN deadlines the flow passed with `step('pin')`. */
+  const untils: number[] = [];
   const results: BadgeResult[] = [];
   const notices: BadgeNotice[] = [];
   const boom = () => {
@@ -83,7 +85,12 @@ export function setup(
   };
   const open = (purpose: BadgePurpose) =>
     openBadgeFlow({ api, claims, clock }, purpose, {
-      step: opts.uiThrows ? boom : (s) => void steps.push(s),
+      step: opts.uiThrows
+        ? boom
+        : (s, _summary, until) => {
+            steps.push(s);
+            if (until !== undefined) untils.push(until);
+          },
       result: opts.uiThrows ? boom : (r) => void results.push(r),
       notice: opts.uiThrows ? boom : (n) => void notices.push(n),
     });
@@ -97,7 +104,20 @@ export function setup(
   };
   /** The flow's own timers: the claims' quiet window is not one of them. */
   const liveTimers = () => timers.filter((x) => x.live && x.ms !== BADGE_QUIET_MS).length;
-  return { calls, claims, steps, results, notices, open, present, flush, fire, liveTimers, timers };
+  return {
+    calls,
+    claims,
+    steps,
+    untils,
+    results,
+    notices,
+    open,
+    present,
+    flush,
+    fire,
+    liveTimers,
+    timers,
+  };
 }
 
 export type Setup = ReturnType<typeof setup>;

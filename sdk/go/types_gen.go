@@ -10648,15 +10648,18 @@ type PassVoidedEventLinksItem struct {
 }
 
 type PassesActivityListItem struct {
-	ID        string         `json:"id"`
-	PassID    string         `json:"passId"`
-	Mode      string         `json:"mode"`
-	Kind      string         `json:"kind"`
-	Device    *string        `json:"device"`
-	ActorType *string        `json:"actorType"`
-	ActorID   *string        `json:"actorId"`
-	Data      map[string]any `json:"data"`
-	At        int64          `json:"at"`
+	ID         string         `json:"id"`
+	PassID     string         `json:"passId"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Device     *string        `json:"device"`
+	ActorType  *string        `json:"actorType"`
+	ActorID    *string        `json:"actorId"`
+	Data       map[string]any `json:"data"`
+	Factor     *string        `json:"factor,omitempty"`
+	PINKind    *string        `json:"pinKind,omitempty"`
+	Unverified *bool          `json:"unverified,omitempty"`
+	At         int64          `json:"at"`
 }
 
 type PassesActivityListQuery struct {
@@ -10672,15 +10675,18 @@ type PassesActivityListResponse struct {
 }
 
 type PassesActivityListResponseItemsItem struct {
-	ID        string         `json:"id"`
-	PassID    string         `json:"passId"`
-	Mode      string         `json:"mode"`
-	Kind      string         `json:"kind"`
-	Device    *string        `json:"device"`
-	ActorType *string        `json:"actorType"`
-	ActorID   *string        `json:"actorId"`
-	Data      map[string]any `json:"data"`
-	At        int64          `json:"at"`
+	ID         string         `json:"id"`
+	PassID     string         `json:"passId"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Device     *string        `json:"device"`
+	ActorType  *string        `json:"actorType"`
+	ActorID    *string        `json:"actorId"`
+	Data       map[string]any `json:"data"`
+	Factor     *string        `json:"factor,omitempty"`
+	PINKind    *string        `json:"pinKind,omitempty"`
+	Unverified *bool          `json:"unverified,omitempty"`
+	At         int64          `json:"at"`
 }
 
 type PassesAgreementsListResponse struct {

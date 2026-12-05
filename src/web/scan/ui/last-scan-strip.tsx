@@ -1,5 +1,7 @@
 import { CloudOff, Minus, Undo2 } from 'lucide-react';
+import type { AssuranceFactor } from '../../../shared/contracts/assurance.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
+import { CredentialChip } from '../../ui/credential-chip.tsx';
 import { DISC_GLYPH } from './disc-glyph.ts';
 
 export type StripKind = 'ok' | 'heads_up' | 'refused' | 'system';
@@ -14,6 +16,8 @@ export interface StripEntry {
   /** Offline with scans saved: the strip is the queue line and View opens the queue. */
   view?: boolean;
   icon?: 'offline';
+  /** How the holder presented: one chip, the credential type. */
+  credential?: AssuranceFactor;
 }
 
 /** The dock's strip: 44 px on a handheld (the name over its meta), 48 on a tablet. It always holds its box: an empty strip shows a muted dash. */
@@ -57,6 +61,9 @@ export function LastScanStrip({
             </>
           ) : null}
         </span>
+        {entry?.credential ? (
+          <CredentialChip kind={entry.credential} compact className="scan-strip-cred" />
+        ) : null}
       </button>
       {entry?.view ? (
         <button

@@ -49,6 +49,18 @@ describe('RelTime', () => {
     expect(el).toHaveAttribute('title');
   });
 
+  it('reads the exact time in the given zone, with its abbreviation', () => {
+    const at = Date.UTC(2026, 11, 4, 3, 42);
+    render(<RelTime at={at} now={at + 120_000} zone="America/New_York" />);
+    expect(screen.getByText('2 minutes ago')).toHaveAttribute('title', 'Dec 3, 2026, 10:42 PM EST');
+  });
+
+  it('falls back to the org default zone, never the viewer', () => {
+    const at = Date.UTC(2026, 11, 4, 3, 42);
+    render(<RelTime at={at} now={at + 120_000} />);
+    expect(screen.getByText('2 minutes ago')).toHaveAttribute('title', 'Dec 3, 2026, 7:42 PM PST');
+  });
+
   it('moves on as the clock does', () => {
     function Live() {
       const now = useNow(60_000);

@@ -11,6 +11,7 @@ import { type CountsPlan, planCommitCounts } from './counts.ts';
 import type { PreloadedDisplayHistory } from './display-history-plan.ts';
 import type { ScanActor } from './guard.ts';
 import { ledgerRow, recordResult } from './ledger.ts';
+import type { Presented } from './ledger-presented.ts';
 import { type PreparedPhotoGrant, photoGrantUrl } from './member-photo.ts';
 import { grantMiss } from './misses.ts';
 import { stopOutcome } from './outcome.ts';
@@ -42,6 +43,8 @@ export interface StopContext {
   dayStart?: number;
   action: ResolvedScanAction | null;
   overrideOf: string | null;
+  /** What the read was, for the ledger row: classifications only. */
+  presented?: (() => Promise<Presented | null>) | undefined;
   onFailureCommitted(): void;
 }
 
@@ -70,6 +73,7 @@ export async function finishStop(
           method: s.method,
           override: s.overrideOf !== null,
           approvedBy: null,
+          presented: (await s.presented?.()) ?? null,
         }),
         pass,
         authority,

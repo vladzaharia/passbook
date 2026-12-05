@@ -1906,6 +1906,9 @@
           "data": {
             "tier": null
           },
+          "factor": "static",
+          "pinKind": "staff",
+          "unverified": false,
           "at": 1795570500000
         }
       ],

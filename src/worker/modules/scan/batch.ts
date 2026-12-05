@@ -249,6 +249,7 @@ export async function syncBatch(
           idempotencyKey: item.idempotencyKey,
           input: { code: item.code, method: item.method },
           clientTs,
+          ...(door === 'unverified' ? { unverified: true } : {}),
           actionId: 'auto',
           ...(item.direction ? { direction: item.direction } : {}),
         },

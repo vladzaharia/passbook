@@ -144,6 +144,36 @@ describe('Sync log tab', () => {
     at,
   });
 
+  it('shows a credential chip on a scan row and an unverified one in gold', async () => {
+    await renderApp('/admin/passes/p1?tab=sync', {
+      session: 'admin',
+      ...orgScope,
+      handlers: handlers({
+        '/api/v1/passes/p1/events': () =>
+          json({
+            nextCursor: null,
+            items: [
+              {
+                ...event('s2', 'scan.checked_in', NOW - 5_000, {}),
+                factor: 'rolling',
+                unverified: true,
+              },
+              {
+                ...event('s1', 'scan.checked_in', NOW - 9_000, {}),
+                factor: 'rolling',
+                pinKind: 'personal',
+              },
+            ],
+          }),
+      }),
+    });
+    const log = await screen.findByRole('list', { name: 'Sync log' });
+    expect(within(log).getByTestId('cred-notVerified')).toHaveAttribute('data-tone', 'gold');
+    expect(within(log).getByTestId('cred-pin')).toHaveAttribute('data-tone', 'violet');
+    expect(within(log).getByTestId('cred-static')).toHaveAttribute('data-tone', 'neutral');
+    expect(within(log).getByTestId('cred-rolling')).toHaveAttribute('data-tone', 'teal');
+  });
+
   it('groups a version with its push and fetches, and filters by group', async () => {
     const queries: string[] = [];
     await renderApp('/admin/passes/p1?tab=sync', {
