@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import {
+  AssuranceFactorSchema,
   type AssuranceLevel,
   maxLevel,
   type StaffAssuranceSchema,
@@ -75,9 +76,22 @@ export const stepUpEnd = (scanner: ScannerRow, now: number): number | null =>
       )
     : null;
 
+const FACTORS = AssuranceFactorSchema.options;
+const viaOf = (scanner: ScannerRow): z.infer<typeof StaffAssuranceSchema>['via'] => {
+  const factor = FACTORS.find((f) => f === scanner.staffFactor);
+  return {
+    factor: factor ?? 'static',
+    pin:
+      scanner.staffPinKind === 'personal' || scanner.staffPinKind === 'staff'
+        ? scanner.staffPinKind
+        : null,
+  };
+};
+
 /**
  * The session's `staff.assurance` for a badge binding: its level, and the step-up with its deadline while
- * one holds. The sign-in factor is not stored on the binding, so `via` is the weakest badge factor.
+ * one holds. `via` is what the binding was made with (`0519`). A binding that predates those columns has
+ * no stored factor and the contract requires `via`, so it reads as the weakest factor, `static`.
  */
 export function assuranceOf(
   scanner: ScannerRow | null,
@@ -89,7 +103,7 @@ export function assuranceOf(
   return {
     assurance: {
       level,
-      via: { factor: 'static', pin: null },
+      via: viaOf(scanner),
       ...(until !== null && scanner.staffStepLevel
         ? { stepLevel: scanner.staffStepLevel, stepUntil: until }
         : {}),

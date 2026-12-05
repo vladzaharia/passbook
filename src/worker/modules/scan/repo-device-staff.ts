@@ -96,6 +96,7 @@ export async function bindStaff(
     set: {
       ...CLEAR_BADGE_BINDING,
       staff_via: 'pin',
+      staff_factor: 'staff-pin',
       staff_id: staff.id,
       staff_since: now,
       staff_auth_epoch: staff.authEpoch,
@@ -186,6 +187,8 @@ export async function unbindStaff(
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
     scanner.staffVia = null;
+    scanner.staffFactor = null;
+    scanner.staffPinKind = null;
     scanner.staffBadgeId = null;
     scanner.staffBadgeCredentialGeneration = null;
     scanner.staffBadgeLifecycleGeneration = null;

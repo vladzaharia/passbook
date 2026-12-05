@@ -73,6 +73,24 @@ describe('session stepUntil', () => {
       ...over,
     }) as ScannerRow;
 
+  it('reads a rolling+PIN sign-in from the binding', () => {
+    const via = assuranceOf(row({ staffFactor: 'rolling', staffPinKind: 'personal' }), 'high', now)
+      .assurance?.via;
+    expect(via).toEqual({ factor: 'rolling', pin: 'personal' });
+  });
+
+  it('reads a name+PIN sign-in as the staff PIN factor', () => {
+    const via = assuranceOf(row({ staffFactor: 'staff-pin', staffPinKind: null }), 'medium', now)
+      .assurance?.via;
+    expect(via).toEqual({ factor: 'staff-pin', pin: null });
+  });
+
+  it('reads a binding that predates the columns as the weakest factor', () => {
+    const via = assuranceOf(row({ staffFactor: null, staffPinKind: null }), 'low', now).assurance
+      ?.via;
+    expect(via).toEqual({ factor: 'static', pin: null });
+  });
+
   it('is absent with no step-up', () => {
     expect(assuranceOf(row({}), 'medium', now).assurance?.stepUntil).toBeUndefined();
     expect(assuranceOf(row({}), null, now)).toEqual({});

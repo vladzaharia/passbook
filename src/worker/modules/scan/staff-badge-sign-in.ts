@@ -102,6 +102,7 @@ async function bind(
   actor: ScanActor,
   commit: BadgeCommit,
   level: Parameters<typeof badgeBindGrant>[2]['level'],
+  via: Parameters<typeof badgeBindGrant>[2]['via'],
   rehash: Parameters<typeof badgeBindGrant>[2]['rehash'],
 ): Promise<ScanSession> {
   const scanner = actor.scanner;
@@ -111,6 +112,7 @@ async function bind(
   const done = badgeBindGrant(ctx, scanner, {
     commit,
     level,
+    via,
     session: bound && sessionEpoch ? { id: bound.id, configEpoch: sessionEpoch.config } : undefined,
     rehash,
   });
@@ -229,7 +231,17 @@ export async function signInWithBadge(
     return { kind: 'pin', body: await issueBadgeChallenge(ctx, actor, resolved, 'sign_in') };
   const level = checkLevel({ factor: resolved.factor, pin: 'none' }, 'signIn', policyRead.policy);
   if (!level.ok) throw notAccepted();
-  return { kind: 'session', session: await bind(ctx, actor, resolved.commit, level.level, null) };
+  return {
+    kind: 'session',
+    session: await bind(
+      ctx,
+      actor,
+      resolved.commit,
+      level.level,
+      { factor: resolved.factor, pin: null },
+      null,
+    ),
+  };
 }
 
 /**
@@ -287,5 +299,5 @@ export async function signInWithBadgePin(
   const factor: BadgeFactor = row.factor;
   const level = checkLevel({ factor, pin: 'personal' }, 'signIn', policyRead.policy);
   if (!level.ok) throw notAccepted();
-  return bind(ctx, actor, commit, level.level, verified.rehash);
+  return bind(ctx, actor, commit, level.level, { factor, pin: 'personal' }, verified.rehash);
 }
