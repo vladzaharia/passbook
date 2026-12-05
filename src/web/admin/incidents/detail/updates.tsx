@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { Button, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
+import { NoticeTimeline } from '@/web/ui/notice-timeline.tsx';
+import type { AdminIncident } from '../queries.ts';
+import { UpdateDialog } from './dialogs.tsx';
+import { canEditUpdate } from './rules.ts';
+
+/** Newest first: status, impact, text, time and author. Edit shows while an update is under 24 h old. */
+export function UpdatesCard({
+  incident,
+  now,
+  onRefused,
+}: {
+  incident: AdminIncident;
+  now: number;
+  onRefused: () => void;
+}) {
+  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  return (
+    <Card>
+      <CardHeader
+        title={INCIDENT_DETAIL.updatesTitle}
+        actions={<span className="text-xs font-normal text-fg-muted">{INCIDENT_PAGE.zone}</span>}
+      />
+      <CardBody>
+        <NoticeTimeline
+          updates={incident.updates}
+          timeZone={DEFAULT_TIME_ZONE}
+          now={now}
+          action={(u) =>
+            canEditUpdate(incident, u, now) ? (
+              <Button
+                variant="link"
+                onClick={() => setEditing({ id: u.id, body: u.body })}
+                aria-label={`${INCIDENT_DETAIL.edit} ${u.status} update`}
+              >
+                {INCIDENT_DETAIL.edit}
+              </Button>
+            ) : null
+          }
+        />
+      </CardBody>
+      <UpdateDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        onRefused={onRefused}
+        incidentId={incident.id}
+        update={editing}
+      />
+    </Card>
+  );
+}

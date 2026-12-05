@@ -1,7 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PageHeader } from '../../../../ui/index.ts';
+import { IncidentDetail } from '../../../../admin/incidents/detail/incident-detail.tsx';
 
-/** Placeholder until the detail page (W2) replaces it. */
 export const Route = createFileRoute('/admin/platform/incidents/$incidentId')({
-  component: () => <PageHeader title="Incident" />,
+  component: Page,
 });
+
+function Page() {
+  const { incidentId } = Route.useParams();
+  return <IncidentDetail id={incidentId} />;
+}
