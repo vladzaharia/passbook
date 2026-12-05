@@ -5,7 +5,10 @@
  * back-off, and every open is a reason to read `pending` again.
  */
 import { z } from 'zod';
-import { ScanLiveResolvedSchema } from '../../../shared/contracts/scan-setups.ts';
+import {
+  ScanLiveResolvedSchema,
+  ScanLiveTagJobSchema,
+} from '../../../shared/contracts/scan-setups.ts';
 
 const Enroll = z.object({
   enroll: z.object({
@@ -29,6 +32,8 @@ const HelpRing = z.object({
 const HelpState = z.object({
   help: z.object({ id: z.string().min(1).max(100), state: z.string() }),
 });
+/** A Console tag job: ring, take-over or cancellation. A nudge; `GET /scan/tag-jobs/current` is the authority. */
+const TagJobMessage = z.object({ tagJob: ScanLiveTagJobSchema });
 const Control = z.object({ control: z.literal('reset') });
 /** The session was scanned in: nothing to read here, the device reads its own lists again. */
 const Pulse = z.object({ pulse: z.literal(1) });
@@ -46,7 +51,11 @@ export type DeviceNudge =
   /** The hub reset the device: read the request again. */
   | { kind: 'reset' }
   /** A scan was recorded in this device's session. */
-  | { kind: 'activity' };
+  | { kind: 'activity' }
+  /** The Console rang this device for a tag job; `takeOver` asks it to leave a busy scan. */
+  | { kind: 'tagJob'; id: string; expiresAt: number; takeOver: boolean }
+  /** The Console cancelled the tag job. */
+  | { kind: 'tagJobCancelled'; id: string };
 
 interface SocketLike {
   onopen: (() => void) | null;
@@ -110,6 +119,21 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
       try {
         json = JSON.parse(data);
       } catch {
+        return;
+      }
+      if (typeof json === 'object' && json !== null && 'tagJob' in json) {
+        const job = TagJobMessage.safeParse(json);
+        if (!job.success) {
+          // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+          console.info('scan.tag_job.message_ignored');
+          return;
+        }
+        const m = job.data.tagJob;
+        deps.onNudge(
+          'cancelled' in m
+            ? { kind: 'tagJobCancelled', id: m.id }
+            : { kind: 'tagJob', id: m.id, expiresAt: m.expiresAt, takeOver: m.takeOver === true },
+        );
         return;
       }
       const enroll = Enroll.safeParse(json);
