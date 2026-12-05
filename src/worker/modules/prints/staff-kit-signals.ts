@@ -4,7 +4,7 @@ import type { SetupSignal } from '../../../shared/staff-training/module-types.ts
 import { MODULES } from '../../../shared/staff-training/modules.ts';
 import { PRESET_BY_ID } from '../../../shared/staff-training/presets.ts';
 
-/** What the session itself shows; template-kind and place signals are not read here. */
+/** What the session itself shows; template, zone and badge signals come from `dataSignals`. */
 export interface SessionFacts {
   settings: Pick<
     ScannerSettings,

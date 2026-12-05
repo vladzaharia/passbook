@@ -1,0 +1,82 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import type { SetupSignal } from '../../../shared/staff-training/module-types.ts';
+import { first, placeholders } from '../../platform/db.ts';
+
+/** The §7.2 signals read from the org's data rather than the session's settings. */
+export type DataSignal = Extract<
+  SetupSignal,
+  | 'several_doors'
+  | 'counted_place'
+  | 'bundle_template'
+  | 'print_design_template'
+  | 'guest_template'
+  | 'badge_signin'
+  | 'badge_template'
+  | 'stamp_store_coupon_template'
+  | 'pickup_template'
+>;
+
+type Row = Record<DataSignal, 0 | 1>;
+
+/**
+ * Template signals look at the templates the session accepts (`null`: every active template of the org).
+ * Zones count the session's linked zones, or every open zone of the org when it links none.
+ */
+export async function dataSignals(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  sessionId: string,
+  templateIds: readonly string[] | null,
+): Promise<Set<DataSignal>> {
+  const tplWhere =
+    templateIds === null
+      ? 't.org_id = ? AND t.blueprint = 0'
+      : templateIds.length === 0
+        ? '0'
+        : `(t.org_id = ? OR t.org_id IS NULL) AND t.id IN (${placeholders(templateIds.length)})`;
+  const tplArgs =
+    templateIds === null ? [orgId] : templateIds.length ? [orgId, ...templateIds] : [];
+  const row = await first<Row>(
+    db,
+    `WITH tpl AS (
+       SELECT t.id, v.manifest AS m, v.pass_json AS p FROM templates t
+         JOIN template_versions v ON v.template_id = t.id AND v.version = t.active_version
+        WHERE t.status = 'active' AND ${tplWhere}
+     ),
+     linked AS (
+       SELECT z.occupancy FROM scanning_session_zones l
+         JOIN scan_zones z ON z.id = l.zone_id AND z.org_id = ? AND z.archived_at IS NULL
+        WHERE l.session_id = ?
+     ),
+     zones AS (
+       SELECT occupancy FROM linked
+       UNION ALL
+       SELECT occupancy FROM scan_zones
+        WHERE org_id = ? AND archived_at IS NULL AND NOT EXISTS (SELECT 1 FROM linked)
+     )
+     SELECT
+       ((SELECT count(*) FROM linked) > 0 OR (SELECT count(*) FROM zones) > 1) AS several_doors,
+       EXISTS (SELECT 1 FROM zones WHERE occupancy <> 'off') AS counted_place,
+       EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.stamps') IS NOT NULL
+               OR json_type(p, '$.storeCard') IS NOT NULL OR json_type(p, '$.coupon') IS NOT NULL)
+         AS stamp_store_coupon_template,
+       EXISTS (SELECT 1 FROM tpl WHERE json_extract(m, '$.paper.kind') = 'pickup') AS pickup_template,
+       EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.paper') IS NOT NULL
+               AND coalesce(json_extract(m, '$.channels.paper'), 'on') <> 'off') AS print_design_template,
+       EXISTS (SELECT 1 FROM tpl, json_each(tpl.m, '$.scan.access.plans') j
+                WHERE json_extract(j.value, '$.kind') = 'guest') AS guest_template,
+       EXISTS (SELECT 1 FROM tpl JOIN passes p ON p.template_id = tpl.id AND p.org_id = ? AND p.mode = ?
+                 JOIN bundle_passes bp ON bp.pass_id = p.id
+                 JOIN bundles b ON b.id = bp.bundle_id AND b.org_id = p.org_id AND b.mode = p.mode)
+         AS bundle_template,
+       EXISTS (SELECT 1 FROM scan_staff_badges WHERE org_id = ? AND mode = ? AND ended_at IS NULL)
+         AS badge_signin,
+       EXISTS (SELECT 1 FROM tpl JOIN passes p ON p.template_id = tpl.id AND p.org_id = ? AND p.mode = ?
+                 JOIN scan_staff_badges s ON s.pass_id = p.id AND s.ended_at IS NULL)
+         AS badge_template`,
+    [...tplArgs, orgId, sessionId, orgId, orgId, mode, orgId, mode, orgId, mode],
+  );
+  if (!row) return new Set();
+  return new Set((Object.keys(row) as DataSignal[]).filter((k) => row[k] === 1));
+}

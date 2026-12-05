@@ -11,6 +11,7 @@ import { storedAdmits } from '../scan/admits.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
+import { dataSignals } from './repo-staff-kit-signals.ts';
 import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { doorEdition } from './staff-kit-edition.ts';
@@ -71,12 +72,23 @@ export async function loadDoorInput(
   if (admits === undefined) throw new ValidationError('The session accepts cannot be read.');
   const zone = row.time_zone;
   const now = ctx.clock.now();
-  const [brand, undo, tpl, events, approvers] = await Promise.all([
+  const [brand, undo, tpl, events, approvers, fromData] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
     templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
     eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
+    dataSignals(
+      ctx.env.DB,
+      row.org_id,
+      row.mode,
+      row.id,
+      admits === null
+        ? settings.data.acceptAllTemplates === true
+          ? null
+          : []
+        : admits.templateIds,
+    ),
   ]);
   const body = {
     templates: [
@@ -88,11 +100,14 @@ export async function loadDoorInput(
     approvers,
     modules: effectiveModules(
       req.setup,
-      setupSignals({
-        settings: settings.data,
-        hours: row.hours,
-        eventIds: admits?.eventIds ?? [],
-      }),
+      new Set([
+        ...setupSignals({
+          settings: settings.data,
+          hours: row.hours,
+          eventIds: admits?.eventIds ?? [],
+        }),
+        ...fromData,
+      ]),
     ),
     setup: {
       roles: req.setup.roles,

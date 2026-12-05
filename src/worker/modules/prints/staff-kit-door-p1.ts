@@ -299,7 +299,13 @@ export function doorPage1(
   // the call lines take what it leaves: three at most, none when the page is full.
   const room = contentBottom(g) - y;
   const fits = (k: number, lines: number) => ask(scratchPage(), g, d, 0, k, lines) <= room;
-  const tries = [4, 3, 2, 1].map((k) => [k, 2] as const).concat([[1, 1]]);
+  const tries: [number, number][] = [
+    [4, 2],
+    [3, 2],
+    [2, 2],
+    [1, 2],
+    [1, 1],
+  ];
   const [k, nameLines] = tries.find(
     ([n, l]) => n <= Math.max(1, d.approvers.length) && fits(n, l),
   ) ?? [0, 1];
