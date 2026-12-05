@@ -24,7 +24,7 @@ import { platformAccess } from './google-platform-access.ts';
 import { claimIssuer, issuerHash } from './issuer-claims.ts';
 import { activeOrgGoogle, activePlatformGoogle, claimedIssuersOf } from './repo-google-managed.ts';
 import { googleIssuerRetired } from './repo-google-retire.ts';
-import { claimRun, leasedStepper, releaseRun } from './repo-google-run-lease.ts';
+import { leasedStepper, systemClaimRun, systemReleaseRun } from './repo-google-run-lease.ts';
 
 export const MODE = 'live' as const;
 export const TARGET = 'wallet_credential' as const;
@@ -157,7 +157,7 @@ const LEASE_MS = 5 * 60_000;
  */
 export async function runManagedIssuer(ctx: ServiceContext, runId: string): Promise<void> {
   const db = ctx.env.DB;
-  const claim = await claimRun(db, runId, ctx.clock.now(), LEASE_MS);
+  const claim = await systemClaimRun(db, runId, ctx.clock.now(), LEASE_MS);
   if (claim === 'closed') return;
   if (claim === 'busy')
     throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
@@ -165,12 +165,12 @@ export async function runManagedIssuer(ctx: ServiceContext, runId: string): Prom
   try {
     await work(ctx, runId, lease);
   } catch (error) {
-    await releaseRun(db, runId, lease.attempt);
+    await systemReleaseRun(db, runId, lease.attempt);
     if (error instanceof GoogleWalletError && PERMANENT.has(error.code))
       return void (await fail(ctx, runId, lease, `GOOGLE_${error.code.toUpperCase()}`, error));
     throw error;
   }
-  await releaseRun(db, runId, lease.attempt);
+  await systemReleaseRun(db, runId, lease.attempt);
 }
 
 async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
@@ -210,7 +210,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
       ref = { ...ref, issuerId: made.issuerId, how: 'inserted' };
     } catch (error) {
       if (!(error instanceof GoogleWalletError) || error.code !== 'forbidden') throw error;
-      await parkRun(db, runId, 'google_manual_issuer', now(), lease.attempt);
+      if (!(await parkRun(db, runId, 'google_manual_issuer', now(), lease.attempt))) return;
       ctx.log.warn('wallet.google_issuer_parked', {
         runId,
         orgId,
@@ -245,7 +245,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     if (brandId) await createBrandEnrolment(ctx, { orgId, brandId, credential: created });
   }
   await step('finish');
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     orgId,
@@ -264,6 +264,6 @@ async function fail(
   code: string,
   error?: unknown,
 ) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
+  if (!(await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt))) return;
   ctx.log.error('wallet.google_issuer_failed', { runId, code, ...(error ? { error } : {}) });
 }

@@ -1,11 +1,9 @@
+import { TOUR_IDS } from '../../../generated/tour-index.ts';
 import type { MyTours, SetTourProgress, TourProgress } from '../../../shared/contracts/tours.ts';
-import { TOUR_IDS } from '../../../shared/tours/ids.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tourOfUser, toursOfUser, upsertTour } from './repo.ts';
-
-const KNOWN: readonly string[] = TOUR_IDS;
 
 const EVENT_OF = {
   started: 'tour.started',
@@ -24,7 +22,7 @@ export async function setMyTour(
   tourId: string,
   input: SetTourProgress,
 ): Promise<TourProgress> {
-  if (!KNOWN.includes(tourId)) throw new NotFoundError('Tour not found.', 'TOUR_NOT_FOUND');
+  if (!TOUR_IDS.includes(tourId)) throw new NotFoundError('Tour not found.', 'TOUR_NOT_FOUND');
   const progress: TourProgress = { tourId, ...input, updatedAt: ctx.clock.now() };
   const changed = await upsertTour(ctx.env.DB, userId, progress);
   if (changed && input.status !== 'offered') {

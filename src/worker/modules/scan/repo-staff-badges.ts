@@ -205,6 +205,21 @@ export async function countActiveBadges(
   return row?.n ?? 0;
 }
 
+/** Whether a holder notice with this message id is already in the outbox for the pass (a replayed job). */
+export async function badgeNoticeFiled(
+  db: D1Database,
+  passId: string,
+  messageId: string,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT id FROM outbox WHERE pass_id = ? AND kind = 'email'
+       AND json_extract(payload, '$.badgeNotice.messageId') = ?`,
+    [passId, messageId],
+  );
+  return row !== null;
+}
+
 /** How many badges the staff member ever had, ended ones included. */
 export async function countBadgesEver(
   db: D1Database,
@@ -229,18 +244,3 @@ export const neverHadBadge = (staffId: string): Check =>
     'NOT EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ? AND b.org_id = {org})',
     [staffId],
   );
-
-/** Whether a holder notice with this message id is already in the outbox for the pass (a replayed job). */
-export async function badgeNoticeFiled(
-  db: D1Database,
-  passId: string,
-  messageId: string,
-): Promise<boolean> {
-  const row = await first<{ id: string }>(
-    db,
-    `SELECT id FROM outbox WHERE pass_id = ? AND kind = 'email'
-       AND json_extract(payload, '$.badgeNotice.messageId') = ?`,
-    [passId, messageId],
-  );
-  return row !== null;
-}

@@ -599,6 +599,12 @@
     "fix": "Edit or publish the open draft, shown in the message.",
     "retryable": false
   },
+  "CATALOG_PUBLISH_HELD": {
+    "title": "Publish on hold",
+    "when": "The version is held for 24 hours because its publish turns a gate on or up; it cannot be edited while held.",
+    "fix": "Wait for the hold to run, or cancel it in the Console, then edit the draft.",
+    "retryable": false
+  },
   "CATALOG_NOT_DRAFT": {
     "title": "Version is published",
     "when": "Published catalog versions are immutable.",
@@ -1901,6 +1907,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SUSPENDED": {
+    "title": "Organization suspended",
+    "when": "The organization was suspended while the operation ran, so it stopped.",
+    "fix": "Retry when the organization is active again.",
+    "retryable": false
+  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2057,6 +2069,12 @@
     "fix": "Read the names with GET /api/v1/platform/entitlement-presets.",
     "retryable": false
   },
+  "PRESET_RAISE_SESSION_ONLY": {
+    "title": "Raise needs a console session",
+    "when": "A key tried to raise a feature for organizations on a preset, or to continue a raise a session started.",
+    "fix": "Make the change signed in to the console with a recent sign-in. A key may lower a feature, or change a preset no organization is on.",
+    "retryable": false
+  },
   "PRINTING_OFF": {
     "title": "Printing is off",
     "when": "Printing is turned off for this template or organization.",
@@ -2205,6 +2223,24 @@
     "title": "Retention receipt busy",
     "when": "Another retention job is writing the organization's receipt chain.",
     "fix": "Wait a few seconds and send the request again.",
+    "retryable": false
+  },
+  "ROLLING_INVALID": {
+    "title": "Rolling setting invalid",
+    "when": "The template's scan.rolling setting is not valid, so the pass cannot roll its code.",
+    "fix": "Set scan.rolling.interval to 60, 300, 600 or 1800 seconds in the template, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NEEDS_SCAN_CODE": {
+    "title": "Barcode is not the scan code",
+    "when": "The template rolls its code, but its barcode message is not the scan code.",
+    "fix": "Make {{pass.scanCode}} the template's barcode message, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NOT_CONFIGURED": {
+    "title": "Template does not roll",
+    "when": "The pass's template does not declare scan.rolling.",
+    "fix": "Use a pass whose template declares scan.rolling.",
     "retryable": false
   },
   "ROLL_CALL_ENDED": {
@@ -2471,6 +2507,12 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
+    "retryable": false
+  },
   "SCANNING_SESSION_CHANGED": {
     "title": "Scanning session changed",
     "when": "Another request changed this session while yours ran.",
@@ -2494,6 +2536,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",
@@ -5488,5 +5536,23 @@
     "when": "A sync or backfill is already running on this connection; one runs at a time.",
     "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
+  },
+  "SESSION_HELD_BY_CONSOLE": {
+    "title": "Closed from the console",
+    "when": "The console closed scanning, so the door cannot open it.",
+    "fix": "Open it from the console.",
+    "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
+  },
+  "ROLE_SET_INVALID": {
+    "title": "Role set not allowed",
+    "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
+    "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
   }
 }

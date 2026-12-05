@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
 import {
@@ -9,7 +10,8 @@ import {
   updateColumnRefusal,
   upsertColumnRefusal,
 } from './authority-restricted.ts';
-import { GUARDED_TABLES } from './authority-tables.ts';
+import { epochColumns, GUARDED_TABLES, ownedColumns } from './authority-tables.ts';
+import { all } from './db.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
   (p) => `org_mode.nfc.keyset.${p}`,
@@ -59,9 +61,15 @@ describe('assembled restricted tables', () => {
       ],
       entitlement_presets: ['platform.entitlement_preset.update', 'platform.job.catalog_publish'],
       catalog_publish_runs: ['platform.catalog.publish', 'platform.job.catalog_publish'],
+      catalog_publish_holds: ['platform.catalog.publish', 'platform.job.catalog_publish'],
       ...Object.fromEntries(
         CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
       ),
+      catalog_versions: [
+        'platform.catalog.save',
+        'platform.catalog.publish',
+        'platform.job.catalog_publish',
+      ],
       billing_accounts: [
         ...CREATE,
         'platform.billing.plan_set',
@@ -130,14 +138,32 @@ describe('platform tables that take inserts and deletes', () => {
 });
 
 describe('restricted columns', () => {
-  it('only the publish purpose sets a catalog version status', () => {
-    const publish = ['platform.catalog.publish'];
+  it('only the publish purposes set a catalog version status', () => {
+    const publish = ['platform.catalog.publish', 'platform.job.catalog_publish'];
+    const applied = ['org_mode.scan.device.type_applied'];
+    const history = [
+      'id',
+      'scanner_id',
+      'session_id',
+      'from_type',
+      'to_type',
+      'at',
+      'actor_user_id',
+      'epoch_before',
+      'contact_before',
+    ];
+    const answer = ['applied_at', 'applied_ok', 'applied_reason', 'fallback', 'refused_offline'];
     expect(RESTRICTED_COLUMNS).toEqual({
       catalog_versions: { status: publish, published_at: publish },
+      scanner_type_changes: {
+        ...Object.fromEntries(history.map((c) => [c, []])),
+        ...Object.fromEntries(answer.map((c) => [c, applied])),
+      },
     });
     const refuse = (purpose: string, col: string) =>
       restrictedColumnRefusal('catalog_versions', purpose, [col]);
     expect(refuse('platform.catalog.save', 'status')).toMatch(/platform\.catalog\.publish/);
+    expect(refuse('platform.job.catalog_publish', 'status')).toBe(null);
     expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
     expect(refuse('platform.catalog.publish', 'status')).toBe(null);
   });
@@ -153,9 +179,22 @@ describe('column rules', () => {
     ).toEqual({ t: { a: ['p1', 'p2'], b: ['p1'], c: ['p3'] }, u: { x: ['p4'] } });
   });
 
-  it('only name columns the platform table lets a grant write', () => {
+  // A platform table lists what a grant may write; an org table's update may set any of its columns. An
+  // edge child is written through `g.joined`, which no column rule checks, so it gets no list.
+  it('only name columns the guarded table lets a grant write', async () => {
     for (const [table, cols] of Object.entries(RESTRICTED_COLUMNS)) {
-      const allowed = GUARDED_TABLES[table]?.platform?.columns ?? [];
+      const t = GUARDED_TABLES[table];
+      if (t?.org) expect(t.edges, `${table} is an edge child`).toBeUndefined();
+      const fixed = t?.org
+        ? new Set([...ownedColumns(t, 'org_mode'), ...epochColumns(table)])
+        : null;
+      const allowed = t?.platform
+        ? t.platform.columns
+        : t?.org
+          ? (await all<{ name: string }>(env.DB, `SELECT name FROM pragma_table_info('${table}')`))
+              .map((c) => c.name)
+              .filter((c) => !fixed?.has(c))
+          : [];
       for (const column of Object.keys(cols))
         expect(allowed, `${table}.${column}`).toContain(column);
     }
@@ -176,5 +215,31 @@ describe('column rules', () => {
       expect(upsertColumnRefusal(t, only, o)).toBeNull();
     }
     expect(upsertColumnRefusal(t, 'other.purpose', { update: ['doc_json'] })).toBeNull();
+    const s = 'scanner_type_changes';
+    const applied = 'org_mode.scan.device.type_applied';
+    expect(
+      updateColumnRefusal(s, 'org_mode.scan.device.update', { inc: ['refused_offline'] }),
+    ).toContain(applied);
+    expect(
+      updateColumnRefusal(s, applied, { set: { applied_at: 1 }, inc: ['refused_offline'] }),
+    ).toBeNull();
+    expect(updateColumnRefusal(s, applied, { set: { to_type: 'kiosk' } })).toMatch(
+      /set only by \./,
+    );
+  });
+});
+
+// D17-09 (every create grant composes notRestricted() for unpaid orgs) is PLANNED under S6: its acceptance test is a
+// registry-wide create-grant test, and it needs org.restricted, which does not exist yet.
+describe('the restricted registry keeps its shape', () => {
+  it('names only guarded tables', () => {
+    for (const table of Object.keys(RESTRICTED_TABLES))
+      expect(GUARDED_TABLES[table], table).toBeDefined();
+  });
+
+  it('lists as insert-only only purposes that are restricted on the table', () => {
+    for (const [table, purposes] of Object.entries(INSERT_ONLY_PURPOSES))
+      for (const purpose of purposes)
+        expect(RESTRICTED_TABLES[table], `${table} ${purpose}`).toContain(purpose);
   });
 });

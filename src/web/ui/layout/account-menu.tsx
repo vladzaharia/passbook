@@ -2,14 +2,17 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
   Check,
   Code,
+  FileText,
   LayoutDashboard,
   LogOut,
   type LucideIcon,
+  ShieldCheck,
   Ticket,
   UserRound,
   Wrench,
 } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
+import { LEGAL_LINKS } from '@/shared/copy/legal-links.ts';
 import type { Space } from '@/shared/spaces.ts';
 import { THEME_ICON } from '../../lib/action-icons.ts';
 import { useChangeCount } from '../../lib/change-count.ts';
@@ -27,6 +30,7 @@ import {
   useIgnoreOpeningGesture,
 } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
+import { toursPick } from '../tour/pick-flag.ts';
 
 /** A segmented control made of menu radio items, so arrow keys and focus stay in the menu. */
 function ThemeChoice() {
@@ -141,10 +145,18 @@ export function AccountMenu({
       <DropdownMenuTrigger asChild>
         <IconButton
           label="Account menu"
+          data-tour="account-menu"
           icon={<EntityAvatar kind="user" id={user.id} name={label} />}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent
+        align="end"
+        className="w-64"
+        onCloseAutoFocus={(e) => {
+          if (toursPick.current) e.preventDefault();
+          toursPick.current = false;
+        }}
+      >
         <DropdownMenuLabel>
           <span className="block truncate text-fg-strong">{label}</span>
           {user.name && user.primaryEmail ? (
@@ -167,6 +179,15 @@ export function AccountMenu({
         {extra}
         <DropdownMenuSeparator />
         <ThemeChoice />
+        <DropdownMenuSeparator />
+        {LEGAL_LINKS.map((l) => (
+          <DropdownMenuItem asChild key={l.key}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer">
+              {l.key === 'terms' ? <FileText aria-hidden /> : <ShieldCheck aria-hidden />}
+              {l.label}
+            </a>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onSignOut}>
           <LogOut aria-hidden />

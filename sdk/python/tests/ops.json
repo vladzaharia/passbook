@@ -8083,6 +8083,62 @@
   }
  },
  {
+  "id": "orgs.getOrgsByIdRoles",
+  "call": "orgs.roles.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/roles",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "levels": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ],
+   "addOns": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,
@@ -9216,6 +9272,12 @@
      "editable": false
     }
    ],
+   "offered": [
+    {
+     "id": "x",
+     "type": "x"
+    }
+   ],
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}
@@ -10216,6 +10278,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10659,6 +10722,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10748,6 +10812,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11166,6 +11231,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11826,6 +11892,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11936,6 +12003,28 @@
   }
  },
  {
+  "id": "passes.postPassesByIdRolling",
+  "call": "passes.start_rolling",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/rolling",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "passes.postPassesByIdRotateLink",
   "call": "passes.rotate_link",
   "published": true,
@@ -12028,6 +12117,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -12160,6 +12250,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -14169,85 +14260,11 @@
   }
  },
  {
-  "id": "catalog.postPlatformCatalogVersionsByIdPublish",
-  "call": "platform.catalog.publish_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/publish",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "body": {
-   "movePrices": "none",
-   "noticeDays": 0
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
   "id": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
   "call": "platform.catalog.publish_status",
   "published": false,
   "http": "GET",
   "path": "/api/v1/platform/catalog/versions/{id}/publish-status",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
-  "id": "catalog.postPlatformCatalogVersionsByIdRetire",
-  "call": "platform.catalog.retire_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/retire",
   "pathParams": [
    {
     "name": "id",
@@ -19363,6 +19380,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19460,6 +19481,110 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdArchive",
+  "call": "scanning_sessions.archive",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/archive",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19523,6 +19648,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19564,6 +19693,100 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdDevicesType",
+  "call": "scanning_sessions.devices.bulk_set_type",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/type",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "deviceIds": [
+    "x"
+   ],
+   "type": "scanner"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "dryRun": false,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "typeStatus": {
+      "state": "pending",
+      "requestedAt": 0,
+      "appliedAt": 0,
+      "reason": "unknown-type"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x",
+     "resolved": {
+      "type": "scanner",
+      "shows": "scanner",
+      "reason": "plan"
+     },
+     "warnings": [
+      {
+       "code": "kiosk-settings-required"
+      }
+     ],
+     "refusal": {
+      "code": "DEVICE_TYPE_UNSUPPORTED"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
   "call": "scanning_sessions.devices.update",
   "published": true,
@@ -19594,6 +19817,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19846,6 +20073,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "typeStatus": {
     "state": "pending",
     "requestedAt": 0,
@@ -19962,6 +20193,110 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdRestore",
+  "call": "scanning_sessions.restore",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/restore",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -22366,6 +22701,7 @@
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
      "disabledReason": "revoked",
+     "verifiedAt": 0,
      "createdAt": 0
     }
    ],
@@ -22416,6 +22752,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22460,6 +22797,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22575,6 +22913,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -22622,6 +22961,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -23010,6 +23350,29 @@
      "at": 0
     }
    ]
+  }
+ },
+ {
+  "id": "webhooks.postWebhookEndpointsByIdVerify",
+  "call": "webhook_endpoints.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/webhook-endpoints/{id}/verify",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "verified": false,
+   "reason": "UNREACHABLE"
   }
  },
  {

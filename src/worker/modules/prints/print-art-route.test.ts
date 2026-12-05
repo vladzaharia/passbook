@@ -66,4 +66,13 @@ describe('holder pdf face and turn', () => {
     }
     expect((await get('?face=sideways')).status).toBe(422);
   });
+
+  it('refuses the holder PDF when the template keeps printing with staff', async () => {
+    const k = await pdfKit();
+    const pass = await k.printPass({ schema: 1, size: 'cr80', barcode: 'qr', holder: false });
+    const token = await k.tokenOf(pass);
+    const res = await k.kit.app.request(`https://wallet.test/p/${token}/print/pdf`, {}, k.kit.env);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('PRINT_STAFF_ONLY');
+  });
 });

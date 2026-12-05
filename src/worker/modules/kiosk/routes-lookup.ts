@@ -20,6 +20,7 @@ import { kioskConfirm } from './confirm.ts';
 import { kioskLookup } from './lookup.ts';
 import { kioskActor, registerKioskDeviceRoutes } from './routes-device.ts';
 import { registerKioskHandoffRoutes } from './routes-handoff.ts';
+import { registerKioskOfflineRoutes } from './routes-offline.ts';
 import { registerKioskScanRoute } from './routes-scan.ts';
 import { registerKioskStaffMenuRoutes } from './routes-staff-menu.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
@@ -34,6 +35,7 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   registerKioskDeviceRoutes(scanRoutes);
   registerKioskHandoffRoutes(scanRoutes);
   registerKioskScanRoute(scanRoutes);
+  registerKioskOfflineRoutes(scanRoutes);
   registerKioskStaffMenuRoutes(scanRoutes);
   const device = requireScanActor({
     capability: 'passes:operate',

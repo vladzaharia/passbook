@@ -1,5 +1,6 @@
-import type { Db } from '../../platform/db.ts';
 import { type ScanRow, scanByKey } from './repo-scans.ts';
+
+type Db = D1Database;
 
 /** A sealed read with no `door` is an online read confirmed after a reload: answered only if it landed. */
 export const isResent = (item: { sealed?: unknown; door?: unknown }): boolean =>

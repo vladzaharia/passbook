@@ -303,7 +303,7 @@ describe('H1: state re-pointed in the batch that voids the old pass', () => {
     expect(
       await printCodeOf(kit.env, {
         id: PRINT_ID,
-        passId: await codePassIdOf(db(), PRINT_ID, next.id),
+        passId: await codePassIdOf(db(), next.orgId, PRINT_ID, next.id),
         orgId: next.orgId,
         mode: 'live',
       }),

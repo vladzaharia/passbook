@@ -40,7 +40,7 @@ export interface PrintCaller {
 const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> =>
   printCodeOf(ctx.env, {
     id: print.id,
-    passId: await repo.codePassIdOf(ctx.env.DB, print.id, pass.id),
+    passId: await repo.codePassIdOf(ctx.env.DB, pass.orgId, print.id, pass.id),
     orgId: pass.orgId,
     mode: pass.mode,
   });
@@ -86,7 +86,7 @@ export async function mintPrint(
   // The plan is set aside for what is already printed: a holder's first use returns the ticket they have.
   if (!(await existingChannels(ctx, pass)).paper.on)
     throw new ConflictError('Printing is off for this ticket.', 'PRINTING_OFF');
-  const existing = await repo.activePrint(ctx.env.DB, pass.id);
+  const existing = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (existing && !replace) {
     // The holder or staff opens the print again: it is drawn from the pass as it is now.
     await refreshActivePrint(ctx, caller.writer, pass);
@@ -108,7 +108,7 @@ export async function mintPrint(
     if (writer.by === 'holder') writer = linkWriter(rotated);
   }
   const id = ctx.ids.id();
-  const generation = await repo.nextGeneration(ctx.env.DB, pass.id);
+  const generation = await repo.nextGeneration(ctx.env.DB, pass.orgId, pass.id);
   const code = await printCodeOf(ctx.env, {
     id,
     passId: pass.id,
@@ -131,6 +131,8 @@ export async function mintPrint(
       rosterHash: await printRosterHash(code),
       generation,
       passVersion: pass.version,
+      templateId: pass.templateId,
+      templateVersion: pass.templateVersion,
       paperHash: ticket ? await paperHash(ticket) : null,
     },
     replace,
@@ -150,7 +152,7 @@ export async function mintPrint(
       data: { printId: id, generation, ...(voided > 0 ? { voided } : {}) },
     },
   ]);
-  const print = await repo.printById(ctx.env.DB, pass.id, id);
+  const print = await repo.printById(ctx.env.DB, pass.orgId, pass.id, id);
   if (!print) throw new ConflictError('The print was not saved.', 'PRINT_CONFLICT');
   return { ...repo.publicPrint(print), code };
 }
@@ -164,8 +166,8 @@ export async function voidPrint(
   printId?: string,
 ): Promise<PassPrint> {
   const target = printId
-    ? await repo.printById(ctx.env.DB, pass.id, printId)
-    : await repo.activePrint(ctx.env.DB, pass.id);
+    ? await repo.printById(ctx.env.DB, pass.orgId, pass.id, printId)
+    : await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (!target) throw new NotFoundError('Print not found.', 'PRINT_NOT_FOUND');
   if (target.status !== 'active')
     throw new ConflictError('This print is already voided.', 'PRINT_NOT_ACTIVE');
@@ -178,7 +180,7 @@ export async function voidPrint(
     await rotateIfDelivered(ctx, pass, target.id, caller.rotation);
     await dropPrintPdfs(ctx, pass, target.id);
   }
-  const after = (await repo.printById(ctx.env.DB, pass.id, target.id)) ?? target;
+  const after = (await repo.printById(ctx.env.DB, pass.orgId, pass.id, target.id)) ?? target;
   return repo.publicPrint(after);
 }
 
@@ -187,7 +189,7 @@ export async function listPassPrints(
   ctx: ServiceContext,
   pass: Pass,
 ): Promise<{ prints: PassPrint[]; size?: string }> {
-  const prints = await repo.listPrints(ctx.env.DB, pass.id);
+  const prints = await repo.listPrints(ctx.env.DB, pass.orgId, pass.id);
   const active = prints.find((p) => p.status === 'active');
   if (!active) {
     const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
@@ -203,7 +205,7 @@ export async function listPassPrints(
   });
   if (!ticket) return { prints };
   const size = ticket.design.size;
-  const listed = await repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
+  const listed = await repo.listPrints(ctx.env.DB, pass.orgId, pass.id, await paperHash(ticket));
   return { prints: listed.map((p) => (p.status === 'active' ? { ...p, size } : p)), size };
 }
 
@@ -217,10 +219,10 @@ export async function refreshActivePrint(
   pass: Pass,
 ): Promise<PassPrint | null> {
   const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
-  const active = await repo.activePrint(ctx.env.DB, pass.id);
+  const active = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (!ticket || !active) return null;
   const hash = await paperHash(ticket);
   await writeRefresh(ctx, writer, pass.id, active.id, pass.version, hash);
-  const refreshed = await repo.activePrint(ctx.env.DB, pass.id, hash);
+  const refreshed = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id, hash);
   return refreshed ? repo.publicPrint(refreshed) : null;
 }

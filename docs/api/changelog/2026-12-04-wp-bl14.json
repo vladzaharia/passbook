@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/passes/{id}/rolling new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRolling",
+      "op": "POST /api/v1/passes/{id}/rolling",
+      "change": "new operation",
+      "note": "Starts rolling wallet codes on a pass whose template rolls; the static scan code leaves its wallet copies."
+    }
+  ]
+}

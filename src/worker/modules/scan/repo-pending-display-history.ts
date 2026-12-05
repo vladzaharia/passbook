@@ -87,7 +87,8 @@ export function pendingDisplayHistoryStmt(
   return stmt(
     db,
     `SELECT s.id, s.org_id, s.mode, s.actor_key, s.state, s.scanner_id, s.staff_id, s.event_id,
-      s.method, s.at, s.undone_by, s.amount, s.before_value, s.after_value,
+      s.method, s.at, s.undone_by,
+      CASE WHEN s.action_kind = 'set' THEN NULL ELSE s.amount END AS amount, s.before_value, s.after_value,
       recorded.version AS recorded_wallet_version,
       recorded.template_version AS recorded_wallet_template_version,
       recorded.personalization AS recorded_personalization,

@@ -24,7 +24,7 @@ import { enrolSamsung, samsungCard } from './projection-system-samsung-fixtures.
 import { installV2Env, jobCtx, LOGO, S, setup } from './projection-v2-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { samsungRetirementProjectionSql } from './repo-instance-retirement-sql.ts';
-import { getProjectionCandidate } from './repo-projection-store.ts';
+import { systemProjectionCandidate } from './repo-projection-store.ts';
 import { writeProjectionApproval } from './repo-projection-write.ts';
 
 installV2Env();
@@ -75,7 +75,7 @@ async function loudCandidate() {
   const scope = { orgId: kit.orgId, mode: 'live' as const, provider: 'samsung' as const };
   const listed = (await listProjectionCandidates(kit.ctx, kit.author, kit.templateId, scope))
     .items[0];
-  const candidate = listed ? await getProjectionCandidate(S.env.DB, listed.id) : null;
+  const candidate = listed ? await systemProjectionCandidate(S.env.DB, listed.id) : null;
   if (!candidate) throw new Error('No Samsung candidate.');
   return { kit, scope, candidate };
 }
@@ -179,7 +179,7 @@ describe('Samsung system candidate with omissions (CAND-1)', () => {
       sourceReleaseId: kit.sourceId,
       projection: { schema: 2, provider: 'samsung', approvedOmissions: pins.approvedOmissions },
     });
-    const stored = await getProjectionCandidate(S.env.DB, candidate.id);
+    const stored = await systemProjectionCandidate(S.env.DB, candidate.id);
     if (!stored) throw new Error('No candidate.');
     const authority = await authorizeTemplateWrite(
       kit.ctx,

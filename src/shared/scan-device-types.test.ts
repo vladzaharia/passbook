@@ -177,6 +177,22 @@ describe('typeView: a lapsed plan never raises trust', () => {
     expect(typeView('kiosk', NONE, 'test').suspended).toBeUndefined();
   });
 
+  it.each(DEVICE_TYPES.map((type) => [type] as const))(
+    '%s: held, lapsed, and Test with and without a plan row',
+    (type) => {
+      const gated = DEVICE_TYPE_KEY[type] !== null;
+      const lapsedTo = LAPSED_TYPE[type]?.view ?? type;
+      expect(typeView(type, ALL, 'live').suspended).toBeUndefined();
+      expect(typeView(type, ALL, 'test').suspended).toBeUndefined();
+      expect(typeView(type, NONE, 'live').suspended !== undefined).toBe(gated);
+      expect(typeView(type, NONE, 'live').type).toBe(lapsedTo);
+      // Test waives a key the org has a row for; with no row the device stays suspended.
+      expect(typeView(type, NONE, 'test').suspended).toBeUndefined();
+      expect(typeView(type, {}, 'test').suspended !== undefined).toBe(gated);
+      expect(typeView(type, {}, 'test').type).toBe(lapsedTo);
+    },
+  );
+
   it('names every type and reason', () => {
     expect(Object.keys(DEVICE_TYPE_COPY.names)).toEqual([...DEVICE_TYPES]);
     expect(DEVICE_TYPE_COPY.names.customer).toBe('Customer screen');

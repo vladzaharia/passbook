@@ -6,6 +6,7 @@ import { fixtureOutcome, states } from '../machine/fixtures.test-support.ts';
 import { fakeDeps } from '../machine/store.test-support.ts';
 import { createScanStore } from '../machine/store.ts';
 import { ScanStoreContext } from '../machine/use-scan-machine.ts';
+import type { BadgeOverride } from '../result/use-badge-override.ts';
 import { ApprovalDock, type DockApproval } from './approval-dock.tsx';
 
 const needs = (approvals: boolean) =>
@@ -109,5 +110,49 @@ describe('the dock under needs_approval on a handheld', () => {
   it('with staff sign-in off the button says manager code', () => {
     dock(needs(true), approval({ code: true, managers: [] }));
     expect(screen.getByRole('button', { name: 'Use manager code' })).toBeVisible();
+  });
+});
+
+const badge = (over: Partial<BadgeOverride> = {}): BadgeOverride => ({
+  view: 'idle',
+  step: 'starting',
+  summary: null,
+  until: 0,
+  ms: 0,
+  line: null,
+  shake: 0,
+  armed: false,
+  approvedAt: null,
+  open: vi.fn(),
+  close: vi.fn(),
+  submitPin: vi.fn(),
+  done: vi.fn(),
+  ...over,
+});
+
+describe('the dock with badges on', () => {
+  it('leads with Use badge, then Enter PIN', () => {
+    const b = badge();
+    dock(needs(true), approval({ badge: b }));
+    const primary = screen.getByTestId('scan-override-badge');
+    expect(primary).toHaveTextContent('Use badge');
+    fireEvent.click(primary);
+    expect(b.open).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
+  });
+
+  it('a refused badge leaves its line, Use badge and the PIN', () => {
+    dock(
+      needs(true),
+      approval({ badge: badge({ view: 'refused', line: { tone: 'bad', text: 'Needs more.' } }) }),
+    );
+    expect(screen.getByText('Needs more.')).toBeVisible();
+    expect(screen.getByTestId('scan-override-badge')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
+  });
+
+  it('shows Use badge when no online manager can approve', () => {
+    dock(needs(false), approval({ badge: badge() }));
+    expect(screen.getByTestId('scan-override-badge')).toBeVisible();
   });
 });

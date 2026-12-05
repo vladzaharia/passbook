@@ -136,7 +136,7 @@ export async function enterStep(db: D1Database, id: string, step: string, now: n
   return changes === 1;
 }
 
-/** With `attempt`, only the holder of that claim may park the run. */
+/** With `attempt`, only the holder of that claim may park the run. False when no row changed. */
 export async function parkRun(
   db: D1Database,
   id: string,
@@ -144,12 +144,13 @@ export async function parkRun(
   now: number,
   attempt?: number,
 ) {
-  await run(
+  const { changes } = await run(
     db,
     `UPDATE identity_runs SET state = 'waiting', waiting_for = ?, updated_at = ?
      WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
     attempt === undefined ? [waitingFor, now, id] : [waitingFor, now, id, attempt],
   );
+  return changes === 1;
 }
 
 /** Merges `patch` into the run's `external_ref` (RFC 7396), so a retried step never loses earlier facts. */
@@ -173,6 +174,7 @@ export async function patchRunRef(
   );
 }
 
+/** False when the run was not open for this claim, so the caller no longer owns it. */
 export async function finishRun(
   db: D1Database,
   id: string,
@@ -181,7 +183,7 @@ export async function finishRun(
   now: number,
   attempt?: number,
 ) {
-  await run(
+  const { changes } = await run(
     db,
     `UPDATE identity_runs SET state = ?, error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
      WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
@@ -189,6 +191,7 @@ export async function finishRun(
       ? [state, errorCode, now, now, id]
       : [state, errorCode, now, now, id, attempt],
   );
+  return changes === 1;
 }
 
 /** Closes a run `failed` and writes `entry` in the same batch, only when this call closed it. */

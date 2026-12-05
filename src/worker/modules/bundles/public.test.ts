@@ -280,6 +280,11 @@ describe('downloads', () => {
     for (const p of passes) {
       expect(text).toContain(`${p.id}.pkpass`);
       expect(await events('bundle.downloaded', p.id)).toHaveLength(1);
+      expect(
+        await first(kit.env.DB, 'SELECT 1 FROM pass_personalization_windows WHERE pass_id = ?', [
+          p.id,
+        ]),
+      ).not.toBeNull();
     }
   });
 

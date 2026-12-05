@@ -76,7 +76,7 @@ async function issuePass(page: Page, org: string) {
   await expect(page.locator('.stamp')).toContainText(/^2\d\d/, { timeout: 20_000 });
 }
 
-const back = (page: Page) => page.getByRole('link', { name: /Back to (admin|Workbench)/ });
+const back = (page: Page) => page.getByRole('link', { name: /Back to (console|Workbench)/ });
 const palette = async (page: Page, text: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.waitForTimeout(500);
@@ -184,9 +184,8 @@ test.describe('admin, Live', () => {
     await expect(chip).toBeVisible();
     for (const to of ['templates', 'messages', 'settings'])
       await page.locator('nav[aria-label="Admin"]').locator(`a[href$="/${to}"]`).first().click();
-    await expect(
-      page.getByRole('link', { name: 'PassBook Workbench', exact: true }).first(),
-    ).toBeVisible();
+    // In the Console's bar: the quiet link, not the Workbench's own lockup.
+    await expect(page.getByRole('link', { name: 'Workbench', exact: true }).first()).toBeVisible();
     await expect(chip).toHaveCount(0);
   });
 });

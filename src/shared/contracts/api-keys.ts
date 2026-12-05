@@ -7,7 +7,7 @@ import {
   pageOf,
   TimestampSchema,
 } from './common.ts';
-import { OrgRoleSchema } from './org-membership.ts';
+import { OrgRoleSchema, roleSetProblem } from './org-membership.ts';
 import { PassStyleSchema } from './templates.ts';
 
 /**
@@ -194,7 +194,14 @@ export const CreateApiKeySchema = z.object({
   kind: ApiKeyKindSchema.optional(),
   scopes: z.array(MintableScopeSchema).default([]),
   /** Role presets in place of, or beside, `scopes`; at least one of the two is required. */
-  roles: z.array(OrgRoleSchema).max(OrgRoleSchema.options.length).default([]),
+  roles: z
+    .array(OrgRoleSchema)
+    .max(OrgRoleSchema.options.length)
+    .superRefine((roles, ctx) => {
+      const problem = roles.length ? roleSetProblem(roles) : null;
+      if (problem) ctx.addIssue({ code: 'custom', message: problem });
+    })
+    .default([]),
   ipAllow: z.array(z.string().min(1).max(60)).max(20).optional(),
   /** Limit the key to these templates and pass styles (org keys only). */
   templateIds: z.array(IdSchema).max(20).optional(),

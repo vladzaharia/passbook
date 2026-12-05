@@ -108,7 +108,10 @@ export function faceLines(c: PaperContent, half = false): Line[] {
   } else if (c.kind === 'pickup') {
     big(c.room && `Collect from ${c.room}`);
     sub(c.address);
-    big(c.validUntil && `By ${at(c, c.validUntil, 'long')}, ${at(c, c.validUntil, 'timeZone')}`);
+    big(
+      c.validUntil &&
+        `By ${[at(c, c.validUntil, 'long'), at(c, c.validUntil, 'timeZone')].filter(Boolean).join(', ')}`,
+    );
   } else if (c.start) {
     big(at(c, c.start, 'long'));
     sub(timesLine(c));

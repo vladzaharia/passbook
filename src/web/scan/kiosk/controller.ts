@@ -3,11 +3,13 @@ import { ScanApiError } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
+import { watch } from '../type-switch/state.ts';
 import type { KioskApi } from './api.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
+import type { KioskOfflineStores } from './offline-store.ts';
 import { initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
@@ -17,6 +19,8 @@ export interface KioskDeps {
   api: KioskApi;
   clock: ClockPort;
   scannerId: string;
+  /** Where the offline queue and list are kept; memory when absent. */
+  offlineStores?: KioskOfflineStores;
   newId?: () => string;
   camera?: () => KioskCameraState;
   battery?: () => Promise<KioskHeartbeat['battery']>;
@@ -41,7 +45,8 @@ export function createKioskController(deps: KioskDeps) {
   const api = guardKioskApi(deps.api, () => {
     if (exited) return;
     exited = true;
-    deps.onExit?.();
+    // Unpaired or revoked: the credentials are gone, so nothing can go up; the device keeps nothing.
+    void offline.wipe().finally(() => deps.onExit?.());
   });
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
@@ -90,6 +95,7 @@ export function createKioskController(deps: KioskDeps) {
     api,
     clock,
     scannerId: deps.scannerId,
+    ...(deps.offlineStores ? { stores: deps.offlineStores } : {}),
     online: () => state.net.online,
     config: () => state.config,
     onView(key, view) {
@@ -192,7 +198,7 @@ export function createKioskController(deps: KioskDeps) {
       setOnline(true);
       pollFails = 0;
       for (const ev of snap.events) {
-        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened' });
+        if (ev.kind === 'handoff_opened') dispatch({ type: 'opened', id: ev.id });
         else if (ev.kind === 'paused') dispatch({ type: 'halt', halt: 'paused' });
         else if (ev.kind === 'resumed') dispatch({ type: 'halt', halt: null });
         else if (ev.kind === 'config_changed') await loadConfig();
@@ -230,7 +236,15 @@ export function createKioskController(deps: KioskDeps) {
         await new Promise<void>((resolve) => clock.setTimeout(resolve, T.POLL));
       }
       if (stopped) return;
+      await offline.reconcile();
       void offline.start();
+      watch.flush = async () => {
+        offline.kick();
+        await offline.syncNow();
+        // A cycle already running when this started may have read the queue before the last row landed.
+        if ((await offline.queueRows()).length > 0) await offline.syncNow();
+      };
+      watch.pending = async () => (await offline.queueRows()).length;
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
     },
@@ -240,7 +254,7 @@ export function createKioskController(deps: KioskDeps) {
       dispatch({ type: 'open', to: 'admit', scanId: lastScanId });
       return true;
     },
-    hosts: () => api.hosts(),
+    hosts: (q: string) => api.hosts(q),
     staff: {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
       /** The guest sees the answer: welcome, or the desk again. */
@@ -266,7 +280,12 @@ export function createKioskController(deps: KioskDeps) {
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async exit(pin: string) {
+        // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
+        await offline.syncNow();
         await staffCall(() => api.staffExit({ pin }));
+        if (exited) return;
+        exited = true;
+        await offline.wipe();
         deps.onExit?.();
       },
     },
@@ -278,6 +297,8 @@ export function createKioskController(deps: KioskDeps) {
       stopped = true;
       abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
+      watch.flush = undefined;
+      watch.pending = undefined;
       offline.dispose();
     },
   };

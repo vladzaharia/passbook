@@ -6,6 +6,7 @@ import { AI_ABOUT_CREATE, AI_UI, aiLinksReply } from '../../../shared/copy/assis
 import { api } from '../../lib/api.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { orgPath } from '../../lib/scope.ts';
+import { markCreated } from '../../ui/created-callout.tsx';
 import { detailError } from '../../ui/detail-error.tsx';
 import {
   Button,
@@ -96,7 +97,6 @@ export function DescribePage() {
     );
   }
 
-  const left = creditsLeft(st);
   const live = data ? isLive(data.status) : false;
   const done = data?.status === 'done' && data.resultTemplateId !== null;
   const index = !runId ? 0 : done ? 2 : 1;
@@ -151,11 +151,13 @@ export function DescribePage() {
         </Button>
         <Button
           iconStart={<Check aria-hidden />}
-          onClick={() =>
+          onClick={() => {
+            markCreated(`template:${data.resultTemplateId}`, 'fromBlueprint');
             void navigate({
               to: orgPath(orgId, `/templates/${data.resultTemplateId}`),
-            })
-          }
+              replace: true,
+            });
+          }}
         >
           {AI_UI.useThis}
         </Button>
@@ -167,13 +169,13 @@ export function DescribePage() {
       id: 'describe',
       title: AI_UI.steps.describe,
       heading: AI_UI.heading,
-      ...(runId ? { summary: text.trim().slice(0, 28) } : {}),
+      ...(runId ? { summary: text.trim().slice(0, 40) } : {}),
     },
     {
       id: 'build',
       title: AI_UI.steps.build,
       heading: AI_UI.building,
-      ...(done && data?.phaseDetail ? { summary: data.phaseDetail } : {}),
+      ...(done && data ? { summary: AI_UI.creditsShort(data.credits.charged) } : {}),
     },
     { id: 'review', title: AI_UI.steps.review, heading: AI_UI.ready },
   ] as const;
@@ -219,7 +221,7 @@ export function DescribePage() {
         ) : !data ? (
           <SkeletonDetail label="Loading" />
         ) : done ? (
-          <ResultStep run={data} orgId={orgId} left={left} limit={st.credits.limit} />
+          <ResultStep run={data} orgId={orgId} left={creditsLeft(st)} limit={st.credits.limit} />
         ) : live ? (
           <BuildStep run={data} />
         ) : (

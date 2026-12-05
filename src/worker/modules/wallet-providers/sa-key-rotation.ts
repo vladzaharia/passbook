@@ -20,7 +20,12 @@ import {
 import { managedDeps } from './google-managed-deps.ts';
 import { type CredentialRow, findCredential } from './repo-credentials.ts';
 import { liveKeysOf, recordKey, setKeyState } from './repo-google-managed.ts';
-import { claimRun, leasedStepper, releaseRun, renewRunLease } from './repo-google-run-lease.ts';
+import {
+  leasedStepper,
+  renewRunLease,
+  systemClaimRun,
+  systemReleaseRun,
+} from './repo-google-run-lease.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { completeRollback, fanOut, retireOld, verifyNewKey } from './sa-key-stages.ts';
 
@@ -104,7 +109,7 @@ export async function startKeyRotation(
  */
 export async function runKeyRotation(ctx: ServiceContext, runId: string): Promise<void> {
   const db = ctx.env.DB;
-  const claim = await claimRun(db, runId, ctx.clock.now(), LEASE_MS);
+  const claim = await systemClaimRun(db, runId, ctx.clock.now(), LEASE_MS);
   if (claim === 'closed') return;
   if (claim === 'busy')
     throw new UnavailableError('Another job holds this run.', 'WALLET_RUN_BUSY');
@@ -112,7 +117,7 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
   try {
     await work(ctx, runId, lease);
   } catch (error) {
-    await releaseRun(db, runId, lease.attempt);
+    await systemReleaseRun(db, runId, lease.attempt);
     if (
       error instanceof GoogleWalletError &&
       !['network', 'timeout', 'rate_limited', 'server_error'].includes(error.code)
@@ -120,7 +125,7 @@ export async function runKeyRotation(ctx: ServiceContext, runId: string): Promis
       return void (await fail(ctx, runId, lease, `GOOGLE_${error.code.toUpperCase()}`, error));
     throw error;
   }
-  await releaseRun(db, runId, lease.attempt);
+  await systemReleaseRun(db, runId, lease.attempt);
 }
 
 async function work(ctx: ServiceContext, runId: string, lease: { attempt: number }): Promise<void> {
@@ -175,7 +180,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
   const outcome = await retireOld(ctx, cred, ref);
   if (outcome === 'held') {
     await patch({ deleteAfter: now() + OLD_KEY_COOLDOWN_MS });
-    await parkRun(db, runId, 'old_key_held', now(), lease.attempt);
+    if (!(await parkRun(db, runId, 'old_key_held', now(), lease.attempt))) return;
     await keyAlert(
       ctx,
       'WALLET_KEY_HELD',
@@ -185,7 +190,7 @@ async function work(ctx: ServiceContext, runId: string, lease: { attempt: number
     return;
   }
   if (outcome === 'refused') return void (await fail(ctx, runId, lease, 'WALLET_KEY_NOT_RETIRING'));
-  await finishRun(db, runId, 'succeeded', null, now(), lease.attempt);
+  if (!(await finishRun(db, runId, 'succeeded', null, now(), lease.attempt))) return;
   await recordAudit(ctx, {
     actorType: 'system',
     action: 'wallet.google_key_rotated',
@@ -203,7 +208,7 @@ async function fail(
   code: string,
   error?: unknown,
 ) {
-  await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt);
+  if (!(await finishRun(ctx.env.DB, runId, 'failed', code, ctx.clock.now(), lease.attempt))) return;
   ctx.log.error('wallet.google_key_rotate_failed', { runId, code, ...(error ? { error } : {}) });
   await keyAlert(
     ctx,
@@ -254,7 +259,7 @@ async function switchKey(
   patch: (p: Partial<Ref>) => Promise<void>,
 ): Promise<CredentialRow | null> {
   const db = ctx.env.DB;
-  const secret = await readGoogleSecret(ctx, cred.id);
+  const secret = await readGoogleSecret(ctx, cred);
   const iam = managedDeps().iam(ctx.env);
   const token = await iamToken(ctx, secret.credentials);
   const email = secret.credentials.serviceAccountEmail;

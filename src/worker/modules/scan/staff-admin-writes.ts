@@ -5,8 +5,8 @@ import { macKeyVersion } from '../../platform/crypto.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
-import { clearNamedDayStatement } from './repo-pin-tag.ts';
+import { adminActorOf, adminGrant, audited, PIN_RESET_TABLES } from './repo-admin-grant.ts';
+import { clearNamedDayPart } from './repo-pin-tag.ts';
 import {
   addStaffPinRotate,
   addStaffUpdate,
@@ -98,15 +98,16 @@ export async function commitPinReset(
     authority,
     orgId,
     [
-      ...(staff.authEpoch === undefined
-        ? []
-        : [epochIs('scan_staff', id, 'auth_epoch', staff.authEpoch)]),
+      epochIs('scan_staff', id, 'auth_epoch', staff.authEpoch),
       // A badge holder's PIN signs them in by name: only org:manage resets it, even if the badge ended.
       ...(holdsOrgManage ? [] : [neverHadBadge(id)]),
     ],
     { ...STAFF_CODES, limit: BADGE_PIN_RESET_CODE },
     id,
+    PIN_RESET_TABLES,
   );
+  // The person starts the day clean: an admin reset also lifts the daily lock, in the same batch.
+  g.include(clearNamedDayPart(id));
   addStaffPinRotate(g, id, pinHash, await pinTag(ctx.env, orgId, pin), macKeyVersion(ctx.env), now);
   addUnbindStaffEverywhere(g, id, now);
   g.add(
@@ -127,7 +128,5 @@ export async function commitPinReset(
     throw error;
   }
   committed();
-  // The person starts the day clean: an admin reset also lifts the daily lock.
-  await clearNamedDayStatement(ctx.env.DB, id).run();
   return pin;
 }

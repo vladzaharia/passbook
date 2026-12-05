@@ -625,6 +625,15 @@
       ]
     },
     {
+      "code": "APPLE_REGISTRATION_RACE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "apple"
+      ]
+    },
+    {
       "code": "APPLE_UNAUTHORIZED",
       "statuses": [
         401
@@ -1660,6 +1669,15 @@
       ]
     },
     {
+      "code": "CATALOG_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_INVALID",
       "statuses": [
         422
@@ -1715,6 +1733,15 @@
     },
     {
       "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_HELD",
       "statuses": [
         409
       ],
@@ -4704,6 +4731,16 @@
       ]
     },
     {
+      "code": "KEY_ROLE_EXCEEDS_SCOPES",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "dev-access",
+        "orgs"
+      ]
+    },
+    {
       "code": "KEY_TEST_ONLY",
       "statuses": [
         403
@@ -5385,6 +5422,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -5524,6 +5562,16 @@
       ],
       "modules": [
         "operations"
+      ]
+    },
+    {
+      "code": "OPERATION_STARTER_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints",
+        "wallet-providers"
       ]
     },
     {
@@ -5681,6 +5729,15 @@
       ]
     },
     {
+      "code": "ORG_NOT_SUSPENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ORG_PERSONAL",
       "statuses": [
         403
@@ -5774,6 +5831,15 @@
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "ORG_SUSPENDED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "operations"
       ]
     },
     {
@@ -6315,6 +6381,15 @@
       ]
     },
     {
+      "code": "PRESET_RAISE_SESSION_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "PREVIEW_CHANGED",
       "statuses": [
         409
@@ -6374,6 +6449,15 @@
       "code": "PRINT_CLAIM_REFUSED",
       "statuses": [
         404
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
+      "code": "PRINT_CLAIM_USED",
+      "statuses": [
+        409
       ],
       "modules": [
         "prints"
@@ -6906,6 +6990,24 @@
       ]
     },
     {
+      "code": "ROLE_SET_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
+      "code": "ROLLING_CODE_MISSING",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "ROLLING_INVALID",
       "statuses": [
         400
@@ -6927,6 +7029,15 @@
       "code": "ROLLING_NOT_CONFIGURED",
       "statuses": [
         400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_WALLET_UNAVAILABLE",
+      "statuses": [
+        409
       ],
       "modules": [
         "passes"
@@ -7477,6 +7588,15 @@
       ]
     },
     {
+      "code": "SCANNING_SESSION_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCANNING_SESSION_CHANGED",
       "statuses": [
         409
@@ -7488,10 +7608,6 @@
     {
       "code": "SCANNING_SESSION_CLOSED",
       "statuses": [
-        403,
-        409
-      ],
-      "primary": [
         403,
         409
       ],
@@ -7512,6 +7628,15 @@
       "code": "SCANNING_SESSION_COUNTS_UNAVAILABLE",
       "statuses": [
         503
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCANNING_SESSION_IN_USE",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -8156,6 +8281,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "SESSION_HELD_BY_CONSOLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

@@ -41,6 +41,10 @@ const DEVICE_PASS =
 
 /** Every file that holds a primitive and no fence of its own, with why that is safe. */
 const EXEMPT: Record<string, Exempt> = {
+  'src/worker/modules/billing/catalog-hold-mail.ts': {
+    reason:
+      'mails platform admins about a held platform catalog publish, never an org or a holder: a developer org has no such mail to send',
+  },
   'src/worker/modules/workbench/device-pass-build.ts': { reason: DEVICE_PASS },
   'src/worker/modules/workbench/device-pass-push.ts': { reason: DEVICE_PASS },
   'src/worker/modules/passes/import-read.ts': { reason: IMPORT_FILE },
@@ -64,6 +68,10 @@ const EXEMPT: Record<string, Exempt> = {
   'src/worker/modules/identities/alerts.ts': {
     reason:
       'mails platform admins about the platform identities, never an org or a holder: a developer org has no such mail to send',
+  },
+  'src/worker/modules/me/email-notice.ts': {
+    reason:
+      "mails the other addresses of the signed-in person's own account when one is added or removed: account-level, no org, pass or holder, and a developer org's member must still be told of a change to their sign-in",
   },
   'src/worker/modules/scan/pin-digest.ts': {
     reason:

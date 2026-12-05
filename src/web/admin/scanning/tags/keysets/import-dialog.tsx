@@ -1,5 +1,5 @@
 import { Upload } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
@@ -41,35 +41,53 @@ export function ImportDialog({
       ? [{ title: 'Skipped rows stay out', line: 'Fix them and import them again.' }]
       : [];
 
+  // What the next check reads. State is a render behind: a choice made while the file is still being read or
+  // checked would otherwise be checked as the other mode, or dropped.
+  const now = useRef({ csv: '', replace: false, check: 0 });
+
+  /** The latest check wins: an answer to an earlier file or mode is ignored. */
   async function dryRun(text: string, on: boolean) {
+    const mine = ++now.current.check;
     setChecking(true);
     setError('');
     setResult(undefined);
     try {
-      setResult(await run({ csv: text, dryRun: true, ...(on ? { replace: true } : {}) }));
+      const next = await run({ csv: text, dryRun: true, ...(on ? { replace: true } : {}) });
+      if (mine === now.current.check) setResult(next);
     } catch (cause) {
-      setError(errorMessage(cause));
+      if (mine === now.current.check) setError(errorMessage(cause));
     } finally {
-      setChecking(false);
+      if (mine === now.current.check) setChecking(false);
     }
   }
   async function pick(file: File) {
+    const mine = ++now.current.check;
+    // The previous file's text must not be re-checked by a mode toggle while this one reads.
+    now.current.csv = '';
+    setChecking(true);
     setError('');
     setResult(undefined);
     try {
       const text = await file.text();
+      if (mine !== now.current.check) return;
+      now.current.csv = text;
       setCsv(text);
       setName(file.name);
-      await dryRun(text, replace);
+      await dryRun(text, now.current.replace);
     } catch (cause) {
+      // A later pick owns the state; a failed read of an older file must not wipe it.
+      if (mine !== now.current.check) return;
+      setChecking(false);
+      now.current.csv = '';
       setCsv('');
       setName('');
       setError(errorMessage(cause));
     }
   }
   async function toggle(on: boolean) {
+    now.current.replace = on;
     setReplace(on);
-    if (csv) await dryRun(csv, on);
+    if (now.current.csv) await dryRun(now.current.csv, on);
   }
 
   const ok = result?.ok ?? 0;
@@ -112,6 +130,7 @@ export function ImportDialog({
 
   function another() {
     setDone(undefined);
+    now.current = { csv: '', replace: false, check: now.current.check + 1 };
     setCsv('');
     setName('');
     setResult(undefined);

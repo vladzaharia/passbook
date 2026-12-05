@@ -815,24 +815,6 @@ func (r *PlatformCatalogResource) PublishStatus(ctx context.Context, id int64, o
 	return &out, nil
 }
 
-// PublishVersion Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`
-func (r *PlatformCatalogResource) PublishVersion(ctx context.Context, id int64, body *PlatformCatalogPublishVersionBody, opts ...RequestOption) (*PlatformCatalogPublishVersionResult, error) {
-	var out PlatformCatalogPublishVersionResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RetireVersion Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`
-func (r *PlatformCatalogResource) RetireVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetireVersionResult, error) {
-	var out PlatformCatalogRetireVersionResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/retire"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
 	var out PlatformCatalogRetrieveVersionResult
@@ -870,7 +852,7 @@ func (r *PlatformEntitlementPresetsResource) List(ctx context.Context, opts ...R
 	return &out, nil
 }
 
-// Update Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue) `PUT /api/v1/platform/entitlement-presets`
+// Update Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin `PUT /api/v1/platform/entitlement-presets`
 func (r *PlatformEntitlementPresetsResource) Update(ctx context.Context, body *PlatformEntitlementPresetsUpdateBody, opts ...RequestOption) (*PlatformEntitlementPresetsUpdateResult, error) {
 	var out PlatformEntitlementPresetsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/entitlement-presets", body: body}, &out, opts); err != nil {
@@ -1034,7 +1016,7 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// List List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`
+// List List a group's members `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
 }
@@ -1209,7 +1191,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -2730,6 +2712,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	}
 }
 
+// BulkSetType Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`
+func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id string, body *ScanningSessionsDevicesBulkSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesBulkSetTypeResult, error) {
+	var out ScanningSessionsDevicesBulkSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
 func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
 	var out ScanningSessionsDevicesClearPinLockResult
@@ -2814,6 +2805,15 @@ func newScanningSessionsResource(c *core) *ScanningSessionsResource {
 	}
 }
 
+// Archive Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`
+func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsArchiveResult, error) {
+	var out ScanningSessionsArchiveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/archive"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -2832,6 +2832,15 @@ func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSess
 func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
 	var out ScanningSessionsOverrideHoursResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Restore Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`
+func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRestoreResult, error) {
+	var out ScanningSessionsRestoreResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3552,10 +3561,30 @@ func (r *OrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+type OrgsRolesResource struct {
+	c *core
+}
+
+func newOrgsRolesResource(c *core) *OrgsRolesResource {
+	return &OrgsRolesResource{
+		c: c,
+	}
+}
+
+// List List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`
+func (r *OrgsRolesResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsRolesListResult, error) {
+	var out OrgsRolesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/roles"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
 	Plan         *OrgsPlanResource
+	Roles        *OrgsRolesResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3563,6 +3592,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		c:            c,
 		Entitlements: newOrgsEntitlementsResource(c),
 		Plan:         newOrgsPlanResource(c),
+		Roles:        newOrgsRolesResource(c),
 	}
 }
 
@@ -4596,6 +4626,15 @@ func (r *PassesResource) SendEmail(ctx context.Context, id string, body *PassesS
 func (r *PassesResource) Simulate(ctx context.Context, id string, body *PassesSimulateBody, opts ...RequestOption) (*PassesSimulateResult, error) {
 	var out PassesSimulateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/simulate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// StartRolling Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
+func (r *PassesResource) StartRolling(ctx context.Context, id string, opts ...RequestOption) (*PassesStartRollingResult, error) {
+	var out PassesStartRollingResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rolling"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -5883,6 +5922,15 @@ func (r *WebhookEndpointsResource) SendTest(ctx context.Context, id string, body
 func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *WebhookEndpointsUpdateBody, opts ...RequestOption) (*WebhookEndpointsUpdateResult, error) {
 	var out WebhookEndpointsUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/webhook-endpoints/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Verify Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`
+func (r *WebhookEndpointsResource) Verify(ctx context.Context, id string, opts ...RequestOption) (*WebhookEndpointsVerifyResult, error) {
+	var out WebhookEndpointsVerifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/webhook-endpoints/" + pathEscape(id) + "/verify"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

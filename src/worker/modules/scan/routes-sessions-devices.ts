@@ -20,6 +20,7 @@ import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
 import { createScanningDevice } from './scanning-devices.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
@@ -67,39 +68,47 @@ export function registerSessionDevices(router: Router): void {
         auth.kind === 'api_key'
           ? await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage')
           : await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
+      assertWritable(row);
       const actorId = auth.kind === 'api_key' ? auth.keyId : currentUserId(c);
       const input = c.req.valid('json');
       const origin = new URL(c.req.url).origin;
       const code = authority.kind === 'api_key' && authority.scope === 'scanning:admin';
-      return credentialOnce(c, ctx, {
+      return credentialOnce<
+        Awaited<ReturnType<typeof createScanningDevice | typeof createKioskDevice>>
+      >(c, ctx, {
         orgId: row.org_id,
         body: input,
         status: 201,
-        execute: () =>
-          charged(ctx, authority, code ? 1 : 0, (committed) =>
-            isKioskCreate(input)
-              ? createKioskDevice(
-                  ctx,
-                  actorId,
-                  row.id,
-                  input,
-                  origin,
-                  authority,
-                  ipPrefix(clientIp(c)),
-                  committed,
-                )
-              : createScanningDevice(
-                  ctx,
-                  actorId,
-                  modeOf(auth),
-                  row.id,
-                  validDevice(input),
-                  origin,
-                  authority,
-                  undefined,
-                  ipPrefix(clientIp(c)),
-                  committed,
-                ),
+        execute: (_settle, kept) =>
+          charged(
+            ctx,
+            authority,
+            code ? 1 : 0,
+            (committed) =>
+              isKioskCreate(input)
+                ? createKioskDevice(
+                    ctx,
+                    actorId,
+                    row.id,
+                    input,
+                    origin,
+                    authority,
+                    ipPrefix(clientIp(c)),
+                    committed,
+                  )
+                : createScanningDevice(
+                    ctx,
+                    actorId,
+                    modeOf(auth),
+                    row.id,
+                    validDevice(input),
+                    origin,
+                    authority,
+                    undefined,
+                    ipPrefix(clientIp(c)),
+                    committed,
+                  ),
+            kept,
           ),
         redact: (v) => withoutSecrets(CreatedScanningDeviceSchema, v, ['pairing']),
       });

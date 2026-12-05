@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Tag } from '../../../shared/contracts/nfc-tags.ts';
 import { run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type EnrollFixture, enrollFixture } from '../scan/tags-enroll-test-fixtures.ts';
 import { insertType, type TypeSpec } from '../scan/tags-policy-test-fixtures.ts';
+import { listSparesFor } from './tags-spare.ts';
 
 const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
 
@@ -74,5 +76,24 @@ describe('spare tags a pass takes', () => {
     const ids = await list(`status=spare&passId=${pass.id}`);
     expect(ids).not.toContain(two.id);
     expect(ids).toContain(other.id);
+  });
+
+  it('a long run of spares that do not fit returns a short page and a cursor to go on from', async () => {
+    const { pass } = await f.pass();
+    await run(
+      f.kit.env.DB,
+      "DELETE FROM nfc_tags WHERE status = 'active' AND id NOT IN (SELECT tag_id FROM tag_bindings)",
+      [],
+    );
+    const typeId = await insertType(f.kit, f.kit.org.id, { scopes: 'user' });
+    for (let i = 0; i < 22; i++) await spare({}, typeId);
+    const page = await listSparesFor(
+      jobCtxOf(f.kit),
+      { orgId: f.kit.org.id, mode: 'live', status: 'spare', limit: 1 },
+      pass.id,
+      'pass',
+    );
+    expect(page.items).toEqual([]);
+    expect(page.nextCursor).not.toBeNull();
   });
 });

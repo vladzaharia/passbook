@@ -4,6 +4,7 @@ import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { Badge, Button, Card, CardBody } from '@/web/ui/index.ts';
 import { RelTime } from '../../../ui/rel-time.tsx';
+import { DeviceTypeStatus } from '../sessions/device-type-status.tsx';
 import { useKioskStatus } from './kiosk-api.ts';
 import { KioskStatusPill } from './kiosk-chip.tsx';
 import { KioskReading } from './kiosk-reading.tsx';
@@ -60,6 +61,7 @@ export function KioskDeviceCard({
             Last seen <RelTime at={device.lastSeenAt} now={state.now} />
           </p>
         ) : null}
+        <DeviceTypeStatus device={device} />
         <Button variant="outline" size="sm" asChild>
           <Link
             to="/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId"

@@ -111,7 +111,7 @@ const presetScope = (scope: TenantScope) =>
   (MINTABLE_SCOPES as readonly string[]).includes(scope);
 
 /**
- * The seven role presets as scope bundles: a role holds each org scope whose capability the role's
+ * The role presets as scope bundles: a role holds each org scope whose capability the role's
  * membership grants, so a preset never exceeds the role and a scope added later reaches role tokens
  * with no edit here. The bundle is written onto a key at mint; a role label is not evaluated again later.
  */

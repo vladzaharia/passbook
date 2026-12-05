@@ -66,7 +66,7 @@ export async function tagIdentityTarget(
   if (secure && !(await entitledIn(ctx, scope.orgId, 'nfc', scope.mode, 'secure')))
     return notAccepted('tag_refused');
   try {
-    const identity = await identifyRead(ctx, scope, tag);
+    const identity = await identifyRead(ctx, scope, tag, scope.burnAs);
     const db = ctx.env.DB;
     const [stateResult, switchResult] = await db.batch([
       tagStateStmt(db, scope.orgId, scope.mode, identity.ref),
@@ -102,6 +102,7 @@ export async function tagIdentityTarget(
               slug: proof.slug,
               keyVersion: proof.keyVersion,
               ctr: proof.ctr,
+              ...(proof.uidFixed ? { uidFixed: true } : {}),
             },
           },
         }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
 import { first } from '../../platform/db.ts';
 import { finishRun, insertRun, parkRun, patchRunRef } from '../identities/repo-runs.ts';
-import { claimRun, releaseRun, renewRunLease } from './repo-google-run-lease.ts';
+import { renewRunLease, systemClaimRun, systemReleaseRun } from './repo-google-run-lease.ts';
 
 async function seed() {
   const env = await makeEnv();
@@ -30,27 +30,27 @@ const row = (db: D1Database, id: string) =>
 describe('Google run lease', () => {
   it('lets only the claim holder release, renew, patch, park and finish the run', async () => {
     const { db, id } = await seed();
-    const first1 = await claimRun(db, id, 1_000, 500);
+    const first1 = await systemClaimRun(db, id, 1_000, 500);
     if (typeof first1 === 'string') throw new Error('not claimed');
-    expect(await claimRun(db, id, 1_100, 500)).toBe('busy');
+    expect(await systemClaimRun(db, id, 1_100, 500)).toBe('busy');
     // A later job claims once the lease ran out; the first holder is now stale.
-    const second = await claimRun(db, id, 2_000, 500);
+    const second = await systemClaimRun(db, id, 2_000, 500);
     if (typeof second === 'string') throw new Error('not claimed');
     expect(second.attempt).toBe(first1.attempt + 1);
 
-    await releaseRun(db, id, first1.attempt);
+    await systemReleaseRun(db, id, first1.attempt);
     expect((await row(db, id))?.lease_until).toBe(2_500);
     expect(await renewRunLease(db, id, first1.attempt, 9_000)).toBe(false);
     await patchRunRef(db, id, { stale: true }, 2_100, undefined, first1.attempt);
-    await parkRun(db, id, 'old_key_held', 2_100, first1.attempt);
-    await finishRun(db, id, 'failed', 'STALE', 2_100, first1.attempt);
+    expect(await parkRun(db, id, 'old_key_held', 2_100, first1.attempt)).toBe(false);
+    expect(await finishRun(db, id, 'failed', 'STALE', 2_100, first1.attempt)).toBe(false);
     expect(await row(db, id)).toMatchObject({ state: 'running', external_ref: '{}' });
 
     expect(await renewRunLease(db, id, second.attempt, 9_000)).toBe(true);
     await patchRunRef(db, id, { live: true }, 2_200, undefined, second.attempt);
-    await parkRun(db, id, 'old_key_held', 2_300, second.attempt);
+    expect(await parkRun(db, id, 'old_key_held', 2_300, second.attempt)).toBe(true);
     expect(await row(db, id)).toMatchObject({ state: 'waiting' });
-    await finishRun(db, id, 'succeeded', null, 2_400, second.attempt);
+    expect(await finishRun(db, id, 'succeeded', null, 2_400, second.attempt)).toBe(true);
     expect(await row(db, id)).toMatchObject({ state: 'succeeded' });
   });
 });

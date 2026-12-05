@@ -14,6 +14,7 @@ import {
 import { useId, useState } from 'react';
 import { plural } from '@/shared/plural.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { todayKey } from '../../lib/format.ts';
 import { zoneLabel } from '../../lib/timezones.ts';
 import {
   Button,
@@ -43,13 +44,7 @@ export function checkLine(state: RuleState): string {
 }
 
 /** The calendar date ("2026-12-03") in the zone. */
-export const todayIn = (zone: string, now: Date): string =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
+export const todayIn = (zone: string, now: Date): string => todayKey(zone, now.getTime());
 
 /** What the rule does once it is on. An edit says nothing about who gets it today. */
 export function consequencesOf(

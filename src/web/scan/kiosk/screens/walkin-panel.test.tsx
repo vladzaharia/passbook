@@ -1,0 +1,23 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fresh, WALKIN_CONFIG } from '../fixtures.test-support.ts';
+import { newWalkin } from '../reduce-walkin.ts';
+import { WalkinPanel } from './walkin-panel.tsx';
+
+afterEach(cleanup);
+
+describe('WalkinPanel keyboard', () => {
+  it('a focused field puts the keys in the panel foot, not the scroller', () => {
+    const state = fresh(WALKIN_CONFIG);
+    const screen_ = { ...newWalkin(), i: 2 };
+    render(<WalkinPanel state={state} screen={screen_} orgName="Org" dispatch={vi.fn()} />);
+    fireEvent.focus(screen.getByTestId('kiosk-walkin-typed'));
+    const keys = screen.getByTestId('kiosk-keys');
+    const foot = keys.closest('.kpanel-foot');
+    expect(foot).not.toBeNull();
+    expect(keys.closest('.kpanel-body')).toBeNull();
+    const next = screen.getByTestId('kiosk-walkin-next');
+    expect(foot).toContainElement(next);
+    expect(keys.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

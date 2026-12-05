@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
@@ -29,10 +29,16 @@ function file(text = CSV) {
   return f;
 }
 
-async function openImport(answer: (dryRun: boolean) => Response = (d) => json(d ? dry : real)) {
+async function openImport(
+  answer: (dryRun: boolean, replace: boolean) => Response | Promise<Response> = (d) =>
+    json(d ? dry : real),
+) {
   const user = userEvent.setup();
   const rendered = await openKeys([supplierFixture()], {
-    '/api/v1/nfc/keysets/k2/import': (_u, init) => answer(JSON.parse(String(init?.body)).dryRun),
+    '/api/v1/nfc/keysets/k2/import': (_u, init) => {
+      const body = JSON.parse(String(init?.body)) as { dryRun: boolean; replace?: boolean };
+      return answer(body.dryRun, body.replace === true);
+    },
   });
   await user.click(await screen.findByRole('button', { name: 'Supplier tags' }));
   await user.click(await screen.findByRole('button', { name: 'Import tags' }));
@@ -111,6 +117,62 @@ describe('Import tags', () => {
       replace: true,
     });
     expect(await screen.findByText('2 tags re-keyed')).toBeInTheDocument();
+  });
+
+  it('checks as Replace keys when the choice comes while the file is still being checked', async () => {
+    // The file's own check is held open: its answer comes after the replace check's and is ignored.
+    let release: (answer: Response) => void = () => {};
+    const held = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    const { user, dialog, upload, fetchMock } = await openImport((dryRun, replace) =>
+      !dryRun ? json(real) : replace ? json(dry) : held,
+    );
+    await upload();
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(1));
+    await user.click(within(dialog).getByRole('radio', { name: /Replace keys/ }));
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(2));
+    expect(bodyOf(posted(fetchMock, '/k2/import')[1])).toEqual({
+      csv: CSV,
+      dryRun: true,
+      replace: true,
+    });
+    // The stale answer is taken in before anything is asserted.
+    await act(async () => {
+      release(json({ ...dry, ok: 1 }));
+      await held;
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    await toCheck(user, dialog);
+    expect(await within(dialog).findByText('2 of 3 rows will re-key a tag')).toBeInTheDocument();
+    await toReview(user, dialog, 'Check and re-key');
+    expect(within(dialog).queryByText(/1 of 3 rows/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Re-key tags' }));
+    await waitFor(() => expect(posted(fetchMock, '/k2/import')).toHaveLength(3));
+    expect(bodyOf(posted(fetchMock, '/k2/import')[2])).toEqual({
+      csv: CSV,
+      dryRun: false,
+      replace: true,
+    });
+  });
+
+  it('keeps a later file when the read of an earlier one fails after it', async () => {
+    const { user, dialog } = await openImport();
+    let fail: (cause: Error) => void = () => {};
+    const slow = new File(['x'], 'slow.csv', { type: 'text/csv' });
+    Object.defineProperty(slow, 'text', {
+      value: () => new Promise<string>((_resolve, reject) => (fail = reject)),
+    });
+    const input = () => dialog.querySelector('input[type="file"]') as HTMLElement;
+    await user.upload(input(), slow);
+    // The input is disabled while checking; the UI cannot deliver a second file, so this reaches the defensive guard.
+    fireEvent.change(input(), { target: { files: [file()] } });
+    const next = () => within(dialog).getByRole('button', { name: 'Next' });
+    await waitFor(() => expect(next()).not.toHaveAttribute('aria-disabled'));
+    await act(async () => fail(new Error('read failed')));
+    expect(next()).not.toHaveAttribute('aria-disabled');
+    expect(within(dialog).queryByText(/read failed/)).toBeNull();
+    await toCheck(user, dialog);
   });
 
   it('starts over from the done face with Import another', async () => {

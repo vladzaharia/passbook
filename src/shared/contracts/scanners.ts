@@ -71,6 +71,8 @@ export const ScannerSchema = z.object({
   /** A session device shows its session's admits (events and templates). Null: a display, every template (`acceptAllTemplates`) or nothing. */
   accepts: AdmitsSchema.nullable(),
   settings: ScannerSettingsSchema,
+  /** True when the stored settings could not be read and `settings` shows the defaults. */
+  settingsInvalid: z.boolean().optional(),
   timeZone: z.string(),
   status: z.enum(['not_paired', 'paired', 'revoked']),
   online: z.boolean(),

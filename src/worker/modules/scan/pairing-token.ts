@@ -1,8 +1,10 @@
 import type { Grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
@@ -16,8 +18,10 @@ import {
   requireCredentialAuthority,
   requirePairingAuthority,
 } from './repo-scanners-pair.ts';
+import { scannerSessionArchive } from './repo-scanning-session-archive.ts';
 import { setupMeta } from './repo-setups.ts';
 import { nameTaken } from './scanner-name.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 
 const DAY = 86_400_000;
 export const TERMINAL_TTL_MS = 365 * DAY;
@@ -36,6 +40,17 @@ export function restoring(scanner: ConsoleScannerRow, restore: boolean): boolean
       'SCANNER_REVOKED',
     );
   return true;
+}
+
+/** Restoring a device whose session is archived would revive a seat on a read-only session. */
+export async function assertRestorable(
+  ctx: ServiceContext,
+  scanner: ConsoleScannerRow,
+  restored: boolean,
+) {
+  if (!restored) return;
+  const row = await scannerSessionArchive(ctx.env.DB, scanner.id, scanner.orgId);
+  if (row) assertWritable(row);
 }
 
 export const addRestoreAudit = (
@@ -119,6 +134,7 @@ export async function pairHere(
   agent: string | undefined,
   authority: TenantPassWrite,
   restore = false,
+  ip: string | null = null,
 ): Promise<Issued> {
   requirePairingAuthority(authority, userId, scanner.orgId);
   if (
@@ -127,6 +143,7 @@ export async function pairHere(
   )
     throw notPairable();
   const restored = restoring(scanner, restore);
+  await assertRestorable(ctx, scanner, restored);
   return withCredential(ctx, 'device', deviceLabel(agent), async (c) => {
     const g = adminGrant(
       ctx,
@@ -147,14 +164,14 @@ export async function pairHere(
     g.add(
       audited(g, ctx, {
         orgId: scanner.orgId,
-        ...adminActorOf(authority, userId),
+        ...adminActorOf(authority, userId, ip),
         action: 'scanner.pair',
         targetType: 'scanner',
         targetId: scanner.id,
         detail: { via: 'console' },
       }),
     );
-    if (restored) addRestoreAudit(g, ctx, userId, scanner, authority);
+    if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
     await g.commit().catch(nameTaken);
     return { token: c.token, csrfSecret: c.csrfSecret, expiresAt: c.expiresAt };
   });
@@ -168,11 +185,14 @@ export async function replaceTerminalToken(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  settle?: Settle<{ token: string; expiresAt: number }>,
+  committed: () => void = () => undefined,
 ): Promise<{ token: string; expiresAt: number }> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
   if (scanner.kind !== 'terminal')
     throw new ValidationError('Only tills use a token.', [], 'SCANNER_NOT_TERMINAL');
   const restored = restoring(scanner, restore);
+  await assertRestorable(ctx, scanner, restored);
   return withCredential(ctx, 'terminal', null, async (c) => {
     const g = adminGrant(
       ctx,
@@ -201,7 +221,9 @@ export async function replaceTerminalToken(
       }),
     );
     if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
-    await g.commit().catch(nameTaken);
-    return { token: c.token, expiresAt: c.expiresAt };
+    const made = { token: c.token, expiresAt: c.expiresAt };
+    await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
+    committed();
+    return made;
   });
 }

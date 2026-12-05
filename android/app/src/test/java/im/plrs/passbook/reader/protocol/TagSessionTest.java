@@ -3,6 +3,7 @@ package im.plrs.passbook.reader.protocol;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
@@ -40,6 +41,7 @@ public class TagSessionTest {
     private final TagSession.Link link = apdu -> {
         during.run();
         if (fail) throw new IOException("gone");
+        if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
         sent.add(ApduAllowList.hex(apdu));
         return reply;
     };
@@ -55,6 +57,11 @@ public class TagSessionTest {
         arm(intent, expiresInMs);
         assertTrue(session.found(tag, link, "ntag213", 18));
         assertEquals("minted-1", minted);
+    }
+
+    @Test public void holdOver100CharactersIsRefused() {
+        assertFalse(session.start("s1", "write", "h".repeat(101), WALL + 60_000, false, 20_000, WALL));
+        assertTrue(session.start("s2", "write", "h".repeat(100), WALL + 60_000, false, 20_000, WALL));
     }
 
     @Test public void readNeedsNoHoldOrWindow() {
@@ -268,5 +275,55 @@ public class TagSessionTest {
         session.apdus("a1", "minted-1", List.of(PAGE_4));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
+    }
+
+    @Test public void claimNeedsTheHeldWriteSessionAndItsMintedId() {
+        arm("write", 60_000);
+        assertNull(session.claim("s1")); // waiting
+        session.found(tag, link, "ntag213", 18);
+        assertNull(session.claim("s1")); // the op id is not the minted one
+        TagSession.Claim claim = session.claim("minted-1");
+        assertEquals("ntag213", claim.chip());
+        assertEquals(Integer.valueOf(18), claim.ccSize());
+        assertEquals(TagSession.Window.OPEN, session.window(claim.generation()));
+    }
+
+    @Test public void aReadOrProgramSessionHasNoWriteClaim() {
+        hold("read", 0);
+        assertNull(session.claim("minted-1"));
+        session.cancel();
+        hold("program", 60_000);
+        assertNull(session.claim("minted-1"));
+    }
+
+    @Test public void windowExpiresAtTheHoldAndGoneAfterEnd() {
+        hold("write", 60_000);
+        long generation = session.claim("minted-1").generation();
+        now += 60_000;
+        assertEquals(TagSession.Window.EXPIRED, session.window(generation));
+        session.expire();
+        assertEquals(TagSession.State.IDLE, session.state());
+        assertTrue(events.contains("lost:minted-1"));
+        assertEquals(TagSession.Window.GONE, session.window(generation));
+    }
+
+    @Test public void tagLostEndsTheSessionAndTellsThePageOnce() {
+        hold("write", 60_000);
+        long generation = session.claim("minted-1").generation();
+        session.tagLost(generation);
+        assertEquals(TagSession.State.IDLE, session.state());
+        assertEquals("lost:minted-1", events.get(events.size() - 1));
+        int count = events.size();
+        session.tagLost(generation);
+        assertEquals(count, events.size());
+    }
+
+    @Test public void aStaleClaimCannotEndANewSession() {
+        hold("write", 60_000);
+        long old = session.claim("minted-1").generation();
+        session.cancel();
+        hold("write", 60_000);
+        session.tagLost(old);
+        assertEquals(TagSession.State.HELD, session.state());
     }
 }

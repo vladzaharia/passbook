@@ -63,6 +63,40 @@ var timestampRe = regexp.MustCompile(`^\d{9,12}$`)
 // before any JSON parsing. The signature is HMAC-SHA256 over "<timestamp>.<body>"; while a secret rotates
 // the header lists one v1= value per live secret and any match passes.
 func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...VerifyOption) (*Event, error) {
+	if err := verifySignature(payload, header, secret, opts); err != nil {
+		return nil, err
+	}
+	e := &Event{Raw: json.RawMessage(payload)}
+	if err := json.Unmarshal(payload, e); err != nil {
+		return nil, &WebhookSignatureError{"malformed", "the body is not a JSON event"}
+	}
+	return e, nil
+}
+
+// ChallengeHeader is the header a receiver answers a webhook.verify challenge in.
+const ChallengeHeader = "X-Passbook-Challenge-Response"
+
+// VerifyChallenge answers the webhook.verify challenge PassBook sends to a new or changed endpoint, and
+// every 90 days. Until the receiver answers, PassBook delivers no events to it. It checks the delivery's
+// signature first, then returns the value for the ChallengeHeader header: "v1=" and the HMAC-SHA256 of
+// "challenge.<challenge>" under the secret. Answer 200 with that header.
+func VerifyChallenge(payload []byte, header http.Header, secret string, opts ...VerifyOption) (string, error) {
+	if err := verifySignature(payload, header, secret, opts); err != nil {
+		return "", err
+	}
+	var body struct {
+		Type      string `json:"type"`
+		Challenge string `json:"challenge"`
+	}
+	if err := json.Unmarshal(payload, &body); err != nil || body.Type != "webhook.verify" || body.Challenge == "" {
+		return "", &WebhookSignatureError{"malformed", "the body is not a webhook.verify challenge"}
+	}
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte("challenge." + body.Challenge))
+	return "v1=" + hex.EncodeToString(mac.Sum(nil)), nil
+}
+
+func verifySignature(payload []byte, header http.Header, secret string, opts []VerifyOption) error {
 	o := verifyOptions{tolerance: 5 * time.Minute, now: time.Now(), secrets: []string{secret}}
 	for _, f := range opts {
 		f(&o)
@@ -74,11 +108,11 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 		}
 	}
 	if len(secrets) == 0 {
-		return nil, &WebhookSignatureError{"no_secret", "a non-empty webhook secret is required"}
+		return &WebhookSignatureError{"no_secret", "a non-empty webhook secret is required"}
 	}
 	signature, timestamp := header.Get("X-Passbook-Signature"), header.Get("X-Passbook-Timestamp")
 	if signature == "" || timestamp == "" {
-		return nil, &WebhookSignatureError{"missing_header", "the x-passbook-signature and x-passbook-timestamp headers are required"}
+		return &WebhookSignatureError{"missing_header", "the x-passbook-signature and x-passbook-timestamp headers are required"}
 	}
 	var candidates []string
 	for _, part := range strings.Split(signature, ",") {
@@ -87,7 +121,7 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 		}
 	}
 	if !timestampRe.MatchString(timestamp) || len(candidates) == 0 {
-		return nil, &WebhookSignatureError{"malformed", "the signature or timestamp header is malformed"}
+		return &WebhookSignatureError{"malformed", "the signature or timestamp header is malformed"}
 	}
 	seconds, _ := strconv.ParseInt(timestamp, 10, 64)
 	skew := o.now.Sub(time.Unix(seconds, 0))
@@ -95,7 +129,7 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 		skew = -skew
 	}
 	if skew > o.tolerance {
-		return nil, &WebhookSignatureError{"timestamp_out_of_range", "the timestamp is outside the tolerance"}
+		return &WebhookSignatureError{"timestamp_out_of_range", "the timestamp is outside the tolerance"}
 	}
 	message := append([]byte(timestamp+"."), payload...)
 	matched := false
@@ -111,11 +145,7 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 		}
 	}
 	if !matched {
-		return nil, &WebhookSignatureError{"mismatch", "the signature does not match"}
+		return &WebhookSignatureError{"mismatch", "the signature does not match"}
 	}
-	e := &Event{Raw: json.RawMessage(payload)}
-	if err := json.Unmarshal(payload, e); err != nil {
-		return nil, &WebhookSignatureError{"malformed", "the body is not a JSON event"}
-	}
-	return e, nil
+	return nil
 }

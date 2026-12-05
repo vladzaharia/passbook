@@ -234,6 +234,7 @@ describe('presentation barcode', () => {
       passTitle: 'Guest admission',
       mode: 'live',
       expiresAt: null,
+      rolling: false,
       barcode: {
         format: 'PKBarcodeFormatCode128',
         bcid: 'code128',

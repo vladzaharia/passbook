@@ -52,7 +52,7 @@ curl "https://passbook.mobile/api/v1/passes" \
 | `api-keys:write` | child keys of the calling key: mint, list, read, rotate, retire, revoke; rotate itself. A service key only (see Child keys) |
 | `scanning:admin` | Door credentials: pairing codes (`POST /scanners/{id}/pairing`), till tokens (`POST /scanners/{id}/token`), staff (`/scan-staff` list, create, edit, reset PIN), the code on `POST /scanners` and `POST /scanning-sessions/{id}/devices`, and `POST /scanning-sessions/setup` with staff and paired devices. PINs, codes and tokens come back once. Org-bound, live keys only, expiry within 90 days, rate limited. Only an `org_admin` session with Polaris ID sign-in and step-up mints it, by naming it in `scopes`: no role or parent key includes it |
 | `nfc:keys` | Secure tag keysets: `/nfc/keysets` list, create, rotate, retire, revoke, re-enrol, disable, import. Generated keys come back once. A session changing keysets needs `org:manage` (listing needs `scanning:read`); `scanning:manage` alone does not reach tag keys. Live keys of one organization, with an expiry within 90 days. Only an `org_admin` session with Polaris ID sign-in and step-up mints it, by naming it in `scopes`: no role or parent key includes it |
-| `scanning:write` | `POST /templates/{id}/scan-setup`: make a template's scanning events and session. Needs `scanning:manage` to delegate, so only `org_admin` can mint it. It reads the event names, venues and dates on the template's issued passes, and reaches nothing else |
+| `scanning:write` | `POST /templates/{id}/scan-setup`: make a template's scanning events and session. Needs `scanning:manage` to delegate, so only `org_admin` and `manager` can mint it. It reads the event names, venues and dates on the template's issued passes, and reaches nothing else |
 | `scan-setup:read` | `GET /scan-setups` and `GET /scan-setups/{id}`: read the org's managed scanner and screen setups. Needs `scanning:read` to delegate. Also `GET /scanners/{id}/pairing`, the pairing poll (never the code). Reaches nothing else; another org's setup is a 404 |
 
 ### Token types
@@ -76,8 +76,8 @@ Two proxy setups forward the browser's headers with your key and get refused:
 
 Rollout: a key made before 1 December 2026 that is sent from a browser still works until 31 December 2026. The answer carries a `PassBook-Warning` header saying so, and we log `KEY_IN_BROWSER_SEEN` with the org and key prefix. Keys made from 1 December 2026 are refused at once.
 
-**Roles.** `roles` holds role presets: `org_admin`, `integration_admin`, `template_author`, `template_reviewer`,
-`template_publisher`, `pass_operator`, `read_only`. The role's scopes are copied into the key's `scopes` when it is made and the role stays as a label: a bundle that gains a scope later never reaches an existing key. A creator can give a role only if every scope in it is within their own roles
+**Roles.** `roles` holds role presets: `org_admin`, `manager`, `pass_operator`, `read_only`, `integration_admin`, `template_author`,
+`template_reviewer`, `billing`. The role's scopes are copied into the key's `scopes` when it is made and the role stays as a label: a bundle that gains a scope later never reaches an existing key. A creator can give a role only if every scope in it is within their own roles
 (`403 API_KEY_SCOPE_EXCEEDS_CREATOR`). The terminal scope `scans:write` and the credential scopes `scanning:admin` and `nfc:keys` are never in a role: name them in `scopes`. `zapier:hooks` is never in a role or a generic key (`422 API_KEY_SCOPE_CONNECTION_BOUND`): `POST /connections/{id}/zapier-key` makes it for one Zapier connection (`422 CONNECTION_NOT_ZAPIER` for any other), shows the secret once, ends the connection's earlier key, takes no `api.keys` slot, and needs `integrations:manage` (a key needs `connections:write` and `api-keys:write`).
 
 **Expiry and retirement.** `expiresAt` is fixed when the key is made. `POST /api-keys/{id}/retire` with
@@ -226,19 +226,20 @@ older values returns 409 `SETTINGS_CHANGED`, so refetch and retry. The field is 
 it are checked against the revision the server reads in the same request, which only catches a write that
 lands mid-request.
 
-The server-owned role mapping unions capabilities when a membership has multiple roles:
+A member holds one level (`org_admin`, `manager`, `pass_operator`, `read_only`) plus any add-ons (`template_author`, `template_reviewer`, `integration_admin`, `billing`), or add-ons alone. `org_admin` takes no add-ons. A write that breaks this is 422 `ROLE_SET_INVALID`. Add-ons need `roles.advanced` (403 `FEATURE_NOT_INCLUDED`); levels are base on every plan. The mapping unions capabilities of the roles held; a stored row that holds several levels reads as its highest level.
 
 | Role | Capabilities in addition to `org:read` |
 |---|---|
-| `org_admin` | All capabilities below, plus `org:manage`, `members:read` and `members:manage` |
-| `integration_admin` | `integrations:read`, `integrations:manage`, `templates:read`. Turning on a connection's issuing switches (`autoCreate`, `autoEmail`, `defaultTemplateId`, `mapping`, `onMissing`), and changing the source of one that issues or has bound passes (config, secrets, webhook secret or its rotation, mode, `holderEmailField`, re-enabling), also needs `passes:operate` (a key needs `passes:write`). Turning issuing off does not |
-| `template_author` | `templates:read`, `templates:author` |
-| `template_reviewer` | `templates:read`, `templates:review` |
-| `template_publisher` | `templates:read`, `templates:publish` |
+| `org_admin` | All capabilities, including `org:manage`, `members:read`, `members:manage`, `scanning:manage` and `billing:manage` |
+| `manager` | Everything `read_only` has, plus `passes:operate`, `messages:manage`, `scanning:manage` and `members:read`. Not `org:manage`, `members:manage` or `billing:manage`; cannot grant roles |
 | `pass_operator` | `templates:read`, `passes:read`, `passes:operate`, `messages:read`, `messages:manage`, `scanning:read`, `audit:read` |
-| `read_only` | `integrations:read`, `templates:read`, `passes:read`, `messages:read`, `scanning:read`, `audit:read` |
+| `read_only` | `integrations:read`, `templates:read`, `passes:read`, `messages:read`, `scanning:read`, `audit:read`, `logs:read`, `billing:read` |
+| `integration_admin` | `integrations:read`, `integrations:manage`, `templates:read`, `logs:read`. Turning on a connection's issuing switches (`autoCreate`, `autoEmail`, `defaultTemplateId`, `mapping`, `onMissing`), and changing the source of one that issues or has bound passes (config, secrets, webhook secret or its rotation, mode, `holderEmailField`, re-enabling), also needs `passes:operate` (a key needs `passes:write`). Turning issuing off does not |
+| `template_author` | `templates:read`, `templates:author` |
+| `template_reviewer` | `templates:read`, `templates:review`, `templates:publish`. A template's author still cannot approve their own work |
+| `billing` | `billing:read`, `billing:manage` |
 
-`org_admin` also has `scanning:manage`. Clients cannot submit capabilities directly. Subsequent
+Clients cannot submit capabilities directly. Subsequent
 server modules can import `getOrgAccess(ctx, userId, orgId)`,
 `requireOrgCapability(ctx, userId, orgId, capability)` and `listMyOrgMemberships(ctx, userId)`
 from `src/worker/modules/orgs/access.ts`; each queries current active membership, user and org
@@ -1097,6 +1098,7 @@ One read and one write for an org's brand, support, email and channels, with eac
 - Most lists take `limit` (1 to 200) and `cursor`; scanner history has the tighter limit above.
   The response has `nextCursor` (null at the end).
 - `void` and `unvoid` toggle a pass; `rotate-link` invalidates the old download link.
+- `POST /passes/{id}/rolling` starts rolling wallet codes on a pass whose template rolls (`passes.rolling`). It is idempotent; a template that does not roll is `400 ROLLING_NOT_CONFIGURED`.
 - Three ways to end a pass: `void` marks it voided and republishes it (reversible with `unvoid`);
   `remove` publishes a last voided, expired version so Wallet moves it to Expired passes (reversible
   with `restore`); `DELETE /passes/{id}` deletes the record from lists and frees its `externalId`. After a

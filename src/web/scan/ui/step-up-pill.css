@@ -1,0 +1,17 @@
+/* The held step-up (BL17b): violet, the level the person holds now. */
+.scan-step-pill {
+  background: var(--sd-chip-violet-bg);
+  color: var(--sd-chip-violet-fg);
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-step-pill {
+    animation: scan-step-pill-in 280ms var(--wl-ease-out) both;
+  }
+}
+@keyframes scan-step-pill-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}

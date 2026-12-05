@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { MailPlus } from 'lucide-react';
+import { CircleSlash, MailPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { PlatformInvitationCreatedSchema } from '@/shared/contracts/platform-invitations.ts';
@@ -216,7 +216,7 @@ export function NewUserWizard({
       {w.id === 'review' ? (
         <WizardReview
           onEdit={w.go}
-          {...(dry ? { note: COPY.dryRun } : {})}
+          consequences={dry ? [{ icon: CircleSlash, text: COPY.dryRun }] : undefined}
           sections={reviewSections({
             d,
             picked,

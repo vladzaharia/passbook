@@ -254,6 +254,16 @@ describe('members.developers', () => {
     );
   });
 
+  it('refuses a key that would give a role holding more than its own scopes', async () => {
+    const key = await liveKey(['members:write']);
+    await expectProblem(
+      await invite(key.headers, { email: 'wide@a.test', roles: ['pass_operator'] }),
+      403,
+      'KEY_ROLE_EXCEEDS_SCOPES',
+    );
+    expect((await invite(key.headers, { email: 'none@a.test' })).status).toBe(201);
+  });
+
   it('has no cap for unlimited and refuses at 0', async () => {
     const key = await liveKey(['members:write']);
     await setLimit(h.env.DB, org.id, 'members.developers', null);
@@ -344,7 +354,22 @@ describe('a key', () => {
 
 describe('administering roles and races', () => {
   it('refuses a key pairing an administering role, and takes a plain one', async () => {
-    const key = await liveKey(['members:write']);
+    // A key gives only roles its scopes cover: these cover read_only (`KEY_ROLE_EXCEEDS_SCOPES`).
+    const reads = [
+      'org',
+      'connections',
+      'templates',
+      'passes',
+      'messages',
+      'scans',
+      'audit',
+      'logs',
+    ];
+    const key = await liveKey([
+      'members:write',
+      'billing:read',
+      ...reads.map((area) => `${area}:read`),
+    ]);
     for (const role of ['org_admin', 'integration_admin'])
       await expectProblem(
         await invite(key.headers, { email: `${role}@a.test`, roles: [role] }),

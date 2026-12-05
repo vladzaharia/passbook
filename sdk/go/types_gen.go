@@ -4293,6 +4293,7 @@ type CreatedScanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -4327,8 +4328,8 @@ type CreatedScanningDevice struct {
 	Surface          *string                                 `json:"surface"`
 	EffectiveSurface *string                                 `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                `json:"allowedSurfaces,omitempty"`
-	Type             *string                                 `json:"type,omitempty"`
-	View             *CreatedScanningDeviceView              `json:"view,omitempty"`
+	Type             string                                  `json:"type"`
+	View             CreatedScanningDeviceView               `json:"view"`
 	AllowedTypes     []CreatedScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                          `json:"typeStatus,omitempty"`
 	Input            *string                                 `json:"input,omitempty"`
@@ -6931,16 +6932,18 @@ type NfcKeysetsCreateBody = NfcKeysetsCreateParams
 type NfcKeysetsCreateParams = any
 
 type NfcKeysetsCreateParams1 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	Generate  bool   `json:"generate"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	Generate      bool   `json:"generate"`
 }
 
 type NfcKeysetsCreateParams2 struct {
-	Name      string `json:"name"`
-	Diversify *bool  `json:"diversify,omitempty"`
-	MetaKey   string `json:"metaKey"`
-	FileKey   string `json:"fileKey"`
+	Name          string `json:"name"`
+	Diversify     *bool  `json:"diversify,omitempty"`
+	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	MetaKey       string `json:"metaKey"`
+	FileKey       string `json:"fileKey"`
 }
 
 type NfcKeysetsCreateParams3 struct {
@@ -8307,6 +8310,36 @@ type OrgsRetrievePassSetupQuery struct {
 
 type OrgsRetrievePassSetupResult = PassSetup
 
+type OrgsRolesListResponse struct {
+	OrgID  string                            `json:"orgId"`
+	Levels []OrgsRolesListResponseLevelsItem `json:"levels"`
+	AddOns []OrgsRolesListResponseAddOnsItem `json:"addOns"`
+}
+
+type OrgsRolesListResponseAddOnsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResponseLevelsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResult = OrgsRolesListResponse
+
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 type OrgsStageBrandAssetParams struct {
@@ -8447,6 +8480,7 @@ type PassDetail struct {
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
 	Personalization  map[string]any                   `json:"personalization"`
+	Personalized     bool                             `json:"personalized"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
 	AssetBaseURL     *string                          `json:"assetBaseUrl"`
@@ -11399,6 +11433,10 @@ type PassesMemberPhotoUploadResponse struct {
 
 type PassesMemberPhotoUploadResult = PassesMemberPhotoUploadResponse
 
+type PassesPersonalizationResetResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PassesPrintsCreateResponse struct {
 	ID          string  `json:"id"`
 	PassID      string  `json:"passId"`
@@ -11629,6 +11667,12 @@ type PassesStampsApplyParams2 struct {
 }
 
 type PassesStampsApplyResult = PassDetail
+
+type PassesStartRollingResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type PassesStartRollingResult = PassesStartRollingResponse
 
 type PassesUnvoidResult = PassSummary
 
@@ -13619,6 +13663,19 @@ type PlatformBillingQuotesUpdateResponseUpdated struct {
 
 type PlatformBillingQuotesUpdateResult = PlatformBillingQuotesUpdateResponse
 
+type PlatformCatalogCancelPublishResponse struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
+
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`
 	Valid      bool                                                `json:"valid"`
@@ -13805,6 +13862,19 @@ type PlatformCatalogListVersionsResponseItemsItem struct {
 	PublishedAt *int64 `json:"publishedAt"`
 }
 
+type PlatformCatalogPublishHoldResponse struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
+
 type PlatformCatalogPublishStatusResponse struct {
 	RunID        string  `json:"runId"`
 	Version      int64   `json:"version"`
@@ -13824,14 +13894,14 @@ type PlatformCatalogPublishStatusResponse struct {
 
 type PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
 
-type PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
-
 type PlatformCatalogPublishVersionParams struct {
 	MovePrices string `json:"movePrices"`
 	NoticeDays int64  `json:"noticeDays"`
 }
 
-type PlatformCatalogPublishVersionResponse struct {
+type PlatformCatalogPublishVersionResponse = any
+
+type PlatformCatalogPublishVersionResponse1 struct {
 	RunID        string  `json:"runId"`
 	Version      int64   `json:"version"`
 	Kind         string  `json:"kind"`
@@ -13848,7 +13918,18 @@ type PlatformCatalogPublishVersionResponse struct {
 	FinishedAt   *int64  `json:"finishedAt"`
 }
 
-type PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+type PlatformCatalogPublishVersionResponse2 struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
 
 type PlatformCatalogRetireVersionResponse struct {
 	RunID        string  `json:"runId"`
@@ -13867,7 +13948,19 @@ type PlatformCatalogRetireVersionResponse struct {
 	FinishedAt   *int64  `json:"finishedAt"`
 }
 
-type PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+type PlatformCatalogRetrieveImpactResponse struct {
+	Version   int64                                              `json:"version"`
+	Raises    int64                                              `json:"raises"`
+	HoldHours int64                                              `json:"holdHours"`
+	Changes   []PlatformCatalogRetrieveImpactResponseChangesItem `json:"changes"`
+}
+
+type PlatformCatalogRetrieveImpactResponseChangesItem struct {
+	Key    string `json:"key"`
+	Preset string `json:"preset"`
+	Kind   string `json:"kind"`
+	Orgs   int64  `json:"orgs"`
+}
 
 type PlatformCatalogRetrieveVersionResponse struct {
 	Version     int64                                              `json:"version"`
@@ -16127,6 +16220,27 @@ type PlatformOrgsRetrieveResponseCounts struct {
 
 type PlatformOrgsRetrieveResult = PlatformOrgsRetrieveResponse
 
+type PlatformOrgsRevokeCredentialsParams struct {
+	Since int64 `json:"since"`
+}
+
+type PlatformOrgsRevokeCredentialsResponse struct {
+	Keys                 int64                                                  `json:"keys"`
+	Scanners             int64                                                  `json:"scanners"`
+	Invitations          int64                                                  `json:"invitations"`
+	DeveloperInvitations int64                                                  `json:"developerInvitations"`
+	Memberships          int64                                                  `json:"memberships"`
+	Staff                int64                                                  `json:"staff"`
+	Sessions             int64                                                  `json:"sessions"`
+	Endpoints            int64                                                  `json:"endpoints"`
+	Connections          []PlatformOrgsRevokeCredentialsResponseConnectionsItem `json:"connections"`
+}
+
+type PlatformOrgsRevokeCredentialsResponseConnectionsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type PlatformOrgsSecurityNoticeCreateParams struct {
 	Subject string `json:"subject"`
 	Body    string `json:"body"`
@@ -16875,6 +16989,7 @@ type PlatformUsersOffboardResponsePlan struct {
 	Sessions     int64                                               `json:"sessions"`
 	SandboxOrgID *string                                             `json:"sandboxOrgId"`
 	Removes      []string                                            `json:"removes"`
+	UsersGroup   *bool                                               `json:"usersGroup,omitempty"`
 	External     []string                                            `json:"external"`
 	Blockers     []PlatformUsersOffboardResponsePlanBlockersItem     `json:"blockers"`
 }
@@ -18669,6 +18784,7 @@ type PrintDesignsRetrieveResponse struct {
 	Rank        int64                                        `json:"rank"`
 	DefaultFor  []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
 	Slots       []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	Offered     []PrintDesignsRetrieveResponseOfferedItem    `json:"offered"`
 	Baseline    PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
 	RegionFaces PrintDesignsRetrieveResponseRegionFaces      `json:"regionFaces"`
 	RegionRules PrintDesignsRetrieveResponseRegionRules      `json:"regionRules"`
@@ -19538,6 +19654,11 @@ type PrintDesignsRetrieveResponseBaselineStubItem9 struct {
 type PrintDesignsRetrieveResponseDefaultForItem struct {
 	Kind   string `json:"kind"`
 	Format string `json:"format"`
+}
+
+type PrintDesignsRetrieveResponseOfferedItem struct {
+	ID   string `json:"id"`
+	Type string `json:"type"`
 }
 
 type PrintDesignsRetrieveResponseOptionsItem struct {
@@ -21103,9 +21224,9 @@ type ScanSessionOrKiosk2 struct {
 }
 
 type ScanSessionStaffListItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Role *string `json:"role,omitempty"`
 }
 
 type ScanSessionTemplatesItem struct {
@@ -21487,6 +21608,7 @@ type ScanSetupsCreateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21528,6 +21650,7 @@ type ScanSetupsListItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21581,6 +21704,7 @@ type ScanSetupsListResponseItemsItem struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21621,6 +21745,7 @@ type ScanSetupsRetrieveResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -21727,6 +21852,7 @@ type ScanSetupsUpdateResponse struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22331,6 +22457,7 @@ type Scanner struct {
 	Name            string          `json:"name"`
 	Accepts         any             `json:"accepts"`
 	Settings        ScannerSettings `json:"settings"`
+	SettingsInvalid *bool           `json:"settingsInvalid,omitempty"`
 	TimeZone        string          `json:"timeZone"`
 	Status          string          `json:"status"`
 	Online          bool            `json:"online"`
@@ -22688,8 +22815,8 @@ type ScanningDevice struct {
 	Surface          *string                          `json:"surface"`
 	EffectiveSurface *string                          `json:"effectiveSurface"`
 	AllowedSurfaces  []string                         `json:"allowedSurfaces,omitempty"`
-	Type             *string                          `json:"type,omitempty"`
-	View             *ScanningDeviceView              `json:"view,omitempty"`
+	Type             string                           `json:"type"`
+	View             ScanningDeviceView               `json:"view"`
 	AllowedTypes     []ScanningDeviceAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                   `json:"typeStatus,omitempty"`
 	Input            *string                          `json:"input,omitempty"`
@@ -22815,6 +22942,8 @@ type ScanningSession struct {
 	DeviceCount     int64                   `json:"deviceCount"`
 	OnlineCount     int64                   `json:"onlineCount"`
 	Today           int64                   `json:"today"`
+	ArchivedAt      *int64                  `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                  `json:"lastActivityAt,omitempty"`
 }
 
 type ScanningSessionAccepts1 struct {
@@ -22851,6 +22980,8 @@ type ScanningSessionDetail struct {
 	DeviceCount     int64                               `json:"deviceCount"`
 	OnlineCount     int64                               `json:"onlineCount"`
 	Today           int64                               `json:"today"`
+	ArchivedAt      *int64                              `json:"archivedAt,omitempty"`
+	LastActivityAt  *int64                              `json:"lastActivityAt,omitempty"`
 	Devices         []ScanningDevice                    `json:"devices"`
 	Activity        []ScanningSessionDetailActivityItem `json:"activity,omitempty"`
 }
@@ -23003,6 +23134,8 @@ type ScanningSessionWindow struct {
 	ClosesAt *int64 `json:"closesAt"`
 }
 
+type ScanningSessionsArchiveResult = ScanningSessionDetail
+
 type ScanningSessionsCreateParams struct {
 	OrgID    string                                `json:"orgId"`
 	Name     string                                `json:"name"`
@@ -23077,6 +23210,189 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
+
+type ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
+
+type ScanningSessionsDevicesBulkSetTypeParams struct {
+	DeviceIds   []string                                       `json:"deviceIds"`
+	Type        string                                         `json:"type"`
+	Arrangement *string                                        `json:"arrangement,omitempty"`
+	Kiosk       *ScanningSessionsDevicesBulkSetTypeParamsKiosk `json:"kiosk,omitempty"`
+	DryRun      *bool                                          `json:"dryRun,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKiosk struct {
+	Entries                ScanningSessionsDevicesBulkSetTypeParamsKioskEntries `json:"entries"`
+	FindMeKinds            []string                                             `json:"findMeKinds"`
+	Direction              string                                               `json:"direction"`
+	Hours                  map[string]any                                       `json:"hours"`
+	StaffedHours           map[string]any                                       `json:"staffedHours"`
+	Idle                   ScanningSessionsDevicesBulkSetTypeParamsKioskIdle    `json:"idle"`
+	Help                   ScanningSessionsDevicesBulkSetTypeParamsKioskHelp    `json:"help"`
+	WalkIn                 map[string]any                                       `json:"walkIn"`
+	KioskExitRole          string                                               `json:"kioskExitRole"`
+	KioskOverrideRole      string                                               `json:"kioskOverrideRole"`
+	Network                ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork `json:"network"`
+	SignatureRetentionDays *int64                                               `json:"signatureRetentionDays"`
+	PresetID               *string                                              `json:"presetId"`
+	NFCReader              *NfcReaderSettings                                   `json:"nfcReader,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskEntries struct {
+	Pass    bool `json:"pass"`
+	FindMe  bool `json:"findMe"`
+	Code    bool `json:"code"`
+	WalkIn  bool `json:"walkIn"`
+	Leaving bool `json:"leaving"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskHelp struct {
+	UnstaffedText string `json:"unstaffedText"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskIdle struct {
+	WarnS  int64 `json:"warnS"`
+	ResetS int64 `json:"resetS"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeParamsKioskNetwork struct {
+	Cidrs []string `json:"cidrs"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponse struct {
+	DryRun  bool                                                    `json:"dryRun"`
+	Devices []ScanningSessionsDevicesBulkSetTypeResponseDevicesItem `json:"devices"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
+	ID               string                                                                  `json:"id"`
+	SessionID        string                                                                  `json:"sessionId"`
+	Name             string                                                                  `json:"name"`
+	DeviceRole       string                                                                  `json:"deviceRole"`
+	Surface          *string                                                                 `json:"surface"`
+	EffectiveSurface *string                                                                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                                                                `json:"allowedSurfaces,omitempty"`
+	Type             string                                                                  `json:"type"`
+	View             ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView               `json:"view"`
+	AllowedTypes     []ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem `json:"allowedTypes,omitempty"`
+	TypeStatus       map[string]any                                                          `json:"typeStatus"`
+	Input            *string                                                                 `json:"input,omitempty"`
+	Ownership        *string                                                                 `json:"ownership,omitempty"`
+	PersonalStaffID  *string                                                                 `json:"personalStaffId,omitempty"`
+	SignInCeiling    *string                                                                 `json:"signInCeiling,omitempty"`
+	Alerts           *string                                                                 `json:"alerts,omitempty"`
+	Coverage         []string                                                                `json:"coverage,omitempty"`
+	Overrides        ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides          `json:"overrides"`
+	Settings         ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings           `json:"settings"`
+	Kiosk            map[string]any                                                          `json:"kiosk,omitempty"`
+	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
+	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
+	ReportedAt       *int64                                                                  `json:"reportedAt"`
+	Paired           bool                                                                    `json:"paired"`
+	Online           bool                                                                    `json:"online"`
+	Revoked          bool                                                                    `json:"revoked"`
+	LastSeenAt       *int64                                                                  `json:"lastSeenAt"`
+	UpdatedAt        int64                                                                   `json:"updatedAt"`
+	ConfigRevision   int64                                                                   `json:"configRevision"`
+	SignIn           string                                                                  `json:"signIn"`
+	AdminName        *string                                                                 `json:"adminName"`
+	Resolved         ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved           `json:"resolved"`
+	Warnings         []ScanningSessionsDevicesBulkSetTypeResponseDevicesItemWarningsItem     `json:"warnings"`
+	Refusal          map[string]any                                                          `json:"refusal"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemAllowedTypesItem struct {
+	Type         string  `json:"type"`
+	Allowed      bool    `json:"allowed"`
+	Fallback     *string `json:"fallback,omitempty"`
+	Reason       *string `json:"reason,omitempty"`
+	Key          *string `json:"key,omitempty"`
+	IncludedFrom *string `json:"includedFrom,omitempty"`
+	AddonID      *string `json:"addonId,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides struct {
+	Flow            *string                                                                `json:"flow,omitempty"`
+	Reader          *string                                                                `json:"reader,omitempty"`
+	Direction       *string                                                                `json:"direction,omitempty"`
+	Lookup          *bool                                                                  `json:"lookup,omitempty"`
+	ShowPhoto       *bool                                                                  `json:"showPhoto,omitempty"`
+	MonitorAudience *string                                                                `json:"monitorAudience,omitempty"`
+	Appearance      *string                                                                `json:"appearance,omitempty"`
+	Display         *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay `json:"display,omitempty"`
+	Follows         []string                                                               `json:"follows,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay struct {
+	Arrangement *string `json:"arrangement,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemResolved struct {
+	Type   string  `json:"type"`
+	Shows  string  `json:"shows"`
+	Reason *string `json:"reason"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
+	CheckIn            *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn `json:"checkIn,omitempty"`
+	Direction          *string                                                               `json:"direction,omitempty"`
+	ShowPhoto          *bool                                                                 `json:"showPhoto,omitempty"`
+	AcceptAllTemplates *bool                                                                 `json:"acceptAllTemplates,omitempty"`
+	Flow               string                                                                `json:"flow"`
+	DefaultActionID    *string                                                               `json:"defaultActionId"`
+	RoleWithoutSignIn  string                                                                `json:"roleWithoutSignIn"`
+	StaffSignIn        bool                                                                  `json:"staffSignIn"`
+	LetInAgain         string                                                                `json:"letInAgain"`
+	Reader             string                                                                `json:"reader"`
+	Lookup             bool                                                                  `json:"lookup"`
+	Offline            bool                                                                  `json:"offline"`
+	WhenOffline        *string                                                               `json:"whenOffline,omitempty"`
+	DailyAmount        *int64                                                                `json:"dailyAmount"`
+	HardLimit          *bool                                                                 `json:"hardLimit,omitempty"`
+	Approvals          *string                                                               `json:"approvals,omitempty"`
+	Tags               *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                                                               `json:"appearance,omitempty"`
+	MonitorAudience    *string                                                               `json:"monitorAudience,omitempty"`
+	Sound              *bool                                                                 `json:"sound,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn struct {
+	Mode            *string `json:"mode,omitempty"`
+	EventID         *string `json:"eventId,omitempty"`
+	ValidFrom       *int64  `json:"validFrom,omitempty"`
+	ValidUntil      *int64  `json:"validUntil,omitempty"`
+	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
+	DurationFrom    *string `json:"durationFrom,omitempty"`
+	Days            *int64  `json:"days,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags struct {
+	Assign              *string  `json:"assign,omitempty"`
+	AssignAll           *string  `json:"assignAll,omitempty"`
+	Level               *string  `json:"level,omitempty"`
+	Types               []string `json:"types,omitempty"`
+	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
+	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
+	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemView struct {
+	Type      string                                                              `json:"type"`
+	Suspended *ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended `json:"suspended,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemViewSuspended struct {
+	Key          string  `json:"key"`
+	IncludedFrom *string `json:"includedFrom"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemWarningsItem struct {
+	Code   string  `json:"code"`
+	Detail *string `json:"detail,omitempty"`
+}
+
+type ScanningSessionsDevicesBulkSetTypeResult = ScanningSessionsDevicesBulkSetTypeResponse
 
 type ScanningSessionsDevicesClearPinLockResponse struct {
 	ScannerID    string  `json:"scannerId"`
@@ -23272,8 +23588,8 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Surface          *string                                                  `json:"surface"`
 	EffectiveSurface *string                                                  `json:"effectiveSurface"`
 	AllowedSurfaces  []string                                                 `json:"allowedSurfaces,omitempty"`
-	Type             *string                                                  `json:"type,omitempty"`
-	View             *ScanningSessionsDevicesSetTypeResponseView              `json:"view,omitempty"`
+	Type             string                                                   `json:"type"`
+	View             ScanningSessionsDevicesSetTypeResponseView               `json:"view"`
 	AllowedTypes     []ScanningSessionsDevicesSetTypeResponseAllowedTypesItem `json:"allowedTypes,omitempty"`
 	TypeStatus       map[string]any                                           `json:"typeStatus"`
 	Input            *string                                                  `json:"input,omitempty"`
@@ -23516,8 +23832,10 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork struct {
 type ScanningSessionsKioskPresetsResult = ScanningSessionsKioskPresetsResponse
 
 type ScanningSessionsListQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
-	Limit  *int64  `json:"limit,omitempty"`
+	Cursor        *string `json:"cursor,omitempty"`
+	Limit         *int64  `json:"limit,omitempty"`
+	Archived      *string `json:"archived,omitempty"`
+	InactiveSince *int64  `json:"inactiveSince,omitempty"`
 }
 
 type ScanningSessionsListResponse struct {
@@ -23546,6 +23864,8 @@ type ScanningSessionsOverrideHoursParams3 struct {
 }
 
 type ScanningSessionsOverrideHoursResult = ScanningSessionDetail
+
+type ScanningSessionsRestoreResult = ScanningSessionDetail
 
 type ScanningSessionsRetrieveResult = ScanningSessionDetail
 
@@ -26497,6 +26817,7 @@ type WebhookEndpoint struct {
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
 	OwnerConnectionID       *string  `json:"ownerConnectionId"`
 	DisabledReason          *string  `json:"disabledReason"`
+	VerifiedAt              *int64   `json:"verifiedAt"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -26744,6 +27065,8 @@ type WebhookEndpointsUpdateParams struct {
 
 type WebhookEndpointsUpdateResult = WebhookEndpoint
 
+type WebhookEndpointsVerifyResult = WebhookVerifyResult
+
 type WebhookEvent = any
 
 type WebhookPassRef struct {
@@ -26807,6 +27130,11 @@ type WebhookTestResult struct {
 	DurationMs int64   `json:"durationMs"`
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
+}
+
+type WebhookVerifyResult struct {
+	Verified bool    `json:"verified"`
+	Reason   *string `json:"reason"`
 }
 
 type ZapierHooksCreateBody = ZapierHooksCreateParams
