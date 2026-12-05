@@ -5,6 +5,9 @@ import { ValidationError } from '../../platform/errors.ts';
 
 const UID_OID = '0.9.2342.19200300.100.1.1';
 const OU_OID = '2.5.4.11';
+/** Apple's Pass Type ID extension, present on every pass type certificate. */
+const PASS_TYPE_EXTENSION_OID = '1.2.840.113635.100.6.1.16';
+const MIN_RSA_BITS = 2048;
 const NAME_OIDS: Record<string, string> = {
   '2.5.4.3': 'CN',
   '2.5.4.11': 'OU',
@@ -146,6 +149,13 @@ export async function validateIdentityMaterial(input: {
       'The certificate has no pass type ID or team ID. Upload a Pass Type ID certificate.',
       'CERT_NOT_PASS_TYPE',
     );
+  if (!cert.extensions?.some((e) => e.extnID === PASS_TYPE_EXTENSION_OID))
+    throw invalid(
+      'The certificate is not an Apple Pass Type ID certificate. Upload the one Apple issued.',
+      'CERT_NOT_PASS_TYPE',
+    );
+  if (rsaBits(cert) < MIN_RSA_BITS)
+    throw invalid('The certificate key must be RSA 2048 bits or larger.', 'CERT_INVALID');
   if (details.notBefore > input.now)
     throw invalid('The certificate is not valid yet.', 'CERT_NOT_YET_VALID');
   if (details.notAfter < input.now) throw invalid('The certificate has expired.', 'CERT_EXPIRED');
@@ -161,6 +171,16 @@ export async function validateIdentityMaterial(input: {
 
   await assertKeyMatches(privateKeyPem, cert);
   return { details, certificatePem, privateKeyPem };
+}
+
+/** The bit length of the certificate's RSA modulus; 0 for any other key type. */
+function rsaBits(cert: pki.Certificate): number {
+  const key = cert.subjectPublicKeyInfo.parsedKey;
+  if (!(key instanceof pki.RSAPublicKey)) return 0;
+  const bytes = new Uint8Array(key.modulus.valueBlock.valueHexView);
+  const first = bytes.findIndex((b) => b !== 0);
+  if (first < 0) return 0;
+  return (bytes.length - first) * 8 - Math.clz32(bytes[first] ?? 0) + 24;
 }
 
 async function assertKeyMatches(privateKeyPem: string, cert: pki.Certificate): Promise<void> {

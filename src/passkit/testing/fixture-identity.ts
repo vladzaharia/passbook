@@ -36,6 +36,7 @@ async function makeCertificate(options: {
   signingKey: CryptoKey;
   days: number;
   now: Date;
+  extensions?: pki.Extension[];
 }): Promise<pki.Certificate> {
   const cert = new pki.Certificate();
   cert.version = 2;
@@ -44,6 +45,7 @@ async function makeCertificate(options: {
   cert.issuer = options.issuer;
   cert.notBefore.value = new Date(options.now.getTime() - 3600_000);
   cert.notAfter.value = new Date(options.now.getTime() + options.days * 86400_000);
+  if (options.extensions) cert.extensions = options.extensions;
   await cert.subjectPublicKeyInfo.importKey(options.publicKey, engine);
   await cert.sign(options.signingKey, 'SHA-256', engine);
   return cert;
@@ -72,6 +74,13 @@ async function makeLeaf(
     signingKey: caKey,
     days: options.days ?? 2,
     now: options.now,
+    extensions: [
+      new pki.Extension({
+        extnID: '1.2.840.113635.100.6.1.16',
+        critical: false,
+        extnValue: new asn1.Null().toBER(false),
+      }),
+    ],
   });
   return {
     identity,
