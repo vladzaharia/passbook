@@ -11,6 +11,7 @@ import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps, resolverOf } from './deps.ts';
 import { filesPort } from './files-port.ts';
+import { linkedPort } from './linked-port.ts';
 import { accessToken } from './oauth-tokens.ts';
 import type { ConnectionRow } from './repo.ts';
 import { readConnectorSecrets, readPreviousWebhookSecret, readWebhookSecret } from './secrets.ts';
@@ -105,6 +106,9 @@ export async function prepare(
     fetch: egressFetch(def, config.data, safeFetch),
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
+      : {}),
+    ...(def.capabilities.read?.missingFromSnapshot
+      ? { linked: linkedPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
       : {}),
     signal: options.signal ?? AbortSignal.timeout(10 * 60_000),
     log: (event, data) => sctx.log.info(`connector.${event}`, { connectionId: conn.id, ...data }),

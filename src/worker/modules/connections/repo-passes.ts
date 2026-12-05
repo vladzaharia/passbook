@@ -204,6 +204,26 @@ export async function listDuePassRefs(
   return rows.map((r) => r.external_ref);
 }
 
+/** Linked refs of live, active passes with no sync fault, sorted after `after`: what a snapshot source can have lost. */
+export async function listLinkedRefsAfter(
+  db: D1Database,
+  orgId: string,
+  connectionId: string,
+  after: string,
+  limit: number,
+): Promise<string[]> {
+  const rows = await all<{ external_ref: string }>(
+    db,
+    `SELECT external_ref FROM passes
+     WHERE org_id = ? AND mode = 'live' AND connection_id = ? AND external_ref IS NOT NULL
+       AND external_ref > ? AND status = 'active' AND sync_error_code IS NULL
+       AND deleted_at IS NULL AND removed_at IS NULL AND test_data_quarantined = 0
+     ORDER BY external_ref LIMIT ?`,
+    [orgId, connectionId, after, limit],
+  );
+  return rows.map((r) => r.external_ref);
+}
+
 export async function templateScope(
   db: D1Database,
   templateId: string,

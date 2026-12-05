@@ -42,6 +42,8 @@ export type Change = {
   ref: string;
   record?: UpstreamRecord | undefined;
   deleted?: boolean;
+  /** The source no longer lists a linked ref: onMissing applies and the link stays, so a restored row updates the same pass. */
+  missing?: boolean;
   /** False: only an update; a missing pass is not created. Absent: may create. */
   create?: boolean;
   /** Source order (ms) and the delivery's event id (tie-break). */
@@ -193,7 +195,12 @@ export async function applyChanges(
       } else if (pass && pass.credentialKeysetCommitment !== credentialKeysetCommitment) {
         markStale(extra);
         return;
-      } else if (!change.deleted && !change.record && staleFetchRefs.has(change.ref)) {
+      } else if (
+        !change.deleted &&
+        !change.missing &&
+        !change.record &&
+        staleFetchRefs.has(change.ref)
+      ) {
         markStale(extra, staleFetchRefs.get(change.ref));
         return;
       }
@@ -209,6 +216,15 @@ export async function applyChanges(
       try {
         if (change.deleted) {
           result = await applyInboundDelete(sctx, workConn, change.ref, itemOptions);
+          recordOutcome(totals, extra, result);
+        } else if (change.missing) {
+          result = await applyIncoming(
+            sctx,
+            workConn,
+            change.ref,
+            { kind: 'missing' },
+            itemOptions,
+          );
           recordOutcome(totals, extra, result);
         } else if (change.record) {
           const incoming: Incoming = { kind: 'record', record: change.record };
@@ -241,12 +257,18 @@ export async function applyChanges(
         await finishObservedChange(observer, index, token, result, change.ref, extra);
       }
     },
-    (c) => !c.deleted && !c.record,
+    (c) => !c.deleted && !c.missing && !c.record,
     observer
       ? undefined
       : async (batch) => {
           const refs = batch
-            .filter((change) => !change.deleted && !change.record && extra.passes.get(change.ref))
+            .filter(
+              (change) =>
+                !change.deleted &&
+                !change.missing &&
+                !change.record &&
+                extra.passes.get(change.ref),
+            )
             .map((change) => change.ref);
           staleFetchRefs.clear();
           if (!refs.length) return;

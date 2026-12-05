@@ -72,14 +72,19 @@ export async function voidHoldFailure(
 export async function applyVoidHold(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  changes: readonly { ref: string; deleted?: boolean; record?: UpstreamRecord | undefined }[],
+  changes: readonly {
+    ref: string;
+    deleted?: boolean;
+    missing?: boolean;
+    record?: UpstreamRecord | undefined;
+  }[],
 ): Promise<Failure | null> {
   if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return null;
   const refs = changes
     .filter(
       (c) =>
-        (conn.onMissing === 'void' && c.deleted) ||
-        (!c.deleted && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
+        (conn.onMissing === 'void' && (c.deleted || c.missing)) ||
+        (!c.deleted && !c.missing && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
     )
     .map((c) => c.ref);
   const live = refs.length ? await listPassesByRefs(sctx.env.DB, conn.orgId, conn.id, refs) : null;

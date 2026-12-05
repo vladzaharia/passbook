@@ -37,7 +37,13 @@ export function retainedCandidate(
     // Nothing to claim when the record cannot create: update-only, or it only voids.
     const cannotCreate =
       change.create === false || (!!change.record && matchesVoidWhen(conn.voidWhen, change.record));
-    if (change.deleted || cannotCreate || !conn.autoCreate || !conn.defaultTemplateId) {
+    if (
+      change.deleted ||
+      change.missing ||
+      cannotCreate ||
+      !conn.autoCreate ||
+      !conn.defaultTemplateId
+    ) {
       return { kind: 'no-effect' };
     }
     return {

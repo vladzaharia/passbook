@@ -63,7 +63,8 @@ export async function fetchListPage(
     const requests: number[] = [];
     for (let i = 0; i < page.changes.length; i += p.slice)
       requests.push(
-        page.changes.slice(i, i + p.slice).filter((c) => !c.deleted && !c.record).length,
+        page.changes.slice(i, i + p.slice).filter((c) => !c.deleted && !c.missing && !c.record)
+          .length,
       );
     if (page.changes.length > 0) await putSyncPage(sctx, p, page.changes);
     return {

@@ -92,7 +92,7 @@ async function readRecords(
     const listed = await def.listChanges(cc, cursor);
     for (const change of listed.changes) {
       if (out.length >= MAX_RECORDS) break;
-      if (change.deleted) continue;
+      if (change.deleted || change.missing) continue;
       let record = change.record;
       if (!record && fetches < MAX_FETCHES) {
         fetches += 1;
