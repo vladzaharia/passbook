@@ -66,7 +66,7 @@ const DEVICE_CODES = {
 export async function createScanningDevice(
   ctx: ServiceContext,
   userId: string,
-  _mode: Mode,
+  mode: Mode,
   sessionId: string,
   input: z.infer<typeof CreateScanningDeviceSchema>,
   origin: string,
@@ -77,7 +77,7 @@ export async function createScanningDevice(
   committed: () => void = () => {},
 ) {
   refuseStaffFields(input);
-  const parent = await loadScanningSession(ctx, sessionId);
+  const parent = await loadScanningSession(ctx, sessionId, mode, authority.orgId);
   const capture = newCapture({
     userId,
     authority,

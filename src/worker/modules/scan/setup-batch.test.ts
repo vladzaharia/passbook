@@ -199,6 +199,28 @@ describe('one batch creates a setup', () => {
     }).toEqual(before);
   });
 
+  it('does not create a device under a session of another mode', async () => {
+    const event = await createEvent(kit.ctx, userId, 'live', eventInput('mode event'), authority);
+    const sid = await insertScanningSession(
+      kit.ctx,
+      userId,
+      'live',
+      sessionInput('mode session', [], event.id),
+      authority,
+    );
+    await expect(
+      createScanningDevice(
+        kit.ctx,
+        userId,
+        'test',
+        sid,
+        CreateScanningDeviceSchema.parse({ name: 'wrong mode', surface: 'phone' }),
+        'https://wallet.test',
+        authority,
+      ),
+    ).rejects.toMatchObject({ code: 'SCANNING_SESSION_NOT_FOUND' });
+  });
+
   it('audits the same rows as the per-object creates', async () => {
     const lastAudit = async () =>
       (await first<{ n: number }>(kit.env.DB, 'SELECT COALESCE(MAX(id), 0) AS n FROM audit_log'))
