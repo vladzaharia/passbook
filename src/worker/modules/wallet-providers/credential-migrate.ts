@@ -13,7 +13,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { accountHmacKind } from '../keys/rewrap-tables.ts';
 import { decryptAccount, snapshotWalletCredentialContext } from './account-credential-material.ts';
 import { credentialIdentityHash, type SourceCredentials } from './account-credential-source.ts';
-import { isActor, type WalletPlatformCaller } from './platform-caller.ts';
+import { isActor, isKey, type WalletPlatformCaller } from './platform-caller.ts';
 import {
   accountAt,
   countAccounts,
@@ -278,7 +278,7 @@ export async function queueMigration(
   let queued = 0;
   let after = '';
   for (;;) {
-    const page = await pendingAccounts(ctx.env.DB, after, 100);
+    const page = await pendingAccounts(ctx.env.DB, after, 100, undefined, isKey(auth));
     if (page.length === 0) return queued;
     await ctx.env.JOBS.sendBatch(
       page.map((a) => ({ body: { kind: 'wallet.credential_migrate' as const, accountId: a.id } })),
@@ -299,7 +299,7 @@ export async function migrationReport(
   platformCaller(auth);
   ctx = snapshotWalletCredentialContext(ctx);
   const counts = await countAccounts(ctx.env.DB);
-  const page = await pendingAccounts(ctx.env.DB, after, REPORT_PAGE + 1);
+  const page = await pendingAccounts(ctx.env.DB, after, REPORT_PAGE + 1, undefined, isKey(auth));
   const next = page.length > REPORT_PAGE ? (page[REPORT_PAGE - 1]?.id ?? null) : null;
   const items: WalletMigrationReport['items'] = [];
   for (const a of page.slice(0, REPORT_PAGE)) {
